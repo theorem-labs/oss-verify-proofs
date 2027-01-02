@@ -16,11 +16,11 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Spec Require Import Prelim Mon
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GX Require Import Printf_model.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GX Require G_printf_core_common.
 Import OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GX.G_printf_core_common.G_printf_iface.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtPFPf RtPFSeg.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import FMpfStep FMgxaSeamPf.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Rt.RtPFPf B.Rt.RtPFSeg.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.FMpfStep A.FMgxaSeamPf.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import SegPfStep SegPfText.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require
-FMpfArmPdSeam FMpfArmPcSeam FMpfArmPx04Seam FMgxaSeam02x FMpfArmPlluSeam.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require
+A.FMpfArmPdSeam A.FMpfArmPcSeam A.FMpfArmPx04Seam A.FMgxaSeam02x A.FMpfArmPlluSeam.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.

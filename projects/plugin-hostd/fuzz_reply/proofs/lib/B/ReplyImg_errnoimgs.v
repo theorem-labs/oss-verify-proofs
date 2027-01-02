@@ -7,7 +7,7 @@
    errno_in_img_cgif by the unit's errno_in_img_reply (ErrnoApartreply.v:49); no other step changed.
    rule 24: no function proved (kind: image facts: errno's secondary-path image facts at reply image B).
 
-   Row img-errnoimgs-B of a Theorem Labs lane's REPLY-IMG-ROWS.md (sha256 a33a582e3ffd; internal record) (CF-UNIT-HYPS.md (sha256 77b3f94c95d2; internal record) line 37): ErrnoImgSCf's three image facts
+   Row img-errnoimgs-B of a Theorem Labs lane's working note, not in this delivery (sha256 a33a582e3ffd; internal record) (a working note, not in this delivery (sha256 77b3f94c95d2; internal record) line 37): ErrnoImgSCf's three image facts
    at reply image B.  The reply tree does not carry ErrnoApartS.v (cgif: ErrnoApartS.v:52-59, sha256
    877cb362bcc5) nor the cf record YGcfInstErrnoS.ErrnoImgSCf (YGcfInstErrnoS.v:29-34), so each lemma
    below states the UNFOLDED text of the Prop it discharges, at the reply instances:
@@ -29,6 +29,7 @@
    - the grant zones ims_zone3 = YF0x.zone3 (AGif4reply.v:32; YF0x.v:65): off the image by YF0x.zone3_off_img (YF0x.v:73),
      while errno lies in [TFIB_IMG_LO, TFIB_IMG_END) = [0x10000, 0x5fc000) (YF0x.v:37, :25). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -42,7 +43,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG00 Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1v YB1q YF0l YF0m YF0x.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ImgBaseAGS.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.ImgBaseAGS.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AGif2reply AGif4reply.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ErrnoApart ErrnoApartreply.
 Import ListNotations.

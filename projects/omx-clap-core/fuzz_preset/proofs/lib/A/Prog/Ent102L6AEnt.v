@@ -12,8 +12,8 @@
    LISTING: lib/A/Listing_prog.v blob 7ed1529926bd (v3; through ss_l6's pc only). The image half stays generic
    ({PA : PAImg A_prog_listing}); lib/A/PAImg_prog.v is not loaded. THE KIT TEXTS: none read here (lib/A/PRH_Base.v
    fdb45545469b and lib/A/PRH_FnPj.v 908f34f0beaa are the lane file's).
-   rule 24: proves function LLVMFuzzerTestOneInput, segment L6x (reuse search: main / ossv/recipes / ossv/candidates /
-   release/pau-projects-recipes + the internal lemma index / `proof-index LLVMFuzzerTestOneInput` exit=0, output
+   rule 24: proves function LLVMFuzzerTestOneInput, segment L6x (reuse search: main / working branches
+   + the internal lemma index / `proof-index LLVMFuzzerTestOneInput` exit=0, output
    the lane's index output, the internal file idx-llvm-newpin.txt; checker R24CheckLLVMF CONFIRM; NEW walk on the #102 pins).
    This file: the entry-state lemma of that segment.
    PORTED FROM (by path, image-free shape): lib/B/Prog/EntS7EntB.v of a working branch

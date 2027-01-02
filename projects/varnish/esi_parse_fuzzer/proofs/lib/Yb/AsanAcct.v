@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the step lemmas read the new vvar-range and vDSO-text checks of the step, and node_ok's third conjunct (RomBase.sys_rob). *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -612,7 +614,7 @@ Lemma same_but_materialized_frame : forall m m',
   /\ eager_used m' = eager_used m.
 Proof.
   intros m m' ->. destruct m as [fd [maps lazy mat] io fs proc lim tm].
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity.
+  OSSVerify.Common.Lib.AndN.rsplit; reflexivity.
 Qed.
 
 

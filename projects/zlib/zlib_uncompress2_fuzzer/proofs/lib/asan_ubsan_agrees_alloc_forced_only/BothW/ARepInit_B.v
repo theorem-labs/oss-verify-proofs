@@ -1,23 +1,107 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_ubsan_agrees_alloc_forced_only/BothW/ARepInit_A.v, SHA-256
+   cbfe3a9a63dec42a6329b3471ac85bcef303a3dd05330e5a1f285ad0de9edd61 and
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_ubsan_agrees_alloc_forced_only/BothW/ARepInit_B.v, SHA-256
+   a259839776b4b670406587ca0d1fe67231acabb07cf6b59f35dbf645e62897c0; 2 files joined in one, each a module with its old
+   name; loads name the new library's files; tactic settings that came from other files are Local lines; names the
+   joined files without a walk for the modules that stand there now. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_ubsan_agrees_alloc_forced_only/BothW/ARepInit_BAndARepInit_A.v,
+   SHA-256 091812bca02a8c4d02308e95f946d9c764f8ecf7030e368a837d91e1eeca50ba; one module of it, as a file of its own;
+   loads and names of other files brought up to date; comments reworded. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import PropExec MState Mem Cells Step Frame Arr InitMem.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.LibA Require Import ExecF.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Spec Require Import STree AsanCtrl AsanEmbed AsanHandoffBoth.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require HexScanFast.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import MainExport MainFactsBoth.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import BImg ABase ABytes ACanary ALayout ARep AHeapP AQConst ARepQ ARepInit_kit ARepInit_A.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import LiaTuning.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec.
+Import MachineSteps_MStateAndPropExec.PropExec.
+Import MachineSteps_MStateAndPropExec.MState.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require MemAnd3More Cells.
+Import MemAnd3More.Mem Cells.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineStepsAndNumberGoals.
+Import MachineStepsAndNumberGoals.ZBridge.
+Import MachineStepsAndNumberGoals.Step.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require RegsEquivAnd2More Arr
+  InitMem.
+Import RegsEquivAnd2More.Frame Arr InitMem.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require StepFAndExecF.
+Import StepFAndExecF.ExecF.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree AsanCtrl AsanEmbed.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Spec Require Import AsanHandoffBoth.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require HexScanFastAnd2More.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AsanMainEntry.
+Import AsanMainEntry.MainExport.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import
+  MainFactsBoth.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require BothRuntimeState_general2And3More.
+Import BothRuntimeState_general2And3More.ABase_general.ABase.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import BImg
+  ABase.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ck Require C8_Iface C8_IfaceHeap.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require KitCore.
+Import C8_Iface.ABase.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require ABytes
+  BothRuntimeState_factsAnd2More.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW.ABytes
+  BothRuntimeState_factsAnd2More.ACanary.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require
+  BothRuntimeState.
+Import BothRuntimeState.ALayout.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW Require KitCore.
+Import AsanW.KitCore.ARep.
+Import BothRuntimeState.ARep.
+Import BothRuntimeState.AHeapP.
+Import C8_Iface.AHeapP.
+Import C8_Iface.AQConst.
+Import BothRuntimeState.ARepQ.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require C8_Iface_general.
+Import C8_Iface_general.AQConst C8_Iface.ARepQ.
+
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ck Require C8_IfaceHeap_data.
+Import C8_IfaceHeap_data.ARepInit_kit C8_IfaceHeap.ARepInit_kit.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require
+  ARepInit_AAnd2More.
+Import ARepInit_AAnd2More.ARepInit_A.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require
+  STRW_memsetAndRunDraw.
+Import STRW_memsetAndRunDraw.RunDraw.
+(* the settings that this file had from the files that it loads *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require LiaTuning ZifyLit.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac PreOmega.Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
+Local Ltac Lia.lia ::= LiaTuning.lia_tuned.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac
+  MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.Step.is_concrete_map R ::= Tac.is_concrete_map_of_tac R.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_get ::= Tac.map_cbv_get_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_set ::= Tac.map_cbv_set_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store ::= Tac.mem_after_store_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store_opt ::= Tac.mem_after_store_opt_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.solve_load ::= Tac.solve_load_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.transport_chunks segs m a bs ::= Tac.transport_chunks_of_tac segs m a bs.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_FastStepsAndStepDiet MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.Step.step_core segs R F pc fc rv m ro ::=
+  MachineSteps_FastStepsAndStepDiet.StepFast.step_core_of_stepfast segs R F pc fc rv m ro.
+Local Ltac MachineStepsAndNumberGoals.Step.zstep ::= MachineSteps_FastStepsAndStepDiet.StepFast.zstep_of_stepfast.
+
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require ZifyLit.
+Local Ltac ZifyLit.zify_pre_extra ::= RunDraw.atop_facts.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
-Lemma zscanN_fastE_p04 : forall s fuel base n, zscanN s fuel base n = HexScanFast.gscanN (HexScanFast.byte_zero s) fuel base n.
-Proof. intros s fuel. induction fuel as [|f IH]; intros base n; cbn [zscanN HexScanFast.gscanN]; [reflexivity|]. rewrite !IH. reflexivity. Qed.
+Lemma zscanN_fastE_p04 : forall s fuel base n, zscanN s fuel base n = HexScanFastAnd2More.HexScanFast.gscanN
+  (HexScanFastAnd2More.HexScanFast.byte_zero s) fuel base n.
+Proof. intros s fuel. induction fuel as [|f IH]; intros base n; cbn [zscanN HexScanFastAnd2More.HexScanFast.gscanN];
+  [reflexivity|]. rewrite !IH. reflexivity. Qed.
 
 Section CANSEC1. Context {rc : runConstT}.
 Section B.
@@ -179,7 +263,8 @@ Section B.
   Qed.
 
   Lemma aia_scan : zscanN Tgt_zlib_uncompress2_fuzzer_both_seg_bytes_003 64 (Z.to_N (AIA_BASE - SEG3)) (Z.to_N AIA_SIZE) = true.
-  Proof. rewrite zscanN_fastE_p04. apply HexScanFast.zscanN_of_I; [vm_cast_no_check (eq_refl true) | vm_compute; reflexivity]. Qed.
+  Proof. rewrite zscanN_fastE_p04. apply HexScanFastAnd2More.HexScanFast.zscanN_of_I; [vm_cast_no_check (eq_refl true) |
+    vm_compute; reflexivity]. Qed.
 
   Theorem aintal_init : aintal false m.
   Proof.

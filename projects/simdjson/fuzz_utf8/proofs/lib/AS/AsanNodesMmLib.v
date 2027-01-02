@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the mmap checks take the placement-decline premise (never declined at the NULL hint), the checker invariant's ceiling, vDSO, reserved-ledger and channel-reader fields are carried through the grant and slice steps over the launch's vDSO pair, grants are Linux's placement at the NULL hint in the free gap below GAP_CEIL, and every node proves RomBase.sys_rob (calls that read no memory). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -20,7 +21,7 @@ From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.AS Require Import
   AsanAcct AsanAcctShape AsanPlacement BackingAlgebra MmapSim RefNodes Gap04.  (* [comment removed for export] *)
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.AS Require Import AxSymExec3 AxSymExec3Sound AxSymRun3 AsanPlanCore AsanPlan AsanPlanSound.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.AS Require Import AsanCeil.  (* [comment removed for export] *)
-From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.AS Require Import RomBase.
+From OSSVerify.Proofs.simdjson.fuzz_utf8.lib Require Import Common.RomBase.
 (* [comment removed for export] *)
 Unset Lia Cache.
 Unset Nia Cache.

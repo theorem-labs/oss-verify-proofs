@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YD1f.v, with its module paths changed and its addresses moved to omx-clap-core/fuzz_state's ASan+UBSan build (fuzz_state.asan-ubsan). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack; the start-up certificate per CONFIG_RSEQ flag with states computed in the build); with libreac/fuzz_boxreg's repair of its copy of this file (its proofs/lib/B/AD1f.v). *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -22,6 +24,8 @@ Local Set Warnings "-abstract-large-number".
 Import AX2. Import AX2B. Import AX2S. Import APC. Import APG. Import APSG.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 Open Scope Z_scope.
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma tfib_holes_imgsh : forallb (fun ch => kn_vis TFIB ch (ELit 0) 0x7fffa000 0xbda00) HS_tfib_list_all = true.
 Proof. vm_compute. reflexivity. Qed.
 Section c. Context {fx : YK11.FPState}.

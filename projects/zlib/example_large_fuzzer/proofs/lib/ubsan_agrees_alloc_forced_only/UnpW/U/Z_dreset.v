@@ -1,3 +1,9 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: the licence lines above are added from the deleted file
+   projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/U/Z_dreset.v,
+   SHA-256 bc0e58ee9cb7bcc2acd94e54287ed890e63661a996c8dd787a560a424b896002, with the same code but for load lines. *)
 (* reloc-zl14c *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.

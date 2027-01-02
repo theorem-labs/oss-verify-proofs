@@ -1,10 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma vm_only_alloc_top, which no proof uses, is taken out; comments are
+   brought up to date. *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Lib Require Import PropExec MState ITree Nodes Decode.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import Prelim Monad STree Malloc KInv PState.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import Prelim Monad.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import Malloc KInv PState.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -32,10 +36,10 @@ Record KL (L : mled) (pbrk : Z) (mo : Model) : Prop := mkKL {
   kl_minv : minv mo;
   kl_halt : m_halted mo = None;
   kl_wf : vmwf (vm_maps (m_vmmaps mo));
-  (* LPS : the ledger is the image's reservations [R0] (what the heap's
+  (* the ledger is the image's reservations [R0] (what the heap's
      ghost [ld_resv] knows, below [start_brk]) followed by the vDSO pair [rx]
      ([State.init_reserved]): at most two entries and 20 pages, at or above
-     [start_brk + 4 pages]. See recipes/artm-vdso-ledger.md. *)
+     [start_brk + 4 pages]. *)
   kl_resv : exists R0 rx, vm_reserved (m_vmmaps mo) = R0 ++ rx /\ ld_resv L = map wwZ R0
       /\ (forall e, In e R0 -> ehi e <= bv_unsigned (vm_start_brk (m_vmmaps mo)))
       /\ (forall e, In e rx -> bv_unsigned (vm_start_brk (m_vmmaps mo)) + 4 * PGSZ <= elo e)
@@ -74,7 +78,7 @@ Record KL (L : mled) (pbrk : Z) (mo : Model) : Prop := mkKL {
       | BPDead => True
       end;
   kl_atop : ld_atop L = alloc_top (m_vmmaps mo);
-  (* LPS : every mapping is free of the reserved ledger (placement grants only
+  (* every mapping is free of the reserved ledger (placement grants only
      [region_free (vm_reserved ++ vm_maps)] ranges), and the vDSO pair [check_mprotect]
      tests is part of that ledger. Together: a range inside a mapping misses the pair. *)
   kl_mres : forall e, In e (vm_maps (m_vmmaps mo)) -> region_free (vm_reserved (m_vmmaps mo)) (fst e) (snd e) = true;
@@ -147,13 +151,12 @@ Proof.
 Qed.
 
 (* with_vdso keeps every field KL reads (maps, kernel, halt state); minv does not
-   read the vDSO field. The run starts at with_vdso of init_model (TopLevel mo0 at ). *)
+   read the vDSO field. The run starts at with_vdso of init_model (TopLevel mo0). *)
 Lemma KL_with_vdso : forall L pbrk v mo, KL L pbrk mo -> KL L pbrk (with_vdso v mo).
 Proof. intros L pbrk v mo K. destruct K. constructor; assumption. Qed.
 
-(* KL at the launch, from KL_resv_init and KL_vin_init. The one launch proof of
-   this lineage's ledger: Spec/ModelInv GI_init and Spec/LB_Init QI_init both apply it. R is the ledger's reserved
-   list, given as an equation so that callers can pass Lib/Image reservedZ (which unfolds to map wwZ). *)
+(* KL at the launch, from KL_resv_init and KL_vin_init: Spec/ModelInv GI_init and Spec/LB_Init QI_init both apply it. R is the
+   ledger's reserved list, given as an equation so that callers can pass Lib/Image reservedZ (which unfolds to map wwZ). *)
 Lemma KL_init : forall segs brk0 mbase sp lim inp R atop pbrk,
   R = map wwZ (segments_reserved segs) ->
   valid_brk segs brk0 -> 0 < reserved_top (segments_reserved segs) ->
@@ -206,8 +209,6 @@ Definition ev_step_post (L : mled) (e : ev) (G : PState -> Model -> Prop) (s0 : 
 
 Lemma vm_only_init_sp : forall m m', vm_only m m' -> vm_init_sp (m_vmmaps m') = vm_init_sp (m_vmmaps m).
 Proof. intros m m' (_ & _ & _ & _ & _ & _ & H & _). exact H. Qed.
-Lemma vm_only_alloc_top : forall m m', vm_only m m' -> alloc_top (m_vmmaps m') = alloc_top (m_vmmaps m).
-Proof. intros m m' H. unfold alloc_top. rewrite (vm_only_init_sp _ _ H). reflexivity. Qed.
 Lemma alloc_top_of_init_sp : forall h h', vm_init_sp h' = vm_init_sp h -> alloc_top h' = alloc_top h.
 Proof. intros h h' H. unfold alloc_top. rewrite H. reflexivity. Qed.
 

@@ -5,14 +5,14 @@
    fmemopen(g_said, 4096, "w") -- the proof of lib/A/Rt/LinkFoSpec.v's afmemopen_w_spec at the musl entry
    LA_FMEMOPEN 0x96a1c, with ra = LA_FM_MALLOC_RA 0x96ab8 and __strchrnul's window [0x10360, 0x10380).
 
-   proves function fmemopen (reuse search: origin/main, origin/ossv/recipes, origin/ossv/candidates, origin/release/pau-projects-recipes / `proof-index fmemopen`)
-   proves function __ofl_add (reuse search: origin/main, origin/ossv/recipes, origin/ossv/candidates, origin/release/pau-projects-recipes / `proof-index __ofl_add`)
-   proves function __ofl_lock (reuse search: origin/main, origin/ossv/recipes, origin/ossv/candidates, origin/release/pau-projects-recipes / `proof-index __ofl_lock`)
-   proves function __ofl_unlock (reuse search: origin/main, origin/ossv/recipes, origin/ossv/candidates, origin/release/pau-projects-recipes / `proof-index __ofl_unlock`)
-   proves function __lock (reuse search: origin/main, origin/ossv/recipes, origin/ossv/candidates, origin/release/pau-projects-recipes / `proof-index __lock`)
-   proves function __unlock (reuse search: origin/main, origin/ossv/recipes, origin/ossv/candidates, origin/release/pau-projects-recipes / `proof-index __unlock`)
+   proves function fmemopen (reuse search: origin/main, working branches / `proof-index fmemopen`)
+   proves function __ofl_add (reuse search: origin/main, working branches / `proof-index __ofl_add`)
+   proves function __ofl_lock (reuse search: origin/main, working branches / `proof-index __ofl_lock`)
+   proves function __ofl_unlock (reuse search: origin/main, working branches / `proof-index __ofl_unlock`)
+   proves function __lock (reuse search: origin/main, working branches / `proof-index __lock`)
+   proves function __unlock (reuse search: origin/main, working branches / `proof-index __unlock`)
 
-   PORTED from libreac/fuzz_pcap's released walk lib/A/Stdio/PFmemopenMW.v (origin/ossv/recipes), through its
+   PORTED from libreac/fuzz_pcap's released walk lib/A/Stdio/PFmemopenMW.v (a working branch), through its
    copy relocated to link's addresses (internal path (internal record, sha256 ae5097763714)):
    the six symbolic runs, the three callee contracts, the journal and the helpers are the donor's;
    the mode arm, the strchr results, the image facts and the post are link's.

@@ -3,6 +3,9 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YE37.v, with its module paths changed and its addresses moved to omx-clap-core/fuzz_state's ASan+UBSan build (fuzz_state.asan-ubsan). *)
 (* Modified by Theorem Labs, 2026-10: the ASan globals table and its shadow are fuzz_state.asan-ubsan's own, read from asan_globals 0xa4500..0xa4d80: 34 descriptors of 64 bytes, of which 30 have beg in .rodata, 0x20ea0 (size 0x17, redzone 0x40) .. 0x21300, module name 0x20fe0 or 0x21320. cgif had exactly three .rodata globals and they were its output-file strings ('/tmp/out.gif', 'wb', ';'), which this image does not have; its table was 192 bytes, so the donor's single 192-byte region and its 24 shadow bytes do not describe this image. The shadow windows are the globals' span 0x7fffc1d4 .. 0x7fffc264 (0x20ea0 .. 0x21320) and the table's 0x8000c8a0 .. 0x8000c9b0. _ZN6__asanL14mu_for_globalsE is 0xa5cf0 and common_flags_dont_use + 120 is 0x139fe0. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; a name is unfolded through the goal, not in the hypothesis, so that the
+   kernel does not compute the unfolded side. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -24,6 +27,8 @@ Open Scope Z_scope.
 Section d. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Notation tbl2 := tbl_x213 (only parsing).
 Notation tbl2_ok := tbl_x213_ok (only parsing).
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition x2_rodata : list (Z * Z * list (Z * N * Z)) :=
 [ (0x103c0, 8, [(0, 8%N, 0xafffff00000fffff)]);
 (0x9fbf0, 72, [(0, 8%N, 0x137ee0); (8, 8%N, 0xa1ac8); (16, 8%N, 0x139f68); (24, 8%N, 0xa5c38); (32, 8%N, 0xa8438);
@@ -148,14 +153,15 @@ Hypothesis MU0 : forall ly, cell_lookup (Tfib_const ly) (ANum 0xa5cf0) = Some (A
 Lemma rodata_ok : forall ly S (H : word -> bool) mem E,
 ARm B ly S (aview tfibsegs H mem) -> Forall (region_ok tfibsegs E (mrestrict H mem)) (map ro_region x2_rodata).
 Proof.
-intros ly S H mem E HM. pose proof (rodata_chk_true ly) as Hc. unfold rodata_chk in Hc.
+intros ly S H mem E HM. pose proof (rodata_chk_true ly) as Hc. revert Hc; unfold rodata_chk; intros Hc.
 rewrite forallb_forall in Hc. apply Forall_map. apply Forall_forall. intros [[base sz] cs] Hin.
-specialize (Hc _ Hin). cbn [fst snd] in Hc. apply andb_prop in Hc as [Hc Hcs]. apply andb_prop in Hc as [H0 Hhi].
+specialize (Hc _ Hin). revert Hc; cbn [fst snd]; intros Hc. apply andb_prop in Hc as [Hc Hcs].
+apply andb_prop in Hc as [H0 Hhi].
 apply Z.leb_le in H0. apply Z.leb_le in Hhi.
 unfold ro_region, region_ok. cbn [fst snd YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi YP09.r_chunks base_val].
 split; [lia|]. split; [lia|]. split; [intros o Ho; exfalso; lia|].
 rewrite forallb_forall in Hcs. apply Forall_map. apply Forall_forall. intros [[off n] v] Hc'.
-specialize (Hcs _ Hc'). cbn [fst snd] in Hcs.
+specialize (Hcs _ Hc'). revert Hcs; cbn [fst snd]; intros Hcs.
 apply andb_prop in Hcs as [Hcs H4]. apply andb_prop in Hcs as [Hcs H3]. apply andb_prop in Hcs as [H1 H2].
 apply Z.leb_le in H2. apply Z.ltb_lt in H3. apply Z.leb_le in H4.
 unfold ro_chunk. cbn [fst snd].
@@ -176,7 +182,7 @@ Qed.
 Lemma shbytes_present : forall ly S (H : word -> bool) mem a,
 ARm B ly S (aview tfibsegs H mem) -> In a x2_shbytes -> exists b, mbyte tfibsegs (mrestrict H mem) a = Some b.
 Proof.
-intros ly S H mem a HM Hin. pose proof (shbyte_chk_true ly) as Hc. unfold shbyte_chk in Hc.
+intros ly S H mem a HM Hin. pose proof (shbyte_chk_true ly) as Hc. revert Hc; unfold shbyte_chk; intros Hc.
 rewrite forallb_forall in Hc. specialize (Hc a Hin). cbn beta in Hc.
 apply Bool.orb_prop in Hc as [Hz|Hc]; [exact (zb_present ly S H mem a HM Hz)|].
 destruct (cell_lookup (Tfib_const ly) (ANum a)) as [[e w av]|] eqn:HL; [|discriminate].

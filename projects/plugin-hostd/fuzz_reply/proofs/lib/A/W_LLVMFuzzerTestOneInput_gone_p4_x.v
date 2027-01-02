@@ -567,7 +567,7 @@ Proof.
   apply (gp4_prefix_kept cx m W W' mem mem' _ HPF). intros a Ha. apply KF. lia.
 Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): GP4 over the cut journal at a world relation R (base_x's GC1_xR / GT0_xR).
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): GP4 over the cut journal at a world relation R (base_x's GC1_xR / GT0_xR).
    The phase's one call, check_no_loss_read, keeps its STRICT spec CNLR (a leaf: it frees nothing), so the phase stays
    strict SRr over the R journal: the strict SRr_bind at CNLR, the callee's (strict) journal lifted to R by
    ajournal_gx_xR_mono (WLE_R) and composed with the caller's by ajournal_gx_sub_xR (R_trans).  The runs are

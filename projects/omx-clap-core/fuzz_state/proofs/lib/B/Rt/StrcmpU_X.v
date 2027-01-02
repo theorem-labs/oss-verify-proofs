@@ -1,6 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment, for the shared proof library. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Written by Theorem Labs, 2026-10, for omx-clap-core/fuzz_state's ASan build (image B, fuzz_state.asan-ubsan sha256
    5ac5ce0954f87e2d050c481b7b0599cfd55ef554eadc008e51491f44c053d204): the s1 range check of ___interceptor_strcmp
    (0x42cfc -> 0x42d68, lib/B/Rt/StrcmpChkX.scx_check_srr) restated over FSupoison.ARU for any set U of user-poisoned heads, for
@@ -36,7 +40,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A Require FSupoison.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A Require Import FSuwalk.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YI14 YI16.
 Import ListNotations.
-(* SINK GUARD (FSH_Gen.v:50-52): a SUCCESS here means a wrong sink instance resolved. *)
+(* SINK GUARD (FSH_Gen.v:55-57): a SUCCESS here means a wrong sink instance resolved. *)
 Fail Definition probe_SK : Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : Reusable.YI14.sink_syms := _.
 Unset Lia Cache. Unset Nia Cache.

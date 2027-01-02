@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the reserved ledger, the CONFIG_RSEQ flag and the stack-top bound of the entry block). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.openssl.bignum.lib.BgLib Require Import ImageBgA.
 
@@ -225,9 +226,9 @@ Proof.
      so [Hs2] was conjuncts 13..20 bundled and [Hs1] was conjunct 12 -- [v_uid], not
      the sp_window bound the name claims.  [eb_facts] (VCommon/Ax/AxEntryRel.v:88-101)
      has exactly twenty top-level conjuncts; the sp facts are 18 and 19.  The pattern
-     below is the one bndiv's AxA|AxB/AxExportL.v:234 carries, and a farm round
+     below is the one bndiv's AxA|AxB/AxExportL.v:235 carries, and a build-cluster round
      BUILT those two files with it.  It also keeps the facts the [lia] at :236 reads:
-     a farm round reported :236 characters 93-96 "No applicable
+     a build-cluster round reported :236 characters 93-96 "No applicable
      tactic" there, and an anonymous slot DISCARDS its hypothesis rather than merely
      leaving it unnamed, which is what took the stack-gap and envc bounds out of the
      context. *)

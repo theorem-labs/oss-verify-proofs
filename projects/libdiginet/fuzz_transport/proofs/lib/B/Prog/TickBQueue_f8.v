@@ -7,6 +7,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/B/Prog/reac_box_name_seg_rel.v, with its module paths, module names and numbers changed; 706 of its 765 lines of code are new or changed and 1865 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/on_announce_seg_tail.v, with its module names and numbers changed; 141 of its 212 lines of code are new or changed and 694 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/TickQueue_f8.v, with its module paths, module names and numbers changed; 37 of its 215 lines of code are new or changed and 34 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* TickBQueue_f8: the last segment of the queue piece of diginet_session_tick's image-B walk (fuzz_transport.asan-ubsan
    0x8909c), tq_f8 : tick_epi_at -> tq_f8_at (TickBQueue_kit.v), code +0x834 .. +0x840 (0x898d0 .. 0x898dc): a1 = 186,
    a0 = s6 (the body's shadow address, the frame's shadow byte 20), `jal __asan_set_shadow_f8` (+0x83c; the bundle's
@@ -54,7 +56,7 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.TransportGB.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TI := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TImg.

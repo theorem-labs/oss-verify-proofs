@@ -4,12 +4,12 @@
    pf_family_ro) states the format and the arguments over the harness's reader
    `aview tfibsegs H mem`: fmt_at for the format, words_at for the va_list words, pf_args_asan per
    argument and pf_args_slack for the word past each string.  The released GXA statement
-   (lib/CJ/RL/GXA/G_vfprintf_snf.v:194 vfprintf_snf_a_stmt) asks instead, over the CJ store
+   (lib/CJ/RL/GXA/G_vfprintf_snf.v:199 vfprintf_snf_a_stmt) asks instead, over the CJ store
    `cjstore H mem` at the image N_img_asan:
      bytes_at img_segs m A (zb fmt), Forall (0 <= c < 256) fmt   the format, its NUL included
-     va_area m VA slots                                           (G_pop_arg.v:456)
-     GXI.args_ok Fp lo 0 CK 16 D dn m lo q lo slots args          (GX/G_printf_core_common.v:281)
-     args_pf m slots args, inside vf_snf_guard                    (G_vfprintf_snf.v:90)
+     va_area m VA slots                                           (G_pop_arg.v:458)
+     GXI.args_ok Fp lo 0 CK 16 D dn m lo q lo slots args          (GX/G_printf_core_common.v:283)
+     args_pf m slots args, inside vf_snf_guard                    (G_vfprintf_snf.v:192)
    This file gives each from the shared premises.
 
    args_ok_of_pf_args_asan takes two premises the brief's statement did not have, each the weakest
@@ -27,7 +27,7 @@
    app_mem_of_amem_range, not from its pf_rng_of_view: that lemma asks amem_range w (|s| + 1 + 8),
    one byte more than pf_args_slack gives when w + |s| = 7 mod 8 and the string ends 9 bytes below
    kLowMemEnd or kHighMemEnd; pf_rng itself reads only up to w + |s| + 7 (amem_str_tail). *)
-(* Modified by Theorem Labs, 2026-10: c-libc-stdio's copy for fuzz_preset image A (L3-V2, the GXA seam over ARx, helper H2; parent c-libc-stdio 15:0xZ, split scratch/vfp/SEAM-SPLIT.txt) of proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamFam.v: module paths fuzz_manifest -> fuzz_preset; the image record RT_IImgA.A_img -> preset's rebuilt-pin lib/CJ/RL/I/IImgA.v N_img_asan (c-libc-str); FMsnprintfPf -> Reusable/FMsnprintfPf (same content); FMsnprintfShared -> Reusable/PSnpShared + PSnpPfFam (fmt_at, pf_arg_asan, str_end: FMsnprintfShared.v:42-69); FMgxaSeamPf -> Reusable/PSnpSeamPf; FMgxaSeamBase / Def / Shadow / Cells -> A/PSnpSeamBase / PSnpSeamDef / PSnpSeamShadow / PSnpSeamCells. SnpxDefs' Pf change (parent 15:1xZ): args_ok_of_pf_args_asan / args_pf_of_pf_args_asan take the GXA argument list pa with Forall2 pt_parg_rel args pa (PSnpSeamPf) and conclude at pa where fm has map pt_parg args; the new PA_u arm (%04x's unsigned int) is pf_arg_asan's AInt facts. No AR, no U, no numeral. Runtime-option cells (c-omx-hpreset 15:22Z): this file holds no walk and reads no option cell. The sentences above name fm's files. *)
+(* Modified by Theorem Labs, 2026-10: a Theorem Labs lane's copy for fuzz_preset image A (L3-V2, the GXA seam over ARx, helper H2; parent a Theorem Labs lane 15:0xZ, split scratch/vfp/SEAM-SPLIT.txt) of proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamFam.v: module paths fuzz_manifest -> fuzz_preset; the image record RT_IImgA.A_img -> preset's rebuilt-pin lib/CJ/RL/I/IImgA.v N_img_asan (a Theorem Labs lane); FMsnprintfPf -> Reusable/FMsnprintfPf (same content); FMsnprintfShared -> Reusable/PSnpShared + PSnpPfFam (fmt_at, pf_arg_asan, str_end: FMsnprintfShared.v:42-69); FMgxaSeamPf -> Reusable/PSnpSeamPf; FMgxaSeamBase / Def / Shadow / Cells -> A/PSnpSeamBase / PSnpSeamDef / PSnpSeamShadow / PSnpSeamCells. SnpxDefs' Pf change (parent 15:1xZ): args_ok_of_pf_args_asan / args_pf_of_pf_args_asan take the GXA argument list pa with Forall2 pt_parg_rel args pa (PSnpSeamPf) and conclude at pa where fm has map pt_parg args; the new PA_u arm (%04x's unsigned int) is pf_arg_asan's AInt facts. No AR, no U, no numeral. Runtime-option cells (a Theorem Labs lane 15:22Z): this file holds no walk and reads no option cell. The sentences above name fm's files. *)
 (* Modified by Theorem Labs, 2026-10: image B twin (fuzz_preset.asan-ubsan f8f98a95) of lib/A/PSnpSeamFam.v, by the unit's image-B convention (lib/AU/FCxA.v's rule, as lib/AU/PSnpSeamBase.v): the image record CJ.RL.I.IImgA.N_img_asan -> CJ.RL.I.IImgB.N_img_asan, the image-A core A<x> -> image B's Y<x> (lib/Reusable), the PSnp seam files lib/A -> lib/AU. No image literal. Sentences above that name image A or fm describe the A twin. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import

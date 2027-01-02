@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the mmap decline premise place_declined_b; the robustness of each node's system call over a larger read-only backing (RomBase.sys_rob), which the walk's nodes now ask, proved at each node). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 From OSSVerify.Proofs.spirv_tools.spvtools_binary_parser_fuzzer.lib Require BvWfKernel.
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -454,7 +455,7 @@ Qed.
 
 (* MOVED UP FROM :526 (text unchanged, statement and proof character-identical).
    It was declared BELOW its own first use - :455, :461, :492 and :497 all sit in
-   [nspurious_iff] and [srz_svc_fam] below - which is the farm's "The variable
+   [nspurious_iff] and [srz_svc_fam] below - which is the build cluster's "The variable
    nstep_evs_nil was not found in the current environment" at :455.  A forward
    reference, not a model change: [nstep]'s first component has always been the
    empty-event fact, and the two other trees that use this lemma call it from

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the point inside segment LH of LLVMFuzzerTestOneInput's ASan+UBSan walk (plugin-hostd/fuzz_command image B, 0x86530) where the three header cases join (0x866bc), the B twin of lib/A/Prog/LLVMFuzzerTestOneInput_s22.v, in the form of proofs/cgif/cgif_file_fuzzer/lib/A/ACh6.v (a segment statement: from a point of the function to its return, under the entry's context). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -13,8 +14,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YC5d
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv CommandModel.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YCfn.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtString.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable CmdSyms CmdList CmdPa CmdBase CmdRep
-  CmdObj CmdRo CmdGlob.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa A.Prog.CmdBase B.Prog.CmdRep
+  B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdGlob.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import LLVMFuzzerTestOneInput_c
   LLVMFuzzerTestOneInput_defs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require SlotSpec.

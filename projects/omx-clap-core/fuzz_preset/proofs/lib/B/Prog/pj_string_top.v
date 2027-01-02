@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10: pj_string of fuzz_preset's asan-ubsan image (B 0x87208, 49 instructions; preset_file.c
    :406-411): the kit's text tpj_string_specX
    (lib/A/PRH_FnPj.v: ENTRY-keyed, no DW, the run keyed on ReaderRes.jr_strtod, the entry premise
@@ -357,7 +358,7 @@ End p.
 (* ---- THE SUPPLY at check_round_trip's entry (anti-vacuity): the run premise of tpj_string_specX holds of the model
    run at the rewrite's pj_string, from check_round_trip's own run premise over PresetReqAt.round_trip (JObj ms): the
    rewrite's events come after the two round_trip_text runs and pj_free (&doc) (split by PRH_Base.prh_run_at_app_iff),
-   and their head is pj_string's (the prhPj_string_evs_supply, PRH_FnPj.v:296; the chosen failure
+   and their head is pj_string's (the prhPj_string_evs_supply, PRH_FnPj.v:322; the chosen failure
    needs nothing: prhPj_string_evs is [] there). The head width cf_head = HEAD is 16 = 16 at CfParams_preset
    (pjs_head_preset). ---- *)
 Section s. Context {cp : CfParams}.

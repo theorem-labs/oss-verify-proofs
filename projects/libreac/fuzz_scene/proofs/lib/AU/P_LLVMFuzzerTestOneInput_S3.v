@@ -4,6 +4,7 @@
    LLVMFuzzerTestOneInput: ONE turn of the whole_transfer loop, 0x82eac .. 0x82f6c, on the image
    fuzz_scene.asan-ubsan (sha256 e98b1ed286c1aa5c3d558cb2069011d2413d58b2122f741531364382a528833f). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 
 (*   The statement proved here is `seg_S3_turn_stmt` of lib/AU/P_LLVMFuzzerTestOneInput_seg.v, at the geometry table
    `scene_geom_asan_ubsan` of that same file, with scene's own sink head passed explicitly (gate 6h).  Nothing of the
@@ -33,17 +34,17 @@ From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d.
 (* gate 6o: in lib/AU only the image-differing modules come from lib.AU -- here YCbq, YC5d, YE01, YCbp. *)
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YCbq YC5d.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import Reusable.YCbq AU.YC5d.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YO09 YE00.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YE01 YCbp.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import Reusable.YE01 AU.YCbp.
 (* YK06 is NOT imported: it carries a second `alloc_ceiling` (and a second `alloc_ceiling_val`), and importing it
    after YM05 would make the unqualified name in this file a different constant from the one the cut speaks
    about. *)
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YM05 YG0s YG0q.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Prog Require Import SceneBlock SceneTM.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import PaTable PaSym PaRun PaShadow.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaRun A.Prog.PaShadow.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import SceneSyms SceneList SceneAddr ScenePa SceneImg.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import PaJournal ScenePaLib SceneBase SceneRo SceneFrame YC85.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import AU.Prog.PaJournal AU.Prog.ScenePaLib AU.Prog.SceneBase A.Prog.SceneRo AU.Prog.SceneFrame AU.Prog.YC85.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import P_LLVMFuzzerTestOneInput_ctx P_LLVMFuzzerTestOneInput_seg.
 (* the two program callees of the turn, by the names their owners gave them:
    reac_ctrl_build_scene_step (a Theorem Labs lane) and check_step (a Theorem Labs lane). *)
@@ -293,7 +294,7 @@ split; [exact Hal | lia].
 Qed.
 
 (* ---- The two UBSan trap edges of the turn, decided from the cut alone (a Theorem Labs lane's TWINMAP.md:152-153, rows 76-77
-   of a Theorem Labs lane's SCENE-U.md).  Neither is reachable, so the turn never leaves through 0x83234. ---- *)
+   of a Theorem Labs lane's working note, not in this delivery).  Neither is reachable, so the turn never leaves through 0x83234. ---- *)
 
 (* 0x82f28 `bltu a0,s6`, with a0 = [s1+0x50] = 2^64 - 1 - again (hoisted at 0x82e90-0x82e98) and s6 = got:
    the memcpy destination again + got would have to wrap. *)
@@ -3010,7 +3011,7 @@ Local Ltac s3t_rd HS r H :=
   end.
 
 (* ---- Run B, 0x82f48 .. the back edge 0x82f6c: the five re-poison stores into blk.i's shadow cells, seated with
-   the frame-shadow window [sh F + 4, sh F + 9) and NO chunks (a Theorem Labs lane's SHADOW-SPEEDUP.md, fast form), with
+   the frame-shadow window [sh F + 4, sh F + 9) and NO chunks (a Theorem Labs lane's working note, not in this delivery, fast form), with
    atom 19's range as s3_run_build seats it. ---- *)
 Definition s3t_ssB : sstate :=
 mkSS 0x6a4 sr_atoms [YP09.mkRegion (Some 19%nat) 4 9 4 9 []] None (mkFacts [(19%nat, S3_F19)] [] []).

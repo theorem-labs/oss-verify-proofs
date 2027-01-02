@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10 (--patch, reac-pw/fuzz_rate): this unit's lib/Reusable/YImgTop.v states IMG_LO / IMG_TOP in fuzz_scene's notation form (only parsing: they are the numerals 0x10000 / 0x5fa000), which unfold cannot name, so the names YImgTop.IMG_LO and YImgTop.IMG_TOP are dropped from the unfold lists of fuzz_knock's text; nothing else changes. The two .got comments name rate's loads (ld at 0x8076c / 0x80768 in LLVMFuzzerTestOneInput, auipc at 0x80760 / 0x80764) in place of knock's pcs. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/A/ACeh.v (donor image sha256 61768cf4739b), with its module paths changed and its addresses moved to reac-pw/fuzz_rate's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: the comment on lib_const_addr says that its measurement and its .got slots 0x965d0 and 0x96628 are fuzz_knock's, gives this file's A_GOT_shadow and A_GOT_uar, and says that lib_const_addr is False here as fuzz_rate's own measurement in A/ACeg.v finds; the comment on in_ro_tfa gives this image's bounds from A/AB1w.v where it gave fuzz_knock's, and Theorem Labs lanes stand for internal names; the 2026-10 line that says the file was copied from cgif_file_fuzzer's A/ACeh.v with its image constants relocated to libreac/fuzz_knock's asan image is, word for word, a 2026-10 line of fuzz_knock's A/ACeh.v and describes that file, whose values it quotes, from which this file was copied with fuzz_rate's addresses, as the 2026-10 line that names fuzz_knock's A/ACeh.v as its source says; here the image bounds are this unit's YImgTop.v's 0x10000 and 0x5fa000, and no unfold names YImgTop.IMG_LO or YImgTop.IMG_TOP, as the --patch line says; fuzz_knock's file at the copy had this file's timeout 30 arm in shok_auto_with, which its file at main no longer has; the line numbers in the 2026-10 line that says the file was copied from cgif_file_fuzzer's A/ACeh.v are that file's, not this file's: they place A_GOT_shadow to A_uar_glob, lib_const_addr, the read-only range of in_ro_tfa, TFIB_IMG_LO, TFIB_IMG_END and the uses of the image bounds where that file has them. *)
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
@@ -30,14 +31,17 @@ Lemma SB_SHADOW_OFF : SB = SHADOW_OFF. Proof. reflexivity. Qed.
    0x103b0 is the 8-byte .rodata constant 02 01 01 01 01 01 01 01, which knock's .rodata does not hold (cgif 0x103a0-0x103c0
    = ffff0f0000ffffaf 0000000000006003 0201010101010101 bf5d3dcd92a31802; knock 0x10390-0x103a8 = ffff0f0000ffffaf
    0000000000006003 bf5d3dcd92a31802); the .got slots 0x9ec10/0x9ec18/0x9ec20 hold cgif library code pointers 0x81404,
-   0x84178, 0x84894. Knock's own set is EMPTY by measurement, not by relocation: every pc-relative reference (auipc +
-   addi / load / store) of knock's four program functions LLVMFuzzerTestOneInput 0x7eed0, reac_knock_init 0x7f44c,
-   reac_knock_heard 0x7f4e8, reac_knock_step 0x7f570, decoded with capstone on fuzz_knock.asan sha256 61768cf4739b...
-   (symbols of the unstripped twin fff563b30957...), loads no .rodata constant: the only data cells they read are the
-   .got slots A_GOT_shadow 0x965d0 and A_GOT_uar 0x96628 above, and the one .rodata address they form, 0x1e6a5 (ASan's
-   frame descriptor string `1 32 40 4 k:56`, addi at 0x7ef98), is only stored to the ASan frame header (sd at 0x7efa4),
-   never loaded (h-small-a9 and h-rw-kno-6; the stored 0x1e6a5 by h-rw-ide-5 and h-small-a9, 2026-10-29). Hence
-   lib_const_addr is False. *)
+   0x84178, 0x84894. The measurement that follows is fuzz_knock's, of fuzz_knock's asan image: there the set is EMPTY
+   by measurement, not by relocation: every pc-relative reference (auipc + addi / load / store) of knock's four program
+   functions LLVMFuzzerTestOneInput 0x7eed0, reac_knock_init 0x7f44c, reac_knock_heard 0x7f4e8, reac_knock_step
+   0x7f570, decoded with capstone on fuzz_knock.asan sha256 61768cf4739b... (symbols of the unstripped twin
+   fff563b30957...), loads no .rodata constant: the only data cells they read are that image's .got slots of the
+   shadow base and of the uar flag, 0x965d0 and 0x96628, and the one .rodata address they form, 0x1e6a5 (ASan's frame
+   descriptor string `1 32 40 4 k:56`, addi at 0x7ef98), is only stored to the ASan frame header (sd at 0x7efa4),
+   never loaded (two independent measurements by Theorem Labs lanes; the stored 0x1e6a5 by two Theorem Labs lanes,
+   2026-10-29). So fuzz_knock's lib_const_addr is False. In this file A_GOT_shadow and A_GOT_uar are 0x9be70 and
+   0x9bec8, and lib_const_addr below is False too, as fuzz_rate's own measurement of this image in A/ACeg.v finds:
+   the only .got words its program loads are those two runtime words. *)
 Definition lib_const_addr (a : Z) : Prop := False.
 Record TfibLib (B : asyms) : Prop := {
 tl_code : as_code B = Tfib_code;
@@ -58,7 +62,7 @@ split; apply memZL_In; vm_compute; reflexivity.
 Qed.
 Definition in_ro_tfa (a : Z) : Prop :=
 (exists s, In s tfibsegs /\ seg_writable s = false /\ Z.of_N (seg_base s) <= a < Z.of_N (seg_base s) + Z.of_N (seg_size s))
-\/ (0x9b6e0 <= a < 0x9cb68).   (* knock asan .data.rel.ro start 0x96070 .. .got end 0x972c8 (section headers), not all of PT_GNU_RELRO 0x96040..0x98000 *)
+\/ (0x9b6e0 <= a < 0x9cb68).   (* this image's .data.rel.ro start .. .got end: A/AB1w.v's tfib_data_rel_ro_lo and tfib_got_hi *)
 Definition arodata_ok (B : asyms) (rd : reader) : Prop :=
 forall a, in_ro_tfa a -> ~ Exists (in_zr a) (as_owned_static B) -> ~ (as_errno B <= a < as_errno B + 4) ->
 rd a = option_map (fun b : byte => bv_unsigned b) (seg_rom tfibsegs (Z_to_bv 64 a)).

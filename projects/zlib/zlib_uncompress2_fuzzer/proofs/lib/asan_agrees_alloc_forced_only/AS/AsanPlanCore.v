@@ -1,31 +1,47 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentence loads Common/PropExec.v in place of a deleted copy
+   of the same code; lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions after its
+   Requires); Proof using lines that clear unused section variables on 78 section lemmas. Addresses of these builds
+   written as names of their symbol modules, Symbols.Asan and Symbols.AsanUbsan, with offsets. *)
+(* Modified by Theorem Labs, 2026-12: node_droprange and mmap_null call versions of kn_havoc and kn_grant_filter that
+   compute the facts' table once (kn_havocM and the new kn_grant_filterM, proved equal in kn_grant_filterM_eq). *)
+(* Modified by Theorem Labs, 2026-12: 1 comment is reworded. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AS/AsanPlanCore.v, SHA-256
+   213b35329481491e9c06cc02bece5c850b6c078b456ad32dcb6a91c72559003a; addresses, sizes and names are this target's;
+   without the part that only one build uses, which has a file of that build; names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
+(* AS/AsanPlanCore: this library's text, with the edits that linux-process-semantics made to theories/Common/AsanPlanCore.v *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import PropExec.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AxSymExec3 AxSymExec3B.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import PropExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AxSymExec3And3More
+  AxSymExec3B.
+Import AxSymExec3And3More.AxSymExec3 AxSymExec3B.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Import ZArithSel.
 Module APC.
 Import AX2. Import AX2B.
 
 
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Definition TOPMAX : Z := 0x7fffff800000.
 Definition KHI : Z := 0x10007fff8000.
 Definition MID_LO : Z := 0x7fff7000.
 Definition FLOOR : Z := KHI.
-Definition GAP_CEIL : Z := 0x7fff7f800000.
 Definition CEIL : Z := 0x7fff7f800000.
 Definition MBASE_MIN : Z := 0x154555557000.
 Definition STK_OFF : Z := - 0x800000.
 Definition STK_LEN : Z := 0xC00000.
-Definition STK_VLEN : Z := 0x800000.
 Definition STK_WTOP : Z := 0x800000000000 - STK_OFF.
 Definition STK_WMAX : Z := 0x800000000000 - STK_OFF - 0x7fff80000000.
 
@@ -88,9 +104,6 @@ Inductive shape : Type :=
 | SCase (e : expr) (mid : Z) (s1 s2 : shape)
 | SHole (h : nat)
 | SNext.
-
-Definition salt2 (a b : shape) : shape :=
-  match a, b with SNil, _ => b | _, SNil => a | _, _ => SAlt2 a b end.
 
 Fixpoint listZ_eqb (x y : list Z) : bool :=
   match x, y with [], [] => true | a :: x', b :: y' => Z.eqb a b && listZ_eqb x' y' | _, _ => false end.
@@ -180,52 +193,6 @@ Definition escale (c : Z) (e : expr) : expr := mkMd M_MUL (ELit c) e.
 Definition eaddz (a : expr) (z : Z) : expr := mkAlu ALU_ADD a (ELit z).
 
 
-Fixpoint expr_vars (e : expr) (acc : list nat) : list nat :=
-  match e with
-  | ELit _ => acc
-  | EVar n => if existsb (Nat.eqb n) acc then acc else n :: acc
-  | EAlu _ x y | EAluw _ x y | EMd _ x y | EMdw _ x y => expr_vars x (expr_vars y acc)
-  | EExt _ _ _ x => expr_vars x acc
-  | EBlob _ _ _ _ => acc
-  end.
-
-Definition live_vars (cs : acs) : list nat :=
-  let acc := fold_right expr_vars [] (s_regs (a_ss cs)) in
-  let acc := fold_right (fun K acc => match K with
-                                      | KWord a _ v => expr_vars (a_base a) (expr_vars v acc)
-                                      | KZero a n => expr_vars (a_base a) (expr_vars n acc)
-                                      | KBlob a n _ => expr_vars (a_base a) (expr_vars n acc)
-                                      | KWr a n => expr_vars (a_base a) (expr_vars n acc)
-                                      | KFill a n _ => expr_vars (a_base a) (expr_vars n acc)
-                                      | KUnk a n => expr_vars (a_base a) (expr_vars n acc)
-                                      | _ => acc end) acc (kn cs) in
-  let acc := fold_right (fun m acc => expr_vars (am_base m) (expr_vars (am_len m) acc)) acc (a_maps cs) in
-  let acc := fold_right (fun p acc => expr_vars (fst p) (expr_vars (snd p) acc)) acc (a_vis cs) in
-  let acc := fold_right (fun p acc => expr_vars (fst p) (expr_vars (snd p) acc)) acc (a_ghost cs) in
-  let acc := match a_fd cs with FdFile _ l o => expr_vars l (expr_vars o acc) | _ => acc end in
-  expr_vars (a_brk cs) acc.
-
-Definition all_live (live : list nat) (e : expr) : bool :=
-  forallb (fun v => Nat.ltb v nx0 || existsb (Nat.eqb v) live) (expr_vars e []).
-
-Definition kn_gc_entry (spb : expr) (spk : Z) (live : list nat) (K : kentry) : bool :=
-  match K with
-  | KWord (SA b k) w _ => negb (expr_eqb b spb && Z.leb (k + Z.of_nat w) spk)
-  | KZero (SA b k) (ELit n) => negb (expr_eqb b spb && Z.leb (k + n) spk)
-  | KBlob (SA b k) (ELit n) _ => negb (expr_eqb b spb && Z.leb (k + n) spk)
-  | KFill (SA b k) (ELit n) _ => negb (expr_eqb b spb && Z.leb (k + n) spk)
-  | KUnk (SA b k) (ELit n) => negb (expr_eqb b spb && Z.leb (k + n) spk)
-  | KRange e _ _ => all_live live e
-  | KAlign e _ => all_live live e
-  | KDisj a1 n1 a2 n2 => all_live live (a_base a1) && all_live live n1 && all_live live (a_base a2) && all_live live n2
-  | _ => true
-  end%bool.
-
-Definition cs_gc_ref (cs : acs) : acs :=
-  let '(spb, spk) := split_lit (reg cs 2) in
-  let live := live_vars cs in
-  set_kn cs (List.filter (kn_gc_entry spb spk live) (kn cs)).
-
 Definition vkey (n : nat) : positive := Pos.of_succ_nat n.
 Fixpoint expr_vars_t (e : expr) (acc : ptree unit) : ptree unit :=
   match e with
@@ -277,81 +244,6 @@ Definition cs_gc (cs : acs) : acs :=
   let live := live_vars_t cs in
   set_kn cs (List.filter (kn_gc_entry_t spb spk live) (kn cs)).
 
-Definition live_agree (acc : list nat) (t : ptree unit) : Prop :=
-  forall v, existsb (Nat.eqb v) acc = in_live_t t v.
-Lemma vkey_inj : forall a b, vkey a = vkey b -> a = b.
-Proof. intros a b H. unfold vkey in H. apply (f_equal Pos.to_nat) in H. rewrite !Pnat.SuccNat2Pos.id_succ in H. congruence. Qed.
-Lemma live_agree_var : forall acc t n,
-  live_agree acc t -> live_agree (if existsb (Nat.eqb n) acc then acc else n :: acc) (pt_set (vkey n) tt t).
-Proof.
-  intros acc t n H v. unfold in_live_t.
-  destruct (Nat.eq_dec v n) as [->|NE].
-  - rewrite pt_gss. destruct (existsb (Nat.eqb n) acc) eqn:E; [exact E|]. cbn [existsb]. rewrite Nat.eqb_refl. reflexivity.
-  - rewrite pt_gso by (intros HK; apply NE; apply vkey_inj; exact HK).
-    fold (in_live_t t v). rewrite <- (H v).
-    destruct (existsb (Nat.eqb n) acc); [reflexivity|]. cbn [existsb].
-    destruct (Nat.eqb_spec v n); [contradiction|]. reflexivity.
-Qed.
-Lemma live_agree_expr : forall e acc t, live_agree acc t -> live_agree (expr_vars e acc) (expr_vars_t e t).
-Proof.
-  induction e; intros acc t H; cbn [expr_vars expr_vars_t]; try exact H; try (apply live_agree_var; exact H); auto.
-Qed.
-Lemma live_agree_fold : forall (X : Type) (f : X -> list nat -> list nat) (g : X -> ptree unit -> ptree unit) (l : list X) acc t,
-  (forall a acc t, live_agree acc t -> live_agree (f a acc) (g a t)) ->
-  live_agree acc t -> live_agree (fold_right f acc l) (fold_right g t l).
-Proof. intros X f g l acc t Hfg H. induction l as [|a r IH]; [exact H|]. cbn [fold_right]. apply Hfg. exact IH. Qed.
-Lemma live_vars_agree : forall cs, live_agree (live_vars cs) (live_vars_t cs).
-Proof.
-  intros cs. unfold live_vars, live_vars_t.
-  apply live_agree_expr.
-  assert (A0 : live_agree [] PTLeaf) by (intros v; unfold in_live_t; rewrite pt_get_leaf; reflexivity).
-  match goal with |- live_agree (match a_fd cs with _ => _ end) _ =>
-    assert (A5 : forall acc t, live_agree acc t ->
-      live_agree (match a_fd cs with FdFile _ l o => expr_vars l (expr_vars o acc) | _ => acc end)
-                 (match a_fd cs with FdFile _ l o => expr_vars_t l (expr_vars_t o t) | _ => t end))
-      by (intros acc t H; destruct (a_fd cs); repeat apply live_agree_expr; exact H);
-    apply A5 end.
-  apply live_agree_fold; [intros; repeat apply live_agree_expr; assumption|].
-  apply live_agree_fold; [intros; repeat apply live_agree_expr; assumption|].
-  apply live_agree_fold; [intros; repeat apply live_agree_expr; assumption|].
-  apply live_agree_fold; [intros a acc t H; destruct a as [[] ? ?|[] ?|[] ? ?| | | |[] ?| |[] ? ?|[] ?]; repeat apply live_agree_expr; assumption|].
-  apply live_agree_fold; [intros; repeat apply live_agree_expr; assumption|].
-  exact A0.
-Qed.
-Lemma forallb_expr_vars : forall P e acc,
-  forallb P (expr_vars e acc) = (forallb P (expr_vars e []) && forallb P acc)%bool.
-Proof.
-  intros P e. induction e; intros acc; cbn [expr_vars]; try reflexivity.
-  - destruct (existsb (Nat.eqb n) acc) eqn:E; cbn [existsb forallb].
-    + rewrite Bool.andb_true_r. destruct (P n) eqn:Pn; [reflexivity|]. cbn [andb].
-      destruct (forallb P acc) eqn:F; [|reflexivity]. exfalso.
-      apply existsb_exists in E as [x [Hx Ex]]. apply Nat.eqb_eq in Ex. subst x.
-      pose proof (proj1 (forallb_forall P acc) F n Hx) as C. rewrite Pn in C. discriminate.
-    + rewrite Bool.andb_true_r. reflexivity.
-  - rewrite IHe1, IHe2, (IHe1 (expr_vars e2 [])). rewrite Bool.andb_assoc. reflexivity.
-  - rewrite IHe1, IHe2, (IHe1 (expr_vars e2 [])). rewrite Bool.andb_assoc. reflexivity.
-  - rewrite IHe1, IHe2, (IHe1 (expr_vars e2 [])). rewrite Bool.andb_assoc. reflexivity.
-  - rewrite IHe1, IHe2, (IHe1 (expr_vars e2 [])). rewrite Bool.andb_assoc. reflexivity.
-  - apply IHe.
-Qed.
-Lemma expr_all_live_t_eq : forall acc t e, live_agree acc t -> expr_all_live_t t e = all_live acc e.
-Proof.
-  intros acc t e H. unfold all_live. induction e; cbn [expr_all_live_t expr_vars existsb forallb]; try reflexivity.
-  - rewrite <- (H n). cbn. rewrite Bool.andb_true_r. destruct (Nat.ltb n nx0); reflexivity.
-  - rewrite forallb_expr_vars, IHe1, IHe2. destruct (forallb _ (expr_vars e1 [])); reflexivity.
-  - rewrite forallb_expr_vars, IHe1, IHe2. destruct (forallb _ (expr_vars e1 [])); reflexivity.
-  - rewrite forallb_expr_vars, IHe1, IHe2. destruct (forallb _ (expr_vars e1 [])); reflexivity.
-  - rewrite forallb_expr_vars, IHe1, IHe2. destruct (forallb _ (expr_vars e1 [])); reflexivity.
-  - exact IHe.
-Qed.
-Lemma cs_gc_eq : forall cs, cs_gc cs = cs_gc_ref cs.
-Proof.
-  intros cs. unfold cs_gc, cs_gc_ref. destruct (split_lit (reg cs 2)) as [spb spk].
-  f_equal. apply filter_ext. intros K.
-  pose proof (live_vars_agree cs) as H.
-  destruct K as [[b kk] w v|[b kk] l|[b kk] l bk|lo hi|e m|e lo hi|[b kk] n|a1 n1 a2 n2|[b kk] l c|[b kk] l]; cbn [kn_gc_entry kn_gc_entry_t];
-    rewrite ?(expr_all_live_t_eq _ _ _ H); reflexivity.
-Qed.
 
 
 
@@ -442,7 +334,7 @@ Definition run_block (K : nat) (fuel : nat) (stops : list Z) (cs : acs) : option
     end
   else None.
 Lemma run_block_eq : forall K fuel stops cs, run_block K fuel stops cs = run_block_ref K fuel stops cs.
-Proof.
+Proof using segs IT nx0. ltac2:(PinC.pin_clear [@segs; @IT; @nx0]).
   intros. unfold run_block, run_block_ref. destruct (fresh_ok cs); [|reflexivity]. cbv zeta.
   rewrite (sym_execTXBI_eq segs (s_know (a_ss cs))) by reflexivity.
   rewrite <- (sym_execTX_know segs IT K fuel true stops (SS (s_pc (a_ss cs)) (s_regs (a_ss cs)) [] (s_know (a_ss cs)) (s_next (a_ss cs)))) at 1.
@@ -517,7 +409,8 @@ Definition kentry_apart_bB (bc : bctx) (ub : expr) (uk : Z) (un : expr) (K : ken
   end.
 
 Lemma kentry_apart_bB_eqf : forall fk, kentry_apart_bB (mkbc fk) = kentry_apart_b fk.
-Proof. intros. bcfe. unfold kentry_apart_bB, kentry_apart_b. autorewrite with bceq. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. bcfe. unfold kentry_apart_bB, kentry_apart_b. autorewrite with bceq.
+  reflexivity. Qed.
 #[local] Hint Rewrite kentry_apart_bB_eqf : bceq.
 
 
@@ -550,7 +443,8 @@ Definition kentry_apart_bpB (bc : bctx) (sp : sprep) (ub : expr) (uk : Z) (un : 
   end.
 
 Lemma kentry_apart_bpB_eqf : forall fk, kentry_apart_bpB (mkbc fk) = kentry_apart_bp fk.
-Proof. intros. bcfe. unfold kentry_apart_bpB, kentry_apart_bp. autorewrite with bceq. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. bcfe. unfold kentry_apart_bpB, kentry_apart_bp. autorewrite with bceq.
+  reflexivity. Qed.
 #[local] Hint Rewrite kentry_apart_bpB_eqf : bceq.
 
 
@@ -566,11 +460,13 @@ Definition kn_unfillB (bc : bctx) (ub : expr) (uk : Z) (un : expr) : list kentry
   List.filter (fun K => kimg_b K || kentry_apart_bpB bc sp ub uk un K) (bc_fk bc).
 
 Lemma kn_unfillB_eqf : forall fk, kn_unfillB (mkbc fk) = kn_unfill fk.
-Proof. intros. bcfe. unfold kn_unfillB, kn_unfill. autorewrite with bceq. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. bcfe. unfold kn_unfillB, kn_unfill. autorewrite with bceq. reflexivity.
+  Qed.
 #[local] Hint Rewrite kn_unfillB_eqf : bceq.
 
 Definition kn_unfillM (k : list kentry) := kn_unfillB (mkbc k).
-Lemma kn_unfillM_eq : kn_unfillM = kn_unfill. Proof. apply functional_extensionality; intros k. unfold kn_unfillM. apply kn_unfillB_eqf. Qed.
+Lemma kn_unfillM_eq : kn_unfillM = kn_unfill. Proof using . ltac2:(PinC.pin_clear []). apply functional_extensionality;
+  intros k. unfold kn_unfillM. apply kn_unfillB_eqf. Qed.
 
 
 
@@ -594,7 +490,7 @@ Definition havoc1B (bc : bctx) (ub : expr) (uk : Z) (un : expr) (K : kentry) : l
        end.
 
 Lemma havoc1B_eqf : forall fk, havoc1B (mkbc fk) = havoc1 fk.
-Proof. intros. bcfe. unfold havoc1B, havoc1. autorewrite with bceq. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. bcfe. unfold havoc1B, havoc1. autorewrite with bceq. reflexivity. Qed.
 #[local] Hint Rewrite havoc1B_eqf : bceq.
 
 
@@ -617,7 +513,8 @@ Definition havoc1pB (bc : bctx) (sp : sprep) (ub : expr) (uk : Z) (un : expr) (K
        end.
 
 Lemma havoc1pB_eqf : forall fk, havoc1pB (mkbc fk) = havoc1p fk.
-Proof. intros. bcfe. unfold havoc1pB, havoc1p. autorewrite with bceq. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. bcfe. unfold havoc1pB, havoc1p. autorewrite with bceq. reflexivity.
+  Qed.
 #[local] Hint Rewrite havoc1pB_eqf : bceq.
 
 
@@ -630,11 +527,13 @@ Definition kn_havocB (bc : bctx) (ub : expr) (uk : Z) (un : expr) : list kentry 
   List.flat_map (havoc1pB bc sp ub uk un) (bc_fk bc).
 
 Lemma kn_havocB_eqf : forall fk, kn_havocB (mkbc fk) = kn_havoc fk.
-Proof. intros. bcfe. unfold kn_havocB, kn_havoc. autorewrite with bceq. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. bcfe. unfold kn_havocB, kn_havoc. autorewrite with bceq. reflexivity.
+  Qed.
 #[local] Hint Rewrite kn_havocB_eqf : bceq.
 
 Definition kn_havocM (k : list kentry) := kn_havocB (mkbc k).
-Lemma kn_havocM_eq : kn_havocM = kn_havoc. Proof. apply functional_extensionality; intros k. unfold kn_havocM. apply kn_havocB_eqf. Qed.
+Lemma kn_havocM_eq : kn_havocM = kn_havoc. Proof using . ltac2:(PinC.pin_clear []). apply functional_extensionality;
+  intros k. unfold kn_havocM. apply kn_havocB_eqf. Qed.
 
 
 
@@ -645,7 +544,8 @@ Definition kwr_cutB (bc : bctx) (ub : expr) (uk : Z) (un : expr) (kb : expr) (kk
   kcutB bc KWr ub uk un kb kk len.
 
 Lemma kwr_cutB_eqf : forall fk, kwr_cutB (mkbc fk) = kwr_cut fk.
-Proof. intros. bcfe. unfold kwr_cutB, kwr_cut. autorewrite with bceq. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. bcfe. unfold kwr_cutB, kwr_cut. autorewrite with bceq. reflexivity.
+  Qed.
 #[local] Hint Rewrite kwr_cutB_eqf : bceq.
 
 
@@ -670,7 +570,8 @@ Definition cutout1B (bc : bctx) (ub : expr) (uk : Z) (un : expr) (K : kentry) : 
        end.
 
 Lemma cutout1B_eqf : forall fk, cutout1B (mkbc fk) = cutout1 fk.
-Proof. intros. bcfe. unfold cutout1B, cutout1. autorewrite with bceq. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. bcfe. unfold cutout1B, cutout1. autorewrite with bceq. reflexivity.
+  Qed.
 #[local] Hint Rewrite cutout1B_eqf : bceq.
 
 
@@ -695,7 +596,8 @@ Definition cutout1pB (bc : bctx) (sp : sprep) (ub : expr) (uk : Z) (un : expr) (
        end.
 
 Lemma cutout1pB_eqf : forall fk, cutout1pB (mkbc fk) = cutout1p fk.
-Proof. intros. bcfe. unfold cutout1pB, cutout1p. autorewrite with bceq. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. bcfe. unfold cutout1pB, cutout1p. autorewrite with bceq. reflexivity.
+  Qed.
 #[local] Hint Rewrite cutout1pB_eqf : bceq.
 
 
@@ -708,13 +610,9 @@ Definition kn_cutoutB (bc : bctx) (ub : expr) (uk : Z) (un : expr) : list kentry
   List.flat_map (cutout1pB bc sp ub uk un) (bc_fk bc).
 
 Lemma kn_cutoutB_eqf : forall fk, kn_cutoutB (mkbc fk) = kn_cutout fk.
-Proof. intros. bcfe. unfold kn_cutoutB, kn_cutout. autorewrite with bceq. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. bcfe. unfold kn_cutoutB, kn_cutout. autorewrite with bceq. reflexivity.
+  Qed.
 #[local] Hint Rewrite kn_cutoutB_eqf : bceq.
-
-Definition kn_cutoutM (k : list kentry) := kn_cutoutB (mkbc k).
-Lemma kn_cutoutM_eq : kn_cutoutM = kn_cutout. Proof. apply functional_extensionality; intros k. unfold kn_cutoutM. apply kn_cutoutB_eqf. Qed.
-
-
 
 Definition kn_keep (k : list kentry) (ws : list (expr * expr)) : list kentry :=
   let wss := map (fun w => (split_lit (fst w), xlo k (snd w))) ws in
@@ -762,7 +660,8 @@ Definition kreadZB (bc : bctx) (b : expr) (off : Z) (n : nat) : option Z :=
   end.
 
 Lemma kreadZB_eqf : forall fk, kreadZB (mkbc fk) = kreadZ fk.
-Proof. intros. bcfe. unfold kreadZB, kreadZ. autorewrite with bceq. reflexivity. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros. bcfe. unfold kreadZB, kreadZ. autorewrite with bceq.
+  reflexivity. Qed.
 #[local] Hint Rewrite kreadZB_eqf : bceq.
 
 
@@ -779,7 +678,8 @@ Definition kread8eB (bc : bctx) (b : expr) (off : Z) : option expr :=
   end.
 
 Lemma kread8eB_eqf : forall fk, kread8eB (mkbc fk) = kread8e fk.
-Proof. intros. bcfe. unfold kread8eB, kread8e. autorewrite with bceq. reflexivity. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros. bcfe. unfold kread8eB, kread8e. autorewrite with bceq.
+  reflexivity. Qed.
 #[local] Hint Rewrite kread8eB_eqf : bceq.
 
 
@@ -811,7 +711,7 @@ Fixpoint kwritableB (bc : bctx) (k : list kentry) (b : expr) (off n : Z) : bool 
   end.
 
 Lemma kwritableB_eqf : forall fk, kwritableB (mkbc fk) = kwritable fk.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros fk. apply functional_extensionality; intros k. apply functional_extensionality; intros b. apply functional_extensionality; intros off. apply functional_extensionality; intros n.
   revert b off n. induction k as [|K rest IH]; intros; bcfe; [reflexivity|].
   cbn [kwritableB kwritable]. rewrite IH. autorewrite with bceq. reflexivity.
@@ -852,7 +752,7 @@ Fixpoint kwritable_xB (bc : bctx) (k : list kentry) (b : expr) (off : Z) (n : ex
   end.
 
 Lemma kwritable_xB_eqf : forall fk, kwritable_xB (mkbc fk) = kwritable_x fk.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros fk. apply functional_extensionality; intros k. apply functional_extensionality; intros b. apply functional_extensionality; intros off. apply functional_extensionality; intros n.
   revert b off n. induction k as [|K rest IH]; intros; bcfe; [reflexivity|].
   cbn [kwritable_xB kwritable_x]. rewrite IH. autorewrite with bceq. reflexivity.
@@ -894,7 +794,7 @@ Fixpoint kzero_xB (bc : bctx) (k : list kentry) (b : expr) (off : Z) (n : expr) 
   end.
 
 Lemma kzero_xB_eqf : forall fk, kzero_xB (mkbc fk) = kzero_x fk.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros fk. apply functional_extensionality; intros k. apply functional_extensionality; intros b. apply functional_extensionality; intros off. apply functional_extensionality; intros n.
   revert b off n. induction k as [|K rest IH]; intros; bcfe; [reflexivity|].
   cbn [kzero_xB kzero_x]. rewrite IH. autorewrite with bceq. reflexivity.
@@ -936,7 +836,7 @@ Fixpoint kfill_xB (bc : bctx) (k : list kentry) (b : expr) (off : Z) (n : expr) 
   end.
 
 Lemma kfill_xB_eqf : forall fk, kfill_xB (mkbc fk) = kfill_x fk.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros fk. apply functional_extensionality; intros k. apply functional_extensionality; intros b. apply functional_extensionality; intros off. apply functional_extensionality; intros n. apply functional_extensionality; intros c.
   revert b off n c. induction k as [|K rest IH]; intros; bcfe; [reflexivity|].
   cbn [kfill_xB kfill_x]. rewrite IH. autorewrite with bceq. reflexivity.
@@ -952,7 +852,8 @@ Definition off_image_xB (bc : bctx) (b : expr) (off : Z) (n : expr) : bool :=
   ranges_apart_xB bc b off n (ELit 0) (img_lo A) (ELit (img_hi A - img_lo A)).
 
 Lemma off_image_xB_eqf : forall fk, off_image_xB (mkbc fk) = off_image_x fk.
-Proof. intros. bcfe. unfold off_image_xB, off_image_x. autorewrite with bceq. reflexivity. Qed.
+Proof using A. ltac2:(PinC.pin_clear [@A]). intros. bcfe. unfold off_image_xB, off_image_x. autorewrite with bceq.
+  reflexivity. Qed.
 #[local] Hint Rewrite off_image_xB_eqf : bceq.
 
 
@@ -971,7 +872,7 @@ Definition flat_xB (bc : bctx) (b : expr) (off : Z) (n : expr) : bool :=
   end.
 
 Lemma flat_xB_eqf : forall fk, flat_xB (mkbc fk) = flat_x fk.
-Proof. intros. bcfe. unfold flat_xB, flat_x. autorewrite with bceq. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. bcfe. unfold flat_xB, flat_x. autorewrite with bceq. reflexivity. Qed.
 #[local] Hint Rewrite flat_xB_eqf : bceq.
 
 
@@ -986,7 +887,8 @@ Definition len_eqbB (bc : bctx) (n m : expr) : bool :=
   expr_eqb n m || (lin_ge0B bc [(n, 0%Z)] [(m, 0%Z)] && lin_ge0B bc [(m, 0%Z)] [(n, 0%Z)]).
 
 Lemma len_eqbB_eqf : forall fk, len_eqbB (mkbc fk) = len_eqb fk.
-Proof. intros. bcfe. unfold len_eqbB, len_eqb. autorewrite with bceq. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. bcfe. unfold len_eqbB, len_eqb. autorewrite with bceq. reflexivity.
+  Qed.
 #[local] Hint Rewrite len_eqbB_eqf : bceq.
 
 
@@ -1007,7 +909,8 @@ Definition page_alignedB (bc : bctx) (e : expr) : bool :=
   end.
 
 Lemma page_alignedB_eqf : forall fk, page_alignedB (mkbc fk) = page_aligned fk.
-Proof. intros. bcfe. unfold page_alignedB, page_aligned. autorewrite with bceq. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. bcfe. unfold page_alignedB, page_aligned. autorewrite with bceq.
+  reflexivity. Qed.
 #[local] Hint Rewrite page_alignedB_eqf : bceq.
 
 
@@ -1099,7 +1002,7 @@ Definition xlo1B (bc : bctx) (e : expr) : option Z :=
   end.
 
 Lemma xlo1B_eqf : forall fk, xlo1B (mkbc fk) = xlo1 fk.
-Proof. intros. bcfe. unfold xlo1B, xlo1. autorewrite with bceq. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. bcfe. unfold xlo1B, xlo1. autorewrite with bceq. reflexivity. Qed.
 #[local] Hint Rewrite xlo1B_eqf : bceq.
 
 
@@ -1126,7 +1029,7 @@ Definition xhi1B (bc : bctx) (e : expr) : option Z :=
   end.
 
 Lemma xhi1B_eqf : forall fk, xhi1B (mkbc fk) = xhi1 fk.
-Proof. intros. bcfe. unfold xhi1B, xhi1. autorewrite with bceq. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. bcfe. unfold xhi1B, xhi1. autorewrite with bceq. reflexivity. Qed.
 #[local] Hint Rewrite xhi1B_eqf : bceq.
 
 
@@ -1174,7 +1077,7 @@ Definition xb2B (bc : bctx) (e : expr) : option (Z * Z) :=
   end.
 
 Lemma xb2B_eqf : forall fk, xb2B (mkbc fk) = xb2 fk.
-Proof. intros. bcfe. unfold xb2B, xb2. autorewrite with bceq. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. bcfe. unfold xb2B, xb2. autorewrite with bceq. reflexivity. Qed.
 #[local] Hint Rewrite xb2B_eqf : bceq.
 
 
@@ -1183,7 +1086,7 @@ Definition xlo2 (k : list kentry) (e : expr) : option Z := match xb2 k e with So
 Definition xlo2B (bc : bctx) (e : expr) : option Z := match xb2B bc e with Some (lo, _) => Some lo | None => None end.
 
 Lemma xlo2B_eqf : forall fk, xlo2B (mkbc fk) = xlo2 fk.
-Proof. intros. bcfe. unfold xlo2B, xlo2. autorewrite with bceq. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. bcfe. unfold xlo2B, xlo2. autorewrite with bceq. reflexivity. Qed.
 #[local] Hint Rewrite xlo2B_eqf : bceq.
 
 
@@ -1192,7 +1095,7 @@ Definition xhi2 (k : list kentry) (e : expr) : option Z := match xb2 k e with So
 Definition xhi2B (bc : bctx) (e : expr) : option Z := match xb2B bc e with Some (_, hi) => Some hi | None => None end.
 
 Lemma xhi2B_eqf : forall fk, xhi2B (mkbc fk) = xhi2 fk.
-Proof. intros. bcfe. unfold xhi2B, xhi2. autorewrite with bceq. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. bcfe. unfold xhi2B, xhi2. autorewrite with bceq. reflexivity. Qed.
 #[local] Hint Rewrite xhi2B_eqf : bceq.
 
 
@@ -1228,12 +1131,13 @@ Fixpoint kread_bytesB (bc : bctx) (fuel : nat) (b : expr) (off : Z) : option (li
   end.
 
 Lemma kread_bytesB_eqf' : forall fk fuel, kread_bytesB (mkbc fk) fuel = kread_bytes fuel fk.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros fk fuel. induction fuel as [|f IH]; bcfe; [reflexivity|].
   cbn [kread_bytesB kread_bytes]. rewrite IH. autorewrite with bceq. reflexivity.
 Qed.
 Lemma kread_bytesB_eqf : forall fk, kread_bytesB (mkbc fk) = (fun fuel => kread_bytes fuel fk).
-Proof. intros fk. apply functional_extensionality; intros fuel. apply kread_bytesB_eqf'. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros fk. apply functional_extensionality; intros fuel. apply
+  kread_bytesB_eqf'. Qed.
 #[local] Hint Rewrite kread_bytesB_eqf' kread_bytesB_eqf : bceq.
 
 
@@ -1278,7 +1182,7 @@ Definition node_fresh (cs : acs) (r : nat) (logc : Z) (base : option expr) : opt
   else None.
 
 Definition node_droprange (cs : acs) (b n : expr) : acs :=
-  let '(bb, bk) := split_lit b in set_kn cs (kn_havoc (kn cs) bb bk n).
+  let '(bb, bk) := split_lit b in set_kn cs (kn_havocM (kn cs) bb bk n).
 
 Definition node_bump (cs : acs) (m : nat) : option acs :=
   if Nat.leb (nxt cs) m then Some (bump cs (m - nxt cs)) else None.
@@ -1324,7 +1228,8 @@ Definition find_containingB (bc : bctx) (ms : list amap) (kinds : list mkind) (b
   List.find (fun m => negb (is_fog m) && existsb (mkind_eqb (am_kind m)) kinds && xinsideB bc b off n (am_base m) 0 (am_len m)) ms.
 
 Lemma find_containingB_eqf : forall fk, find_containingB (mkbc fk) = find_containing fk.
-Proof. intros. bcfe. unfold find_containingB, find_containing. autorewrite with bceq. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. bcfe. unfold find_containingB, find_containing. autorewrite with bceq.
+  reflexivity. Qed.
 #[local] Hint Rewrite find_containingB_eqf : bceq.
 
 
@@ -1336,7 +1241,8 @@ Definition shadow_ofB (bc : bctx) (b n : expr) : expr * Z * expr :=
   let '(sb, sk) := split_lit (eadd (mkSrlB bc b 3) (ELit (shadow_off A))) in (sb, sk, mkSrlB bc n 3).
 
 Lemma shadow_ofB_eqf : forall fk, shadow_ofB (mkbc fk) = shadow_of fk.
-Proof. intros. bcfe. unfold shadow_ofB, shadow_of. autorewrite with bceq. reflexivity. Qed.
+Proof using A. ltac2:(PinC.pin_clear [@A]). intros. bcfe. unfold shadow_ofB, shadow_of. autorewrite with bceq.
+  reflexivity. Qed.
 #[local] Hint Rewrite shadow_ofB_eqf : bceq.
 
 
@@ -1365,7 +1271,8 @@ Definition end_hi2B (bc : bctx) (b n : expr) : option Z :=
   | _, _ => None
   end.
 Lemma end_hi2B_eqf : forall fk, end_hi2B (mkbc fk) = end_hi2 fk.
-Proof. intros. bcfe. unfold end_hi2B, end_hi2. autorewrite with bceq. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. bcfe. unfold end_hi2B, end_hi2. autorewrite with bceq. reflexivity.
+  Qed.
 #[local] Hint Rewrite end_hi2B_eqf : bceq.
 
 Definition shadow_band_ok (k : list kentry) (ms : list amap) (b n : expr) : bool :=
@@ -1393,7 +1300,8 @@ Definition shadow_band_okB (bc : bctx) (ms : list amap) (b n : expr) : bool :=
       end)%bool.
 
 Lemma shadow_band_okB_eqf : forall fk, shadow_band_okB (mkbc fk) = shadow_band_ok fk.
-Proof. intros. bcfe. unfold shadow_band_okB, shadow_band_ok. autorewrite with bceq. reflexivity. Qed.
+Proof using A. ltac2:(PinC.pin_clear [@A]). intros. bcfe. unfold shadow_band_okB, shadow_band_ok. autorewrite with bceq.
+  reflexivity. Qed.
 #[local] Hint Rewrite shadow_band_okB_eqf : bceq.
 
 Definition shadow_facts (k : list kentry) (ms : list amap) (b n : expr) : list kentry :=
@@ -1409,7 +1317,8 @@ Definition shadow_factsB (bc : bctx) (ms : list amap) (b n : expr) : list kentry
   then [KWr (SA sb sk) sn; KZero (SA sb sk) sn] else [].
 
 Lemma shadow_factsB_eqf : forall fk, shadow_factsB (mkbc fk) = shadow_facts fk.
-Proof. intros. bcfe. unfold shadow_factsB, shadow_facts. autorewrite with bceq. reflexivity. Qed.
+Proof using A. ltac2:(PinC.pin_clear [@A]). intros. bcfe. unfold shadow_factsB, shadow_facts. autorewrite with bceq.
+  reflexivity. Qed.
 #[local] Hint Rewrite shadow_factsB_eqf : bceq.
 
 
@@ -1458,7 +1367,8 @@ Definition vis_add (cs : acs) (b n : expr) (k : list kentry) : option (acs) :=
   end.
 
 Lemma vis_add_eq : forall cs b n k, vis_add cs b n k = vis_add_ref cs b n k.
-Proof. intros. unfold vis_add, vis_add_ref. unfold ehi, elo. rewrite ?ealignB_eqf, ?flat_xB_eqf, ?ranges_apart_xB_eqf, ?shadow_factsB_eqf, ?shadow_ofB_eqf, ?xhiB_eqf. reflexivity. Qed.
+Proof using A LIMIT. ltac2:(PinC.pin_clear [@A; @LIMIT]). intros. unfold vis_add, vis_add_ref. unfold ehi, elo. rewrite
+  ?ealignB_eqf, ?flat_xB_eqf, ?ranges_apart_xB_eqf, ?shadow_factsB_eqf, ?shadow_ofB_eqf, ?xhiB_eqf. reflexivity. Qed.
 
 
 Fixpoint find_disj (k : list kentry) (b1 b2 : expr) : option (expr * Z * expr * expr * Z * expr) :=
@@ -1512,7 +1422,8 @@ Definition node_shdisj (cs : acs) (b1 n1 b2 n2 : expr) : option acs :=
   else None.
 
 Lemma node_shdisj_eq : forall cs b1 n1 b2 n2, node_shdisj cs b1 n1 b2 n2 = node_shdisj_ref cs b1 n1 b2 n2.
-Proof. intros. unfold node_shdisj, node_shdisj_ref. unfold ehi, elo. rewrite ?ealignB_eqf, ?flat_xB_eqf, ?ranges_apart_xB_eqf, ?shadow_ofB_eqf, ?end_hi2B_eqf, ?xhiB_eqf. reflexivity. Qed.
+Proof using A. ltac2:(PinC.pin_clear [@A]). intros. unfold node_shdisj, node_shdisj_ref. unfold ehi, elo. rewrite
+  ?ealignB_eqf, ?flat_xB_eqf, ?ranges_apart_xB_eqf, ?shadow_ofB_eqf, ?end_hi2B_eqf, ?xhiB_eqf. reflexivity. Qed.
 
 
 
@@ -1540,7 +1451,8 @@ Definition mmap_len (cs : acs) : option (expr * Z * Z) :=
   end.
 
 Lemma mmap_len_eq : forall cs, mmap_len cs = mmap_len_ref cs.
-Proof. intros. unfold mmap_len, mmap_len_ref. unfold ehi, elo. rewrite ?ealignB_eqf, ?xhiB_eqf, ?xloB_eqf. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. unfold mmap_len, mmap_len_ref. unfold ehi, elo. rewrite ?ealignB_eqf,
+  ?xhiB_eqf, ?xloB_eqf. reflexivity. Qed.
 
 
 Fixpoint inside_maps (k : list kentry) (ms : list amap) (b : expr) (off : Z) (len : expr) : bool :=
@@ -1556,7 +1468,7 @@ Fixpoint inside_mapsB (bc : bctx) (ms : list amap) (b : expr) (off : Z) (len : e
   end.
 
 Lemma inside_mapsB_eqf : forall fk, inside_mapsB (mkbc fk) = inside_maps fk.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros fk. apply functional_extensionality; intros ms. apply functional_extensionality; intros b. apply functional_extensionality; intros off. apply functional_extensionality; intros len.
   revert b off len. induction ms as [|m rest IH]; intros; bcfe; [reflexivity|].
   cbn [inside_mapsB inside_maps]. rewrite IH. autorewrite with bceq. reflexivity.
@@ -1588,7 +1500,8 @@ Definition in_band (k : list kentry) (ms : list amap) (b : expr) (off : Z) (len 
 Definition in_bandB (bc : bctx) (ms : list amap) (b : expr) (off : Z) (len : expr) : bool :=
   (band_covered ms MID_LO KHI && xinsideB bc b off len (ELit MID_LO) 0 (ELit (KHI - MID_LO)))%bool.
 Lemma in_bandB_eqf : forall fk, in_bandB (mkbc fk) = in_band fk.
-Proof. intros. bcfe. unfold in_bandB, in_band. autorewrite with bceq. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. bcfe. unfold in_bandB, in_band. autorewrite with bceq. reflexivity.
+  Qed.
 #[local] Hint Rewrite in_bandB_eqf : bceq.
 
 Definition safe_range (k : list kentry) (ms : list amap) (b : expr) (off : Z) (len : expr) : bool :=
@@ -1612,7 +1525,8 @@ Definition safe_rangeB (bc : bctx) (ms : list amap) (b : expr) (off : Z) (len : 
    || in_bandB bc ms b off len)%bool.
 
 Lemma safe_rangeB_eqf : forall fk, safe_rangeB (mkbc fk) = safe_range fk.
-Proof. intros. bcfe. unfold safe_rangeB, safe_range. autorewrite with bceq. reflexivity. Qed.
+Proof using A. ltac2:(PinC.pin_clear [@A]). intros. bcfe. unfold safe_rangeB, safe_range. autorewrite with bceq.
+  reflexivity. Qed.
 #[local] Hint Rewrite safe_rangeB_eqf : bceq.
 
 
@@ -1646,7 +1560,8 @@ Definition grant_keep_bB (bc : bctx) (ms : list amap) (K : kentry) : bool :=
   end.
 
 Lemma grant_keep_bB_eqf : forall fk, grant_keep_bB (mkbc fk) = grant_keep_b fk.
-Proof. intros. bcfe. unfold grant_keep_bB, grant_keep_b. autorewrite with bceq. reflexivity. Qed.
+Proof using A. ltac2:(PinC.pin_clear [@A]). intros. bcfe. unfold grant_keep_bB, grant_keep_b. autorewrite with bceq.
+  reflexivity. Qed.
 #[local] Hint Rewrite grant_keep_bB_eqf : bceq.
 
 
@@ -1658,8 +1573,13 @@ Definition kn_grant_filterB (bc : bctx) (ms : list amap) : list kentry :=
   kimg_clip (List.filter (grant_keep_bB bc ms) (bc_fk bc)).
 
 Lemma kn_grant_filterB_eqf : forall fk, kn_grant_filterB (mkbc fk) = kn_grant_filter fk.
-Proof. intros. bcfe. unfold kn_grant_filterB, kn_grant_filter. autorewrite with bceq. reflexivity. Qed.
+Proof using A. ltac2:(PinC.pin_clear [@A]). intros. bcfe. unfold kn_grant_filterB, kn_grant_filter. autorewrite with
+  bceq. reflexivity. Qed.
 #[local] Hint Rewrite kn_grant_filterB_eqf : bceq.
+Definition kn_grant_filterM (k : list kentry) := kn_grant_filterB (mkbc k).
+Lemma kn_grant_filterM_eq : kn_grant_filterM = kn_grant_filter.
+Proof using A. ltac2:(PinC.pin_clear [@A]). apply functional_extensionality; intros k. unfold kn_grant_filterM.
+  apply kn_grant_filterB_eqf. Qed.
 
 
 
@@ -1719,7 +1639,7 @@ Definition pd_okB (bc : bctx) : bool :=
    | None => false
    end)%bool.
 Lemma pd_okB_eqf : forall fk, pd_okB (mkbc fk) = pd_ok fk.
-Proof. intros. bcfe. unfold pd_okB, pd_ok. autorewrite with bceq. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. bcfe. unfold pd_okB, pd_ok. autorewrite with bceq. reflexivity. Qed.
 #[local] Hint Rewrite pd_okB_eqf : bceq.
 Definition pd_disj (k : list kentry) (bb : expr) (bk : Z) (ne : expr) : list kentry :=
   if pd_ok k then [KDisj (SA bb bk) ne (SA e_pd STK_OFF) (ELit STK_WTOP)] else [].
@@ -1743,7 +1663,7 @@ Definition mmap_null (cs : acs) (kind : mkind) (eager visible : bool) : option a
         let lb := lowbound (a_maps cs) nlo in
         let kfacts := grant_facts (kn cs) (a_maps cs) v base ne lb nlo ++ kdisj_new (a_maps cs) base ne in
         let kmem := [KWr (SA base 0) ne; KZero (SA base 0) ne] in
-        let k' := kfacts ++ kn_grant_filter (kn cs) (a_maps cs) in
+        let k' := kfacts ++ kn_grant_filterM (kn cs) (a_maps cs) in
         let cs1 := add_entry cs (sr_upd (s_regs (a_ss cs)) 10 base) k' (S v) (AM base ne kind) nhi eager (a_ylo cs) in
         if visible then vis_add cs1 base ne (kmem ++ kn cs1) else Some cs1
       else None
@@ -1778,8 +1698,6 @@ Definition mmap_fixed_grant (cs : acs) (ms0 : list amap) (b : expr) (off : Z) (n
   let cs1 := add_entry (with_maps0 cs ms0) (s_regs (a_ss cs)) k' (nxt cs) m nhi eager (a_ylo cs) in
   if visible then vis_add cs1 a ne (kmem ++ kn cs1) else Some cs1.
 
-
-Definition resx_clear (cs : acs) : Z := Z.min KHI (a_ylo cs).
 
 Definition mmap_fixed_free (cs : acs) (kind : mkind) (eager visible : bool) : option acs :=
   let k := kn cs in
@@ -1824,13 +1742,9 @@ Definition kn_rezeroB (bc : bctx) (ub : expr) (uk : Z) (un : expr) : list kentry
                         end) (bc_fk bc).
 
 Lemma kn_rezeroB_eqf : forall fk, kn_rezeroB (mkbc fk) = kn_rezero fk.
-Proof. intros. bcfe. unfold kn_rezeroB, kn_rezero. autorewrite with bceq. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. bcfe. unfold kn_rezeroB, kn_rezero. autorewrite with bceq. reflexivity.
+  Qed.
 #[local] Hint Rewrite kn_rezeroB_eqf : bceq.
-
-Definition kn_rezeroM (k : list kentry) := kn_rezeroB (mkbc k).
-Lemma kn_rezeroM_eq : kn_rezeroM = kn_rezero. Proof. apply functional_extensionality; intros k. unfold kn_rezeroM. apply kn_rezeroB_eqf. Qed.
-
-
 
 Definition rekind (ms : list amap) (m : amap) : list amap :=
   map (fun m' => if amap_eqb m' m then AM (am_base m') (am_len m') KRW else m') ms.
@@ -1863,7 +1777,8 @@ Definition fixed_in_args (cs : acs) (arm : fixed_in_arm) : option (expr * Z * ex
   end.
 
 Lemma fixed_in_args_eq : forall cs arm, fixed_in_args cs arm = fixed_in_args_ref cs arm.
-Proof. intros. unfold fixed_in_args, fixed_in_args_ref. unfold ehi, elo. rewrite ?find_containingB_eqf. reflexivity. Qed.
+Proof using A. ltac2:(PinC.pin_clear [@A]). intros. unfold fixed_in_args, fixed_in_args_ref. unfold ehi, elo. rewrite
+  ?find_containingB_eqf. reflexivity. Qed.
 
 
 Definition mmap_fixed_in_ref (cs : acs) (arm : fixed_in_arm) : option acs :=
@@ -1908,7 +1823,8 @@ Definition mmap_fixed_in (cs : acs) (arm : fixed_in_arm) : option acs :=
   end.
 
 Lemma mmap_fixed_in_eq : forall cs arm, mmap_fixed_in cs arm = mmap_fixed_in_ref cs arm.
-Proof. intros. unfold mmap_fixed_in, mmap_fixed_in_ref. unfold ehi, elo. rewrite ?kn_cutoutB_eqf, ?kn_rezeroB_eqf, ?kn_unfillB_eqf. reflexivity. Qed.
+Proof using A LIMIT. ltac2:(PinC.pin_clear [@A; @LIMIT]). intros. unfold mmap_fixed_in, mmap_fixed_in_ref. unfold ehi,
+  elo. rewrite ?kn_cutoutB_eqf, ?kn_rezeroB_eqf, ?kn_unfillB_eqf. reflexivity. Qed.
 
 
 Definition ENOMEM_RET : Z := two64 - 12.
@@ -1923,18 +1839,6 @@ Definition dest_lfact (a mb : expr) (lne : bool) : kentry :=
 Definition dest_rfact (a ne mb ml : expr) (rne : bool) : kentry :=
   if rne then KRange (esub (eadd mb ml) (eadd a ne)) 1 (two64 - 1) else KRange (esub (eadd mb ml) (eadd a ne)) 0 0.
 
-Definition mmap_destroyed_with_ref (hole : bool) (cs : acs) (b : expr) (off : Z) (ne : expr) (m : amap) (lne rne : bool) : acs :=
-  let k := kn cs in
-  let a := reg cs 10 in
-  let mb := am_base m in let ml := am_len m in
-  let lp := if lne then [AM mb (esub a mb) (am_kind m)] else [] in
-  let rp := if rne then [AM (eadd a ne) (esub (eadd mb ml) (eadd a ne)) (am_kind m)] else [] in
-  let hp := if hole then [AM a ne KHOLE] else [] in
-  let ss := a_ss cs in
-  ACS (mk_ss (pc cs + 4) (sr_upd (s_regs ss) 10 (ELit ENOMEM_RET))
-             (dest_lfact a mb lne :: dest_rfact a ne mb ml rne :: kimg_clip (kn_cutout k b off ne)) (s_next ss))
-      (hp ++ replace_entry (a_maps cs) m (lp ++ rp)) (a_totsz cs) (a_ylo cs) (a_eager cs)
-      (a_vis cs) (a_ghost cs) (a_abytes cs) (a_brk cs) (a_fd cs) (a_tidset cs).
 Definition mmap_destroyed_with (hole : bool) (cs : acs) (b : expr) (off : Z) (ne : expr) (m : amap) (lne rne : bool) : acs :=
   let k := kn cs in let bc := mkbc k in
   let a := reg cs 10 in
@@ -1947,9 +1851,6 @@ Definition mmap_destroyed_with (hole : bool) (cs : acs) (b : expr) (off : Z) (ne
              (dest_lfact a mb lne :: dest_rfact a ne mb ml rne :: kimg_clip (kn_cutoutB bc b off ne)) (s_next ss))
       (hp ++ replace_entry (a_maps cs) m (lp ++ rp)) (a_totsz cs) (a_ylo cs) (a_eager cs)
       (a_vis cs) (a_ghost cs) (a_abytes cs) (a_brk cs) (a_fd cs) (a_tidset cs).
-
-Lemma mmap_destroyed_with_eq : forall hole cs b off ne m lne rne, mmap_destroyed_with hole cs b off ne m lne rne = mmap_destroyed_with_ref hole cs b off ne m lne rne.
-Proof. intros. unfold mmap_destroyed_with, mmap_destroyed_with_ref. unfold ehi, elo. rewrite ?kn_cutoutB_eqf. reflexivity. Qed.
 
 
 Definition dest_cases (cs : acs) (ne : expr) (m : amap) : list (bool * bool) :=
@@ -2058,7 +1959,8 @@ Definition node_mprotect (cs : acs) : option acs :=
   | _, _, _ => None
   end.
 Lemma node_mprotect_eq : forall cs, node_mprotect cs = node_mprotect_ref cs.
-Proof. intros. unfold node_mprotect, node_mprotect_ref. unfold ehi, elo. rewrite ?find_containingB_eqf, ?kn_unfillB_eqf. reflexivity. Qed.
+Proof using A LIMIT. ltac2:(PinC.pin_clear [@A; @LIMIT]). intros. unfold node_mprotect, node_mprotect_ref. unfold ehi,
+  elo. rewrite ?find_containingB_eqf, ?kn_unfillB_eqf. reflexivity. Qed.
 
 
 Definition node_mprotect2 (cs : acs) : option (acs * acs) :=
@@ -2072,7 +1974,8 @@ Definition amap_matchB (bc : bctx) (b : expr) (n : expr) (m : amap) : bool :=
   (negb (is_fog m) && expr_eqb b (am_base m) && len_eqbB bc n (am_len m))%bool.
 
 Lemma amap_matchB_eqf : forall fk, amap_matchB (mkbc fk) = amap_match fk.
-Proof. intros. bcfe. unfold amap_matchB, amap_match. autorewrite with bceq. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. bcfe. unfold amap_matchB, amap_match. autorewrite with bceq.
+  reflexivity. Qed.
 #[local] Hint Rewrite amap_matchB_eqf : bceq.
 
 
@@ -2123,14 +2026,9 @@ Definition node_munmap (cs : acs) : option acs :=
   end.
 
 Lemma node_munmap_eq : forall cs, node_munmap cs = node_munmap_ref cs.
-Proof. intros. unfold node_munmap, node_munmap_ref. unfold ehi, elo. rewrite ?amap_matchB_eqf, ?ealignB_eqf, ?flat_xB_eqf, ?kn_unfillB_eqf, ?kzero_xB_eqf, ?page_alignedB_eqf, ?ranges_apart_xB_eqf, ?shadow_ofB_eqf, ?xhiB_eqf, ?xinsideB_eqf, ?kn_unfillM_eq. reflexivity. Qed.
-
-Definition node_munmap2 (cs : acs) : option (acs * acs) :=
-  match node_munmap cs with Some csG => Some (refuse cs, csG) | None => None end.
-
-Lemma node_munmap2_eq : forall cs,
-  node_munmap2 cs = match node_munmap_ref cs with Some csG => Some (refuse cs, csG) | None => None end.
-Proof. intros. unfold node_munmap2. rewrite node_munmap_eq. reflexivity. Qed.
+Proof using A. ltac2:(PinC.pin_clear [@A]). intros. unfold node_munmap, node_munmap_ref. unfold ehi, elo. rewrite
+  ?amap_matchB_eqf, ?ealignB_eqf, ?flat_xB_eqf, ?kn_unfillB_eqf, ?kzero_xB_eqf, ?page_alignedB_eqf,
+  ?ranges_apart_xB_eqf, ?shadow_ofB_eqf, ?xhiB_eqf, ?xinsideB_eqf, ?kn_unfillM_eq. reflexivity. Qed.
 
 
 
@@ -2271,7 +2169,8 @@ Definition stack_sideB (bc : bctx) (b : expr) : bool :=
   | None => false
   end.
 Lemma stack_sideB_eqf : forall fk, stack_sideB (mkbc fk) = stack_side fk.
-Proof. intros. unfold stack_sideB, stack_side. autorewrite with bceq. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. unfold stack_sideB, stack_side. autorewrite with bceq. reflexivity.
+  Qed.
 
 Definition node_unvis_ref (cs : acs) (b n : expr) : option acs :=
   let k := kn cs in
@@ -2315,7 +2214,9 @@ Definition node_unvis (cs : acs) (b n : expr) : option acs :=
   end.
 
 Lemma node_unvis_eq : forall cs b n, node_unvis cs b n = node_unvis_ref cs b n.
-Proof. intros. unfold node_unvis, node_unvis_ref. unfold ehi, elo. rewrite ?ealignB_eqf, ?flat_xB_eqf, ?stack_sideB_eqf, ?kn_unfillB_eqf, ?kzero_xB_eqf, ?shadow_ofB_eqf, ?xhiB_eqf, ?kn_unfillM_eq. destruct (stack_side _ _); rewrite ?kn_unfillM_eq; reflexivity. Qed.
+Proof using A. ltac2:(PinC.pin_clear [@A]). intros. unfold node_unvis, node_unvis_ref. unfold ehi, elo. rewrite
+  ?ealignB_eqf, ?flat_xB_eqf, ?stack_sideB_eqf, ?kn_unfillB_eqf, ?kzero_xB_eqf, ?shadow_ofB_eqf, ?xhiB_eqf,
+  ?kn_unfillM_eq. destruct (stack_side _ _); rewrite ?kn_unfillM_eq; reflexivity. Qed.
 
 
 Definition node_havocbrk (cs : acs) (lo hi : Z) : option acs :=
@@ -2335,13 +2236,6 @@ Definition node_intro (cs : acs) (lo hi : Z) : option acs :=
     Some (with_ss cs (mk_ss (s_pc ss) (s_regs ss) (KRange (EVar v) lo hi :: s_know ss) (S v)))
   else None.
 
-Definition SPIN_WORD : Z := 0x6f.
-Definition node_spin (cs : acs) : bool :=
-  (Z.leb 0 (pc cs) && Z.ltb (pc cs + 4) two64 &&
-  match fetch_word segs (Z_to_bv 64 (pc cs)) with
-  | Some w => Z.eqb (bv_unsigned w) SPIN_WORD
-  | None => false
-  end)%bool.
 
 
 Definition summary_fill_ref (cs : acs) (entry : Z) (cmax : Z) : option acs :=
@@ -2404,7 +2298,8 @@ Definition summary_fill (cs : acs) (entry : Z) (cmax : Z) : option acs :=
   end.
 
 Lemma summary_fill_eq : forall cs entry cmax, summary_fill cs entry cmax = summary_fill_ref cs entry cmax.
-Proof. intros. unfold summary_fill, summary_fill_ref. unfold ehi, elo. rewrite ?kwritable_xB_eqf, ?kzero_xB_eqf, ?off_image_xB_eqf, ?xhiB_eqf, ?xloB_eqf, ?kn_havocM_eq. reflexivity. Qed.
+Proof using A nx0. ltac2:(PinC.pin_clear [@A; @nx0]). intros. unfold summary_fill, summary_fill_ref. unfold ehi, elo.
+  rewrite ?kwritable_xB_eqf, ?kzero_xB_eqf, ?off_image_xB_eqf, ?xhiB_eqf, ?xloB_eqf, ?kn_havocM_eq. reflexivity. Qed.
 
 
 Fixpoint copy_facts (fuel : nat) (k : list kentry) (sb : expr) (sk : Z) (db : expr) (dk : Z) (n : Z)
@@ -2458,12 +2353,13 @@ Fixpoint copy_factsB (bc : bctx) (fuel : nat) (sb : expr) (sk : Z) (db : expr) (
   end.
 
 Lemma copy_factsB_eqf' : forall fk fuel, copy_factsB (mkbc fk) fuel = copy_facts fuel fk.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros fk fuel. induction fuel as [|f IH]; bcfe; [reflexivity|].
   cbn [copy_factsB copy_facts]. rewrite IH. autorewrite with bceq. reflexivity.
 Qed.
 Lemma copy_factsB_eqf : forall fk, copy_factsB (mkbc fk) = (fun fuel => copy_facts fuel fk).
-Proof. intros fk. apply functional_extensionality; intros fuel. apply copy_factsB_eqf'. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros fk. apply functional_extensionality; intros fuel. apply
+  copy_factsB_eqf'. Qed.
 #[local] Hint Rewrite copy_factsB_eqf' copy_factsB_eqf : bceq.
 
 
@@ -2559,7 +2455,9 @@ Definition summary_copy (cs : acs) (entry : Z) : option acs :=
   end.
 
 Lemma summary_copy_eq : forall cs entry, summary_copy cs entry = summary_copy_ref cs entry.
-Proof. intros. unfold summary_copy, summary_copy_ref. unfold ehi, elo. rewrite ?copy_factsB_eqf, ?flat_xB_eqf, ?kwritable_xB_eqf, ?kzero_xB_eqf, ?off_image_xB_eqf, ?ranges_apart_xB_eqf, ?xhiB_eqf, ?xloB_eqf, ?kn_havocM_eq. reflexivity. Qed.
+Proof using segs A nx0. ltac2:(PinC.pin_clear [@segs; @A; @nx0]). intros. unfold summary_copy, summary_copy_ref. unfold
+  ehi, elo. rewrite ?copy_factsB_eqf, ?flat_xB_eqf, ?kwritable_xB_eqf, ?kzero_xB_eqf, ?off_image_xB_eqf,
+  ?ranges_apart_xB_eqf, ?xhiB_eqf, ?xloB_eqf, ?kn_havocM_eq. reflexivity. Qed.
 
 
 Definition summary_miz_ref (cs : acs) : option acs :=
@@ -2604,7 +2502,8 @@ Definition summary_miz (cs : acs) : option acs :=
   end.
 
 Lemma summary_miz_eq : forall cs, summary_miz cs = summary_miz_ref cs.
-Proof. intros. unfold summary_miz, summary_miz_ref. unfold ehi, elo. rewrite ?kn_havocB_eqf, ?kwritableB_eqf, ?kzero_xB_eqf, ?ranges_apart_xB_eqf, ?xhiB_eqf, ?xloB_eqf. reflexivity. Qed.
+Proof using A nx0. ltac2:(PinC.pin_clear [@A; @nx0]). intros. unfold summary_miz, summary_miz_ref. unfold ehi, elo.
+  rewrite ?kn_havocB_eqf, ?kwritableB_eqf, ?kzero_xB_eqf, ?ranges_apart_xB_eqf, ?xhiB_eqf, ?xloB_eqf. reflexivity. Qed.
 
 
 Definition img_cov (k : list kentry) (a b : Z) : bool :=
@@ -2613,139 +2512,35 @@ Definition img_cov (k : list kentry) (a b : Z) : bool :=
 Definition img_covB (bc : bctx) (a b : Z) : bool :=
   existsb (fun K => match K with KImg lo hi => Z.leb lo a && Z.leb b hi | _ => false end) (bc_fk bc).
 Lemma img_covB_eqf : forall fk, img_covB (mkbc fk) = img_cov fk.
-Proof. intros. bcfe. unfold img_covB, img_cov. autorewrite with bceq. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. bcfe. unfold img_covB, img_cov. autorewrite with bceq. reflexivity.
+  Qed.
 #[local] Hint Rewrite img_covB_eqf : bceq.
 
 
 
-Definition SEALED_W : Z := 0x3e64656c6165733c.
-
-Definition summary_istrncpy_ref (cs : acs) : option acs :=
-  let k := kn cs in
-  if negb (Z.eqb (pc cs) (x_istrncpy A)) then None else
-  match ret_lit cs, reg_lit cs 11, reg_lit cs 12 with
-  | Some ret, Some src, Some n =>
-      if negb (Z.eqb src (x_sealed A) && Z.eqb n 4095)%bool then None else
-      let dst := reg cs 10 in
-      let '(db, dk) := split_lit dst in
-      match xhi k dst with
-      | Some dhi =>
-          match (if off_image_x k db dk (ELit 4095) then Some k
-                 else match dst with ELit d => Some (kimg_cut k (d mod two64) 4095) | _ => None end) with
-          | None => None
-          | Some k0 =>
-              if (Z.ltb (dhi + 4095) two64 && Z.leb 0 (x_sealed A) && Z.ltb (x_sealed A + 9) two64
-                  && kwritable_x k k db dk (ELit 4095) && img_cov k0 (x_sealed A) (x_sealed A + 9)
-                  && ranges_apart_x k db dk (ELit 4095) (ELit 0) (x_sealed A) (ELit 9))%bool then
-                after_call cs ret (Some dst)
-                  (KWord (SA db dk) 8 (ELit SEALED_W) :: KZero (SA db (dk + 8)) (ELit 4087) :: kn_havoc k0 db dk (ELit 4095))
-              else None
-          end
-      | None => None
-      end
-  | _, _, _ => None
-  end.
-Definition summary_istrncpy (cs : acs) : option acs :=
-  let k := kn cs in let bc := mkbc k in
-  if negb (Z.eqb (pc cs) (x_istrncpy A)) then None else
-  match ret_lit cs, reg_lit cs 11, reg_lit cs 12 with
-  | Some ret, Some src, Some n =>
-      if negb (Z.eqb src (x_sealed A) && Z.eqb n 4095)%bool then None else
-      let dst := reg cs 10 in
-      let '(db, dk) := split_lit dst in
-      match xhiB bc dst with
-      | Some dhi =>
-          match (if off_image_xB bc db dk (ELit 4095) then Some k
-                 else match dst with ELit d => Some (kimg_cut k (d mod two64) 4095) | _ => None end) with
-          | None => None
-          | Some k0 =>
-              if (Z.ltb (dhi + 4095) two64 && Z.leb 0 (x_sealed A) && Z.ltb (x_sealed A + 9) two64
-                  && kwritable_xB bc k db dk (ELit 4095) && img_cov k0 (x_sealed A) (x_sealed A + 9)
-                  && ranges_apart_xB bc db dk (ELit 4095) (ELit 0) (x_sealed A) (ELit 9))%bool then
-                after_call cs ret (Some dst)
-                  (KWord (SA db dk) 8 (ELit SEALED_W) :: KZero (SA db (dk + 8)) (ELit 4087) :: kn_havocM k0 db dk (ELit 4095))
-              else None
-          end
-      | None => None
-      end
-  | _, _, _ => None
-  end.
-
-Lemma summary_istrncpy_eq : forall cs, summary_istrncpy cs = summary_istrncpy_ref cs.
-Proof. intros. unfold summary_istrncpy, summary_istrncpy_ref. unfold ehi, elo. rewrite ?kwritable_xB_eqf, ?off_image_xB_eqf, ?ranges_apart_xB_eqf, ?xhiB_eqf, ?kn_havocM_eq. reflexivity. Qed.
-
 
 Definition popfree_facts (lb : expr) (lk : Z) (cnt c s : Z) (K : nat) : list kentry :=
   map (fun t => KWord (SA lb (lk + 4 * (cnt - 1 - Z.of_nat t))) 4 (ELit ((c + Z.of_nat t * s) / 16))) (seq 0 K).
-Definition summary_popfree (cs : acs) (args : list expr) : option acs :=
-  let k := kn cs in
-  if negb (Z.eqb (pc cs) (x_popfree A)) then None else
-  match args, reg_lit cs 10, reg_lit cs 12, reg_lit cs 21, reg_lit cs 19 with
-  | [ELit K], Some i, Some c, Some s, Some n =>
-      let e := reg cs 11 in
-      let cnt := n - i in
-      let lo := eaddz e (- (4 * n)) in
-      let '(lb, lk) := split_lit lo in
-      match xlo k e, xhi k e with
-      | Some el, Some eh =>
-          if (Z.leb 0 i && Z.ltb i n && Z.leb (4 * n) el && Z.ltb eh two64 && Z.leb 0 c && Z.leb 0 s
-              && Z.ltb (c + cnt * s) two64 && Z.leb 0 K && Z.leb K cnt && Z.ltb (pc cs + 32) two64
-              && fresh_ok cs && kwritable_x k k lb lk (ELit (4 * cnt)) && off_image_x k lb lk (ELit (4 * cnt)))%bool then
-            let k1 := kn_havoc k lb lk (ELit (4 * cnt)) in
-            let kunk := if Z.ltb K cnt then [KUnk (SA lb lk) (ELit (4 * (cnt - K)))] else [] in
-            let sr := s_regs (a_ss cs) in
-            let sr' := sr_upd (sr_upd (sr_upd (sr_upd sr 10 (ELit n)) 12 (ELit (c + cnt * s)))
-                                      14 (ELit ((c + (cnt - 1) * s) / 16))) 15 lo in
-            Some (with_ss cs (mk_ss (pc cs + 32) sr' (popfree_facts lb lk cnt c s (Z.to_nat K) ++ kunk ++ k1) (nxt cs)))
-          else None
-      | _, _ => None
-      end
-  | _, _, _, _, _ => None
-  end.
 
-Definition MAXVA_LEN : Z := 180.
-Definition MAXVA_POST : list (nat * Z) :=
-  [(10%nat, 0x7fffffffffff); (11%nat, 0xffffffffffffffff); (12%nat, 0x3333333333333333);
-   (13%nat, 0x0f0f0f0f0f0f0f0f); (14%nat, 0x0101010101010101); (15%nat, 0x7fffc00000000000)].
 Definition TWO46 : Z := 0x400000000000.
-Definition summary_maxva (cs : acs) : option acs :=
-  if (Z.eqb (x_maxva A) 0 || negb (Z.eqb (pc cs) (x_maxva A)))%bool then None else
-  let k := kn cs in
-  match xlo k (reg cs 10), xhi k (reg cs 10) with
-  | Some lo, Some hi =>
-      if (Z.leb TWO46 lo && Z.ltb hi TWO47)%bool
-      then Some (set_pc (fold_left (fun c rv => set_reg c (fst rv) (ELit (snd rv))) MAXVA_POST cs) (pc cs + MAXVA_LEN))
-      else None
-  | _, _ => None
-  end.
-
-Definition kn_readable_x (k : list kentry) (rb : expr) (rk : Z) (ne : expr) : bool :=
-  existsb (fun K => match K with
-                    | KUnk (SA kb kk) len | KZero (SA kb kk) len | KFill (SA kb kk) len _ | KBlob (SA kb kk) len _ =>
-                        xinside k rb rk ne kb kk len
-                    | _ => false
-                    end) k.
 
 
 
 Definition rseq_z (b : bool) : Z := if b then 1 else 0.
 
 Lemma rseq_z_range : forall b, 0 <= rseq_z b <= 1.
-Proof. intros [|]; cbn; lia. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros [|]; cbn; lia. Qed.
 
 Definition AUXSZ (r : Z) : Z := 432 + 32 * r.
 
 Lemma AUXSZ_of : forall b, AUXSZ (rseq_z b) = Z.of_nat (StackLayout.auxv_size b).
-Proof. intros [|]; vm_compute; reflexivity. Qed.
-
-Lemma AUXSZ_eq : AUXSZ 1 = Z.of_nat (StackLayout.auxv_size (kb_rseq default_kernel)).
-Proof. vm_compute. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros [|]; vm_compute; reflexivity. Qed.
 
 Lemma kb_rseq_mkProcInput : forall argv envp fs stdin uid gid groups net
     nofile sigmask hwcap abort va,
   kb_rseq (in_kernel (mkProcInput argv envp fs stdin uid gid groups net
                         nofile sigmask hwcap abort va)) = true.
-Proof. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). reflexivity. Qed.
 
 Example auxsz_admits_the_default_build :
   AUXSZ (rseq_z (kb_rseq (in_kernel
@@ -2761,29 +2556,8 @@ Example auxsz_admits_the_default_build :
               (mkProcInput [[]] [] [] IEof (Z_to_bv 64 1000)
                  (Z_to_bv 64 1000) [] net_silent default_nofile
                  (Z_to_bv 64 0) StackLayout.hwcap_rv64gc false Sv48)))) = 464.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   split; [apply AUXSZ_of|]. rewrite kb_rseq_mkProcInput. vm_compute. reflexivity.
-Qed.
-
-Definition auxsz_rseq_off_input : ProcInput :=
-  mkProcInput_full [[]] [] [] IEof (Z_to_bv 64 1000) (Z_to_bv 64 1000) []
-    net_silent default_nofile (Z_to_bv 64 0) StackLayout.hwcap_rv64gc false
-    Sv48 default_urandom []
-    (mkKernelBuild false 1%N true 256%N 0%N false 0%N cache_view_absent
-                   224%N 212992%N 212992%N 4194304%N 4194304%N)
-    default_execfn true true false.
-
-Example auxsz_refuses_a_build_without_rseq :
-  kb_rseq (in_kernel auxsz_rseq_off_input) = false
-  /\ AUXSZ (rseq_z (kb_rseq (in_kernel auxsz_rseq_off_input)))
-     = Z.of_nat (StackLayout.auxv_size (kb_rseq (in_kernel auxsz_rseq_off_input)))
-  /\ Z.of_nat (StackLayout.auxv_size (kb_rseq (in_kernel auxsz_rseq_off_input)))
-     = 432%Z
-  /\ AUXSZ 1 <> Z.of_nat (StackLayout.auxv_size
-                            (kb_rseq (in_kernel auxsz_rseq_off_input))).
-Proof.
-  split; [reflexivity|]. split; [apply AUXSZ_of|].
-  split; [vm_compute; reflexivity|]. vm_compute. discriminate.
 Qed.
 
 Definition e_envp : expr := eadd e_sp0 (eadd (escale 8 (EVar V_ARGC)) (ELit 16)).
@@ -2895,7 +2669,7 @@ Fixpoint nt_set (t : list (option nat)) (i : nat) (d : nat) {struct i} : list (o
   end.
 Definition nt_get (t : list (option nat)) (i : nat) : option nat := nth i t None.
 Lemma nt_get_set : forall t i d j, nt_get (nt_set t i d) j = if Nat.eqb j i then Some d else nt_get t j.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   unfold nt_get. intros t i. revert t. induction i as [|i IH]; intros t d j; destruct t as [|x rest]; destruct j as [|j]; cbn [nt_set nth Nat.eqb]; try reflexivity.
   - destruct j; reflexivity.
   - rewrite IH. destruct (Nat.eqb j i); destruct j; reflexivity.
@@ -3272,35 +3046,15 @@ Definition auxw (i : Z) (ty : Z) (v : expr) : list kentry :=
 
 (* a key-only auxv fact (musl never reads the value of a key >= AUX_CNT = 38) *)
 Definition auxk (i : Z) (ty : Z) : list kentry := [KWord (SA (fst e_auxb) (snd e_auxb + 16 * i)) 8 (ELit ty)].
-(* every auxv pair the r30q2 knowledge did not name (StackLayout.auxv_entries order) *)
+(* the auxv pairs that [init_kn_with]'s own list does not name (StackLayout.auxv_entries order) *)
 Definition auxv_more (r : Z) (A : atable) : list kentry :=
   auxw 0 33 (EVar V_EHDR) ++ auxk 1 40 ++ auxk 2 41 ++ auxk 3 42 ++ auxk 4 43 ++ auxk 5 44 ++ auxk 6 45 ++ auxk 7 46
   ++ auxk 8 47 ++ auxk 9 51 ++ auxw 12 17 (ELit 100) ++ auxw 16 7 (ELit 0) ++ auxw 17 8 (ELit 0)
   ++ auxw 18 9 (ELit (a_entry A)) ++ auxw 21 13 (EVar V_GID) ++ auxw 22 14 (EVar V_GID) ++ auxw 25 31 (EVar V_EFN)
   ++ (if Z.eqb r 1 then auxw 26 27 (ELit 28) ++ auxw 27 28 (ELit 32) else []).
 
-Definition init_kn_with (r : Z) (atr : kentry) (A : atable) : list kentry :=
-  [KRange (EVar V_S1) 0xFFFF0000 0xFFFFFFFF; KRange (EVar V_S2) 0 255; KRange (EVar V_SP) 0 7;
-   KRange (eaddz (e_atrandom r) 16) 0x7fff800000c0 0x800000000000; KRange e_atr8 0xFFFF0000001 (0xFFFFFFFFFC5 - 4 * r);
-   KRange e_sp0 0x7fff80000000 0x7fffffffff40; KRange e_pd 0x7fff80000000 0x7ffffffff000;
-   KRange (eadd (escale 4096 (EVar V_S1)) (eadd (escale 2 (EVar V_S2)) (escale 512 (EVar V_SP)))) 0xFFFF0000000 0xFFFFFFFFFE8;
-   KRange (EVar V_ARGC) 1 1024; KRange (EVar V_ENVC) 0 256; KRange (EVar V_L0) 0 131071; KRange (EVar V_L1) 0 131071;
-   KRange (EVar V_UID) 0 0xFFFFFFFE; KRange (EVar V_HW) 0 0x3FFFFF; KRange (EVar V_G) 0 1;
-   KRange (EVar V_W) 0 4110; KRange (EVar V_BRK) (img_hi A / 4096) ((img_hi A + BRK_ASLR) / 4096);
-   KWr (SA e_sp0 (-6144513)) (ELit 6144513); KZero (SA e_sp0 (-6144513)) (ELit 6144513);
-   KWord (SA e_sp0 0) 8 (EVar V_ARGC); KWord (SA e_sp0 8) 8 (e_str0 r); kw_argv1 (e_argv1w r)]
-  ++ auxw 10 16 (EVar V_HW) ++ auxw 13 3 (ELit (ph_addr_z A)) ++ auxw 14 4 (ELit (ph_ent_z A)) ++ auxw 15 5 (ELit (ph_num_z A)) ++ auxw 11 6 (ELit 4096)
-  ++ auxw 19 11 (EVar V_UID) ++ auxw 20 12 (EVar V_UID) ++ auxw 23 23 (ELit 0) ++ auxw 24 25 (e_atrandom r)
-  ++ auxw (26 + 2 * r) 0 (ELit 0)
-  ++ [atr;
-      KImg (img_lo A) (img_hi A); KWr (SA (ELit 0) (rw_lo A)) (ELit (rw_len A))]
-  (* the rest of the 27 / 29-pair auxv, appended last so earlier fact positions stay *)
-  ++ auxv_more r A.
-
 Definition atr_entry (r : Z) : kentry := KBlob (SA (fst (e_atrb r)) (snd (e_atrb r))) (ELit 16) K_RND.
 Definition atr_entry_zero (r : Z) : kentry := KZero (SA (fst (e_atrb r)) (snd (e_atrb r))) (ELit 16).
-Definition init_kn (r : Z) (A : atable) : list kentry := init_kn_with r (atr_entry r) A.
-Definition init_kn_zero (r : Z) (A : atable) : list kentry := init_kn_with r (atr_entry_zero r) A.
 
 Definition init_regs : list expr := sr_upd (repeat (ELit 0) 32) 2 e_sp0.
 Definition e_stkwlen : expr := esub (ELit STK_WTOP) e_pd.
@@ -3312,34 +3066,6 @@ Definition init_acs_of_with (kn0 : list kentry) (A : atable) : acs :=
       (img_hi A - img_lo A + resx_bytes A) (MBASE_MIN - resx_bytes A) 0
       (init_vis A) []
       (vis_cost (img_hi A - img_lo A) + vis_cost STK_WMAX) (escale 4096 (EVar V_BRK)) FdStd false.
-Definition init_acs_of (r : Z) (A : atable) : acs := init_acs_of_with (init_kn r A) A.
-Definition init_acs_of_zero (r : Z) (A : atable) : acs := init_acs_of_with (init_kn_zero r A) A.
 
-
-Definition ASAN : atable :=
-  {| img_lo := 0x10000; img_hi := 0x67e000; n_res := 4; n_resx := 2; p_resx := 20; shadow_off := 0x7fff8000;
-     a_entry := 0x3bf50; rw_lo := 0xcc000; rw_len := 0x5b2000; ph_addr_z := 0x10040; ph_ent_z := 56; ph_num_z := 11;
-     x_imemset := 0x6ffec; x_imemcpy := 0x6ff70; x_memset := 0xc6800; x_memcpy := 0xc63fc; x_memiszero := 0x7051c;
-     x_istrncpy := 0x70418; x_sealed := 0x119e7; x_popfree := 0x42600;
-     x_maxva := 0x71634;
-     x_envscan := 0xbbfe0; x_envscan_k := 0xbbfec; x_pnscan := 0xbc0a4; x_pnscan_k := 0xbc0b0;
-     stops_more := [0x40274; 0x41898; 0x6c068; 0x7a570; 0x7a700; 0x666b0; 0x666c4; 0x666d8] |}.
-
-Definition ASAN_TEXT_LO : Z := 0x3bf50.
-Definition ASAN_TEXT_N : nat := 144159.
-Definition asan_init (r : Z) : acs := init_acs_of r ASAN.
-
-Definition BOTH : atable :=
-  {| img_lo := 0x10000; img_hi := 0x65f000; n_res := 4; n_resx := 2; p_resx := 20; shadow_off := 0x7fff8000;
-     a_entry := 0x3bfb0; rw_lo := 0xcd5a0; rw_len := 0x592580; ph_addr_z := 0x10040; ph_ent_z := 56; ph_num_z := 11;
-     x_imemset := 0x7004c; x_imemcpy := 0x6ffd0; x_memset := 0xc7c88; x_memcpy := 0xc7884; x_memiszero := 0x7057c;
-     x_istrncpy := 0x70478; x_sealed := 0x119e7; x_popfree := 0x42660;
-     x_maxva := 0x71694;
-     x_envscan := 0xbd45c; x_envscan_k := 0xbd468; x_pnscan := 0xbd520; x_pnscan_k := 0xbd52c;
-     stops_more := [0x402d4; 0x418f8; 0x6c0c8; 0x7a5d0; 0x7a760; 0x66710; 0x66724; 0x66738] |}.
-
-Definition BOTH_TEXT_LO : Z := 0x3bfb0.
-Definition BOTH_TEXT_N : nat := 145449.
-Definition both_init (r : Z) : acs := init_acs_of r BOTH.
 
 End APC.

@@ -18,13 +18,15 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import fuzz_mal
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require ReaderKB PvItems PvLit PvStr PvNum PvNumH MallocRuns strtod_c.
 Import ListNotations.
 Local Open Scope Z_scope.
-Module Frame := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Frame.
-Module MState := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.MState.
-Module Mem := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.
-Module Exec := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Exec.
-Module Cells := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Cells.
-Module Step := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Step.
+Module Frame := OSSVerify.Common.Lib.Frame.
+Module MState := OSSVerify.Common.Lib.MState.
+Module Mem := OSSVerify.Common.Lib.Mem.
+Module Exec := OSSVerify.Common.Lib.Exec.
+Module Cells := OSSVerify.Common.Lib.Cells.
+Module Step := OSSVerify.Common.Lib.Step.
 
+(* from here on: lia without the equations of quotients and remainders *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Lemma MS_inj : forall R1 F1 p1 c1 m1 ro1 R2 F2 p2 c2 m2 ro2,
   MState.MS R1 F1 p1 c1 None m1 ro1 = MState.MS R2 F2 p2 c2 None m2 ro2 ->
   R1 = R2 /\ F1 = F2 /\ p1 = p2 /\ c1 = c2 /\ m1 = m2.
@@ -78,6 +80,8 @@ Variable RF : ResForm.
 Local Abbreviation segs := (ms_segs B).
 Local Abbreviation MR := (aa_MR API).
 
+(* these equations again: the next lemma needs them *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 Theorem pv_num_ok : forall d, AllocExtra B (aa_MR API) -> ctx_owned B API -> errno_unowned B API ->
   fuzz_malloc_contract B API RF -> memcpy_contract -> strtod_c.strtod_contract -> pv_num_stmt B API RF d.
 Proof.
@@ -161,9 +165,11 @@ Proof.
     destruct (PvStr.blk_facts B API L' A' mem2 md2 _ _ 0 HM2 Hin ltac:(lia)) as (_ & _ & R1' & R2').
     split; [exact Hin|].
     split.
-    { intros Hin'. rewrite Eb2 in Hin'. destruct (PD _ Hin') as [Hd0|Hd0]; unfold ranges_disjoint in Hd0; cbn in Hd0; lia. }
+    { intros Hin'. rewrite Eb2 in Hin'. destruct (PD _ Hin') as [Hd0|Hd0]; unfold ranges_disjoint in Hd0; cbn in Hd0;
+    (clear - Hd0; lia). }
     split.
-    { intros ra rk Hb Hrk. rewrite Eb2 in Hb. destruct (PD _ Hb) as [Hd0|Hd0]; unfold ranges_disjoint in Hd0; cbn in Hd0; lia. }
+    { intros ra rk Hb Hrk. rewrite Eb2 in Hb. destruct (PD _ Hb) as [Hd0|Hd0]; unfold ranges_disjoint in Hd0; cbn in
+    Hd0; (clear - Hd0; lia). }
     split; [lia|]. split; [lia|].
     intros i Hi. split; [exact (HIm i Hi) | exact (HS i Hi)]. }
   assert (Hres : 0 <= res < 2 ^ 64).
@@ -175,7 +181,8 @@ Proof.
   { intros x Hx. apply HHI2; [left; lia | | | apply NSC; lia |].
     - intros Ho. pose proof (mr_owned_low _ _ (aa_laws API) _ _ _ _ _ HM1 Ho). lia.
     - intros Ho. pose proof (mr_owned_low _ _ (aa_laws API) _ _ _ _ _ HM2 Ho). lia.
-    - intros [Hw|(Hr0 & Hw)]; [unfold alloc_statics, G_LIVE, G_PEAK, G_COUNT, G_FAIL in Hw; lia|].
+    - intros [Hw|(Hr0 & Hw)]; [unfold alloc_statics, G_LIVE, G_PEAK, G_COUNT, G_FAIL in Hw;
+    (clear - Hlo K1 Cb Hx Hw; lia)|].
       destruct (NEWB Hr0) as (_ & _ & _ & _ & H2 & _). lia. }
   assert (BLKK : forall ra rk x, In (ra, rk) (blocks L A) -> ra <= x < ra + rk ->
     mbyte segs mem2 x = mbyte segs m' x /\ (writable_at segs m' x <-> writable_at segs mem2 x)).
@@ -229,7 +236,8 @@ Proof.
   { apply (mid_of_call B API (PARSE_VALUE_K d) (spZ regs) (ALLOC_STACK + 32) L A regs' m' md _ E2 L' A' regs2 mem2 md2 CPK HM1
       HI2 HAV2 HLn2 UKA); [rewrite Hsp', CAS; lia | lia | | | lia | lia | exact HWS1].
     - intros x [Hw|(Hr0 & Hw)]; [left; exact Hw | right; split; [exact Hr0 | lia]].
-    - intros x Hx _ [Hw|(Hr0 & Hw)]; [unfold alloc_statics, G_LIVE, G_PEAK, G_COUNT, G_FAIL in Hw; lia|].
+    - intros x Hx _ [Hw|(Hr0 & Hw)]; [unfold alloc_statics, G_LIVE, G_PEAK, G_COUNT, G_FAIL in Hw;
+    (clear - Hlo Cb Hx Hw; lia)|].
       destruct (NEWB Hr0) as (_ & _ & _ & _ & H2 & _). lia. }
   pose proof MB as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & HWSB).
   pose proof (mid_seq B API _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ MID1 MB) as M12.
@@ -325,7 +333,7 @@ Proof.
       unfold strtod_c.STRTOD_ERRNO, strtod_c.STRTOD_GOT_GUARD, strtod_c.STRTOD_GUARD.
       cbn [Frame.disjoint_from].
       split.
-      { destruct TLOC as [Ht|[Ht|(ra & rk & Hb & H1 & H2)]]; [lia | lia |].
+      { destruct TLOC as [Ht|[Ht|(ra & rk & Hb & H1 & H2)]]; [(clear - Hlo K1 Ht R2'; lia) | (clear - Ht IO; lia) |].
         destruct (HD ra rk Hb ltac:(lia)); lia. }
       split; [lia|].
       split.
@@ -362,9 +370,10 @@ Proof.
     destruct Hk' as [-> | [-> | [-> | [-> | [-> | [-> | [-> | [-> | [-> | [-> | [-> | [-> | [-> | [-> | ->]]]]]]]]]]]]]];
       try reflexivity;
       try (transitivity (Z_to_bv 64 (bv_unsigned (getr regs2 2) + 64)); [reflexivity|]; rewrite SPU;
-           replace (spZ regs - 64 + 64) with (spZ regs) by lia; unfold spZ; apply MState.Z_to_bv_bv_unsigned);
+           replace (spZ regs - 64 + 64) with (spZ regs) by (clear; lia); unfold spZ; apply MState.Z_to_bv_bv_unsigned);
       lazymatch goal with |- getr _ (Z_to_bv 5 ?kk) = _ =>
-        transitivity (getr regs2 (Z_to_bv 5 kk)); [reflexivity|]; rewrite (GR kk ltac:(lia)); exact (RK kk ltac:(lia)) end. }
+        transitivity (getr regs2 (Z_to_bv 5 kk)); [reflexivity|]; rewrite (GR kk ltac:((clear; lia))); exact
+        (RK kk ltac:((clear; lia))) end. }
   assert (VOUT : v + 56 <= 0x10000 \/ 0x56000 <= v).
   { destruct (Z_le_gt_dec (v + 56) 0x10000) as [H|H]; [left; exact H|].
     destruct (Z_le_gt_dec 0x56000 v) as [H'|H']; [right; exact H'|exfalso].
@@ -382,7 +391,7 @@ Proof.
     { apply (pv_A B API (PARSE_VALUE_K d) (spZ regs) L A mem2 md2 Lam peak ((cnt + 1) mod 2 ^ 64) (2 ^ 64 - 1) m'' W3 _ v
         SEG HM2 HWF2 HB2 LEDf RC2); [lia | lia | | exact HWSB | exact MU3 | exact WM3' | | exact Hvn | exact Hheads |].
       - intros k Hk. rewrite GG, GD. split; apply (img_iff B SEG); unfold strtod_c.STRTOD_GOT_GUARD, strtod_c.STRTOD_GUARD; lia.
-      - intros x Hx Ho. right. unfold W3 in Ho. cbn [Frame.outside] in Ho. split; lia.
+      - intros x Hx Ho. right. unfold W3 in Ho. cbn [Frame.outside] in Ho. split; (clear - Ho; lia).
       - intros i Hi Ho. apply (PvLit.pres_of_wr B m'' (v + i) SEG); [lia | exact (proj2 (proj2 (Hvn i Hi))) |].
         unfold writable_at. apply WM3. pose proof PZ2 as ((_ & (_ & _ & S2)) & _). exact (proj1 (S2 (v + i) ltac:(lia))). }
     destruct PA3 as (MIDC & LED3 & RC3).
@@ -423,7 +432,7 @@ Proof.
     assert (HX5 : forall x, 0 <= x < 2 ^ 64 -> ~ Frame.outside W3 x ->
       (spZ regs - 8992 <= x < spZ regs) \/ (res <= x < res + n) \/ (v <= x < v + 24) \/ (q <= x < q + 8) \/
       (0x347f4 <= x < 0x347f8)).
-    { intros x Hx Ho. unfold W3 in Ho. cbn [Frame.outside] in Ho. lia. }
+    { intros x Hx Ho. unfold W3 in Ho. cbn [Frame.outside] in Ho. (clear - Ho; lia). }
     assert (WM3' : Frame.wmono segs mem2 m'') by (rewrite SEG; exact WM3).
     set (E3 := fun x => v <= x < v + 56 \/ q <= x < q + 8 \/ res <= x < res + n).
     assert (MIDC : pv_mid B API (PARSE_VALUE_K d) (spZ regs) L' A' mem2 md2 E3 L' A' m'' md2).
@@ -474,10 +483,11 @@ Proof.
         replace (a0 + (x - a0)) with x by lia. apply (img_iff B SEG). lia. }
     assert (RC3 : rd_cells B m'').
     { apply (rd_cells_A B mem2 m'' W3 RC2 MU3); rewrite ?GG, ?GD; unfold strtod_c.STRTOD_GOT_GUARD, strtod_c.STRTOD_GUARD;
-        try lia.
+        try (clear; lia).
       - intros x Hro. pose proof (ro_low B SEG x Hro) as Hx. pose proof (bv_unsigned_in_range 64 x) as BR.
-        unfold bv_modulus in BR. cbn in BR. unfold W3. cbn [Frame.outside]. repeat split; lia.
-      - intros k Hk. unfold W3. cbn [Frame.outside]. repeat split; lia. }
+        unfold bv_modulus in BR. cbn in BR. unfold W3. cbn [Frame.outside].
+        repeat split; (clear - Hlo K1 Cb Hx IO VOUT Hq; lia).
+      - intros k Hk. unfold W3. cbn [Frame.outside]. repeat split; (clear - Hlo K1 Cb Hk IO VOUT Hq; lia). }
     pose proof (mid_seq B API _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ M12 MIDC) as M123.
     assert (SUB : forall x, ((q <= x < q + 8) \/ E2 x) \/ E3 x -> rd_writes q v [(res, n)] x).
     { intros x [[Hx|[Hx|(_ & Hx)]]|[Hx|[Hx|Hx]]].

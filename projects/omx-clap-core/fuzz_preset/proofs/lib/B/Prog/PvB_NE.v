@@ -2,10 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: fuzz_preset image B (asan-ubsan), parse_value 0x8637c, SEGMENT N (the number arm), sub-piece
-   E of lib/B/Prog/PvB_NCut.v: R (0x8681c, strtod's return site) -> T (0x8688c) | C (0x86864), over h-verbs-1's ONE
+   E of lib/B/Prog/PvB_NCut.v: R (0x8681c, strtod's return site) -> T (0x8688c) | C (0x86864), over a Theorem Labs lane's ONE
    image-B program listing (lib/B/Listing_prog.v, PL_prog_B). It proves pnE_stmt (PvB_NCut.v).
    rule 24: no function proved
-   rule 24: proves no function (kind: segment lemma). Reuse search: `proof-index parse_value` (h-hpreset-7 04:10Z, EXIT=0
+   rule 24: proves no function (kind: segment lemma). Reuse search: `proof-index parse_value` (a Theorem Labs lane 04:10Z, EXIT=0
    unpiped, index built 2026-10-29T04:26:29Z): "parse_value: 14 file(s) named for it, 35 file(s) use its address, 0
    related; in an earlier delivery 58 named for it and 794 name(s) that hold it, in 68 tree(s)"; second-agent CONFIRM
    (ParseValueLookupConfirm 04:21Z): no released srealizes-form proof of this program's parse_value; new proof

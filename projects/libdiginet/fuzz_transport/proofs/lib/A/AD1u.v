@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD1u.v, with its module paths changed, names TfibSyms -> GrantSyms and its addresses moved to libreac/fuzz_grant's ASan build; the sink's path, mode, "rwa" and trailer strings are removed from tfib_AIL, FINV_IVS and finv_img_ivs, tfib_AIL's icell cases are the four rows that build keeps, and tfib_AIL, finv_img_ivs, finv_frame and finv_acall_post read the sink's cells through tfib_K's ak_owned (tfib_owned_iff, tfib_core_owned). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in_list finds a member of Tfib_const_abs by its place in the list, not by one
+   proof step for each place. *)
 (* Relocated from proofs/libreac/fuzz_grant/lib/A/AD1u.v by port_core 83f5203d2a2f onto libdiginet/fuzz_transport (asan). *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -31,7 +33,13 @@ Lemma owned_off : forall lo hi a, forallb (ext_avoids lo hi) Tfib_owned_static =
 Proof. intros lo hi a Hc Ha. rewrite (ts_owned B HB). exact (ext_avoids_sound lo hi _ a Hc Ha). Qed.
 Lemma const_abs_in : forall ly c, In c Tfib_const_abs -> In c (as_const B ly).
 Proof. intros ly c Hc. rewrite (ts_const B HB). unfold Tfib_const. apply in_app_iff. right. apply in_app_iff. left. exact Hc. Qed.
-Ltac in_list := cbn; repeat (first [left; reflexivity | right]).
+(* membership in Tfib_const_abs by the place in the list: the proof then holds one number, not a rest of the list for
+   each step *)
+Ltac in_list := lazymatch goal with
+| |- In _ Tfib_const_abs =>
+  let rec from k m := lazymatch m with S ?m' => first [ apply (nth_error_In _ k); reflexivity | from (S k) m' ] end in
+  let n := eval lazy in (length Tfib_const_abs) in from O n
+| |- _ => cbn; repeat (first [left; reflexivity | right]) end.
 Ltac kcst := unfold A_threaded, A_need_locks, A_ofl_lock, A_ofl_head, FF_canary, FF_got_canary,
 FF_meta_ptr, FF_meta_mem, A_stdio_read, A_stdio_write, A_stdio_seek, A_stdio_close in *.
 Lemma tfib_owned_iff : forall a, Exists (in_zr a) (ak_owned tfib_K) <->

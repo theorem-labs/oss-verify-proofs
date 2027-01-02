@@ -1,8 +1,8 @@
 # YH03 address tables: yh03regen 1254e5c96a44 (v6.4), unread ABSENT cells removed
 
 lib/Reusable/YH03.v (plain image) and lib/U/Reusable/YH03.v (ubsan image) are the output of yh03regen 1254e5c96a44,
-run with `--proofs` and `--write`, taken byte for byte. The input was the two files of 7d9c0d2c1994; they are the files
-of 68621f8c6f97, the commit that removed the ruled sink rows. No run uses `--accept`.
+run with `--proofs` and `--write`, taken byte for byte. The input was the two files of a commit; they are the files
+of the commit that removed the ruled sink rows. No run uses `--accept`.
 
 The run removes the 25 ABSENT A/E pairs: functions that the image does not link, and that no proof reads. Each pair
 is one line, so the run removes 25 lines and 50 definitions per file and changes no other line. The ruling is the
@@ -15,12 +15,12 @@ measurement)". Removing them makes no claim about them.
 ## Tools
 
 The v6.4 tools of record are yh03check fb3bfbc1eea8, yh03regen 1254e5c96a44 and README 7ae43e12f2bc. They are in
-tools/yh03/ at commit 92c1ee13fc1a, which is one commit on top of v6.3 e44aee3ec337. v6.4 refuses a line that holds
+tools/yh03/ at one commit on top of v6.3. v6.4 refuses a line that holds
 more than one cell. It checks all 18 section-bound cells. It lists the definitions that no rule checks.
 
 ## Commands
 
-Run from the root of a `git archive` tree of 7d9c0d2c1994 (proofs/libreac/fuzz_boxreg and
+Run from the root of a `git archive` tree of a commit (proofs/libreac/fuzz_boxreg and
 projects/libreac/fuzz_boxreg). `<pinned>` and `<twins>` are as in ../README.md. `<side>` is plain for
 lib/Reusable/YH03.v and ubsan for lib/U/Reusable/YH03.v.
 
@@ -29,8 +29,8 @@ lib/Reusable/YH03.v and ubsan for lib/U/Reusable/YH03.v.
       --report regen-1254e5c96a44.<side>.report.tsv
     yh03check.py --pinned <pinned>/fuzz_boxreg.<side> <twins>/fuzz_boxreg.<side> <file>     (on the written file)
     grep -cE "Definition [a-z0-9]+_D_.*Definition [a-z0-9]+_D_" <file>
-    sh grep-readers.sh 7d9c0d2c1994 <the 50 names>                (grep-absent-readers.7d9c0d2c1994.txt)
-    sh grep-readers.sh 7d9c0d2c1994 src0_debruijn_len src0_vmlock (grep-unchecked-readers.7d9c0d2c1994.txt)
+    sh grep-readers.sh internal <the 50 names>                (grep-absent-readers.txt)
+    sh grep-readers.sh internal src0_debruijn_len src0_vmlock (grep-unchecked-readers.txt)
     measure-vmlock.py <twins>/fuzz_boxreg.plain <twins>/fuzz_boxreg.ubsan   (measure-vmlock.out)
 
 ## Self-test lines
@@ -62,7 +62,7 @@ one X of the list below, that the 25 X are exactly the 25 names the regen lists,
 input's other lines in the same order.
 
 Output sha256: lib/Reusable/YH03.v d51a3c28ca7e384b7f761630a64142cc812400d17f2049ba9960aeddbfac2371,
-lib/U/Reusable/YH03.v 2e477a2c57370841d3a22c727ca969816c1bcebbb454a0a75b65ce32267ac220. Input sha256 (7d9c0d2c1994):
+lib/U/Reusable/YH03.v 2e477a2c57370841d3a22c727ca969816c1bcebbb454a0a75b65ce32267ac220. Input sha256:
 d1f7951b69a9f952d895d14d258032c08ddede0988e1d09f20eba9ab17bbc58e and
 e1457637a2023dc64a5edbad4ce15bf06a9d2a992b41dc646ba82b22f0ace0f8.
 
@@ -73,8 +73,8 @@ cgif_newgif, cgif_raw_addframe, cgif_raw_close, cgif_raw_newgif, cgif_writecb, c
 create_byte_list_block, fclose, fdopen, flushFrame, fmodeflags, fopen, freeCGIF, freeFrame, ofl_add,
 read_frameconfig, strchr, strchrnul, strlen, unlink, unlist_locked_file. For each X, both src0_A_X and src0_E_X go.
 
-The readers come from `git grep -w` over every .v of the unit except the two YH03.v, on 7d9c0d2c1994
-(grep-absent-readers.7d9c0d2c1994.txt). Each of the 50 names has 0 readers. Controls: src0_D_ofl_lock has 6 readers,
+The readers come from `git grep -w` over every .v of the unit except the two YH03.v, on a commit
+(grep-absent-readers.txt). Each of the 50 names has 0 readers. Controls: src0_D_ofl_lock has 6 readers,
 and src0_A_LZW_GenerateStream has 2 matches in the two YH03.v. yh03regen `--proofs` agrees ("OMITTED" only when no .v
 of the file's build reads the cell). No proof names a removed cell, so no proof file changes.
 
@@ -84,7 +84,7 @@ Both tools print `# not checked by any rule: <file>: src0_debruijn_len, src0_vml
 checked by hand (release owner, 18:5xZ) and again here:
 
 - src0_debruijn_len: not checked by v6.4, and 0 readers. git grep -w over the unit finds only the two YH03.v
-  definitions (grep-unchecked-readers.7d9c0d2c1994.txt: 0 readers outside YH03.v; 2 matches in the two YH03.v).
+  definitions (grep-unchecked-readers.txt: 0 readers outside YH03.v; 2 matches in the two YH03.v).
 - src0_vmlock: read, and its value None is right. Its readers (60 lines, both copies) are YH02.v:24 (the ms_vmlock
   field of src0_msyms), YV00.v, and the Hvml hypotheses of YN0g / YN0h and their _cf twins. In both images,
   musl's __vm_wait is `dummy`. The symbols __vm_wait and dummy are both at 0x15ff4 (plain) and 0x163f4 (ubsan), with
@@ -95,7 +95,7 @@ checked by hand (release owner, 18:5xZ) and again here:
 ## Files kept outside the repository
 
 These files repeat YH03 cell names that the binary scanner of record flags in a text file, but not in a .v file. Each
-is written by the command above, on the tree named there.
+is written by the command above, on that tree.
 
 | file | sha256 | command |
 |---|---|---|
@@ -119,7 +119,7 @@ stays. No value is set by hand.
 
 nosym-judge.py does this, with the rule for each kind of name in its docstring. It reads bytes from the pinned binary
 through its PT_LOAD headers and symbols from the unstripped twin. It takes readers from `git grep -w` over the unit's
-.v files except the two YH03.v. It ran on the files of cea4e0ec210f (the output of the v6.4 run above), with the
+.v files except the two YH03.v. It ran on the files of a commit (the output of the v6.4 run above), with the
 yh03check rows of that run:
 
     nosym-judge.py <side> <file> <pinned>/fuzz_boxreg.<side> <twins>/fuzz_boxreg.<side> \
@@ -132,7 +132,7 @@ same in both files: 31 TRUE (6 of them read) and 14 FALSE (0 of them read).
 ### FALSE, 0 readers, removed (14 per file)
 
 Each row below is recorded as "NOSYM, FALSE (value, why), 0 readers, removed". The line is the line in the files of
-cea4e0ec210f.
+a commit.
 
 | file | line | cell | value | measured | why FALSE |
 |---|---|---|---|---|---|
@@ -193,7 +193,7 @@ definition with the table's value. No other line changes.
 
 ### After the removal
 
-The final runs use the files of this commit, copied into a `git archive` tree of 79d6a43ce879:
+The final runs use the files of this commit, copied into a `git archive` tree of a commit:
 
 - yh03check fb3bfbc1eea8 (check-fb3bfbc1eea8.final.<side>.err): `# self-test: 223 known answers OK (yh03regen 163 +
   yh03check 60)`. 18 of 18 section cells. 101 rows, 0 not OK. D 41 OK / 0 BAD. OK-GOT0 1. NOSYM 31. No refusal. rc 0.

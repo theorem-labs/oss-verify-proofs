@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YG0n.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from Reusable/YG0n.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: libreac/fuzz_boxreg's repair of this file, with this unit's module paths. *)
+(* Modified by Theorem Labs, 2026-11: inside Record ALedger, the note on the absent al_limit field now tells the three Reusable/YG08.v lemmas that name that field apart from the released lemmas, Reusable/YG0n.v's ALedger_same among them, that carry it by position. *)
 (* Theorem Labs, 2026-11: cut to the declarations the usage path at 16 GiB uses. *)
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
@@ -314,9 +315,9 @@ region_free rx (w64 (ly_Q ly)) (w64 kPtrArrayResv) = true /\
 region_free rx (w64 (ly_prim ly)) (w64 kPrimResvSize) = true.
 Record ALedger (S : astate) (md : Model) : Prop := {
 al_img : forall sg, In sg segs -> fst (ly_img ly) <= Z.of_N (seg_base sg) /\ Z.of_N (seg_base sg) + Z.of_N (seg_size sg) <= fst (ly_img ly) + snd (ly_img ly);
-(* Theorem Labs, 2026-11: no al_limit clause (Reusable/YG0n.v's ASAN_VM_LMIN <= vm_limit). Its released readers, Reusable/YG08.v's
-   meter_room, mroom_slack and rroom_slack, are on the allocator's growth path, which the usage path does not
-   take; they are not twinned here. *)
+(* Theorem Labs, 2026-11: no al_limit clause (Reusable/YG0n.v's ASAN_VM_LMIN <= vm_limit); by name, only three released lemmas of this unit read it, Reusable/YG08.v's meter_room, mroom_slack and rroom_slack,
+   all on the allocator's growth path, which the usage path does not take, and lib/BudgetWit has no twin of any of the three. By position, every released lemma that destructs an ALedger and
+   rebuilds it carries al_limit with the other fields: Reusable/YG0n.v's ALedger_same is one, and ALedger_same further down in this file does the same over this record, which lacks the clause. *)
 al_reserved : exists rx : list (word * word),
 vm_reserved (m_vmmaps md) = segments_reserved segs ++ rx /\ res_tail_ok rx;
 al_prim : exists pieces, prim_pieces_ok S pieces /\

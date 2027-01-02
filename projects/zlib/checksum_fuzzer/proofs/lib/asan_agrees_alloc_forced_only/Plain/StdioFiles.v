@@ -1,35 +1,38 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* reloc14 *)
+(* Modified by Theorem Labs, 2026-12: addresses of this build written as names of its symbol module, Symbols.Plain, with
+   offsets. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment is removed. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac ITree Nodes Decode.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim Monad Stdio.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import PImg F_syscalls.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Symbols.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.
 
 Notation z64 := (Z_to_bv 64 0) (only parsing).
-Notation RTP := 0x2fb00%Z (only parsing).
-Definition GLOBALS_TOP : Z := 0x51000.
+Notation RTP := Symbols.Plain.Sec.s_bss_p10150 (only parsing).
+Definition GLOBALS_TOP : Z := Symbols.Plain.Seg.top.
 
 Definition file_cells (flags : word) (wend wpos wbase writefn buf bufsize fd : Z) (mode : word) (lbf : Z) (tail : list byte) : list cell :=
-  [C4 flags; C4 z64; C8 z64; C8 z64; C8 (Z_to_bv 64 0x180e0);
+  [C4 flags; C4 z64; C8 z64; C8 z64; C8 (Z_to_bv 64 Symbols.Plain.s___stdio_close);
    C8 (Z_to_bv 64 wend); C8 (Z_to_bv 64 wpos); C8 z64; C8 (Z_to_bv 64 wbase); C8 z64;
-   C8 (Z_to_bv 64 writefn); C8 (Z_to_bv 64 0x1829c); C8 (Z_to_bv 64 buf); C8 (Z_to_bv 64 bufsize);
+   C8 (Z_to_bv 64 writefn); C8 (Z_to_bv 64 Symbols.Plain.s___stdio_seek); C8 (Z_to_bv 64 buf); C8 (Z_to_bv 64 bufsize);
    C8 z64; C8 z64; C4 (Z_to_bv 64 fd); C4 z64; C8 z64; C4 mode; C4 (Z_to_bv 64 0xffffffff); C4 (Z_to_bv 64 lbf); C4 z64;
    CB 80 tail].
 
-Notation RSTDOUT := 0x1f8b0%Z (only parsing).
-Notation RSTDOUT_BUF := 0x501d8%Z (only parsing).
+Notation RSTDOUT := Symbols.Plain.s___stdout_FILE (only parsing).
+Notation RSTDOUT_BUF := Symbols.Plain.Sec.s_bss_p30828 (only parsing).
 Notation RSTDERR := 0x1f7c0%Z (only parsing).
-Notation RSTDERR_BUF := 0x501d0%Z (only parsing).
-Notation F_STDOUT_WRITE := 0x182a4%Z (only parsing).
-Notation F_STDIO_WRITE := 0x1810c%Z (only parsing).
+Notation RSTDERR_BUF := Symbols.Plain.Sec.s_bss_p30820 (only parsing).
+Notation F_STDOUT_WRITE := Symbols.Plain.s___stdout_write (only parsing).
+Notation F_STDIO_WRITE := Symbols.Plain.s___stdio_write (only parsing).
 
 Definition stdout_file (m : word -> option byte) (so : stdout_st) : Prop :=
   exists (flags mode : word) (tail bufbytes : list byte),
@@ -62,7 +65,8 @@ Section StdioExitStatement.
     fun _ s' ms' => exists t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 so' m',
       ms' = MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
                F (ret_pc ra) fc None m' (seg_rom psegs)
-      /\ munch [(bv_unsigned sp - 160, bv_unsigned sp); (RSTDOUT, 0x1f998); (RSTDOUT_BUF, 0x505d8)]%Z m m'
+      /\ munch [(bv_unsigned sp - 160, bv_unsigned sp); (RSTDOUT, Symbols.Plain.s___stdout_used); (RSTDOUT_BUF,
+        Symbols.Plain.Sec.e_bss)]%Z m m'
       /\ wmono psegs m m' /\ mem_inv psegs m'
       /\ stk psegs m' lo (bv_unsigned sp)
       /\ s' = set_so so' s
@@ -75,11 +79,11 @@ Section StdioExitStatement.
            (F : bvmap 5 word) (fc : bv 32) (m : word -> option byte) (lo : Z) (s : St) (guard : word)
            (cdt thr sec : byte) (tm1 : word),
       stk psegs m lo (bv_unsigned sp) ->
-      rw_cells psegs m 0x4fd90 [C1 cdt; C1 thr; C1 sec; C1 (Z_to_bv 8 0); C4 tm1] ->
-      rw_cells psegs m 0x501c0 [C8 z64] ->
-      rw_cells psegs m 0x501b0 [C8 z64] ->
-      rw_cells psegs m 0x1f998 [C8 (Z_to_bv 64 RSTDOUT)] ->
-      rw_cells psegs m 0x1f8a8 [C8 (Z_to_bv 64 RSTDERR)] ->
+      rw_cells psegs m Symbols.Plain.s___libc [C1 cdt; C1 thr; C1 sec; C1 (Z_to_bv 8 0); C4 tm1] ->
+      rw_cells psegs m Symbols.Plain.Sec.s_bss_p30810 [C8 z64] ->
+      rw_cells psegs m Symbols.Plain.s___stdin_used [C8 z64] ->
+      rw_cells psegs m Symbols.Plain.s___stdout_used [C8 (Z_to_bv 64 RSTDOUT)] ->
+      rw_cells psegs m Symbols.Plain.s___stderr_used [C8 (Z_to_bv 64 RSTDERR)] ->
       stdout_file m (get_so s) -> stderr_file m ->
       rw_cells psegs m got_ssp [C8 (Z_to_bv 64 ssp_guard)] -> rw_cells psegs m ssp_guard [C8 guard] ->
       mem_inv psegs m ->
@@ -89,5 +93,5 @@ Section StdioExitStatement.
       implM psegs (stdout_exit_flush get_so set_so) s
             (stdio_exit_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc lo guard m s)
             (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-                F (Z_to_bv 64 0x17efc) fc None m (seg_rom psegs)).
+                F (Z_to_bv 64 Symbols.Plain.s___stdio_exit) fc None m (seg_rom psegs)).
 End StdioExitStatement.

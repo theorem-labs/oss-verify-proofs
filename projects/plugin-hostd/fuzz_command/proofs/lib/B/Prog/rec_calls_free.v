@@ -5,7 +5,7 @@
    statement per loop point, each proved by a run of the symbolic executor from a fresh seed; the executor over the
    position-abstract listing CmdPaLib.v, the inline checks removed by the shadow tokens PaShadow.v, the free calls
    through afree04_sub PaCall.v).
-   What differs from the A walk (B-PREP.md, rec_calls_free): the 144-byte frame keeps the 13 saved registers at
+   What differs from the A walk (a working note, not in this delivery, rec_calls_free): the 144-byte frame keeps the 13 saved registers at
    136..40(sp) and four UBSan predicates at 8(sp) = n, 16(sp) = 0x7fffffff, 24(sp) = (c mod 8 = 0 && c != 0),
    32(sp) = (c != 0), and 0(sp) gets the partial-granule bound of the inline nargs check on each entry with arguments
    (it is read only on the slow path of that check, which the shadow token removes); c stays in s9, the entry index i
@@ -18,6 +18,7 @@
    (i = 2^31 - 1) are refuted at the branch from the table's bounds (rcf_home with AR's laws) and length ps <= 2.
    Section hypotheses beyond the statement's AFREE4: HB (CmdBSyms, lib/B/YF0m.v), TL (PALib), MTL (the meter laws),
    PRW (prog_rw) and IMG (cmd_img_facts), as in the A walk. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -25,19 +26,19 @@ BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0j YK0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01 YP00 YP0i YCbn.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN3v YI04 YG0s.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaStep.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaStep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d YCbq.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YI16 YG0p YC5d YG0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YM05.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaRun PaShadow PaJournal CmdSyms CmdList CmdPa CmdPaLib.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaDenot PaSB PaLibG PaCall.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdPaLib.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaDenot A.Prog.PaSB B.Prog.PaLibG B.Prog.PaCall.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdRep CmdZsh rec_calls_free_c rec_calls_free_rep.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdZsh B.Prog.rec_calls_free_c B.Prog.rec_calls_free_rep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdRecFacts.
 Import ListNotations.
@@ -127,12 +128,12 @@ Variable B : asyms.
 Variable MT : ameter_ops.
 (* the statement's own hypothesis *)
 Hypothesis AFREE4 : forall fx0 : YK11.FPState, @afree04_rule fx0 rc SK SEGS B MT.
-(* the per-binary record (RULING-STMT §1): the record of the image's symbols (its ts_prog names the program statics),
+(* the per-binary record (a working note, not in this delivery, §1): the record of the image's symbols (its ts_prog names the program statics),
    the free trampoline is the free rule's entry, the meter laws *)
 Hypothesis HB : CmdBSyms B.
 Hypothesis TL : PALib B.
 Hypothesis MTL : ameter_laws MT.
-(* the program-static facts (RULING-STMT §1-2): every byte of g_rec / record.spill / g_quitting is in the image
+(* the program-static facts (a working note, not in this delivery, §1-2): every byte of g_rec / record.spill / g_quitting is in the image
    (the image facts' cif_prog_img, CmdRecFacts.v), and the program statics are writable (prog_rw) *)
 Hypothesis IMG : cmd_img_facts SEGS B.
 Let cif_prog_img : forall a, inFP cmd_PG a -> in_img SEGS a := cif_prog_img _ _ IMG.

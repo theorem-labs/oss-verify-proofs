@@ -7,7 +7,7 @@
    YGcfRehidePost / YGcfRecStep, and the per-image cf files of this carry) name lib/B; a sentence is split at a directory
    change, the module order kept.
 *)
-(* Theorem Labs, 2026-10-30 (a Theorem Labs lane WalkB2; integrator ReallocPrimary). A cf-layer file (image-free, over segs and B).
+(* Theorem Labs, 2026-10-30 (a Theorem Labs lane WalkB2; a Theorem Labs lane). A cf-layer file (image-free, over segs and B).
    rule 24: no function proved (a lemma about the malloc leaf; no walk).
 
    The unit premise YGcfMallocCompose.malloc_leaf_widen_cf, proved ONCE for every image. The text is fuzz_preset's

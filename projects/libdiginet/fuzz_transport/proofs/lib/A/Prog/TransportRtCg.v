@@ -36,7 +36,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YG00
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM05.
 Import ListNotations.
 Open Scope Z_scope.
-(* Source: libreac/fuzz_identity lib/A/Rt/WrapRo.v at origin/ossv/recipes: the read-only premise of
+(* Source: libreac/fuzz_identity lib/A/Rt/WrapRo.v at a working branch: the read-only premise of
    astrlen_realizes below, every unowned byte of a read-only segment outside errno read as the image holds it. *)
 Definition aro_unowned (segs : list Segment) (B : asyms) (rd : reader) : Prop :=
 forall a, in_rom segs a -> ~ Exists (in_zr a) (as_owned_static B) -> ~ (as_errno B <= a < as_errno B + 4) ->
@@ -48,7 +48,7 @@ Variable segs : list Segment.
 Variable B : asyms.
 
 (* Source: libdiginet/fuzz_decode lib/Reusable/SetShadowDef.v (file sha256 222a99d8bbed; donor not released). The same
-   Definition text is libreac/fuzz_grant lib/Reusable/SetShadowDef.v at origin/ossv/recipes. *)
+   Definition text is libreac/fuzz_grant lib/Reusable/SetShadowDef.v at a working branch. *)
 Definition aset_shadow_realizes (pc v : Z) : Prop :=
 forall ly S W regs mem md cid pos q n,
 ecall_pre segs B ly S W regs mem md -> In (cid, pos) (frames S) ->
@@ -82,7 +82,7 @@ a <> flag_addr ly cid pos -> ~ (spZ regs - ESTACK <= a < spZ regs) ->
 aview segs (w_H W) mem' a = aview segs (w_H W) mem a) /\
 (forall a, spZ regs - ESTACK <= a < spZ regs -> apresent (w_H W) mem' a)).
 
-(* Source: libreac/fuzz_identity lib/A/Rt/StrlenDef.v at origin/ossv/recipes. *)
+(* Source: libreac/fuzz_identity lib/A/Rt/StrlenDef.v at a working branch. *)
 Definition astrlen_realizes (pc : Z) : Prop :=
 forall ly S W regs mem md x k,
 ecall_pre segs B ly S W regs mem md ->

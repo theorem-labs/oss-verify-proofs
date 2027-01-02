@@ -2,13 +2,14 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/pj_free_defs.v, with its module paths, module names and numbers changed; 437 of its 549 lines of code are new or changed and 94 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* fuzz_preset image A, slice S6 (WalkS6): pj_free's walk (108 instructions, recursive) over the ONE image-A program
-   listing (lib/A/Listing_prog.v, h-verbs-1 v4), generic in the image facts (Context PAImg A_prog_listing), in the
+   listing (lib/A/Listing_prog.v, a Theorem Labs lane v4), generic in the image facts (Context PAImg A_prog_listing), in the
    allocator relation ARx (LAWS : AR_laws_x .. cf_head) and in a memory invariant Pm (srr_inv_laws, srr_inv_call).
    THIS FILE: the statements and the shared glue of the walk's SEGMENTS (rule 24: proves no function; kind: statement
    text + segment glue). The segments are lib/A/Prog/S6PjFreeEnt.v (entry), S6PjFreeLH.v (loop head), S6PjFreeLKC.v (key,
    bound test) and S6PjFreeTail.v (after the loop, epilogue).
-   THE ROOM POSITION IS ONE SEPARABLE PART, the OBSERVER of h-rw-man-5's image-B walk (lib/A/Prog/PjFreeCommon.v
+   THE ROOM POSITION IS ONE SEPARABLE PART, the OBSERVER of a Theorem Labs lane's image-B walk (lib/A/Prog/PjFreeCommon.v
    pf_obs / pf_reach / pf_safe, one copy for images A and B): each fuzz_free call adds one step of an abstract FX; the
    cuts carry pf_reach FX along the post-order list F (pj_foR), the entry carries pf_safe FX PB F. No segment depends
    on a fuzz_free room text: the callee is PjFreeCommon's tfuzz_free_specO PB FX. The HBulk form (PRH_FnPj.v:1105
@@ -267,8 +268,8 @@ Definition pf_frame (en : PfEnt) (ly : alayout) (S : astate) (Hp : list Z) (W : 
   (Pm (fe_mem en) -> Pm mem).
 
 (* pf_frame over a world relation R: the journal conjunct is the journal's R form (ajournal_xR, whose fourth conjunct
-   is R W W'), every other conjunct as in pf_frame. pf_frame keeps its own body for pfa_frame_same (S6PjFreeGlue.v:242)
-   and pfk_frame (S6PjFreeKeep.v:313), which state it; S6PjFreeEnt.v:139 unfolds pf_frameR. It is this at wle (pf_frame_R_wle) *)
+   is R W W'), every other conjunct as in pf_frame. pf_frame keeps its own body for pfa_frame_same (S6PjFreeGlue.v:245)
+   and pfk_frame (S6PjFreeKeep.v:316), which state it; S6PjFreeEnt.v:139 unfolds pf_frameR. It is this at wle (pf_frame_R_wle) *)
 Definition pf_frameR (R : world SEGS -> world SEGS -> Prop) (en : PfEnt) (ly : alayout) (S : astate) (Hp : list Z)
   (W : world SEGS) (regs : bvmap 5 word) (mem : word -> option byte) (md : Model) (k : Z) : Prop :=
   ajournal_xR (SK := SK) SEGS B PST ARx R (STK_pj_free (fe_n en) + fe_d en) (fe_sp0 en + fe_d en) (fe_FP en)

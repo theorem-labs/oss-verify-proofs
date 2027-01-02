@@ -10,6 +10,8 @@ From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require SM09. Import SM09. Import SM09.STree. From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import Malloc. From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require SM08. Import SM08. Import SM08.MallocCtrl. From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require SM01. Import SM01. Import SM01.Monad.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Malloc Require MM15. Import MM15. Import MM15.ProgDeps.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_ASlot_W1 () := KReplay.lz_vm "##'?I47Corelib7Numbers7BinNums1Z00!sD,4Init5Logic3and00C56Stdlib6ZArith6BinInt1Z2leK!s{?2!sD=8positive03!t,>t!sgG!t4H1C;9OSSVerify6Proofs4zlibFzlib_uncompress_fuzzer3libNubsan_agrees_alloc_forced_only4UnpW6M!s>$8ASlot_W17CANSEC1:span_fn_ok".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -139,7 +141,8 @@ Qed.
 
 Lemma span_exit_ok sc cnt : 1 <= sc < 48 -> 2 <= cnt <= 33 ->
   span_exit 300 (16 + size_class sc * 16 * cnt) (size_class sc * 16) = true.
-Proof. intros Hsc Hc. exact (span_fn_ok sc cnt Hsc Hc). Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_ASlot_W1 ()) [] "##%gp%1p'2g0000S10Q10g000NS11g000iS12g001ES13g001cS14O1f1O2g002Hf1Q!s>$2dS15Q!s%'g003IS16Q14O1!s$-2O2Q11Q12Q13!sP$!sE$f1O2Q12!sq$Q16Q!so-!sg6g003nf3f2f1f0O4i202HcpB0120i213Hs!s3%1i223cnt!s3$2i232!s?&3o").
+Qed.
 
 
 End CANSEC1.

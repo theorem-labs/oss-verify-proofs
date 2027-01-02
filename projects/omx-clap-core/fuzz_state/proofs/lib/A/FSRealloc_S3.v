@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFfi.v, with its module paths changed and its addresses moved to libreac/fuzz_disco's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_disco/lib/A/AFfi.v, with its module paths and module names changed; 392 of its 466 lines of code are new or changed and 398 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSRealloc_S4.v, with its addresses and numbers changed; 284 of its 404 lines of code are new or changed and 346 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* fuzz_state image A: the thin realloc segment S3 (RGtop.seg_ret): Deallocate's return into Reallocate ->
    realloc's return (a0 = the new block q), through Reallocate's, asan_realloc's and the interceptor's epilogues.
 
@@ -21,7 +23,7 @@
    PORTED FILES (named per the owner's gate):
    - machine-run shape:  proofs/plugin-hostd/fuzz_reply/lib/RT/RTm2.v:110 (m3), RTm.v:38/47 (c8 / val_mem_addr),
      RTm2.v:34-44/50-108 (RFR / AFR / IFR regions, chunk8_atom / chunk8_lit / vm_vis / ret_post / ifr_chunks),
-     both from cgif_rgb YF78.v:437 succ_leaf (frame/REALLOC-THIN-SEGMENTS.md m3).  Relocated: RT_RA_D ->
+     both from cgif_rgb YF78.v:437 succ_leaf (a working note, not in this delivery, m3).  Relocated: RT_RA_D ->
      FS_RA_DEALLOC 0x32a28, RT_RA_R -> FS_RA_REALLOCATE 0x32918, RT_RA_I -> FS_RA_ASAN_REALLOC 0x53620, rt_tbl ->
      s3_tbl (fs.asan addresses).
    - the segment statement and instance: lib/Reusable/RGtop.v (seg_ret), lib/A/FSRealloc_inst.v (K3_fs, FS_ARX,
@@ -61,7 +63,7 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 (* SINK GUARD (a Theorem Labs lane 02:29Z): a SUCCESS here (the build errors naming this line) means a WRONG sink instance resolved. *)
-Fail Definition probe_SK : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI16.sink_head := _.
+Fail Definition probe_SK : OSSVerify.Common.Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI14.sink_syms := _.
 
 Module FSP := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.FSupoison.

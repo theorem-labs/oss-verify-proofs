@@ -1,7 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-29 (PresetStrlenPort, c-libc-stdio lane): fuzz_preset.asan's strlen interceptor, called at
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Theorem Labs, 2026-10-29 (PresetStrlenPort, a Theorem Labs lane): fuzz_preset.asan's strlen interceptor, called at
    its trampoline __wrap_strlen 0x42d18, in the contract of the second allocator instance:
    `ps_strlen_realizes_cf : forall B, TfibSyms B -> PsRealStrlen B -> astrlen_realizes_cf tfibsegs B 0x42d18`
    (lib/Reusable/YGcfStr.v, the text), and its CLOSED form `ps_strlen_realizes_cf_closed : forall
@@ -20,15 +22,15 @@
    - FSsl.v (same ref): msteps_to_bz (:40-45) and evt_to_bz (:47-50), the lib/Lib -> kit run conversion, here
      between preset's lib/Lib and lib/K;
    - FSupoison.v (same ref): aview_at (:69-70);
-   - the shadow bridge: A/PSbz_str.v, a port of fuzz_state's FSbz_str.v (same ref), itself a port of port-fm's
+   - the shadow bridge: A/PSbz_str.v, a port of fuzz_state's FSbz_str.v (same ref), itself a port of a Theorem Labs lane's
      proofs/omx-clap-core/fuzz_manifest/lib/A/FMbz_str.v;
    - the walk: this tree's lib/K, bzip2's kit (proofs/bzip2/bzip2_compress_target/lib/K)
      relocated to preset: K/A/I_strlen_entry.v `istrlen_wrap_closed` (= istrlen_wrap_spec rip_proof:
      the trampoline step, then I_strlen.v istrlen_spec with K/A/R_isPoisoned.v rip_proof; musl's strlen 0x9b904 is
      walked inside, K/A/F_strlen.v, so the donor's SL hypothesis / FSsl.sl_proof has no counterpart here);
-   - the evt -> SRr bridge: lib/Reusable/YEvtSRr.v (srr_of_evt, stk_of_apresent), a port of port-fm's
+   - the evt -> SRr bridge: lib/Reusable/YEvtSRr.v (srr_of_evt, stk_of_apresent), a port of a Theorem Labs lane's
      FMbz_bridge.v, in place of the donor's FSbz_bridge.v;
-   - the transports: c-asan-rt's lib/MemNorm.v (normalize_cj, evt_normalize_cj, ...) and lib/Lib/RegisterBridge.v
+   - the transports: a Theorem Labs lane's lib/MemNorm.v (normalize_cj, evt_normalize_cj, ...) and lib/Lib/RegisterBridge.v
      (evt_register_transport) with lib/Lib/Regs6ss.v, already in this tree (byte-identical to the donor's copies
      after the module path fuzz_state -> fuzz_preset; measured with diff).
 
@@ -89,7 +91,7 @@
    at 0xa3d28 (8 bytes, local, .data) and strlen at 0x9b904 (weak); the 8 bytes at 0xa3d28 (file offset 0x90d28) are 0x9b904, the
    same in the pin 1be0f53d96cb; the kit's icells_sl (K/A/I_strlen.v:238) reads the same cell. At the port, lib/A/AF0m.v's
    Tfib_const_abs held real_memchr (0xa3d50) and real_strnlen (0xa3e38) from the same image bytes but omitted
-   real_strlen, which is why ARcf did not give it; h-hpreset-7's (AF0m.v blob d14761416c8c) adds it, and
+   real_strlen, which is why ARcf did not give it; a Theorem Labs lane's (AF0m.v blob d14761416c8c) adds it, and
    tfibsyms_real_strlen discharges PsRealStrlen from it, so ps_strlen_realizes_cf_closed takes TfibSyms B alone.
    Every AF0m.v cell is found BY VALUE (cell_in: a vm_compute-decided search for the cell's exact address, width and
    value; 2026-10-29), never by a row index, so a regenerated table that adds, removes or reorders rows breaks nothing
@@ -135,10 +137,10 @@ Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
 Module NM := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.MemNorm.
-Module LE := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Exec.
-Module LM := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.
-Module L6 := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Regs6ss.
-Module LR := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.RegisterBridge.
+Module LE := OSSVerify.Common.Lib.Exec.
+Module LM := OSSVerify.Common.Lib.Mem.
+Module L6 := OSSVerify.Common.Lib.Regs6ss.
+Module LR := OSSVerify.Common.Lib.RegisterBridge.
 Module BE := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.K.Lib.Exec.
 Module BM := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.K.Lib.Mem.
 Module BF := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.K.Lib.Frame.
@@ -718,7 +720,7 @@ Definition PsRealStrlen (B : asyms) : Prop :=
   forall ly S Hp (W : world tfibsegs) mem md, ARcf tfibsegs B ly S Hp W mem md ->
   cell_holds B ly (aview tfibsegs (w_H W) mem) (z8 (ANum 0xa3d28) 0x9b904).
 
-(* image A's generated record gives it (Theorem Labs, 2026-10-29, PresetStrlenB): h-hpreset-7's adds
+(* image A's generated record gives it (Theorem Labs, 2026-10-29, PresetStrlenB): a Theorem Labs lane's adds
    `z8 (ANum 0xa3d28) 0x9b904` to lib/A/AF0m.v Tfib_const_abs; found BY VALUE (cell_in), so amc_const under ts_const
    reads it. The image-B twin is lib/AU/PSstrlen.v tfibsyms_real_strlen_B. *)
 Lemma tfibsyms_real_strlen : forall B, TfibSyms B -> PsRealStrlen B.

@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumA.v, with its module paths and module names changed; 544 of its 598 lines of code are new or changed and 724 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fuzz_preset, program walk of round_trip_text on the #102 pins, image A' (asan, sha256 1be0f53d96cb9d6c, unstripped
    twin bff8519bbe3ea0e4, entry A' 0x8496c, slot 3299 of lib/A/Listing_prog.v): STRETCH X of the cut layer
    lib/A/Prog/Rtt102Cut.v (lane WalkRtt102.RttX for the text owner): RTT_SEG_X = rtt_seg RT_X rtt_at_x.
@@ -239,7 +241,7 @@ Hypothesis SFX : forall ly S Hp W mem md cid pos, ARx ly S Hp W mem md -> In (ci
 Hypothesis FFLP : forall ly S Hp (W : world SEGS) mem md cid pos, ARx ly S Hp W mem md -> In (cid, pos) (frames S) ->
   apresent (w_H W) mem (flag_addr ly cid pos).
 (* The kit's ONE spelling of the head width (PRH_Base.v:187-195; owner the preset instantiation, the cf instance owner's
-   preset_head_wide, lib/A/CfParamsPreset.v:95): a harness block's 8 head bytes lie inside its allocator block, so the
+   preset_head_wide, lib/A/CfParamsPreset.v:204): a harness block's 8 head bytes lie inside its allocator block, so the
    run (which writes none of a live block's bytes) keeps the ledger's head words *)
 Hypothesis HW : prh_head_wide.
 

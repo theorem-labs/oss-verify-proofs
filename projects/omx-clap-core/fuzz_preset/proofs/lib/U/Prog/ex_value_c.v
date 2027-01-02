@@ -1,9 +1,11 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: MemNorm in place of a removed file with the same code. *)
 From Stdlib Require Import ZArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Import PropExec MState Mem Cells Step Exec Frame FP.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Img0.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require MemNorm.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require MemNorm.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PjTree PjGrammar.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjStruct.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require ex_value_c.
@@ -29,7 +31,7 @@ Definition ex_value_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : wo
     ex_value_c.ex_fkeep F F' /\ frm0 fc' /\
     munch [(bv_unsigned sp - ex_value_K d, bv_unsigned sp); (q, q + 8); (q + 16, q + 20); (q + 32, q + 36);
            (scr, scr + Z.of_nat (length x) + 1); (STRTOD_ERRNO, STRTOD_ERRNO + 4)] m m' /\
-    wmono rsegs m m' /\ mem_inv rsegs m' /\ OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.MemNorm.task_mem rsegs m' /\ stk rsegs m' lo (bv_unsigned sp) /\
+    wmono rsegs m m' /\ mem_inv rsegs m' /\ OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.MemNorm.task_mem rsegs m' /\ stk rsegs m' lo (bv_unsigned sp) /\
     rw_cells rsegs m' STRTOD_ERRNO [C4 ev'] /\
     ex_rec m' q (x0 + p') (x0 + Z.of_nat (length x)) d' scr dl' /\ (dl' = 0 \/ dl' = 1) /\
     match ex_value_c.ex_V d (map bv_unsigned (skipn (Z.to_nat i0) x)) with
@@ -60,7 +62,7 @@ Definition ex_value_spec (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 
              ex_value_c.ex_off v D STRTOD_ERRNO 4) ->
   rw_cells rsegs m STRTOD_GOT_GUARD [C8 (Z_to_bv 64 STRTOD_GUARD)] -> rw_cells rsegs m STRTOD_GUARD [C8 canary] ->
   rw_cells rsegs m STRTOD_ERRNO [C4 ev] ->
-  mem_inv rsegs m -> OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.MemNorm.task_mem rsegs m -> frm0 fc ->
+  mem_inv rsegs m -> OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.MemNorm.task_mem rsegs m -> frm0 fc ->
   evt rsegs (ex_value_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F m q v x0 i0 d dl scr lo x t)
     (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
         F (Z_to_bv 64 EX_VALUE) fc None m (seg_rom rsegs)).

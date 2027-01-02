@@ -173,7 +173,7 @@ Variable RG : rep_globals.
 
 
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the R twin of every composition above, for the drain's R carriers (W_drain_cx_x.v
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the R twin of every composition above, for the drain's R carriers (W_drain_cx_x.v
    Section wR).  Each twin is its strict text with SRr SEGS -> SRrG SEGS R, each carrier X_x -> its twin X_xR (R last
    among its section variables), dr_spec_x -> dr_spec_xR (R after ARx), and each composition name L -> LR.  A
    composition walks no instruction, so its R proof is its strict script.  At R := wle each twin is its strict text

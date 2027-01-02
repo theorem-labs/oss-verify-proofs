@@ -17,6 +17,7 @@
    sm is the program interface's model size map (lib/AU/PresetCfnB.v Section Variable sm) and iface_room_np its
    non-primary room (Section Variable iface_room_np), both quantified here under those names. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -39,7 +40,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YCbqGwild.
 Import ListNotations.
 Local Open Scope Z_scope.
 
-(* YD2d.v:385 tfib_run_Q. *)
+(* YD2d.v:408 tfib_run_Q. *)
 #[local] Existing Instance CfParamsPreset.CfParams_preset.
 Definition tfib_run_Q_cf_B : Prop :=
 forall (fx : YK11.FPState) (rc : YM05.RunCeil) (LS : lib_shape) (ci : CfImg)

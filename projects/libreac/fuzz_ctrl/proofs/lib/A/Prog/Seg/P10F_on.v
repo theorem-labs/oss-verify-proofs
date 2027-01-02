@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/P2.v, with its addresses and numbers changed; 417 of its 446 lines of code are new or changed and 367 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/P10.v; 23 of its 84 lines of code are new or changed and 385 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/Prog/Seg/P10F_on.v -- route (C): the region form of Seg/P10F.v's (not in this delivery) p10_evt_F, for the image-A glue stage
    seg_P10 (lib/A/ACtlG/P10.v).  Written by a Theorem Labs lane under a Theorem Labs lane's standing consent (12:55Z,
    relayed by a Theorem Labs lane) for beside-files <S>F_on.v; Seg/P10F.v (not in this delivery) itself is byte-identical.  rule 24: no function
@@ -24,8 +25,8 @@
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTInv AsanRTFacts PContract MemNorm AsanLift KindBGlue.
@@ -79,7 +80,7 @@ Proof.
     cbn [Z.of_nat] in HH. rewrite Z.add_0_r, skipn_O in HH.
     rewrite firstn_all2 in HH by (rewrite length_le8; lia). exact HH. }
   assert (Hcu : bv_unsigned (Z_to_bv 64 c) = c) by
-    (apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit; lia).
+    (apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit; lia).
   (* v1.9: the walk takes the NEW-only `beq` where v1.8 fell through its `bne`. *)
   step. (* 81c4c beq a0,s2,81c54 (NEW-only; taken, a0 = s2 = -1; the NEW-only 81c50 j 82bf4 is not reached) *)
   if_true.

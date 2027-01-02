@@ -20,6 +20,8 @@ Import ListNotations.
 Local Open Scope Z_scope.
 
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma rel_shape_cj : forall s R F pc fc rv m0 ro, ms_rel_cj rsegs s (MS R F pc fc rv m0 ro) ->
   s = MS R F pc fc rv (ms_mem s) ro /\ mem_rel_cj rsegs (ms_mem s) m0.
 Proof.

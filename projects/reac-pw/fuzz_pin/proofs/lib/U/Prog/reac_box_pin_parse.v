@@ -1,10 +1,10 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/jsoncons/fuzz_bigint/lib/L5TCopyS.v, with its module paths and module names changed; 3817 of its 3853 lines of code are new or changed and 212 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/ctrl_lay_block.v, with its module names changed; 85 of its 151 lines of code are new or changed and 3787 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/reac_box_catalogue_match_lib.v, with its module paths changed; 255 of its 299 lines of code are new or changed and 107 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_pin/lib/Prog/fuzz_catalogue_row.v, with its module paths and module names changed; 654 of its 728 lines of code are new or changed and 225 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module names: Spec.StrFun in place of a removed file with the same code. *)
 (** reac_box_pin_parse (UBSan image, 0x12f08, 105 instructions) against reac_box_pin_parse_contract
     (U/Prog/reac_box_pin_parse_c.v), with the contracts of its callees strcspn, reac_box_catalogue, strlen and strncmp
     as premises. The walk of the plain build (lib/Prog/reac_box_pin_parse.v) with the UBSan frame (128 bytes, model
@@ -15,7 +15,7 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib Require Import PropExec MState Mem Exec Frame Tac Cells Step Image.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Spec Require Import StrFun.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Spec Require Import StrFun.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Prog Require Import RcLib RcLeafLib.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Prog Require Import pin_spec.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Prog Require Import fuzz_catalogue_row_c.

@@ -54,9 +54,3 @@ About link_memchr_closed.
 About link_strnlen_closed.
 About cmd_strncmp_closed.
 About cmd_strlen_closed.
-Print Assumptions link_memchr_closed.
-Print Assumptions link_memchrM_closed.
-Print Assumptions link_strnlen_closed.
-Print Assumptions link_strnlenM_closed.
-Print Assumptions cmd_strncmp_closed.
-Print Assumptions cmd_strlen_closed.

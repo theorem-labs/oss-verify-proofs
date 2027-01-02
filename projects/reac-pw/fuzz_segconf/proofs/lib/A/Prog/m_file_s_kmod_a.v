@@ -39,7 +39,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/reac_box_catalogue.v, with its module paths and module names changed; 433 of its 486 lines of code are new or changed and 400 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* m_file on fuzz_segconf.asan (image A): the first piece of segment S_MF_KMOD of m_file's walk (the G2 walk owner's
-   guide/MF-CUTS-A.md section 4), from the cut KMODEL 0x867b8 to KIGN 0x8693c, MK_FOLD 0x867f8 or MK_FEXIT 0x86864
+   working note, not in this delivery, section 4), from the cut KMODEL 0x867b8 to KIGN 0x8693c, MK_FOLD 0x867f8 or MK_FEXIT 0x86864
    (lib/A/Prog/m_file_s_kmod_m.v). The KMOD ieq sub-lane of the G2 walk owner's G2 (parent the KMOD segment lane).
    proves no function (kind: segment lemma of m_file's walk: KMODEL 0x867b8 to KIGN / MK_FOLD / MK_FEXIT inside
    S_MF_KMOD).
@@ -506,7 +506,7 @@ destruct (ieq k S_model) eqn:HM; cbn [seg_spec.b2z] in R10.
     NP1).
 Qed.
 
-(* the shared Section hypotheses this piece uses (CALLS-CONTEXT.md; the m_file cut-statement lane's list): the call target of ieq,
+(* the shared Section hypotheses this piece uses (a working note, not in this delivery; the m_file cut-statement lane's list): the call target of ieq,
    the read-only range for ieq's arodata_okP (m_file_k.v mf_rod_now), and ieq's contract at every FP state *)
 Hypothesis SIGP : seg_sig_prog.
 Hypothesis RELRO : forall a, SegInstA.RLO_A <= a < SegInstA.RHI_A -> in_img SEGS a.

@@ -11,6 +11,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Prog Require Import digine
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Prog.T Require Import WMem TImgU TContract TSessC
   send_control_c notice_c on_data_c.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Open Scope Z_scope.
 
 (* ==== 1. arithmetic and byte-list helpers ==== *)
@@ -60,7 +61,11 @@ Proof.
 Qed.
 
 (* the side goals of od_u_at_cells *)
-Ltac od_side := first [ (cbn [cells_wf cell_wf]; tauto) | reflexivity | (cbn [csize]; lia) | lia ].
+Ltac od_side :=
+  lazymatch goal with
+  | |- cells_wf _ => cbn [cells_wf cell_wf]; repeat split; assumption
+  | _ => first [ reflexivity | (cbn [csize]; lia) | lia ]
+  end.
 
 Lemma od_eqb0 : forall v, -2 ^ 63 <= v < 2 ^ 63 ->
   bv_eqb (Z_to_bv 64 v) (Z_to_bv 64 0) = (v =? 0).
@@ -481,6 +486,8 @@ Definition od_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word)
     wmem rsegs m' B' /\ g_fail_next B' <= 1.
 
 Section Walk.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 
 Hypothesis SC : send_control_contract.
 Hypothesis KA : diginet_frame_is_keepalive_contract.

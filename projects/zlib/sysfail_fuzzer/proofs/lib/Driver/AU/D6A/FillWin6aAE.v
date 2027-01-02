@@ -1,0 +1,633 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
+(* Modified by Theorem Labs, 2026-11: relocate FillWin6aAE to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6U/FillWin6uA.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
+From LinuxProcessSemantics.LinuxProcessSem Require Import
+  BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require Import
+  PropExec CatExec CatSim SeqExec StoreOk Hoare StepTac.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1 Require Import
+  SymEx2Expr SymEx2 SymEx2Tac MemRel SymAux MemFill DSLayout ZSLayout FillWinMem TreeMem.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1 Require Import FillWinMemE.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require DeflBlkApi6aE.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Import
+  ZIface DeflateState DeflateLz ZChkAdl LmatchModel AdlerModel FillWinModel.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.D6U Require FillWin6uA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D6U Require Import RbWrap6u.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Mem.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import ShadowA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import StackA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import LayoutA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require Import Segs6a.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require Import DKBase6a.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require Import ShadowE1.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require Import ShadowSym.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require Import RtCellsA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require Import Callee6a.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require Import DeflKitA6aE.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AUB21 Require Import Ck6aStmt.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require ReadBufK6a.
+Import ListNotations.
+Local Open Scope Z_scope.
+Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Unset Lia Cache. Unset Nia Cache.
+Local Ltac symex_read_hook ::= sh_rd.
+Notation zstR := (zst s6a_segs AddrAUS.d_static_l_desc AddrAUS.d_static_d_desc AddrAUS.d_static_bl_desc) (only parsing).
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.FPState}.
+Definition FW_FRAME : Z := 288.
+Definition FW_STK : Z := FW_FRAME + OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.ReadBufK6a.RB_STK6A.
+Lemma FW_STK_val : FW_STK = 4464.
+Proof. reflexivity. Qed.
+Definition SHW (S : Z) (p : ds_ptrs) (zp : zs_ptrs) (ds : deflate_state) (sp : Z) (m : word -> option byte) : Prop :=
+  rt_cellsA m /\ ck_tabs_shz0 m
+  /\ shz0 s6a_segs m S dsl_SIZE
+  /\ shz0 s6a_segs m (p_window p) (2 * ds_w_size ds) /\ shz0 s6a_segs m (p_prev p) (2 * ds_w_size ds)
+  /\ shz0 s6a_segs m (p_head p) (2 * ds_hash_size ds) /\ shz0 s6a_segs m (p_strm p) zsl_SIZE
+  /\ (forall P' len', zp_in zp <= P' -> P' + len' <= zp_in zp + arr_len (cs_input (ds_strm ds)) -> 0 < len' ->
+      shz s6a_segs m P' len')
+  /\ stk_shz0 s6a_segs m sp FW_STK
+  /\ rwin m (p_window p) (2 * ds_w_size ds)
+  /\ (0 < arr_len (cs_input (ds_strm ds)) -> rwin m (zp_in zp) (arr_len (cs_input (ds_strm ds)))).
+Definition FWAM (S : Z) (p : ds_ptrs) (zp : zs_ptrs) (ds : deflate_state) (sp : Z) : Prop :=
+  amem_rng S dsl_SIZE /\ amem_rng (p_window p) (2 * ds_w_size ds) /\ amem_rng (p_prev p) (2 * ds_w_size ds)
+  /\ amem_rng (p_head p) (2 * ds_hash_size ds) /\ amem_rng (p_strm p) zsl_SIZE
+  /\ amem_rng 0 (arr_len (cs_input (ds_strm ds)))
+  /\ HIGHMEM_LO + FW_STK <= sp /\ sp <= 2 ^ 47.
+Lemma SHW_agree : forall S p zp ds sp (Fc : franges) (m m' : word -> option byte),
+  SHW S p zp ds sp m -> FWAM S p zp ds sp -> arr_len (cs_input (ds_strm ds)) = 0 -> 0 < ds_w_size ds -> 0 < ds_hash_size ds ->
+  agree_out Fc m m' -> (forall x, in_franges Fc x -> x < SHB \/ HIGHMEM_LO <= x) ->
+  (forall x, in_franges Fc x -> ~ (IMG6A_LO <= x < IMG6A_HI)) ->
+  SHW S p zp ds sp m'.
+Proof.
+  intros S p zp ds sp Fc m m' (RTC & TB & H1 & H2 & H3 & H4 & H5 & H6 & H7 & WW & WIN)
+         (A1 & A2 & A3 & A4 & A5 & A6 & A7 & A8) HIL0 Hws Hhs Hag NG NIx.
+  unfold amem_rng, SHB, HIGHMEM_LO in A1, A2, A3, A4, A5, A6. unfold HIGHMEM_LO, FW_STK, FW_FRAME, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.ReadBufK6a.RB_STK6A, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.ReadBufK6a.RB_FR6A, AM_STK in A7.
+  unfold SHW. unfold dsl_SIZE, zsl_SIZE, FW_STK, FW_FRAME, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.ReadBufK6a.RB_STK6A, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.ReadBufK6a.RB_FR6A, AM_STK in *.
+  split; [exact (rt_cellsA_agree Fc m m' RTC Hag NIx)|].
+  split; [|split; [|split; [|split; [|split; [|split; [|split; [|split; [|split]]]]]]]].
+  - destruct TB as (T1 & T2 & T3). unfold ck_tabs_shz0.
+    split; [|split].
+    + eapply shz0_agree; [exact Hag | | exact T1]; apply nogap_apart_shadow; [exact NG | lia | lia | lia].
+    + eapply shz0_agree; [exact Hag | | exact T2]; apply nogap_apart_shadow; [exact NG | lia | lia | lia].
+    + eapply shz0_agree; [exact Hag | | exact T3]; apply nogap_apart_shadow; [exact NG | lia | lia | lia].
+  - eapply shz0_agree; [exact Hag | | exact H1]; apply nogap_apart_shadow; [exact NG | | | ]; lia.
+  - eapply shz0_agree; [exact Hag | | exact H2]; apply nogap_apart_shadow; [exact NG | | | ]; lia.
+  - eapply shz0_agree; [exact Hag | | exact H3]; apply nogap_apart_shadow; [exact NG | | | ]; lia.
+  - eapply shz0_agree; [exact Hag | | exact H4]; apply nogap_apart_shadow; [exact NG | | | ]; lia.
+  - eapply shz0_agree; [exact Hag | | exact H5]; apply nogap_apart_shadow; [exact NG | | | ]; lia.
+  - intros P' len' HP1 HP2 Hpos. exfalso. lia.
+  - eapply stk_shz0_agree; [exact Hag | | exact H7]; apply nogap_apart_shadow; [exact NG | | | ]; lia.
+  - exact (rwin_agree Fc m m' _ _ WW Hag NG).
+  - intros Hl. exact (rwin_agree Fc m m' _ _ (WIN Hl) Hag NG).
+Qed.
+Lemma shz0_app : forall (m : word -> option byte) P a b,
+  shz0 s6a_segs m P a -> shz0 s6a_segs m (P + a) b -> 0 <= P -> P mod 8 = 0 -> a mod 8 = 0 -> 0 < a -> 0 < b ->
+  P + a + b <= 2 ^ 60 ->
+  shz0 s6a_segs m P (a + b).
+Proof.
+  intros m P a b HA HB HP HP8 Ha8 Ha Hb HT. unfold shz0, Arr.u8ro, Mem.bytes_at in *.
+  destruct HA as (A0 & A1 & A2). destruct HB as (B0 & B1 & B2). rewrite repeat_length in A1, A2, B1, B2.
+  assert (NE : forall x l, 0 <= x -> 0 < l -> Z.of_nat (nshz x l) = (x + l - 1) / 8 - x / 8 + 1).
+  { intros x l Hx Hl. unfold nshz. rewrite !Z.shiftr_div_pow2 by lia. change (2 ^ 3) with 8.
+    rewrite Z2Nat.id by (Z.div_mod_to_equations; lia). reflexivity. }
+  pose proof (NE P a HP Ha) as NA. pose proof (NE (P + a) b ltac:(lia) Hb) as NB. pose proof (NE P (a + b) HP ltac:(lia)) as NAB.
+  assert (Ea : (P + a) / 8 = P / 8 + a / 8) by (Z.div_mod_to_equations; lia).
+  unfold shadow_of in *. rewrite !Z.shiftr_div_pow2 in * by lia. change (2 ^ 3) with 8 in *.
+  rewrite Ea in B0, B1, B2. rewrite repeat_length.
+  split; [Z.div_mod_to_equations; lia|].
+  split; [Z.div_mod_to_equations; lia|].
+  intros i Hi. rewrite nth_error_repeat by exact Hi.
+  destruct (Nat.lt_ge_cases i (nshz P a)) as [Hl|Hg].
+  - specialize (A2 i Hl). rewrite nth_error_repeat in A2 by exact Hl. exact A2.
+  - set (j := (i - nshz P a)%nat).
+    assert (Hj : (j < nshz (P + a) b)%nat).
+    { subst j. apply Nat2Z.inj_lt. rewrite Nat2Z.inj_sub by lia. Z.div_mod_to_equations. lia. }
+    specialize (B2 j Hj). rewrite nth_error_repeat in B2 by exact Hj.
+    replace (P / 8 + SHB + Z.of_nat i) with (P / 8 + a / 8 + SHB + Z.of_nat j) by
+      (subst j; rewrite Nat2Z.inj_sub by lia; Z.div_mod_to_equations; lia).
+    exact B2.
+Qed.
+Lemma cell_wo_sp : forall (m : word -> option byte) (sp c d : Z) v bs,
+  cell s6a_segs m (sp + c) 8 v -> 288 <= sp <= 2 ^ 63 -> length bs = 8%nat ->
+  (-288 <=? c) && (c + 8 <=? 0) && (-288 <=? d) && (d + 8 <=? 0) && ((c + 8 <=? d) || (d + 8 <=? c)) = true ->
+  cell s6a_segs (wbytes m (zw (sp + d)) bs) (sp + c) 8 v.
+Proof.
+  intros m sp c d v bs Hc Hsp Hl Hb. rewrite !Bool.andb_true_iff, Bool.orb_true_iff, !Z.leb_le in Hb.
+  apply cell_write_other; [exact Hc | lia | cbn; lia | lia | rewrite Hl; cbn; lia | rewrite Hl; cbn; lia].
+Qed.
+Lemma cell_ws_sp : forall (m : word -> option byte) (sp c : Z) v,
+  288 <= sp <= 2 ^ 63 -> (-288 <=? c) && (c + 8 <=? 0) = true ->
+  cell s6a_segs (wbytes m (zw (sp + c)) (Z_to_le_bytes 8 v)) (sp + c) 8 v.
+Proof.
+  intros m sp c v Hsp Hb. rewrite !Bool.andb_true_iff, !Z.leb_le in Hb. apply cell_write_same; cbn; lia.
+Qed.
+Definition hidden (P : Prop) : Prop := P.
+Lemma hide : forall P : Prop, P -> hidden P. Proof. intros P H; exact H. Qed.
+End FXG.
+Ltac fwa_hide := repeat match goal with H : _ \/ _ |- _ => apply hide in H end.
+Ltac fwa_unhide := unfold hidden in *.
+Ltac fwa_lia :=
+  first [ lia
+        | Z.div_mod_to_equations; lia
+        | match goal with H : hidden ?P |- _ =>
+            solve [ let H' := fresh "UH" in pose proof (H : P) as H'; first [lia | Z.div_mod_to_equations; lia] ] end ].
+Ltac fwa_rd :=
+  lazymatch goal with
+  | |- exists bs, rdn ?sg ?m (zw ?a) ?n = Some bs /\ bytes_le_to_Z bs = ?v =>
+      match goal with
+      | H : rdn sg m (zw a) n = Some (Z_to_le_bytes n _) |- _ =>
+          eapply symex_read_le;
+            [exact H | first [reflexivity | rewrite Z.mod_small; [first [reflexivity | lia] | Z.div_mod_to_equations; lia]]]
+      end
+  end.
+Ltac fwa_close :=
+  cbn [fam] in *; change (2 ^ 1) with 2 in *;
+  first [ assumption | fam_bounds | sh_rd | symex_read_auto | fwa_rd | symex_sok_auto | symex_store_auto | zcond_close
+        | rewrite ?szwrap64_32_small by lia; rewrite ?szwrap32_small by lia; repeat (rewrite Z.mod_small by lia); lia
+        | fwa_lia ].
+Ltac frame_tower Hsp :=
+  lazymatch goal with
+  | |- cell _ (wbytes ?m (zw (?s + ?d)) ?bs) (?s + ?c) 8 ?v =>
+      tryif constr_eq c d then (apply (cell_ws_sp m s c v); [exact Hsp | reflexivity])
+      else (apply (cell_wo_sp m s c d v bs); [frame_tower Hsp | exact Hsp | apply length_Z_to_le_bytes | reflexivity])
+  end.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.FPState}.
+Section Walk.
+Variable mem : word -> option byte.
+Variables (S sp : Z) (p : ds_ptrs) (zp : zs_ptrs) (ds : deflate_state) (ra : word).
+Variable regs0 : bvmap 5 word.
+Variable ROM : (word -> option byte) -> Prop.
+Hypothesis Hret : ret_ok ra.
+Hypothesis HFW : fw_preE s6a_segs AddrAUS.d_static_l_desc AddrAUS.d_static_d_desc AddrAUS.d_static_bl_desc FW_STK mem S sp p zp ds.
+Hypothesis HD2 : 2 <= p_head p.
+Hypothesis PV2 : 2 <= p_prev p.
+Hypothesis HROM : ROM mem.
+Hypothesis ROM_local : rom_local6a ROM.
+Hypothesis HUB : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.D6U.FillWin6uA.ub_pre S p zp.
+Hypothesis HSHW : SHW S p zp ds sp mem.
+Hypothesis HAM : FWAM S p zp ds sp.
+Local Abbreviation W := (p_window p).
+Local Abbreviation PV := (p_prev p).
+Local Abbreviation HD := (p_head p).
+Local Abbreviation strm := (p_strm p).
+Local Abbreviation INP := (zp_in zp).
+Local Abbreviation ws := (ds_w_size ds).
+Local Abbreviation hs := (ds_hash_size ds).
+Local Abbreviation ILEN := (arr_len (cs_input (ds_strm ds))).
+Local Abbreviation SP := (sp - 288).
+Definition LF : franges :=
+  [(sp - FW_STK, FW_STK); (S + 128, 4); (S + 152, 8); (S + 172, 12); (S + 5932, 4); (S + 5952, 12);
+   (W, 2 * ws); (PV, 2 * ws); (HD, 2 * hs); (strm, 24); (strm + 96, 8)].
+Hypothesis HLFimg : forall x, in_franges LF x -> IMG6A_LO <= x < IMG6A_HI -> False.
+Fixpoint slots (m : word -> option byte) (l : list (Z * Z)) : Prop :=
+  match l with [] => True | (c, v) :: l' => cell s6a_segs m (sp + c) 8 v /\ slots m l' end.
+Definition slots_in (l : list (Z * Z)) (lo hi : Z) : bool := forallb (fun cv => (lo <=? fst cv) && (fst cv + 8 <=? hi)) l.
+Lemma slots_agree : forall l lo hi (F : franges) m m',
+  slots m l -> slots_in l lo hi = true -> agree_out F m m' -> disj_franges F (sp + lo) (hi - lo) ->
+  288 <= sp <= 2 ^ 63 -> -288 <= lo -> hi <= 0 -> slots m' l.
+Proof.
+  induction l as [|[c v] l IH]; intros lo hi F m m' Hs Hin Hag Hd Hsp Hlo Hhi; [exact I|].
+  destruct Hs as [Hc Hs]. cbn [slots_in forallb fst] in Hin. apply andb_prop in Hin as [Hc1 Hin].
+  apply andb_prop in Hc1 as [H1 H2]. apply Z.leb_le in H1. apply Z.leb_le in H2.
+  split; [|exact (IH lo hi F m m' Hs Hin Hag Hd Hsp Hlo Hhi)].
+  eapply (cell_agree_out s6a_segs F m m'); [exact Hag | intros x Hx; apply Hd; cbn in Hx; lia | lia | cbn; lia | exact Hc].
+Qed.
+Lemma slots_write : forall l lo hi m (b : Z) bs,
+  slots m l -> slots_in l lo hi = true -> 0 <= b -> b + Z.of_nat (length bs) <= 2 ^ 64 ->
+  (b + Z.of_nat (length bs) <= sp + lo \/ sp + hi <= b) ->
+  288 <= sp <= 2 ^ 63 -> -288 <= lo -> hi <= 0 -> slots (wbytes m (zw b) bs) l.
+Proof.
+  induction l as [|[c v] l IH]; intros lo hi m b bs Hs Hin Hb0 Hb1 Hd Hsp Hlo Hhi; [exact I|].
+  destruct Hs as [Hc Hs]. cbn [slots_in forallb fst] in Hin. apply andb_prop in Hin as [Hc1 Hin].
+  apply andb_prop in Hc1 as [H1 H2]. apply Z.leb_le in H1. apply Z.leb_le in H2.
+  split; [|exact (IH lo hi m b bs Hs Hin Hb0 Hb1 Hd Hsp Hlo Hhi)].
+  apply cell_write_other; [exact Hc | lia | cbn; lia | lia | lia | cbn; lia].
+Qed.
+Definition fs_list : list (Z * Z) :=
+  [(-104, bv_unsigned (getr regs0 27)); (-96, bv_unsigned (getr regs0 26)); (-88, bv_unsigned (getr regs0 25));
+   (-80, bv_unsigned (getr regs0 24)); (-72, bv_unsigned (getr regs0 23)); (-64, bv_unsigned (getr regs0 22));
+   (-56, bv_unsigned (getr regs0 21)); (-48, bv_unsigned (getr regs0 20)); (-40, bv_unsigned (getr regs0 19));
+   (-32, bv_unsigned (getr regs0 18)); (-24, bv_unsigned (getr regs0 9)); (-16, bv_unsigned (getr regs0 8));
+   (-8, bv_unsigned ra)].
+Definition FWSA (m : word -> option byte) : Prop := slots m fs_list.
+Definition fl_list1 : list (Z * Z) :=
+  [(-288, Z.land (S + 80) 7 + 3); (-280, Z.land (S + 180) 7 + 3); (-272, Z.land (S + 172) 7 + 3); (-264, S + 140);
+   (-256, S + 144); (-248, S + 5960); (-240, S + 132); (-232, S + 176); (-224, S + 152)].
+Definition fl_list2 : list (Z * Z) :=
+  [(-208, ws + -262); (-200, (S + 104) / 2 ^ 3 + 2147450880); (-192, S + 104); (-184, S + 172); (-176, ws);
+   (-168, (S + 80) / 2 ^ 3 + 2147450880); (-160, S + 80); (-152, S / 2 ^ 3 + 2147450880);
+   (-144, (S + 96) / 2 ^ 3 + 2147450880); (-136, S + 96); (-128, S); (-120, (S + 180) / 2 ^ 3 + 2147450880);
+   (-112, (S + 172) / 2 ^ 3 + 2147450880)].
+Definition FWL (m : word -> option byte) : Prop := slots m fl_list1 /\ slots m fl_list2.
+Definition fx_list (v : Z) : list (Z * Z) := [(-216, v)].
+Definition FWX (m : word -> option byte) (v : Z) : Prop := slots m (fx_list v).
+Lemma fs_in : slots_in fs_list (-104) 0 = true. Proof. reflexivity. Qed.
+Lemma fl_in1 : slots_in fl_list1 (-288) (-216) = true. Proof. reflexivity. Qed.
+Lemma fl_in2 : slots_in fl_list2 (-208) (-104) = true. Proof. reflexivity. Qed.
+Lemma fx_in : forall v, slots_in (fx_list v) (-216) (-208) = true. Proof. intros v. reflexivity. Qed.
+Lemma FWSA_agree : forall F m m', FWSA m -> agree_out F m m' -> disj_franges F (sp - 288) 288 -> 4464 <= sp <= 2 ^ 63 ->
+  FWSA m'.
+Proof.
+  intros F m m' H Hag Hd Hsp. eapply (slots_agree fs_list (-104) 0 F m m' H fs_in Hag); [|lia|lia|lia].
+  intros x Hx. apply Hd. lia.
+Qed.
+Lemma FWL_agree : forall F m m', FWL m -> agree_out F m m' -> disj_franges F (sp - 288) 288 -> 4464 <= sp <= 2 ^ 63 ->
+  FWL m'.
+Proof.
+  intros F m m' [H1 H2] Hag Hd Hsp. split.
+  - eapply (slots_agree fl_list1 (-288) (-216) F m m' H1 fl_in1 Hag); [|lia|lia|lia]. intros x Hx. apply Hd. lia.
+  - eapply (slots_agree fl_list2 (-208) (-104) F m m' H2 fl_in2 Hag); [|lia|lia|lia]. intros x Hx. apply Hd. lia.
+Qed.
+Lemma FWX_agree : forall F m m' v, FWX m v -> agree_out F m m' -> disj_franges F (sp - 288) 288 ->
+  4464 <= sp <= 2 ^ 63 -> FWX m' v.
+Proof.
+  intros F m m' v H Hag Hd Hsp. eapply (slots_agree (fx_list v) (-216) (-208) F m m' H (fx_in v) Hag); [|lia|lia|lia].
+  intros x Hx. apply Hd. lia.
+Qed.
+Lemma FWSA_slot : forall m (b : Z) bs, FWSA m -> sp - 216 <= b -> b + Z.of_nat (length bs) <= sp - 208 ->
+  4464 <= sp <= 2 ^ 63 -> FWSA (wbytes m (zw b) bs).
+Proof. intros m b bs H Hb1 Hb2 Hsp. eapply (slots_write fs_list (-104) 0 m b bs H fs_in); lia. Qed.
+Lemma FWL_slot : forall m (b : Z) bs, FWL m -> sp - 216 <= b -> b + Z.of_nat (length bs) <= sp - 208 ->
+  4464 <= sp <= 2 ^ 63 -> FWL (wbytes m (zw b) bs).
+Proof.
+  intros m b bs [H1 H2] Hb1 Hb2 Hsp. split.
+  - eapply (slots_write fl_list1 (-288) (-216) m b bs H1 fl_in1); lia.
+  - eapply (slots_write fl_list2 (-208) (-104) m b bs H2 fl_in2); lia.
+Qed.
+Definition CSTL (s : deflate_state) : Prop :=
+  arr_len (ds_window s) = 2 * ws /\ arr_len (ds_prev s) = ws /\ arr_len (ds_head s) = hs
+  /\ cs_input (ds_strm s) = cs_input (ds_strm ds) /\ ds_wrap s = ds_wrap ds
+  /\ ds_w_size s = ws /\ ds_hash_size s = hs.
+Definition RI (m : word -> option byte) (s : deflate_state) : Prop :=
+  zstR m S p zp s /\ FWSA m /\ FWL m
+  /\ mapped m (sp - FW_STK) FW_STK /\ mapped m S dsl_SIZE /\ mapped m W (2 * ws)
+  /\ mapped m PV (2 * ws) /\ mapped m HD (2 * hs) /\ mapped m strm zsl_SIZE
+  /\ agree_out LF mem m /\ (forall x, mem x <> None -> m x <> None) /\ ROM m.
+Local Ltac open_fw := open_fwpreE HFW; unfold FW_STK, FW_FRAME, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.ReadBufK6a.RB_STK6A, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.ReadBufK6a.RB_FR6A, AM_STK in *.
+Local Ltac apart i j := apart_ofE HFW i j.
+Lemma LF_band : forall x, in_franges LF x -> x < SHB \/ HIGHMEM_LO <= x.
+Proof.
+  intros x Hx. pose proof HAM as (A1 & A2 & A3 & A4 & A5 & _ & A7 & A8).
+  unfold LF in Hx. cbn [in_franges] in Hx. unfold amem_rng, SHB, HIGHMEM_LO, FW_STK, FW_FRAME, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.ReadBufK6a.RB_STK6A, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.ReadBufK6a.RB_FR6A, AM_STK, dsl_SIZE, zsl_SIZE in *. lia.
+Qed.
+Lemma SHW_RI : forall m s, RI m s -> SHW S p zp ds sp m.
+Proof.
+  intros m s HRI. pose proof HRI as (_ & _ & _ & _ & _ & _ & _ & _ & _ & Hag & _). open_fw.
+  apply (SHW_agree S p zp ds sp LF mem m HSHW HAM (fp_ilenE _ _ _ _ _ _ _ _ _ _ _ HFW) ltac:(lia) ltac:(lia) Hag LF_band).
+  intros x Hx Hi. exact (HLFimg x Hx Hi).
+Qed.
+Lemma RI_transport : forall m m' s s' (G : franges),
+  RI m s -> CSTL s ->
+  agree_out G m m' -> (forall x, in_franges G x -> in_franges LF x) ->
+  (forall x, m x <> None -> m' x <> None) ->
+  dsl_scalars s6a_segs AddrAUS.d_static_l_desc AddrAUS.d_static_d_desc AddrAUS.d_static_bl_desc m' S p s' ->
+  dsl_windowA s6a_segs m' p s' -> dsl_prevA s6a_segs m' p s' -> dsl_headA s6a_segs m' p s' ->
+  zsl_scalars s6a_segs m' strm zp S (ds_strm s') -> zsl_input s6a_segs m' zp (ds_strm s') ->
+  disj_franges G SP 288 ->
+  RI m' s'.
+Proof.
+  intros m m' s s' G (Hz & Hfs & Hfl & M1 & M2 & M3 & M4 & M5 & M6 & Hag & Hgr & Hrom) HC HagG HGLF Hgr'
+         Hsc' Hw' Hp' Hh' Hzs' Hin' HdF. open_fw.
+  unfold RI. split; [|split; [|split; [|split; [|split; [|split; [|split; [|split; [|split; [|split; [|split]]]]]]]]]].
+  - unfold zst. split; [exact Hsc'|]. split; [exact Hw'|]. split; [exact Hp'|]. split; [exact Hh'|]. split; [exact Hzs'|exact Hin'].
+  - exact (FWSA_agree G m m' Hfs HagG HdF ltac:(lia)).
+  - exact (FWL_agree G m m' Hfl HagG HdF ltac:(lia)).
+  - intros x Hx. apply Hgr'. exact (M1 x Hx).
+  - intros x Hx. apply Hgr'. exact (M2 x Hx).
+  - intros x Hx. apply Hgr'. exact (M3 x Hx).
+  - intros x Hx. apply Hgr'. exact (M4 x Hx).
+  - intros x Hx. apply Hgr'. exact (M5 x Hx).
+  - intros x Hx. apply Hgr'. exact (M6 x Hx).
+  - intros x Hx. rewrite (HagG x) by (intros HG; exact (Hx (HGLF _ HG))). exact (Hag x Hx).
+  - intros x Hx. apply Hgr'. exact (Hgr x Hx).
+  - apply (proj1 ROM_local m m' Hrom). intros x Hx. apply HagG. intros HG. exact (HLFimg _ (HGLF _ HG) Hx).
+Qed.
+Lemma zst_keep_S : forall m m' s G, RI m s -> agree_out G m m' -> disj_franges G S dsl_SIZE ->
+  dsl_scalars s6a_segs AddrAUS.d_static_l_desc AddrAUS.d_static_d_desc AddrAUS.d_static_bl_desc m' S p s.
+Proof.
+  intros m m' s G (Hz & _) Hag Hd. open_fw.
+  eapply (dsl_scalars_agree s6a_segs _ _ _ G); [exact (proj1 Hz) | exact Hag | exact Hd | lia | unfold dsl_SIZE; lia].
+Qed.
+Lemma zst_keep_W : forall m m' s G, RI m s -> CSTL s -> agree_out G m m' -> disj_franges G W (2 * ws) ->
+  dsl_windowA s6a_segs m' p s.
+Proof.
+  intros m m' s G (Hz & _) (Hl & _) Hag Hd. open_fw.
+  destruct Hz as (_ & Hw & _). unfold dsl_windowA in *. rewrite Hl in Hw |- *.
+  eapply (cells_agree_out s6a_segs G); [exact Hag | | cbn; lia | lia | lia | exact Hw].
+  replace (1 * (2 * ws)) with (2 * ws) by lia. exact Hd.
+Qed.
+Lemma zst_keep_PV : forall m m' s G, RI m s -> CSTL s -> agree_out G m m' -> disj_franges G PV (2 * ws) ->
+  dsl_prevA s6a_segs m' p s.
+Proof.
+  intros m m' s G (Hz & _) (_ & Hl & _) Hag Hd. open_fw.
+  destruct Hz as (_ & _ & Hpv & _). unfold dsl_prevA in *. rewrite Hl in Hpv |- *.
+  eapply (cells_agree_out s6a_segs G); [exact Hag | exact Hd | cbn; lia | lia | lia | exact Hpv].
+Qed.
+Lemma zst_keep_HD : forall m m' s G, RI m s -> CSTL s -> agree_out G m m' -> disj_franges G HD (2 * hs) ->
+  dsl_headA s6a_segs m' p s.
+Proof.
+  intros m m' s G (Hz & _) (_ & _ & Hl & _) Hag Hd. open_fw.
+  destruct Hz as (_ & _ & _ & Hh & _). unfold dsl_headA in *. rewrite Hl in Hh |- *.
+  eapply (cells_agree_out s6a_segs G); [exact Hag | exact Hd | cbn; lia | lia | lia | exact Hh].
+Qed.
+Lemma zst_keep_Z : forall m m' s G, RI m s -> agree_out G m m' -> disj_franges G strm zsl_SIZE ->
+  zsl_scalars s6a_segs m' strm zp S (ds_strm s).
+Proof.
+  intros m m' s G (Hz & _) Hag Hd. open_fw. destruct Hz as (_ & _ & _ & _ & Hzs & _).
+  eapply (zsl_scalars_agree s6a_segs G); [exact Hzs | exact Hag | exact Hd | lia | unfold zsl_SIZE; lia].
+Qed.
+Lemma zst_keep_IN : forall m m' s G, RI m s -> CSTL s -> agree_out G m m' -> disj_franges G INP ILEN ->
+  zsl_input s6a_segs m' zp (ds_strm s).
+Proof.
+  intros m m' s G _ (_ & _ & _ & Hinp & _) _ _. open_fw.
+  apply DeflBlkApi6aE.zsl_input_nil_6a. rewrite Hinp. exact LIL.
+Qed.
+Lemma RI_below : forall m m' s,
+  RI m s -> CSTL s -> agree_out [(sp - FW_STK, FW_STK - 288)] m m' -> (forall x, m x <> None -> m' x <> None) ->
+  RI m' s.
+Proof.
+  intros m m' s HRI HC Hag Hgr. open_fw.
+  apart 0%nat 1%nat. apart 0%nat 2%nat. apart 0%nat 3%nat. apart 0%nat 4%nat. apart 0%nat 5%nat.  eapply (RI_transport m m' s s _ HRI HC Hag); try assumption.
+  - intros x Hx. cbn in Hx. unfold LF, FW_STK, FW_FRAME, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.ReadBufK6a.RB_STK6A, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.ReadBufK6a.RB_FR6A, AM_STK. cbn [in_franges]. lia.
+  - apply (zst_keep_S m _ s _ HRI Hag). apply disj_franges_cons; [unfold dsl_SIZE; lia | apply disj_franges_nil].
+  - apply (zst_keep_W m _ s _ HRI HC Hag). apply disj_franges_cons; [lia | apply disj_franges_nil].
+  - apply (zst_keep_PV m _ s _ HRI HC Hag). apply disj_franges_cons; [lia | apply disj_franges_nil].
+  - apply (zst_keep_HD m _ s _ HRI HC Hag). apply disj_franges_cons; [lia | apply disj_franges_nil].
+  - apply (zst_keep_Z m _ s _ HRI Hag). apply disj_franges_cons; [unfold zsl_SIZE; lia | apply disj_franges_nil].
+  - apply (zst_keep_IN m _ s _ HRI HC Hag). intros x Hx; exfalso; clear - Hx LIL; lia.
+  - apply disj_franges_cons; [lia | apply disj_franges_nil].
+Qed.
+Lemma RI_slot : forall m s (b : Z) bs,
+  RI m s -> CSTL s -> sp - 216 <= b -> b + Z.of_nat (length bs) <= sp - 208 ->
+  RI (wbytes m (zw b) bs) s.
+Proof.
+  intros m s b bs HRI HC Hb1 Hb2. open_fw.
+  pose proof HRI as (Hz & Hfs & Hfl & M1 & M2 & M3 & M4 & M5 & M6 & Hag & Hgr & Hrom).
+  apart 0%nat 1%nat. apart 0%nat 2%nat. apart 0%nat 3%nat. apart 0%nat 4%nat. apart 0%nat 5%nat.  assert (HagW : agree_out [(b, Z.of_nat (length bs))] m (wbytes m (zw b) bs)).
+  { apply agree_out_wbytes; [apply agree_out_refl | lia | lia | apply sub_franges_here; lia]. }
+  unfold RI. split; [|split; [|split; [|split; [|split; [|split; [|split; [|split; [|split; [|split; [|split]]]]]]]]]].
+  - destruct Hz as (Hsc & Hw & Hp & Hh & Hzs & Hin). unfold zst.
+    split; [exact (zst_keep_S m _ s _ HRI HagW ltac:(apply disj_franges_cons; [unfold dsl_SIZE; lia | apply disj_franges_nil]))|].
+    split; [exact (zst_keep_W m _ s _ HRI HC HagW ltac:(apply disj_franges_cons; [lia | apply disj_franges_nil]))|].
+    split; [exact (zst_keep_PV m _ s _ HRI HC HagW ltac:(apply disj_franges_cons; [lia | apply disj_franges_nil]))|].
+    split; [exact (zst_keep_HD m _ s _ HRI HC HagW ltac:(apply disj_franges_cons; [lia | apply disj_franges_nil]))|].
+    split; [exact (zst_keep_Z m _ s _ HRI HagW ltac:(apply disj_franges_cons; [unfold zsl_SIZE; lia | apply disj_franges_nil]))|].
+    exact (zst_keep_IN m _ s _ HRI HC HagW ltac:(intros x Hx; exfalso; clear - Hx LIL; lia)).
+  - exact (FWSA_slot m b bs Hfs ltac:(lia) ltac:(lia) ltac:(lia)).
+  - exact (FWL_slot m b bs Hfl ltac:(lia) ltac:(lia) ltac:(lia)).
+  - apply mapped_wbytes; exact M1.
+  - apply mapped_wbytes; exact M2.
+  - apply mapped_wbytes; exact M3.
+  - apply mapped_wbytes; exact M4.
+  - apply mapped_wbytes; exact M5.
+  - apply mapped_wbytes; exact M6.
+  - eapply agree_out_trans; [exact Hag | eapply agree_out_weaken; [exact HagW |]].
+    intros x Hx. cbn in Hx. unfold LF, FW_STK, FW_FRAME, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.ReadBufK6a.RB_STK6A, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.ReadBufK6a.RB_FR6A, AM_STK. cbn [in_franges].
+    first [ solve [ clear - Hx Hb1 Hb2; lia ] | lia ].
+  - intros x Hx. apply wbytes_grows. exact (Hgr x Hx).
+  - apply (proj1 ROM_local m _ Hrom). intros x Hx. apply HagW. intros HG. cbn in HG.
+    apply (HLFimg (bv_unsigned x)); [|exact Hx]. unfold LF, FW_STK, FW_FRAME, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.ReadBufK6a.RB_STK6A, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.ReadBufK6a.RB_FR6A, AM_STK. cbn [in_franges].
+    first [ solve [ clear - HG Hb1 Hb2; lia ] | lia ].
+Qed.
+Lemma RI_updS : forall m s (off : Z) (w : nat) v s',
+  RI m s -> CSTL s ->
+  dsl_scalars s6a_segs AddrAUS.d_static_l_desc AddrAUS.d_static_d_desc AddrAUS.d_static_bl_desc (wbytes m (zw (S + off)) (Z_to_le_bytes w v)) S p s' ->
+  ds_window s' = ds_window s -> ds_prev s' = ds_prev s -> ds_head s' = ds_head s -> ds_strm s' = ds_strm s ->
+  sub_franges LF (S + off) (Z.of_nat w) -> 0 <= off -> off + Z.of_nat w <= dsl_SIZE ->
+  RI (wbytes m (zw (S + off)) (Z_to_le_bytes w v)) s'.
+Proof.
+  intros m s off w v s' HRI HC Hsc' Ew Ep Eh Est Hsub Ho1 Ho2. open_fw.
+  assert (Hag : agree_out [(S + off, Z.of_nat w)] m (wbytes m (zw (S + off)) (Z_to_le_bytes w v))).
+  { apply agree_out_wbytes; rewrite ?length_Z_to_le_bytes; try lia; [apply agree_out_refl|].
+    apply sub_franges_here; lia. }
+  assert (Hgr : forall x, m x <> None -> wbytes m (zw (S + off)) (Z_to_le_bytes w v) x <> None).
+  { intros x Hx. apply wbytes_grows. exact Hx. }
+  apart 0%nat 1%nat. apart 1%nat 2%nat. apart 1%nat 3%nat. apart 1%nat 4%nat. apart 1%nat 5%nat.  eapply (RI_transport m _ s s' [(S + off, Z.of_nat w)] HRI HC Hag); try assumption.
+  - intros x Hx. apply Hsub. cbn in Hx. lia.
+  - unfold dsl_windowA. rewrite Ew. apply (zst_keep_W m _ s _ HRI HC Hag).
+    apply disj_franges_cons; [lia | apply disj_franges_nil].
+  - unfold dsl_prevA. rewrite Ep. apply (zst_keep_PV m _ s _ HRI HC Hag).
+    apply disj_franges_cons; [lia | apply disj_franges_nil].
+  - unfold dsl_headA. rewrite Eh. apply (zst_keep_HD m _ s _ HRI HC Hag).
+    apply disj_franges_cons; [lia | apply disj_franges_nil].
+  - rewrite Est. apply (zst_keep_Z m _ s _ HRI Hag). apply disj_franges_cons; [unfold zsl_SIZE; lia | apply disj_franges_nil].
+  - rewrite Est. apply (zst_keep_IN m _ s _ HRI HC Hag). intros x Hx; exfalso; clear - Hx LIL; lia.
+  - apply disj_franges_cons; [lia | apply disj_franges_nil].
+Qed.
+Lemma RI_updZ : forall m s (off : Z) (w : nat) v st',
+  RI m s -> CSTL s ->
+  zsl_scalars s6a_segs (wbytes m (zw (strm + off)) (Z_to_le_bytes w v)) strm zp S st' ->
+  cs_input st' = cs_input (ds_strm s) ->
+  sub_franges LF (strm + off) (Z.of_nat w) -> 0 <= off -> off + Z.of_nat w <= zsl_SIZE ->
+  RI (wbytes m (zw (strm + off)) (Z_to_le_bytes w v)) (set_strm s st').
+Proof.
+  intros m s off w v st' HRI HC Hzs' Ein Hsub Ho1 Ho2. open_fw.
+  assert (Hag : agree_out [(strm + off, Z.of_nat w)] m (wbytes m (zw (strm + off)) (Z_to_le_bytes w v))).
+  { apply agree_out_wbytes; rewrite ?length_Z_to_le_bytes; try lia; [apply agree_out_refl|].
+    apply sub_franges_here; lia. }
+  assert (Hgr : forall x, m x <> None -> wbytes m (zw (strm + off)) (Z_to_le_bytes w v) x <> None).
+  { intros x Hx. apply wbytes_grows. exact Hx. }
+  apart 0%nat 5%nat. apart 1%nat 5%nat. apart 2%nat 5%nat. apart 3%nat 5%nat. apart 4%nat 5%nat.  eapply (RI_transport m _ s (set_strm s st') [(strm + off, Z.of_nat w)] HRI HC Hag); try assumption.
+  - intros x Hx. apply Hsub. cbn in Hx. lia.
+  - apply (zst_keep_S m _ s _ HRI Hag). apply disj_franges_cons; [unfold dsl_SIZE; lia | apply disj_franges_nil].
+  - apply (zst_keep_W m _ s _ HRI HC Hag). apply disj_franges_cons; [lia | apply disj_franges_nil].
+  - apply (zst_keep_PV m _ s _ HRI HC Hag). apply disj_franges_cons; [lia | apply disj_franges_nil].
+  - apply (zst_keep_HD m _ s _ HRI HC Hag). apply disj_franges_cons; [lia | apply disj_franges_nil].
+  - unfold zsl_input. cbn [ds_strm set_strm]. rewrite Ein.
+    pose proof (zst_keep_IN m _ s _ HRI HC Hag) as K. unfold zsl_input in K. apply K.
+    intros x Hx; exfalso; clear - Hx LIL; lia.
+  - apply disj_franges_cons; [lia | apply disj_franges_nil].
+Qed.
+Lemma RI_updW : forall m m' s w' lo hi,
+  RI m s -> CSTL s ->
+  agree_out [(W + lo, hi - lo)] m m' -> (forall x, m x <> None -> m' x <> None) ->
+  0 <= lo -> lo <= hi -> hi <= 2 * ws ->
+  arr_len w' = 2 * ws -> cells s6a_segs m' W 1 1 (2 * ws) (arr_get w') ->
+  RI m' (set_window s w').
+Proof.
+  intros m m' s w' lo hi HRI HC Hag Hgr Hlo Hlh Hhi Hlen Hc. open_fw.
+  apart 0%nat 2%nat. apart 1%nat 2%nat. apart 2%nat 3%nat. apart 2%nat 4%nat. apart 2%nat 5%nat.  eapply (RI_transport m m' s (set_window s w') [(W + lo, hi - lo)] HRI HC Hag); try assumption.
+  - intros x Hx. cbn in Hx. unfold LF, FW_STK, FW_FRAME, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.ReadBufK6a.RB_STK6A, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.ReadBufK6a.RB_FR6A, AM_STK. cbn [in_franges]. do 6 right. left. lia.
+  - apply (zst_keep_S m _ s _ HRI Hag). apply disj_franges_cons; [unfold dsl_SIZE; lia | apply disj_franges_nil].
+  - unfold dsl_windowA. cbn [ds_window set_window]. rewrite Hlen. exact Hc.
+  - apply (zst_keep_PV m _ s _ HRI HC Hag). apply disj_franges_cons; [lia | apply disj_franges_nil].
+  - apply (zst_keep_HD m _ s _ HRI HC Hag). apply disj_franges_cons; [lia | apply disj_franges_nil].
+  - apply (zst_keep_Z m _ s _ HRI Hag). apply disj_franges_cons; [unfold zsl_SIZE; lia | apply disj_franges_nil].
+  - apply (zst_keep_IN m _ s _ HRI HC Hag). intros x Hx; exfalso; clear - Hx LIL; lia.
+  - apply disj_franges_cons; [lia | apply disj_franges_nil].
+Qed.
+Lemma RI_updHD : forall m m' s h',
+  RI m s -> CSTL s ->
+  agree_out [(HD, 2 * hs)] m m' -> (forall x, m x <> None -> m' x <> None) ->
+  arr_len h' = hs -> cells s6a_segs m' HD 2 2 hs (arr_get h') ->
+  RI m' (set_head s h').
+Proof.
+  intros m m' s h' HRI HC Hag Hgr Hlen Hc. open_fw.
+  apart 0%nat 4%nat. apart 1%nat 4%nat. apart 2%nat 4%nat. apart 3%nat 4%nat. apart 4%nat 5%nat.  eapply (RI_transport m m' s (set_head s h') [(HD, 2 * hs)] HRI HC Hag); try assumption.
+  - intros x Hx. cbn in Hx. unfold LF, FW_STK, FW_FRAME, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.ReadBufK6a.RB_STK6A, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.ReadBufK6a.RB_FR6A, AM_STK. cbn [in_franges]. do 8 right. left. lia.
+  - apply (zst_keep_S m _ s _ HRI Hag). apply disj_franges_cons; [unfold dsl_SIZE; lia | apply disj_franges_nil].
+  - apply (zst_keep_W m _ s _ HRI HC Hag). apply disj_franges_cons; [lia | apply disj_franges_nil].
+  - apply (zst_keep_PV m _ s _ HRI HC Hag). apply disj_franges_cons; [lia | apply disj_franges_nil].
+  - unfold dsl_headA. cbn [ds_head set_head]. rewrite Hlen. exact Hc.
+  - apply (zst_keep_Z m _ s _ HRI Hag). apply disj_franges_cons; [unfold zsl_SIZE; lia | apply disj_franges_nil].
+  - apply (zst_keep_IN m _ s _ HRI HC Hag). intros x Hx; exfalso; clear - Hx LIL; lia.
+  - apply disj_franges_cons; [lia | apply disj_franges_nil].
+Qed.
+Lemma RI_updPV : forall m m' s pv',
+  RI m s -> CSTL s ->
+  agree_out [(PV, 2 * ws)] m m' -> (forall x, m x <> None -> m' x <> None) ->
+  arr_len pv' = ws -> cells s6a_segs m' PV 2 2 ws (arr_get pv') ->
+  RI m' (set_prev s pv').
+Proof.
+  intros m m' s pv' HRI HC Hag Hgr Hlen Hc. open_fw.
+  apart 0%nat 3%nat. apart 1%nat 3%nat. apart 2%nat 3%nat. apart 3%nat 4%nat. apart 3%nat 5%nat.  eapply (RI_transport m m' s (set_prev s pv') [(PV, 2 * ws)] HRI HC Hag); try assumption.
+  - intros x Hx. cbn in Hx. unfold LF, FW_STK, FW_FRAME, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.ReadBufK6a.RB_STK6A, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.ReadBufK6a.RB_FR6A, AM_STK. cbn [in_franges]. do 7 right. left. lia.
+  - apply (zst_keep_S m _ s _ HRI Hag). apply disj_franges_cons; [unfold dsl_SIZE; lia | apply disj_franges_nil].
+  - apply (zst_keep_W m _ s _ HRI HC Hag). apply disj_franges_cons; [lia | apply disj_franges_nil].
+  - unfold dsl_prevA. cbn [ds_prev set_prev]. rewrite Hlen. exact Hc.
+  - apply (zst_keep_HD m _ s _ HRI HC Hag). apply disj_franges_cons; [lia | apply disj_franges_nil].
+  - apply (zst_keep_Z m _ s _ HRI Hag). apply disj_franges_cons; [unfold zsl_SIZE; lia | apply disj_franges_nil].
+  - apply (zst_keep_IN m _ s _ HRI HC Hag). intros x Hx; exfalso; clear - Hx LIL; lia.
+  - apply disj_franges_cons; [lia | apply disj_franges_nil].
+Qed.
+Lemma FWX_write_other : forall m v (b : Z) bs,
+  FWX m v -> 0 <= b -> b + Z.of_nat (length bs) <= 2 ^ 64 -> (b + Z.of_nat (length bs) <= sp - 216 \/ sp - 208 <= b) ->
+  FWX (wbytes m (zw b) bs) v.
+Proof.
+  intros m v b bs H Hb0 Hb1 Hd. open_fw. eapply (slots_write (fx_list v) (-216) (-208) m b bs H (fx_in v)); lia.
+Qed.
+Definition fwCA : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2.cfg :=
+  OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2.CFG [(0%nat, 256); (1%nat, 65536); (2%nat, 65536); (3%nat, 256)] [] [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.EVar 1%nat]
+      [(addr! (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AddrAUS.f_fill_window + 0x14c)); (addr! (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AddrAUS.f_fill_window + 0x200)); (addr! (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AddrAUS.f_fill_window + 0x2fc));
+       (addr! (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AddrAUS.f_fill_window + 0x34c)); (addr! (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AddrAUS.f_fill_window + 0x38c)); (addr! (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AddrAUS.f_fill_window + 0x3dc));
+       (addr! (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AddrAUS.f_fill_window + 0x404)); (addr! (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AddrAUS.f_fill_window + 0x4a8)); (addr! (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AddrAUS.f_fill_window + 0x5d8));
+       (addr! (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AddrAUS.f_fill_window + 0x774)); (addr! (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AddrAUS.f_fill_window + 0x914)); (addr! (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AddrAUS.f_fill_window + 0x9ac));
+       (addr! (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AddrAUS.f_fill_window + 0x9b8)); (addr! (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AddrAUS.f_fill_window + 0xa14)); (addr! (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AddrAUS.f_fill_window + 0xa34));
+       OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AddrAUS.f___asan_memcpy; OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AddrAUS.f___asan_memset; OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AddrAUS.f_read_buf] [].
+Lemma am_bounds :
+  0 <= S /\ S + 5968 <= 2 ^ 47 /\ 0 <= W /\ W + 2 * ws <= 2 ^ 47 /\ 0 <= PV /\ PV + 2 * ws <= 2 ^ 47
+  /\ 0 <= HD /\ HD + 2 * hs <= 2 ^ 47 /\ 0 <= strm /\ strm + 112 <= 2 ^ 47 /\ 0 + ILEN <= 2 ^ 47
+  /\ 17592186044416 + 2147450880 + 4464 <= sp /\ sp <= 2 ^ 47.
+Proof.
+  pose proof HAM as (A1 & A2 & A3 & A4 & A5 & A6 & A7 & A8). open_fw.
+  unfold amem_rng, SHB, HIGHMEM_LO, FW_STK, FW_FRAME, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.ReadBufK6a.RB_STK6A, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.ReadBufK6a.RB_FR6A, AM_STK, dsl_SIZE, zsl_SIZE in *. lia.
+Qed.
+Definition LREGSC (regs : bvmap 5 word) : Prop :=
+  OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr regs 2 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw (sp + -288) /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr regs 8 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw 3 /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr regs 9 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw (S + 180)
+  /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr regs 19 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw (S + 5932) /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr regs 23 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw 2147450880 /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr regs 24 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw (S + 120)
+  /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr regs 25 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw (S + 128) /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr regs 26 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw (S + 112) /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr regs 27 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw (S + 88).
+Definition LREGSA (regs : bvmap 5 word) : Prop :=
+  LREGSC regs /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr regs 1 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw (S + 172).
+Definition LREGSP (regs : bvmap 5 word) : Prop :=
+  LREGSA regs /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr regs 18 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw ((S + 120) / 2 ^ 3)
+  /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr regs 20 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw ((S + 112) / 2 ^ 3)
+  /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr regs 22 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw ((S + 5932) / 2 ^ 3).
+Definition LPC : list (Z * OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.expr) :=
+  [(2, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.EAdd (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.EVar 33) (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.ELit (-288))); (8, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.ELit 3); (9, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.EAdd (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.EVar 32) (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.ELit 180));
+   (19, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.EAdd (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.EVar 32) (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.ELit 5932)); (23, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.ELit 2147450880); (24, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.EAdd (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.EVar 32) (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.ELit 120));
+   (25, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.EAdd (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.EVar 32) (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.ELit 128)); (26, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.EAdd (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.EVar 32) (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.ELit 112)); (27, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.EAdd (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.EVar 32) (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.ELit 88))].
+Definition LPA : list (Z * OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.expr) :=
+  LPC ++ [(1, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.EAdd (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.EVar 32) (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.ELit 172))].
+Definition LPP : list (Z * OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.expr) :=
+  LPA ++ [(18, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.EShr (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.EAdd (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.EVar 32) (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.ELit 120)) 3);
+          (20, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.EShr (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.EAdd (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.EVar 32) (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.ELit 112)) 3);
+          (22, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.EShr (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.EAdd (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.EVar 32) (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.ELit 5932)) 3)].
+Lemma LREGSC_via : forall regs R (l : list reg),
+  LREGSC regs -> (forall r : reg, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Tac.reg_in r l = false -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr R r = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr regs r) ->
+  forallb (fun r : reg => negb (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Tac.reg_in r l)) [2; 8; 9; 19; 23; 24; 25; 26; 27]%bv = true ->
+  LREGSC R.
+Proof.
+  intros regs R l (A2 & A8 & A9 & A19 & A23 & A24 & A25 & A26 & A27) Hfr Hl.
+  cbn [forallb] in Hl. rewrite !Bool.andb_true_iff, !Bool.negb_true_iff in Hl.
+  destruct Hl as (X2 & X8 & X9 & X19 & X23 & X24 & X25 & X26 & X27 & _).
+  unfold LREGSC. rewrite !Hfr by assumption. repeat split; assumption.
+Qed.
+Lemma LREGSA_via : forall regs R (l : list reg),
+  LREGSA regs -> (forall r : reg, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Tac.reg_in r l = false -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr R r = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr regs r) ->
+  forallb (fun r : reg => negb (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Tac.reg_in r l)) [1; 2; 8; 9; 19; 23; 24; 25; 26; 27]%bv = true ->
+  LREGSA R.
+Proof.
+  intros regs R l (HC & A1) Hfr Hl.
+  cbn [forallb] in Hl. rewrite !Bool.andb_true_iff, !Bool.negb_true_iff in Hl.
+  destruct Hl as (X1 & X2 & X8 & X9 & X19 & X23 & X24 & X25 & X26 & X27 & _).
+  split; [eapply LREGSC_via; [exact HC | exact Hfr | cbn; rewrite X2, X8, X9, X19, X23, X24, X25, X26, X27; reflexivity]|].
+  rewrite !Hfr by assumption. exact A1.
+Qed.
+Lemma LREGSP_via : forall regs R (l : list reg),
+  LREGSP regs -> (forall r : reg, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Tac.reg_in r l = false -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr R r = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr regs r) ->
+  forallb (fun r : reg => negb (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Tac.reg_in r l)) [1; 2; 8; 9; 18; 19; 20; 22; 23; 24; 25; 26; 27]%bv = true ->
+  LREGSP R.
+Proof.
+  intros regs R l (HA & A18 & A20 & A22) Hfr Hl.
+  cbn [forallb] in Hl. rewrite !Bool.andb_true_iff, !Bool.negb_true_iff in Hl.
+  destruct Hl as (X1 & X2 & X8 & X9 & X18 & X19 & X20 & X22 & X23 & X24 & X25 & X26 & X27 & _).
+  split; [eapply LREGSA_via; [exact HA | exact Hfr | cbn; rewrite X1, X2, X8, X9, X19, X23, X24, X25, X26, X27; reflexivity]|].
+  rewrite !Hfr by assumption. repeat split; assumption.
+Qed.
+Definition slide_fields (s1 : deflate_state) : deflate_state :=
+  let s2 := set_match_start s1 (wrap32 (ds_match_start s1 - ws)) in
+  let s3 := set_strstart s2 (ds_strstart s1 - ws) in
+  let s4 := set_block_start s3 (ds_block_start s1 - ws) in
+  if ds_strstart s1 - ws <? ds_insert s1 then set_insert s4 (ds_strstart s1 - ws) else s4.
+Local Ltac in_LF := unfold LF, FW_STK, FW_FRAME, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.ReadBufK6a.RB_STK6A, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.ReadBufK6a.RB_FR6A, AM_STK; repeat first [ apply sub_franges_here; cbn; lia | apply sub_franges_later ].
+Local Ltac ri_field upd :=
+  intros m s v HRI HK; pose proof HRI as (Hz & _); open_fw;
+  eapply RI_updS; [ exact HRI | exact HK
+    | apply upd; [exact (proj1 Hz) | lia | unfold dsl_SIZE; lia]
+    | reflexivity | reflexivity | reflexivity | reflexivity
+    | in_LF | lia | unfold dsl_SIZE; cbn; lia ].
+Lemma RI_match_start : forall m s v, RI m s -> CSTL s ->
+  RI (wbytes m (zw (S + 176)) (Z_to_le_bytes 4 v)) (set_match_start s v).
+Proof. ri_field (dsl_upd_match_start s6a_segs AddrAUS.d_static_l_desc AddrAUS.d_static_d_desc AddrAUS.d_static_bl_desc). Qed.
+Lemma RI_strstart : forall m s v, RI m s -> CSTL s ->
+  RI (wbytes m (zw (S + 172)) (Z_to_le_bytes 4 v)) (set_strstart s v).
+Proof. ri_field (dsl_upd_strstart s6a_segs AddrAUS.d_static_l_desc AddrAUS.d_static_d_desc AddrAUS.d_static_bl_desc). Qed.
+Lemma RI_lookahead : forall m s v, RI m s -> CSTL s ->
+  RI (wbytes m (zw (S + 180)) (Z_to_le_bytes 4 v)) (set_lookahead s v).
+Proof. ri_field (dsl_upd_lookahead s6a_segs AddrAUS.d_static_l_desc AddrAUS.d_static_d_desc AddrAUS.d_static_bl_desc). Qed.
+Lemma RI_block_start : forall m s v, RI m s -> CSTL s ->
+  RI (wbytes m (zw (S + 152)) (Z_to_le_bytes 8 v)) (set_block_start s v).
+Proof. ri_field (dsl_upd_block_start s6a_segs AddrAUS.d_static_l_desc AddrAUS.d_static_d_desc AddrAUS.d_static_bl_desc). Qed.
+Lemma RI_ins_h : forall m s v, RI m s -> CSTL s ->
+  RI (wbytes m (zw (S + 128)) (Z_to_le_bytes 4 v)) (set_ins_h s v).
+Proof. ri_field (dsl_upd_ins_h s6a_segs AddrAUS.d_static_l_desc AddrAUS.d_static_d_desc AddrAUS.d_static_bl_desc). Qed.
+Lemma RI_insert : forall m s v, RI m s -> CSTL s ->
+  RI (wbytes m (zw (S + 5932)) (Z_to_le_bytes 4 v)) (set_insert s v).
+Proof. ri_field (dsl_upd_insert s6a_segs AddrAUS.d_static_l_desc AddrAUS.d_static_d_desc AddrAUS.d_static_bl_desc). Qed.
+Lemma RI_high_water : forall m s v, RI m s -> CSTL s ->
+  RI (wbytes m (zw (S + 5952)) (Z_to_le_bytes 8 v)) (set_high_water s v).
+Proof. ri_field (dsl_upd_high_water s6a_segs AddrAUS.d_static_l_desc AddrAUS.d_static_d_desc AddrAUS.d_static_bl_desc). Qed.
+Lemma RI_slid : forall m s v, RI m s -> CSTL s ->
+  RI (wbytes m (zw (S + 5960)) (Z_to_le_bytes 4 v)) (set_slid s v).
+Proof. ri_field (dsl_upd_slid s6a_segs AddrAUS.d_static_l_desc AddrAUS.d_static_d_desc AddrAUS.d_static_bl_desc). Qed.
+Local Ltac cstl := intros; unfold CSTL in *; dsred; assumption.
+Lemma CSTL_match_start : forall s v, CSTL s -> CSTL (set_match_start s v). Proof. cstl. Qed.
+Lemma CSTL_strstart : forall s v, CSTL s -> CSTL (set_strstart s v). Proof. cstl. Qed.
+Lemma CSTL_lookahead : forall s v, CSTL s -> CSTL (set_lookahead s v). Proof. cstl. Qed.
+Lemma CSTL_block_start : forall s v, CSTL s -> CSTL (set_block_start s v). Proof. cstl. Qed.
+Lemma CSTL_ins_h : forall s v, CSTL s -> CSTL (set_ins_h s v). Proof. cstl. Qed.
+Lemma CSTL_insert : forall s v, CSTL s -> CSTL (set_insert s v). Proof. cstl. Qed.
+Lemma CSTL_high_water : forall s v, CSTL s -> CSTL (set_high_water s v). Proof. cstl. Qed.
+Lemma CSTL_slid : forall s v, CSTL s -> CSTL (set_slid s v). Proof. intros s v H. exact H. Qed.
+Lemma CSTL_set_window : forall s w', CSTL s -> arr_len w' = 2 * ws -> CSTL (set_window s w').
+Proof. intros s w' HK Hl. unfold CSTL in *. dsred. rewrite Hl. tauto. Qed.
+Lemma CSTL_set_head : forall s h', CSTL s -> arr_len h' = hs -> CSTL (set_head s h').
+Proof. intros s h' HK Hl. unfold CSTL in *. dsred. rewrite Hl. tauto. Qed.
+Lemma CSTL_set_prev : forall s pv', CSTL s -> arr_len pv' = ws -> CSTL (set_prev s pv').
+Proof. intros s pv' HK Hl. unfold CSTL in *. dsred. rewrite Hl. tauto. Qed.
+Definition shv (m : Z) : Z := if m <? ws then 0 else m - ws.
+Lemma shv_shm : forall mv, 0 <= mv < 65536 -> shv mv = shm ws mv.
+Proof.
+  intros mv Hm. open_fw. pose proof (wf_wsr _ _ _ (fp_wfE _ _ _ _ _ _ _ _ _ _ _ HFW)) as Lws'.
+  unfold shv. rewrite shm_small by lia. destruct (Z.ltb_spec mv ws), (Z.leb_spec ws mv); lia.
+Qed.
+Lemma shv_range : forall mv, 0 <= mv < 65536 -> 0 <= shv mv < 65536.
+Proof. intros mv Hm. open_fw. unfold shv. destruct (Z.ltb_spec mv ws); lia. Qed.
+Lemma ret_ok_zw : forall z, 0 <= z < 2 ^ 64 -> z mod 2 = 0 -> ret_ok (zw z).
+Proof. intros z Hz H2. apply ret_ok_even. rewrite u_zw_small by lia. exact H2. Qed.
+End Walk.
+End FXG.

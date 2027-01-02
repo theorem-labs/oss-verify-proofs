@@ -1,12 +1,12 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: new file, written by a Theorem Labs lane, the S3 prover, for another Theorem Labs lane: the
+(* Modified by Theorem Labs, 2026-10: new file, written by a Theorem Labs lane for another Theorem Labs lane: the
    statement and proof of __sanitizer::StackStore::BlockInfo::Create (0x6f400-0x6f4b4, 45 insns, fuzz_knock.asan sha256
    61768cf4739b...) on knock's first-use path, block 0 (the store block not yet mapped), in the cell-level shape
-   a Theorem Labs lane froze: P1-P5 of a Theorem Labs lane's ruling depot-NB-SB-ownership.md with X = (x, kStoreBlockSize) and
+   a Theorem Labs lane froze: P1-P5 of the depot's NB / SB ownership shape with X = (x, kStoreBlockSize) and
    cellX = AStore s_block0, P6 as a Theorem Labs lane's set_ly_SB plus the first Put's layout growth (layout_grow_kd), the exact cells
    Create writes, and no kernel ARm (ARm returns only after Put's insertion). The callee MmapNoReserveOrDie
-   (0x647b0, a Theorem Labs lane's S4) is consumed by name: AD3d's mnr_contract at MNR_STK, closed by AD3d's mnr_holds.
+   (0x647b0) is consumed by name: AD3d's mnr_contract at MNR_STK, closed by AD3d's mnr_holds.
    rule 24: proves function StackStore::BlockInfo::Create (reuse search: see (internal path)). *)
 
 (* THE CODE (A image; a0 = this = &blocks_[i], a1 = store)

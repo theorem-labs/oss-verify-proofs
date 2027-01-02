@@ -1,12 +1,17 @@
-(* reloc-zl14c *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: the licence lines above are added from the deleted file
+   projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/P/Zl_slidehash.v,
+   SHA-256 982f6f2791d13ef9a9a08cce40620d0f479940eda79e54115e6ce89a8eecc4b1, with the same code but for load lines; the
+   faster lia of WalkLia.v is loaded; comments that say nothing about the proof are taken out. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Lib Require Import Tac Image. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import ZBridge Arr.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.P Require Import InitMem. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.P Require Import Z_kit Z_dview Z_drep Z_dkit Z_defl_iface Z_slow_model Z_slow_kit Z_fw_model Z_fw_kit Z_fw_slide Zl_defl_iface.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import ZIface DeflateState DeflateLz FillWinModel.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib Require Import WalkLia.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -16,9 +21,6 @@ Definition ZL_SH1 : Z := 0x17f08.
 Definition ZL_SH1X : Z := 0x17f28.
 Definition ZL_SH2 : Z := 0x17f50.
 Definition ZL_SH2X : Z := 0x17f70.
-
-(* [comment removed for export] *)
-(* [comment removed for export] *)
 
 Definition shpost1 (x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 : word)
     (F : bvmap 5 word) (fc : bv 32) (A : Z) (a' : arr) (m : mem) : machine_state -> Prop :=
@@ -73,8 +75,7 @@ Proof using.
   zstep. rewrite (slide_hash_loop_step k a 32768) by exact K1. cbv zeta.
   name_mem m1.
   zstep. if_cases K; zify_cond K; rewrite ?unsigned_lit in K by lia.
-  - (* [comment removed for export] *)
-    replace (k - 1 =? 0) with false by (symmetry; apply Z.eqb_neq; lia).
+  - replace (k - 1 =? 0) with false by (symmetry; apply Z.eqb_neq; lia).
     replace (wz (A + 2 * (k - 1) + -2)) with (wz (A + 2 * (k - 1 - 1))) by (f_equal; lia).
     eapply evt_mono.
     + eapply (IH (n - 1)%nat ltac:(lia) (k - 1) _ A); [lia| lia| exact ARR| rewrite arr_len_set; exact LEN| | assumption| lia| lia].
@@ -82,8 +83,7 @@ Proof using.
     + intros ms' (x14' & x15' & m2 & -> & MU2 & WM2 & MI2 & ARR2). exists x14', x15', m2.
       split; [reflexivity|]. split; [eapply munch_trans; [exact MU0| exact MU2]|]. split; [eapply wmono_trans; [exact WM0| exact WM2]|].
       split; [exact MI2| exact ARR2].
-  - (* [comment removed for export] *)
-    replace (k - 1 =? 0) with true by (symmetry; apply Z.eqb_eq; lia).
+  - replace (k - 1 =? 0) with true by (symmetry; apply Z.eqb_eq; lia).
     replace (wz (A + 2 * (k - 1) + -2)) with (wz (A - 2)) by (f_equal; lia).
     apply evt_done. unfold shpost1, ZL_SH1X. eexists _, _, m1.
     split; [reflexivity|]. split; [exact MU0|]. split; [exact WM0|]. split; [assumption| exact ARR].
@@ -113,8 +113,7 @@ Proof using.
   zstep. rewrite (slide_hash_loop_step k a 32768) by exact K1. cbv zeta.
   name_mem m1.
   zstep. if_cases K; zify_cond K; rewrite ?unsigned_lit in K by lia.
-  - (* [comment removed for export] *)
-    replace (k - 1 =? 0) with false by (symmetry; apply Z.eqb_neq; lia).
+  - replace (k - 1 =? 0) with false by (symmetry; apply Z.eqb_neq; lia).
     replace (wz (A + 2 * (k - 1) + -2)) with (wz (A + 2 * (k - 1 - 1))) by (f_equal; lia).
     eapply evt_mono.
     + eapply (IH (n - 1)%nat ltac:(lia) (k - 1) _ A); [lia| lia| exact ARR| rewrite arr_len_set; exact LEN| | assumption| lia| lia].
@@ -122,16 +121,12 @@ Proof using.
     + intros ms' (x14' & x15' & m2 & -> & MU2 & WM2 & MI2 & ARR2). exists x14', x15', m2.
       split; [reflexivity|]. split; [eapply munch_trans; [exact MU0| exact MU2]|]. split; [eapply wmono_trans; [exact WM0| exact WM2]|].
       split; [exact MI2| exact ARR2].
-  - (* [comment removed for export] *)
-    replace (k - 1 =? 0) with true by (symmetry; apply Z.eqb_eq; lia).
+  - replace (k - 1 =? 0) with true by (symmetry; apply Z.eqb_eq; lia).
     replace (wz (A + 2 * (k - 1) + -2)) with (wz (A - 2)) by (f_equal; lia).
     apply evt_done. unfold shpost2, ZL_SH2X. eexists _, _, m1.
     split; [reflexivity|]. split; [exact MU0|]. split; [exact WM0|]. split; [assumption| exact ARR].
 Qed.
 End LOOPS.
-
-(* [comment removed for export] *)
-(* [comment removed for export] *)
 
 Lemma slide_hash_spec : slide_hash_stmt.
 Proof.
@@ -153,7 +148,6 @@ Proof.
   name_mem mA. rename POST into HEAD. remember (slide_hash_loop (Z.to_nat 32768) (ds_head d) 32768 32768) as hd eqn:Ehd.
   assert (LNH : arr_len hd = 32768) by (rewrite Ehd, slide_hash_loop_len; exact Whl).
   pose proof (av16_zlength hd 32768 ltac:(lia)) as L16h.
-  (* [comment removed for export] *)
   do 10 zstep.
   replace (wz (65536 + dl_Ap L + -2)) with (wz (dl_Ap L + 2 * (32768 - 1))) by (f_equal; lia).
   replace (wz (2 + dl_Ap L + -4)) with (wz (dl_Ap L - 2)) by (f_equal; lia).
@@ -163,7 +157,6 @@ Proof.
   name_mem mB. rename POST into PREV. remember (slide_hash_loop (Z.to_nat 32768) (ds_prev d) 32768 32768) as pv eqn:Epv.
   assert (LNP : arr_len pv = 32768) by (rewrite Epv, slide_hash_loop_len; exact Wpl).
   pose proof (av16_zlength pv 32768 ltac:(lia)) as L16p.
-  (* [comment removed for export] *)
   zstep. zstep. zstep. tr_groups MUf WMf.
   assert (KEEP : munch [(dl_Ap L, dl_Ap L + 2 * 32768); (dl_Ah L, dl_Ah L + 2 * 32768); (dl_As L + 5960, dl_As L + 5964)] m mB /\ True)
     by (split; [eapply munch_weaken; [| exact MU]; unfold sub_fp; cbn [outside]; intros; lia | exact I]).

@@ -274,7 +274,7 @@ Proof.
           - unfold m_set_FRAME. rewrite HSP. lia.
           - unfold w_off_stack, m_set_FRAME. rewrite HSP. lia.
           - assumption.
-          - eassumption.
+          - exact WMw0.
           - exact HMS. }
         wk_post_call rsegs mcall.
         step. step.

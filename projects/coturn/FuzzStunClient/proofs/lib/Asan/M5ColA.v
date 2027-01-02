@@ -27,8 +27,9 @@ Definition HT48 (rsb : bool) : list (nat * (nat * acs)) := match M5R rsb with MP
 Definition HR48 (rsb : bool) : list (nat * (shape * acs)) := match M5R rsb with MPreX _ _ _ _ HR _ => HR | _ => [] end.
 Definition RT48 (rsb : bool) : list (nat * rtree) := match M5R rsb with MPreX _ _ _ _ _ RT => RT | _ => [] end.
 Definition chk48 (rsb : bool) : cres := ta_chk_with rsb C48 (pay_start (HO_r rsb) C48) (hs_ofX (HT48 rsb) (HR48 rsb)) (p48 rsb).
-Definition S48_A1 : shape := Eval vm_compute in match chk48 true with COk s => s | CErr _ _ _ => SNil end.
-Definition S48_A0 : shape := Eval vm_compute in match chk48 false with COk s => s | CErr _ _ _ => SNil end.
+Definition sh_of (c : cres) : shape := match c with COk s => s | CErr _ _ _ => SNil end.
+Definition S48_A1 : shape := Eval vm_compute in sh_of (chk48 true).
+Definition S48_A0 : shape := Eval vm_compute in sh_of (chk48 false).
 Definition S48 (rsb : bool) : shape := if rsb then S48_A1 else S48_A0.
 Lemma c48 {rsb : bool} : check ASEGS IT_asan (ASAN_at (rseq_z rsb)) NX0 AsanInit.LIMIT (XNM rsb (iotab_of C48)) (XEm ASEGS (ASAN_at (rseq_z rsb)) NX0) (XBm ASEGS (ASAN_at (rseq_z rsb)) NX0 (iotab_of C48)) (hs_ofX (HT48 rsb) (HR48 rsb)) 0%nat 400000%nat 5000%nat None (pay_start (HO_r rsb) C48) (p48 rsb) = COk (S48 rsb).
 Proof. destruct rsb; [vm_cast_no_check (eq_refl (COk S48_A1)) | vm_cast_no_check (eq_refl (COk S48_A0))]. Qed.

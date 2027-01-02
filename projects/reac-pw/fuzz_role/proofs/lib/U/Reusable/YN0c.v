@@ -3,28 +3,24 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN0c.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (munmap's ENOMEM answer filtered under ACFG; the vvar/vDSO pair in the launch's reserved list; the start-state ledger (ledger_ok with lg_rclim, lg_vdso_lo, lg_brk0_hi); munmap in the allocation-budget system calls). *)
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.PlaceGap and 12 other modules in place of removed files with the same code; Reusable.R.Cfg and 29 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import
-YO0i YO0f YO0g YO0x YO0z YO0y YO0q YO0d.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import
-YK11 YK0s YK0h YK0i YK14 YK1b YK1a YK15 YK0n YK0v YK02 YP0n YM06 YM02 YM00.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import
-YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YH00 YH03 YH02 YV00.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YO0a YO0b YO0c.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YN03 YN02 YN2b YN2e YN04 YN0g.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YO0s YO0u YO0v YO10.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YN2c YN2f YN2g YN2d YN0d.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require Import YO0i YO0f YO0g YO0x YO0z YO0y YO0q YO0d YK11 YK0s
+  YK0h YK0i YK14 YK1b YK1a YK15 YK0n YK0v YK02 YM06 YM02 YM00 YP0m YP09 YP02 YP0l YP0k YP01 YO0a YO0b YO0c YN03 YN2b
+  YN2e YO0s YO0u YO0v YO10.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YP0n YP06 YP03 YP04 YP0g YH00 YH03 YH02 YV00 YN02
+  YN04 YN0g YN2c YN2f YN2g YN2d YN0d.
 From Stdlib Require Import List.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import PlaceGap.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require Import YM05.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require Import PlaceGap.
 Import ListNotations.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YM01.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable.R Require Import Cfg.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require Import YM01.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable.R Require Import Cfg.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
 Open Scope Z_scope.

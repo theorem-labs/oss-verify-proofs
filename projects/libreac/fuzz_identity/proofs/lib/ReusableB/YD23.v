@@ -3,13 +3,15 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from projects/cgif/cgif_file_fuzzer/proofs/lib/YD23.v (donor image sha256 1c29845fe605), with its module paths changed and its addresses moved to libreac/fuzz_identity's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 with reac-pw/fuzz_rate's port of the top-anchored stack strings, rseq-aware random offset and input-owned entry consumers, this unit's declarations and image addresses kept (changed REFUSED, Hva, EL, eagree, HR0, E3_0 and 2 more; added Hargv, Hvl, Hlau, Hvi, efn); the channel reader that fdchan asks for at LPS 727298f3 carried beside the descriptor fact, from cs_ok's co_rdr. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: lia tries without the division equations first; G_havoc and G_ewset name the section variables xw and xd, so that their types stay as they were; statements and proof steps unchanged. *)
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Sem.
 From OSSVerify.libreac.fuzz_identity.images Require Import AsanUbsan.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YO0d YO0f.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YK11 YK00 YK0h YK14 YK1b YK15 YK18 YK0p YP0n YK0s YM02 YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0g YN3q YN3v YI04 YL0a YL0b YL09 YK04 YA0i YA0n YA0o YA0p YA0m YG00 YG0a YG01 YG0k YG0f YG0v YG0n YG0d YD2n. From OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB Require Import YK09 YA0e YCe5 YB1v YB12 YF0l YB1h YB13 YF0m YD2j YD2i YD1t YD1y YD20 YD1v YD26 YD24 YD21 YD25.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YK11 YK00 YK0h YK14 YK1b YK15 YK18 YK0p YP0n YK0s YM02 YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0g YN3q YN3v YI04 YL0a YL0b YL09 YK04 YA0i YA0n YA0o YA0p YA0m YG00 YG0a YG01 YG0k YG0f YG0v YG0n YG0d YD2n. From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import Reusable.YK09 ReusableB.YA0e Reusable.YCe5 ReusableB.YB1v ReusableB.YB12 ReusableB.YF0l ReusableB.YB1h ReusableB.YB13 ReusableB.YF0m ReusableB.YD2j ReusableB.YD2i ReusableB.YD1t ReusableB.YD1y ReusableB.YD20 ReusableB.YD1v ReusableB.YD26 ReusableB.YD24 ReusableB.YD21 ReusableB.YD25.
 
 
 
@@ -70,6 +72,12 @@ Qed.
 Lemma denot_of_U : forall E v z, U E v = z -> sv_denot E v = Z_to_bv 64 z.
 Proof. intros E v z <-. unfold U. symmetry. apply Z_to_bv_bv_unsigned. Qed.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB Require Import YE2k YD1u.
+(* Imported files switch on the division equations of [lia] here: each call then turns each [mod]
+   and [/] of the context into new variables and cases.  Here a call tries without them, and only
+   if that fails with them. *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Local Ltac lia := first [ Zify.zify; xlia zchecker
+                        | Zify.zify; Z.to_euclidean_division_equations; xlia zchecker ].
 Section c. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {LS : lib_shape}.
 Lemma runs_at_of_aview : forall (H H' : word -> bool) (m m' : word -> option byte) usp R,
 (forall a, usp <= a < 2 ^ 64 -> aview tfibsegs H' m' a = aview tfibsegs H m a) -> sp_window_lo <= usp ->
@@ -168,10 +176,11 @@ rewrite (zcanon_id (bv_unsigned (ew E A_LEN))), (zcanon_id (bv_unsigned (ew E A_
 rewrite (zcanon_id (bv_unsigned (ew E A_LEN) * 2)), (zcanon_id (bv_unsigned (ew E A_N) * 2)) by (unfold M64; lia).
 rewrite zcanon_id by (unfold M64; lia). lia.
 Qed.
+(* The two proofs below do not use xw and xd; [Proof using] keeps them as arguments of the two lemmas. *)
 Lemma G_havoc : forall E buf cap k ws, (A_N < k)%nat -> gvals E buf cap -> gvals (havoc E k ws) buf cap.
-Proof. intros E buf cap k ws Hk G. unfold gvals, A_N, A_BUF, A_CAP, A_LEN in *. rewrite !ew_havoc_old by lia. exact G. Qed.
+Proof using xw xd. intros E buf cap k ws Hk G. unfold gvals, A_N, A_BUF, A_CAP, A_LEN in *. rewrite !ew_havoc_old by lia. exact G. Qed.
 Lemma G_ewset : forall E buf cap k v, (A_N < k)%nat -> gvals E buf cap -> gvals (ewset E k v) buf cap.
-Proof. intros E buf cap k v Hk G. unfold gvals, A_N, A_BUF, A_CAP, A_LEN in *. rewrite !ew_ewset_other by lia. exact G. Qed.
+Proof using xw xd. intros E buf cap k v Hk G. unfold gvals, A_N, A_BUF, A_CAP, A_LEN in *. rewrite !ew_ewset_other by lia. exact G. Qed.
 Lemma refused_run : forall E (W : world tfibsegs) ms md buf cap,
 st_ok tfibsegs E S_G (restrict (w_H W) ms) -> gvals E buf cap -> cap = 2 ^ 26 ->
 SRr tfibsegs W (mkCfg ms md) (at_st S_G S_RF E W (ms_mem ms) md).

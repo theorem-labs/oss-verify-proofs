@@ -38,6 +38,8 @@
    (v, v + 4)], from the widened journal at entry (lit_br_init_W). Numerals: 16 (cf_head at CfParams_preset, by
    change), 8 / 4 / 24 (LENGTH: words, the cursor struct, the type cell), 4096, 2 ^ 47, 2 ^ 64 (LENGTH / DERIVED
    bounds). No address literal. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one command that only wrote text is taken out. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -70,6 +72,8 @@ Open Scope Z_scope.
 #[local] Notation CP := CfParams_preset.
 
 Section b. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg}.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Remark lit_br_sigma : @pa_sigma _ A_prog_listing PA AS_literal = @pa_val _ literal_listing PIL A_TEXT.
 Proof. vm_compute. reflexivity. Qed.
 Remark lit_br_strlen : @pa_sigma _ literal_listing PIL AS___wrap_strlen = @pa_sigma _ A_prog_listing PA AS___wrap_strlen.
@@ -391,4 +395,3 @@ unfold rest_atR. destruct HRES as [(Hpt & R0 & QH & QV) | (Hpf & R0 & KM)].
 Qed.
 End b.
 Check literal_holds.
-Print Assumptions literal_holds.

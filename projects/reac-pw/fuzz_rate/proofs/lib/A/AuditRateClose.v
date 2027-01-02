@@ -28,38 +28,26 @@
    (one top per file: each walks the whole closure, and the three in this one file took 2741 s); names role_* ->
    rate_*, module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the 14 Print Assumptions sentences are taken out, so this file shows types
+   only. *)
 From Stdlib Require Import ZArith.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require AgreeRate.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A Require AD2o RateAllocClose RateAsanTop RateClose.
 Local Open Scope Z_scope.
 Check (AgreeRate.plain_slot_ag : RateAsanTop.PLAIN_SLOT_AG).
-Print Assumptions AgreeRate.plain_slot_ag.
 About AD2o.ASAN_T_closed.
 About AD2o.rate_asan_agrees_closed.
 About AD2o.rate_asan_halts_closed.
 Check RateAllocClose.rate_amalloc_closed.
-Print Assumptions RateAllocClose.rate_amalloc_closed.
 Check RateAllocClose.rate_afree_closed.
-Print Assumptions RateAllocClose.rate_afree_closed.
 Check RateAllocClose.rate_aicpy_closed.
-Print Assumptions RateAllocClose.rate_aicpy_closed.
 About RateAsanTop.asan_agrees_of_asan_side.
-Print Assumptions RateAsanTop.asan_agrees_of_asan_side.
 About RateAsanTop.asan_halts_of_asan_side.
-Print Assumptions RateAsanTop.asan_halts_of_asan_side.
 About RateAsanTop.asan_ubsan_agrees_of_asan_side.
-Print Assumptions RateAsanTop.asan_ubsan_agrees_of_asan_side.
 About RateAsanTop.asan_ubsan_halts_of_asan_side.
-Print Assumptions RateAsanTop.asan_ubsan_halts_of_asan_side.
 About RateClose.ASAN_T_of_parts.
-Print Assumptions RateClose.ASAN_T_of_parts.
 About RateClose.ASAN_UBSAN_T_of_parts.
-Print Assumptions RateClose.ASAN_UBSAN_T_of_parts.
 About RateClose.rate_asan_agrees_of_parts.
-Print Assumptions RateClose.rate_asan_agrees_of_parts.
 About RateClose.rate_asan_halts_of_parts.
-Print Assumptions RateClose.rate_asan_halts_of_parts.
 About RateClose.rate_asan_ubsan_agrees_of_parts.
-Print Assumptions RateClose.rate_asan_ubsan_agrees_of_parts.
 About RateClose.rate_asan_ubsan_halts_of_parts.
-Print Assumptions RateClose.rate_asan_ubsan_halts_of_parts.

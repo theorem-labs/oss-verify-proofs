@@ -49,7 +49,7 @@ Local Set Warnings "-abstract-large-number".
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Open Scope bv_scope.
 Open Scope Z_scope.
-(* The call-site lemma rule 1j-bis (c) assigns to S0 (provenance/P4-WALKPLAN.md section 6): at 0x80724 the class-1
+(* The call-site lemma rule 1j-bis (c) assigns to S0 (a working note, not in this delivery, section 6): at 0x80724 the class-1
    frame __asan_stack_malloc_1 is asked for is free, because the harness owns no frame at its entry (LIB1.3,
    frames S = []); this is the premise `count_cid 1 (frames S) < fs_frames 1` of the side stack's class-1 offer. *)
 Lemma pin_fs1_site : forall S : astate, frames S = [] -> count_cid 1 (frames S) < fs_frames 1.

@@ -41,8 +41,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.GX Require Import Prin
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.GX Require G_printf_core_common.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.GXA Require AsanFacts G_vfprintf_snf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import RT_IImgA.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtPFPf RtPFShared.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import FMgxaSeamBase FMgxaSeamPf FMgxaSeamDef FMgxaSeamShadow FMgxaSeamCells.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Rt.RtPFPf A.Rt.RtPFShared.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.FMgxaSeamBase A.FMgxaSeamPf B.FMgxaSeamDef B.FMgxaSeamShadow B.FMgxaSeamCells.
 Import ListNotations.
 Local Open Scope Z_scope.
 

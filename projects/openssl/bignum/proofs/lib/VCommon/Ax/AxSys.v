@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the place_declined_b premise of mmap, Linux's mmap placement, the reserved ledger, the reservation a system-call return or a failing store-conditional clears and the vDSO). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith Lia Bool List.
@@ -323,7 +324,7 @@ Definition ents_total (l : list aent) : Z := fold_right (fun e z => ae_size e + 
    live_bytes/length_app sum picks up rx, bounded by the field's own conjuncts
    (live_bytes rx <= 0x14000 and length rx <= 2).  pack_ok IS that premise as a
    Boolean, byte for byte, so it must grow by the same 81920 + 2 * (nZ + 4096).
-   Measured: without this, a farm round fails the MR_place_exists
+   Measured: without this, a build-cluster round fails the MR_place_exists
    premise at AxSysMmapS.v:377 with "Cannot find witness".
    THIS NARROWS WHAT THE TREE MODELS AND DOES NOT SILENTLY DO SO: sys_mmap_null is one
    `if ... else None` and every soundness theorem on the chain is hypothesised on

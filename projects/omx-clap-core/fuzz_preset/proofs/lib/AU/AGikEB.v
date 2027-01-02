@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGikE.v (a working branch, file sha256 c03df2669bb1) onto omx-clap-core/fuzz_preset's asan-ubsan image (unstripped fuzz_preset.asan-ubsan, sha256 3b5e1a099b53; pin f8f98a95bc52); module paths changed; its 3 image addresses moved by code-verified function pairs (3 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: relocated from the old pin B (pinned fuzz_preset.asan-ubsan f8f98a95bc52, twin 3b5e1a099b53; this file) to B' (#102 pin d663f82d7f48, twin c90d4fa54d43) by the relocation route of record, frozen alreloc a5c53bb2bed4ad03 (a Theorem Labs lane's internal file alreloc.py.frozen-a5c53bb2bed4ad03), --assume-source, --resolve resolve-B102.txt (sha256 5cd2316e3413; internal record) (0 lines name this file); 3 numerals changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: two register numbers are told apart by computation before lia is tried. *)
 (* The hit-g arm of AGik.v with errno kept: [ARM_HITG_e] is AGik.ARM_HITG with ErrnoG.alloc_leaf_e (AllocG.alloc_leaf
    plus errno's 4 bytes unchanged on the grant branch) in place of AllocG.alloc_leaf.
 
@@ -81,7 +82,7 @@ Variables (mtag stag : Z).
 Hypothesis IF : AIface B U mt ARX AOX rpre nmax lmax lpost dpost mtag stag.
 Hypothesis TS : TfibSyms B.
 (* copy of AGik.v:51 *)
-Local Ltac bvne := first [cbn; lia | vm_compute; congruence | intros X; vm_compute in X; discriminate X].
+Local Ltac bvne := first [intros X; vm_compute in X; discriminate X | cbn; lia | vm_compute; congruence].
 (* can_fill of the caller's call site: 1 (malloc, realloc) or 0 (calloc). *)
 Variable cf : Z.
 Hypothesis Hcf01 : cf = 0 \/ cf = 1.

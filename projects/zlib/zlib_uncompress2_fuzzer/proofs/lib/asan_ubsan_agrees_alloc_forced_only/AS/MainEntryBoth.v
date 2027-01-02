@@ -1,39 +1,92 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: its Require lines and full module paths that named this library's files that are
+   the ASan library's (asan_agrees_alloc_forced_only) word for word name the ASan library's file of the same path; a
+   Require sentence that named both kinds is split in two; its Require sentence loads
+   asan_agrees_alloc_forced_only/Common/PropExec.v in place of a deleted copy of the same code (the sentence is split,
+   its names in the same order); its qualified name of that copy's item names
+   asan_agrees_alloc_forced_only/Common/PropExec.v's; lia's entry points first run ZArithSel's hypothesis selection
+   (Local redefinitions after its Requires); Proof using lines that clear unused section variables on 4 section
+   lemmas. Addresses of this build written as names of its symbol module, Symbols.AsanUbsan, with offsets; the Require
+   of RegsEqv0 removed, as another of its Requires already loads it (the Import of RegsEqv0 kept). *)
+(* Modified by Theorem Labs, 2026-12: 5 Local redefinitions of tactics from Stdlib's Zify and PreOmega and
+   from asan_agrees_alloc_forced_only's Lib/ZifyLit.v, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   a qualified name of a module of another merged file starts with that file's name; lines that got too long are broken;
+   2 comments are reworded; 1 comment is removed. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_ubsan_agrees_alloc_forced_only/AS/MainEntryBoth.v, SHA-256
+   2fad12b8d40b6cb494d2d96328cc03a9267756c7b5ca6a03435311002f009933; addresses, sizes and names are this target's;
+   without the part that only one build uses, which has a file of that build; names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require BothAcctImages.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import
+  BothPlanTable.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Sem.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import
-  PropExec ShapeAlg SpinAlg AsanAcct AsanAcctImages AxSymExec3 AxSymExec3Sound AxSymRun3
-  AsanPlanCore AsanPlan AsanPlanSound BothPlanImages AsanInit BothStartup StartupHSBoth727 AsanRenum BothBoot
-  AsanNodesAux RegsEqv0 SrzEqv MainExport MainFactsBoth.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import PropExec MState Mem Cells Step Frame.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.LibA Require Import AcctCore TopLevelGen.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import PropExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require ShapeAlg
+  AsanTraceLemmasAndSymbolicSteps_SpinLoopsAndLazyFrame AxSymExec3And3More AxSymExec3Sound
+  AsanSymbolicStepsAndStartupPlan AsanPlanCore AsanPlan AsanStartupPlanAndTraceLemmas AsanInit AsanNodesLibEAnd5More
+  AsanTraceLemmas_RegsEqv0AndSrzEqv AsanMainEntry.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS.ShapeAlg
+  AsanTraceLemmasAndSymbolicSteps_SpinLoopsAndLazyFrame.SpinAlg
+  AxSymExec3And3More.AsanAcct
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS.BothAcctImages
+  AxSymExec3And3More.AxSymExec3
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS.AxSymExec3Sound
+  AsanSymbolicStepsAndStartupPlan.AxSymRun3
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS.AsanPlanCore
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS.AsanPlan
+  AsanStartupPlanAndTraceLemmas.AsanPlanSound
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS.AsanInit
+  AsanNodesLibEAnd5More.AsanRenum
+  AsanNodesLibEAnd5More.AsanNodesAux
+  AsanTraceLemmas_RegsEqv0AndSrzEqv.RegsEqv0
+  AsanTraceLemmas_RegsEqv0AndSrzEqv.SrzEqv
+  AsanMainEntry.MainExport.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require
+  BothStartupStatesAndPlan
+  StartupHSBoth727 BothStartupStepsAndStates MainFactsBoth.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require MainFactsBoth_general.
+Import BothStartupStatesAndPlan.BothPlanImages BothStartupStatesAndPlan.BothStartup StartupHSBoth727
+  BothStartupStepsAndStates.BothBoot MainFactsBoth_general.MainFactsBoth MainFactsBoth.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec MemAnd3More Cells MachineStepsAndNumberGoals RegsEquivAnd2More.
+Import MachineSteps_MStateAndPropExec.PropExec MachineSteps_MStateAndPropExec.MState MemAnd3More.Mem Cells
+  MachineStepsAndNumberGoals.Step
+    RegsEquivAnd2More.Frame.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require AcctCore
+  ITreeALiftAndTopLevelGen.
+Import AcctCore ITreeALiftAndTopLevelGen.TopLevelGen.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import BImg.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only Require Import TopLevel.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require Import TopLevel.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Symbols.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require MainEntryBoth_general.
+Local Ltac zify_pre_extra ::= STRW_memsetAndRunDraw.RunDraw.atop_facts.
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(Corelib.Init.Datatypes.false).
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations. Import AX2. Import AX2S. Import AP. Import APS.
 Open Scope Z_scope.
 
 
-Definition BMAIN : Z := 0x8c69c.
-Definition BRA : Z := 0xbd7d0.
-Definition BGP : Z := 0x10800.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
+Definition BMAIN : Z := Symbols.AsanUbsan.s_main.
+Definition BRA : Z := Symbols.AsanUbsan.s_libc_start_main_stage2_p44.
+Definition BGP : Z := Symbols.AsanUbsan.Sec.s_rodata_p520.
 Definition BTP : Z := 0x65cf78.
 Definition BIMG_LO : Z := 0x10000.
 Definition BIMG_HI : Z := 0x67f000.
-Definition ACEIL : Z := 0x7fff7f800000.
-Definition KHIGH : Z := 0x10007fff8000.
-Definition ASHOFF : Z := 0x7fff8000.
-Definition ABAND_LO : Z := 0x7fff7000.
-Definition ABAND_LEN : Z := 0x100000001000.
-Definition V_VMBRK : nat := 452.
-
-Lemma bsegs_BSEGS : BSEGS = bsegs. Proof. reflexivity. Qed.
-Lemma bph_BPH : BPH = b_phdrs. Proof. reflexivity. Qed.
+Import MainEntryBoth_general.MainEntryBoth.
 
 
 Record bmodel (V : nat -> Z) (sp : word) (fs : Fs.Fs) (mo : Model) : Prop := BMODEL {
@@ -61,7 +114,8 @@ Record bmodel (V : nat -> Z) (sp : word) (fs : Fs.Fs) (mo : Model) : Prop := BMO
                                      /\ bv_unsigned (fst iv) + bv_unsigned (snd iv) <= bv_unsigned sp - 8388608)
                           (m_vm_lazy mo);
   bm_noaccess_wf : Forall (fun iv => bv_unsigned (fst iv) + bv_unsigned (snd iv) <= 2 ^ 64) (vm_noaccess (m_vmmaps mo));
-  bm_noaccess_sub : forall z, MainExport.in_ivs z (vm_noaccess (m_vmmaps mo)) -> MainExport.in_ivs z (vm_maps (m_vmmaps mo));
+  bm_noaccess_sub : forall z, AsanMainEntry.MainExport.in_ivs z (vm_noaccess (m_vmmaps mo)) ->
+    AsanMainEntry.MainExport.in_ivs z (vm_maps (m_vmmaps mo));
   bm_totsz    : ivs_sum (vm_reserved (m_vmmaps mo) ++ vm_maps (m_vmmaps mo)) <= both_totsz;
   bm_nonlazy  : nonlazy_bytes mo <= both_eager;
   bm_abytes   : ivz_bytes (allow_of ASHOFF V both_vis) <= both_abytes;
@@ -71,7 +125,7 @@ Record bmodel (V : nat -> Z) (sp : word) (fs : Fs.Fs) (mo : Model) : Prop := BMO
   bm_mat      : forall p, In p (m_vm_materialized mo) ->
                   bv_unsigned p mod 4096 = 0 /\ page_in_ranges p (m_vm_lazy mo) = true /\ aallowed (allow_of ASHOFF V both_vis) p;
   (* every map is apart from every reserved range (cs_ok co_mres; AMI's third
-     conjunct at ) *)
+     conjunct) *)
   bm_mres     : Forall (fun iv => Forall (APS.iv_disjoint iv) (vm_reserved (m_vmmaps mo))) (vm_maps (m_vmmaps mo));
   (* the channel reader (cs_ok co_rdr), which
      minv's last conjunct asks for at the main entry *)
@@ -80,7 +134,7 @@ Record bmodel (V : nat -> Z) (sp : word) (fs : Fs.Fs) (mo : Model) : Prop := BMO
 
 (* the launch block's padding (AsanInit's start variable V 4) and the
    argument memory the start-up leaves untouched: the envp array, and the strings from the first argv string up to
-   the stack top (AsanInit.argH0's two ranges). r30q2's Wblk (words after a 10-pair auxv) cannot be stated at . *)
+   the stack top (AsanInit.argH0's two ranges). *)
 Definition Wpad (en : ExecEntry) (inp : ProcInput) : Z :=
   Z.of_nat (block_pad_len (kb_rseq (in_kernel inp)) (en_sp en) (ed_top (en_draw en)) (in_argv inp) (in_envp inp) (in_execfn inp)).
 
@@ -92,8 +146,6 @@ Definition hidden_arg (en : ExecEntry) (inp : ProcInput) (a : Z) : Prop :=
   \/ (usp + Z.of_nat (block_head_size (kb_rseq (in_kernel inp)) (in_argv inp) (in_envp inp)) + Wpad en inp <= a
       < bv_unsigned (ed_top (en_draw en))).
 
-Definition bshadow (a : Z) : Prop := (0x7fff7000 <= a < 0x8fff7000) \/ (0x2008fff7000 <= a < 0x10007fff8000).
-Definition BSHADOWS : list (Z * Z) := [(0x7fff7000, 0x8fff7000); (0x2008fff7000, 0x10007fff8000)].
 Definition bshadow_vis (V : nat -> Z) (a : Z) : Prop :=
   exists bn, In bn both_vis_app /\ ASHOFF + zv V (fst bn) / 8 <= a < ASHOFF + (zv V (fst bn) + zv V (snd bn)) / 8.
 Definition bshadow0 (V : nat -> Z) (m : word -> option byte) : Prop :=
@@ -114,7 +166,8 @@ Definition bmain_at (en : ExecEntry) (inp : ProcInput) (ms : machine_state) (mo 
                  (Z_to_bv 64 (V 1035%nat)) (Z_to_bv 64 (V 1036%nat)) (Z_to_bv 64 (V 1037%nat)) (Z_to_bv 64 (V 1038%nat))
                  (Z_to_bv 64 BMAIN) (Z_to_bv 64 (usp + 8 * argc + 16))
                  (Z_to_bv 64 0) (Z_to_bv 64 0) (Z_to_bv 64 0) (Z_to_bv 64 0) (Z_to_bv 64 0) (Z_to_bv 64 0) (Z_to_bv 64 0) (Z_to_bv 64 0)
-                 (Z_to_bv 64 (V 1039%nat)) (Z_to_bv 64 (V 1040%nat)) (Z_to_bv 64 (V 1041%nat)) (Z_to_bv 64 (V 1042%nat)))
+                 (Z_to_bv 64 (V 1039%nat)) (Z_to_bv 64 (V 1040%nat)) (Z_to_bv 64 (V 1041%nat)) (Z_to_bv 64 (V
+                   1042%nat)))
             bvmap_empty (Z_to_bv 64 BMAIN) (Z_to_bv 32 0) None m (seg_rom bsegs)
     /\ (forall n, 0 <= V n < 2 ^ 64)
     /\ (V 0%nat = usp / 32768 /\ V 6%nat = usp mod 4096 / 16 /\ V 10%nat = usp mod 32768 / 4096
@@ -133,7 +186,8 @@ Definition bmain_at (en : ExecEntry) (inp : ProcInput) (ms : machine_state) (mo 
     (* the stack known writable below sp is ASTK = 6144513 bytes *)
     /\ stk bsegs m (usp - ASTK) usp
     /\ (forall a, hidden_arg en inp a ->
-          m (wa a) = wrap_mem inp (en_mmap_base en) b_phdrs (Z_to_bv 64 (Z.of_N Tgt_zlib_uncompress2_fuzzer_both.M.init_pc))
+          m (wa a) = wrap_mem inp (en_mmap_base en) b_phdrs (Z_to_bv 64 (Z.of_N
+            Tgt_zlib_uncompress2_fuzzer_both.M.init_pc))
                        (en_sp en) (en_draw en) (wa a))
     /\ bshadow0 V m
     /\ bmodel V (en_sp en) (in_fs inp) mo.
@@ -149,64 +203,12 @@ Proof.
   { intros i Hi. destruct (HR (lo + i) ltac:(lia)) as (S1 & S2). exact (H0 _ S1 S2). }
   split; [exact Z0|].
   destruct (HR lo ltac:(lia)) as (Slo & _). destruct (HR (lo + n - 1) ltac:(lia)) as (Shi & _). unfold bshadow in Slo, Shi.
-  apply overlay_zero_rw; [lia| unfold MainExport.two64; lia| lia| exact Z0].
+  apply overlay_zero_rw; [lia| unfold AsanMainEntry.MainExport.two64; lia| lia| exact Z0].
 Qed.
 
 
-Definition sub_of (bn : zexp * zexp) (b' : zexp) (n' : Z) : bool :=
-  match snd bn with
-  | ZLit nn =>
-      (zexp_eqb (fst bn) b' && (0 <=? nn) && (nn <=? n'))
-      || match fst bn with
-         | ZAdd b0 (ZLit k) => zexp_eqb b0 b' && (0 <=? k) && (0 <=? nn) && (k + nn <=? n')
-         | _ => false
-         end
-  | _ => false
-  end.
-
-Lemma sub_of_sound : forall V bn b' n', sub_of bn b' n' = true ->
-  zv V b' <= zv V (fst bn) /\ zv V (fst bn) + zv V (snd bn) <= zv V b' + n'.
-Proof.
-  intros V [b n] b' n' H. unfold sub_of in H. cbn [fst snd] in *. destruct n as [nn| | | | |]; try discriminate.
-  apply orb_prop in H as [H|H].
-  - apply andb_prop in H as [H H3]. apply andb_prop in H as [H1 H2]. apply zexp_eqb_eq in H1. subst b'.
-    apply Z.leb_le in H2. apply Z.leb_le in H3. cbn [zv]. lia.
-  - destruct b as [| |b0 k| | |]; try discriminate. destruct k as [k| | | | |]; try discriminate.
-    apply andb_prop in H as [H H4]. apply andb_prop in H as [H H3]. apply andb_prop in H as [H1 H2].
-    apply zexp_eqb_eq in H1. subst b'. apply Z.leb_le in H2. apply Z.leb_le in H3. apply Z.leb_le in H4. cbn [zv]. lia.
-Qed.
-
-Definition band_fact (blo blen : Z) (PF : list pfact) (bn : zexp * zexp) : bool :=
-  existsb (fun f => match f with
-                    | PDisj b' n' (ZLit c) d => (c =? blo) && (d =? blen) && sub_of bn b' n'
-                    | _ => false
-                    end) PF.
-
-Lemma band_fact_sound : forall V blo blen PF bn a, Forall (pfact_ok V) PF -> band_fact blo blen PF bn = true ->
-  blo <= a < blo + blen -> ~ (zv V (fst bn) <= a < zv V (fst bn) + zv V (snd bn)).
-Proof.
-  intros V blo blen PF bn a HPF H Ha Hin. unfold band_fact in H. apply existsb_exists in H as (f & Hf & Hm).
-  destruct f as [| |b' n' c d|]; try discriminate. destruct c as [c| | | | |]; try discriminate.
-  apply andb_prop in Hm as [Hm H3]. apply andb_prop in Hm as [H1 H2]. apply Z.eqb_eq in H1. apply Z.eqb_eq in H2. subst c d.
-  pose proof (sub_of_sound V bn b' n' H3) as [S1 S2].
-  pose proof (proj1 (Forall_forall _ _) HPF _ Hf) as D. cbn [pfact_ok zv] in D. lia.
-Qed.
-
-Definition shad_clear (VR : vranges) (PF : list pfact) (bn : zexp * zexp) : bool :=
-  range_clear BSHADOWS VR bn || band_fact ABAND_LO ABAND_LEN PF bn.
-
-Lemma shad_clear_sound : forall V VR PF bn a, vr_sound V VR -> Forall (pfact_ok V) PF -> shad_clear VR PF bn = true ->
-  (exists s, In s BSHADOWS /\ fst s <= a < snd s) -> ~ (zv V (fst bn) <= a < zv V (fst bn) + zv V (snd bn)).
-Proof.
-  intros V VR PF bn a HV HPF H HS. unfold shad_clear in H. apply orb_prop in H as [H|H].
-  - exact (range_clear_sound V VR BSHADOWS bn a HV H HS).
-  - apply (band_fact_sound V ABAND_LO ABAND_LEN PF bn a HPF H).
-    destruct HS as (s & Hs & Ha). unfold ABAND_LO, ABAND_LEN. cbn in Hs. destruct Hs as [<-|[<-|[]]]; cbn in Ha; lia.
-Qed.
-
-
-(* the plans' rename (AsanRenum.rv 15 4) and the main-entry exports. The lists keep the r30q2
-   numbering (MainFactsAsan); the states are read through V := uev E o rv 15 4. *)
+(* the plans' rename (AsanRenum.rv 15 4) and the main-entry exports. The lists keep the
+   plans' own numbering (MainFactsBoth); the states are read through V := uev E o rv 15 4. *)
 Lemma zv_rz : forall V e, zv V (rz e) = zv (fun n => V (rv 15 4 n)) e.
 Proof. intros V e. induction e; cbn [rz zv]; try reflexivity; rewrite ?IHe1, ?IHe2; reflexivity. Qed.
 
@@ -307,7 +309,9 @@ Section Bridge.
   Let AH := argH0_high APC0 sp rdraw argv envp Hsp Hva kb efn.
 
   Lemma sinv_usp : forall E M, SINV E M -> uE E e_sp0 = bv_unsigned sp.
-  Proof.
+  Proof using sp brk0 mbase rdraw argv envp fs stdin uid gid groups net nof sigm hw abt urnd kb efn sigdef Hsp Hva Hve
+    Hfit Hlau. ltac2:(PinC.pin_clear [@sp; @brk0; @mbase; @rdraw; @argv; @envp; @fs; @stdin; @uid; @gid; @groups; @net;
+    @nof; @sigm; @hw; @abt; @urnd; @kb; @efn; @sigdef; @Hsp; @Hva; @Hve; @Hfit; @Hlau]).
     intros E M [HE _].
     transitivity (uE E0a e_sp0);
       [| exact (AsanInit.u_e_sp0 BPH APC0 sp rdraw brk0 mbase argv envp fs stdin uid gid hw groups net Hsp Hva Hve Hfit
@@ -322,7 +326,9 @@ Section Bridge.
     cs_ok BSEGS BOTH LIM SINV argH fs E hs R FULL mo ->
     exists ms, cfg_eqv (cfg_of (BSEGS ++ VS) R (pc hs) FULL mo) (mkCfg (TopLevel.set_rom (seg_rom (BSEGS ++ VS)) ms) mo)
                /\ bmain_at en0 inp0 ms mo.
-  Proof.
+  Proof using sp brk0 mbase rdraw argv envp fs stdin uid gid groups net nof sigm hw abt urnd kb efn sigdef Hsp Hva Hve
+    Hfit Hlau. ltac2:(PinC.pin_clear [@sp; @brk0; @mbase; @rdraw; @argv; @envp; @fs; @stdin; @uid; @gid; @groups; @net;
+    @nof; @sigm; @hw; @abt; @urnd; @kb; @efn; @sigdef; @Hsp; @Hva; @Hve; @Hfit; @Hlau; @AH]).
     intros w r hs Hr HrK Hhs E R FULL mo HC.
     pose proof (just727_ok w r Hr) as JUST. unfold just727 in JUST. cbv zeta in JUST. rewrite <- Hhs in JUST.
     apply andb_prop in JUST as [JUST Cab]. apply andb_prop in JUST as [JUST Cea].
@@ -440,7 +446,8 @@ Section Bridge.
         intros a Hsh Hnv.
         assert (Ha : 0 <= a < 2 ^ 64) by (unfold bshadow in Hsh; lia).
         assert (Ua : bv_unsigned (wa a) = a) by (apply wa_unsigned; exact Ha).
-        assert (KL : ~ MainExport.in_ivs a (vm_noaccess (m_vmmaps mo)) /\ page_in_ranges (page_base (wa a)) (m_vm_lazy mo) = true
+        assert (KL : ~ AsanMainEntry.MainExport.in_ivs a (vm_noaccess (m_vmmaps mo)) /\ page_in_ranges (page_base (wa
+          a)) (m_vm_lazy mo) = true
                      /\ APS.in_ivs a (vm_maps (m_vmmaps mo)) = true).
         { destruct Hsh as [Hsh|Hsh].
           - pose proof (proj1 (Forall_forall _ _) HKD _ Elow) as K. cbn [lentry_kind_ok zv] in K.
@@ -522,8 +529,8 @@ Section Bridge.
     -
       unfold cfg_of. split; [|reflexivity]. cbn [cfg_ms]. unfold TopLevel.set_rom.
       split; [| split; [apply regs_eqv_refl| repeat split; reflexivity]].
-      cbn [ms_regs AS.PropExec.mkst MS].
-      intros r0 Hr0. destruct (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib.RegsEquiv.reg_of_nat r0) as (n & -> & Hn).
+      cbn [ms_regs Common.PropExec.mkst MS].
+      intros r0 Hr0. destruct (RegsEquivAnd2More.RegsEquiv.reg_of_nat r0) as (n & -> & Hn).
       pose proof (is_x0_of_nat n Hn Hr0) as Hn1.
       rewrite (regs_ok_nth E _ R (co_regs _ _ _ _ _ _ _ _ _ _ _ HC) n Hn1). rewrite reg_get_mkR by exact Hn1. rewrite Hregs.
       destruct n as [|n]; [cbv in Hr0; discriminate|].
@@ -546,7 +553,10 @@ Section Bridge.
      not executable, TopLevel.vdso_nonexec, and reserves nothing, TopLevel.run_segments_reserved at segs = []) *)
   Theorem both_main_boot_lim : forall lim, AsanInit.LIMIT <= lim ->
     srealizes (bsegs ++ VS) (init_config (bsegs ++ VS) Tgt_zlib_uncompress2_fuzzer_both.M.init_pc b_phdrs sp brk0 mbase rdraw lim inp0) T.
-  Proof.
+  Proof using sp brk0 mbase rdraw argv envp fs stdin uid gid groups net nof sigm hw abt urnd kb efn sigdef Hsp Hbrk Hmb
+    Hva Hve Hfit Huid Hhw Hlaunch Hlau T T_nil MAINA. ltac2:(PinC.pin_clear [@sp; @brk0; @mbase; @rdraw; @argv; @envp;
+    @fs; @stdin; @uid; @gid; @groups; @net; @nof; @sigm; @hw; @abt; @urnd; @kb; @efn; @sigdef; @Hsp; @Hbrk; @Hmb; @Hva;
+    @Hve; @Hfit; @Huid; @Hhw; @Hlaunch; @Hlau; @T; @T_nil; @MAINA]).
     intros lim Hlim. change bsegs with BSEGS. change b_phdrs with BPH.
     assert (Hr : RZK = 0 \/ RZK = 1) by (unfold rseq_z; destruct (kb_rseq kb); [right|left]; reflexivity).
     apply (both_boot sp rdraw brk0 mbase argv envp fs stdin uid gid hw groups net nof sigm abt urnd lim Hlim kb efn sigdef
@@ -562,9 +572,6 @@ Section Bridge.
       apply cfg_eqv_sym. exact Heqv.
   Qed.
 
-  Theorem both_main_boot :
-    srealizes (bsegs ++ VS) (init_config (bsegs ++ VS) Tgt_zlib_uncompress2_fuzzer_both.M.init_pc b_phdrs sp brk0 mbase rdraw target_alloc_limit inp0) T.
-  Proof. apply both_main_boot_lim. vm_compute. discriminate. Qed.
 End Bridge.
 
 

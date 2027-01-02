@@ -4,7 +4,7 @@
     all are now proved in [Bridge/Risk/] ((a) in
     [OvKit], (b) in [MsKit] / [MsFill] / [MsTrip] / [MsTripS] / [MsFinal])
     and closed here by [exact].  Frozen: a change goes through the part C
-    lead (PAIR-GROUPS.md).  Changes since day 1 (2026-10-20): [ms_slow_inv]
+    lead (a working note, not in this delivery).  Changes since day 1 (2026-10-20): [ms_slow_inv]
     gained the slow match-length clause (the lead's request); [ms_inv]
     gained [mi_wmask] / [mi_hmask]; [ms_lm_live] needs only the [prev] half
     of the chains ([ms_prev_ok]) and the window mask.

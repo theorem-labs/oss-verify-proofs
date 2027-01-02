@@ -2,14 +2,15 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/openssl/bndiv/lib/A/R_isPoisoned.v, with its module paths, addresses and numbers changed; 11 of its 301 lines of code are new or changed and 11 lines of the source are left out. *)
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz Require BvWfKernel.
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require A.Bz.BvWfKernel.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib Require Import Tac ImageA Arr Walk.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A Require Import Shadow R_small R_m2s R_thread R_cache_defs R_prim_defs I_consts R_memiszero.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Bz.Lib.Tac B.Bz.Lib.ImageA A.Bz.Lib.Arr A.Bz.Lib.Walk.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Bz.A.Shadow B.Bz.A.R_small B.Bz.A.R_m2s B.Bz.A.R_thread B.Bz.A.R_cache_defs B.Bz.A.R_prim_defs B.Bz.A.I_consts B.Bz.A.R_memiszero.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Definition zidle (P : Prop) : Prop := P.

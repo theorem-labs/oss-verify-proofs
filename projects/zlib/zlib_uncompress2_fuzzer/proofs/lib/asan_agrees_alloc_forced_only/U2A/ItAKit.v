@@ -1,13 +1,61 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/U2A/ItAKit.v, SHA-256
+   76be7ba3b9d000ccfea64bff967931c901ecfe824ae29826a97bf1fe0c5c3f3e; loads name the new library's files; tactic settings
+   that came from other files are Local lines; names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState Mem Cells Exec Step Frame Arr Tac.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import ExecF Shadow.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import StepF.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require Import U2AShadow U2AArr U2AKit.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import LiaTuning.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec.
+Import MachineSteps_MStateAndPropExec.PropExec.
+Import MachineSteps_MStateAndPropExec.MState.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require MemAnd3More Cells.
+Import MemAnd3More.Mem Cells MemAnd3More.Exec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineStepsAndNumberGoals.
+Import MachineStepsAndNumberGoals.ZBridge.
+Import MachineStepsAndNumberGoals.Step.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require RegsEquivAnd2More Arr
+  Tac.
+Import RegsEquivAnd2More.Frame Arr
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Tac.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require StepFAndExecF
+  Shadow.
+Import StepFAndExecF.ExecF Shadow.
+Import StepFAndExecF.StepF.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require U2AShadow
+  U2AArrAnd3More U2AKit.
+Import U2AShadow U2AArrAnd3More.U2AArr U2AKit.
+(* the settings that this file had from the files that it loads *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require LiaTuning ZifyLit.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac PreOmega.Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
+Local Ltac Lia.lia ::= LiaTuning.lia_tuned.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac
+  MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.Step.is_concrete_map R ::= Tac.is_concrete_map_of_tac R.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_get ::= Tac.map_cbv_get_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_set ::= Tac.map_cbv_set_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store ::= Tac.mem_after_store_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store_opt ::= Tac.mem_after_store_opt_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.solve_load ::= Tac.solve_load_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.transport_chunks segs m a bs ::= Tac.transport_chunks_of_tac segs m a bs.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_FastStepsAndStepDiet MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.Step.step_core segs R F pc fc rv m ro ::=
+  MachineSteps_FastStepsAndStepDiet.StepFast.step_core_of_stepfast segs R F pc fc rv m ro.
+Local Ltac MachineStepsAndNumberGoals.Step.zstep ::= MachineSteps_FastStepsAndStepDiet.StepFast.zstep_of_stepfast.
+
+Local Ltac StepFAndExecF.StepF.step_core segs RNG R F pc fc rv m ro ::= StepFAndExecF.StepF.step_core_of_stepf segs RNG
+  R F pc fc rv m ro.
+Local Ltac StepFAndExecF.StepF.zstep ::= StepFAndExecF.StepF.zstep_of_stepf.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -73,17 +121,6 @@ Lemma djf_sub : forall W a n a' n', disjoint_from W a n -> a <= a' -> a' + n' <=
 Proof.
   induction W as [|[lo hi] W IH]; cbn; intros a n a' n' D L1 L2; [exact I|].
   destruct D as [D1 D2]. split; [lia|]. eapply IH; eauto.
-Qed.
-
-Lemma bhole_transport : forall W m m' A bs k len,
-  bhole m A bs k len -> munch W m m' -> wmono segs m m' -> disjoint_from W A (Z.of_nat (length bs)) ->
-  bhole m' A bs k len.
-Proof.
-  intros W m m' A bs k len (HK & H1 & H3 & HW) MU WM D.
-  split; [exact HK|]. split; [|split].
-  - eapply bytes_at_transport; [exact H1| exact MU|]. eapply djf_sub; [exact D| lia|]. rewrite length_firstn. lia.
-  - eapply bytes_at_transport; [exact H3| exact MU|]. eapply djf_sub; [exact D| lia|]. rewrite length_skipn. lia.
-  - eapply wr_at_transport; eauto.
 Qed.
 
 
@@ -278,10 +315,6 @@ Proof.
   replace (2 * Z.of_nat (length ws)) with (Z.of_nat (2 * length ws)) by lia. exact HW.
 Qed.
 
-Lemma f16arr_bound : forall m A n f, f16arr segs m A n f -> 0 <= A /\ A + 2 * Z.of_nat n <= 2^64.
-Proof. intros m A n f [_ (H0 & H1 & _)]. rewrite fws_length in H1. lia. Qed.
-Lemma f32arr_bound : forall m A n f, f32arr segs m A n f -> 0 <= A /\ A + 4 * Z.of_nat n <= 2^64.
-Proof. intros m A n f [_ (H0 & H1 & _)]. rewrite fws_length in H1. lia. Qed.
 
 End WithSegs.
 

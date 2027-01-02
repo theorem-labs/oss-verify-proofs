@@ -3,9 +3,9 @@
 
 DATA files (start-up facts); rule 24: this script proves no function. fuzz_uci's emit_col.py, not in the published tree,
 with fuzz_wire's inputs:
-  AB05.v  the collector's plan (cgif's A/AB05.v at origin/ossv/recipes 25e3d17bdb50, relocated onto fuzz_wire.asan, ranges
+  AB05.v  the collector's plan (cgif's A/AB05.v at theorem-labs/oss-verify-proofs@a6839bb9e433, relocated onto fuzz_wire.asan, ranges
           and tail remade), PLAN pinned by sha256, minus its first line (the donor workspace's SCRATCH marker)
-  AB1m.v  cgif's A/AB1m.v at 25e3d17bdb50 (CGIF_AB1M, pinned), unchanged but for module paths: the donor's checker on
+  AB1m.v  cgif's A/AB1m.v at theorem-labs/oss-verify-proofs@a6839bb9e433 (CGIF_AB1M, pinned), unchanged but for module paths: the donor's checker on
           fuzz_wire's own states, plan and table returns cgif's startup_shape.
 Module paths go to fuzz_wire's split library (lib.A / lib.ZReplyA -> lib.A, the lib root -> lib.Reusable, cgif's images ->
 fuzz_wire's); the donor's header lines 1-3 stay byte for byte and NO line of ours is added (a lane script is not a tool

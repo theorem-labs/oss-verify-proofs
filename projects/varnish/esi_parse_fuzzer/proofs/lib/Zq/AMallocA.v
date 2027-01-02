@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -49,7 +51,7 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Import ExN.   (* 
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require AndN.   (* [comment removed for export] *)
 (* [comment removed for export] *)
 Local Ltac Stdlib.micromega.Lia.lia ::= tryif OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.PropExec.noncert_goal_has_var then (Stdlib.micromega.Zify.zify; xlia Stdlib.micromega.Lia.zchecker) else first [ solve [OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.PropExec.noncert_clear_all; Stdlib.micromega.Zify.zify; xlia Stdlib.micromega.Lia.zchecker] | Stdlib.micromega.Zify.zify; xlia Stdlib.micromega.Lia.zchecker ].
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaSec.lia_sec.
+Local Ltac lia ::= OSSVerify.Common.Lib.LiaSec.lia_sec.
 (* [comment removed for export] *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
@@ -113,7 +115,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
   Proof.
     pose proof alloc_ceiling_val as CE0. try aobjL THR. try aobjL CTR. try aobjL DN0. try aobjL DF0. eapply alloc_seg1a; try eassumption. intros. subst. apply evt_done. unfold alloc_seg1a_post.
     hot_eexists_all. cbv zeta.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits. all: first [reflexivity | eassumption].
+    OSSVerify.Common.Lib.AndN.and_splits. all: first [reflexivity | eassumption].
   Qed.
 End PS1a.
 
@@ -152,7 +154,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
   Proof.
     pose proof alloc_ceiling_val as CE0. try aobjL THR. try aobjL CTR. try aobjL DN0. try aobjL DF0. eapply alloc_seg1b; try eassumption. intros. subst. apply evt_done. unfold alloc_seg1b_post.
     hot_eexists_all. cbv zeta.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits. all: first [reflexivity | eassumption].
+    OSSVerify.Common.Lib.AndN.and_splits. all: first [reflexivity | eassumption].
   Qed.
 End PS1b.
 
@@ -192,7 +194,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
   Proof.
     pose proof alloc_ceiling_val as CE0. try aobjL THR. try aobjL CTR. try aobjL DN0. try aobjL DF0. eapply alloc_seg1c; try eassumption. intros. subst. apply evt_done. unfold alloc_seg1c_post.
     hot_eexists_all. cbv zeta.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits. all: first [reflexivity | eassumption].
+    OSSVerify.Common.Lib.AndN.and_splits. all: first [reflexivity | eassumption].
   Qed.
 End PS1c.
 
@@ -261,7 +263,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
   Proof.
     pose proof alloc_ceiling_val as CE0. try aobjL THR. try aobjL CTR. try aobjL DN0. try aobjL DF0. eapply alloc_seg2; try eassumption. intros. subst. apply evt_done. unfold alloc_seg2_post.
     hot_eexists_all. cbv zeta.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits. all: first [reflexivity | eassumption].
+    OSSVerify.Common.Lib.AndN.and_splits. all: first [reflexivity | eassumption].
   Qed.
 End PS2.
 
@@ -340,7 +342,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
   Proof.
     pose proof alloc_ceiling_val as CE0. try aobjL THR. try aobjL CTR. try aobjL DN0. try aobjL DF0. eapply alloc_seg3; try eassumption. intros. subst. apply evt_done. unfold alloc_seg3_post.
     hot_eexists_all. cbv zeta.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits. all: first [reflexivity | eassumption].
+    OSSVerify.Common.Lib.AndN.and_splits. all: first [reflexivity | eassumption].
   Qed.
 End PS3.
 
@@ -392,7 +394,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
   Proof.
     pose proof alloc_ceiling_val as CE0. try aobjL THR. try aobjL CTR. try aobjL DN0. try aobjL DF0. eapply alloc_seg4_nz; try eassumption. intros. subst. apply evt_done. unfold alloc_seg4_nz_post.
     hot_eexists_all. cbv zeta.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits. all: first [reflexivity | eassumption].
+    OSSVerify.Common.Lib.AndN.and_splits. all: first [reflexivity | eassumption].
   Qed.
 End PS4.
 
@@ -413,7 +415,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
   Proof.
     pose proof alloc_ceiling_val as CE0. try aobjL THR. try aobjL CTR. try aobjL DN0. try aobjL DF0. eapply alloc_seg4_z; try eassumption. intros. subst. apply evt_done. unfold alloc_seg4_z_post.
     hot_eexists_all. cbv zeta.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits. all: first [reflexivity | eassumption].
+    OSSVerify.Common.Lib.AndN.and_splits. all: first [reflexivity | eassumption].
   Qed.
 End PS4z.
 
@@ -480,7 +482,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
   Proof.
     pose proof alloc_ceiling_val as CE0. try aobjL THR. try aobjL CTR. try aobjL DN0. try aobjL DF0. eapply alloc_seg5; try eassumption. intros. subst. apply evt_done. unfold alloc_seg5_post.
     hot_eexists_all. cbv zeta.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits. all: first [reflexivity | eassumption].
+    OSSVerify.Common.Lib.AndN.and_splits. all: first [reflexivity | eassumption].
   Qed.
 End PS5.
 
@@ -534,7 +536,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
   Proof.
     pose proof alloc_ceiling_val as CE0. try aobjL THR. try aobjL CTR. try aobjL DN0. try aobjL DF0. eapply alloc_seg6; try eassumption. intros. subst. apply evt_done. unfold alloc_seg6_post.
     hot_eexists_all. cbv zeta.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits. all: first [reflexivity | eassumption].
+    OSSVerify.Common.Lib.AndN.and_splits. all: first [reflexivity | eassumption].
   Qed.
 End PS6.
 
@@ -548,7 +550,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 Local Open Scope Z_scope.
@@ -566,8 +568,8 @@ Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Step.mem_after_stor
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Tac.transport_after_call segs m m' MU WM ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.TacDiet2.diet_transport_after_call segs m m' MU WM.
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Step.addr_eq_tac ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.TacDiet2.diet_addr_eq_tac.
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.ZBridge.word_eq_tac ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.TacDiet2.diet_word_eq_tac.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.ZBridge.mlia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietLia2.diet_zmlia.
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietLia2.RL.sec := Ltac2.Init.true.
+Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.ZBridge.mlia ::= OSSVerify.Common.Lib.DietLia2.diet_zmlia.
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietLia2.RL.sec := Ltac2.Init.true.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Destzna.
@@ -576,10 +578,10 @@ Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Tac.destruct_ands P
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Dieta54.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-Local Ltac lia ::= first [ OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_prune; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid; Z.euclidean_division_equations_cleanup; xlia zchecker | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_prune; Zify.zify; xlia zchecker | Zify.zify; xlia zchecker ].
+Local Ltac lia ::= first [ OSSVerify.Common.Lib.LiaTwx2.zify_prune; OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid; Z.euclidean_division_equations_cleanup; xlia zchecker | OSSVerify.Common.Lib.LiaTwx2.zify_prune; Zify.zify; xlia zchecker | Zify.zify; xlia zchecker ].
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Ltac2 Require Ltac2.
@@ -587,7 +589,7 @@ Ltac2 hot_lia_keep_existing names :=
   let hs := Ltac2.List.map (fun h => let (id, _, _) := h in id) (Ltac2.Control.hyps ()) in
   Ltac2.Std.keep (Ltac2.List.filter (fun n => Ltac2.List.exist (fun h => Ltac2.Ident.equal h n) hs) names).
 Ltac hot_lia_cut := ltac2:(Ltac2.Control.enter (fun () => hot_lia_keep_existing [@LVS; @OL; @ABR; @SBR; @RGE; @NS; @ABQ; @CGE; @NDE; @ER; @RZ8; @LO; @RSR; @CE0; @CR1; @NR; @KSO; @HB'; @ATHR; @Ha; @HA'; @CSR; @Bthr; @TPL; @H0; @H2; @H; @H1; @ADN0; @ADF0; @DN0; @DF0; @SOA; @TSDL; @Bthr1; @LKS; @KL; @H6; @A; @H3; @H4; @E0; @NSB; @X1; @X2; @X3; @Bctx; @H5; @RZ32'; @RZ32; @NZ; @Hl; @Hx; @LA; @X4; @ACTR; @X; @KLz; @KLz__])).
-Ltac hot_lia_full := first [ OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_prune; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid; Z.euclidean_division_equations_cleanup; xlia zchecker | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_prune; Zify.zify; xlia zchecker | Zify.zify; xlia zchecker ].
+Ltac hot_lia_full := first [ OSSVerify.Common.Lib.LiaTwx2.zify_prune; OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid; Z.euclidean_division_equations_cleanup; xlia zchecker | OSSVerify.Common.Lib.LiaTwx2.zify_prune; Zify.zify; xlia zchecker | Zify.zify; xlia zchecker ].
 Local Ltac lia ::= hot_lia_cut; hot_lia_full.
 (* [comment removed for export] *)
 Ltac aobjL H := let A := fresh "A" H in pose proof (proj1 H) as A; aobj_lin1 A.
@@ -655,7 +657,7 @@ Ltac box_places := repeat match goal with H : 0 <= _ <= 1 /\ 0 <= _ <= 1 /\ _ |-
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 Ltac unbox_places := repeat match goal with H : boxed (0 <= _ <= 1 /\ 0 <= _ <= 1 /\ _) |- _ => unfold boxed in H end.
-Ltac slia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits;
+Ltac slia ::= OSSVerify.Common.Lib.AndN.and_splits;
   first [ exact I | lia
         | multimatch goal with H : apart _ _ _ _ |- _ =>
             (eapply (apart_gl _ _ _ _ H) + eapply (apart_gr _ _ _ _ H)) end; lia
@@ -971,7 +973,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
       | |- ~ (_ <= ?a < _) /\ _ => repeat match goal with H : ?A /\ _ |- _ => lazymatch A with ~ (_ <= a < _) => destruct H as [? H] end end
       | |- _ => idtac
       end;
-      OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits;
+      OSSVerify.Common.Lib.AndN.and_splits;
       lazymatch goal with
       | |- True => exact I
       | |- ~ (?lo <= ?a < ?hi) =>
@@ -1005,7 +1007,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
       | _ => useD 0x10000
       end.
     (* [comment removed for export] *)
-    Ltac slia_big := OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits;
+    Ltac slia_big := OSSVerify.Common.Lib.AndN.and_splits;
       first [ exact I | ivl | lia
             | multimatch goal with H : apart _ _ _ _ |- _ => (eapply (apart_gl _ _ _ _ H) + eapply (apart_gr _ _ _ _ H)) end; lia
             | unbox_places; first [ lia
@@ -1025,19 +1027,19 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
     (* [comment removed for export] *)
     lazymatch type of MUc with munch ?Wc m m =>
       assert (Dsh : forall A k, 0 <= k -> q + 2147450880 <= A -> A + k <= q + r8 + 2147450880 -> disjoint_from Wc A k)
-        by (intros A' k' Hk' HA' HB'; cbn [disjoint_from]; unbox_places; small_ctx; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia);
+        by (intros A' k' Hk' HA' HB'; cbn [disjoint_from]; unbox_places; small_ctx; OSSVerify.Common.Lib.AndN.rsplit; lia);
       assert (Dstk : forall A k, 0 <= k -> bv_unsigned sp <= A -> disjoint_from Wc A k)
-        by (intros A' k' Hk' HA'; cbn [disjoint_from]; unbox_places; small_ctx; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia);
+        by (intros A' k' Hk' HA'; cbn [disjoint_from]; unbox_places; small_ctx; OSSVerify.Common.Lib.AndN.rsplit; lia);
       assert (Dthr : forall A k, 0 <= k -> thr <= A -> A + k <= thr + 208 -> disjoint_from Wc A k)
         by (intros A' k' Hk' HA' HB'; cbn [disjoint_from]; unbox_places; small_ctx;
             pose proof SEP_thr as X1; pose proof SEP_n0t as X2; pose proof SEP_f0t as X3;
-            unfold apart in X1, X2, X3; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia);
+            unfold apart in X1, X2, X3; OSSVerify.Common.Lib.AndN.rsplit; lia);
       assert (Dctx : forall A k, 0 <= k -> ctx <= A -> A + k <= ctx + 0x10000 -> disjoint_from Wc A k)
         by (intros A' k' Hk' HA' HB'; cbn [disjoint_from]; unbox_places; small_ctx;
             pose proof SEP_ctx as X1; pose proof SEP_tc as X2; pose proof SEP_n0c as X3; pose proof SEP_f0c as X4;
-            unfold apart in X1, X2, X3, X4; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia);
+            unfold apart in X1, X2, X3, X4; OSSVerify.Common.Lib.AndN.rsplit; lia);
       assert (Dimg : forall A k, 0 <= k -> 0x10000 <= A -> (A + k <= 0x186a88 \/ (0x5d6aa8 <= A /\ A + k <= 0x60a000)) -> disjoint_from Wc A k)
-        by (intros A' k' Hk' HA' HB'; cbn [disjoint_from]; unbox_places; small_ctx; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia)
+        by (intros A' k' Hk' HA' HB'; cbn [disjoint_from]; unbox_places; small_ctx; OSSVerify.Common.Lib.AndN.rsplit; lia)
     end.
     pose proof (wmono_refl rsegs m) as WM.
     pose proof (munch_refl [(bv_unsigned sp - 128, bv_unsigned sp); (bv_unsigned sp - 1024, bv_unsigned sp + -128)] m) as M0_1.
@@ -1094,7 +1096,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
         (eapply (DRF D m mc DR); intros a Ha; apply (M0_2 (Z_to_bv 64 a)); rewrite unsigned_lit;
          [| unfold depot_foot in Ha; cbn [al_stackStore al_depot_nodes_map1 AL_pboth] in Ha; unfold kDepotNodesL1, kDepotNodesBlock, kStackStoreBlockBytes in Ha; unbox_places; lia];
          unfold depot_foot in Ha; cbn [al_stackStore al_depot_nodes_map1 AL_pboth] in Ha; unfold kDepotNodesL1, kDepotNodesBlock, kStackStoreBlockBytes in Ha;
-         cbn [outside]; destruct Ha as [Ha|[Ha|Ha]]; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; apply outside_of_disj; slia_big) end.
+         cbn [outside]; destruct Ha as [Ha|[Ha|Ha]]; OSSVerify.Common.Lib.AndN.rsplit; apply outside_of_disj; slia_big) end.
     clear M0_2.
     (* [comment removed for export] *)
     lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mc _) => lazymatch goal with H : rw_cells rsegs mc (AB + rz_size n + -16) _ |- _ => rename H into HDR2 end end.
@@ -1141,9 +1143,9 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
     (* [comment removed for export] *)
     lazymatch type of M0_4 with munch ?W04 _ _ =>
       first [ assert (D4thr : forall A k, 0 <= k -> thr + 2800 <= A -> A + k <= thr + 4096 -> disjoint_from W04 A k)
-                by (intros A' k' Hk' HA' HB'; cbn [disjoint_from]; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; ivl) | idtac "ATREF: D4thr not proved" ];
+                by (intros A' k' Hk' HA' HB'; cbn [disjoint_from]; OSSVerify.Common.Lib.AndN.rsplit; ivl) | idtac "ATREF: D4thr not proved" ];
       first [ assert (D4ab : forall A k, 0 <= k -> AB + rz_size n <= A -> A + k <= sb + 2^37 -> disjoint_from W04 A k)
-                by (intros A' k' Hk' HA' HB'; cbn [disjoint_from]; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; ivl) | idtac "ATREF: D4ab not proved" ] end.
+                by (intros A' k' Hk' HA' HB'; cbn [disjoint_from]; OSSVerify.Common.Lib.AndN.rsplit; ivl) | idtac "ATREF: D4ab not proved" ] end.
     refresh STS M0_4 WM STS0. refresh STA2 M0_4 WM STA20. refresh USR M0_4 WM USR0. clear STS STA2 USR M0_4. try clear D4thr. try clear D4ab.
     callx (alloc_seg5_spec _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ lo n stkobj canfill tsd ctx thr c sb AB)
       cleaning (clear AF1y AF44y AF52y Cini1 Ckey1 Ctsd1 Cctx1 Cthr1x Ccan1 Cgotcf1 Cthr1 Cgotsh1 Cshoff1 Cgotmid1 Cgotmide1 Cgothi1 Chivars1 Cgotms1 Creal1 Cgotps1 Cps1 STS0 STA20 USR0).
@@ -1162,7 +1164,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
     (* [comment removed for export] *)
     lazymatch type of M2_6 with munch ?W26 _ _ =>
       first [ assert (D26thr : forall A k, 0 <= k -> thr <= A -> A + k <= thr + 2800 -> disjoint_from W26 A k)
-                by (intros A' k' Hk' HA' HB'; cbn [disjoint_from]; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; ivl) | idtac "ATREF: D26thr not proved" ] end.
+                by (intros A' k' Hk' HA' HB'; cbn [disjoint_from]; OSSVerify.Common.Lib.AndN.rsplit; ivl) | idtac "ATREF: D26thr not proved" ] end.
     refresh PC2 M2_6 WM2 PCf. refresh STA2' M2_6 WM2 STAf.
     lazymatch type of M3_6 with munch ?W36 ?m3 ?mc =>
       assert (SHZf : bytes_at rsegs mc (q + r8 + kShadowOffset) (repeat (Z_to_bv 8 0) (Z.to_nat d))) by
@@ -1177,7 +1179,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
     split; [reflexivity|].
     split; [exact MU|].
     split; [exact WM|].
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits.
+    OSSVerify.Common.Lib.AndN.and_splits.
     all: first [eassumption | rewrite <- ?KSO; eassumption].
   Qed.
 End AllocHit.

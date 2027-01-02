@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_grant/lib/A/Prog/CtrlIdentityPollBlock.v, with its module paths, module names and numbers changed; 695 of its 772 lines of code are new or changed and 346 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/FuzzStrdup.v, with its module names changed; 1135 of its 1207 lines of code are new or changed and 700 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* fuzz_preset, slice S8a EX-VALUE, image A' (asan #102, pin 1be0f53d / unstripped twin bff8519b): pieces 2 + 3 + 4 of the walk
    of ex_value (A' 0x832a4) against the text tex_value_specX (lib/A/PRH_FnEx.v), the statement ev_disp_spec of
    lib/A/Prog/S8aIface.v: from P_WS (0x833dc) through the inlined ex_ws, the end test and the switch on the byte (piece 2),
@@ -70,7 +71,7 @@ replace (sp0 - 256 - (sp0 - 256) mod 32) with (32 * ((sp0 - 256) / 32)) by zl.
 rewrite Z.mul_comm, Z.mod_mul by zl. split; [reflexivity|]. zl.
 Qed.
 
-(* ---- pure, the tree's footprint blocks satisfy lblk: COPIED from preset's released plain lib/Prog/pj_get.v:75-121
+(* ---- pure, the tree's footprint blocks satisfy lblk: COPIED from preset's released plain lib/Prog/pj_get.v:81-127
    (gp_items_blocks / gp_mems_blocks / gp_node_blocks; tree predicates only, no machine state), restated over any
    segment list and over PRH_Reader's pj_itemsR / pj_memsR / pj_nodeR (the kit's tree representation since walkkit,
    prhex_tree) ---- *)
@@ -271,7 +272,7 @@ Variable SK : YI16.sink_head.
 Context {hl : Z}.  (* AR_laws_x's head length (YCbqG.v), implicit: inferred from LAWS; hl, since HL clashes with proof names *)
 Context {RL : PrhRoomLive}.  (* ev_mid's last conjunct (room_live_cf); S8aIface's Section c context *)
 Hypothesis LAWS : AR_laws_x SEGS B ARx hl.
-(* STAND-IN: NewFnWalks / h-hpreset-7, lands as YCbqG's alx_zshadow_byte (walks-new): the real stack's
+(* STAND-IN: NewFnWalks / a Theorem Labs lane, lands as YCbqG's alx_zshadow_byte (walks-new): the real stack's
    shadow bytes read 0 under ARx (the per-byte form of alx_zshadow) *)
 Hypothesis ZSB_x : forall ly S Hp W mem md a, ARx ly S Hp W mem md -> ly_stk_lo ly <= a < ly_stk_hi ly ->
   aview SEGS (w_H W) mem (SHADOW_OFF + a / 8) = Some 0.

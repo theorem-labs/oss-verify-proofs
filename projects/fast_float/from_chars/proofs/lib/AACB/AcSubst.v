@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -8,10 +9,10 @@ From OSSVerify.fast_float.from_chars.images Require Import AsanUbsan.
 From OSSVerify.Proofs.fast_float.from_chars.lib.Common Require Import PropExec FxLin FxCore FxSound FxMem FxSubst FxEnt.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require Import FxBacking FxChDen FxChEntM.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AAXB Require Import AXG_put.
-From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcAst AcPri.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require AAC.AcAst AACB.AcPri.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcHA.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcHA.
-Import OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcAst OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcHA.AcLv OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcHA.
+Import OSSVerify.Proofs.fast_float.from_chars.lib.AAC.AcAst OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcHA.AcLv OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcHA.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.

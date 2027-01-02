@@ -10,7 +10,7 @@
      R  (rd_com + facts)  0x82374  the shared return (FMW_rd_ret.v), a0 = s9
    Segments: PRE entry -> {R, L 0 0 (S TL)}; LP L -> {R, L, P}; PP P -> {L, C8}; C8 C8 -> {R, L, PL 0};
    PL PL -> {R, L, PL (q + 1)}. The scan's value follows fm's pure model (ManifestModel.scan / readings, fuel f as in
-   fm's plain proof lib/Prog/readings_scan.v:601 LoopAt, step lemmas sc_* :230-274).
+   fm's plain proof lib/Prog/readings_scan.v:613 LoopAt, step lemmas sc_* :242-286).
    Every UBSan guard (a branch to RD_TRAP 0x823b4) is refuted inside the segment that reaches it: the pointers it tests
    are text / uri positions below alloc_ceiling, never 0 or -1, and their sums do not wrap. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
@@ -59,7 +59,7 @@ Definition rd_loop (cx : rdcx) (d : nat) ly3 S3 (W3 : world tfibsegs) (regs3 : b
   fm_glob tfibsegs W3 mem3 (cx_live cx) (Z.max (cx_peak cx) (cx_live cx + cx_ulen cx + 3)) (cx_cnt cx + 1) (cx_fail cx) /\
   cx_cnt cx <> cx_fail cx /\ cx_ub cx <> [] /\ whole (cx_tb cx) (cx_ub cx) = false /\ (d <= 16)%nat.
 
-(* the scan's accounting: position i, d readings so far, fuel f (readings_scan.v:601-608) *)
+(* the scan's accounting: position i, d readings so far, fuel f (readings_scan.v:613-620) *)
 Definition rd_acc (cx : rdcx) (i d f : nat) : Prop :=
   (i <= length (cx_tb cx))%nat /\ (length (cx_tb cx) - i < f)%nat /\
   names (cx_tb cx) (cx_ub cx) = scan (cx_tb cx) (cx_ub cx) i d f /\
@@ -76,7 +76,7 @@ Definition rd_P (cx : rdcx) (i d f s11 : nat) ly3 S3 W3 regs3 mem3 md3 : Prop :=
   (i < length (cx_tb cx))%nat /\ head (cx_tb cx) i = Some (i + s11)%nat /\ (s11 = 6 \/ s11 = 7)%nat /\
   getr regs3 10 = w64 (Z.of_nat s11) /\ getr regs3 21 = w64 (cx_t cx + Z.of_nat i).
 
-(* the declaration body's positions (readings_scan.v:177-187 dbody): p0 = i + s11 a space, p1 after the spaces, the
+(* the declaration body's positions (readings_scan.v:189-199 dbody): p0 = i + s11 a space, p1 after the spaces, the
    name up to p2 = ':', p3 = '<' after the spaces *)
 Definition rd_decl (cx : rdcx) (i s11 p1 p2 p3 : nat) : Prop :=
   let tb := cx_tb cx in

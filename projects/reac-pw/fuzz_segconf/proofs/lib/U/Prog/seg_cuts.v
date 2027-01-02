@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YK11 in place of a removed file that only loaded it. *)
 (** reac-pw/fuzz_segconf, the UBSan build (1696d6c34ffd): the semantic part P of each cut of LLVMFuzzerTestOneInput, as
     the slot's SlotInv.v takes it (the P parameter of its CUTST: pin's Prog/SlotInv.v form). One Definition
     per cut, over the input bytes [inp] (the ghost g_in), the input block's address
@@ -16,7 +18,7 @@ From Stdlib Require Import ZArith List Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MState Mem Frame Step Cells.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YK11.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK11.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import SegModel.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require Import seg_spec.
 Import ListNotations.

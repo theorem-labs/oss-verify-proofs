@@ -8,6 +8,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_pcap/lib/A/Prog/PcapHarnessPE.v, with its module paths and module names changed; 303 of its 358 lines of code are new or changed and 1252 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/model_readHead.v, with its module paths and module names changed; 334 of its 373 lines of code are new or changed and 319 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* text_of on image A: THE MALLOC CUT (lib/A/Prog/text_ofKit.v to_gi_mal, wrapper_malloc's entry, ra = 0x87ff0) to
    THE BLOCK CUT (lib/A/Prog/text_ofMalB.v to_gi_230), and so the copy arm's obligation `to_mal : to_mal_obl`:
    - the call: lib/A/Prog/LinkWalkAllocW.v aj_gx_malloc_dw over the wild rule amalloc04_rule_dw (k + 1 bytes); its
@@ -86,6 +88,8 @@ Ltac lz := repeat match goal with
                    end
   end; lia.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem to_mal : to_mal_obl SK B MT CTX.
 Proof.
   unfold to_mal_obl, to_from. intros cx ms3 md3 HPX HGI.

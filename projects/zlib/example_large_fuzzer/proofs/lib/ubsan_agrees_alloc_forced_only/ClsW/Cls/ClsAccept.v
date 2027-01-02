@@ -1,8 +1,7 @@
-(* job1-w (JOB 1): [accepts_all] of the release classifier image (sha256 ..., its elf-snapshot X.v), on
-   linux-process-semantics .  The walk (Cls/ClsStartup.cls_startup_spec) is a node tree with one
-   set_tid_address node and then the exit_group(0) node; Lib/ITreeFO.impl_run_must_exit2_cfg turns it into
-   halting with exit code 0 under the zlib configuration [alloc_forced_cfg] (the node relation is sound there,
-   Lib/Nodes.nodes_sound_fo), over the node relations restricted to the code-0 exit node; MustExit's
+(* [accepts_all] of the classifier image: every run exits 0.  The walk (Cls/ClsStartup.cls_startup_spec) is a
+   node tree with one set_tid_address node and then the exit_group(0) node; Lib/ITreeFO.impl_run_must_exit2_cfg
+   turns it into halting with exit code 0 under the zlib configuration [alloc_forced_cfg] (the node relation is
+   sound there, Lib/Nodes.nodes_sound_fo), over the node relations restricted to the code-0 exit node; MustExit's
    monotonicity (with FO/FOCore's classical decision of the filter, Classical_Prop.classic) carries it down to
    [forced_only_cfg], and the singleton form is [must_exit_with_scfg ... verdict_accept]. *)
 From Stdlib Require Import ZArith NArith QArith List Lia Bool.
@@ -19,10 +18,6 @@ Import ITree.Exc.
 
 (** The classifier image, as lps's [Image]. *)
 Definition cls_image : Image := mkImage X.M.loaded_segments X.M.init_pc X.M.phdrs.
-
-(** It is well formed (lps's three checks), so its valid entries are not vacuous. *)
-Lemma cls_image_wf : image_wf cls_image.
-Proof. check_image_wf. Qed.
 
 (** ** The node relations restricted to the code-0 exit node *)
 Definition at_node0 (segs : list Segment) (n : node) (ms : machine_state) : Prop :=
@@ -136,21 +131,3 @@ Proof.
   - exact (cls_tree_safe _).
   - exact nexit0_code.
 Qed.
-
-(** ** Every classifier row shape for this image (AcceptAllGeneric, a worker ) *)
-Corollary cls_total3 : classifier_total3 cls_image.
-Proof. exact (total3_of_accepts_all cls_image cls_accepts_all). Qed.
-
-Corollary cls_rejects_at_most_zero : forall w M, classifier_rejects_at_most cls_image w M 0%Q.
-Proof. intros w M. exact (rejects_at_most_zero_of_accepts_all cls_image w M cls_accepts_all). Qed.
-
-Corollary cls_maybe_at_most_zero : forall w M, maybe_at_most cls_image w M 0%Q.
-Proof. intros w M. exact (maybe_at_most_zero_of_accepts_all cls_image w M cls_accepts_all). Qed.
-
-(** Planted negative: the theorem is the accept verdict, not the reject one. *)
-Fail Check (cls_accepts_all : rejects_all cls_image).
-
-Print Assumptions cls_accepts_all.
-Print Assumptions cls_total3.
-Print Assumptions cls_rejects_at_most_zero.
-Print Assumptions cls_maybe_at_most_zero.

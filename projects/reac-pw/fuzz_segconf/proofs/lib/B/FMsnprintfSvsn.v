@@ -17,6 +17,7 @@
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMsnprintfSvsn.v; relocated to plugin-hostd/fuzz_command.asan by the GXA address relocator (target fuzz_command.asan): module paths changed; 3 address numerals moved (address checker 0767e70e074a, predict mode, fm.asan -> fuzz_command.asan, symbol + offset; the relocator's table for this file). *)
 (* Modified by Theorem Labs, 2026-10: relocated from lib/A/<same path> to fuzz_command.asan-ubsan by the image-B address relocator (the A-to-B address map, keyed by the image maps' symbol names and by code; GXA symbol keys kept), whose check table lists every changed numeral *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* musl vsnprintf 0x91f0c (fm.asan) over the shared contracts in their GXA-route form: FMsnprintfSx's
    sh_avsnprintf_realizesUa (and its interceptor twin) from __wrap_memset's aintrin_realizesU and the vfprintf
    interceptor's sh_avfprintf_icpt_realizesUx, proved in the kit's vocabulary (FMsnprintfSk.v sn_walkA,
@@ -51,7 +52,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YB1v YE34 YF0l Y
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtPFupoison RtPFH.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import FMsnprintfImg FMsnprintfK.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtPFPf RtPFShared RtPFSx.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Rt.RtPFPf B.Rt.RtPFShared B.Rt.RtPFSx.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import FMsnprintfSk.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import FMsnprintfGk0 FMsnprintfGt0 FMsnprintfGvsn0.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require FMsnprintfG0.

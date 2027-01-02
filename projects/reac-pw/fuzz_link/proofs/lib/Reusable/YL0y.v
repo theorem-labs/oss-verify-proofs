@@ -3,6 +3,9 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YL0y.v, with its module paths, addresses and numbers changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the CONFIG_RSEQ-sized auxiliary vector; the launch's ProcInput, mmap base and entry draw; binary addresses; the launch's string area with the exec file name; ported input-owned launch and tail-end diagnostic bounds from reac-pw/fuzz_rate). *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -40,6 +43,8 @@ Hypothesis Hargc : (length (in_argv inp) <> 2)%nat.
 #[local] Notation argv := (in_argv inp).
 #[local] Notation envp := (in_envp inp).
 #[local] Notation efn := (in_execfn inp).
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem src0_usage : forall ms model,
 st_ok src0segs (E_main sp inp tid rnd) (add_cond ss_main_f (mkAC BC_NE (SOff 3 0) (SLit 2))) ms ->
 runs_at (bv_unsigned sp) (ms_mem ms) (runs_main false sp inp rnd) ->
@@ -50,10 +55,10 @@ intros ms model HS HR Hh Hlz Hfd2.
 unfold diag, wr, ex, ch_stderr. rewrite msg_usage_eq.
 pose proof (proj1 Hva) as HA.
 (* [YP08.layout_facts] lost [z_rand zsp av ev + 16 < 2^63] and gained
-   [z_rand zsp rs av ev + 16 <= z_strs ztop av ev efn] (YP08.v:757).  The 2^63 bound is NOT
+   [z_rand zsp rs av ev + 16 <= z_strs ztop av ev efn] (YP08.v:755).  The 2^63 bound is NOT
    lost to the [lia]s below: conjuncts 4, 6 and 7 chain
    [z_rand + 16 <= z_strs <= ztop <= SP_HI], and [SP_HI] is 0x800000000000 = 2^47
-   (YP08.v:311), which the [unfold] on the next line puts in front of [lia] as a literal. *)
+   (YP08.v:307), which the [unfold] on the next line puts in front of [lia] as a literal. *)
 pose proof (YP08.auxv_bytes_range (kb_rseq (in_kernel inp))) as ARL.
 pose proof (LF inp mbase sp brk rnd Hsp Hva Hve Hvl Hlau) as L. unfold SP_LO, SP_HI in L.
 (* Donor YL0v.v:305-307 discharges the over-read ceiling from [STE] with [LF]/[ZAB]. *)

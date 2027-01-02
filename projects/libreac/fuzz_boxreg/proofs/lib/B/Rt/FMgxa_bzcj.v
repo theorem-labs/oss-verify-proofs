@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/PSbz_str.v, with its module paths and module names changed; 125 of its 195 lines of code are new or changed and 89 lines of the source are left out. *)
-(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMgxa_bzcj.v (a working branch 3e35620c52e) to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 0 address numerals relocated (port_addr_check 0767e70e074a predict mode, symbol + offset). *)
+(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMgxa_bzcj.v to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 0 address numerals relocated (port_addr_check 0767e70e074a predict mode, symbol + offset). *)
 (* The generic bridge between the Bz tree's walks (lib/A/Bz) and GXA's CJ call contracts (lib/CJ/RL/GXA), at the
    ASan instance A_img (RT_IImgA.v) on the pinned fuzz_manifest.asan.  Nothing here is about one interceptor: each
    GXA call-contract proof (strnlen in RT_gxa_calls.v; memcpy, memset) imports it.
@@ -13,21 +13,22 @@
    - the shadow: chk_ok_of_pf_rng gives the interceptors' range check `chk_ok` (Bz/A/I_qck.v) from GXA's own ASan
      vocabulary (AsanFacts.v pf_rng / shadow_rw), the quick-check words through ro_C8_of_vis.
    No address numerals. *)
-(* Modified by Theorem Labs, 2026-10: relocated to omx-clap-core fuzz_manifest.asan; the image-generic lemmas of a working branch 5247aa4d0b9 proofs/plugin-hostd/fuzz_reply/lib/A/RT_gxa_calls.v (ms_cj_bz .. mem_inv_bz_cj, shad_eq .. chk_ok_of_pf_rng), module path fuzz_reply -> fuzz_manifest, the Local lemmas made global, FRbz_str's Z_to_le_bytes_roundtrip / word_of_mem / ro_C8_of_vis copied in from a working branch 445e498a469 lib/A/FMbz_str.v:99-152 (proofs unchanged) so the closure has no Reusable file, split out of RT_gxa_calls.v so the memcpy and memset contracts can import them; proofs unchanged. *)
+(* Modified by Theorem Labs, 2026-10: relocated to omx-clap-core fuzz_manifest.asan; the image-generic lemmas of proofs/plugin-hostd/fuzz_reply/lib/A/RT_gxa_calls.v (ms_cj_bz .. mem_inv_bz_cj, shad_eq .. chk_ok_of_pf_rng), module path fuzz_reply -> fuzz_manifest, the Local lemmas made global, FRbz_str's Z_to_le_bytes_roundtrip / word_of_mem / ro_C8_of_vis copied in from lib/A/FMbz_str.v:99-152 (proofs unchanged) so the closure has no Reusable file, split out of RT_gxa_calls.v so the memcpy and memset contracts can import them; proofs unchanged. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib Require Import Mem Bytes Cells Step.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib Require Import Tac ImageA SysStep.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Spec Require Import StrFun.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib Require Import StoreFast.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.P Require Import Str_tac Startup_glue.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A Require Import Shadow R_small R_m2s R_thread I_consts I_qck.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Common.PropExec.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.MState.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Exec.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Mem.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Frame.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import A.Bz.Lib.Mem A.Bz.Lib.Bytes A.Bz.Lib.Cells A.Bz.Lib.Step.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import A.Bz.Lib.Tac B.Bz.Lib.ImageA A.Bz.Lib.SysStep.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import A.Bz.Spec.StrFun.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import A.Bz.Lib.StoreFast.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import A.Bz.P.Str_tac A.Bz.P.Startup_glue.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import A.Bz.A.Shadow B.Bz.A.R_small B.Bz.A.R_m2s B.Bz.A.R_thread B.Bz.A.I_consts B.Bz.A.I_qck.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Common.PropExec.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.MState.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Exec.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Mem.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Frame.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.Lib.PropExec.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.Lib.MState.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.Lib.Exec.
@@ -39,11 +40,11 @@ Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.RT_IImgA.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module BzP := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Common.PropExec.
-Module BzS := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.MState.
-Module BzE := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Exec.
-Module BzM := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Mem.
-Module BzF := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Frame.
+Module BzP := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Common.PropExec.
+Module BzS := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.MState.
+Module BzE := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Exec.
+Module BzM := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Mem.
+Module BzF := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Frame.
 Module CJP := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.Lib.PropExec.
 Module CJS := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.Lib.MState.
 Module CJE := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.Lib.Exec.

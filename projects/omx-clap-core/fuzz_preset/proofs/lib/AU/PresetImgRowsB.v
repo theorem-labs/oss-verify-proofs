@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10-31: from proofs/plugin-hostd/fuzz_reply/lib/B/ReplyImgRowsB.v (file sha256 c4a12e44f9d2) onto omx-clap-core/fuzz_preset's ASan+UBSan image B' (fuzz_preset.asan-ubsan, pin d663f82d7f48, twin c90d4fa54d43); module paths changed; reply's image-instance names mapped to preset's B' instance (AGif2reply / AImg_reply -> AGif2cgif / AImg_cgif) and its row names to preset's (Reply* -> Preset*, *reply -> *preset); its 6 image numerals moved by symbol from fuzz_reply.asan-ubsan (pin 10ffb5f9202a) to B' (port_addr_check 3d2eee813cce predictions; object addresses written in decimal, jump-table offsets and list indices by the same stage map), 1 list indices re-picked, and 38 addresses named in comments; facts preset already states are cited, not restated; comment references to people and refs dropped; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10-30 (a prior worker, for a Theorem Labs lane's cf layer at plugin-hostd/fuzz_reply).
    rule 24: no function proved (kind: image rows; closed computations at reply's image B, fuzz_reply.asan-ubsan, pin
    10ffb5f9202a).  Reuse search: proof-index errb_obj_owned_t IMG_SAPART IMG_JUNK (2026-10-30 03:5xZ): only the
@@ -16,7 +18,7 @@
    - IMG_JUNK: YGcfInstRcSec.v:135-137, segment containment: every junk byte lies in a segment
      of im_segs; at this image the junk range of ts_junk, [0xa2000, 0x601000), is tiled exactly by the image's segments
      2 and 3, [0xa2000, 0xa4000) and [0xa4000, 0x601000) (the proof image's AsanUbsan.v).
-   - ERRB_OWN: errb_obj_owned_t, the cf layer's YGcfInstBase.v:88-89, at a B with the image's
+   - ERRB_OWN: errb_obj_owned_t, the cf layer's YGcfInstBase.v:90-91, at a B with the image's
      symbol facts: the 56 bytes of the error buffer object [0xaaf68, 0xaafa0) (error_message_buffer, error_report_callback,
      error_message_buf_mutex, error_message_buffer_placeholder in the unstripped twin) lie in the owned region
      (0xaaf50, 0x5cdd50 - 0xaaf50), B/YF0m.v:820.
@@ -51,7 +53,7 @@ Proof. reflexivity. Qed.
    the flag (0x1360c8), the store (0x17d5c8) and the depot (0x188518), B/YF0m.v:16-19. *)
 (* img_sapart_B: preset states this fact as DMrcSecCf.img_sapart_preset. *)
 
-(* ERRB_OWN at image B (errb_obj_owned_t, YGcfInstBase.v:88-89): cf_errbuf_obj is 0xaaf68 (B/CfImgB.v:33), and
+(* ERRB_OWN at image B (errb_obj_owned_t, YGcfInstBase.v:90-91): cf_errbuf_obj is 0xaaf68 (B/CfImgB.v:33), and
    [0xaaf68, 0xaafa0) lies in the fifth region of Tfib_owned_static, (0xaaf50, 0x5cdd50 - 0xaaf50) (B/YF0m.v:820). *)
 Lemma errb_obj_owned_B : forall B, @im_syms AImg_cgif B ->
   forall a, @cf_errbuf_obj CfImg_B <= a < @cf_errbuf_obj CfImg_B + 56 -> Exists (in_zr a) (as_owned_static B).

@@ -1,46 +1,47 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); addresses written as names of Symbols.Plain. *)
+(* Modified by Theorem Labs, 2026-12: 12 Local redefinitions of tactics from Stdlib's Zify and PreOmega and
+   from asan_agrees_alloc_forced_only's Lib/Step.v, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment is removed. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Plain/F_memset.v, SHA-256
+   3ee80bdd161df9ba59a96fd1652195f7b88507d4930542e94f7d7546fb67a9c2; addresses, sizes and names are this target's; names
+   of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: one definition that nothing uses left out. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Arr.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import StrFun.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import STRW_memset.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require
+  STRW_memsetAndRunDraw.
+Import STRW_memsetAndRunDraw.STRW_memset.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import PImg.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require SFModel_generalAndF_memset_general.
+Local Ltac is_concrete_map R ::= is_concrete_map_of_tac R.
+Local Ltac map_cbv_get ::= map_cbv_get_of_tac.
+Local Ltac map_cbv_set ::= map_cbv_set_of_tac.
+Local Ltac mem_after_store ::= mem_after_store_of_tac.
+Local Ltac mem_after_store_opt ::= mem_after_store_opt_of_tac.
+Local Ltac solve_load ::= solve_load_of_tac.
+Local Ltac step_core segs R F pc fc rv m ro ::= step_core_of_stepfast segs R F pc fc rv m ro.
+Local Ltac transport_chunks segs m a bs ::= transport_chunks_of_tac segs m a bs.
+Local Ltac zstep ::= zstep_of_stepfast.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
 
-Definition memset_entry := 0x20588%Z.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 
 
-Ltac with_arr tac :=
-  lazymatch goal with
-  | ARR : u8arr ?segs ?m ?A ?bs, FIL : filled ?cb ?bs _, LEN : length ?bs = _ |- _ => tac segs ARR FIL LEN A cb
-  end.
-
-Ltac brute256 c Rc :=
-  first [ apply word_eq_of_eqb | apply Z.eqb_eq | idtac ];
-  repeat match goal with H : context [c] |- _ => tryif constr_eq H Rc then fail else clear H end;
-  revert c Rc; apply brute256_ok; vm_compute; reflexivity.
-
-Ltac reg_val r :=
-  lazymatch goal with |- evt _ _ (MS ?R _ _ _ _ _ _) =>
-    let p := eval vm_compute in (bv_key (Z_to_bv 5 r)) in
-    eval cbv beta iota delta [tget mkR] in (match tget p R with Some v => v | None => w0 end)
-  end.
-Ltac setreg r v' tac := let v := reg_val r in replace v with v' by tac.
-
-Lemma land4_of_aligned : forall x, (0 <= x)%Z -> (x mod 4 = 0)%Z -> Z.land x 4 = (x mod 8)%Z.
-Proof.
-  intros x Hx H4.
-  transitivity (Z.land (x mod 8) 4).
-  { change 8%Z with (2^3)%Z. rewrite <- Z.land_ones by lia. change (Z.ones 3) with 7%Z.
-    rewrite <- Z.land_assoc. reflexivity. }
-  assert (R : (x mod 8 = 0 \/ x mod 8 = 4)%Z) by (Z.div_mod_to_equations; lia).
-  destruct R as [R|R]; rewrite R; reflexivity.
-Qed.
+Import SFModel_generalAndF_memset_general.F_memset_general.F_memset.
 
 
 Definition memset_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word) (fc : bv 32)
@@ -66,16 +67,6 @@ Section Proofs.
     (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 x11 x12 x13 x14 x15 x16 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
         F (Z_to_bv 64 pc) fc None mm (seg_rom psegs)).
 
-  Ltac fin_with cover :=
-    zstep;
-    with_arr ltac:(fun segs ARR FIL LEN A cb =>
-      let E := fresh "E" in
-      pose proof (filled_all _ _ _ FIL ltac:(cover)) as E;
-      rewrite LEN in E; rewrite E in ARR;
-      apply rw_cells_of_u8arr in ARR; rewrite repeat_length in ARR);
-    finish; subst; assumption.
-  Ltac fin := fin_with ltac:(intros j Hj; cbv beta; lia).
-  Ltac disj_lia := first [ lia | right; lia | left; disj_lia ].
 
   Lemma memset_loop : forall (K : nat) (c p r e : Z) (m1 : word -> option byte) (bs : list byte) (Q : Z -> Prop)
       (x15 x16 : word),
@@ -111,7 +102,7 @@ Section Proofs.
 
   Lemma memset_body : forall junk,
     rw_cells psegs m A [CB (Z.to_nat n) junk] ->
-    evt psegs POST (ST 0x20588 m a1 a2 a3 a4 a5 a6).
+    evt psegs POST (ST Symbols.Plain.s_memset m a1 a2 a3 a4 a5 a6).
   Proof using AB MI0.
     intros junk DST. pose proof MI0 as MI.
     pose proof (munch_refl W m) as MU. pose proof (wmono_refl psegs m) as WM.
@@ -192,7 +183,7 @@ Lemma memset_spec : forall ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2
   mem_inv psegs m ->
   evt psegs (memset_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc a0 a1 a2 m)
     (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-        F (Z_to_bv 64 0x20588) fc None m (seg_rom psegs)).
+        F (Z_to_bv 64 Symbols.Plain.s_memset) fc None m (seg_rom psegs)).
 Proof.
   intros until junk. intros DST MI.
   eapply memset_body; [exact MI | | exact DST].

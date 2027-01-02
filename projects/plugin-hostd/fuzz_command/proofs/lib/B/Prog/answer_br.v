@@ -17,6 +17,7 @@
    snt_sp1_facts; the snprintf destination's band premise (`+ 8`, a Theorem Labs lane) is answer_snp.v's, from the
    room the class-7 frame leaves after buf's 4096 bytes. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -33,13 +34,13 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d YCbq YC5d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YI16 YM05 YG05 YG0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-PaTable PaSym PaStep PaRun PaShadow PaJournal CmdSyms CmdList CmdPa CmdPaLib PaCall PaDenot.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaLibG PaLibF PaLibH PaSB PaCallRun.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtString RtStack RtShadow RtFormat.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtPFShared RtPFCmd RtPFSx RtPFDog.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdPaLib B.Prog.PaCall A.Prog.PaDenot.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.PaLibG B.Prog.PaLibF B.Prog.PaLibH A.Prog.PaSB B.Prog.PaCallRun.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Rt.RtDefs B.Rt.RtString A.Rt.RtStack A.Rt.RtShadow B.Rt.RtFormat.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require A.Rt.RtPFShared B.Rt.RtPFCmd A.Rt.RtPFSx B.Rt.RtPFDog.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require CmdSnText.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdRep CmdObj CmdRo PaArt.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.PaArt.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require RecAns.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdRecFacts PaFx.
@@ -607,7 +608,7 @@ Variable MT : ameter_ops.
 Hypothesis TMIX_CALL : forall fx0 : YK11.FPState, @tmix_call_spec fx0 rc SK PI B MT.
 Hypothesis ASNPRINTF : forall fx0 : YK11.FPState, @asnprintf_realizes fx0 rc SEGS B (SIG CS___interceptor_trampoline_snprintf) 0xa6bf8 0x604158.
 Hypothesis VOBJS : cmd_val_objs.
-(* the walk hypotheses (WORKER-BRIEF.md): the allocator record, the program functions' call targets and the
+(* the walk hypotheses (a working note, not in this delivery): the allocator record, the program functions' call targets and the
    program statics' write window (answer_bm.v's: mix_call's target, the store of g_rec.state), and a Theorem Labs lane's image facts
    (CmdRecImg.v cmd_img_facts_tfib) at these segments *)
 Hypothesis HB : CmdBSyms B.

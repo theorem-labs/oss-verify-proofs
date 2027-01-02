@@ -1,17 +1,65 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/U2A/ItA_fill.v, SHA-256
+   6606c8a60433f4ad612612e1edc63c4179c9a4bf43e4837405ca0279b79fb076; loads name the new library's files; tactic settings
+   that came from other files are Local lines; names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
 (* inflate_state arrays at their 1.4 offsets (lens 168, work 808, codes 1384, sane 7160; 1.3.1: 152, 792, 1368, 7144) *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Arr Bytes ZBridge.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Arr MemAnd3More.
+Import Arr MemAnd3More.Bytes.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineStepsAndNumberGoals.
+Import MachineStepsAndNumberGoals.ZBridge.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import Shadow.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW Require Import AImg.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Import ZIface InflateState Inftrees ItableModel.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import StepF.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require Import U2AShadow U2AArr U2AKit ItAKit ItAPure ItA_base ItA_ldefs ItA_here.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require ZIface
+  InflateState Inftrees ItCovMathAnd3More.
+Import ZIface InflateState
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.Inftrees
+  ItCovMathAnd3More.ItableModel.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require StepFAndExecF.
+Import StepFAndExecF.StepF.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require U2AShadow
+  U2AArrAnd3More U2AKit ItAKit ItAPureAndItBridgeA It_baseAndIt_ldefs ItA_hereAnd2More.
+Import U2AShadow U2AArrAnd3More.U2AArr U2AKit ItAKit ItAPureAndItBridgeA.ItAPure It_baseAndIt_ldefs.ItA_base
+  It_baseAndIt_ldefs.ItA_ldefs ItA_hereAnd2More.ItA_here.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require
+  STRW_memsetAndRunDraw.
+Import STRW_memsetAndRunDraw.RunDraw.
+(* the settings that this file had from the files that it loads *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require LiaTuning ZifyLit.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require LB_WSlot_general.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac PreOmega.Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require ZArithSel.
+Local Ltac Lia.lia ::= ZArithSel.gdisp ltac:(LiaTuning.lia_tuned).
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac
+  MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.Step.is_concrete_map R ::= Tac.is_concrete_map_of_tac R.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_get ::= Tac.map_cbv_get_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_set ::= Tac.map_cbv_set_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store ::= Tac.mem_after_store_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store_opt ::= Tac.mem_after_store_opt_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.solve_load ::= Tac.solve_load_of_tac.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_FastStepsAndStepDiet MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.Step.step_core segs R F pc fc rv m ro ::=
+  MachineSteps_FastStepsAndStepDiet.StepFast.step_core_of_stepfast segs R F pc fc rv m ro.
+Local Ltac MachineStepsAndNumberGoals.Step.zstep ::= MachineSteps_FastStepsAndStepDiet.StepFast.zstep_of_stepfast.
+
+Local Ltac StepFAndExecF.StepF.step_core segs RNG R F pc fc rv m ro ::= StepFAndExecF.StepF.step_core_of_stepf segs RNG
+  R F pc fc rv m ro.
+Local Ltac StepFAndExecF.StepF.zstep ::= StepFAndExecF.StepF.zstep_of_stepf.
+
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require ZifyLit.
+Local Ltac ZifyLit.zify_pre_extra ::= RunDraw.atop_facts.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -19,7 +67,7 @@ Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Local Ltac solve_load ::= first [ solve_load_base | solve_load_sh0 | solve_load_image ].
 Local Ltac acc_hint ::= acc_hint_sh.
 
-  (* the 1.3.1 register homes of ALL moved to 1.4 by tools/regmap_text_gr.py (t0>a7 t1>t2 t2>t1 a7>t0) *)
+  (* the 1.3.1 register homes of ALL moved to 1.4 (t0>a7 t1>t2 t2>t1 a7>t0) *)
 Lemma zbv8_congr : forall x y, (x - y) mod 256 = 0 -> Z_to_bv 8 x = Z_to_bv 8 y.
 Proof.
   intros x y H. apply bv_eq. rewrite !Z_to_bv_unsigned. unfold bv_wrap, bv_modulus. change (2 ^ Z.of_N 8) with 256.
@@ -61,16 +109,7 @@ Lemma srlw_small' : forall a b, 0 <= a < 2147483648 -> 0 <= b < 32 ->
   bv_swrap 32 (Z.shiftr (bv_wrap 32 a) (b mod 32)) = Z.shiftr a b.
 Proof. intros a b Ha Hb. unfold bv_wrap, bv_modulus. change (2 ^ Z.of_N 32) with 4294967296. apply srlw_small; assumption. Qed.
 
-Ltac cell_of_bytes bs ::=
-  lazymatch bs with
-  | le8 ?v => constr:(C8 v)
-  | le4 ?v => constr:(C4 v)
-  | le2 ?v => constr:(C2 v)
-  | [?b] => constr:(C1 b)
-  | le1 (zxb ?b) => constr:(C1 b)
-  | le1 ?v => constr:(C1 (Z_to_bv 8 (bv_unsigned v)))
-  end.
-
+Ltac cell_of_bytes bs ::= LB_WSlot_general.ItA_fill.cell_of_bytes_of_ItA_fill bs.
 Section CANSEC1. Context {rc : runConstT}.
 Section P.
   Variables (RNG : footprint) (FR : bvmap 5 word) (fc : bv 32) (gp tp : word).
@@ -80,11 +119,8 @@ Section P.
   Hypothesis C : itc ty lf lo codes nx bits cf wf.
 
   Notation LP := (S + 168 + 2 * lo).
-  Notation cntAr := (cntA lf lo codes).
   Notation mx := (mxA lf lo codes).
-  Notation mn := (mnA lf lo codes).
   Notation rt := (rootA lf lo codes bits).
-  Notation work1Ar := (work1A lf lo codes wf).
   Notation w1 := (arr_get (work1A lf lo codes wf)).
   Notation X := (itm_ctx ty (lensA lf) lo nx rt mx).
   Notation MST := (mst SP SPA S F PB LP gp tp FR fc rt mx).

@@ -24,7 +24,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1v YB1q YF0
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AGif0reply DGbase DGgi DGgm.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AGif2reply ImgBaseDG DMspec.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.AGif2reply A.ImgBaseDG A.DMspec.
 Open Scope Z_scope.
 
 Section a. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.

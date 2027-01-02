@@ -1,12 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the reserved-region ledger); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10: the cf twin of cgif's ledger lemma YG0j.v anon_grant_facts, over WfP_cf / ALedger_cf, for
-   the event-free allocator instance (generic: no image, no unit numeral). Text taken by path from port-reply's,
+   the event-free allocator instance (generic: no image, no unit numeral). Text taken by path from a Theorem Labs lane's,
    proofs/plugin-hostd/fuzz_reply/lib/A/AFiacf.v:83-159 (XcfFinish), module
    paths fuzz_reply -> fuzz_preset; no other change. The proof is YG0j.v:299-367 with three changes: ALedger_cf's
    fields, the secondary sizes from YG08cf.sec_extents_sizes64P_cf, and the hole case (a cf class may carry ONE hole,
-   the zero-length sentinel (EXH_HOLE, 0) (YG01cf.v:45-47), which covers no address). The zify flag is set LOCALLY
+   the zero-length sentinel (EXH_HOLE, 0) (YG01cf.v:47-49), which covers no address). The zify flag is set LOCALLY
    here, so it does not leak into importers. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.

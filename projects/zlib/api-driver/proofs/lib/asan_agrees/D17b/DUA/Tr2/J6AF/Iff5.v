@@ -1,0 +1,2 @@
+(*          for             (claim             ), option (B): the re-export of the split of J6AF/Iff5 (base edition         ): a MOVE; this part holds no declaration of its own. Every declaration keeps its name and statement; the full paths move to Iff5dc. / Iff5dct. (Iff11's four qualified names are re-pointed in its own edition). *)
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.J6AF Require Export Iff5dc Iff5dct.

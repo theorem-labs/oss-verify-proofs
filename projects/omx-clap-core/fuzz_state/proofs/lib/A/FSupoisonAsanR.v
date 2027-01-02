@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AE2q.v, with its module paths changed, names TfibSyms -> BoxregSyms and its addresses moved to libreac/fuzz_boxreg's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/A/AE2q.v, with its module paths changed; 96 of its 126 lines of code are new or changed and 130 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* fuzz_state image A (fuzz_state.asan): the __asan_memcpy walk under the ARU invariant (lib/A/FSupoison.v), any U
    (POISON-U lane; the statement is lib/A/FSupoisonU.v aintrin_realizesU OCpy at A's PC_memcpy 0x51d20): the walk's
    REGION CONDITION as one named lemma, plus the transfers the walk needs between the two readings of memory.
@@ -62,7 +64,7 @@ Open Scope bv_scope.
 Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 (* SINK GUARD (a Theorem Labs lane 02:29Z): a SUCCESS here (the build errors naming this line) means a WRONG sink instance resolved. *)
-Fail Definition probe_SK : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI16.sink_head := _.
+Fail Definition probe_SK : OSSVerify.Common.Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI14.sink_syms := _.
 Module FSP := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.FSupoison.
 Section f. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.

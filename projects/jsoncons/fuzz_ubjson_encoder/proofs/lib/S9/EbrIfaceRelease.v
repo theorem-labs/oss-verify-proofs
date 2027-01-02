@@ -1,14 +1,15 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require BvWfKernel.
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.jsoncons.fuzz_ubjson_encoder.images Require Import AsanUbsan.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import PropExec CatSim StoreOk AsanAcct HeapIface HeapIfaceA HeapIfaceAEx ArtMem EbtLeaf EbtPoison ArtRuns ArtRunsMem EbtCls EbtFp EbtDepot ArtBridge EbrInv EbtLift
-     EbrFsInv EbrFsInvLaws EbrIfaceLaws EbrInvFrame EbrIfaceFrame.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import HeapIfaceAEx ShadowRLawsB.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.PropExec S8.CatSim S8.StoreOk S8.AsanAcct S8.HeapIface S8.HeapIfaceA S8.HeapIfaceAEx S8.ArtMem S9.EbtLeaf S9.EbtPoison S8.ArtRuns S8.ArtRunsMem S9.EbtCls S9.EbtFp S9.EbtDepot S8.ArtBridge S9.EbrInv S9.EbtLift
+     S9.EbrFsInv S9.EbrFsInvLaws S9.EbrIfaceLaws S9.EbrInvFrame S9.EbrIfaceFrame.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.HeapIfaceAEx S8.ShadowRLawsB.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Require OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.L5FastLia. Require OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.L5FastLiaT. Local Ltac lia := L5FastLiaT.plia1.

@@ -169,7 +169,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import ExecF RngBytes.
 (* The image: [IMG_LO, IMG_HI) of lib/A/Prog/ImgBounds.v, the page-rounded span of the PT_LOAD segments of rsegs
    (lib/A/Img0.v; lib/AZ/AsanW/AImg.v a_seg_flags: [0x10000, 0x30000) [0x30000, 0x9e000) [0x9e000, 0xa1000)
    [0xa1000, 0x5fe000)), and its length IMG_LEN as lib/A/Prog/rng_asan.v writes it. *)
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Export ImgBounds.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Export B.Prog.ImgBounds.
 Notation IMG_LEN := (IMG_HI - IMG_LO).
 
 (* The shadow of [p, p + n) as whole aligned 8-byte shadow words (the instrumented checks and the runtime load

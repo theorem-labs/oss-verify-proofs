@@ -17,7 +17,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require RttRunsA RttRun
 Import ListNotations.
 Local Open Scope Z_scope.
 
-Module CMem := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Mem.
+Module CMem := OSSVerify.Common.CJ.Lib.Mem.
 
 Lemma rce_slot : forall segs m x y v, x = y -> CMem.bytes_at segs m x (CMem.le8 v) -> LMem.bytes_at segs m y (LMem.le8 v).
 Proof. intros segs m x y v -> H. exact H. Qed.

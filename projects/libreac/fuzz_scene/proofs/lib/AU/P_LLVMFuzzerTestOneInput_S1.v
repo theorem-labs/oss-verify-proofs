@@ -10,6 +10,7 @@
    The asan twin of this segment is a working branch (lib/A/P_LLVMFuzzerTestOneInput_S1.v),
    whose walk shape (MAIN at the call, three one-word stack regions, the NULL refutation) this file mirrors. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -21,16 +22,16 @@ From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YN3v YI04 Y
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YCbq YC5d.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import Reusable.YCbq AU.YC5d.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YG0q YG0s.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YO09 YE00.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YE01 YCbp.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import Reusable.YE01 AU.YCbp.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YL08.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Prog Require Import SceneBlock SceneTM.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import PaTable PaSym PaStep PaRun PaShadow PaJournal.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow AU.Prog.PaJournal.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import SceneSyms SceneList SceneAddr ScenePa SceneImg.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import ScenePaLib SceneBase SceneFrame SceneRo.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import AU.Prog.ScenePaLib AU.Prog.SceneBase AU.Prog.SceneFrame A.Prog.SceneRo.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import YC1g YC1h YC45 YC4b YC88.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import P_LLVMFuzzerTestOneInput_ctx P_LLVMFuzzerTestOneInput_seg.
 Import ListNotations.

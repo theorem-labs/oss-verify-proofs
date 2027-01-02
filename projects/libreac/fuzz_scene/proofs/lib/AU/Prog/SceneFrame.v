@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YC44.v for libreac/fuzz_scene's program walk: the listing's names are ssym; uar_got_regionP is the side-stack flag's GOT slot, object 0; PALibF holds fuzz_scene.asan-ubsan's side-stack entries for frame classes 1, 2 and 8 and the separation of its two GOT slots (objects 1 and 0), the shadow-base cell (object 16) and the side-stack flag cell; palf_got_uar and palf_uar_img are lemmas from PALib (flag cell object 17, image end 0x5f9000) in place of fields; module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: copied by path from a Theorem Labs lane's proofs/libreac/fuzz_grant/lib/A/Prog/GrantFrame.v (a working branch) for libreac/fuzz_scene's program walk; the module path and the listing's names changed. PALibF holds fuzz_scene.asan-ubsan (sha256 e98b1ed286c1aa5c3d558cb2069011d2413d58b2122f741531364382a528833f)'s side-stack entries for the frame classes 1, 2 and 8 (the classes its three fake-stack functions use: reac_ctrl_parse 1, check_step 2, LLVMFuzzerTestOneInput 8) in place of fuzz_grant's 0, 1, 2 and 4, and the separation of objects 1, 0, 16 and the flag cell. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From Stdlib Require Import FunctionalExtensionality.
@@ -12,16 +13,16 @@ BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0j YK0s.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP01 YP00 YP0i YCbn.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YN3v YI04.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import PaStep.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import A.Prog.PaStep.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YG0v.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YCbq.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import Reusable.YCbq.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YG0s.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YM05.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import PaRun PaShadow SceneSyms ScenePa PaJournal ScenePaLib YC1g.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import A.Prog.PaRun A.Prog.PaShadow AU.Prog.SceneSyms AU.Prog.ScenePa AU.Prog.PaJournal AU.Prog.ScenePaLib AU.Prog.YC1g.
 (* palf_sm8 binds the class-8 helper to a Theorem Labs lane's per-unit constant, not to the shared field
    pc_stack_malloc (as_code B) 8: scene's only Tfib_code (A/AF0l.v:12) has cid 8 = 0, so the field form makes
    PALibF unsatisfiable (a review ruling, 2026-10-29 00:47Z, option (a)). The value, 0x3f438 =

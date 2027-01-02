@@ -36,12 +36,12 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Prog Require SegInstA LLVMFuzze
 Open Scope Z_scope.
 
 (* The guard: the plain build's sink hints are out of the way (paths in full: lib/U/Reusable has modules of the same
-   short names, YI16, YI5b and YI5c). *)
+   short names, YI5b and YI5c). *)
 #[local] Remove Hints OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable.YI5b.src0_sink_head : typeclass_instances.
 #[local] Remove Hints OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable.YI5c.src0_sink : typeclass_instances.
 
 (* What a bare `sink_head` resolves to in this file: the ASan image's own head. *)
-Definition sk_probe : OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable.YI16.sink_head := _.
+Definition sk_probe : OSSVerify.Common.Reusable.YI16.sink_head := _.
 Lemma sk_probe_is_asan : sk_probe = AE2k.tfib_sink_head.
 Proof. reflexivity. Qed.
 

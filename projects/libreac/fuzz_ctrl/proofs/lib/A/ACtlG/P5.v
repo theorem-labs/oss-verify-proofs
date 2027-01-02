@@ -114,7 +114,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgWorldShadow A.ProgWorl
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.BzBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require ExecF MState Regs6ss Mem Frame Step Cells PropExec
   RngBytes.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.rng_asan A.Prog.asan_memset_c A.Prog.ImgBounds.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.rng_asan A.Prog.asan_memset_c B.Prog.ImgBounds.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.asan_memset_cF A.Prog.asan_memsetF A.Prog.memset.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.Seg.P5 A.Prog.Seg.P5F.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ACtlG.Kit.
@@ -349,8 +349,8 @@ Proof.
   (* ---- the footprint and its ten premises ---- *)
   set (RNG := A.ProgBridge.RNG_W (lib.Reusable.YA0n.w_H W3)) in *.
   assert (Gby : lib.Lib.RngBytes.rng_bytes RNG) by apply A.ProgBridge.rng_bytes_RNG_W.
-  assert (Gimg : lib.Lib.ExecF.rng RNG A.Prog.ImgBounds.IMG_LO
-                   (A.Prog.ImgBounds.IMG_HI - A.Prog.ImgBounds.IMG_LO))
+  assert (Gimg : lib.Lib.ExecF.rng RNG B.Prog.ImgBounds.IMG_LO
+                   (B.Prog.ImgBounds.IMG_HI - B.Prog.ImgBounds.IMG_LO))
     by (apply A.ProgBridge.rng_of_visible; apply A.ProgBridge.img_vis_W).
   (* the frame's bytes and its shadow bytes *)
   destruct (A.ProgWorldVisFrame.frame_vis B LAWS ly3 S3 W3 mem3 md3 6 (ACtlCut.c_fpos cx)

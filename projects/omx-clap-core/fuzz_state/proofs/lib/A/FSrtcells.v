@@ -3,7 +3,7 @@
    The start-up facts themselves are S0-native, in lib/A/FSrtcellsS0.v: fs_shadow_syms_of (FSH_Base.FsShadowSyms from
    ACeg.TfibLib) and fs_rt_vals (the cells of FSstrlen.fs_rt_rest as val_mem facts, from AR's ARm and TfibSyms).
    This file keeps only what needs the Bz view:
-   - fs_rt_cells_of: FSstrlen.FsRtCells B (lib/A/FSstrlen.v:588-589) from fs_rt_vals. The C8 bridge is
+   - fs_rt_cells_of: FSstrlen.FsRtCells B (lib/A/FSstrlen.v:591-592) from fs_rt_vals. The C8 bridge is
      FSstrlen.ro_c8_of_val_mem; the C1 bridge (a 1-byte val_mem value) is ro_c1_of_val_mem below. Bz's ImageA.asegs and
      AB1v.tfibsegs are the same segments (FSbz_str.mbyte_mrd holds by reflexivity).
    - The string contracts without the two premises: fs_strlen_realizesU_s, fs_memchr_realizesU_s (ACeg.TfibLib B in
@@ -14,10 +14,10 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.Mem.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.Lib.Mem.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.ImageA.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.Cells.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.Step.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.Lib.Cells.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.Lib.Step.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.A.R_m2s.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.FSbz_str.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.FSstrlen.
@@ -37,8 +37,8 @@ Fail Definition probe_SK : Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : Reusable.YI14.sink_syms := _.
 
 Module BI := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.ImageA.
-Module BC := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.Cells.
-Module BSt := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.Step.
+Module BC := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.Lib.Cells.
+Module BSt := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.Lib.Step.
 Module BR := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.A.R_m2s.
 Module FSS := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.FSbz_str.
 Module FSL := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.FSstrlen.

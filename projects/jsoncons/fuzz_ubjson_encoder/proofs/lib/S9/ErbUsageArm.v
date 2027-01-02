@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require BvWfKernel.
 
@@ -7,9 +8,9 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr.
 From OSSVerify.jsoncons.fuzz_ubjson_encoder.images Require Import AsanUbsan.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import AsanAcct.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import PropExec ShapeAlg SpinAlg Spec SymExec2 SymExec2Sound SymRun SymDrive SymDriveX HeapIface HeapIfaceA HeapIfaceAEx IcptIfaceAB0 LibIface LibIfaceAB
-  DrvKitA As0DrvKitA Eb0DrvEntry Eb0Drv_defs Eb0DrvLib Eb0DrvStdio Eb0DrvA ErbDrvE2 ErbMainPhaseA ErbDrvMain ErbDiagArmRefuse ErbDiagStrK ErbDiagArmOpen ErbDiagArmUsage ErbUsageEntry.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.AsanAcct.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.PropExec S8.ShapeAlg S8.SpinAlg S8.Spec S8.SymExec2 S8.SymExec2Sound S8.SymRun S8.SymDrive S8.SymDriveX S8.HeapIface S8.HeapIfaceA S8.HeapIfaceAEx S9.IcptIfaceAB0 S8.LibIface S8.LibIfaceAB
+  S8.DrvKitA S8.As0DrvKitA S9.Eb0DrvEntry S9.Eb0Drv_defs S9.Eb0DrvLib S9.Eb0DrvStdio S9.Eb0DrvA S9.ErbDrvE2 S9.ErbMainPhaseA S9.ErbDrvMain S9.ErbDiagArmRefuse S9.ErbDiagStrK S9.ErbDiagArmOpen S9.ErbDiagArmUsage S9.ErbUsageEntry.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Open Scope Z_scope.

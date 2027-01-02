@@ -2,11 +2,12 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (MID_FINS computed in the build by the walk itself, in place of the recorded final state HPMF). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.fast_float.from_chars.lib.Common Require Import FxLin FxCore FxFacts FxPlan.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require Import FxChDen FxChain FxChMain.
-From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require Import AcAst AcSubst.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require Import AAC.AcAst AACB.AcSubst.
 From OSSVerify.Proofs.fast_float.from_chars.lib.M4HB Require HarnChain HarnSubCh HarnMain HarnPM2 HarnCertLib HarnCrlsCert_G HPT_G.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require AsanCallTP.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require AsanCallTP.

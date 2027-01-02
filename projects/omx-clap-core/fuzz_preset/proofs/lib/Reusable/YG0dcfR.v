@@ -3,7 +3,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YGcfRealloc.v, with its module names changed; 56 of its 99 lines of code are new or changed and 96 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YG0dcfR.v (the cf layer of record, field round 3 + the hull round + pf_ial_apart_t), module paths changed; the preset-side hunks kept on top are listed in the round6g report. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* The cf call forms under the re-hide (F1 priming row R1, the layer source; TkSecLink, 2026-10-30).
+(* The cf call forms under the re-hide (F1 priming row R1, the layer source; a Theorem Labs lane, 2026-10-30).
 
    The free path can hide shadow pages again (the secondary recycle's madvise, F1 core YA0nH / YG0dH /
    YGcfRehidePost), so a caller that binds across a free needs the free contract in the primed form: the

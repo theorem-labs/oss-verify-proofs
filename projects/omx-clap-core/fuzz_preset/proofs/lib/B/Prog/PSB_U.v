@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/A/AE2y.v, with its module paths and module names changed; 2069 of its 2189 lines of code are new or changed and 584 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 (* fuzz_preset lib/B, parse_string on image B (asan-ubsan build): the \u STRETCH of the walk, psb_u_holdsP / psb_u_holds.
    rule 24: proves no function (kind: segment lemma). psb_u_holdsP proves PSB_Base.v's psb_seg_uP (the \u escape at
    PSB_U) at an ABSTRACT memory invariant P with srr_inv_laws segs P and srr_inv_call segs P (the stretch crosses the kit-text
@@ -46,7 +48,7 @@
    characters 34 / 92 / 117, the code-point constants 0, 1024, 55296, 56319, 56320, 57343, 57344, 65535, 65536,
    1114111, -56613888 (pair_cp's additive constant) and its 2 ^ 64 residue 18446744073652937728, -1024 and its residue
    18446744073709550592, -57344, 32 / 101 / 91 / 113 / 114 (decode constants), 256 (byte range).
-   SECTION HYPOTHESES: LAWS, TL, PST_ok, HHEX4, HPUTU (the internal file STRETCH-BRIEF.md's texts), ZSA, IMGV (PSB_Src.v's, verbatim);
+   SECTION HYPOTHESES: LAWS, TL, PST_ok, HHEX4, HPUTU (the internal working note's texts, not in this delivery), ZSA, IMGV (PSB_Src.v's, verbatim);
    inside Section pu only: P, PLAW (srr_inv_laws segs P), PCALL (srr_inv_call segs P), which psb_u_holdsP quantifies. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation FunctionalExtensionality.
@@ -84,6 +86,8 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- pure layer: the text after a backslash-u, decode's and scan's one step (PjGrammar) ---- *)
 Lemma psu_skipn_cons : forall {A : Type} (l : list A) n b, nth_error l n = Some b -> skipn n l = b :: skipn (S n) l.
 Proof. intros A l. induction l as [|x l IH]; intros [|n] b H; cbn in *; try discriminate; [injection H as ->; reflexivity | apply IH; exact H]. Qed.
@@ -205,7 +209,7 @@ Variable SK : YI16.sink_head.
 #[local] Notation ps_gptp := (ps_gptp (L := B_prog_listing) (PA := PSB_PAImg)).
 #[local] Notation ps_dec_rel := (ps_dec_rel (L := B_prog_listing) (PA := PSB_PAImg)).
 
-(* ---- the Section hypotheses (the internal file STRETCH-BRIEF.md; ZSA / IMGV are PSB_Src.v's, BParseString's agreement) ---- *)
+(* ---- the Section hypotheses (the internal working note, not in this delivery; ZSA / IMGV are PSB_Src.v's, BParseString's agreement) ---- *)
 Hypothesis LAWS : AR_laws_x segs B ARx cf_head.
 Hypothesis TL : PALib (L := B_prog_listing) (PI := PI_prog_B) B.
 Hypothesis PST_ok : forall a, Exists (in_zr a) prh_pst -> in_img segs a /\ ~ Exists (in_zr a) (as_owned_static B).
@@ -214,7 +218,7 @@ Hypothesis HPUTU : tput_utf8_specX (PI := PSB_PrhImg) (L := B_prog_listing) (PA 
 Hypothesis ZSA : forall q m, In (q, m) (as_zero_shadow B) -> q mod 8 = 0 /\ m mod 8 = 0.
 Hypothesis IMGV : psb_img_shadow_vis ARx.
 
-(* ---- THE GENERIC INVARIANT (the internal file GP-BRIEF.md; a Theorem Labs lane 12:18Z / 12:22Z): every proof below is over an ABSTRACT P with
+(* ---- THE GENERIC INVARIANT (the internal working note, not in this delivery; a Theorem Labs lane 12:18Z / 12:22Z): every proof below is over an ABSTRACT P with
    its run laws PLAW and its call law PCALL (the stretch crosses the kit-text calls hex4 and put_utf8, whose m-form posts give
    the memnorm keep); the top (BParseString's) instantiates P once per record as PS_Gen's ps_mn D. ---- *)
 Section pu.
@@ -2404,7 +2408,7 @@ Qed.
 End runs.
 End pu.
 
-(* ---- THE STRETCH AT A GENERIC INVARIANT P (the internal file GP-BRIEF.md): the old premise at psb_seg_freeP P, the conclusion
+(* ---- THE STRETCH AT A GENERIC INVARIANT P (the internal working note, not in this delivery): the old premise at psb_seg_freeP P, the conclusion
    psb_seg_uP P; srr_inv_laws and srr_inv_call (the stretch crosses the kit-text calls hex4 and put_utf8) ---- *)
 Theorem psb_u_holdsP : forall CTX CW (P : (word -> option byte) -> Prop),
   srr_inv_laws segs P -> srr_inv_call segs P ->

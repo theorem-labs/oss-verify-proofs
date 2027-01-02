@@ -20,7 +20,7 @@
    The traps of RT_pf_vf.v's header hold here unchanged: every A_img_vsn fact is rewritten to `asegs` (RT_pf_kit.v
    segs_vsn) before it meets an A_img goal, cell facts stay in their own tree, and the destination's disjunctions are
    hidden from lia behind RT_pf_kit.v's `hid`. *)
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz Require BvWfKernel.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require A.Bz.BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -52,7 +52,7 @@ Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.GK.G_pop_arg.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.GXK.G_printf_core_common.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.GXK.G_vfprintf_snf.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.GXAK.VfprintfCall.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.RT_gxak_eq.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A.RT_gxak_eq.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.RT_pf_vf.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
@@ -80,7 +80,7 @@ Module GPAK := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.GK.G_pop_arg.
 Module GIFK := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.GXK.G_printf_core_common.G_printf_iface.
 Module GVFK := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.GXK.G_vfprintf_snf.
 Module VFCK := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.GXAK.VfprintfCall.
-Module EQ := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.RT_gxak_eq.
+Module EQ := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A.RT_gxak_eq.
 Module PF := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.RT_pf_vf.
 
 (* the symbol-map numerals (sym_vf_img, sym_vf_vsn), the FILE-layout crossing (snf_file_eq) and the args_ok crossing

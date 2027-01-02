@@ -30,6 +30,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_pin/lib/A/PPgMain0.v, with its module paths and numbers changed; 387 of its 446 lines of code are new or changed and 228 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_codec/lib/A/Prog/owed_counter_text_A_pre.v, with its module names changed; 170 of its 217 lines of code are new or changed and 399 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: norm_ss brings the symbolic state to normal form before the next steps read it. *)
 (* owed_counter_text at image A: the release from 0x84174 with a0 = 18446744073709551605 (the frame's shadow marked, its header word
    written, its flag byte cleared and the frame given back), the epilogue and the return. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
@@ -217,6 +218,7 @@ lazymatch type of HS with st_ok _ ?Ev ?ssv ?msv =>
           evalE AG; unfold SB; repeat split; oc_dl)) as HS1;
   clear HS; rename HS1 into HS end.
 pose proof HJ as HJn. clear HJ. rename HJn into HJ.
+norm_ss HS.
 Time aj_run_flag_sh tfibtbl_lib_ok HS HJ.
 - lia.
 - apply (cw_awrf_flag_front _ _ _ _ _ _ _ _ _ _ 87%nat (flag_addr ly3 1 pos)); [reflexivity | | cbn; lia | cbn; lia | oc_awr].

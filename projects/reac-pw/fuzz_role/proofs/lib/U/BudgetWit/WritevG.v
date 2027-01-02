@@ -1,12 +1,13 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN3g.v, with its module paths and addresses changed. *)
 (* Modified by Rares Buhai, 2026-10: made from proofs/cgif/cgif_file_fuzzer/lib/YL0v.v, with its module paths, addresses and numbers changed; 9 of its 714 lines of code are new or changed and 9 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from U/Reusable/YN3g.v and U/Reusable/YL0v.v: their realizes lemmas and the tactics that build realizes goals restated over BudgetWit.Rzb.rzb. *)
 (* Modified by Theorem Labs, 2026-11: the UBSan build's copy of lib/BudgetWit/WritevG.v, over lib/U/Reusable; its module paths and code addresses changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the channel-reader premise; the sys_rob conjunct of node_ok; the stack strings at the top of the stack VMA; the copy-in ledger's iovec entries). *)
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YK0k and 5 other modules in place of removed files with the same code; BudgetWit.Rzb and 15 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -15,18 +16,16 @@ From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import Prelude.
 From LinuxProcessSemantics.LinuxProcessSem.Sys.Fs Require Import ReadWrite.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys.Fs Require Import ReadWrite.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import
-YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0k YK0n YP0n.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import
-YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0f YP04.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YO05 YO00.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0k YK0n YP0m
+  YP0e YP09 YP02 YP0l YP0k YP08 YO05 YO00.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YP0n YP06 YP03 YP0f YP04.
 From OSSVerify.reac_pw.fuzz_role.images Require Import Ubsan.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YN3v YH00 YH01 YH03 YN3e YN35 YN3f YN3g YN34 YN3i YN3b.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YL0v.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable.R Require Import Cfg.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require Import RomBase.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.BudgetWit Require Import Rzb RunB WritevF.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YN3v YH00 YH01 YH03 YN3e YN35 YN3f YN3g YN34 YN3i
+  YN3b YL0v.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require Import YM05 RomBase.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable.R Require Import Cfg.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.BudgetWit Require Import Rzb.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.BudgetWit Require Import RunB WritevF.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.

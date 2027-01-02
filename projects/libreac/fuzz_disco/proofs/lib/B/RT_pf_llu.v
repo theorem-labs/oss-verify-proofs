@@ -10,7 +10,7 @@
      word 2^64 - 1, at a concrete reader, is inside FF_pcomK PK (RT_pf_sh.v), its argument fits (FMpfStep.v
      pf_arg_fit), and the scan accepts it with RT_pf_sh.pc_cinK as its coverage. Every part is closed by
      computation; nothing in the witness is abstract. *)
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz Require BvWfKernel.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require A.Bz.BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Reusable Require Import YG0d YG0f YG0n YG0v.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Reusable Require Import YF0x.

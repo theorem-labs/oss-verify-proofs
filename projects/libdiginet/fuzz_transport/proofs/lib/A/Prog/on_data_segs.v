@@ -9,7 +9,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require Import on_dat
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require Import
 on_data_seg_head on_data_seg_sc on_data_seg_acks on_data_seg_dup on_data_seg_set on_data_seg_ka on_data_seg_ntc
 on_data_seg_ncall on_data_seg_rel.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink_laws : typeclass_instances.

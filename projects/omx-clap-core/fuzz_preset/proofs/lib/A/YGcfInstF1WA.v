@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
-(* Theorem Labs, 2026-10-30 (lane F1 of the generic cf instance layer; integrator ReallocPrimary).
+(* Theorem Labs, 2026-10-30 (lane F1 of the generic cf instance layer; a Theorem Labs lane).
    SATISFIABILITY WITNESSES at preset's REAL image A (A', the #102 pin fuzz_preset.asan
    1be0f53d96cb), for the image and contract hypotheses of the cf layer's errno / depot / enqueue files, taken by path into
    lib/Reusable (YGcfInstErrno / YGcfInstDepot / YGcfInstEnq, copies of lane F1's files, provenance line in each).  The twin of c5's

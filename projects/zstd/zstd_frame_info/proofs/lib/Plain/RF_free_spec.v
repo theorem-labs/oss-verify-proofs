@@ -1,5 +1,6 @@
 (* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (rauxv_ok_pres_B re-proved for the startup auxv premise rauxv_ok, now stated over the launch values). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
@@ -15,7 +16,7 @@ From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Malloc Require Import MallocKit_B
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Plain Require Import RMallocRep RMallocTree RMallocKit_B RMallocKit_B2 RMalloc_iface RF_ntf RF_free_K RF_free.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Malloc Require MallocFacts_inv.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Malloc Require MallocFacts_inv3.
-From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Plain Require Import RunDraw.
+From OSSVerify.Proofs.zstd.zstd_frame_info.lib Require Import Ubsan.RunDraw.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.

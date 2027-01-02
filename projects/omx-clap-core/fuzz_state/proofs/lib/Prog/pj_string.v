@@ -13,8 +13,16 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Spec Require Import PjTree.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import Ledger PjStruct ReaderRes.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import memset_c fuzz_strdup_c pj_string_c.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Local Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition SD_RET : Z := 0x148d0.
 Definition EMPTY_STR : Z := 0x102f5.
 Definition sarg (s : Z) : Z := if s =? 0 then EMPTY_STR else s.
@@ -829,31 +837,32 @@ Proof.
       assert (O1 : outside [(spZ regs + -32, spZ regs); (v, v + 56)] a) by (cbn [outside]; unfold spZ in *; lia).
       pose proof (KindBGlue.mbyte_munch (ms_segs B) _ mem m1 a MU1 ltac:(lia) O1) as E1.
       pose proof (writable_munch (ms_segs B) _ mem m1 a MU1 ltac:(lia) O1) as W1.
-      pose proof (HFR a ltac:(left; lia)
-        ltac:(intros Ho; pose proof (mr_owned_low _ _ (aa_laws API) _ _ _ _ _ HM Ho); lia)
-        ltac:(intros Ho; pose proof (mr_owned_low _ _ (aa_laws API) _ _ _ _ _ HM' Ho); lia)
-        ltac:(unfold scratch_k; rewrite SP1; unfold ALLOC_STACK, spZ in *; lia)
-        ltac:(unfold strdup_writes; intros [Hs'|(Hr & Hr')]; [destruct (STAT a Hs'); lia|
-               destruct RESB as [R0|(Lo & Hi & _)]; [contradiction|lia]])) as [E2 W2].
+      pose proof (HFR a ltac:(left; (clear - Ha; lia))
+        ltac:(intros Ho; pose proof (mr_owned_low _ _ (aa_laws API) _ _ _ _ _ HM Ho); (clear - Ha H; lia))
+        ltac:(intros Ho; pose proof (mr_owned_low _ _ (aa_laws API) _ _ _ _ _ HM' Ho); (clear - Ha H; lia))
+        ltac:(unfold scratch_k; rewrite SP1; unfold ALLOC_STACK, spZ in *; (clear - NS; lia))
+        ltac:(unfold strdup_writes; intros [Hs'|(Hr & Hr')]; [destruct (STAT a Hs'); (clear - CV Ha H0; lia)|
+               destruct RESB as [R0|(Lo & Hi & _)]; [contradiction|(clear - Hi Ha Hr'; lia)]])) as [E2 W2].
       assert (O3 : outside [(v + 16, v + 24)] a) by (cbn [outside]; lia).
       pose proof (KindBGlue.mbyte_munch (ms_segs B) _ mem' m3 a MU3 ltac:(lia) O3) as E3.
       pose proof (writable_munch (ms_segs B) _ mem' m3 a MU3 ltac:(lia) O3) as W3.
-      split; [rewrite E3, E2, E1; reflexivity | tauto]. }
+      split; [rewrite E3, E2, E1; reflexivity | (clear - W1 W2 W3; tauto)]. }
     split.
     { intros a Ha NOWN NS NE. unfold scratch_k in NS. unfold pj_string_writes in NE. pose proof (ILa a Ha) as Hlo.
       assert (O1 : outside [(spZ regs + -32, spZ regs); (v, v + 56)] a) by (cbn [outside]; unfold spZ in *; lia).
       pose proof (KindBGlue.mbyte_munch (ms_segs B) _ mem m1 a MU1 ltac:(lia) O1) as E1.
       pose proof (writable_munch (ms_segs B) _ mem m1 a MU1 ltac:(lia) O1) as W1.
       pose proof (HFR a ltac:(right; exact Ha) (NOWN _ _ _ _ MR1) (NOWN _ _ _ _ HM')
-        ltac:(unfold scratch_k; rewrite SP1; unfold ALLOC_STACK, spZ in *; lia)
-        ltac:(unfold strdup_writes; intros [Hs'|(Hr & Hr')]; [tauto|
+        ltac:(unfold scratch_k; rewrite SP1; unfold ALLOC_STACK, spZ in *; (clear - NS; lia))
+        ltac:(unfold strdup_writes; intros [Hs'|(Hr & Hr')]; [(clear - NE Hs'; tauto)|
                destruct RESB as [R0|(Lo & Hi & NI)]; [contradiction|]];
-              apply (NI (a - (res - 16))); [lia|]; replace (res - 16 + (a - (res - 16))) with a by lia; exact Ha))
+              apply (NI (a - (res - 16))); [(clear - Hr'; lia)|]; replace (res - 16 + (a - (res - 16))) with a by
+              (clear; lia); exact Ha))
         as [E2 W2].
       assert (O3 : outside [(v + 16, v + 24)] a) by (cbn [outside]; lia).
       pose proof (KindBGlue.mbyte_munch (ms_segs B) _ mem' m3 a MU3 ltac:(lia) O3) as E3.
       pose proof (writable_munch (ms_segs B) _ mem' m3 a MU3 ltac:(lia) O3) as W3.
-      split; [rewrite E3, E2, E1; reflexivity | tauto]. }
+      split; [rewrite E3, E2, E1; reflexivity | (clear - W1 W2 W3; tauto)]. }
     split.
     { intros p n i Hin Hin' Hi NE. unfold pj_string_writes in NE.
       destruct (mr_blocks _ _ (aa_laws API) _ _ _ _ p n i HM Hin Hi) as (_ & Lo & Hi2 & _).

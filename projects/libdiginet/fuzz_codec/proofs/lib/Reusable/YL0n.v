@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YL0n.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput and its premises; the top-anchored stack strings; the CONFIG_RSEQ auxv layout; the vvar/vDSO pages; the reserved ledger with the vvar/vDSO pair; the channel-reader premise of fdchan; the mmap-base premise; the section variables its proofs use). *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -47,7 +48,7 @@ Proof using Hceil Hlau Hsp Hva Hve Hvl.
 intros G t HG. unfold stack_anchored. rewrite HG. unfold ANCH_MAIN.
 pose proof (YM05.ceil_le_top _ Hceil) as Hle. rewrite stack_max_size_val in Hle.
 pose proof (LF inp mbase sp brk rnd Hsp Hva Hve Hvl Hlau) as L. unfold SP_LO, SP_HI in L.
-(* [AUXV_BYTES] takes the run's rseq flag now (YP08.v:67), so it is an opaque application
+(* [AUXV_BYTES] takes the run's rseq flag now (YP08.v:69), so it is an opaque application
    and [lia] needs its range; the gap term was always opaque the same way. *)
 pose proof (YP08.auxv_bytes_range (kb_rseq (in_kernel inp))) as HAB.
 pose proof (YP08.yp_gap_range argv envp) as HGP.

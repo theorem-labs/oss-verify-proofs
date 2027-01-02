@@ -3,7 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YP0n.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed si_wmem, node_chk_cfg, node_chk, rz_alt3, rz_chk1, rz_chk1_silent and 45 more; added pend_mem_ext, pend_cstr_ext, pend_oci_ext, rob_pend, rob_pend_mf, rz_silent and 4 more); internal commit ids in comments replaced by public commits or removed. *)
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Reusable.YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -11,10 +12,10 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import DispatchCompute.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK16 YK0n YK11 YK0i YK0h YK14 YK0v YK0p YK02 YK15.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YM00.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.Z Require Import Placement.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.R Require Import Place Cfg.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK16 B.Reusable.YK0n B.Reusable.YK11 B.Reusable.YK0i B.Reusable.YK0h B.Reusable.YK14 B.Reusable.YK0v B.Reusable.YK0p B.Reusable.YK02 A.Reusable.YK15.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YM00.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.Z.Placement.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.R.Place B.Reusable.R.Cfg.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require Import RomBase RomWritev.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 (* Not imported: its page_round_up_Z_aligned would shadow the one this file uses. *)

@@ -2,8 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/openssl/bndiv/lib/A/F_memset.v, with its module paths and addresses changed; 2 of its 33 lines of code are new or changed and 201 lines of the source are left out. *)
-(* Modified by Theorem Labs, 2026-10: relocated from plugin-hostd/fuzz_reply (a working branch 86b50358d34) to libreac/fuzz_boxreg.asan-ubsan by symbol + offset pairing (port_addr_check 5033540ba83b predict mode; boxreg's interceptor and runtime code is instruction-for-instruction fuzz_reply's modulo numerals): 2 address numeral(s) rewritten, module paths changed (this image's tree is lib/B). *)
-(* Ported from: a working branch 840c4afa7e2 proofs/omx-clap-core/fuzz_state/lib/A/Bz/A/F_memset.v.
+(* Modified by Theorem Labs, 2026-10: relocated from plugin-hostd/fuzz_reply to libreac/fuzz_boxreg.asan-ubsan by symbol + offset pairing (port_addr_check 5033540ba83b predict mode; boxreg's interceptor and runtime code is instruction-for-instruction fuzz_reply's modulo numerals): 2 address numeral(s) rewritten, module paths changed (this image's tree is lib/B). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Ported from: proofs/omx-clap-core/fuzz_state/lib/A/Bz/A/F_memset.v.
    Changes (a Theorem Labs lane, 2026-10-29): module path fuzz_state -> fuzz_reply; 2 fuzz_state.asan address numerals moved to
    fuzz_reply.asan (2 code, 0 data cell), each paired by code (instruction by instruction, pc-relative
    fields masked) or, for a data cell, by the auipc pair that loads it (table: lib/A/RT_gxa_mem_Tbl.v); 0 geometry
@@ -15,7 +16,7 @@
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib Require Import Tac Arr.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import A.Bz.Lib.Tac A.Bz.Lib.Arr.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib Require Import ImageA.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

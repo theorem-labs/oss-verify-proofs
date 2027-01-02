@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to the model, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma rkeep_DI, which no proof uses, is taken out; comments that say nothing
+   about the proof are taken out. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import base decidable list.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Run.
@@ -19,16 +21,11 @@ Open Scope Z_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
 Module OL := OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.FlLibStmtU.
-(* kitfix4 alias stage: Module OZ := OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.ZlibStmtBase expanded *)
-(* kitfix4 alias stage: Module OX := OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.ExSmallIface expanded *)
 Module ZI := OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel.ZIface.
-(* kitfix4 alias stage: Module ZD := OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel.Deflate expanded *)
 Module ZDS := OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel.DeflateState.
 Module ZIS := OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel.InflateState.
-(* kitfix4 alias stage: Module ZSY := OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel.InflateSync expanded *)
 Module ZHF := OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel.HarnessFacts.
 Module ZPG := OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel.Prog.
-(* kitfix4 alias stage: Module ZRC := OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel.InflateRc expanded *)
 
 Section GR.
 Variables x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 : word.
@@ -59,10 +56,6 @@ Lemma rkeep_FL_KEEP : forall (R R' : bvmap 5 word), OL.rkeep R R' OL.FL_KEEP ->
   OP.getr R' 22 = OP.getr R 22 /\ OP.getr R' 23 = OP.getr R 23 /\ OP.getr R' 24 = OP.getr R 24 /\ OP.getr R' 25 = OP.getr R 25 /\
   OP.getr R' 26 = OP.getr R 26 /\ OP.getr R' 27 = OP.getr R 27.
 Proof. intros R R' K. unfold OL.rkeep, OL.FL_KEEP in K. repeat split; apply K; cbn [In]; auto 16. Qed.
-Lemma rkeep_DI : forall (R R' : bvmap 5 word), OL.rkeep R R' [3; 4; 24; 25; 26; 27]%bv ->
-  OP.getr R' 3 = OP.getr R 3 /\ OP.getr R' 4 = OP.getr R 4 /\
-  OP.getr R' 24 = OP.getr R 24 /\ OP.getr R' 25 = OP.getr R 25 /\ OP.getr R' 26 = OP.getr R 26 /\ OP.getr R' 27 = OP.getr R 27.
-Proof. intros R R' K. unfold OL.rkeep in K. repeat split; apply K; cbn [In]; auto 10. Qed.
 (* 1.4 UBSan: deflateInit2_ saves and restores s7 (x23), so fl_di keeps only 3, 4, 24..27 *)
 Lemma rkeep_DIu : forall (R R' : bvmap 5 word), OL.rkeep R R' [3; 4; 24; 25; 26; 27]%bv ->
   OP.getr R' 3 = OP.getr R 3 /\ OP.getr R' 4 = OP.getr R 4 /\

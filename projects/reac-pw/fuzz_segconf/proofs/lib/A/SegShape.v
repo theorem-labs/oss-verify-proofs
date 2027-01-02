@@ -5,5 +5,8 @@
    realization of SPECX at that shape is the plain side of the ASan agreement. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YO09.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import ZTraceSpec AgreeShape.
+(* The files above load the UBSan build's instance of sink_head (U/Reusable/YI5b.v). No ASan proof may get it. *)
+#[global] Remove Hints OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable.YI5b.src0_sink_head
+  : typeclass_instances.
 
 #[export] Instance seg_shape : lib_shape := ag_shape checksum_shape.

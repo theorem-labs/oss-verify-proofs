@@ -25,7 +25,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Rt Require RtNumber.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require __intscan_c.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Prog.__intscan_c.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Prog.strtol_wrap_sb.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Spec.CType.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.U.Spec.CType.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.A.I_atoiw.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.A.I_strtolw.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.A.I_strtolfix.
@@ -37,7 +37,7 @@ Open Scope Z_scope.
 
 Module PIS := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog.__intscan_c.
 Module AIS := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Prog.__intscan_c.
-Module ACT := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Spec.CType.
+Module ACT := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.U.Spec.CType.
 Module SBP := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Prog.strtol_wrap_sb.
 Module IA := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.A.I_atoiw.
 Module ISW := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.A.I_strtolw.

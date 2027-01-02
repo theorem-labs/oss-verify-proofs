@@ -1,4 +1,4 @@
-(* Reply image row img-errnonst-B (a Theorem Labs lane's REPLY-IMG-ROWS.md (sha256 a33a582e3ffd; internal record); CF-UNIT-HYPS.md:36 (sha256 77b3f94c95d2; internal record)).
+(* Reply image row img-errnonst-B (a Theorem Labs lane's working note, not in this delivery (sha256 a33a582e3ffd; internal record); a working note, not in this delivery (sha256 77b3f94c95d2; internal record)).
    errno_nstatic_t at reply image B, as a CLOSED lemma over the unit's own TfibSyms tables (lib/B/YD2l.v TfibB:
    as_errno := TFIB_ERRNO :25, as_owned_static := Tfib_owned_static :36, both lib/B/YF0m.v).
    The cf layer's name is not in this tree yet, so the statement is the UNFOLDED text of

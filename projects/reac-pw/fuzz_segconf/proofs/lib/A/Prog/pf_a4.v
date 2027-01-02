@@ -39,6 +39,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/reac_box_catalogue.v, with its module paths and module names changed; 824 of its 867 lines of code are new or changed and 410 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Prog/pf_a10b_b.v, with its module paths and module names changed; 567 of its 617 lines of code are new or changed and 817 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* Segment A4 of the walk of reac_segconf_parse_file on reac-pw/fuzz_segconf's ASan image A
    (fuzz_segconf.asan 0x87a78): from the cut DONE (0x88bb8, lib/A/Prog/pf_pieces.v PF_DONE) to the return
    (0x88c64). It proves pf_pieces.v's S_A4, that is H_DONE at every FP state: from INV_DONE the walk reaches
@@ -82,7 +83,7 @@
      ML   : model_laws (as_universe B)        (aj_stack_free_cls_atS's ml_stack_free; check_round_trip.v:164)
    pf_pieces.v's list (:681-682) also names astack_free_law and frame_flag_lawP for A4: they are the laws of the
    INLINE release (0x88c18-0x88c20), which is dead here, so this proof does not take them (the contract's own
-   note N1, reac_segconf_parse_file_c.v:97-100, says the same). ML is discharged at the pinned image by
+   note N1, reac_segconf_parse_file_c.v:100-103, says the same). ML is discharged at the pinned image by
    SegRecRest.seg_model_laws (listing stage 2), as fuzz_command's closing files discharge it by
    CmdRecRest.cmd_model_laws. No SSPX, VRO or ROMV: the segment re-establishes no pf_obj and calls no refuse.
 

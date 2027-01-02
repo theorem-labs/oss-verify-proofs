@@ -1,9 +1,11 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: MemNorm in place of a removed file with the same code; 1 comment reworded. *)
 From Stdlib Require Import ZArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Sem.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame FP.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U Require MemNorm.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib Require MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Pod Require Import Nearest.
 Import ListNotations.
 Open Scope Z_scope.
@@ -51,7 +53,7 @@ Open Scope Z_scope.
       floatditf_contract (CJ/RL/G/C_floatditf.v; key 0x7f000900 -> 0x14c04);
       subtf3_contract (CJ/RL/G/G_subtf3.v; key 0x1bc70 -> 0x14d28; with addtf3_spec_c, fe_getround_spec_c and
         fe_raise_inexact_spec_c; it takes stk (sp' - 48) sp' with sp' = sp - 48, mem_inv and frm0).
-    The walk reaches them through U/CJBridge.v as the plain walk does through CJBridge.v (evt_bridge, MS_eq, mkR_eq,
+    The walk reaches them through CJBridge.v, as the plain walk does (evt_bridge, MS_eq, mkR_eq,
     ret_pc_eq, frm0_iff, stk_iff, munch_iff, wmono_iff, mem_inv_to_cj / mem_inv_of_cj with MemNorm.task_mem). The
     trap checks need, besides the plain walk's value facts, f128_ge d C2 = 1 for d >= C1 (check 2) and the bounds
     -2^31 <= t <= 2^31 (checks 3 and 4).

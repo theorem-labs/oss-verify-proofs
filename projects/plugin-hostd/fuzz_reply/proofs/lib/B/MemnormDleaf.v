@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/MemnormDleaf.v (c5 + memnorm; file sha256 b9c6a5ed87b3) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; taken by path: no numeral of it names an image address, none changed. *)
 (* Modified by Theorem Labs, 2026-10: relocated from lib/A/MemnormDleaf.v (file sha256 0c06f5b03fe2) onto plugin-hostd/fuzz_reply's asan-ubsan image (unstripped fuzz_reply.asan-ubsan, sha256 3389287e1d61; pin 10ffb5f9202a) by alreloc ced0368250cb6538 (A -> B, direct map 541d2a13b9d2): 0 numerals moved; module paths lib.A -> lib.B and the image twins A<r> -> Y<r>. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10 (task MEMNORM): the Deallocate arm leaf with memnorm kept, image-free (as DGleafE.v).
    rule 24: no function proved (kind: leaf definition and bridges).
    - [dealloc_leaf_raw_eem]: DGleafE.dealloc_leaf_raw_ee (DeallocG.dealloc_leaf_raw plus errno on the raw memory and on
@@ -21,7 +22,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YK04 Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG00 YG0a YG01 YG04 YG03 YG0f YG0v YG0n YG0d YG0s YG0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import DeallocG.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ImgBaseDG.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.ImgBaseDG.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require ErrnoG DGleafE MemnormT.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05.
 Import ListNotations.

@@ -22,6 +22,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YGcallMxmn.v, with its module paths and module names changed; 948 of its 1094 lines of code are new or changed and 2183 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/Cno102B_E0.v, with its module names and addresses changed; 850 of its 951 lines of code are new or changed and 993 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: a name is unfolded through the goal, not in the hypothesis, so that the kernel
+   does not compute the unfolded side. *)
 (* fuzz_preset, image B' (#102 pins: asan-ubsan sha256 d663f82d7f488d30, unstripped twin c90d4fa54d43160b):
    SEGMENT CB3 Init of the re-walk of check_no_overread (cno, entry B' 0x819f0 = slot 201 of the whole-program
    listing). Lane R7-4 / CB3 (a Theorem Labs lane; #102 plan, the internal file PLAN-cno-caw-102.md sections 5.0 / 5.2, row
@@ -316,6 +318,7 @@ Lemma cnb3_hs_call : forall (W : world SEGS) fxk regs mem md Q off off' s,
 Proof.
 intros W fxk regs mem md Q off off' s Hpl Ho -> HK.
 pose proof (@pa_B_ok _ _ PA) as (HB0 & HB1 & _). pose proof cnb3_off as HO.
+revert Hpl; unfold B_prog_tpi_cno; intros Hpl.
 pose proof (cert_slot asym (clookup pa_tbl) VAL SIGMA B_prog_listing pa_cert (CNB_OFF + off) (PCall s 1%bv) Hpl)
   as (Hck & _ & _).
 unfold pi_slot_check in Hck. cbv zeta in Hck.

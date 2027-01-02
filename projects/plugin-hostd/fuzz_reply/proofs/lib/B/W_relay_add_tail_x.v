@@ -9,7 +9,7 @@
    0x82c18-0x82c3c (the eight saved registers from the frame) and the return: ra_post_x's fd >= 0 arm.  No trap edge
    in this segment.
    Donor: lib/B/W_relay_add_tail.v (pb_ra_tail, the AR walk, a working branch; removed
-   from this tree by KF-COUNT #4; its machine-code account holds unchanged), converted by
+   from this tree by a Theorem Labs lane #4; its machine-code account holds unchanged), converted by
    route (b) (CONVERSION.md sha256 1015972e02a9; internal record), as image A converted its relay_add (lib/A/W_relay_add.v, the
    room form): afn_pre / ajournal_gx / the run chain to their _x twins (Hp after S, Hp' after S'), cgif's laws al_*
    to AR_laws_x's alx_*, the unlock rule to aunlock_realizes_x, wake to wk_spec_x.  Section hypotheses: the donor's,
@@ -78,7 +78,7 @@ Hypothesis HG : gx_ok SEGS B (RA_G RG).
 Hypothesis HWK : forall a, rg_wake RG + 4 <= a < rg_wake RG + 8 ->
   in_img SEGS a /\ ~ Exists (in_zr a) (as_owned_static B) /\ ~ (as_errno B <= a < as_errno B + 4).
 Hypothesis HNROM : forall a, inG (RA_G RG) a -> ~ in_rom SEGS a.
-(* the live-state meter does not see the fake stack: a set_fs costs nothing (KF-COUNT #4's text) *)
+(* the live-state meter does not see the fake stack: a set_fs costs nothing (a Theorem Labs lane #4's text) *)
 Hypothesis MO_FR : forall s f, mo_le MT s (set_fs f s) 0.
 Hypothesis HV3 : VAL (A_OBJ 3) = rg_lock RG.
 Hypothesis HRGA : ra_aligned RG.
@@ -406,7 +406,7 @@ split; [destruct HSEAT as (f & ->); exact (MO_FR Sc f)|].
 split; [exact HBL|]. split; [exact HPR|]. split; [exact HERRw | exact HSEAT].
 Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): this segment at a world relation R, over the cut interface's R forms
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): this segment at a world relation R, over the cut interface's R forms
    (W_relay_add_cut_x.v Section cR): its runs and branches at their G twins, the call steps at R, the strict callees
    and the return lifted.  At the cf instance R := wle' SEGS RZ_cf. *)
 Section cR.

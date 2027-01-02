@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Theorem Labs, 2026-10 (lane RealSegA, a working branch; plan row (b)): the PRIMED free composition of the cf
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
+(* Theorem Labs, 2026-10 (a Theorem Labs lane, a working branch; plan row (b)): the PRIMED free composition of the cf
    layer, beside YGcfMallocCompose's released one, for the units' free instances under the re-hide.  rule 24: no
    function proved (kind: a composition of contracts over an abstract walk).
 
@@ -135,7 +136,7 @@ Proof. intros ARX K [WCALL _] WRET. exact (Build_wrap_free_walk_cf_rh ARX K WCAL
 
 Theorem afree_realizes_cf_rh_of_parts_m : forall (ARX : ARXh_t segs) (K : Kfree_t segs),
 ARX_ARcf segs B ARX ->
-(* the unit's two image rows behind arodata_ok_cf's keep (YG0ncf.v:611 / :613) *)
+(* the unit's two image rows behind arodata_ok_cf's keep (YG0ncf.v:612 / :614) *)
 relro_seg_t segs -> errno_relro_t B ->
 adealloc_realizes_raw_cf_em_m_rh segs B atpD ARX ->
 wrap_free_walk_cf_rh ARX K ->

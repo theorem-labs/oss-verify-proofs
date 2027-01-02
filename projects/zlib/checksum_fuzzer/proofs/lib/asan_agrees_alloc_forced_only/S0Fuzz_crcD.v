@@ -1,22 +1,42 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: in this library, its Require sentence loads AS/CatSim.v in place of CatSim.v,
+   which is deleted; each AS/ file differs from the deleted file of the same name only in a comment and, for CatSim and
+   ExitSim, in loading the AS/ files of this group; lia's entry points first run ZArithSel's hypothesis selection (Local
+   redefinitions after its Requires); Proof using lines that clear unused section variables on 7 section lemmas and
+   its redefinition of zify's division flag made Local. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import Src_zlib_checksum_fuzzer_repro.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only Require Import
-  PropExec CatExec CatSim SeqExec StepTac Hoare WalkTac StoreOk Frame RefMemcpyLib AgentLib SumWalkTac
-  FuzzLib FuzzZ FuzzCk FuzzMem S0FuzzBase S0Fuzz_code FuzzCrcLib S0Fuzz_crcA S0Fuzz_crcB.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only Require PropExec
+  WalkBasicsAndTraceLemmas_SeqExec.
+Import OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec
+  WalkBasicsAndTraceLemmas_SeqExec.CatExec. From
+    OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AsanTraceLemmas_Writes.
+Import AsanTraceLemmas_Writes.CatSim. From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only
+  Require WalkBasicsAndTraceLemmas_StepTac
+  Hoare WalkBasicsAndChecksumLemmas StoreOk WalkBasics TraceLemmas_Files FuzzLib FuzzZ FuzzCk FuzzMem S0FuzzBase
+  S0Fuzz_code FuzzCrcLib PlainCrcWalks.
+Import WalkBasicsAndTraceLemmas_SeqExec.SeqExec WalkBasicsAndTraceLemmas_StepTac.StepTac
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Hoare WalkBasicsAndChecksumLemmas.WalkTac
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.StoreOk WalkBasics.Frame
+  WalkBasics.RefMemcpyLib TraceLemmas_Files.AgentLib WalkBasicsAndChecksumLemmas.SumWalkTac FuzzLib FuzzZ FuzzCk
+  FuzzMem S0FuzzBase S0Fuzz_code FuzzCrcLib PlainCrcWalks.S0Fuzz_crcA PlainCrcWalks.S0Fuzz_crcB.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only Require Import LiaFast.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.cks Require Import CkTables CkModel CkMathCrc.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
 Open Scope Z_scope.
-Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 #[local] Opaque ctab btab crc_byte.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_fast).
 Section FXG. Context {fx : FPState}.
 
 Section CRCD.
@@ -33,7 +53,7 @@ Section CRCD.
   Ltac zbv := apply (f_equal (fun z : Z => Z_to_bv 64 z)); lia.
   Ltac post := repeat split; gres; rwR; first [ reflexivity | assumption | zbv | lia | solve_kb ].
   Lemma rng32_64 : forall x, 0 <= x < two32 -> 0 <= x < two64.
-  Proof. intros. lia. Qed.
+  Proof using . ltac2:(PinC.pin_clear [@Himg]). intros. lia. Qed.
   Ltac crc_rng := first [ assumption | apply crc_byte_range; crc_rng | apply crc_bytes_range; crc_rng
                          | apply rng32_64; crc_rng | lia ].
 
@@ -68,7 +88,7 @@ Section CRCD.
       /\ getr r 15 = Z_to_bv 64 1 /\ getr r 12 = Z_to_bv 64 (n - 1) /\ getr r 14 = Z_to_bv 64 (crc_byte c (BA a))
       /\ getr r 16 = Z_to_bv 64 ((a + 1) mod 4)
       /\ lkeeps KB regs r.
-  Proof.
+  Proof using fx m rom adr0 len0 Himg Hrd. ltac2:(PinC.pin_clear [@fx; @m; @rom; @adr0; @len0; @Himg; @Hrd]).
     intros regs c a n R10 R11 R13 R15 R12 R14 Hc Ha Hn.
     destruct (rd1 m adr0 len0 Hrd a Ha) as (b & Hb & Eb).
     eexists. split.
@@ -98,7 +118,7 @@ Section CRCD.
       /\ getr r 12 = Z_to_bv 64 (n - Z.of_nat k)
       /\ getr r 14 = Z_to_bv 64 (crc_bytes c (bl BA a k))
       /\ lkeeps KB regs r.
-  Proof.
+  Proof using fx m rom adr0 len0 Himg Hrd Ha0. ltac2:(PinC.pin_clear [@fx; @m; @rom; @adr0; @len0; @Himg; @Hrd; @Ha0]).
     induction k as [|k IH]; intros regs c a n R10 R11 R13 R15 R12 R14 Hc Ha Hak Hn Hmod Hal.
     - exfalso. apply Hmod. apply (proj2 (align4_zero a)). exact Hal.
     - destruct (al_step regs c a n R10 R11 R13 R15 R12 R14 Hc ltac:(lia) ltac:(lia))
@@ -138,7 +158,7 @@ Section CRCD.
       /\ getr r 12 = Z_to_bv 64 (n - align4 a)
       /\ getr r 14 = Z_to_bv 64 (crc_bytes c (bl BA a (Z.to_nat (align4 a))))
       /\ lkeeps KB regs r.
-  Proof.
+  Proof using fx m rom adr0 len0 Himg Hrd Ha0. ltac2:(PinC.pin_clear [@fx; @m; @rom; @adr0; @len0; @Himg; @Hrd; @Ha0]).
     intros regs c a n R10 R11 R12 R14 Hc Ha Han Hn.
     pose proof (align4_range a) as Har. pose proof (Z.mod_pos_bound a 4 ltac:(lia)) as Hm4.
     destruct (Z.eq_dec (a mod 4) 0) as [Hz | Hnz].
@@ -180,7 +200,7 @@ Section CRCD.
     getr regs 12 = Z_to_bv 64 n -> getr regs 14 = Z_to_bv 64 c -> 0 <= n < two64 ->
     exists r, msteps RSEGS (mkst regs (0x14614 : word) m rom) (mkst r (0x14638 : word) m rom)
       /\ BK regs r c a n.
-  Proof.
+  Proof using fx m rom. ltac2:(PinC.pin_clear [@fx; @m; @rom; @Himg]).
     intros regs c a n R10 R11 R12 R14 Hn.
     pose proof (mulhu_range n MAGIC20 ltac:(lia) ltac:(unfold MAGIC20; lia)) as Hm.
     eexists. split.
@@ -205,7 +225,7 @@ Section CRCD.
       /\ getr r 6 = Z_to_bv 64 (a + 20 * Z.of_nat (Z.to_nat (n / 20 - 1)))
       /\ getr r 13 = Z_to_bv 64 (n / 20 * -20) /\ getr r 12 = Z_to_bv 64 n /\ getr r 10 = Z_to_bv 64 CTAB
       /\ lkeeps KB regs r.
-  Proof.
+  Proof using fx m rom. ltac2:(PinC.pin_clear [@fx; @m; @rom; @Himg]).
     intros regs c a n R10 R11 R12 R14 Hn Hb.
     destruct (blks_calc regs c a n R10 R11 R12 R14 Hn) as (r1 & M1 & S10 & S11 & S12 & S14 & S6 & S13 & S16 & S15 & K1).
     pose proof (Z.div_le_upper_bound n 20 n ltac:(lia) ltac:(lia)) as Hq1.
@@ -231,7 +251,7 @@ Section CRCD.
       /\ getr r 11 = Z_to_bv 64 a
       /\ getr r 13 = Z_to_bv 64 (n / 20 * -20) /\ getr r 12 = Z_to_bv 64 n /\ getr r 10 = Z_to_bv 64 CTAB
       /\ lkeeps KB regs r.
-  Proof.
+  Proof using fx m rom. ltac2:(PinC.pin_clear [@fx; @m; @rom; @Himg]).
     intros regs c a n R10 R11 R12 R14 Hn Hb.
     destruct (blks_calc regs c a n R10 R11 R12 R14 Hn) as (r1 & M1 & S10 & S11 & S12 & S14 & S6 & S13 & S16 & S15 & K1).
     eexists. split.

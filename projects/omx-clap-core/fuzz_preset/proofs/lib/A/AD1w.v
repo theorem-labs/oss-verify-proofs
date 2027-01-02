@@ -1,8 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD1w.v, with its module paths changed; its address literals moved to omx-clap-core/fuzz_preset's ASan build where h-mani-a2's maps/reloc-cgif-preset.A.tsv maps them; the literals it does not map are still cgif_file_fuzzer.asan's (listed in the commit that moved them). *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD1w.v, with its module paths changed; its address literals moved to omx-clap-core/fuzz_preset's ASan build where a Theorem Labs lane's maps/reloc-cgif-preset.A.tsv maps them; the literals it does not map are still cgif_file_fuzzer.asan's (listed in the commit that moved them). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the model's channel reader that fdchan asks for beside the descriptor (cs_ok's co_rdr, proved at the launch)). *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -19,7 +21,7 @@ Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
 Section c. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {LS : lib_shape}.
 Variable B : asyms.
-(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:209-210): entry-draw top,
+(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (common/Reusable/YP08.v): entry-draw top,
    the run's own [kb_rseq] flag, and the execfn.  Every Prop below therefore carries the draw.
    Shape copied from the in-tree ported donor AD1v.v:33-34 / YL0q.v Section b: binders
    [sp brk mbase] .. [inp] .. [a0 p] .. [rnd], premises
@@ -28,7 +30,7 @@ Variable B : asyms.
    [entry_stack_fits] is DROPPED rather than kept: it is implied by [entry_launch_ok_va]
    ([entry_launch_ok_va_fits], 75d69e00 Run.v:3718-3722).  MEASURED: this file consumed it
    nowhere -- grep for [entry_stack_fits] over AD1w.v returns no hit.  Firing control for
-   that zero: the same query fires on AD2i.v:264 and AD2i.v:754, two genuine direct
+   that zero: the same query fires on AD2i.v:265 and AD2i.v:755, two genuine direct
    consumptions, in a section that is not one of these Props. *)
 #[local] Notation ELV sp rnd a0 p inp xw xd :=
 (YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp)) [a0; p] (in_envp inp) (in_execfn inp) xw xd).
@@ -62,7 +64,7 @@ bv_unsigned (ew E A_BUF) = sptr_addr B ly pb /\ bv_unsigned (ew E A_LEN) = dlen 
    EXISTENTIALLY here instead of becoming a fourteenth parameter: the arity is unchanged and
    every one of those call sites still typechecks.  Providers have the draw in hand, so the
    witness is free; consumers that merely re-frame the fact ([AD2g]) [destruct] and re-[exists].
-   MEASURED that no consumer needs the concrete draw: in AD27's [fw_leaf] (AD27.v:791-796)
+   MEASURED that no consumer needs the concrete draw: in AD27's [fw_leaf] (AD27.v:817-820)
    this conjunct is bound as [HR] and never used again in the proof body.  Firing control for
    that zero: the same scan over the same body finds [HAR], [HTOP] and [HFI] used repeatedly. *)
 (exists rnd : EntryDraw, runs_at (bv_unsigned sp) (mrestrict (w_H W) (ms_mem ms))

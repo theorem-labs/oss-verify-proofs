@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: copied from simdjson/fuzz_minifyimpl's proofs/lib/Ubsan/RF_main_B2.v: module paths and target names, 19 image addresses for simdjson/fuzz_utf8's ubsan binary; as in that file, ported to LPS 727298f3: the section also takes the run's launch class, the stack image is pimg under the launch_ok premise, the argv pointers come from the launch's layout, and the stack region's lower bound is 4 MiB below the entry sp instead of 8 MiB; taken from projects/simdjson/fuzz_minifyimpl/proofs/lib/Ubsan/RF_main_B2.v, lines 7-260. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool Permutation Strings.String.
@@ -15,7 +16,7 @@ From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Malloc Require Import MallocBlocks 
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Ubsan Require Import RMallocRep RMallocTree RMalloc_iface PU_iface PIosX_iface RDriver_iface RDriver_facts RDriver_kit RDriver_ctx RF_main_A RF_main_B1.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Ubsan Require RMalloc_ifaceP.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Spec Require Import Prelim STree Malloc Monad Stdio Driver PState ProgP.
-From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Ubsan Require Import RunDraw.
+From OSSVerify.Proofs.simdjson.fuzz_utf8.lib Require Import Plain.RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.

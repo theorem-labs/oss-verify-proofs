@@ -10,7 +10,7 @@
    discharged at the ASan instance A_img (RT_IImgA.v:96) on the pinned fuzz_reply.asan.
 
    This file proves no new function.  It composes three proofs that are already in the tree:
-   - c-asan-rt's Bz interceptor walk of ___interceptor_strnlen 0x424c4 (lib/A/Bz/A/I_strnlen.v:104 istrnlen_spec,
+   - a Theorem Labs lane's Bz interceptor walk of ___interceptor_strnlen 0x424c4 (lib/A/Bz/A/I_strnlen.v:104 istrnlen_spec,
      relocated by R1Str), which calls REAL(strnlen) = musl strnlen 0x96e48 (I_strnlenw.v:81 musl_strnlen_spec);
    - its two section hypotheses: rip_stmt (lib/A/Bz/A/R_isPoisoned.v:299 rip_proof) and memchr_stmt
      (lib/A/FRsl.v:76 mch_proof);
@@ -30,7 +30,7 @@
      0x42190  __interceptor_trampoline_strnlen  (fuzz_reply.nm.txt (sha256 fbd46584a9a4; internal record); the A_img row KV 0x21920 0x42190)
      0x424c4  ___interceptor_strnlen            (the target of the j at 0x42190; istrnlen_spec's entry pc)
    The memcpy and memset contracts (CopyCall.v:29, SetCall.v:28) are discharged in RT_gxa_calls_mem.v, over
-   c-asan-rt's interceptor walks relocated (lib/A/Bz/A/I_memcpy.v, I_imemset.v). *)
+   a Theorem Labs lane's interceptor walks relocated (lib/A/Bz/A/I_memcpy.v, I_imemset.v). *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.

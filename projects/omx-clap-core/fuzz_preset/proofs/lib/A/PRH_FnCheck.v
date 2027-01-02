@@ -1,5 +1,5 @@
 (* This file carries the kit's text of the HPOS premise of tcheck_as_written_specX (the unit
-   owner's ruling D2, 21:54Z) and of the re-hiding move for its six crossing texts (`PRIMED-SHAPES.md (sha256 9e4880d18317; internal record)`
+   owner's ruling D2, 21:54Z) and of the re-hiding move for its six crossing texts (`a working note, not in this delivery (sha256 9e4880d18317; internal record)`
    sec. 2.3-2.8): tparse_noting, tcheck_no_overread, tcheck_as_written, tcheck_reject_clean_starved, tround_trip_text
    and tcheck_round_trip conclude SRr' segs RZ_cf; their posts (fpostFbm / fpostFm) are AFTER-FREE-ONLY families,
    already at wle' segs RZ_cf in PRH_Base.v.
@@ -20,7 +20,7 @@
    its entry state on both images: A 0x81f78, B 0x82084), check_no_overread's three copy mallocs, and the rest - comes
    from P8's preset_room through the driver's slot (the driver-contract owner).
    NOT HERE: LLVMFuzzerTestOneInput, whose statement is the driver-contract owner's preset_lib_contract_x (lib/A/PresetCfnA.v); its
-   callee interface (afn_spec_cf, PresetCfnA.v:1025-1036) takes these texts: the same pre (afn_pre + the universe closure
+   callee interface (afn_spec_cf, PresetCfnA.v:1027-1038) takes these texts: the same pre (afn_pre + the universe closure
    + frames bound + read-only view + live room + room_live_cf + own pre) and post (the journal post with Hp in Q).
    IMAGE-PARAMETRIC: the image is the listing class (YC4aP PAImg L); each entry is pa_sigma AS_<fn>; no image constant.
    ALLOCATOR-PARAMETRIC: ARx is an explicit argument.
@@ -463,7 +463,7 @@ Definition ck_out_ok (STK : Z) (ly : alayout) (S : astate) (W : world segs) (reg
    NAMED FACT F-DEAD (why the REAL-STACK case is not admitted; the B' walker's G9, checked 2026-10-29): the only caller
    handing these texts a doc is LLVMFuzzerTestOneInput, and its fk = 0 arm (doc on the real stack) is UNREACHABLE.
    (1) The frame-area call is made: AR_const_law (alx_const: rd32 (as_uar_cell B) 1; A 0xaa8c0) takes the option
-   word's beqz past the real-stack skip. (2) It returns a frame: the engine's aj_stack_malloc_at_x (YGcallSx.v:67,
+   word's beqz past the real-stack skip. (2) It returns a frame: the engine's aj_stack_malloc_at_x (YGcallSx.v:159,
    S1) under count_cid 1 (frames S) < fs_frames 1 - at the entry frames S = [], so
    count_cid 1 [] = 0 < 8192 - gives a0 = frame_addr lyc 1 pos with (1, pos) in frames S2. (3) The frame is not 0:
    AR_frames_law_x (alx_frames) gives in_app (frame_addr lyc 1 pos) (fs_frame_bytes 1), and in_app starts with
@@ -659,7 +659,7 @@ Definition tparse_noting_specX (CTX0 : list (list Z)) : Prop :=
      above name; pj_parse is paid from it. A caller with no position (check_no_overread) pays it from its own, a
      caller with one from the run's count (lib/A/PresetHullPay.v hull_budget_of_room_pos) *)
   PresetHullBudget.hull_budget S (PresetReqAt.parse_evs ReaderRes.jr_strtod tb []) ->
-  (* the re-hiding move (PRIMED-SHAPES.md (sha256 9e4880d18317; internal record) sec. 2.3); fpostFbm is already at wle' *)
+  (* the re-hiding move (a working note, not in this delivery (sha256 9e4880d18317; internal record) sec. 2.3); fpostFbm is already at wle' *)
   SRr' segs YGcfRehidePost.RZ_cf W (cfg_at segs (pa_sigma AS_parse_noting) regs mem md)
     (* PLAIN POST, not the window form (the B' walker's simplification that goes with the parameter removal): only doc
        is written and it lies in the caller's FAKE frame, so no fwin obligation reaches the three callers. *)
@@ -1121,7 +1121,7 @@ Definition tcheck_no_overread_specX (CTX0 : list (list Z)) : Prop :=
   (* UNIV-END, CLOSED (it asked the universe for the cursor end of a FRESH buffer this call allocates itself, its
      three padded () copies, src-102/new:531-535): the closure's clause 4b holds the cursor free's trace at every
      word, so pj_parse's text takes no membership of the end and nothing is owed here. *)
-  (* the re-hiding move (PRIMED-SHAPES.md (sha256 9e4880d18317; internal record) sec. 2.4); fpostFbm is already at wle' *)
+  (* the re-hiding move (a working note, not in this delivery (sha256 9e4880d18317; internal record) sec. 2.4); fpostFbm is already at wle' *)
   SRr' segs YGcfRehidePost.RZ_cf W (cfg_at segs (pa_sigma AS_check_no_overread) regs mem md)
     (fpostFbm B ARx SK (YCbqGwild.wbudget [] (prh_wk F_check_no_overread))
       STK_check_no_overread [] regs ly S Hp W mem md (fun ly' S' Hp' W' regs' mem' md' =>
@@ -1348,14 +1348,14 @@ Definition tcheck_as_written_specX (CTX0 : list (list Z)) : Prop :=
      hull_budget_of_room_pos), so the post states no use *)
   PresetHullBudget.hull_budget S [PresetReqAt.HMal (size + 1); PresetReqAt.HFr (size + 1)] ->
   (* HPOS (the unit owner's ruling D2, 21:54Z, option (a); the shape of the slice walker's
-     the internal file CAW-STANDIN-TABLE.md, its HPOS row and closing paragraph): THE RUN POSITION AT ENTRY, whose next event is
+     the internal working note, not in this delivery, its HPOS row and closing paragraph): THE RUN POSITION AT ENTRY, whose next event is
      expected ()'s scratch malloc, in a run of at most 4 calls. It is NOT a consequence of the other premises (none
      names a run position). The hull at this call's allocator calls comes from THE HULL BUDGET above, not from it
-     (caw_pre_hull with PresetHullPay.hull_ok_of_budget, Caw102A_WA0.v:453-457 / :479-483). The caller supplies it:
+     (caw_pre_hull with PresetHullPay.hull_ok_of_budget, Caw102A_WA0.v:459-463 / :485-489). The caller supplies it:
      the driver walk of LLVMFuzzerTestOneInput at its check_as_written call (Ent102L3A.v:435 / Ent102L3B.v:446) through
-     Ent102OfPost.tcheck_as_written_grantX_of_post (Ent102OfPost.v:651-657), from Ent102GrantA.tcheck_as_written_grantX's
+     Ent102OfPost.tcheck_as_written_grantX_of_post (Ent102OfPost.v:652-658), from Ent102GrantA.tcheck_as_written_grantX's
      run, position and `(length rp_os <= 4)%nat` (Ent102GrantA.v:172, :182-185); caw_pre (Caw102A_Base / Caw102B) carries
-     it as a conjunct. The text is proved at drv3_check_as_written_A / _B (Ent102DrvTopA3.v:625 / Ent102DrvTopB3.v:479). *)
+     it as a conjunct. The text is proved at drv3_check_as_written_A / _B (Ent102DrvTopA3.v:627 / Ent102DrvTopB3.v:481). *)
   (exists (rp_sm : list Z -> Z * Z) (rp_x : list Z) (rp_os : list (option nat * option nat * option nat)) (rp_i : nat)
      (rp_H0 : list Z) (rp_hist : list YG00.chunk),
      (length rp_os <= 4)%nat /\ PresetRoomPos.iface_room_pos rp_sm rp_x rp_os rp_i rp_H0 rp_hist S /\
@@ -1369,7 +1369,7 @@ Definition tcheck_as_written_specX (CTX0 : list (list Z)) : Prop :=
      incomplete, because a text's arms are a PARTITION.
      THE CONDITION, now that g_own_ran_out has its generated row (Batch 1): r = out_of_memory () at new:574, and the
      ledger is unchanged (ran stays 0), so r = 1 exactly when expected ()'s scratch was refused (noted, own' = 1). *)
-  (* the re-hiding move (PRIMED-SHAPES.md (sha256 9e4880d18317; internal record) sec. 2.5); fpostFm is already at wle' *)
+  (* the re-hiding move (a working note, not in this delivery (sha256 9e4880d18317; internal record) sec. 2.5); fpostFm is already at wle' *)
   SRr' segs YGcfRehidePost.RZ_cf W (cfg_at segs (pa_sigma AS_check_as_written) regs mem md)
     (fpostFm B ARx SK STK_check_as_written [] regs ly S Hp W mem md (fun ly' S' Hp' W' regs' mem' md' =>
        room_live_cf S' /\ Hp' = Hp /\ ablocks B ly' S' = ablocks B ly S /\
@@ -1586,7 +1586,7 @@ Qed.
 
 Local Unset Implicit Arguments.
 
-(* fuzz_pick (fuzz.h:65-72; UNCHANGED by #102 per the internal file CHANGED-FUNCTIONS.md, the source read is
+(* fuzz_pick (fuzz.h:65-72; UNCHANGED by #102 per the internal working note, not in this delivery, the source read is
    omx-clap-core fuzz/fuzz.h sha256 ff3c1739a7edfb96): h = 5381, then h = h * 33 + p[i] over the len bytes
    (size_t, so mod 2 ^ 64), and the return `n ? h % n : 0` - which is ck_pick x n above. A LEAF: frame 16, no fake
    frame, no call but the ASan report of its one byte load (an abort path; src_rd's bytes are addressable) and a
@@ -1620,7 +1620,7 @@ Definition tfuzz_pick_specX : Prop :=
        prh_ledger B ly' S' Hp' W' mem' Lam peak cnt fail ran most own /\
        bytes_at W' mem' p x)).
 
-(* padded (merged fuzz_preset.c:509-521; the B' walker's draft, the internal file REWALK-102-PLAN.md D4): b = noted (malloc (size +
+(* padded (merged fuzz_preset.c:509-521; the B' walker's draft, the internal working note, not in this delivery D4): b = noted (malloc (size +
    FUZZ_PAD)) through the RAW malloc wrapper (B 0x830d0 `jal 0x53824`; lib/B/Listing_prog.v 8bcc2c9e7809:1680 is
    PCall AS___wrap_malloc), the one fuzz_malloc itself calls (alloc.c:86) - NOT fuzz_malloc. So the block has no head,
    is in neither Lam nor Hp, and alloc.c's statics are untouched on BOTH arms (refused() runs only inside fuzz_malloc):
@@ -1714,7 +1714,7 @@ Definition tfuzz_alloc_most_specX : Prop :=
        prh_ledger B ly' S' Hp' W' mem' Lam peak cnt fail ran n own)).
 
 (* read_members (merged fuzz_preset.c:784-798; byte-for-byte the base's :695-709; UNCHANGED per
-   the internal file CHANGED-FUNCTIONS.md, but on the old pins it was inlined into LLVMFuzzerTestOneInput and on BOTH fixed pins
+   the internal working note, not in this delivery, but on the old pins it was inlined into LLVMFuzzerTestOneInput and on BOTH fixed pins
    it is out of line: A 0x825f8, 632 bytes; B 0x82554, 724 bytes). Taken from the leaf-lemma author's draft
    (the draft file read_members_text.v, sha256 1ba0d0cf35a8dcb2), whose header holds the nine call sites and the discharge of
    each callee premise. It looks up, as a consumer does, the members docs/presets.md names: pj_get (doc, "params") and
@@ -1836,7 +1836,7 @@ Definition tcheck_reject_clean_starved_specX (CTX0 : list (list Z)) : Prop :=
      PresetRun.hcons (call_cons flags every event of round_trip / call_tail true; PRH_Base.prh_cons_from_app_iff
      splits the caller's window). *)
   PRH_Base.prh_cons_from ReaderRes.jr_strtod rp_x rp_os rp_i (length (ck_crcs_evs ReaderRes.jr_strtod tb took doc t)) ->
-  (* the re-hiding move (PRIMED-SHAPES.md (sha256 9e4880d18317; internal record) sec. 2.6); fpostFbm is already at wle' *)
+  (* the re-hiding move (a working note, not in this delivery (sha256 9e4880d18317; internal record) sec. 2.6); fpostFbm is already at wle' *)
   SRr' segs YGcfRehidePost.RZ_cf W (cfg_at segs (pa_sigma AS_check_reject_clean_starved) regs mem md)
     (fpostFbm B ARx SK (YCbqGwild.wbudget [] (prh_wk F_check_reject_clean_starved))
       STK_check_reject_clean_starved [] regs ly S Hp W mem md (fun ly' S' Hp' W' regs' mem' md' =>
@@ -2037,7 +2037,7 @@ Definition tround_trip_text_specX (CTX0 : list (list Z)) : Prop :=
   (* UNIV-END, CLOSED (it asked the universe for the cursor end of a FRESH buffer this call allocates itself,
      pj_write's text buffer, src-102/new:691): the closure's clause 4b holds the cursor free's trace at every word, so
      parse_noting's text takes no membership of the end and nothing is owed here. *)
-  (* the re-hiding move (PRIMED-SHAPES.md (sha256 9e4880d18317; internal record) sec. 2.7); fpostFbm is already at wle' *)
+  (* the re-hiding move (a working note, not in this delivery (sha256 9e4880d18317; internal record) sec. 2.7); fpostFbm is already at wle' *)
   SRr' segs YGcfRehidePost.RZ_cf W (cfg_at segs (pa_sigma AS_round_trip_text) regs mem md)
     (fpostFbm B ARx SK (YCbqGwild.wbudget [] (prh_wk F_round_trip_text))
       STK_round_trip_text FP regs ly S Hp W mem md (fun ly' S' Hp' W' regs' mem' md' =>
@@ -2403,7 +2403,7 @@ Definition tcheck_round_trip_specX (CTX0 : list (list Z)) (a_mod_at a_stamp : Z)
   (* UNIV-END, CLOSED (it asked the universe for the cursor end of a FRESH buffer this call allocates itself,
      round_trip_rewrite's own text, src-102/new:723-735): the closure's clause 4b holds the cursor free's trace at
      every word, so parse_noting's text takes no membership of the end and nothing is owed here. *)
-  (* the re-hiding move (PRIMED-SHAPES.md (sha256 9e4880d18317; internal record) sec. 2.8); fpostFbm is already at wle' *)
+  (* the re-hiding move (a working note, not in this delivery (sha256 9e4880d18317; internal record) sec. 2.8); fpostFbm is already at wle' *)
   SRr' segs YGcfRehidePost.RZ_cf W (cfg_at segs (pa_sigma AS_check_round_trip) regs mem md)
     (fpostFbm B ARx SK (YCbqGwild.wbudget [] (prh_wk F_check_round_trip))
       STK_check_round_trip [] regs ly S Hp W mem md (fun ly' S' Hp' W' regs' mem' md' =>

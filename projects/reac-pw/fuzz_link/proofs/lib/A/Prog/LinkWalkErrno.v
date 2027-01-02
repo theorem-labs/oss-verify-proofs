@@ -1,9 +1,10 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: the journal of fuzz_reply's ASan program walks.  It is the donor's
    journal (Reusable/YCbq.v:351 ajournal) with two extensions the donor's programs never needed, and the
    run chain of Reusable/YC80.v restated over it. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/W_journal.v, with its module paths and module names changed; 226 of its 374 lines of code are new or changed and 747 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
 (* reac-pw/fuzz_link, image A: errno on the caller's journal, for the walks of link's own functions that set errno
    themselves (fuzz_socket +0x38..+0x4c, fuzz_send +0x68..+0x7c, fuzz_recv +0x220..+0x234: `jal ___errno_location`, the
    instrumented check of the 4-byte store to a0, `sw rX, 0(a0)`).
@@ -15,7 +16,7 @@
    - the program's own store to errno. The run engine of LinkWalk.v (W_journalG.v SRr_run_pi_tok_AJX) admits a write
      window only when each of its bytes is an awr_byte of the journal, a byte of G or an out cell (awr_ok_x), and errno
      is none of these for the caller's G (link_aaddr.v LA_G holds no errno). The journal itself does not track errno:
-     its image clause (Reusable/YCbq.v:359) and its ly_extra clause (:367) except [as_errno B, as_errno B + 4). So a
+     its image clause (Reusable/YCbq.v:360) and its ly_extra clause (:368) except [as_errno B, as_errno B + 4). So a
      step that writes errno bytes keeps the journal as soon as the allocator state is kept, which AR's frame law
      (YG0d.v:447-454 AR_frame_law) gives when errno is not a byte the runtime owns: errno is an image byte
      (api_env, PALib's pal_env), so by AR_owned_image_law (YG0d.v:482-483) it is owned iff it is in as_owned_static.

@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AB13.v (donor image sha256 7093581aab04), with its module paths changed and its addresses moved to libreac/fuzz_scene's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AB13.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_role's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/AB13.v of this library by derive_y.py: module names A.Axyz -> AU.Yxyz, addresses moved from reac-pw/fuzz_role's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/AB13.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
+(* Modified by Theorem Labs, 2026-12: four checks by computation run once, as a VM cast in the kernel, not twice. *)
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
@@ -20,7 +21,7 @@ Proof. reflexivity. Qed.
 Lemma tfib_hex2 : scanN AsanUbsan_seg_bytes_002 64 0 8192 = true.
 Proof. vm_compute. reflexivity. Qed.
 Lemma tfib_hex3 : scanN AsanUbsan_seg_bytes_003 64 0 5619712 = true.
-Proof. native_compute. reflexivity. Qed.
+Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma tfib_len2 : Z.to_N (Uint63.to_Z (PrimString.length AsanUbsan_seg_bytes_002) / 2) = 8192%N.
 Proof. vm_compute. reflexivity. Qed.
 Lemma tfib_len3 : Z.to_N (Uint63.to_Z (PrimString.length AsanUbsan_seg_bytes_003) / 2) = 5619712%N.
@@ -74,7 +75,7 @@ destruct (N.lt_ge_cases i h) as [Hl|Hge].
 replace (base + h + (i - h))%N with (base + i)%N in IH by lia. exact IH.
 Qed.
 Lemma tfib_zero3 : zscanN AsanUbsan_seg_bytes_003 64 16320 5603392 = true.
-Proof. native_compute. reflexivity. Qed.
+Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma tfib_rom3 : forall x, 0x9c000 <= x < 0x5f8000 ->
 seg_rom TSEGS (Z_to_bv 64 x) = hex_byte_at AsanUbsan_seg_bytes_003 (Z.to_N (x - 0x9c000)).
 Proof.
@@ -115,9 +116,9 @@ intros x Hx. destruct (Z.lt_ge_cases x 0x9c000) as [Hl|Hl].
 - rewrite tfib_rom3 by lia. exact (scanN_sound _ 64 0 5619712 tfib_hex3 (Z.to_N (x - 0x9c000)) ltac:(lia)).
 Qed.
 Lemma tfib_hex0 : scanN AsanUbsan_seg_bytes_000 64 0 131072 = true.
-Proof. native_compute. reflexivity. Qed.
+Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma tfib_hex1 : scanN AsanUbsan_seg_bytes_001 64 0 434176 = true.
-Proof. native_compute. reflexivity. Qed.
+Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma tfib_len0 : Z.to_N (Uint63.to_Z (PrimString.length AsanUbsan_seg_bytes_000) / 2) = 131072%N.
 Proof. vm_compute. reflexivity. Qed.
 Lemma tfib_len1 : Z.to_N (Uint63.to_Z (PrimString.length AsanUbsan_seg_bytes_001) / 2) = 434176%N.

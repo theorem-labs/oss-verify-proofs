@@ -11,10 +11,13 @@
    the stack-protector GOT slot and guard, sn_write and musl vfprintf, each the symbol GXA names (checked by
    vm_compute). READY, the readiness the seam takes, is discharged in FMgxaSeamFm.v, so this file takes no
    hypothesis for it. No function is proved here: this file instantiates the proved seam. New file. *)
-(* Modified by Theorem Labs, 2026-10: c-libc-stdio's restatement for fuzz_preset image A (L3-V2) of proofs/omx-clap-core/fuzz_manifest/lib/A/FMsnprintfSeamI.v: fm_seam_inst -> leaf_vfprintf_A, L3 of the snprintf chain (PSnpLeaves.leaf_vfprintf, = sh_avfprintf_icpt_realizes_xx over ARx with Hp fixed) at preset A's musl vfprintf A_VFP = sym 0x7f000400 = 0x950a0 with sink A_SNW = sym 0x7f000300 = 0x9a708, the stack-protector GOT cell YE2p.A_GOT_canary = sym 0x22e18 = 0xa2758 and guard YE2p.A_canary = sym 0x34288 = 0x5fd910 (each by vm_compute against CJ.RL.I.IImgA.N_img_asan), for preset's put_string pieces (pf_preset_piece: PLit | Pc | Px04) over [0x10000, A_GOT_canary); then the lift to h-mani-a8's family (PSnpPfFam.FF_preset_x lo got) and svfi_ok (PSnpSvfi.v) with its AVFP discharged (svfi_ok_seam). The Section's hypotheses are PSnpSeamFm.v's: the laws, alx_band_pres, TfibSyms. Runtime-option cells read: none (PSnpSeam.v). The sentences above name fm's files and numbers. *)
-(* Modified by Theorem Labs, 2026-10: image B twin (fuzz_preset.asan-ubsan f8f98a95) of lib/A/PSnpSeamI.v, by the unit's image-B convention (lib/AU/FCxA.v's rule): the image record CJ.RL.I.IImgA.N_img_asan -> CJ.RL.I.IImgB.N_img_asan (rebuilt pin, by path from h-hpreset-7-pvN-B via c-libc-str), lib/A/PSnpBz -> lib/AU/PSnpBz, the image-A core A<x> -> image B's Y<x> (lib/Reusable), the PSnp seam files lib/A -> lib/AU. Preset B's numbers, each by vm_compute against CJ.RL.I.IImgB.N_img_asan: A_VFP = sym 0x7f000400 = 0x9593c, A_SNW = sym 0x7f000300 = 0x9afa4, YE2p.A_GOT_canary = sym 0x22e18 = 0xa2ff8, YE2p.A_canary = sym 0x34288 = 0x5fe1d0. Sentences above that name image A or fm describe the A twin. *)
-(* Modified by Theorem Labs, 2026-10: moved to the #102 pins, image B' (fuzz_preset.asan-ubsan d663f82d, unstripped c90d4fa5), from the old-pin donor: every code numeral by symbol + offset, checked equal to the B -> B' map of record (preset-F reloc102-maps bmap_b2bp.py 27b4c628bef6 over this file); B''s derived bounds from that map: the read-only top / writable start 0xa1000 -> 0xa2000, the image top 0x600000 -> 0x601000; kept as written: the IImg record keys, the instruction words and the segment sizes; audited by port_addr_check 0767e70e074a (only the record keys flag). Per-numeral table: c-libc-stdio scratch/p102/reloc/AU/PSnpSeamI.v.reloc.tsv. Comment numerals are as written. *)
+(* Modified by Theorem Labs, 2026-10: a Theorem Labs lane's restatement for fuzz_preset image A (L3-V2) of proofs/omx-clap-core/fuzz_manifest/lib/A/FMsnprintfSeamI.v: fm_seam_inst -> leaf_vfprintf_A, L3 of the snprintf chain (PSnpLeaves.leaf_vfprintf, = sh_avfprintf_icpt_realizes_xx over ARx with Hp fixed) at preset A's musl vfprintf A_VFP = sym 0x7f000400 = 0x950a0 with sink A_SNW = sym 0x7f000300 = 0x9a708, the stack-protector GOT cell YE2p.A_GOT_canary = sym 0x22e18 = 0xa2758 and guard YE2p.A_canary = sym 0x34288 = 0x5fd910 (each by vm_compute against CJ.RL.I.IImgA.N_img_asan), for preset's put_string pieces (pf_preset_piece: PLit | Pc | Px04) over [0x10000, A_GOT_canary); then the lift to a Theorem Labs lane's family (PSnpPfFam.FF_preset_x lo got) and svfi_ok (PSnpSvfi.v) with its AVFP discharged (svfi_ok_seam). The Section's hypotheses are PSnpSeamFm.v's: the laws, alx_band_pres, TfibSyms. Runtime-option cells read: none (PSnpSeam.v). The sentences above name fm's files and numbers. *)
+(* Modified by Theorem Labs, 2026-10: image B twin (fuzz_preset.asan-ubsan f8f98a95) of lib/A/PSnpSeamI.v, by the unit's image-B convention (lib/AU/FCxA.v's rule): the image record CJ.RL.I.IImgA.N_img_asan -> CJ.RL.I.IImgB.N_img_asan (rebuilt pin, by path from a Theorem Labs lane via a Theorem Labs lane), lib/A/PSnpBz -> lib/AU/PSnpBz, the image-A core A<x> -> image B's Y<x> (lib/Reusable), the PSnp seam files lib/A -> lib/AU. Preset B's numbers, each by vm_compute against CJ.RL.I.IImgB.N_img_asan: A_VFP = sym 0x7f000400 = 0x9593c, A_SNW = sym 0x7f000300 = 0x9afa4, YE2p.A_GOT_canary = sym 0x22e18 = 0xa2ff8, YE2p.A_canary = sym 0x34288 = 0x5fe1d0. Sentences above that name image A or fm describe the A twin. *)
+(* Modified by Theorem Labs, 2026-10: moved to the #102 pins, image B' (fuzz_preset.asan-ubsan d663f82d, unstripped c90d4fa5), from the old-pin donor: every code numeral by symbol + offset, checked equal to the B -> B' map of record (preset-F reloc102-maps bmap_b2bp.py 27b4c628bef6 over this file); B''s derived bounds from that map: the read-only top / writable start 0xa1000 -> 0xa2000, the image top 0x600000 -> 0x601000; kept as written: the IImg record keys, the instruction words and the segment sizes; audited by port_addr_check 0767e70e074a (only the record keys flag). Per-numeral table: a Theorem Labs lane scratch/p102/reloc/AU/PSnpSeamI.v.reloc.tsv. Comment numerals are as written. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -42,7 +45,7 @@ Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.I_memcpyw.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.I_memsetw.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.I_memchrw.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.I_strnlenw.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Spec.StrFun.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Spec.StrFun.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpL3.FMgxa_mem.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpL3.RT_gxa_strnlen.
 Import ListNotations.
@@ -64,7 +67,7 @@ Module BMW := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.I_memcp
 Module BSW := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.I_memsetw.
 Module BCW := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.I_memchrw.
 Module BNW := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.I_strnlenw.
-Module BSF := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Spec.StrFun.
+Module BSF := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Spec.StrFun.
 
 Module FMM := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpL3.FMgxa_mem.
 Module RSN := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpL3.RT_gxa_strnlen.
@@ -88,7 +91,7 @@ Proof. lia. Qed.
 Lemma pf_preset_cov : forall p, pf_preset_piece p -> match p with PLit _ | Pc | Px04 | Ps | Pps => True | _ => False end.
 Proof. intros p Hp. destruct p; cbn in Hp |- *; tauto. Qed.
 
-(* ---- put_string's family (h-mani-a8's FF_preset, PSnpPfFam.FF_preset_x) lies inside the seam's ---- *)
+(* ---- put_string's family (a Theorem Labs lane's FF_preset, PSnpPfFam.FF_preset_x) lies inside the seam's ---- *)
 Lemma pf_args_asan_len : forall rd rs ws args, pf_args_asan rd rs ws args -> (length args <= length ws)%nat.
 Proof.
 intros rd rs ws args. revert ws. induction args as [|a args IH]; intros ws H; [cbn; lia|].
@@ -122,7 +125,7 @@ Section I. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable B : asyms.
 Variable ARx : alayout -> astate -> list Z -> world tfibsegs -> (word -> option byte) -> Model -> Prop.
 (* the AR_laws_x fields the seam and its readiness use (YCbqG.v), each under its field's name, and the engine lemma
-   stk_bounds_x's statement (YCbqG.v:309) *)
+   stk_bounds_x's statement (YCbqG.v:311) *)
 Hypothesis alx_frame : ARx_frame_law tfibsegs B ARx.
 Hypothesis alx_stack : ARx_stack_law tfibsegs B ARx.
 Hypothesis alx_zshadow : ARx_zshadow_law tfibsegs B ARx.
@@ -131,7 +134,7 @@ Hypothesis alx_const_cells : ARx_const_cells_law tfibsegs B ARx.
 Hypothesis alx_layout_ok : ARx_layout_ok_law tfibsegs ARx.
 Hypothesis stk_bounds_x : forall ly S Hp W mem md,
   ARx ly S Hp W mem md -> kHighMemBeg <= ly_stk_lo ly /\ ly_stk_hi ly <= kHighMemEnd.
-(* AR_laws_x field 20 alx_band_pres (c-omx-alloc 14:56Z), inline until its Definition lands *)
+(* AR_laws_x field 20 alx_band_pres (a Theorem Labs lane 14:56Z), inline until its Definition lands *)
 Hypothesis alx_band_pres : forall ly S Hp W mem md a, ARx ly S Hp W mem md -> in_band_rw a ->
   w_H W (w64 a) = false -> ~ in_vis0 ly a -> aview tfibsegs (w_H W) mem a <> None.
 Hypothesis TB : YF0m.TfibSyms B.
@@ -150,7 +153,7 @@ exact (vfprintf_seam_closed_x B ARx alx_frame alx_stack alx_zshadow alx_zshadow_
          si_fam_lo ltac:(rewrite si_got at 1; lia) HCOV).
 Qed.
 
-(* the same at put_string's family (h-mani-a8's FF_preset with its two image bounds as parameters) *)
+(* the same at put_string's family (a Theorem Labs lane's FF_preset with its two image bounds as parameters) *)
 Corollary leaf_vfprintf_preset : forall K lo got img_lo img_hi cr,
   GVA.VFA_DEPTH <= K -> img_lo <= 65536 -> @GXC.GLOBALS_TOP N_img_asan <= img_hi -> NM.ro_covered cr ->
   0x10000 <= lo -> got <= YE2p.A_GOT_canary ->

@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMdrainU9.v (Quarantine::Drain walk set; file sha256 bd6674d041da) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 0 image addresses moved by code-verified function pairs (0 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py), and 4 pcs named in comments; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/DMdrainU9.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), and its fuzz_reply.asan-ubsan addresses relocated from fuzz_reply.asan (4 numerals; per-numeral report). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10-30 (lane B1, WalkB1): the INPUT of the drain's shared recycle tail - what each recycle
    arm hands over at Recycle's call of DoRecycle (0x345c8), so that one tail (the cut's invariant, DoRecycle,
    the epilogue, the drain's leaf) serves both the no-merge arm (DMdrainV0) and the merge arm (DMdrainV1).
@@ -14,7 +16,7 @@
    presence kept off the quarantine header, every batch's size / count / slot words in place, the six words
    Recycle's prologue saved (the epilogue's seed, DMdrainT9.v:47-53), the thread header's four zero words, and
    register equality only on DMsegD.SREGS_M (DMsegD.v:49).  STAGE 2 ends in the released dequeue loop's post
-   DMdeq.ATDR (DMdeq.v:194-208) at DoRecycle's call - through the loop, or, on the merge arm's at_RJX exit, read
+   DMdeq.ATDR (DMdeq.v:200-214) at DoRecycle's call - through the loop, or, on the merge arm's at_RJX exit, read
    off the call state directly (DMdrainV1's atdr_of_cells).
    rule 24: no function proved (kind: a statement only - the tail's input; the lane's reuse search is
    the internal file LOOKUP-B1-drain.txt, `proof-index MergeBatches Recycle QuarantineCallback_Recycle Drain`

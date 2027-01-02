@@ -88,7 +88,4 @@ Qed.
 End t.
 
 About afmemopen_w_ok.
-Print Assumptions afmemopen_w_ok.
 About afmemopen_w_ok_pcapb.
-Print Assumptions afmemopen_w_ok_pcapb.
-Print Assumptions fo_said_kept.

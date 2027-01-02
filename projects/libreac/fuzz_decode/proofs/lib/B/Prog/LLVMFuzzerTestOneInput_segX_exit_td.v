@@ -11,7 +11,7 @@
      +0xb1c          j +0xb40
      +0xb40..+0xb7c  li a0,0; addi sp,s0,-224; 13 reloads; addi sp,sp,224
      +0xb80          ret
-   The form is cgif's teardown stage rt_XP (proofs/cgif/cgif_file_fuzzer/lib/A/ACf4.v:78-117 at origin/ossv/recipes):
+   The form is cgif's teardown stage rt_XP (proofs/cgif/cgif_file_fuzzer/lib/A/ACf4.v:78-117 at a working branch):
    one symbolic run that includes the flag store (YCbq.v aj_flag_store, the stack_free_state of the fake frame),
    then SRr_ret_at, then the slot post out of the journal. *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.

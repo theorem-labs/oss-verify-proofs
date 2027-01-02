@@ -5,8 +5,8 @@
    ajournal_x (allocator invariant a parameter ARx, ghost head set Hp after S, program statics PST), generic: no image
    class, no address, no ledger. Credit: WalkS4, lib/A/Prog/PRW_CallerJ.v (statements and proofs taken
    from there; changes below). Donors there: cj_kept from cgif_file_fuzzer lib/YC20.v:311-325 tlzw_kept and
-   lib/YC8n.v:272-287 tlzw_kept_of_journal (origin/release/pau-projects-recipes), generalised to ajournal_x's keep
-   clauses; aj_call_xW from YCbqGcall.v aj_call_x (cgif YCbq.v:1845-1883 aj_call, origin/ossv/recipes).
+   lib/YC8n.v:272-287 tlzw_kept_of_journal (a working branch), generalised to ajournal_x's keep
+   clauses; aj_call_xW from YCbqGcall.v aj_call_x (cgif YCbq.v:1845-1883 aj_call, a working branch).
    What a walk of a function in the caller-window form needs:
    - fwin_x / fpostW_x / fpostWF_x: lib/A/PRH_Base.v's fwin / fpostW / fpostWF (K0) restated with the image segs and
      the statics PST as parameters, same bodies: PRH_Base.fpostW B ARx SK STK d FP .. is
@@ -14,12 +14,12 @@
    - START: ajournal_x_init_W, the widened journal (STK + e) (sp + e) at the entry state.
    - CALL of a caller-window callee: aj_call_xW / aj_call_xWF (callee state in mkst form), aj_call_xW_sp /
      aj_call_xWF_sp (the entry form of YCbqGcall.v's aj_call_x_sp: st_ok, ss_resv, the machine state ms).
-     The footprint side condition is YCbqG.v's own fp_sub_x (h-hpreset-7 :688-691), whose fourth
+     The footprint side condition is YCbqG.v's own fp_sub_x (a Theorem Labs lane :688-691), whose fourth
      disjunct `sp0 - STK <= a < sp0` is the caller's window: WalkS4's fp_sub_xW is that predicate, so this file
      no longer states one and ajournal_x_sub_W (the name WalkS4's callers use) is YCbqG's ajournal_x_sub.
-   - vrd_call_W: h-verbs-3's lib/A/VrdArm.v call rule, premise shape kept, as a corollary of
+   - vrd_call_W: a Theorem Labs lane's lib/A/VrdArm.v call rule, premise shape kept, as a corollary of
      aj_call_xW_sp at e1 := - o.
-   - aj_call_xWF_d: WalkH6's caller-window float call rule (h-walk-identity's S8aCallW.v aj_call_xWF), verbatim: no
+   - aj_call_xWF_d: WalkH6's caller-window float call rule (a Theorem Labs lane's S8aCallW.v aj_call_xWF), verbatim: no
      fwin_x for the callee and no window-kept clause on either side.
    - END: cj_kept (the keep clauses of ajournal_x relative to the entry, the walker's window and its written cells OR
      exempted) across stretches (cj_kept_exec) and calls (cj_kept_of_journal), chained (cj_kept_trans), closed by
@@ -39,6 +39,9 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YCbqGcallW.v, with its module names changed; 482 of its 526 lines of code are new or changed and 767 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S4_PsFree.v, with its module names changed; 1639 of its 1698 lines of code are new or changed and 467 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
+(* Modified by Theorem Labs, 2026-12: settings of lia that change no proof removed. *)
 (* fuzz_preset lib/A, slice S4 (parse_string, image A, ASan): THE \u SUB-STRETCH ps_seg_u of S4_PsDecKit.v - from the
    decode loop head PS_DEC when the text at the read cursor is a backslash and a u, through the dispatch (408..443),
    the four-hex-digit loop at PS_HEX (452..551), the tail at 880 (the cp = 0 refusal, the surrogate split by the stack
@@ -136,6 +139,8 @@ Hypothesis HPUTU : tput_utf8_specX B ARx SK.
 (* the free cut of the stretch (S4_PsDecKit.v), the walk's other exit *)
 Hypothesis HFREE : ps_seg_freeP B ARx SK P CTX CW.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- THE TWO CALLEES' POST BODIES Q0 (the texts' `fun ly' S' Hp' W' regs' mem' md' => ..`, copied verbatim from
    PRH_FnReader.v blob 0af3032ed375 (preset-tree-at-2026-10-29T17-47-10Z.tsv (sha256 9d6fcfaf6b8e; internal record), Batch-2 ledger: most own), hex4 / put_utf8), named for S4_PsTop.
    Each text's post is

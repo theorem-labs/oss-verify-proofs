@@ -1,16 +1,33 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentence loads asan_agrees_alloc_forced_only/Lib/PropExec.v,
+   asan_agrees_alloc_forced_only/Lib/MState.v, asan_agrees_alloc_forced_only/Lib/Mem.v,
+   asan_agrees_alloc_forced_only/Lib/Cells.v, asan_agrees_alloc_forced_only/Lib/Exec.v,
+   asan_agrees_alloc_forced_only/Lib/Step.v, asan_agrees_alloc_forced_only/Lib/Frame.v and
+   asan_agrees_alloc_forced_only/Lib/Arr.v in place of deleted copies of the same code (the sentence is split,
+   its names in the same order); the body of each of its 2 lia tactics is a named tactic that other files call; lia's
+   entry points first run ZArithSel's hypothesis selection (Local redefinitions after its Requires); Proof using lines
+   that clear unused section variables on 8 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.ClsW.Lib Require Import PropExec MState Mem Cells Exec Step Frame Arr Tac.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec Mem Cells Exec MachineStepsAndNumberGoals Frame Arr.
+Import MachineSteps_MStateAndPropExec.PropExec MachineSteps_MStateAndPropExec.MState Mem Cells Exec
+  MachineStepsAndNumberGoals.Step OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Frame
+  Arr.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.ClsW.Lib Require Import Tac.
 From Ltac2 Require Ltac2.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope bv_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Definition sf_hide (P : Prop) := P.
 
 Module SF2.
@@ -110,17 +127,21 @@ Ltac sf_hide_poison := SF2.sf_hide_poison.
 Ltac sf_unhide := repeat match goal with H : sf_hide _ |- _ => unfold sf_hide in H end.
 Ltac zify_prune_plain := SF2.zify_prune_plain.
 Ltac zify_prune_clean := SF2.zify_prune_clean.
-Ltac lia3 := first [ zify_prune_relevant; zify_noeuclid_nosat; Z.euclidean_division_equations_cleanup; xlia zchecker
+Ltac lia3_body := first [ zify_prune_relevant; zify_noeuclid_nosat; Z.euclidean_division_equations_cleanup; xlia
+  zchecker
                    | zify_prune_plain; Zify.zify; xlia zchecker
                    | zify_prune_neg; Zify.zify; xlia zchecker
                    | Zify.zify; xlia zchecker ].
+Ltac lia3 := lia3_body.
 
-Ltac tlia := first [ zify_prune_relevant; zify_noeuclid_nosat; Z.euclidean_division_equations_cleanup; xlia zchecker
+Ltac tlia_body := first [ zify_prune_relevant; zify_noeuclid_nosat; Z.euclidean_division_equations_cleanup; xlia
+  zchecker
                    | Zify.zify; xlia zchecker
                    | sf_unhide;
                      first [ zify_prune_neg; Zify.zify; xlia zchecker
                            | zify_prune_plain; Zify.zify; xlia zchecker
                            | Zify.zify; xlia zchecker ] ].
+Ltac tlia := tlia_body.
 Ltac tslia := first [ exact I | tlia | split; [ tlia | exact I ] ].
 
 Section WithSegs.
@@ -131,54 +152,60 @@ Lemma bytes_at_write_other_n : forall m a bs c cs (n : Z),
   bytes_at segs m c cs ->
   (c + Z.of_nat (length cs) <= a \/ a + n <= c)%Z ->
   bytes_at segs (write_to_mem m (wa a) bs) c cs.
-Proof. intros m a bs c cs n <- Ha Hl H Hd. apply bytes_at_write_other; assumption. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs c cs n <- Ha Hl H Hd. apply bytes_at_write_other;
+  assumption. Qed.
 
 Lemma rw_cells_frame_n : forall m A cs (a : Z) bs (n : Z),
   Z.of_nat (length bs) = n -> (0 <= a)%Z -> (a + n <= 2^64)%Z ->
   rw_cells segs m A cs ->
   (A + Z.of_nat (cells_size cs) <= a \/ a + n <= A)%Z ->
   rw_cells segs (write_to_mem m (wa a) bs) A cs.
-Proof. intros m A cs a bs n <- Ha Hl H Hd. apply rw_cells_frame; assumption. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m A cs a bs n <- Ha Hl H Hd. apply rw_cells_frame; assumption.
+  Qed.
 
 Lemma ro_cells_frame_n : forall m A cs (a : Z) bs (n : Z),
   Z.of_nat (length bs) = n -> (0 <= a)%Z -> (a + n <= 2^64)%Z ->
   ro_cells segs m A cs ->
   (A + Z.of_nat (cells_size cs) <= a \/ a + n <= A)%Z ->
   ro_cells segs (write_to_mem m (wa a) bs) A cs.
-Proof. intros m A cs a bs n <- Ha Hl H Hd. apply ro_cells_frame; assumption. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m A cs a bs n <- Ha Hl H Hd. apply ro_cells_frame; assumption.
+  Qed.
 
 Lemma u8arr_frame_n : forall m A bs a xs (n : Z),
   Z.of_nat (length xs) = n -> (0 <= a)%Z -> (a + n <= 2^64)%Z ->
   u8arr segs m A bs ->
   (A + Z.of_nat (length bs) <= a \/ a + n <= A)%Z ->
   u8arr segs (write_to_mem m (wa a) xs) A bs.
-Proof. intros m A bs a xs n <- Ha Hl H Hd. apply u8arr_frame; assumption. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m A bs a xs n <- Ha Hl H Hd. apply u8arr_frame; assumption.
+  Qed.
 
 Lemma u32arr_frame_n : forall m A ws a xs (n : Z),
   Z.of_nat (length xs) = n -> (0 <= a)%Z -> (a + n <= 2^64)%Z ->
   u32arr segs m A ws ->
   (A + 4 * Z.of_nat (length ws) <= a \/ a + n <= A)%Z ->
   u32arr segs (write_to_mem m (wa a) xs) A ws.
-Proof. intros m A ws a xs n <- Ha Hl H Hd. apply u32arr_frame; assumption. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m A ws a xs n <- Ha Hl H Hd. apply u32arr_frame; assumption.
+  Qed.
 
 Lemma u64arr_frame_n : forall m A ws a xs (n : Z),
   Z.of_nat (length xs) = n -> (0 <= a)%Z -> (a + n <= 2^64)%Z ->
   u64arr segs m A ws ->
   (A + 8 * Z.of_nat (length ws) <= a \/ a + n <= A)%Z ->
   u64arr segs (write_to_mem m (wa a) xs) A ws.
-Proof. intros m A ws a xs n <- Ha Hl H Hd. apply u64arr_frame; assumption. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m A ws a xs n <- Ha Hl H Hd. apply u64arr_frame; assumption.
+  Qed.
 
 Lemma u8ro_frame_n : forall m A bs a xs (n : Z),
   Z.of_nat (length xs) = n -> (0 <= a)%Z -> (a + n <= 2^64)%Z ->
   u8ro segs m A bs ->
   (A + Z.of_nat (length bs) <= a \/ a + n <= A)%Z ->
   u8ro segs (write_to_mem m (wa a) xs) A bs.
-Proof. intros m A bs a xs n <- Ha Hl H Hd. apply u8ro_frame; assumption. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m A bs a xs n <- Ha Hl H Hd. apply u8ro_frame; assumption. Qed.
 
 Lemma stk_write_n : forall m lo hi a bs (n : Z),
   Z.of_nat (length bs) = n -> (0 <= a)%Z -> (a + n <= 2^64)%Z ->
   stk segs m lo hi -> stk segs (write_to_mem m (wa a) bs) lo hi.
-Proof. intros m lo hi a bs n <- Ha Hl H. apply stk_write; assumption. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m lo hi a bs n <- Ha Hl H. apply stk_write; assumption. Qed.
 
 End WithSegs.
 

@@ -1,14 +1,15 @@
-(** * Lib.MustExitTreeFO — [Lib.MustExitTree] over the filtered step relation
+(** * Lib.MustExitTreeFO: from a node tree to halting over the filtered run
 
-    [MustExitTree.tree_at_must_exit_in] turns a node tree's facts into [MustExit.must_exit_in_at] through
-    the unfiltered [ITree.node_sound].  Here the same induction, step for step, over
-    [ITreeFO.node_sound_cfg cfg], ending in [MustExit.must_exit_in_at_cfg cfg]. *)
+    [tree_at_must_exit_in_cfg] turns a node tree's facts into [MustExit.must_exit_in_at_cfg cfg], through the
+    soundness of the nodes over the filtered step relation ([ITreeFO.node_sound_cfg cfg]). *)
 
 From Stdlib Require Import List ZArith Lia.
 From stdpp Require Import bitvector.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import MustExit.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Exec ITree MustExitTree ITreeFO.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import Exec ITree.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import MustExitTree.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import ITreeFO.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 

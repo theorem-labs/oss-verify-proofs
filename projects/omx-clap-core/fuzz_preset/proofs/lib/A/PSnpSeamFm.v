@@ -15,9 +15,11 @@
 
    No function is proved here and no machine step is walked: this file only instantiates.  New
    file. *)
-(* Modified by Theorem Labs, 2026-10: c-libc-stdio's restatement for fuzz_preset image A (L3-V2) of proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamFm.v: fm_vfprintf_seam_closed -> vfprintf_seam_closed_x, over ARx with Hp fixed and generic in the covered pieces PK; READY is discharged by PSnpSeamReady.seam_ready_holds at c-libc-str's lib/A/PSnpL3/FMgxa_mem.v copy_ready / set_ready and RT_gxa_strnlen.v strn_ready (each _def by iff_refl), the three interceptor contracts are their memcpy_stack_contract_A / memset_stack_contract_A / strnlen_stack_contract_A and GXA's closed theorem their RT_gxa_inst.fm_vfprintf_snf_a_closed, all at N_img_asan, the ASan-wrapped record fm's A_img is; the Section keeps the laws, alx_band_pres (c-omx-alloc field 20) and TfibSyms (the world's w_H8 field is the world record's own, YA0n.w_H8, which PSnpSeamReady.v reads). The sentences above name fm's files. *)
-(* Modified by Theorem Labs, 2026-10: moved to the #102 pins, image A' (fuzz_preset.asan 1be0f53d, unstripped bff8519b), from the old-pin donor: every code numeral by symbol + offset by c-asan's alreloc of record (frame/alreloc.py.frozen-c4338d099cfb8025, --src omx-clap-core/fuzz_preset --src-pin d83eb25d --assume-source; the chain's code is equal old -> #102); kept as written: the IImg record keys (fm addresses), the instruction words and the segment sizes; audited by port_addr_check 0767e70e074a (only the record keys flag). Per-numeral table: c-libc-stdio scratch/p102/reloc/A/PSnpSeamFm.v.reloc.tsv. Comment numerals are as written (sentences above that name preset A's addresses describe the old pin). *)
+(* Modified by Theorem Labs, 2026-10: a Theorem Labs lane's restatement for fuzz_preset image A (L3-V2) of proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamFm.v: fm_vfprintf_seam_closed -> vfprintf_seam_closed_x, over ARx with Hp fixed and generic in the covered pieces PK; READY is discharged by PSnpSeamReady.seam_ready_holds at a Theorem Labs lane's lib/A/PSnpL3/FMgxa_mem.v copy_ready / set_ready and RT_gxa_strnlen.v strn_ready (each _def by iff_refl), the three interceptor contracts are their memcpy_stack_contract_A / memset_stack_contract_A / strnlen_stack_contract_A and GXA's closed theorem their RT_gxa_inst.fm_vfprintf_snf_a_closed, all at N_img_asan, the ASan-wrapped record fm's A_img is; the Section keeps the laws, alx_band_pres (a Theorem Labs lane field 20) and TfibSyms (the world's w_H8 field is the world record's own, YA0n.w_H8, which PSnpSeamReady.v reads). The sentences above name fm's files. *)
+(* Modified by Theorem Labs, 2026-10: moved to the #102 pins, image A' (fuzz_preset.asan 1be0f53d, unstripped bff8519b), from the old-pin donor: every code numeral by symbol + offset by a Theorem Labs lane's alreloc of record (frame/alreloc.py.frozen-c4338d099cfb8025, --src omx-clap-core/fuzz_preset --src-pin d83eb25d --assume-source; the chain's code is equal old -> #102); kept as written: the IImg record keys (fm addresses), the instruction words and the segment sizes; audited by port_addr_check 0767e70e074a (only the record keys flag). Per-numeral table: a Theorem Labs lane scratch/p102/reloc/A/PSnpSeamFm.v.reloc.tsv. Comment numerals are as written (sentences above that name preset A's addresses describe the old pin). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -73,7 +75,7 @@ Section F. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable B : asyms.
 Variable ARx : alayout -> astate -> list Z -> world tfibsegs -> (word -> option byte) -> Model -> Prop.
 (* the AR_laws_x fields the seam and its readiness use (YCbqG.v), each under its field's name, and the engine lemma
-   stk_bounds_x's statement (YCbqG.v:309) *)
+   stk_bounds_x's statement (YCbqG.v:311) *)
 Hypothesis alx_frame : ARx_frame_law tfibsegs B ARx.
 Hypothesis alx_stack : ARx_stack_law tfibsegs B ARx.
 Hypothesis alx_zshadow : ARx_zshadow_law tfibsegs B ARx.
@@ -82,7 +84,7 @@ Hypothesis alx_const_cells : ARx_const_cells_law tfibsegs B ARx.
 Hypothesis alx_layout_ok : ARx_layout_ok_law tfibsegs ARx.
 Hypothesis stk_bounds_x : forall ly S Hp W mem md,
   ARx ly S Hp W mem md -> kHighMemBeg <= ly_stk_lo ly /\ ly_stk_hi ly <= kHighMemEnd.
-(* AR_laws_x field 20 alx_band_pres (c-omx-alloc 14:56Z), inline until its Definition lands *)
+(* AR_laws_x field 20 alx_band_pres (a Theorem Labs lane 14:56Z), inline until its Definition lands *)
 Hypothesis alx_band_pres : forall ly S Hp W mem md a, ARx ly S Hp W mem md -> in_band_rw a ->
   w_H W (w64 a) = false -> ~ in_vis0 ly a -> aview tfibsegs (w_H W) mem a <> None.
 Hypothesis TB : AF0m.TfibSyms B.

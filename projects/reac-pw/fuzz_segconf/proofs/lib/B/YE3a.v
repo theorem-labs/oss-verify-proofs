@@ -4,6 +4,9 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AE3a.v, with its module paths changed and its addresses moved to plugin-hostd/fuzz_command's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_command/lib/A/AE3a.v (donor image sha256 c0661b96b5bd), with its module paths changed and its addresses moved to reac-pw/fuzz_segconf's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/AE3a.v, derived mechanically (derive_y.py b7b132fb12a7; every changed numeral checked against alreloc.py a5c53bb2bed4 and against image B), with its module paths changed (lib/A to lib/B) and its addresses moved to reac-pw/fuzz_segconf's ASan+UBSan build. The comments are the A file's. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in one place the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -635,6 +638,8 @@ rewrite H1 in H2. injection H2 as H3. exact H3.
 Qed.
 Lemma v_xor_0 : forall v : word, v_xor v (Z_to_bv 64 0) = v.
 Proof. intros v. unfold v_xor. rewrite u_lit0, Z.lxor_0_r. apply Z_to_bv_bv_unsigned. Qed.
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma mc_words : forall k regs (w c : Z),
 w + 8 * Z.of_nat k = E - E mod 8 ->
 P <= w ->
@@ -732,6 +737,8 @@ rewrite !getr_other by assumption. reflexivity.
 Qed.
 Hypothesis Hrom : forall a : Z, tfib_D_const_HIGHS_0x8080808080808080 <= a < (tfib_D_const_ONES_0x0101010101010100 + 8) ->
 rdn tfibsegs mem (Z_to_bv 64 a) 1 = rdn tfibsegs (fun _ : word => @None byte) (Z_to_bv 64 a) 1.
+(* the lia of YM05.v again, so that the next lemma takes the same hypotheses of the section as before *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma rd_C1 : exists bs, rdn tfibsegs mem (Z_to_bv 64 tfib_D_const_ONES_0x0101010101010100) 8 = Some bs /\ bytes_le_to_Z bs = C1.
 Proof.
 rodc.
@@ -746,6 +753,7 @@ rewrite (rdn_ext1 tfibsegs 8 mem (fun _ : word => @None byte) (Z_to_bv 64 tfib_D
 - eexists. split; [vm_compute; reflexivity|]. vm_compute. reflexivity.
 - intros k Hk. rewrite word_add_nat, u_Z2bv by lia. apply Hrom. lia.
 Qed.
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma mc_aligned : forall regs (q c : Z),
 P <= q <= E -> q mod 8 = 0 ->
 getr regs 10 = Z_to_bv 64 q ->

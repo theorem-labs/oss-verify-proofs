@@ -94,7 +94,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import TWorld
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require TWorld TCb.
 Import ListNotations.
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TCB := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head

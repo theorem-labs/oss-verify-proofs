@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_decode/lib/B/Prog/LLVMFuzzerTestOneInput_segX_exit_td.v, with its module paths, module names and numbers changed; 1110 of its 1140 lines of code are new or changed and 322 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia get only the facts that they need. *)
 (* fuzz_preset lib/B, parse_string on image B (asan-ubsan): the three TAIL stretches of the walk, proved against the
    cut layer lib/A/Prog/PS_Gen.v + lib/B/Prog/PSB_Base.v on the kit's cut (earlier the OLD-PIN ACCEPTANCE base,
    kit; generic P, a Theorem Labs lane 12:18Z / 12:22Z):
@@ -35,7 +37,7 @@
    8645fa6a514f, YC80x.v 14f84f225e8f, YC1fPx.v 7814b594066f, YCbqGcall.v c1fcd07d2537, YSRrMemnorm.v 5ffa8525936b
    (srr_inv_call); B listing c97cc46b3e13 / 15fab93fe702) and this row's shared text-across-a-call lemma
    lib/B/Prog/PSB_Src.v; earlier the lane's acceptance base (the kit-oldpin, engine s1b of
-   c-omx-alloc-preset-s1b). TEMPLATES (read, adapted, not required): WalkS4's image-A S4_PsRet.v and
+   a Theorem Labs lane). TEMPLATES (read, adapted, not required): WalkS4's image-A S4_PsRet.v and
    S4_PsFree.v (the gp form a working branch).
    THE CODE (the neutral listing parse_string.fuzz_preset.asan-ubsan.s (sha256 549ddc2d23bf; internal record); every offset is a
    DERIVED byte offset from parse_string's B entry):
@@ -102,6 +104,8 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the symbolic state shapes (no image value: atoms only) ---- *)
 (* DERIVED: the epilogue's first instruction, `mv a0, s2` *)
 Definition PSB_EPI : Z := 1260.
@@ -175,7 +179,7 @@ Variable SK : YI16.sink_head.
 #[local] Notation ps_at_ret0PR :=
   (ps_at_ret0PR (RL := RL) (PI := PSB_PrhImg) (L := B_prog_listing) (PA := PSB_PAImg) B ARx SK).
 
-(* ---- the Section hypotheses (the internal file STRETCH-BRIEF.md) ---- *)
+(* ---- the Section hypotheses (the internal working note, not in this delivery) ---- *)
 Hypothesis LAWS : AR_laws_x segs B ARx cf_head.
 Hypothesis TL : PALib (L := B_prog_listing) (PI := PI_prog_B) B.
 Hypothesis PST_ok : forall a, Exists (in_zr a) prh_pst -> in_img segs a /\ ~ Exists (in_zr a) (as_owned_static B).
@@ -335,7 +339,7 @@ assert (HQ0 : forall regs2 md2, getr regs2 10 = w64 res ->
     H10 HRL HQ). }
 destruct Ho as [[-> ->] | [-> H18]].
 - paj_run_tok_x_invR RUN HS HJ SHOK HMN PSB_Bspan;
-    [cbn [ss_mem]; apply awr_ok_cons_ro; [cbn; lia | apply awr_ok_nil] |].
+    [cbn [ss_mem]; apply awr_ok_cons_ro; [cbn; (clear; lia) | apply awr_ok_nil] |].
   lazymatch type of HS with st_ok_pi _ _ _ _ (restrict _ ?msn) =>
     assert (Emem : ms_mem msn = mem)
       by (apply functional_extensionality; intros x; apply HF; intros (r & Hin & Hr);
@@ -772,7 +776,8 @@ paj_run_tok_x_inv RUN HS1 HJ SHOK1 HMN PSB_Bspan.
     intros j Hj. rewrite length_app in Hj. cbn [length] in Hj.
     destruct (Nat.lt_ge_cases j (length s)) as [Hjs|Hjs].
     - rewrite app_nth1 by exact Hjs. destruct (Hbytes j Hjs) as [HV Hb]. split; [|exact Hb].
-      eapply (psb_val_mem_keep _ _ _ 1 _); [|exact HV]. intros x Hx. cbn in Hx. apply Hkm; lia.
+      eapply (psb_val_mem_keep _ _ _ 1 _); [|exact HV]. intros x Hx. cbn in Hx.
+      apply Hkm; (clear - Hlen C1 Hb4096 Hbceil Hwb HCH8 Hjs Hx Hceil Hqstk Elo; lia).
     - assert (Ej : j = length s) by lia. subst j. rewrite app_nth2 by lia. rewrite Nat.sub_diag. cbn [nth].
       split; [|lia]. replace (out + Z.of_nat (length s)) with w by lia. exact Hvw. }
   assert (HLED1 : LEDGER ly S Hp W (ms_mem ms) ((out, Z.of_nat Q + 1) :: pi_Lam D)
@@ -876,7 +881,7 @@ Qed.
 End retok.
 
 Section free.
-(* the callee text this stretch calls (the internal file STRETCH-BRIEF.md): fuzz_free at image B's instances *)
+(* the callee text this stretch calls (the internal working note, not in this delivery): fuzz_free at image B's instances *)
 Hypothesis HFREE : tfuzz_free_specX B ARx SK.
 (* IMAGE FACTS of the shared text-across-a-call lemma lib/B/Prog/PSB_Src.v (a working branch,
    BParseString's agreement), verbatim: the image's zero-shadow ranges are granule-aligned; its shadow is present *)
@@ -937,7 +942,7 @@ Proof.
 intros D W mem W2 mem2 HK (S1 & S2 & S3 & S4 & S5 & S6 & S7 & S8 & S9 & S10 & S11 & S12 & S13).
 unfold PS_Gen.ps_saved. cbv zeta.
 repeat match goal with |- _ /\ _ => split end;
-  (eapply psb_val_mem_keep; [|eassumption]); intros x Hx; apply HK; lia.
+  (eapply psb_val_mem_keep; [|eassumption]); intros x Hx; apply HK; (clear - Hx; lia).
 Qed.
 
 (* ---- STRETCH 3: a bad escape, from PSB_FREE: `mv a0, s2` (1248), `jal fuzz_free` (1252) by YCbqGwild.v's
@@ -1171,7 +1176,7 @@ eapply (SRrG_bind segs (wle' segs YGcfRehidePost.RZ_cf) (wle'_trans segs YGcfReh
     (ajournal_xwR_mono (SK := SK) segs B PST ARx (@wle segs) (wle' segs YGcfRehidePost.RZ_cf)
        (wle_wle' segs YGcfRehidePost.RZ_cf) _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HJ)).
   - exact HspT.
-  - lia.
+  - clear - He16; lia.
   - lia.
   - exact HSTKff0.
   - unfold PS_WSTK. lia.

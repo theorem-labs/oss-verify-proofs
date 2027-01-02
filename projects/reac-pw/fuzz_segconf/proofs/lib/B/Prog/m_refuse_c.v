@@ -1,3 +1,4 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* m_refuse (fuzz_segconf.c:101-111; fuzz_segconf.asan 0x877d0, 308 bytes, 77 instructions; frame 48 bytes, no
    side-stack frame): the contract of the ASan build's code, in plugin-hostd/fuzz_command's lib/A/Prog form
    (afn_pre at the entry, SRr of apost_baseF at the return: it reaches snprintf).
@@ -31,7 +32,7 @@
      (c + SEG_M_SIZE - 1), the plain blk_slack (c is 16-aligned, so it names exactly the 4 bytes
      [c + 9236, c + 9240)); the format literal: sa_lit (string with slack, addressable, 0 < address, an image
      object) through the parameter lit, M_REFUSE_LITS below.
-   - where the block lies: sa_heap (calloc(1, 0x2414) at LLVMFuzzerTestOneInput 0x84f94, PREMISES-A.md section
+   - where the block lies: sa_heap (calloc(1, 0x2414) at LLVMFuzzerTestOneInput 0x84f94, a working note, not in this delivery, section
      2.3), in place of the plain blk_noimg / wr_at, never by an address bound against the image's end; sa_heap and
      sa_addr give sa_dst's heap arm for every byte it writes. The real stack window [sp - STK, sp) is apart from a
      heap block, so the plain apart premise is not restated.
@@ -61,10 +62,12 @@
    The WALK takes these runtime entries as Section hypotheses (the interceptor lane's interface
    provenance/evidence/interceptors/INTERFACE-A-interceptors.md, row 4):
      RtPFSeg.seg_asnprintf_realizes (img_lo img_hi cr pc gotw guard) over the extended piece grammar (row 4,
-      RtPFSeg.v:228), at the snprintf trampoline (image A 0x43a64,
+      RtPFSeg.v:229), at the snprintf trampoline (image A 0x43a64,
      interceptor 0x49054), for both formats.
    They are NOT premises of this contract: the statement does not mention them. *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/Prog/m_refuse_c.v, derived mechanically (bkit derive_b.py): its Require lines name the lib/B copies; nothing else differs. The comments are the A file's. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import

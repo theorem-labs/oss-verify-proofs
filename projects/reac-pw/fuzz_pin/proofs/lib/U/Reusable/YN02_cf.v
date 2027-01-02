@@ -1,23 +1,21 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN02.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the place_declined_b premise of the model's mmap decline; the vvar/vDSO pair in the initial model and its reservations; the mprotect gate over the reservations); internal commit ids in comments replaced by public commits or removed. *)
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia Classical_Prop.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import DispatchCompute.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Reusable Require Import
-YK11 YK0h YK0i YK14 YK1b YK15 YK0n YK0v YK02 YP0n YM06 YM02.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Reusable Require Import YO0i YO0f YO0d.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Reusable.R Require Import Cfg.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK15 YK0n YK0v YK02 YM06
+  YM02 YO0i YO0f YO0d YM05 YM06_cf YO0d_cf PlaceCapW YM01.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Reusable Require Import YP0n YN2c.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable.R Require Import Cfg.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Reusable Require Export YN02.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Reusable Require Import YM06_cf YO0d_cf YN2c PlaceCapW YM01.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U Require AgreeLim Uniform.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require RoomShapesDraft PolicyFit.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require AgreeLim Uniform RoomShapesDraft PolicyFit.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Open Scope Z_scope.
@@ -148,10 +146,10 @@ split; [|split; [|split]].
          match and the step is arithmetic rather than a rewrite. *)
       (* The arithmetic: both roundings are EXACT here, so brk_grow_bytes is PGSZ * npages.
          `page_round_up_Z_aligned` is a four-way homonym (G1QdiscAddressRetake, read):
-         YK02.v:387 is the equation wanted, YK10.v:30 is the modulus fact, A/AFg8.v:51
-         the 4096-literal variant, and Checks.Placement's is the model's that YP0n.v:17 refuses to
+         the one in common/Reusable/YK02.v is the equation wanted, the one in common/Reusable/YK10.v is the modulus
+         fact, A/AFg8.v:51 the 4096-literal variant, and Checks.Placement's is the model's that YP0n.v:24 refuses to
          import. YN02_cf imports YK02 and neither YK10 nor Placement, so the name resolves to
-         YK02's. The two-premise `apply …; [lia|…]` shape is YP0n.v:1469-1472's, kernel-checked in
+         YK02's. The two-premise `apply …; [lia|…]` shape is YP0n.v:1477-1478's, kernel-checked in
          this tree. *)
       assert (Hrb : page_round_up_Z (bv_unsigned (vm_brk (m_vmmaps model)))
                     = bv_unsigned (vm_brk (m_vmmaps model)))

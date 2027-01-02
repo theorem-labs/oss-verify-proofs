@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (GI_init takes the channel-reader premise in_channel_reader, which prog_model_ok supplies; the initial reserved list is the image segments followed by the vDSO pair, so kl_resv, kl_resv_top and the new kl_vdso are reproved; GI_with_vdso carries GI to the run's initial model with the vDSO draw). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
@@ -581,7 +582,7 @@ Lemma GI_init : forall segs brk0 mbase sp lim inp,
      end of the standard channels has a reader, [init_model] seeds the model from it
      and no node writes it), so [minv_init] (Lib/Nodes.v:531) now takes
      [in_channel_reader inp = true] and [apply minv_init] leaves it OPEN.  That is
-     what a farm round reported at :585 as "[Focus] Wrong bullet -:
+     what a build-cluster round reported at :585 as "[Focus] Wrong bullet -:
      Current bullet - is not finished" -- an unfinished goal in the PREVIOUS bullet,
      not a bullet-count change.  Taken as a PREMISE rather than re-derived, exactly
      as openssl/ct did for its own new [minv_init] premise (ct Spec/ModelInv.v:579,

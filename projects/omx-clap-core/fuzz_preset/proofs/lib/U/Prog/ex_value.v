@@ -3,9 +3,9 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Import PropExec MState Mem Cells Step Exec Frame FP Tac Bytes ZBridge.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Img0.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require MemNorm.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require MemNorm.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PjTree PjGrammar.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Spec Require Import StrFun.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import StrFun.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjStruct ex_value_c ex_value_m.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import strtod_c ex_value_c ex_word_c ex_string_c strcmp_c bcmp_c memcpy_c ex_ws_c exvu_d.
 Import ListNotations.

@@ -15,8 +15,9 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Bytes.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U Require Import Img0.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Spec Require Import StrFun StrFun2 StrStr.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Prog Require Import ManifestModel ManifestMem.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Spec Require Import StrFun StrFun2 StrStr.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Prog Require Import ManifestModel.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Prog Require Import ManifestMem.
 Import ListNotations.
 Local Open Scope Z_scope.
 
@@ -347,8 +348,10 @@ Proof. exact (check_as_written.check_as_written_holds L_expected). Qed.
 Theorem L_has_prefixed : has_prefixed_c.has_prefixed_contract.
 Proof. exact (has_prefixed.has_prefixed_holds L_strlen L_strstr L_strncmp L_isalnum). Qed.
 
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YK11 YM05 YO0d YO0f YO09 YP09 YL0g YL0i YL01 YI14 YI16.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U Require Import Contract FrameAPI.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YK11 YM05 YO0d YO0f YO09 YP09 YL0g YL0i
+  YL01 YI14 YI16.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require Import Contract.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U Require Import FrameAPI.
 
 Section Link.
 Context {rc : RunCeil}.

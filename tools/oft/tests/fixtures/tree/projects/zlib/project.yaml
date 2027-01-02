@@ -20,17 +20,18 @@ withheld: {unpublished: true}
 harnesses:
 - {name: checksum_fuzzer, status: included}
 - {name: minigzip_fuzzer, status: not-included, reason: not-attempted}
-- {name: api-driver, status: included, origin: this-repository}
+- {name: api-driver, status: included, origin: oss-verify}
 assets:
   bin:
     release: v2026.11.0
     file: zlib-bin.tar.zst
     bytes: 18000000
     sha256: 4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a
-    recipe: {release: v2026.11.0, file: recipe.tar.zst, bytes: 2000000, sha256: 5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d}
   src: {release: v2026.11.0, file: zlib-src.tar.zst, bytes: 9000000, sha256: 5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b}
   src_manifest: {release: v2026.11.0, file: zlib-src.MANIFEST.tsv, bytes: 4000, sha256: 5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c}
+  port: {release: v2026.11.0, file: zlib-port.tar.zst, bytes: 3000000, sha256: 5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e}
 build:
   system: cmake
   clang: 20.1.8
   builder: ghcr.io/theorem-labs/oss-fuzz-theorems-toolchain@sha256:3333333333333333333333333333333333333333333333333333333333333333
+  oss_verify: {repository: theorem-labs/oss-verify, commit: dddddddddddddddddddddddddddddddddddddddd, path: projects/zlib}

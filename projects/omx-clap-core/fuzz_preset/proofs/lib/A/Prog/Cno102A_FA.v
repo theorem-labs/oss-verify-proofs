@@ -6,6 +6,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/Cno102B_Base.v, with its module paths and module names changed; 702 of its 797 lines of code are new or changed and 948 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/Cno102A_Ro.v, with its module paths and module names changed; 912 of its 1104 lines of code are new or changed and 605 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: a name is unfolded through the goal, not in the hypothesis, so that the kernel
+   does not compute the unfolded side; one command that only wrote text is taken out. *)
 (* fuzz_preset, image A' (#102 pins: asan sha256 1be0f53d96cb9d6c, unstripped twin bff8519bbe3ea0e4): CA10a, the FIRST
    HALF of segment CA10 Free of the re-walk of check_no_overread (cno): the three pj_free calls, CN_FREE (1060, A'
    0x81d28) -> CN_FRCUT (1084, A' 0x81d40), in the base's generic-P FORWARD form. Lane CnoA102f.CnoA102fA (sub-lane of
@@ -347,6 +349,7 @@ Lemma cfa_hs_call : forall (W : world SEGS) fxk regs mem md Q off off' s,
 Proof.
 intros W fxk regs mem md Q off off' s Hpl Ho -> HK.
 pose proof (@pa_B_ok _ _ PA) as (HB0 & HB1 & _). pose proof cfa_off_val as HO.
+revert Hpl; unfold A_prog_tpi_cno; intros Hpl.
 pose proof (cert_slot asym (clookup pa_tbl) VAL SIGMA A_prog_listing pa_cert (CN_OFF + off) (PCall s 1%bv) Hpl)
   as (Hck & _ & _).
 unfold pi_slot_check in Hck. cbv zeta in Hck.
@@ -1358,5 +1361,3 @@ End cf.
    Cno102A_FT.v's cn_hw_preset): CFHEAD-16 holds at the preset allocator parameters (cf_head = 16 = HEAD) *)
 Lemma cn_head16_preset : @PRH_Base.prh_head16 CfParamsPreset.CfParams_preset.
 Proof. reflexivity. Qed.
-
-Print Assumptions cn_seg_pjf.

@@ -1,11 +1,16 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
-(* Modified by Theorem Labs, 2026-10: the entry segment of the image-A walk of libreac/fuzz_decode's LLVMFuzzerTestOneInput, with proof steps adapted from proofs/libreac/fuzz_grant/lib/A/Prog/CtrlStampHeadamp.v (pb_reac_ctrl_stamp_headamp's prologue and its class-0 stack malloc, origin/cold/pg-prog), proofs/libreac/fuzz_grant/lib/A/Prog/GrantACja.v (land_m32, denot_and_m32, sp1_facts), proofs/libreac/fuzz_grant/lib/A/Prog/GrantFrame.v (val_mem_of_rd32, rdword_of_val_mem, val_mem_moved), lib/Reusable/YCbq.v (call_effect_journal) and lib/A/Prog/YC85.v (aj_stack_malloc_atS); module paths changed. *)
+(* Modified by Theorem Labs, 2026-10: the entry segment of the image-A walk of libreac/fuzz_decode's LLVMFuzzerTestOneInput, with proof steps adapted from proofs/libreac/fuzz_grant/lib/A/Prog/CtrlStampHeadamp.v (pb_reac_ctrl_stamp_headamp's prologue and its class-0 stack malloc, a working branch), proofs/libreac/fuzz_grant/lib/A/Prog/GrantACja.v (land_m32, denot_and_m32, sp1_facts), proofs/libreac/fuzz_grant/lib/A/Prog/GrantFrame.v (val_mem_of_rd32, rdword_of_val_mem, val_mem_moved), lib/Reusable/YCbq.v (call_effect_journal) and lib/A/Prog/YC85.v (aj_stack_malloc_atS); module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: the walk is reac-repacer/fuzz_uci's check_clamp in image A, in the shape of the released image-A walks proofs/libreac/fuzz_decode/lib/A/Prog/LLVMFuzzerTestOneInput_seg_entry.v, .../LLVMFuzzerTestOneInput_seg_copy.v and .../LLVMFuzzerTestOneInput_seg_exit_tail.v: module paths, listing symbol type, the symbolic states, the cut points and every address and offset are this function's; the fake-frame class is 1, the single intrinsic is __asan_memcpy of 20 bytes, and the result is the caller-journal contract of lib/A/Prog/check_clamp_cg.v. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/check_clamp_cgW.v, with its module paths changed; 663 of its 1139 lines of code are new or changed and 8 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/check_clamp_cgW.v, with its module paths and module names changed; 1494 of its 1575 lines of code are new or changed and 1058 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there; in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the equations of quotients and
+   remainders first. *)
 (* LLVMFuzzerTestOneInput_seg_op4r: Lemma lc_op4r_ok : lc_op4r_stmt (lib/A/Prog/LLVMFuzzerTestOneInput_segs.v), the
    raw arm of op 4 of LLVMFuzzerTestOneInput in fuzz_transport.asan, offsets +0xb0c .. +0xc68 of the listing
    lib/A/Prog/DgnTransportList.v (0x81d70 .. 0x81ecc), from the cut SUBR to the cut S4.
@@ -71,10 +76,11 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require Import LLVMFu
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require Import LLVMFuzzerTestOneInput_st.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require Import LLVMFuzzerTestOneInput_seg_op4sub.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.TransportG.
 Module TWL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorldLemmas.
 Module O4W := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
@@ -85,8 +91,8 @@ Module O4AG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TSim.Agree.
 Module O4QF := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TSim.QueueFacts.
 Module O4LOK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TSim.LoopOk.
 Module O4LP := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TSim.LinksProof.
-Module O4DS := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
-Module O4BY := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Bytes.
+Module O4DS := OSSVerify.Common.Spec.DgnSpec.
+Module O4BY := OSSVerify.Common.Lib.Bytes.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink_laws : typeclass_instances.
@@ -195,6 +201,8 @@ Definition o4_take_chk : bool :=
   forallb (fun lo => forallb (fun hi =>
     Z.eqb (bv_unsigned (sv_denot (o4_Elh lo hi) o4_TAKE)) ((lo + 256 * hi) mod 25))
       (map Z.of_nat (seq 0 256))) (map Z.of_nat (seq 0 256)).
+(* from here on: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma o4_take_chk_ok : o4_take_chk = true.
 Proof. vm_compute. reflexivity. Qed.
 

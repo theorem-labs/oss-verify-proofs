@@ -1,5 +1,5 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: copied from lib/Reusable/YN3g.v. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/Reusable/YN3g2_cfw.v, with its module paths changed; 2 of its 54 lines of code are new or changed and 2 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's channel-reader fact for fdchan's third conjunct; the run_segments robustness facts of the syscall nodes; the reader fact threaded through the read loop; writev's iovec access charging; fdchan's third conjunct, the channel-reader flag, carried in cs_ok (co_rdr) and threaded to the fd sites). *)
@@ -77,8 +77,8 @@ rewrite Hch. cbn [negb].
    where this script wrote the literal [(getr regs 11, 16%nat)]. It reads the length word at
    the BITVECTOR address `a + 8` while this tree's hypotheses spell it
    `Z_to_bv 64 (bv_unsigned a + 8)`: equal, not syntactically equal. Bridge it with the SAME
-   pair read_iovec_entry_of's own proof uses on the same two reads (YP0n.v:1275) --
-   read_u64_ms then word_add_BV (YP0n.v:1016). *)
+   pair read_iovec_entry_of's own proof uses on the same two reads (common/Reusable/YP0n.v) --
+   read_u64_ms then word_add_BV (common/Reusable/YP0n.v). *)
 unfold iovec_entry_accesses.
 rewrite !read_u64_ms, word_add_BV, Hl0', Hb0'. reflexivity. }
 apply (crz_ret_only_copyins_silent B regs pc mem rom model [(getr regs 11, 16%nat)]

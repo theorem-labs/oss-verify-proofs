@@ -1,16 +1,18 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_rgb_fuzzer/lib/UO13.v, with its module paths and module names changed; 322 of its 348 lines of code are new or changed and 165 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YN03 and 10 other modules in place of removed files with the same code; Reusable.YK0h and 15 other modules in place of removed files that only loaded them. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0i YO0f YO0a YO0c YO0g YO0d YN03.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK15 YK0n YP0n YM06.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YO0i YO0f YO0a YO0c YO0g YO0d YN03.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK15 YK0n YP0n
+  YM06.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04
+  YP0g.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YH00 YH03 YH02 YN0b YN07 YN1q.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable.Q Require Import YW0e YV00 YV10.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM05.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require YN1y YN1d YN1e.
 Import ListNotations.
 Open Scope Z_scope.

@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require BvWfKernel.
 
@@ -7,9 +8,9 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
 From OSSVerify.jsoncons.fuzz_ubjson_encoder.images Require Import AsanUbsan.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import PropExec CatExec CatSim SeqExec StepTac StoreOk Hoare WalkTac MmapSim As0StepLib.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.PropExec S8.CatExec S8.CatSim S8.SeqExec S8.StepTac S8.StoreOk S8.Hoare S8.WalkTac S8.MmapSim S8.As0StepLib.
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import As0Tables.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import ArtMem ArtRegs ArtAtomics ArtTac EbtLeaf EbtRzLog EbtPoison EbtAllocA EbtAllocB EbtAllocG EbtAllocV EbtInitCache EbtPopulate1 ArtRuns ArtRunsMem EbtCls EbtFp EbtClsPop3 EbtClsRep EbtClsGfa2 EbtClsRefill EbtCellEx EbtCARSpec EbtAlloc3Pure EbtDepotA EbtDepot EbtAllocPre3 EbtAllocPost.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.ArtMem S8.ArtRegs S8.ArtAtomics S8.ArtTac S9.EbtLeaf S9.EbtRzLog S9.EbtPoison S9.EbtAllocA S9.EbtAllocB S9.EbtAllocG S9.EbtAllocV S9.EbtInitCache S9.EbtPopulate1 S8.ArtRuns S8.ArtRunsMem S9.EbtCls S9.EbtFp S9.EbtClsPop3 S9.EbtClsRep S9.EbtClsGfa2 S9.EbtClsRefill S9.EbtCellEx S9.EbtCARSpec S9.EbtAlloc3Pure S9.EbtDepotA S9.EbtDepot S9.EbtAllocPre3 S9.EbtAllocPost.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 

@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the exit step takes the channel-reader premise (m_channel_reader) the model's new write arms read, required only for a nonempty flush. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -159,12 +161,12 @@ Qed.
   Ltac ccell CH a := apply (consts_lookup _ a _ CH); vm_compute; reflexivity.
 
   Lemma gtab_cells_wf : forall l, cells_wf (gtab_cells l).
-  Proof. induction l as [|r l IH]; [exact I|]. cbn [gtab_cells grec_cells app]. cbn. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try exact I. exact IH. Qed.
+  Proof. induction l as [|r l IH]; [exact I|]. cbn [gtab_cells grec_cells app]. cbn. OSSVerify.Common.Lib.AndN.rsplit; try exact I. exact IH. Qed.
 
   Lemma dtor_consts_of : forall v, consts_hold LPA v -> dtor_consts v.
   Proof.
     intros v CH. unfold dtor_consts.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits.
+    OSSVerify.Common.Lib.AndN.and_splits.
     - eapply ro_cells_of_bytes_eq; [ccell CH 0xa9808| cbn; tauto| reflexivity].
     - apply ro_C8_of_bytes. ccell CH 0xa8b50.
     - apply ro_C8_of_bytes. ccell CH 0x144660.

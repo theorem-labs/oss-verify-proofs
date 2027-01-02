@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: made from proofs/libreac/fuzz_grant/lib/A/GrantTop.v (a working branch) and lib/A/AGrantT.v (a working branch) for fuzz_identity's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed ident_srealizesX_rc, ident_srealizesX_top, ident_TFIB_T_of_parts). *)
+(* Modified by Theorem Labs, 2026-12: the Print Assumptions commands are gone; they only printed lists. *)
 (* The closing file of fuzz_identity's ASan build (image A): IdentityTFIB.TFIB_T and the two statements
    Statements.asan_agrees and Statements.asan_halts, from named parts only.
 
@@ -311,8 +312,5 @@ Proof. exact (AsanTop.identity_asan_agrees_of_tfib ident_TFIB_T_of_parts). Qed.
 Theorem ident_asan_halts_of_parts : Statements.asan_halts.
 Proof. exact (AsanTop.identity_asan_halts_of_tfib ident_TFIB_T_of_parts). Qed.
 
-(* Inside the Section, Print Assumptions lists what the two statements rest on: no Section hypothesis is left, so
-   only the axioms toolchain/allowed-axioms.txt allows. *)
-Print Assumptions ident_asan_agrees_of_parts.
-Print Assumptions ident_asan_halts_of_parts.
+(* No Section hypothesis is left. *)
 End asan.

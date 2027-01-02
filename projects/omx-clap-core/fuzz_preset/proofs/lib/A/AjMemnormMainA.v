@@ -1,9 +1,11 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack; the start-up certificate per CONFIG_RSEQ flag with states computed in the build). *)
-(* Theorem Labs, 2026-10: fuzz_preset, route R1 (h-hpreset-7) at main, image A. The walk's own mem at main is the
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
+(* Theorem Labs, 2026-10: fuzz_preset, route R1 (a Theorem Labs lane) at main, image A. The walk's own mem at main is the
    UNRESTRICTED overlay FULL: tfib_AR_init (AD1f.v:257-269) concludes `AR TSEGS B ly init_state (AD2i.W1 ...) FULL model`,
-   and every text's fpre / afn_pre_x (PRH_Base.v:1004, YCbqG.v:358) takes ARx ... W regs mem at that position. The
+   and every text's fpre / afn_pre_x (PRH_Base.v:1004, YCbqG.v:360) takes ARx ... W regs mem at that position. The
    hidden set w_H W is applied only when a walk READS (YG0n.aview segs (w_H W) mem := mbyte segs (mrestrict (w_H W)
    mem), YG0n.v:18-19); it is never part of mem. So the fact here is memnorm of FULL itself: the walks' aj_memnorm entry
    law (aj_memnorm m := Lib.Mem.mem_inv segs m /\ MemNorm.task_mem segs m, the body of YAjMemnorm.memnorm). It is

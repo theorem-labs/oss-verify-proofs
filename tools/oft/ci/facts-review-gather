@@ -69,6 +69,10 @@ if [ -n "${GH_TOKEN:-}" ]; then
   export GIT_CONFIG_VALUE_0
 fi
 git init -q "$git_dir"
+# Here and in $oss_git, no detached `git maintenance run --auto` after a fetch: it can still write there while the trap
+# removes $scratch, whose rm then fails, and the gather with it.
+git -C "$git_dir" config gc.auto 0
+git -C "$git_dir" config maintenance.auto false
 git -C "$git_dir" remote add origin "https://github.com/$REPO"
 git -C "$git_dir" config remote.origin.promisor true
 git -C "$git_dir" config remote.origin.partialclonefilter blob:none
@@ -296,6 +300,8 @@ oss_git="$scratch/oss-fuzz"
 oss_fuzz_dir() {
   if [ ! -d "$oss_git" ]; then
     git init -q "$oss_git"
+    git -C "$oss_git" config gc.auto 0
+    git -C "$oss_git" config maintenance.auto false
     git -C "$oss_git" remote add origin https://github.com/google/oss-fuzz
     git -C "$oss_git" config remote.origin.promisor true
     git -C "$oss_git" config remote.origin.partialclonefilter blob:none

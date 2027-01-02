@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YE3j.v (donor image sha256 1c29845fe605), with its module paths changed and its addresses moved to omx-clap-core/fuzz_manifest's ASan build. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -129,6 +131,8 @@ Hypothesis ASTRNLEN : astrnlen_realizesM B (pc_wrap_strnlen (as_code B)).
 Let HBcode := ts_code B TL.
 Lemma lit_open1_range : Forall (fun z => 0 <= z < 256) lit_open1. Proof. apply Forall_range_of_forallb. vm_compute. reflexivity. Qed.
 Lemma lit_open2_range : Forall (fun z => 0 <= z < 256) lit_open2. Proof. apply Forall_range_of_forallb. vm_compute. reflexivity. Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem tfib_vfprintf_open_A1 : forall ly S (W : world tfibsegs) regs mem md ch ap s (str : list byte) L cval T,
 ecall_pre tfibsegs B ly S W regs mem md ->
 2 ^ 44 <= spZ regs -> ly_stk_lo ly + VF_STK <= spZ regs ->

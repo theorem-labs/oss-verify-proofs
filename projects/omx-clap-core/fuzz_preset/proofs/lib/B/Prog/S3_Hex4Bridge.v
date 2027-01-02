@@ -1,13 +1,13 @@
 (* fuzz_preset image B' (#102 pin asan-ubsan d663f82d, unstripped twin c90d4fa54d43; facts): the hex4
    ACCEPTANCE bridge on the #102 kit tree preset-tree-at-2026-10-29T18-51-23Z.tsv (sha256 c6f0aa3569e3; internal record) (an integration commit with its PRH_Base.v blob fdb45545469b is bound to it), hex4 at
-   K0's text from h-verbs-1's proved MEMNORM leaf walk on B'.
+   K0's text from a Theorem Labs lane's proved MEMNORM leaf walk on B'.
    rule 24: no function proved
-   rule 24: proves no function (kind: bridge lemma). hex4 itself is h-verbs-1's walk on B': lib/B/Prog/hex4_mn.v
+   rule 24: proves no function (kind: bridge lemma). hex4 itself is a Theorem Labs lane's walk on B': lib/B/Prog/hex4_mn.v
    hex4_x_holds_mnI (blob 887976512249) over lib/B/Prog/hex4_x.v (blob edb880336583), both taken BY PATH
     with the leaves listing they run over (lib/B/Listing_leaves.v
    a5b1100728d4, lib/B/PAImg_leaves.v 6b3656ad1a67) and their instance witness lib/B/Prog/hex4_witness.v c3b54480a9ed;
    none of them is changed here. This file only maps the text's premises onto the leaf's and the leaf's post onto the text's
-   fpostWm. It is the image-B' twin of lib/A/Prog/S3_Hex4Bridge.v (h-rw-pre-5 Hex4Ap, INT102-READY; in
+   fpostWm. It is the image-B' twin of lib/A/Prog/S3_Hex4Bridge.v (a Theorem Labs lane Hex4Ap, INT102-READY; in
    int102): the same proof text with image B's names, written by hand, not a relocation (no B bridge
    existed on the old pins, and the A' file holds no address numeral to move).
    TEXT: thex4_specX, lib/A/PRH_FnReader.v blob c30f1da6a2d1 (= #102 integration), instantiated
@@ -25,7 +25,7 @@
    LISTING: the leaf runs over the per-function listing PI_hex4 (lib/B/PAImg_leaves.v); hex4_tl derives its
    PALibCore from TL at the whole-program listing PI_prog_B (lib/B/PAImg_prog.v 15fab93fe702) by vm_compute over
    NAMED values (the two cells, the two allocator pcs, the program base below hex4's), the form of the old-pin A
-   bridge (88c290b352c4) and of h-verbs-1's hex4_B_palib_core.
+   bridge (88c290b352c4) and of a Theorem Labs lane's hex4_B_palib_core.
    IMAGE BOUNDS: none stated or used here (no image-A bound name of lib/Reusable/YImgTop.v, no box field of the
    listing); the static cells are bounded by kLowMemEnd, computed from prh_img_B's named fields.
    SECTION HYPOTHESES (instance facts): LAWS (AR_laws_x, HL), TL : PALib at PI_prog_B, HW : prh_head_wide. All three
@@ -222,7 +222,7 @@ Qed.
 
 End h.
 
-(* ==== the B' instance: B := TfibB (lib/Reusable/YD2l.v), ARx := h-mani-a8's ARcf at CfParams_preset; LAWS, TL and HW
+(* ==== the B' instance: B := TfibB (lib/Reusable/YD2l.v), ARx := a Theorem Labs lane's ARcf at CfParams_preset; LAWS, TL and HW
    discharged by citing lib/B/PALibB.v 5baa19c890f7 ==== *)
 Section i. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {RL : PrhRoomLive}.
 Theorem hex4_holds_Bp : forall SK : YI16.sink_head,

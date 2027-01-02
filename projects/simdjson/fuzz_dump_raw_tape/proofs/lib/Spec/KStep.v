@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: each brk, mmap, munmap and mprotect step re-proves the ledger's two new fields (mappings free of the reserved list, the vDSO pair in it) and its new reserved-list shape; brk grants are page-rounded, with page-aligned ends as premises; munmap's maps_subtract is shown to be the old map_remove; the mmap and mprotect safety checks also keep clear of the vDSO pair; taken in part from projects/simdjson/fuzz_ondemand/proofs/lib/Spec/KStep.v, 216 lines within its lines 90-1461. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
@@ -409,7 +410,7 @@ Proof.
   assert (Hsub : (Z_to_bv 64 req - vm_brk h)%bv = Z_to_bv 64 (req - b)).
   { apply bv_eq. rewrite bv_sub_unsigned, unsigned_lit by lia. fold b. rewrite Z_to_bv_unsigned. reflexivity. }
   (* The rounding collapse above is necessary and NOT sufficient at 75d69e00; measured,
-     not read: a farm round (image sha256:2c6b6db8)
+     not read: a build-cluster round (image sha256:2c6b6db8)
      refused this text verbatim in simdjson/fuzz_minifyimpl with Rb, Rr, Hba and Hra all
      in the printed environment --
        Unable to unify "(vm_brk h, Z_to_bv 64 (req - b)) :: vm_maps h" with
@@ -794,7 +795,7 @@ Proof.
     apply brk_r_ok_grow in Hr; [| fold h; lia| fold h; unfold PGSZ in *; lia]. fold h in Hr.
     pose proof (brk_model_next_same h (Z_to_bv 64 req)) as (Q1 & Q2 & Q3 & Q4 & Q5).
     (* ev_brk_grow2_ok is the BRKREG branch: neither Ecur nor Hreq exists here, and the
-       donor copied grow1's arguments (a farm round,
+       donor copied grow1's arguments (a build-cluster round,
        image sha256:2c6b6db8: KStep.v:796 chars 46-50, "The variable Ecur
        was not found in the current environment").  These are this branch's own proofs,
        taken from the brk_grow_ok_facts call eight lines below. *)

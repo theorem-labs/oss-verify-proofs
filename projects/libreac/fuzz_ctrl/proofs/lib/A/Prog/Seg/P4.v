@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/jsoncons/fuzz_bigint/lib/L5TCopyS.v, with its module paths and module names changed; 3817 of its 3853 lines of code are new or changed and 212 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/ctrl_lay_block.v, with its module paths and module names changed; 371 of its 396 lines of code are new or changed and 3828 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/P2.v, with its addresses and numbers changed; 554 of its 653 lines of code are new or changed and 297 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment P4 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, libreac v1.9.0 image A): [0x81b80, 0x81b8c],
    Inv_A81b80 -> Inv_A81b90 (v1.8 [0x81b00, 0x81b0c], IDENTICAL-RENUMBER: every pc +0x80, and the spill v1.8 read
    at s1+208 is s1+192 in v1.9; it holds D = fr + 2768 in both).
@@ -155,8 +156,8 @@ Qed.
 
 (* ---- The segment lemma seg_P4. ---- *)
 From LinuxProcessSemantics.LinuxProcessSem Require Import StackLayout Fs Monad Specs.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06 YN2e.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06 A.Reusable.YN2e.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import Mem Frame.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require MState Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import AsanRTInv PContract MemNorm AsanLift KindBGlue.
@@ -210,7 +211,7 @@ Proof.
   match goal with |- context [find_segment ?sg ?x ?n] =>
     destruct (find_segment sg x n) as [s|] eqn:E; [|reflexivity];
     destruct (p4_find_below sg 0x5fe000 x n s p4_rsegs_below_gt E ltac:(cbn; lia)) as [L|L];
-    [exfalso; rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit in L by lia; lia | cbn in L; lia] end.
+    [exfalso; rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit in L by lia; lia | cbn in L; lia] end.
 Qed.
 
 Lemma p4_wview_rel_hi : forall m m0 a, MemNorm.mem_rel rsegs m m0 -> 0x5fe000 <= a < 2 ^ 64 ->
@@ -476,8 +477,8 @@ Proof.
   unfold q64 in Hq. apply bytes_at_bound in Hq. rewrite length_le8 in Hq.
   unfold rg in *. rewrite H0 in H.
   apply (f_equal (@bv_unsigned 64)) in H.
-  rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit A0) in H by lia.
-  rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit_wrap in H.
+  rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit A0) in H by lia.
+  rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit_wrap in H.
   change (2 ^ 64) with 18446744073709551616 in *.
   revert H Hq. Z.div_mod_to_equations. lia.
 Qed.
@@ -522,11 +523,11 @@ Proof.
   assert (HFSZ : AC.FS_SIZE = 11571200) by reflexivity.
   (* the cut's sp and s1 values are FRA's *)
   assert (Esp : sp = spv).
-  { unfold AC.aspZ in Haspz. rewrite Hr2 in Haspz. rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit in Haspz by lia. lia. }
+  { unfold AC.aspZ in Haspz. rewrite Hr2 in Haspz. rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit in Haspz by lia. lia. }
   revert Esp. intros ->.
   assert (EA : A = A0).
   { unfold rg in Hr9f. pose proof (f_equal (@bv_unsigned 64) (eq_trans (eq_sym Hr9) Hr9f)) as E0.
-    rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit in E0 by lia. exact E0. }
+    rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit in E0 by lia. exact E0. }
   revert EA. intros <-.
   (* the frame is app memory above the image; it is apart from the memset scratch *)
   pose proof (fra_app B APIf ra g fr [] regs mem md HFRA) as (HGT & Happfr).
@@ -590,7 +591,7 @@ Proof.
         assert (Hmc : forall x, 0 <= x < 2^64 ->
                   ~ AC.a_store_ok ([] ++ g_H g) (AC.aa_stklo AC.ASYMS AsanRTInv.RT (APIf rc) mem md) x ->
                   mem' (Z_to_bv 64 x) = mem (Z_to_bv 64 x)).
-        { intros x Hx Hnok. apply MU. rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by exact Hx.
+        { intros x Hx Hnok. apply MU. rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by exact Hx.
           destruct (p4_cases (fr + 2768) spv x) as [Ho|[Hd|Hsc]]; [exact Ho| |].
           - exfalso. apply Hnok. right. left. specialize (Hreal x ltac:(lia)). lia.
           - exfalso. apply Hnok. right. left. lia. }
@@ -610,7 +611,7 @@ Proof.
         { intros q Hq (b & Hb).
           destruct (p4_cases (fr + 2768) spv q) as [Ho|[Hd|Hsc]].
           - exists b. unfold mbyte in Hb |- *. rewrite MU; [exact Hb|].
-            rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by exact Hq. exact Ho.
+            rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by exact Hq. exact Ho.
           - destruct HDst as (_ & _ & HDs). destruct (HDs q Hd) as (_ & b' & Hb').
             exists b'. unfold mbyte. unfold mrd, wa in Hb'. exact Hb'.
           - destruct STk as (_ & _ & HSs). destruct (HSs q ltac:(lia)) as (_ & b' & Hb').
@@ -626,7 +627,7 @@ Proof.
                   ~ (FS <= x < FS + AC.FS_SIZE) ->
                   ~ (exists b, FS <= b < FS + AC.FS_SIZE /\ x = shadow_addr b) ->
                   mem' (Z_to_bv 64 x) = mem (Z_to_bv 64 x)).
-        { intros x Hx Hnok Hnfs Hnsh. apply MU. rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by exact Hx.
+        { intros x Hx Hnok Hnfs Hnsh. apply MU. rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by exact Hx.
           destruct (p4_cases (fr + 2768) spv x) as [Ho|[Hd|Hsc]]; [exact Ho| |].
           - exfalso. apply Hnfs. apply HinFS. lia.
           - exfalso. apply Hnok. right. left. lia. }

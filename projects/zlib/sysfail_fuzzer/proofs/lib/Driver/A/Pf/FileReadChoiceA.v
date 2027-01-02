@@ -1,0 +1,71 @@
+(* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require FileReadByteA FileReadWalkA.
+From Stdlib Require Import ZArith NArith List Lia.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac Image Walk Arr Frame RunConst Cells AddrEval.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState.
+Import -(notations) DslBytes DslState.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import DState VmCells VmRepA DslPrimD.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require Import Prelim.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DUA Require Import ModelA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require DslZlibDS GzCloseM.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import DslZlibS SysState.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require Import ArmSpecSA ArmKitPA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require ZArmsModelSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import DASImg SASpFrame RTlsA LayoutA ShadowA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require ABase AInstanceFSA AMalloc_iface AFpZone.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require LibRepFullA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require ImplA ImplAKit.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require LibRepA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import A_minvA ArmFrameKitSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ArmStmtSA.
+Import ListNotations. Local Open Scope Z_scope.
+Local Notation wz := (Z_to_bv 64).
+Local Notation lr := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.LibRepFullA.librepFullA.
+Local Notation hp := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.LibRepA.hpA.
+Local Notation AI := AInstanceFSA.AI_SA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require Import Monad.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import DslMonad.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.PrintfL Require Import Printf_model.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require ProgramInputA LocalCursorA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require Import CoreCallsA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sp Require U_u8.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require Import Stdio.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ArmStmtSA.
+Local Notation DS:= (dstate AsanCtrl.aptr zt zobj).
+
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
+Local Open Scope Z_scope.
+Local Notation pc off := (addr! (AddrAS.f_dsl_step+off)) (only parsing).
+Section Input.
+ Context {rc:runConstT}.
+ Lemma read F FB R (d:DS) s m c sv (Q:machine_state->Prop)
+    (rcw ra t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 s6 s7 s8 s9 s10 t3 t4 t5 t6:word) FR fc :
+  actx_okA F -> ac_sp F=ac_s1 F+SA_DS_FRAME -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.ablk FB (FB+1024) -> length sv=13%nat ->
+  fpA F R -> MemInvAc lr hp AI (arm_ctxA F FB) R d s m c -> (exists lo mid,dframeA F FB lo mid sv m) -> dfkA FB m -> 0<zlength(d_prog d) ->
+  let b:=U_u8.u8_val c (to_bytes(d_prog d)) in let next:=U_u8.u8_pc c in
+  (forall mx ry y0 y1 y2 b0 b1 b2 b3 b4 b5 b6 b7 y3 y4 y5 y6,
+    MemInvAc lr hp AI (arm_ctxA F FB) R (sd_pc d next) s mx (set_pc c next) ->
+    (exists lo mid,dframeA F FB lo mid sv mx) -> dfkA FB mx -> presFA AI (arm_ctxA F FB) (winArmSA F FB) m mx ->
+    ExecF.evtF psegsAS R Q (MS (arm_regsSA F FB (wz (b mod 2+1)) ry (wz (ac_gp F)) (wz RATP_A) y0 y1 y2 b0 b1 b2 b3 b4 b5 b6 b7
+       s6 s7 s8 s9 s10 (FileReadWalkA.vm11 F) y3 y4 y5 y6) FR (wz (pc 0x3670)) fc None mx (seg_rom psegsAS))) ->
+  ExecF.evtF psegsAS R Q (MS (arm_regsSA F FB rcw ra (wz (ac_gp F)) (wz RATP_A) t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7
+      s6 s7 s8 s9 s10 (FileReadWalkA.vm11 F) t3 t4 t5 t6) FR (wz (SA_ARM_ENTRY 30)) fc None m (seg_rom psegsAS)).
+ Proof.
+  intros OK ESP BK LEN FP MC DF DK PL b next K.
+  destruct DF as (lo & mid & DF).
+  destruct (ProgramInputA.available lr hp AI F FB R d s m c OK ESP BK FP MC PL) as
+    (V & PAY & MI & PRE & _ & _ & _ & _ & _ & LP & _ & VSH & PSH & VA & PA & _ & _ & _ & RV & RS & RP & RHS & REL & WF).
+  pose proof REL as (_ & _ & CP & _ & FE & _). pose proof (vw_cur _ WF) as CU.
+  assert (P1:d_pc d<=next<=d_fe d) by (unfold next;rewrite <-CP,<-FE;apply U_u8.u8_pc_mono;lia).
+  rewrite <-FileReadByteA.sa30_entry_arm. unfold arm_regsSA,FileReadWalkA.vm11 in *.
+  eapply (FileReadByteA.sa30_prefix _ R (V_A F) c (to_bytes(d_prog d)) m);
+    [exact V|exact PAY|exact MI|exact PRE|exact LP|exact VSH|exact PSH|exact VA|exact PA|exact RV|exact RS|exact RP|exact RHS|].
+  intros mx b0 b1 b2 b3 VT PP MIx VSHx PSHx MU WM.
+  destruct (LocalCursorA.advance lr hp AI ltac:(operation_frame) ltac:(operation_frame) ltac:(operation_frame) ltac:(operation_frame) ltac:(operation_frame)
+    F FB R d s m mx c sv lo mid next 0 OK ESP BK LEN MC DF DK ltac:(lia) P1 VT
+    ltac:(intros a OUT;apply MU;unfold LocalCursorA.writes in OUT;cbn [outside] in *;tauto) WM MIx) as (MCx & DFx & DKx & PRx).
+  eapply K;[exact MCx|now exists lo,mid|exact DKx|exact PRx].
+ Qed.
+End Input.

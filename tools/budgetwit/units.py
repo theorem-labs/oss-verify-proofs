@@ -52,15 +52,70 @@ def repository(path=None):
     return Path(result.stdout.strip())
 
 
+#: A token of a dune file as dune 3.23's lexer reads one (src/dune_sexp/lexer.mll), after any white space (a space, a
+#: tab, a form feed, a newline `\n` or `\r\n`) and `;` comments: a bracket; an atom, a run of the printable ASCII
+#: characters but `;`, `(`, `)` and `"` (a `%{...}` variable is part of one); a quoted string, to the next `"` that no
+#: `\` escapes, or a block string (`"\|`, `"\>`) to the end of its line; or the end of the text.  Any other character
+#: (a lone `\r`, a control character, a non-ASCII one outside a string or a comment) is an error to dune too.
+_DUNE_TOKEN_RE = re.compile(r'(?:[ \t\f]|\r?\n|;[^\r\n]*)*(?:(?P<open>\()|(?P<close>\))'
+                            r'|(?P<atom>[\x21\x23-\x27\x2a-\x3a\x3c-\x7e]+)'
+                            r'|(?P<quoted>"(?:\\[|>][^\r\n]*|(?:[^"\\]|\\.)*"))|(?P<end>\Z))', re.S)
+#: The first line by which dune 3.23 reads a dune file as an OCaml program, which sends it the stanzas it computes
+#: (`Jbuild_plugin.V1.send`): dune reads so a file whose text starts with it, and as forms one that starts with
+#: `(*  -*- tuareg`, `(*-*-tuareg` or ` (* -*- tuareg`.
+OCAML_SYNTAX = "(* -*- tuareg -*- *)"
+
+
+def dune_forms(text):
+    """The forms of a dune file's `text`, as dune reads them (_DUNE_TOKEN_RE), so that no spacing or comment changes
+    what they are (`(include_subdirs qualified )` is `(include_subdirs qualified)`): a list as a list, an atom as its
+    text, and a quoted string as its text with its quotes, which no atom is equal to; ValueError for a text dune does
+    not read as forms, one in OCaml syntax (OCAML_SYNTAX) too."""
+    if text.startswith(OCAML_SYNTAX):
+        raise ValueError(f"line 1: `{OCAML_SYNTAX}`, so dune runs the file as OCaml, whose forms are what it computes")
+    lists, at = [[]], 0
+    while True:
+        m = _DUNE_TOKEN_RE.match(text, at)
+        if m is None:
+            raise ValueError(f"line {text.count(chr(10), 0, at) + 1}: no form dune reads")
+        at, kind = m.end(), m.lastgroup
+        if kind == "open":
+            lists.append([])
+        elif kind == "close":
+            if len(lists) == 1:
+                raise ValueError(f"line {text.count(chr(10), 0, at) + 1}: a `)` that closes no list")
+            done = lists.pop()
+            lists[-1].append(done)
+        elif kind == "end":
+            if len(lists) > 1:
+                raise ValueError("a list that does not close")
+            return lists[0]
+        else:
+            lists[-1].append(m[kind])
+
+
+def dune_package(text):
+    """The logical name a proof library's dune file `text` gives it, as dune reads the file (`dune_forms`): the name of
+    its one `rocq.theory`, one atom, beside an `(include_subdirs qualified)`; ValueError for any other text."""
+    forms = dune_forms(text)
+    theories = [form for form in forms if isinstance(form, list) and form[:1] == ["rocq.theory"]]
+    names = [field[1:] for theory in theories for field in theory[1:] if isinstance(field, list)
+             and field[:1] == ["name"]]
+    if (len(theories) != 1 or len(names) != 1 or len(names[0]) != 1 or not isinstance(names[0][0], str)
+            or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.']*", names[0][0])):
+        raise ValueError(f"expected one named rocq.theory, found {len(theories)} rocq.theory and names {names}")
+    if ["include_subdirs", "qualified"] not in forms:
+        raise ValueError("nested libraries require (include_subdirs qualified)")
+    return names[0][0]
+
+
 def package_from_dune(lib_dir):
     dune = lib_dir / "dune"
-    text = re.sub(r";[^\n]*", "", dune.read_text(encoding="utf8"))
-    names = re.findall(r"\(name\s+([A-Za-z_][A-Za-z0-9_.']*)\s*\)", text)
-    if len(names) != 1 or not re.search(r"\(rocq\.theory\b", text):
-        raise ValueError(f"{dune}: expected one named rocq.theory, found {names}")
-    if "(include_subdirs qualified)" not in re.sub(r"\s+", " ", text):
-        raise ValueError(f"{dune}: nested libraries require (include_subdirs qualified)")
-    return names[0]
+    text = dune.read_text(encoding="utf8")
+    try:
+        return dune_package(text)
+    except ValueError as error:
+        raise ValueError(f"{dune}: {error}") from None
 
 
 def section_keys(text, section):

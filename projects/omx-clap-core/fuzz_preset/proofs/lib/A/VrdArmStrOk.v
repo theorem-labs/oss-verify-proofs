@@ -214,17 +214,19 @@ assert (HHEAD : forall a kk i, In (a, kk) Lam -> 0 <= i < 8 -> ~ (v <= a - cf_he
         by (intros E; injection E as E1 _; exact (Hne E1)).
       pose proof (sep_blocks_x SEGS B ARx LAWS ly S Hp W mem md
         (a - cf_head) (kk + cf_head) (a0 - cf_head) (k0 + cf_head) HARd Hab0 Hab0' Hpne) as Hd.
-      unfold zdisjoint in Hd. cbn [fst snd] in Hd. rewrite Hreq, Hreq' in Hd. slia.
+      unfold zdisjoint in Hd. cbn [fst snd] in Hd. rewrite Hreq, Hreq' in Hd.
+      clear - Hcfw Hle0 Hhi0 Hi Hcon Hk0 Hd; slia.
   - assert (Hpne : (a - cf_head, kk + cf_head) <> (b0, m0)).
     { intros E; injection E as E1 E2. apply Hnh. replace (b0 + cf_head) with a by slia.
       replace (m0 - cf_head) with kk by slia. exact Hin. }
     pose proof (sep_blocks_x SEGS B ARx LAWS ly S Hp W mem md
       (a - cf_head) (kk + cf_head) b0 m0 HARd Hab0 Hin0 Hpne) as Hd.
     assert (Hreqm : req_size m0 = m0) by (unfold req_size; destruct (Z.eqb_spec m0 0); slia).
-    unfold zdisjoint in Hd. cbn [fst snd] in Hd. rewrite Hreq, Hreqm in Hd. slia.
+    unfold zdisjoint in Hd. cbn [fst snd] in Hd. rewrite Hreq, Hreqm in Hd.
+    (clear - Hcfw Hle0 Hhi0 Hi Hcon Hk0 Hd; slia).
   - pose proof (sep_block_frame_x SEGS B ARx LAWS ly S Hp W mem md
       (a - cf_head) (kk + cf_head) cid pos' HARd Hab0 Hin0) as Hd.
-    unfold zdisjoint in Hd. cbn [fst snd] in Hd. rewrite Hreq in Hd. slia.
+    unfold zdisjoint in Hd. cbn [fst snd] in Hd. rewrite Hreq in Hd. (clear - Hcfw Hle0 Hhi0 Hi Hcon Hk0 Hd; slia).
   - exact (Hnowin Hww). }
 (* ---- the write premise shared by the two stretches ---- *)
 assert (HWR : forall lo hi a, 0 <= lo -> hi <= 56 -> v + lo <= a < v + hi ->
@@ -250,11 +252,11 @@ assert (E19 : ew E0 19 = w64 v)
 assert (E23 : ew E0 23 = w64 SHADOW_OFF)
   by (rewrite EL by (unfold A_TEXT; slia); rewrite (ew_Ereg_nat regs _ 23 23%bv eq_refl); exact R23).
 assert (U19 : U E0 (SOff 19 0) = v)
-  by (rewrite U_SOff, E19; unfold w64; rewrite unsigned_lit_small by slia; rewrite Z.add_0_r;
-      apply zcanon_id; unfold M64; slia).
+  by (rewrite U_SOff, E19; unfold w64; rewrite unsigned_lit_small by (clear - Hv47; slia); rewrite Z.add_0_r;
+      apply zcanon_id; unfold M64; (clear - Hv47; slia)).
 assert (U23 : U E0 (SOff 23 0) = SHADOW_OFF)
-  by (rewrite U_SOff, E23; unfold w64, SHADOW_OFF; rewrite unsigned_lit_small by slia; rewrite Z.add_0_r;
-      apply zcanon_id; unfold M64; slia).
+  by (rewrite U_SOff, E23; unfold w64, SHADOW_OFF; rewrite unsigned_lit_small by (clear; slia); rewrite Z.add_0_r;
+      apply zcanon_id; unfold M64; (clear; slia)).
 assert (HS : st_ok_pi SEGS pa_val E0 VrdArm.vrs_ss0
   (restrict (w_H W) (YK11.mkst regs (Z_to_bv 64 (pa_val A_TEXT + VrdArm.vrs_pc0)) mem (YK11.seg_rom SEGS)))).
 { rewrite restrict_mkst_fx. apply pa_entry_st_ok_full.
@@ -281,7 +283,7 @@ assert (SHOK : sh_ok SEGS VrdArm.vrs_Bx VrdArm.vrs_SH E0 (mrestrict (w_H W) mem)
   unfold app_apart, VrdArm.vrs_Bx. cbn [she_m she_lo she_hi]. rewrite U23, U19.
   intros a Ha. change (Z.min 0 56) with 0 in Ha. change (Z.max 0 56) with 56 in Ha.
   rewrite Z.add_0_r in Ha.
-  unfold SHADOW_OFF. unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Hvmr. slia. }
+  unfold SHADOW_OFF. unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Hvmr. (clear - Hvmr Ha; slia). }
 (* ---- rows 135..141 and the call of row 142 ---- *)
 (* the run is at wle and the call concludes SRr' (parse_string's text): the run's post is the rest of the arm as an
    SRr' goal *)
@@ -295,17 +297,17 @@ paj_run_tok_x_inv RUN HS HJ SHOK HPM VrdArm.vrs_Bspan.
 - intros a (r & Hin & Hr). cbn [VrdArm.vrs_ss0 ss_mem In] in Hin. destruct Hin as [<- | []].
   cbn [VrdArm.vrs_node YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hr. rewrite E19 in Hr.
   unfold w64 in Hr. rewrite unsigned_lit_small in Hr by slia.
-  apply (HWR 0 4 a); slia.
+  apply (HWR 0 4 a); (clear - Hr; slia).
 - (* the call of row 142 against the kit's tparse_string_specX *)
   prreg HS (2%bv : bv 5) Q2. prreg HS (1%bv : bv 5) Q1. prreg HS (3%bv : bv 5) Q3.
   prreg HS (4%bv : bv 5) Q4. prreg HS (8%bv : bv 5) Q8. prreg HS (10%bv : bv 5) Q10.
   assert (EW : forall n (r : bv 5), (n < A_TEXT)%nat -> Z.of_nat n = bv_unsigned r -> ew E0 n = getr regs r)
     by (intros n r Hn Hr; rewrite EL by exact Hn; exact (ew_Ereg_nat regs _ n r Hr)).
-  rewrite (EW 2%nat (2%bv : bv 5) ltac:(unfold A_TEXT; slia) eq_refl) in Q2.
-  rewrite (EW 3%nat (3%bv : bv 5) ltac:(unfold A_TEXT; slia) eq_refl) in Q3.
-  rewrite (EW 4%nat (4%bv : bv 5) ltac:(unfold A_TEXT; slia) eq_refl) in Q4.
-  rewrite (EW 8%nat (8%bv : bv 5) ltac:(unfold A_TEXT; slia) eq_refl) in Q8.
-  rewrite (EW 20%nat (20%bv : bv 5) ltac:(unfold A_TEXT; slia) eq_refl) in Q10.
+  rewrite (EW 2%nat (2%bv : bv 5) ltac:(unfold A_TEXT; (clear; slia)) eq_refl) in Q2.
+  rewrite (EW 3%nat (3%bv : bv 5) ltac:(unfold A_TEXT; (clear; slia)) eq_refl) in Q3.
+  rewrite (EW 4%nat (4%bv : bv 5) ltac:(unfold A_TEXT; (clear; slia)) eq_refl) in Q4.
+  rewrite (EW 8%nat (8%bv : bv 5) ltac:(unfold A_TEXT; (clear; slia)) eq_refl) in Q8.
+  rewrite (EW 20%nat (20%bv : bv 5) ltac:(unfold A_TEXT; (clear; slia)) eq_refl) in Q10.
   (* the geometry of the dispatch sp *)
   pose proof HJ as HJc.
   pose proof (proj1 HJ) as HARc. cbv beta in HARc.
@@ -314,70 +316,78 @@ paj_run_tok_x_inv RUN HS HJ SHOK HPM VrdArm.vrs_Bspan.
   pose proof Hly as (_ & _ & _ & _ & _ & _ & _ & _ & Etop & Eslo & Eshi & _).
   destruct HSTKOK as (Hsp16 & HSTKnn & Hceil & Hslo & Hshi & H47 & Hbot & Htop & Htop2).
   destruct Hfwin as (He0 & He16 & Hetop & Hepres).
-  assert (Hsp0_16 : spZ regs0 mod 16 = 0) by slia.
-  assert (Hm32 : (spZ regs0 - 160) mod 32 = 0 \/ (spZ regs0 - 160) mod 32 = 16) by slia.
+  assert (Hsp0_16 : spZ regs0 mod 16 = 0) by (clear - He16 Hsp16; slia).
+  assert (Hm32 : (spZ regs0 - 160) mod 32 = 0 \/ (spZ regs0 - 160) mod 32 = 16) by (clear - Hsp0_16; slia).
   assert (HspR : spZ regs = spZ regs0 - 160 - (spZ regs0 - 160) mod 32).
-  { unfold spZ at 1. rewrite Rsp. unfold w64. rewrite unsigned_lit_small by slia. reflexivity. }
-  assert (HSTKv : 176 <= STK_parse_value d) by (pose proof VrdArm.vrs_STK_ps_nonneg; slia).
-  assert (HspCeil : alloc_ceiling + STK_parse_value d <= spZ regs0) by slia.
-  assert (HspLo : spZ regs0 - 176 <= spZ regs <= spZ regs0 - 160) by slia.
+  { unfold spZ at 1. rewrite Rsp. unfold w64. rewrite unsigned_lit_small by
+  (clear - Hq1 Hq2 Hnowin Hv47 Hvceil HSTKnn Hceil Hslo Hshi H47; slia). reflexivity. }
+  assert (HSTKv : 176 <= STK_parse_value d) by (pose proof VrdArm.vrs_STK_ps_nonneg; (clear - HBUD H; slia)).
+  assert (HspCeil : alloc_ceiling + STK_parse_value d <= spZ regs0) by (clear - Hceil Hslo; slia).
+  assert (HspLo : spZ regs0 - 176 <= spZ regs <= spZ regs0 - 160) by (clear - Hsp0_16 HspR; slia).
   (* rows 135..141 wrote only the node's type word, so every byte outside [v, v + 4) is as it was *)
   assert (HKEEP : forall a, 0 <= a < 2 ^ 64 -> ~ (v <= a < v + 4) ->
     aview SEGS (w_H W) (ms_mem ms) a = aview SEGS (w_H W) mem a).
   { intros a Ha Hn. apply (VrdArm.vrs_aview_of_frame W E0 _ mem (ms_mem ms) a HFr); [|exact Ha].
     intros (r & Hin & Hr). cbn [VrdArm.vrs_ss0 ss_mem In] in Hin. destruct Hin as [<- | []].
     cbn [VrdArm.vrs_node YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hr. rewrite E19 in Hr.
-    unfold w64 in Hr. rewrite unsigned_lit_small in Hr by slia. slia. }
+    unfold w64 in Hr. rewrite unsigned_lit_small in Hr by (clear - Hv47; slia). (clear - Hn Hr; slia). }
   assert (HKEEPR : forall a, 0 <= a < 2 ^ 64 -> ~ (v <= a < v + 4) ->
     ms_mem ms (Z_to_bv 64 a) = mem (Z_to_bv 64 a)).
   { intros a Ha Hn. apply (VrdArm.vrs_raw_of_frame E0 _ mem (ms_mem ms) a HF); [|exact Ha].
     intros (r & Hin & Hr). cbn [VrdArm.vrs_ss0 ss_mem In] in Hin. destruct Hin as [<- | []].
     cbn [VrdArm.vrs_node YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hr. rewrite E19 in Hr.
-    unfold w64 in Hr. rewrite unsigned_lit_small in Hr by slia. slia. }
+    unfold w64 in Hr. rewrite unsigned_lit_small in Hr by (clear - Hv47; slia). (clear - Hn Hr; slia). }
   (* the node is application memory, so it is apart from every shadow byte *)
   assert (Hvapp : 4096 <= v /\ (v + 56 <= kLowShadowBeg \/ kHighMemBeg <= v)).
   { destruct Hplace as [(b0 & n0 & Hin & Hle & Hhi) | (cid & pos' & Hin & Hle & Hhi)].
     - destruct (alx_blocks SEGS B ARx LAWS ly S Hp W mem md b0 n0 HARd Hin) as (_ & Hb4096 & _ & Happ & _).
-      unfold in_app in Happ. split; [slia|]. destruct Happ as (_ & [HA | [HA HB]]); [left; slia | right; slia].
+      unfold in_app in Happ. split; [(clear - Hv4096; slia)|].
+      destruct Happ as (_ & [HA | [HA HB]]); [left; (clear - Hhi HA; slia) | right; (clear - Hle HA; slia)].
     - destruct (alx_frames SEGS B ARx LAWS ly S Hp W mem md cid pos' HARd Hin) as (_ & Happ & _).
-      unfold in_app in Happ. split; [slia|]. destruct Happ as (_ & [HA | [HA HB]]); [left; slia | right; slia]. }
+      unfold in_app in Happ. split; [(clear - Hv4096; slia)|].
+      destruct Happ as (_ & [HA | [HA HB]]); [left; (clear - Hhi HA; slia) | right; (clear - Hle HA; slia)]. }
   assert (HvNS : forall s, SHADOW_OFF <= s < kHighMemBeg -> ~ (v <= s < v + 4))
-    by (intros s Hs; unfold SHADOW_OFF, kLowShadowBeg, kHighMemBeg in *; slia).
+    by (intros s Hs; unfold SHADOW_OFF, kLowShadowBeg, kHighMemBeg in *; (clear - Hvapp Hs; slia)).
   (* the shadow byte of any APPLICATION address is inside the shadow band. The bound is STRICT: at x = 2 ^ 47
      exactly (= kHighMemEnd) the shadow byte is kHighMemBeg itself, and amem_range never includes that address. *)
   assert (Hshb : forall x, 0 <= x < 2 ^ 47 -> SHADOW_OFF <= shadow_of_addr SHADOW_OFF x < kHighMemBeg).
   { intros x Hx. unfold shadow_of_addr, SHADOW_OFF, kHighMemBeg.
     change (2 ^ 47) with 140737488355328 in Hx.
-    pose proof (Z.div_pos x 8 ltac:(slia) ltac:(slia)).
-    pose proof (Z.div_le_mono x 140737488355327 8 ltac:(slia) ltac:(slia)) as Hm.
-    change (140737488355327 / 8) with 17592186044415 in Hm. slia. }
+    pose proof (Z.div_pos x 8 ltac:((clear - Hx; slia)) ltac:((clear; slia))).
+    pose proof (Z.div_le_mono x 140737488355327 8 ltac:((clear; slia)) ltac:((clear - Hx; slia))) as Hm.
+    change (140737488355327 / 8) with 17592186044415 in Hm. (clear - H Hm; slia). }
   assert (HshK : forall x, 0 <= x < 2 ^ 47 ->
     aview SEGS (w_H W) (ms_mem ms) (shadow_of_addr SHADOW_OFF x) = aview SEGS (w_H W) mem (shadow_of_addr SHADOW_OFF x)).
   { intros x Hx. pose proof (Hshb x Hx) as Hsb. apply HKEEP; [|exact (HvNS _ Hsb)].
-    set (s0' := shadow_of_addr SHADOW_OFF x) in *. clearbody s0'. unfold SHADOW_OFF, kHighMemBeg in Hsb. slia. }
+    set (s0' := shadow_of_addr SHADOW_OFF x) in *. clearbody s0'. unfold SHADOW_OFF, kHighMemBeg in Hsb.
+    (clear - Hsb; slia). }
   assert (Hs0c : s0Z (ms_regs ms) = spZ regs0)
-    by (unfold s0Z; rewrite Q8, R8; unfold w64; rewrite unsigned_lit_small by slia; reflexivity).
+    by (unfold s0Z; rewrite Q8, R8; unfold w64; rewrite unsigned_lit_small by
+    (clear - Hq1 Hq2 Hv47 Hvceil Hceil Hslo H47 Htop Htop2 HSTKv; slia); reflexivity).
   assert (Hspc : spZ (ms_regs ms) = (spZ regs0 + e) + (spZ regs - (spZ regs0 + e)))
-    by (unfold spZ; rewrite Q2; slia).
-  assert (Hspms : spZ (ms_regs ms) = spZ regs) by slia.
-  assert (Ho16 : (spZ regs - (spZ regs0 + e)) mod 16 = 0) by slia.
-  assert (Hole : spZ regs - (spZ regs0 + e) <= 0) by slia.
-  assert (Hbud2 : STK_parse_string - (spZ regs - (spZ regs0 + e)) <= STK_parse_value d + e) by slia.
-  assert (Hoe1 : spZ regs - (spZ regs0 + e) + (spZ regs0 + e - spZ regs) = 0) by slia.
+    by (unfold spZ; rewrite Q2; (clear; slia)).
+  assert (Hspms : spZ (ms_regs ms) = spZ regs) by (clear - Hspc; slia).
+  assert (Ho16 : (spZ regs - (spZ regs0 + e)) mod 16 = 0) by (clear - He16 Hsp0_16 HspR; slia).
+  assert (Hole : spZ regs - (spZ regs0 + e) <= 0) by (clear - He0 HspR; slia).
+  assert (Hbud2 : STK_parse_string - (spZ regs - (spZ regs0 + e)) <= STK_parse_value d + e) by
+  (clear - HBUD HspLo; slia).
+  assert (Hoe1 : spZ regs - (spZ regs0 + e) + (spZ regs0 + e - spZ regs) = 0) by (clear; slia).
   (* the type word row 140 stored, read off the run's last state before the call *)
   assert (HTY : val_mem SEGS (mrestrict (w_H W) (ms_mem ms)) v 4 4).
   { pose proof (vrs_val_of_st_ok E0 _ ms (w_H W) (Some 19%nat) 0 56 0 4
       [YP09.mkChunk 0 (CVal 4 (SLit 4))] 0 4%N (SLit 4) 4 HS ltac:(cbn [ss_mem setpc]; left; reflexivity)
-      ltac:(left; reflexivity) ltac:(reflexivity) ltac:(cbn; slia) ltac:(cbn; slia)) as H0.
+      ltac:(left; reflexivity) ltac:(reflexivity) ltac:(cbn; (clear; slia)) ltac:(cbn; (clear; slia))) as H0.
     cbn [base_val N.to_nat Pos.to_nat] in H0. rewrite E19 in H0. unfold w64 in H0.
-    rewrite (unsigned_lit_small v) in H0 by slia. rewrite Z.add_0_r in H0. exact H0. }
+    rewrite (unsigned_lit_small v) in H0 by (clear - Hv47; slia). rewrite Z.add_0_r in H0. exact H0. }
   (* THE CHAINS AT THE CALL: VproC's vrd_disp_chain / vrd_cur_entry_call / vrd_cur_chain_call (vrs_call_chains); at
      the kit's cut the cursor set's prh_cw_ok in the place of prh_cur_ok *)
   pose proof Hsrc as (_ & Htx4 & Htxc & _).
   destruct (vrs_call_chains B CW ly0 ly W0 W mem0 mem (ms_mem ms) regs0 (ms_regs ms) ch e q v p p' text len
       (Z.of_nat d) tb (spZ regs0 + e) (STK_parse_value d + e)
-      H_s0ps H_s0pi Hchain_e Hcur HCW Hinok0 Hinok ltac:(slia) ltac:(slia) Hsaved Hra40 Hra0c Hs0c Hepres Hwin HF1
-      eq_refl HKEEP HKEEPR Etop ltac:(slia) ltac:(slia) Hsp0_16 Hq1 Hq2 ltac:(slia) Hvceil ltac:(slia) ltac:(slia)
+      H_s0ps H_s0pi Hchain_e Hcur HCW Hinok0 Hinok ltac:((clear - Htx4; slia)) ltac:((clear - HCEIL; slia)) Hsaved Hra40
+      Hra0c Hs0c Hepres Hwin HF1
+      eq_refl HKEEP HKEEPR Etop ltac:((clear - H47 Htop2; slia)) ltac:((clear - HSTKv HspCeil; slia)) Hsp0_16 Hq1 Hq2
+      ltac:((clear - Htop; slia)) Hvceil ltac:((clear - Hv4096; slia)) ltac:((clear - HspR Hspms; slia))
       (pi_frame_nonneg F_parse_string))
     as ((ch2 & Hch2 & _) & HPS3 & HPSCW & HPSLOW).
   (* the read-only view at the call: the node is client memory, so it is not an image byte *)
@@ -386,14 +396,14 @@ paj_run_tok_x_inv RUN HS HJ SHOK HPM VrdArm.vrs_Bspan.
     | exact (@pa_relro_img _ _ PI_prog_A a Hr)]. }
   assert (HRODc : arodata_okP SEGS pa_relro_lo pa_relro_hi B (aview SEGS (w_H W) (ms_mem ms))).
   { intros a Hro Hown Herr. pose proof (Hroimg a Hro) as Hi. pose proof (Hsegs a Hi) as Hlow.
-    assert (Hna : ~ (v <= a < v + 4)) by (intros Hc0; exact (Hvnimg a ltac:(slia) Hi)).
-    rewrite (HKEEP a ltac:(unfold kLowMemEnd in Hlow; slia) Hna).
+    assert (Hna : ~ (v <= a < v + 4)) by (intros Hc0; exact (Hvnimg a ltac:((clear - Hc0; slia)) Hi)).
+    rewrite (HKEEP a ltac:(unfold kLowMemEnd in Hlow; (clear - Hlow; slia)) Hna).
     exact (HROD a Hro Hown Herr). }
   (* the ledger at the call memory *)
   assert (HLEDc : prh_ledger B ly S Hp W (ms_mem ms) Lam peak cnt fail ran most own).
   { apply ((VrdArm.vrs_ledger_keep B) ly S Hp W mem (ms_mem ms) Lam peak cnt fail ran most own HLED).
     - apply (VrdArm.vrs_pst_keep W mem (ms_mem ms) v (v + 4) HKEEP HPSTi).
-      intros a Ha. apply Hvnimg. slia.
+      intros a Ha. apply Hvnimg. (clear - Ha; slia).
     - intros a kk i Hin Hi. apply HKEEP.
       + destruct (vrs_hb B ly S Hp W mem Lam peak cnt fail ran most own a kk HLED Hin) as (Hk0 & Hab0 & _).
         destruct (alx_blocks SEGS B ARx LAWS ly S Hp W mem md (a - cf_head) (kk + cf_head) HARd Hab0)
@@ -401,16 +411,16 @@ paj_run_tok_x_inv RUN HS HJ SHOK HPM VrdArm.vrs_Bspan.
         assert (Hreq2 : req_size (kk + cf_head) = kk + cf_head)
           by (unfold req_size; pose proof cf_head_nonneg; destruct (Z.eqb_spec (kk + cf_head) 0); slia).
         unfold in_app, kLowShadowBeg, kHighMemBeg, ASAN_CEIL in Happ. rewrite Hreq2 in Happ.
-        pose proof cf_head_nonneg. slia.
-      + intros Hc0. exact (HHEAD a kk i Hin Hi ltac:(slia)). }
+        pose proof cf_head_nonneg. clear - Hcfw HSTKnn Hshi H47 HspCeil Hi Hk0 Happ; slia.
+      + intros Hc0. exact (HHEAD a kk i Hin Hi ltac:((clear - Hc0; slia))). }
   prreg HS (19%bv : bv 5) Q19. prreg HS (23%bv : bv 5) Q23. prreg HS (18%bv : bv 5) Q18.
   prreg HS (26%bv : bv 5) Q26. prreg HS (24%bv : bv 5) Q24. prreg HS (21%bv : bv 5) Q21.
-  rewrite (EW 19%nat (19%bv : bv 5) ltac:(unfold A_TEXT; slia) eq_refl) in Q19.
-  rewrite (EW 23%nat (23%bv : bv 5) ltac:(unfold A_TEXT; slia) eq_refl) in Q23.
-  rewrite (EW 18%nat (18%bv : bv 5) ltac:(unfold A_TEXT; slia) eq_refl) in Q18.
-  rewrite (EW 26%nat (26%bv : bv 5) ltac:(unfold A_TEXT; slia) eq_refl) in Q26.
-  rewrite (EW 24%nat (24%bv : bv 5) ltac:(unfold A_TEXT; slia) eq_refl) in Q24.
-  rewrite (EW 21%nat (21%bv : bv 5) ltac:(unfold A_TEXT; slia) eq_refl) in Q21.
+  rewrite (EW 19%nat (19%bv : bv 5) ltac:(unfold A_TEXT; (clear; slia)) eq_refl) in Q19.
+  rewrite (EW 23%nat (23%bv : bv 5) ltac:(unfold A_TEXT; (clear; slia)) eq_refl) in Q23.
+  rewrite (EW 18%nat (18%bv : bv 5) ltac:(unfold A_TEXT; (clear; slia)) eq_refl) in Q18.
+  rewrite (EW 26%nat (26%bv : bv 5) ltac:(unfold A_TEXT; (clear; slia)) eq_refl) in Q26.
+  rewrite (EW 24%nat (24%bv : bv 5) ltac:(unfold A_TEXT; (clear; slia)) eq_refl) in Q24.
+  rewrite (EW 21%nat (21%bv : bv 5) ltac:(unfold A_TEXT; (clear; slia)) eq_refl) in Q21.
   apply SRr_ret. cbv beta.
   eapply (SRrG_bind SEGS (wle' SEGS YGcfRehidePost.RZ_cf) (wle'_trans SEGS YGcfRehidePost.RZ_cf)).
   { (* parse_string's post is budgeted (fpostWbm at wbudget CW 0) and at wle': the budgeted call rule at wle', the
@@ -431,10 +441,11 @@ paj_run_tok_x_inv RUN HS HJ SHOK HPM VrdArm.vrs_Bspan.
     + rewrite Q3, R3. exact Hgp0'.
     + rewrite Q4, R4. exact Htp0'.
     + exact Q1.
-    + apply ret_ok_codeptr_v; [slia | reflexivity].
+    + apply ret_ok_codeptr_v; [(clear; slia) | reflexivity].
     + pose proof (@pa_B_ok _ _ PI_prog_A) as HBok.
-      rewrite unsigned_lit_small by slia. slia.
-    + rewrite Hs0c. replace (spZ regs0 + e + (spZ regs - (spZ regs0 + e))) with (spZ (ms_regs ms)) by slia.
+      rewrite unsigned_lit_small by (clear - HBok; slia). (clear - HBok; slia).
+    + rewrite Hs0c. replace (spZ regs0 + e + (spZ regs - (spZ regs0 + e))) with (spZ (ms_regs ms)) by
+    (clear - Hspms; slia).
       exact Hch2.
     + exact HPM.
     + intros HPRE1. cbn [ss_pc setpc].
@@ -442,18 +453,19 @@ paj_run_tok_x_inv RUN HS HJ SHOK HPM VrdArm.vrs_Bspan.
                 ch2 (spZ regs0 + e - spZ regs) q text len p'
                 (Z.of_nat d) tb Lam peak cnt fail ran
                 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _).
-      * split; [exact HPRE1 | split; [exact HRODc | split; [rewrite Hspms; slia|]]].
+      * split; [exact HPRE1 | split; [exact HRODc | split; [rewrite Hspms; (clear - He0 Hshi Eshi HspR; slia)|]]].
         (* the return pc of the jal (ROW 143, listing slot 4825) is below the ceiling (VrdArmStr.vrs_ret_slot_ceil) *)
         pose proof vrs_ret_slot_ceil as Hslot.
         pose proof (@pa_B_ok _ _ PI_prog_A) as HBok.
         (* fpre's last conjunct (FRM0-ENTRY, PRH_Base.v blob ee2f5cd7ed35): the rounding mode at the call is the
            dispatch state's, which vrd_disp_body pins at 0 (rows 135..141 run no float instruction) *)
-        split; [unfold raZ; rewrite Q1; rewrite unsigned_lit_small by slia; slia | exact HFZ].
+        split; [unfold raZ; rewrite Q1; rewrite unsigned_lit_small by (clear - HBok; slia); (clear - Hslot; slia) |
+        exact HFZ].
       * exact Hclos.
       * exact HPS3.
       * exact HPSLOW.
       * exact HPSCW.
-      * rewrite Hspms. slia.
+      * rewrite Hspms. (clear - Hq1 HspR; slia).
       * exact (proj1 HROOMd).
       * (* the wild budget at the call: the dispatch state is the entry's up to its fake frames (vrd_disp_body's
            `exists f, S = set_fs f S0`), so its depot is the entry's *)
@@ -466,36 +478,38 @@ paj_run_tok_x_inv RUN HS HJ SHOK HPM VrdArm.vrs_Bspan.
         destruct Hsetfs as (f0 & Ef0). rewrite Ef0, Hsucc, <- (vrs_gt_evs HI_head d _ y Hskip). exact HHB.
       * rewrite Q10, R20. reflexivity.
       * apply (VrdArm.vrs_in_ok_keep W mem (ms_mem ms) q text len p' (Z.of_nat d) tb Hinok).
-        -- intros a Ha. apply HKEEP; slia.
-        -- intros a Ha. apply HKEEPR; slia.
+        -- intros a Ha. apply HKEEP; (clear - Hq1 Hq2 HCEIL Hlentb H47 Htop Htop2 HSTKv HspCeil Htx4 Ha Hvceil; slia).
+        -- intros a Ha. apply HKEEPR; (clear - Hq1 Hq2 HCEIL Hlentb H47 Htop Htop2 HSTKv HspCeil Htx4 Ha Hvceil; slia).
         -- intros a Ha. destruct Hsrc as (_ & Hs4096 & _ & Hsam & _).
            destruct Hinok as (_ & _ & _ & _ & _ & _ & _ & _ & Hltb & _).
            unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Hsam.
-           apply HKEEP; slia.
+           apply HKEEP; (clear - He0 HCEIL Hshi H47 HSTKv HspCeil Htx4 Ha Htv'; slia).
       * exact Hp'lt.
       * exact Hnth.
-      * split; [slia|]. split; [slia|]. split.
-        -- rewrite Hspms. slia.
-        -- intros a Ha. rewrite Hspms in Ha. apply HPRESc. slia.
-      * rewrite Hspms. slia.
-      * rewrite Hspms. slia.
+      * split; [(clear - Hole; slia)|]. split; [(clear - He16 Hsp0_16 HspR; slia)|]. split.
+        -- rewrite Hspms. (clear - Hetop; slia).
+        -- intros a Ha. rewrite Hspms in Ha. apply HPRESc. (clear - HSTKv HspLo Ha; slia).
+      * rewrite Hspms. (clear - Hq1 HspR; slia).
+      * rewrite Hspms. (clear - Hq2; slia).
       * apply (range_addressable_agree (aview SEGS (w_H W) mem) _ SHADOW_OFF q 24); [|exact HRAq].
-        intros x Hx. apply HshK. slia.
+        intros x Hx. apply HshK. (clear - Hq1 Hq2 HCEIL Hlentb H47 Htop Htop2 HSTKv HspCeil Htx4 Hx; slia).
       * destruct Hsrc as (Hg & Ht1 & Ht2 & Ht3 & Ht4 & Ht5).
         pose proof Ht3 as Ht3u. unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Ht3u.
         destruct Hinok as (_ & _ & _ & _ & _ & _ & _ & _ & Hltb & _).
         split; [|split; [exact Ht1 | split; [exact Ht2 | split; [exact Ht3 | split]]]].
-        -- apply (VrdArm.vrs_garr8_keep W mem (ms_mem ms) text tb Hg). intros j Hj. apply HKEEP; slia.
+        -- apply (VrdArm.vrs_garr8_keep W mem (ms_mem ms) text tb Hg). intros j Hj.
+        apply HKEEP; (clear - He0 HCEIL Hlentb Hshi H47 HSTKv HspCeil Htx4 Hj Htv'; slia).
         -- apply (range_addressable_agree (aview SEGS (w_H W) mem) _ SHADOW_OFF text (Z.of_nat (length tb)));
              [|exact Ht4].
-           intros x Hx. apply HshK. slia.
+           intros x Hx. apply HshK. (clear - He0 HCEIL Hlentb Hshi H47 HSTKv HspCeil Htx4 Hx; slia).
         -- intros Hpos s Hs. unfold shadow_addr in Hs.
-           pose proof (Hshb text ltac:(slia)) as Hs1.
-           pose proof (Hshb (text + Z.of_nat (length tb) - 1) ltac:(slia)) as Hs2.
+           pose proof (Hshb text ltac:((clear - He0 Ht1 HCEIL Hlentb Hshi H47 HSTKv HspCeil; slia))) as Hs1.
+           pose proof (Hshb (text + Z.of_nat (length tb) - 1)
+           ltac:((clear - He0 HCEIL Hlentb Hshi H47 HSTKv HspCeil Htx4; slia))) as Hs2.
            unfold shadow_of_addr in Hs1, Hs2.
-           pose proof (Z.mul_div_le (SHADOW_OFF + text / 8) 8 ltac:(slia)) as Hd1.
-           pose proof (Z.mul_div_le (SHADOW_OFF + (text + Z.of_nat (length tb) - 1) / 8) 8 ltac:(slia)) as Hd2.
-           pose proof (Z.div_pos text 8 ltac:(slia) ltac:(slia)).
+           pose proof (Z.mul_div_le (SHADOW_OFF + text / 8) 8 ltac:((clear; slia))) as Hd1.
+           pose proof (Z.mul_div_le (SHADOW_OFF + (text + Z.of_nat (length tb) - 1) / 8) 8 ltac:((clear; slia))) as Hd2.
+           pose proof (Z.div_pos text 8 ltac:((clear - Ht1; slia)) ltac:((clear; slia))).
            assert (Hsin : SHADOW_OFF <= s < kHighMemBeg)
              by (clear - Hs1 Hs2 Hd1 Hd2 Hs; unfold SHADOW_OFF, kHighMemBeg in *; slia).
            rewrite HKEEP; [apply Ht5; [exact Hpos | exact Hs]
@@ -513,7 +527,7 @@ paj_run_tok_x_inv RUN HS HJ SHOK HPM VrdArm.vrs_Bspan.
            pose proof cf_head_nonneg as Hcf0.
            destruct (VrdArm.vrs_gtrace_scan y Q HQ) as [Hg | Hg]; rewrite Hg in Hmax;
              unfold prh_maxreq in Hmax; unfold LIVE_parse_string;
-             cbn [map fold_right PjGrammar.esize] in Hmax; slia.
+             cbn [map fold_right PjGrammar.esize] in Hmax; (clear - Hmax; slia).
         -- rewrite Hsucc, (prhPs_evs_model y [] HI_head). exact Hlive.
     + intros a Ha. left. destruct Ha as (r & Hin & Hr). cbn [In] in Hin.
       destruct Hin as [<- | []]. cbn [fst snd] in Hr.
@@ -534,28 +548,28 @@ paj_run_tok_x_inv RUN HS HJ SHOK HPM VrdArm.vrs_Bspan.
     exact (proj1 (proj2 (alx_layout SEGS B ARx LAWS ly S Hp W (ms_mem ms) _ ly2 HARc2 Hly2)) cid pos'). }
   (* the registers the second stretch reads, all callee-saved *)
   assert (K19 : getr regs2 19 = w64 v)
-    by (rewrite (vrd_kept (ms_regs ms) regs2 19 (19%bv : bv 5) HP2 ltac:(unfold acallee_saved; slia) eq_refl),
+    by (rewrite (vrd_kept (ms_regs ms) regs2 19 (19%bv : bv 5) HP2 ltac:(unfold acallee_saved; (clear; slia)) eq_refl),
         Q19, R19; reflexivity).
   assert (K23 : getr regs2 23 = w64 SHADOW_OFF)
-    by (rewrite (vrd_kept (ms_regs ms) regs2 23 (23%bv : bv 5) HP2 ltac:(unfold acallee_saved; slia) eq_refl),
+    by (rewrite (vrd_kept (ms_regs ms) regs2 23 (23%bv : bv 5) HP2 ltac:(unfold acallee_saved; (clear; slia)) eq_refl),
         Q23, R23; reflexivity).
   assert (K18 : getr regs2 18 = w64 (frame_addr ly 0 pos))
-    by (rewrite (vrd_kept (ms_regs ms) regs2 18 (18%bv : bv 5) HP2 ltac:(unfold acallee_saved; slia) eq_refl),
+    by (rewrite (vrd_kept (ms_regs ms) regs2 18 (18%bv : bv 5) HP2 ltac:(unfold acallee_saved; (clear; slia)) eq_refl),
         Q18, R18; reflexivity).
   assert (K26 : getr regs2 26 = w64 (frame_addr ly 0 pos))
-    by (rewrite (vrd_kept (ms_regs ms) regs2 26 (26%bv : bv 5) HP2 ltac:(unfold acallee_saved; slia) eq_refl),
+    by (rewrite (vrd_kept (ms_regs ms) regs2 26 (26%bv : bv 5) HP2 ltac:(unfold acallee_saved; (clear; slia)) eq_refl),
         Q26, R26; reflexivity).
   assert (K24 : getr regs2 24 = w64 (SHADOW_OFF + frame_addr ly 0 pos / 8))
-    by (rewrite (vrd_kept (ms_regs ms) regs2 24 (24%bv : bv 5) HP2 ltac:(unfold acallee_saved; slia) eq_refl),
+    by (rewrite (vrd_kept (ms_regs ms) regs2 24 (24%bv : bv 5) HP2 ltac:(unfold acallee_saved; (clear; slia)) eq_refl),
         Q24, R24; reflexivity).
   assert (K8 : getr regs2 8 = w64 (spZ regs0))
-    by (rewrite (vrd_kept (ms_regs ms) regs2 8 (8%bv : bv 5) HP2 ltac:(unfold acallee_saved; slia) eq_refl),
+    by (rewrite (vrd_kept (ms_regs ms) regs2 8 (8%bv : bv 5) HP2 ltac:(unfold acallee_saved; (clear; slia)) eq_refl),
         Q8, R8; reflexivity).
   assert (K3 : getr regs2 3 = getr regs0 3)
-    by (rewrite (vrd_kept (ms_regs ms) regs2 3 (3%bv : bv 5) HP2 ltac:(unfold acallee_saved; slia) eq_refl),
+    by (rewrite (vrd_kept (ms_regs ms) regs2 3 (3%bv : bv 5) HP2 ltac:(unfold acallee_saved; (clear; slia)) eq_refl),
         Q3, R3; reflexivity).
   assert (K4 : getr regs2 4 = getr regs0 4)
-    by (rewrite (vrd_kept (ms_regs ms) regs2 4 (4%bv : bv 5) HP2 ltac:(unfold acallee_saved; slia) eq_refl),
+    by (rewrite (vrd_kept (ms_regs ms) regs2 4 (4%bv : bv 5) HP2 ltac:(unfold acallee_saved; (clear; slia)) eq_refl),
         Q4, R4; reflexivity).
   (* what the callee's four arms share: the node's block (or frame) is still live, and its hidden head, if it
      has one, is still hidden *)
@@ -587,12 +601,12 @@ paj_run_tok_x_inv RUN HS HJ SHOK HPM VrdArm.vrs_Bspan.
             (res - cf_head, Z.of_nat Q + 1 + cf_head) (res - cf_head) (Z.of_nat Q + 1 + cf_head)
             HAR2 Eab Hin) as Hd.
           unfold zdisjoint, req_size in Hd. cbn [fst snd] in Hd.
-          destruct (Z.eqb_spec (Z.of_nat Q + 1 + cf_head) 0); slia. }
+          destruct (Z.eqb_spec (Z.of_nat Q + 1 + cf_head) 0) as [Ez|Ez]; (clear - Hd Hcf1 Ez; lia). }
         split; [intros b n Hin; rewrite Eab; apply in_or_app; left; exact Hin|].
         split; [intros h Hh; rewrite Heq; right; exact Hh|].
         intros h Hh. rewrite Heq in Hh. destruct Hh as [<- | Hh]; [|left; exact Hh].
         right. exists (Z.of_nat Q + 1 + cf_head).
-        split; [slia|]. split; [rewrite Eab; apply in_or_app; right; left; reflexivity | exact Hfresh].
+        split; [(clear - Hcfw; slia)|]. split; [rewrite Eab; apply in_or_app; right; left; reflexivity | exact Hfresh].
     - destruct HARM as (_ & Heq & Eab & _).
       exact (HKEEPT Heq Eab). }
   destruct HC2 as (HCb & HCh & HCc).
@@ -600,14 +614,14 @@ paj_run_tok_x_inv RUN HS HJ SHOK HPM VrdArm.vrs_Bspan.
   assert (HPRES2 : forall a, v <= a < v + 56 -> apresent (w_H W2) mem2 a).
   { intros a Ha. destruct Hplace as [(b0 & n0 & Hin & Hle & Hhi) | (cid & pos' & Hin & Hle & Hhi)].
     - exact (proj1 (proj1 (proj2 (proj2 (proj2 (proj2 (alx_blocks SEGS B ARx LAWS ly2 S2 Hp2 W2 mem2 md2
-        b0 n0 HAR2 (HCb b0 n0 Hin)))))) a ltac:(slia))).
+        b0 n0 HAR2 (HCb b0 n0 Hin)))))) a ltac:((clear - Hle Hhi Ha; slia)))).
     - rewrite <- (Hfa2 cid pos') in Hle, Hhi.
       exact (proj1 (proj1 (proj2 (proj2 (alx_frames SEGS B ARx LAWS ly2 S2 Hp2 W2 mem2 md2 cid pos' HAR2
-        ltac:(rewrite Hfrs3; cbn [app]; exact Hin)))) a ltac:(slia))). }
+        ltac:(rewrite Hfrs3; cbn [app]; exact Hin)))) a ltac:((clear - Hle Hhi Ha; slia)))). }
   (* the node's shadow at the post state *)
   assert (HRAc : range_addressable (aview SEGS (w_H W) (ms_mem ms)) SHADOW_OFF v 56).
   { apply (range_addressable_agree (aview SEGS (w_H W) mem) _ SHADOW_OFF v 56); [|exact Hvra].
-    intros x Hx. apply HshK. slia. }
+    intros x Hx. apply HshK. (clear - Hv47 Hx; slia). }
   assert (HRA2 : range_addressable (aview SEGS (w_H W2) mem2) SHADOW_OFF v 56).
   { pose proof cf_head_nonneg as Hcf2.
     destruct Hvat as [(a0 & k0 & Hin0 & Hle0 & Hhi0) | [(b0 & m0 & Hin0 & Hnh & Hle0 & Hhi0)
@@ -619,9 +633,9 @@ paj_run_tok_x_inv RUN HS HJ SHOK HPM VrdArm.vrs_Bspan.
       destruct (alx_hshadow SEGS B ARx LAWS ly2 S2 Hp2 W2 mem2 md2 (a0 - cf_head) (k0 + cf_head) HAR2
                  (HCb _ _ Hab0') (HCh _ Hhp0')) as (Hbs & _).
       rewrite HLcf, Hreq' in Hbs.
-      replace (a0 - cf_head + cf_head) with a0 in Hbs by slia.
-      replace (k0 + cf_head - cf_head) with k0 in Hbs by slia.
-      eapply block_shadow_range; [exact Hbs | slia | slia].
+      replace (a0 - cf_head + cf_head) with a0 in Hbs by (clear; slia).
+      replace (k0 + cf_head - cf_head) with k0 in Hbs by (clear; slia).
+      eapply block_shadow_range; [exact Hbs | (clear - Hle0; slia) | (clear - Hhi0; slia)].
     - (* a live block that hides no harness head: AR_laws_x's field 11 *)
       assert (Hreqm : req_size m0 = m0) by (unfold req_size; destruct (Z.eqb_spec m0 0); slia).
       assert (Hnohead : forall h, In h Hp2 -> ~ (b0 <= h < b0 + req_size m0)).
@@ -632,28 +646,31 @@ paj_run_tok_x_inv RUN HS HJ SHOK HPM VrdArm.vrs_Bspan.
           assert (Hreq1 : req_size (kk1 + cf_head) = kk1 + cf_head)
             by (unfold req_size; destruct (Z.eqb_spec (kk1 + cf_head) 0); slia).
           pose proof ((VrdArm.vrs_blocks_eq B ARx LAWS) ly S Hp W mem md (a1 - cf_head) (kk1 + cf_head) b0 m0 h HARd
-            Hab1 Hin0 ltac:(slia) ltac:(slia)) as Heq1.
+            Hab1 Hin0 ltac:((clear - Hcfw Hfst Hk1 Hreq1; slia)) ltac:((clear - Hcon; slia))) as Heq1.
           injection Heq1 as E1 E2. apply Hnh.
-          replace (b0 + cf_head) with a1 by slia. replace (m0 - cf_head) with kk1 by slia. exact Hin1.
+          replace (b0 + cf_head) with a1 by (clear - E1; slia). replace (m0 - cf_head) with kk1 by (clear - E2; slia).
+          exact Hin1.
         - pose proof ((VrdArm.vrs_blocks_eq B ARx LAWS) ly2 S2 Hp2 W2 mem2 md2 h nn b0 m0 h HAR2 Hinn (HCb _ _ Hin0)
-            ltac:(unfold req_size; destruct (Z.eqb_spec nn 0); slia) ltac:(slia)) as Heq2.
+            ltac:(unfold req_size; destruct (Z.eqb_spec nn 0); (clear - Hnn0; slia)) ltac:((clear - Hcon; slia))) as
+            Heq2.
           injection Heq2 as E1 E2. apply Hnin. rewrite E1, E2. exact Hin0. }
       destruct (alx_shadow SEGS B ARx LAWS ly2 S2 Hp2 W2 mem2 md2 b0 m0 HAR2 (HCb _ _ Hin0) Hnohead)
         as (Hbs & _).
-      rewrite Hreqm in Hbs. eapply block_shadow_range; [exact Hbs | slia | slia].
+      rewrite Hreqm in Hbs. eapply block_shadow_range; [exact Hbs | (clear - Hle0; slia) | (clear - Hhi0; slia)].
     - (* a live FAKE FRAME: the callee's journal keeps the frame's shadow bytes *)
       pose proof (ajxR_frm HJc2) as HF4c.
       destruct (alx_frames SEGS B ARx LAWS ly S Hp W (ms_mem ms) _ cid pos' HARc2 Hin0) as (Hf32 & _ & _ & _).
       apply (range_addressable_agree (aview SEGS (w_H W) (ms_mem ms)) _ SHADOW_OFF v 56); [|exact HRAc].
       intros x Hx.
-      assert (Hcid : 0 <= cid) by (apply VrdArm.vrs_cid_nonneg; slia).
+      assert (Hcid : 0 <= cid) by (apply VrdArm.vrs_cid_nonneg; (clear - Hle0 Hhi0; slia)).
       assert (Hxlt : 0 <= x < 2 ^ 47)
         by (clear - Hx Hvmr Hv4096; unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Hvmr; slia).
       pose proof (Hshb x Hxlt) as Hsb.
       apply (HF4c cid pos' (shadow_of_addr SHADOW_OFF x) Hin0).
       + right. unfold in_zr, shadow_addr, shadow_of_addr. cbn [fst snd].
         pose proof (VrdArm.vrs_frame_shadow_in (frame_addr ly cid pos') (fs_frame_bytes cid) x
-          ltac:(slia) ltac:(apply VrdArm.vrs_fsb_mod8; exact Hcid) ltac:(apply fs_frame_bytes_nonneg) ltac:(slia)) as HIN.
+          ltac:((clear - Hf32; slia)) ltac:(apply VrdArm.vrs_fsb_mod8; exact Hcid) ltac:(apply fs_frame_bytes_nonneg)
+          ltac:((clear - Hle0 Hhi0 Hx; slia))) as HIN.
         exact HIN.
       + intros (rr & Hinr & Hrr). cbn [In] in Hinr. destruct Hinr as [<- | []].
         cbn [fst snd] in Hrr. clear - Hrr Hsb Hq1 Hceil Hslo HSTKv.
@@ -671,15 +688,15 @@ paj_run_tok_x_inv RUN HS HJ SHOK HPM VrdArm.vrs_Bspan.
   assert (EL1 : forall n, (n < A_TEXT)%nat -> ew E1 n = ew (Ereg regs2 []) n)
     by (intros n Hn; unfold E1; apply Eimg_low; exact Hn).
   assert (F19 : ew E1 19 = w64 v)
-    by (rewrite EL1 by (unfold A_TEXT; slia); rewrite (ew_Ereg_nat regs2 _ 19 19%bv eq_refl); exact K19).
+    by (rewrite EL1 by (unfold A_TEXT; (clear; slia)); rewrite (ew_Ereg_nat regs2 _ 19 19%bv eq_refl); exact K19).
   assert (F23 : ew E1 23 = w64 SHADOW_OFF)
-    by (rewrite EL1 by (unfold A_TEXT; slia); rewrite (ew_Ereg_nat regs2 _ 23 23%bv eq_refl); exact K23).
+    by (rewrite EL1 by (unfold A_TEXT; (clear; slia)); rewrite (ew_Ereg_nat regs2 _ 23 23%bv eq_refl); exact K23).
   assert (V19 : U E1 (SOff 19 0) = v)
-    by (rewrite U_SOff, F19; unfold w64; rewrite unsigned_lit_small by slia; rewrite Z.add_0_r;
-        apply zcanon_id; unfold M64; slia).
+    by (rewrite U_SOff, F19; unfold w64; rewrite unsigned_lit_small by (clear - Hv47; slia); rewrite Z.add_0_r;
+        apply zcanon_id; unfold M64; (clear - Hv47; slia)).
   assert (V23 : U E1 (SOff 23 0) = SHADOW_OFF)
-    by (rewrite U_SOff, F23; unfold w64, SHADOW_OFF; rewrite unsigned_lit_small by slia; rewrite Z.add_0_r;
-        apply zcanon_id; unfold M64; slia).
+    by (rewrite U_SOff, F23; unfold w64, SHADOW_OFF; rewrite unsigned_lit_small by (clear; slia); rewrite Z.add_0_r;
+        apply zcanon_id; unfold M64; (clear; slia)).
   assert (HS1 : st_ok_pi SEGS pa_val E1 VrdArm.vrs_ss1
     (restrict (w_H W2) (YK11.mkst regs2 (Z_to_bv 64 (pa_val A_TEXT + VrdArm.vrs_pc1)) mem2 (YK11.seg_rom SEGS)))).
   { rewrite restrict_mkst_fx. apply pa_entry_st_ok_full.
@@ -687,18 +704,18 @@ paj_run_tok_x_inv RUN HS HJ SHOK HPM VrdArm.vrs_Bspan.
     - vm_compute; reflexivity.
     - constructor; [|constructor]. unfold VrdArm.vrs_node, region_ok.
       cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi YP09.r_chunks base_val].
-      rewrite F19. unfold w64. rewrite unsigned_lit_small by slia.
-      split; [slia|]. split; [slia|]. split; [|constructor].
-      intros o Ho. apply (apresent_writable SEGS). apply HPRES2. slia.
+      rewrite F19. unfold w64. rewrite unsigned_lit_small by (clear - Hv47; slia).
+      split; [(clear - Hv4096; slia)|]. split; [(clear - Hv47; slia)|]. split; [|constructor].
+      intros o Ho. apply (apresent_writable SEGS). apply HPRES2. (clear - Ho; slia).
     - cbn [VrdArm.vrs_node pairwise_disjoint all_disjoint]. exact (conj I I).
     - unfold VrdArm.vrs_facts, facts_ok. cbn [f_atoms f_conds f_alias atoms_ok conds_ok alias_ok].
       split; [|split; [exact I | exact I]].
       split; [|split; [|exact I]].
       + unfold afact_ok. cbn [af_lo af_hi af_al2]. rewrite F19. unfold w64.
-        rewrite unsigned_lit_small by slia.
-        split; [slia|]. split; [change (2 ^ 3) with 8; exact Hv8 | slia].
+        rewrite unsigned_lit_small by (clear - Hv47; slia).
+        split; [(clear - Hv47; slia)|]. split; [change (2 ^ 3) with 8; exact Hv8 | (clear; slia)].
       + unfold afact_ok. cbn [af_lo af_hi af_al2]. rewrite F23. unfold w64, SHADOW_OFF.
-        rewrite unsigned_lit_small by slia. split; [slia|]. split; [reflexivity | slia]. }
+        rewrite unsigned_lit_small by (clear; slia). split; [(clear; slia)|]. split; [reflexivity | (clear; slia)]. }
   assert (SHOK1 : sh_ok SEGS VrdArm.vrs_Bx VrdArm.vrs_SH E1 (mrestrict (w_H W2) mem2)).
   { unfold sh_ok, VrdArm.vrs_SH. constructor; [|constructor]. unfold shent_ok, VrdArm.vrs_Bx.
     cbn [she_m she_lo she_hi]. rewrite V23, V19. rewrite Z.add_0_r, Z.sub_0_r.
@@ -721,8 +738,8 @@ paj_run_tok_x_inv RUN HS HJ SHOK HPM VrdArm.vrs_Bspan.
     - apply wle_refl.
     - apply aos_step_refl.
     - reflexivity.
-    - slia.
-    - slia.
+    - (clear; slia).
+    - (clear; slia).
     - intros; reflexivity.
     - intros; reflexivity.
     - intros; reflexivity.
@@ -741,17 +758,18 @@ paj_run_tok_x_inv RUN HS HJ SHOK HPM VrdArm.vrs_Bspan.
     wr_fp_frame (rd_fp q v) S2 ly2 a).
   { intros a Ha.
     assert (HinFP : inFP (rd_fp q v) a)
-      by (exists (v, v + 56); split; [right; right; left; reflexivity | cbn [fst snd]; slia]).
+      by (exists (v, v + 56); split; [right; right; left; reflexivity | cbn [fst snd]; (clear - Ha; slia)]).
     destruct Hplace as [(b0 & n0 & Hin & Hle & Hhi) | (cid & pos' & Hin & Hle & Hhi)].
-    - left. right. left. split; [exact HinFP|]. exists b0, n0. split; [exact (HCb b0 n0 Hin) | slia].
+    - left. right. left. split; [exact HinFP|]. exists b0, n0.
+    split; [exact (HCb b0 n0 Hin) | (clear - Hle Hhi Ha; slia)].
     - right. split; [exact HinFP|]. exists cid, pos'. split; [rewrite Hfrs3; exact Hin|].
-      unfold in_zr, frame_rng. cbn [fst snd]. rewrite Hfa2. slia. }
+      unfold in_zr, frame_rng. cbn [fst snd]. rewrite Hfa2. (clear - Hle Hhi Ha; slia). }
   pose (RUNTO := @paj_run_to_xf_inv fx rc SK A_prog_listing PL_prog_A PI_prog_A B prh_pst ARx HL LAWS P PLAW).
   paj_run_to_tok_x_inv RUNTO HS1 HJid SHOK1 HPM2 VrdArm.vrs_Bspan VrdArm.vrs_pc2.
   + intros a (r & Hin & Hr). cbn [VrdArm.vrs_ss1 ss_mem In] in Hin. destruct Hin as [<- | []].
     cbn [VrdArm.vrs_node YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hr. rewrite F19 in Hr.
-    unfold w64 in Hr. rewrite unsigned_lit_small in Hr by slia.
-    apply HWR2. slia.
+    unfold w64 in Hr. rewrite unsigned_lit_small in Hr by (clear - Hv47; slia).
+    apply HWR2. (clear - Hr; slia).
   + (* ---- the state at the join, ROW 225 ---- *)
     pmkst HS1.
     prreg HS1 (8%bv : bv 5) P8. prreg HS1 (18%bv : bv 5) P18. prreg HS1 (26%bv : bv 5) P26.
@@ -760,15 +778,15 @@ paj_run_tok_x_inv RUN HS HJ SHOK HPM VrdArm.vrs_Bspan.
     assert (EW1 : forall n (r : bv 5), (n < A_TEXT)%nat -> Z.of_nat n = bv_unsigned r ->
               ew E1 n = getr regs2 r)
       by (intros n r Hn Hr; rewrite EL1 by exact Hn; exact (ew_Ereg_nat regs2 _ n r Hr)).
-    rewrite (EW1 8%nat (8%bv : bv 5) ltac:(unfold A_TEXT; slia) eq_refl) in P8.
-    rewrite (EW1 18%nat (18%bv : bv 5) ltac:(unfold A_TEXT; slia) eq_refl) in P18.
-    rewrite (EW1 26%nat (26%bv : bv 5) ltac:(unfold A_TEXT; slia) eq_refl) in P26.
-    rewrite (EW1 24%nat (24%bv : bv 5) ltac:(unfold A_TEXT; slia) eq_refl) in P24.
-    rewrite (EW1 3%nat (3%bv : bv 5) ltac:(unfold A_TEXT; slia) eq_refl) in P3.
-    rewrite (EW1 4%nat (4%bv : bv 5) ltac:(unfold A_TEXT; slia) eq_refl) in P4.
+    rewrite (EW1 8%nat (8%bv : bv 5) ltac:(unfold A_TEXT; (clear; slia)) eq_refl) in P8.
+    rewrite (EW1 18%nat (18%bv : bv 5) ltac:(unfold A_TEXT; (clear; slia)) eq_refl) in P18.
+    rewrite (EW1 26%nat (26%bv : bv 5) ltac:(unfold A_TEXT; (clear; slia)) eq_refl) in P26.
+    rewrite (EW1 24%nat (24%bv : bv 5) ltac:(unfold A_TEXT; (clear; slia)) eq_refl) in P24.
+    rewrite (EW1 3%nat (3%bv : bv 5) ltac:(unfold A_TEXT; (clear; slia)) eq_refl) in P3.
+    rewrite (EW1 4%nat (4%bv : bv 5) ltac:(unfold A_TEXT; (clear; slia)) eq_refl) in P4.
     rewrite K8 in P8. rewrite K18 in P18. rewrite K26 in P26. rewrite K24 in P24. rewrite K3 in P3. rewrite K4 in P4.
     assert (F10 : ew E1 10 = w64 res)
-      by (rewrite EL1 by (unfold A_TEXT; slia); rewrite (ew_Ereg_nat regs2 _ 10 10%bv eq_refl); exact Ha0).
+      by (rewrite EL1 by (unfold A_TEXT; (clear; slia)); rewrite (ew_Ereg_nat regs2 _ 10 10%bv eq_refl); exact Ha0).
     rewrite F10 in P21.
     (* the join memory against parse_string's post memory: rows 143..151 write the str field [v + 16, v + 24) *)
     assert (KR2 : forall a, 0 <= a < 2 ^ 64 -> ~ (v + 16 <= a < v + 24) ->
@@ -776,28 +794,31 @@ paj_run_tok_x_inv RUN HS HJ SHOK HPM VrdArm.vrs_Bspan.
     { intros a Ha Hn. apply (VrdArm.vrs_aview_of_frame W2 E1 _ mem2 (ms_mem ms0) a HFr); [|exact Ha].
       intros (r & Hin & Hr). cbn [VrdArm.vrs_ss1 ss_mem In] in Hin. destruct Hin as [<- | []].
       cbn [VrdArm.vrs_node YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hr. rewrite F19 in Hr.
-      unfold w64 in Hr. rewrite unsigned_lit_small in Hr by slia. slia. }
+      unfold w64 in Hr. rewrite unsigned_lit_small in Hr by (clear - Hv47; slia). clear - Hn Hr; slia. }
     assert (KR2r : forall a, 0 <= a < 2 ^ 64 -> ~ (v + 16 <= a < v + 24) ->
                      ms_mem ms0 (Z_to_bv 64 a) = mem2 (Z_to_bv 64 a)).
     { intros a Ha Hn. apply (VrdArm.vrs_raw_of_frame E1 _ mem2 (ms_mem ms0) a HF); [|exact Ha].
       intros (r & Hin & Hr). cbn [VrdArm.vrs_ss1 ss_mem In] in Hin. destruct Hin as [<- | []].
       cbn [VrdArm.vrs_node YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hr. rewrite F19 in Hr.
-      unfold w64 in Hr. rewrite unsigned_lit_small in Hr by slia. slia. }
+      unfold w64 in Hr. rewrite unsigned_lit_small in Hr by (clear - Hv47; slia). clear - Hn Hr; slia. }
     (* the str field row 148 stored: the final state's chunk at v + 16 holds a0 = the returned block *)
     assert (V10 : sv_denot E1 (SOff 10 0) = Z_to_bv 64 (bv_unsigned (w64 res))).
     { rewrite Z_to_bv_bv_unsigned. apply bv_eq.
       change (bv_unsigned (sv_denot E1 (SOff 10 0))) with (YP0e.U E1 (SOff 10 0)).
       rewrite U_SOff, F10, Z.add_0_r. apply zcanon_id.
-      pose proof (bv_unsigned_in_range 64 (w64 res)) as Hr. unfold M64. change (bv_modulus 64) with (2 ^ 64) in Hr. slia. }
+      pose proof (bv_unsigned_in_range 64 (w64 res)) as Hr. unfold M64. change (bv_modulus 64) with (2 ^ 64) in Hr.
+      (clear - Hr; slia). }
     assert (HstrF : val_mem SEGS (mrestrict (w_H W2) (ms_mem ms0)) (v + 16) 8 (bv_unsigned (w64 res))).
     { pose proof (bv_unsigned_in_range 64 (w64 res)) as Hr. change (bv_modulus 64) with (2 ^ 64) in Hr.
       pose proof (vrd_val_of_st E1 _ ms0 (w_H W2) (Some 19%nat) 0 56 16 24
         [YP09.mkChunk 16 (CVal 8 (SOff 10 0))] 16 8%N (SOff 10 0) (bv_unsigned (w64 res)) HS1
-        ltac:(cbn [ss_mem]; left; reflexivity) ltac:(left; reflexivity) V10 ltac:(cbn; slia) ltac:(cbn; slia)) as H0.
+        ltac:(cbn [ss_mem]; left; reflexivity) ltac:(left; reflexivity) V10 ltac:(cbn; (clear - Hr; slia))
+        ltac:(cbn; (clear; slia))) as H0.
       cbn [base_val N.to_nat Pos.to_nat] in H0. rewrite F19 in H0. unfold w64 in H0.
-      rewrite (unsigned_lit_small v) in H0 by slia. exact H0. }
+      rewrite (unsigned_lit_small v) in H0 by (clear - Hv47; slia). exact H0. }
     assert (HrwF : rd_rw SEGS (mrestrict (w_H W2) (ms_mem ms0)) v 56).
-    { intros x Hx. apply (writable_at_grows SEGS _ _ x HG). apply (apresent_writable SEGS). apply HPRES2. slia. }
+    { intros x Hx. apply (writable_at_grows SEGS _ _ x HG). apply (apresent_writable SEGS). apply HPRES2.
+    (clear - Hx; slia). }
     pose proof (vrs_arms_weak B ly S Hp W ly2 S2 Hp2 W2 mem2 q text len p' (Z.of_nat d) tb Lam peak cnt fail ran most
       own res y HARM) as HARMw.
     (* the join journal from parse_value's entry: the journal to parse_string's post (wle', budget [] ++ WS1) and the
@@ -806,7 +827,7 @@ paj_run_tok_x_inv RUN HS HJ SHOK HPM VrdArm.vrs_Bspan.
       (wle_wle' SEGS YGcfRehidePost.RZ_cf) _ _ _ _ _ Hp2 _ _ _ _ _ _ _ _ _ _ _ _ HJid) as HJidR.
     pose proof (ajournal_xw_subR SEGS B prh_pst ARx LAWS pa_segs_low (wle' SEGS YGcfRehidePost.RZ_cf)
       (wle'_trans SEGS YGcfRehidePost.RZ_cf) _ _ _ _ _ Hp0 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-      HJ2 HJidR ltac:(slia) ltac:(slia) (fun a Ha => or_introl Ha)) as HJF.
+      HJ2 HJidR ltac:((clear; slia)) ltac:((clear; slia)) (fun a Ha => or_introl Ha)) as HJF.
     assert (HWB : YCbqGwild.wbudget CW 0 (([] ++ WS1) ++ [])) by (rewrite app_nil_r; exact HWB1).
     apply SRr_ret.
     split; [|exact HPM2].
@@ -816,10 +837,11 @@ paj_run_tok_x_inv RUN HS HJ SHOK HPM VrdArm.vrs_Bspan.
       pos y p' ly S Hp W mem (ms_mem ms) md _ _ _
       (spZ regs0 + e + (spZ regs - (spZ regs0 + e))) ly2 S2 Hp2 W2 mem2 md2 k1 (ms_regs ms0) (ms_mem ms0) _ _ res
       CW (([] ++ WS1) ++ []) WS1
-      Hcfw HPSTi HdM Hskip Hsucc ltac:(slia) ltac:(slia) Hp'lt Hlentb
-      HARd Hfrs Hab Hsetfs HLED HCNT Hplace HHEAD Hvnimg Hv8 Hv4096 Hvceil Hqv Htv' Hq1 Hq2 ltac:(slia) He0 ltac:(slia)
+      Hcfw HPSTi HdM Hskip Hsucc ltac:((clear - Htp0; slia)) ltac:((clear - Hpp; slia)) Hp'lt Hlentb
+      HARd Hfrs Hab Hsetfs HLED HCNT Hplace HHEAD Hvnimg Hv8 Hv4096 Hvceil Hqv Htv' Hq1 Hq2
+      ltac:((clear - H47 Htop Htop2; slia)) He0 ltac:((clear - HSTKv HspCeil; slia))
       Hvzero Hvra Hwin Hframe Hsaved HRAok0 HFZ HmaxR HKEEP HTY
-      HJc2 ltac:(slia) HWIN2 HRL2 HHU2 HBB2 HARMw HCb
+      HJc2 ltac:((clear - HspLo; slia)) HWIN2 HRL2 HHU2 HBB2 HARMw HCb
       HJF HWB KR2 KR2r HstrF HrwF P8 P18 P26 P24 P21 P3 P4).
 Qed.
 
@@ -853,13 +875,3 @@ Qed.
 End str.
 
 (* the axiom audit of this lane's top lemmas, in the build log of record *)
-Print Assumptions vrd_str_a_okP.
-Print Assumptions vrd_str_a_ok.
-Print Assumptions VrdArm.vrd_call_W.
-Print Assumptions VrdArm.vrd_call_WF.
-Print Assumptions VrdArm.vrd_call_W_P.
-Print Assumptions VrdArm.vrd_call_WF_P.
-Print Assumptions VrdArm.vrd_call_Wb_P.
-Print Assumptions VrdArm.vrd_call_WFb_P.
-Print Assumptions VrdArmStr.vrs_join.
-Print Assumptions VrdArmStr.vrs_rq.

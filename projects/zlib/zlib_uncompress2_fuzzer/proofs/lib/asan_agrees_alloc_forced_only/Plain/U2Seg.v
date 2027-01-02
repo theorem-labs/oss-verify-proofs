@@ -1,19 +1,59 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* (tier 1, unc2 asan, 1.4): the plain uncompress2 segments at 1.4, ported from a worker w2 MrP7/S7U2Seg
-   (a worker's 1.4 walk: frames LLVMFuzzerTestOneInput 32 at usp-32, uncompress2 48 at usp-80, uncompress2_z 160 at
-   UU = usp-240, inflateInit_ 32 at usp-272) with this lineage's generalisation, as a worker's C33 port did for
-   unc: usp = sp0 - 208, the caller's ra and s0 .. s5 as variables, F / fc for the fp state. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Plain/U2Seg.v, SHA-256
+   03327e5de9d170225dc9661bf04142373734822dbbcb1445925ed2c62d67c03b; names of files that are joined now; tactic settings
+   that came from other files, now local; addresses by their names in Symbols.v; lemmas name the section variables that
+   they use; comments added or reworded. *)
+(* Modified by Theorem Labs, 2026-12: one tactic that nothing uses left out; loads and names of other files brought up
+   to date. *)
+(* the segments of uncompress2 at 1.4: frames LLVMFuzzerTestOneInput 32 at usp-32, uncompress2 48 at usp-80,
+   uncompress2_z 160 at UU = usp-240, inflateInit_ 32 at usp-272; usp = sp0 - 208, the caller's ra and s0 .. s5 as
+   variables, F / fc for the fp state. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import base decidable list.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require ZArithSel.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Symbols.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require PropExec S7LibStmt.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge Walk Arr.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.CkP Require Import RegsFull BridgeKit.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import PImg RMallocRep RMalloc_iface U2Kit.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac
+  RegsEquivAnd2More.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Tac
+  RegsEquivAnd2More.Image.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require MachineStepsAndNumberGoals. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.MachineStepsAndNumberGoals.ZBridge.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require WalkAndLiaTier0U Arr.
+Import WalkAndLiaTier0U.Walk Arr.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.CkP Require RegsFullAndBridgeKit.
+Import RegsFullAndBridgeKit.RegsFull RegsFullAndBridgeKit.BridgeKit.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require PImg
+  RMallocRepAnd2More RF_ntf_EAnd4More U2Kit.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain.PImg
+  RMallocRepAnd2More.RMallocRep RF_ntf_EAnd4More.RMalloc_iface
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain.U2Kit.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require LiaTuning ZifyLit Tac
+  MachineStepsAndNumberGoals MachineSteps_FastStepsAndStepDiet.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require SFModel.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require SFModel_generalAndF_memset_general.
+Local Ltac MachineStepsAndNumberGoals.Step.is_concrete_map R ::= Tac.is_concrete_map_of_tac R.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_get ::= Tac.map_cbv_get_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_set ::= Tac.map_cbv_set_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store ::= Tac.mem_after_store_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store_opt ::= Tac.mem_after_store_opt_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.solve_load ::= Tac.solve_load_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.step_core segs R F pc fc rv m ro ::=
+  MachineSteps_FastStepsAndStepDiet.StepFast.step_core_of_stepfast segs R F pc fc rv m ro.
+Local Ltac MachineStepsAndNumberGoals.Step.transport_chunks segs m a bs ::= Tac.transport_chunks_of_tac segs m a bs.
+Local Ltac MachineStepsAndNumberGoals.Step.zstep ::= MachineSteps_FastStepsAndStepDiet.StepFast.zstep_of_stepfast.
+Local Ltac MachineStepsAndNumberGoals.ZBridge.zs_idioms ::=
+  SFModel_generalAndF_memset_general.SFModel_general.SFModel.zs_idioms_sf.
+Local Ltac MachineStepsAndNumberGoals.ZBridge.zs_wrap e ::= MachineStepsAndNumberGoals.ZBridge.zs_wrap_land e.
+Local Ltac Lia.lia ::= LiaTuning.lia_tuned.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac PreOmega.Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
@@ -53,9 +93,6 @@ with replace_val X :=
 Ltac br_false := lazymatch goal with |- evt _ _ (MS _ _ (if ?c then _ else _) _ _ _ _) =>
     let C := fresh "C" in assert (C : c = false);
     [ unfold bv_eqb; rewrite !unsigned_lit by lia; first [apply Z.eqb_neq; lia | apply negb_false_iff, Z.eqb_eq; lia] | rewrite C; cbv iota; clear C ] end.
-Ltac br_true := lazymatch goal with |- evt _ _ (MS _ _ (if ?c then _ else _) _ _ _ _) =>
-    let C := fresh "C" in assert (C : c = true);
-    [ unfold bv_eqb; rewrite !unsigned_lit by lia; first [apply Z.eqb_eq; lia | apply negb_true_iff, Z.eqb_neq; lia] | rewrite C; cbv iota; clear C ] end.
 
 Section SEG.
 Context {rc : runConstT}.
@@ -64,8 +101,8 @@ Hypothesis USP : 0x7fff7f800000 <= usp < 2^64.
 
 Abbreviation UU := (usp - 240).
 
-(* the return point in LLVMFuzzerTestOneInput after `jal uncompress2` (1.4: 0x14d34 + 4) *)
-Definition S7_UNC_RA : Z := 0x14d98.
+(* the return point in LLVMFuzzerTestOneInput after `jal uncompress2` *)
+Definition S7_UNC_RA : Z := Symbols.Plain.s_LLVMFuzzerTestOneInput_p2c.
 (* 1.4: LLVMFuzzerTestOneInput saves its caller's ra (UU+232 = usp-8); uncompress2 saves ra (UU+200), its caller's s0
    (v0, UU+192) and s1 (v1, UU+184); uncompress2_z saves ra and s0 .. s4 at UU+152 .. UU+112, where its s0 / s1 are
    uncompress2's &sourceLen / &destLen (usp-24 / usp-16, in LLVMFuzzerTestOneInput's frame) and s2 .. s4 are the
@@ -96,9 +133,8 @@ Record u2_za_cells (M : word -> option byte) (q : Z) : Prop := U2_ZA_CELLS {
   uz_op : OP.rdn psegs M (Z_to_bv 64 (UU + 80)) 8 = Some (Z_to_le_bytes 8 0)
 }.
 
-(* 1.4: LLVMFuzzerTestOneInput -> uncompress2 -> uncompress2_z -> inflateInit_ -> zcalloc -> malloc's entry, with
-   ra = 0x1510c (inflateInit_ after the zalloc call). No GOT premise at 1.4: inflateInit_ forms zcalloc / zcfree with
-   auipc + addi. *)
+(* 1.4: LLVMFuzzerTestOneInput -> uncompress2 -> uncompress2_z -> inflateInit_ -> zcalloc -> malloc's entry, with ra in
+   inflateInit_, after the zalloc call. No GOT premise at 1.4: inflateInit_ forms zcalloc / zcfree with auipc + addi. *)
 Lemma u2_seg1_evt : forall (Q : machine_state -> Prop) (q payl lo : Z) (M : word -> option byte) (F : bvmap 5 word) (fc : bv 32)
     (x1 x3 x4 x5 x6 x7 x8 x9 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 : word),
   lo <= usp - 16384 -> 0 <= lo -> 0 <= payl < 2^26 -> 0 <= q < 2^64 -> 1 <= q ->
@@ -106,14 +142,17 @@ Lemma u2_seg1_evt : forall (Q : machine_state -> Prop) (q payl lo : Z) (M : word
   (forall (M1 : word -> option byte),
      munch [(usp - 272, usp)] M M1 -> wmono psegs M M1 -> mem_inv psegs M1 ->
      u2_frames M1 x1 x8 x9 x18 x19 x20 x21 -> u2_za_cells M1 q ->
-     Q (MS (mkR (Z_to_bv 64 0x1516c) (Z_to_bv 64 (usp - 272)) x3 x4 x5 x6 x7 (Z_to_bv 64 (usp - 64)) (Z_to_bv 64 (usp - 240))
-                (Z_to_bv 64 7176) (Z_to_bv 64 1) (Z_to_bv 64 7176) (Z_to_bv 64 0x17218) (Z_to_bv 64 112) x15 x16 x17
-                (Z_to_bv 64 0x32eb0) (Z_to_bv 64 payl) (Z_to_bv 64 0x40000) x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
-           F (Z_to_bv 64 0x1941c) fc None M1 (seg_rom psegs))) ->
+     Q (MS (mkR (Z_to_bv 64 Symbols.Plain.s_inflateInit__p60) (Z_to_bv 64 (usp - 272)) x3 x4 x5 x6 x7 (Z_to_bv 64 (usp -
+       64)) (Z_to_bv 64 (usp - 240))
+                (Z_to_bv 64 7176) (Z_to_bv 64 1) (Z_to_bv 64 7176) (Z_to_bv 64 Symbols.Plain.s_zcalloc) (Z_to_bv 64 112)
+                  x15 x16 x17
+                (Z_to_bv 64 Symbols.Plain.s__ZL6buffer) (Z_to_bv 64 payl) (Z_to_bv 64 0x40000) x21 x22 x23 x24 x25 x26
+                  x27 x28 x29 x30 x31)
+           F (Z_to_bv 64 Symbols.Plain.s_malloc) fc None M1 (seg_rom psegs))) ->
   evt psegs Q (MS (mkR x1 (Z_to_bv 64 usp) x3 x4 x5 x6 x7 x8 x9 (Z_to_bv 64 q) (Z_to_bv 64 payl) x12 x13 x14 x15 x16 x17
                        x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
-                  F (Z_to_bv 64 0x14d6c) fc None M (seg_rom psegs)).
-Proof.
+                  F (Z_to_bv 64 Symbols.Plain.s_LLVMFuzzerTestOneInput) fc None M (seg_rom psegs)).
+Proof using USP. ltac2:(ZArithSel.PinC.pin_clear [@USP]).
   intros Q q payl lo M F fc x1 x3 x4 x5 x6 x7 x8 x9 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31
          LO LO0 PAYL QR Q1 ST MI HK.
   pose proof (munch_refl [(usp - 272, usp)] M) as MU.
@@ -180,10 +219,10 @@ Proof.
     + cell_fact FR1 80%nat.
 Qed.
 
-(* 1.4: from uncompress2's return point (0x14f04, after jal uncompress2_z) back to the fuzzer's caller (ra).
-   uncompress2 writes *sourceLen and *destLen (LLVMFuzzerTestOneInput's cells at usp-24 and usp-16) from its copies,
-   restores s0 / s1 (v0 / v1) and returns; then LLVMFuzzerTestOneInput's tail.  Its two frames are given as rw_cells
-   (a load after the store needs cells the step transports). *)
+(* 1.4: from uncompress2's return point (after jal uncompress2_z) back to the fuzzer's caller (ra). uncompress2 writes
+   *sourceLen and *destLen (LLVMFuzzerTestOneInput's cells at usp-24 and usp-16) from its copies, restores s0 / s1 (v0 /
+   v1) and returns; then LLVMFuzzerTestOneInput's tail. Its two frames are given as rw_cells (a load after the store
+   needs cells the step transports). *)
 Lemma u2_seg_ret_evt : forall (Q : machine_state -> Prop) (M : word -> option byte) (F : bvmap 5 word) (fc : bv 32)
     (w0 sl dl b0 bsl bdl ra v0 v1 : word)
     (x1 x3 x4 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 : word),
@@ -196,8 +235,8 @@ Lemma u2_seg_ret_evt : forall (Q : machine_state -> Prop) (M : word -> option by
            F (ret_pc ra) fc None M1 (seg_rom psegs))) ->
   evt psegs Q (MS (mkR x1 (Z_to_bv 64 (usp - 80)) x3 x4 x5 x6 x7 (Z_to_bv 64 (usp - 24)) (Z_to_bv 64 (usp - 16)) x10 x11 x12 x13 x14 x15 x16 x17
                        x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
-                  F (Z_to_bv 64 0x14f64) fc None M (seg_rom psegs)).
-Proof.
+                  F (Z_to_bv 64 Symbols.Plain.s_uncompress2_p34) fc None M (seg_rom psegs)).
+Proof using . ltac2:(ZArithSel.PinC.pin_clear []).
   intros Q M F fc w0 sl dl b0 bsl bdl ra v0 v1 x1 x3 x4 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31
          FR0 FR HK.
   pose proof (munch_refl [(usp - 24, usp - 8)] M) as MU.
@@ -216,8 +255,8 @@ Proof.
   apply HK; assumption.
 Qed.
 
-(* 1.4: zalloc returned NULL. inflateInit_ (from 0x1510c) returns Z_MEM_ERROR, and uncompress2_z returns it at once
-   to uncompress2 (0x14f04, S7_HARN_RA), restoring s0 (= usp-24), s1 (= usp-16) and s2 .. s4 (v2 .. v4). *)
+(* 1.4: zalloc returned NULL. inflateInit_, from the zalloc call's return, returns Z_MEM_ERROR, and uncompress2_z
+   returns it at once to uncompress2 (S7_HARN_RA), restoring s0 (= usp-24), s1 (= usp-16) and s2 .. s4 (v2 .. v4). *)
 Lemma u2_seg_null_evt : forall (Q : machine_state -> Prop) (q : Z) (M : word -> option byte) (F : bvmap 5 word) (fc : bv 32) (ra v0 v1 v2 v3 v4 v5 : word)
     (x1 x3 x4 x5 x6 x7 x8 x9 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 : word),
   u2_frames M ra v0 v1 v2 v3 v4 v5 -> u2_za_cells M q ->
@@ -227,8 +266,8 @@ Lemma u2_seg_null_evt : forall (Q : machine_state -> Prop) (q : Z) (M : word -> 
            F (Z_to_bv 64 OL.S7_HARN_RA) fc None M (seg_rom psegs))) ->
   evt psegs Q (MS (mkR x1 (Z_to_bv 64 (usp - 272)) x3 x4 x5 x6 x7 x8 x9 (Z_to_bv 64 0) x11 x12 x13 x14 x15 x16 x17
                        x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
-                  F (Z_to_bv 64 0x1516c) fc None M (seg_rom psegs)).
-Proof.
+                  F (Z_to_bv 64 Symbols.Plain.s_inflateInit__p60) fc None M (seg_rom psegs)).
+Proof using USP. ltac2:(ZArithSel.PinC.pin_clear [@USP]).
   intros Q q M F fc ra v0 v1 v2 v3 v4 v5 x1 x3 x4 x5 x6 x7 x8 x9 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31
          [F_hra F_wra F_us0 F_us1 F_ura F_s0 F_s1 F_s2 F_s3 F_s4] [Z_s2 Z_s1 Z_s0 Z_ra _ _ _ _ _] HK.
   unfold OL.S7_HARN_RA, OL.S7_BUF, OL.S7_RA_II in *.
@@ -247,7 +286,7 @@ Proof.
   (* inflateInit_: beqz a0 (taken); li a3,-4; j; the epilogue (4 ld, addi, mv a0,a3, ret) *)
   step. if_true. do 2 step. do 7 step.
   replace (usp - 272 + 32) with (usp - 240) in * by lia.
-  (* uncompress2_z at 0x14dc4: bnez a0 (taken); the epilogue (6 ld, addi, ret) *)
+  (* uncompress2_z: bnez a0 (taken); the epilogue (6 ld, addi, ret) *)
   step. if_true. do 8 step.
   apply evt_done.
   replace (usp - 240 + 160) with (usp - 80) by lia.
@@ -256,39 +295,43 @@ Qed.
 
 Lemma u2_seg_zw_evt : forall (Q : machine_state -> Prop) (M : word -> option byte) (F : bvmap 5 word) (fc : bv 32)
     (x1 x2 x3 x4 x5 x6 x7 x8 x9 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 : word),
-  Q (MS (mkR (Z_to_bv 64 0x17070) x2 x3 x4 x5 x6 x7 x8 x9 (Z_to_bv 64 32768) (Z_to_bv 64 32768) (Z_to_bv 64 1) (Z_to_bv 64 0x17218) x14 x15 x16 x17
+  Q (MS (mkR (Z_to_bv 64 Symbols.Plain.s_updatewindow_p50) x2 x3 x4 x5 x6 x7 x8 x9 (Z_to_bv 64 32768) (Z_to_bv 64 32768)
+    (Z_to_bv 64 1) (Z_to_bv 64 Symbols.Plain.s_zcalloc) x14 x15 x16 x17
              x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
-        F (Z_to_bv 64 0x1941c) fc None M (seg_rom psegs)) ->
-  evt psegs Q (MS (mkR x1 x2 x3 x4 x5 x6 x7 x8 x9 (Z_to_bv 64 0) (Z_to_bv 64 32768) (Z_to_bv 64 1) (Z_to_bv 64 0x17218) x14 x15 x16 x17
+        F (Z_to_bv 64 Symbols.Plain.s_malloc) fc None M (seg_rom psegs)) ->
+  evt psegs Q (MS (mkR x1 x2 x3 x4 x5 x6 x7 x8 x9 (Z_to_bv 64 0) (Z_to_bv 64 32768) (Z_to_bv 64 1) (Z_to_bv 64
+    Symbols.Plain.s_zcalloc) x14 x15 x16 x17
                        x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
-                  F (Z_to_bv 64 0x1706c) fc None M (seg_rom psegs)).
-Proof.
+                  F (Z_to_bv 64 Symbols.Plain.s_updatewindow_p4c) fc None M (seg_rom psegs)).
+Proof using . ltac2:(ZArithSel.PinC.pin_clear []).
   intros Q M F fc x1 x2 x3 x4 x5 x6 x7 x8 x9 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 HK.
   do 5 step. apply evt_done. exact HK.
 Qed.
 
 Lemma u2_seg_ze1_evt : forall (Q : machine_state -> Prop) (M : word -> option byte) (F : bvmap 5 word) (fc : bv 32) (blk : word)
     (x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x12 x13 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 : word),
-  Q (MS (mkR (Z_to_bv 64 0x171e8) x2 x3 x4 x5 x6 x7 x8 x9 blk blk x12 x13 (Z_to_bv 64 0x17228) x15 x16 x17
+  Q (MS (mkR (Z_to_bv 64 Symbols.Plain.s_inflateEnd_p6c) x2 x3 x4 x5 x6 x7 x8 x9 blk blk x12 x13 (Z_to_bv 64
+    Symbols.Plain.s_zcfree) x15 x16 x17
              x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
-        F (Z_to_bv 64 0x192dc) fc None M (seg_rom psegs)) ->
-  evt psegs Q (MS (mkR x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 blk x12 x13 (Z_to_bv 64 0x17228) x15 x16 x17
+        F (Z_to_bv 64 Symbols.Plain.s_free) fc None M (seg_rom psegs)) ->
+  evt psegs Q (MS (mkR x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 blk x12 x13 (Z_to_bv 64 Symbols.Plain.s_zcfree) x15 x16 x17
                        x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
-                  F (Z_to_bv 64 0x171e4) fc None M (seg_rom psegs)).
-Proof.
+                  F (Z_to_bv 64 Symbols.Plain.s_inflateEnd_p68) fc None M (seg_rom psegs)).
+Proof using . ltac2:(ZArithSel.PinC.pin_clear []).
   intros Q M F fc blk x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x12 x13 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 HK.
   do 3 step. apply evt_done. exact HK.
 Qed.
 
 Lemma u2_seg_ze2_evt : forall (Q : machine_state -> Prop) (M : word -> option byte) (F : bvmap 5 word) (fc : bv 32) (blk : word)
     (x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x12 x13 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 : word),
-  Q (MS (mkR (Z_to_bv 64 0x17200) x2 x3 x4 x5 x6 x7 x8 x9 blk blk x12 x13 (Z_to_bv 64 0x17228) x15 x16 x17
+  Q (MS (mkR (Z_to_bv 64 Symbols.Plain.s_inflateEnd_p84) x2 x3 x4 x5 x6 x7 x8 x9 blk blk x12 x13 (Z_to_bv 64
+    Symbols.Plain.s_zcfree) x15 x16 x17
              x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
-        F (Z_to_bv 64 0x192dc) fc None M (seg_rom psegs)) ->
-  evt psegs Q (MS (mkR x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 blk x12 x13 (Z_to_bv 64 0x17228) x15 x16 x17
+        F (Z_to_bv 64 Symbols.Plain.s_free) fc None M (seg_rom psegs)) ->
+  evt psegs Q (MS (mkR x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 blk x12 x13 (Z_to_bv 64 Symbols.Plain.s_zcfree) x15 x16 x17
                        x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
-                  F (Z_to_bv 64 0x171fc) fc None M (seg_rom psegs)).
-Proof.
+                  F (Z_to_bv 64 Symbols.Plain.s_inflateEnd_p80) fc None M (seg_rom psegs)).
+Proof using . ltac2:(ZArithSel.PinC.pin_clear []).
   intros Q M F fc blk x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x12 x13 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 HK.
   do 3 step. apply evt_done. exact HK.
 Qed.
@@ -297,13 +340,14 @@ Qed.
 Lemma u2_seg_ze1b_evt : forall (Q : machine_state -> Prop) (M : word -> option byte) (F : bvmap 5 word) (fc : bv 32) (p : Z)
     (x1 x2 x3 x4 x5 x6 x7 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 : word),
   OL.end_cells_S7 M UU p -> 0 <= p < 2^64 ->
-  Q (MS (mkR x1 x2 x3 x4 x5 x6 x7 (Z_to_bv 64 (UU)) x9 (Z_to_bv 64 0) (Z_to_bv 64 p) (Z_to_bv 64 (UU)) x13 (Z_to_bv 64 0x17228) x15 x16 x17
+  Q (MS (mkR x1 x2 x3 x4 x5 x6 x7 (Z_to_bv 64 (UU)) x9 (Z_to_bv 64 0) (Z_to_bv 64 p) (Z_to_bv 64 (UU)) x13 (Z_to_bv 64
+    Symbols.Plain.s_zcfree) x15 x16 x17
              x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
-        F (Z_to_bv 64 0x171fc) fc None M (seg_rom psegs)) ->
+        F (Z_to_bv 64 Symbols.Plain.s_inflateEnd_p80) fc None M (seg_rom psegs)) ->
   evt psegs Q (MS (mkR x1 x2 x3 x4 x5 x6 x7 (Z_to_bv 64 (UU)) x9 x10 x11 x12 x13 x14 x15 x16 x17
                        x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
-                  F (Z_to_bv 64 0x171e8) fc None M (seg_rom psegs)).
-Proof.
+                  F (Z_to_bv 64 Symbols.Plain.s_inflateEnd_p6c) fc None M (seg_rom psegs)).
+Proof using . ltac2:(ZArithSel.PinC.pin_clear []).
   intros Q M F fc p x1 x2 x3 x4 x5 x6 x7 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31
          (_ & E_st & E_zf & E_op) PR HK.
   unfold OL.S7_ZCFREE in *.

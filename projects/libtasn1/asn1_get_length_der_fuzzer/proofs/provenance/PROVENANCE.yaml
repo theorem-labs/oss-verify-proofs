@@ -143,15 +143,18 @@ rebuild:
   written without a rebuild of them
 proofs:
   origin: 'contributed by Trevor Hansen in https://github.com/theorem-labs/oss-verify-proofs/pull/19 (head
-    289763e0107c895179efa27aa9710652a520f5e7); every one of the 393 of its 403 Rocq files that carry Anthropic''s
-    copyright line and the tag Apache-2.0 OR MIT carries a `Modified by Trevor Hansen, 2026-11` line as
-    well, and 10 files carry no licence lines. The pull request''s section "Files and where they came
-    from" gives the mapping, and proofs.sources below repeats it. The proofs come from two fuzz targets
-    of this repository, cgif/cgif_rgb_fuzzer and cjson/cjson_read_fuzzer, and through them from final-anthropic-opensource-formal-verification-proofs-package-2026-10-21
+    289763e0107c895179efa27aa9710652a520f5e7); each of its Rocq files that carry Anthropic''s copyright line and the tag
+    Apache-2.0 OR MIT carries a `Modified by Trevor Hansen, 2026-11` line as well, except lib/C/RomWrite.v, lib/C/YK00.v
+    and lib/C/YK0a.v, which the model update of 2026-11-21 added. That update also added lib/C/RomBase.v,
+    lib/C/RomStable.v and lib/C/RomWritev.v, which carry the tag MIT. The other files carry no licence lines. The pull
+    request''s section "Files and where they came from" gives the mapping, and proofs.sources below repeats it. The pull
+    request''s proofs come from two fuzz targets of this repository, cgif/cgif_rgb_fuzzer and cjson/cjson_read_fuzzer,
+    and through them from final-anthropic-opensource-formal-verification-proofs-package-2026-10-21
     (sha256 4c6c152f61ce538e439b9d2adef439f4dbe1a2d446767d84ac7c3946d7c6687a), which both of those fuzz
     targets'' build records name as where their own Anthropic-headered files came from. The copies can
-    be checked against the tree: 386 of the 400 files of lib/ match a file of the same name in this repository
-    in 90% of their lines or more, once licence lines, module paths and numbers are set aside'
+    be checked against the tree: when this record was written (2026-12-12), 389 of the 406 files of lib/ matched a file
+    of the same name in this repository in 90% of their lines or more, once licence lines, module paths and numbers are
+    set aside'
   sources:
   - 'lib/C/<name>.v (359 files): projects/cgif/cgif_rgb_fuzzer/proofs/lib/<name>.v, 281 of them changed
     in module names only and 78 also in addresses and numbers, each one''s Modified by line saying how
@@ -168,13 +171,14 @@ proofs:
   - 'lib/B/ConstAccept.v: cgif_rgb_fuzzer''s ConstAccept.v, with its two ASan corollaries replaced by
     UBSan ones built from lib/B/TopZZ.v'
   - 'lib/B/RegsExt.v, lib/B/Runs.v, lib/H/*.v and each statement''s Proof.v: written for this fuzz target'
-  licence: Apache-2.0 OR MIT for the 393 files that carry Anthropic's copyright line and that tag. Of
-    the 10 files with no licence lines, lib/B/ConstAccept.v is cgif_rgb_fuzzer's ConstAccept.v, which
-    carries none either; that file was written in this repository, so both are MIT,
+  licence: Apache-2.0 OR MIT for the files that carry Anthropic's copyright line and that tag. MIT, this repository's
+    licence (LICENSE), for those tagged MIT, lib/C/RomBase.v, lib/C/RomStable.v and lib/C/RomWritev.v, which the model
+    update of 2026-11-21 added. Of the files with no licence lines, lib/B/ConstAccept.v is cgif_rgb_fuzzer's
+    ConstAccept.v, which carries none either; that file was written in this repository, so both are MIT,
     this repository's LICENSE; lib/H/GldHarness.v, lib/H/GldPlainProof.v and lib/H/GldProof.v restate
     instruction words of the program and so begin with the one-line comment of that kind and carry no
-    licence lines of their own (requirement 7, case 1); the other 6 (lib/B/RegsExt.v, lib/B/Runs.v, lib/H/GldUbsan.v
-    and the three statements' Proof.v files) were written by the contributor, under MIT, this repository's
+    licence lines of their own (requirement 7, case 1); the others (lib/B/RegsExt.v, lib/B/Runs.v, lib/H/GldUbsan.v
+    and each statement's Proof.v) were written by the contributor, under MIT, this repository's
     licence (LICENSE)
   texts:
   - LICENSES/anthropic-proofs-LICENSE

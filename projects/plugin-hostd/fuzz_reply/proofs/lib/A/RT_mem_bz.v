@@ -4,7 +4,7 @@
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* GXA's memcpy and memset call contracts need the musl bodies' walks in the relocated Bz tree's words: I_amemcpy.v's
    memcpy_stmt (musl memcpy, 0x964cc) and F_memset.v's memset_callZ_stmt (musl memset, 0x96900).  The bodies are proved
-   in lib/Lib's words by the relocated c-libc walks lib/A/Prog/memcpy.v (memcpy_holds), memcpy_same.v
+   in lib/Lib's words by the relocated Theorem Labs lane walks lib/A/Prog/memcpy.v (memcpy_holds), memcpy_same.v
    (memcpy_same_holds) and memset.v (memset_holds); this file moves them across, exactly as the donor does.
 
    This file proves no new function.  Every lemma is copied, with only the module path changed,

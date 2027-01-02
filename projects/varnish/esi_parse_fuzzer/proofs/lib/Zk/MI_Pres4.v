@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
@@ -32,13 +34,13 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Local Open Scope Z_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require LiaSec.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaSec.lia_sec.
+Local Ltac lia ::= OSSVerify.Common.Lib.LiaSec.lia_sec.
 (* [comment removed for export] *)
 
 (* [comment removed for export] *)
@@ -244,7 +246,7 @@ Proof.
     + intros m Hm. cbn in Hm. destruct (M4 m Hm) as [E NI]. split; [| exact NI].
       unfold st'. rewrite lookup_metas_put. destruct (aptr_eqb_spec m g) as [->|NE]; [reflexivity| exact E].
     + intros z Hz'. cbn in Hz'. apply in_rem in Hz' as [Hz' NE]. (first [ pose proof ((M5 z Hz')) as dR_11; dand6 dR_11 as A1 A2 A3 b A4 A5 | destruct (M5 z Hz') as (A1 & A2 & A3 & b & A4 & A5) ]).
-      rewrite (uz_R_other z NE). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto. exists b. auto.
+      rewrite (uz_R_other z NE). OSSVerify.Common.Lib.AndN.rsplit; auto. exists b. auto.
   - (* [comment removed for export] *) destruct IL as [L1 L2 L3 L4 L5 L6 L7 L9]; constructor; try assumption.
     + intros h. pose proof (L2 h) as D. destruct (LS h) as [|a l] eqn:E; [exact I|]. cbn [dll] in D |- *.
       eapply linked_ext; [| | exact D]; intros x Hx; rewrite uz_R_other; try reflexivity; intros ->; apply NIg; exists h; rewrite E.
@@ -596,7 +598,7 @@ Lemma queue_frame h g st : let st' := queue_st h g st in
   /\ ctx_but_heads (s_ctx st) (s_ctx st').
 Proof.
   unfold queue_st, q_link, q_single. destruct (get_head st h) as [a|]; [destruct (m_prev (get_meta_rec st a))| destruct h]; cbn;
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try reflexivity; constructor; reflexivity.
+    OSSVerify.Common.Lib.AndN.rsplit; try reflexivity; constructor; reflexivity.
 Qed.
 
 Lemma queue_metas_other h g st x :
@@ -618,7 +620,7 @@ Proof.
   unfold dequeue.
   destruct (m_prev (get_meta_rec st m)) as [pv|]; destruct (m_next (get_meta_rec st m)) as [nx|]; cbn -[get_head optr_eqb aptr_eqb];
   repeat match goal with |- context [if ?c then _ else _] => destruct c end; try destruct h; cbn;
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try reflexivity; constructor; reflexivity.
+  OSSVerify.Common.Lib.AndN.rsplit; try reflexivity; constructor; reflexivity.
 Qed.
 
 Lemma dequeue_metas_other h m st x :
@@ -704,7 +706,7 @@ Proof.
     assert (NE : z <> g) by (intros ->; exact (g_not_zomb Hz)).
     assert (E : MR st' z = MR st z).
     { unfold MR, get_meta_rec. rewrite untouched; [reflexivity| intros h'; apply (zomb_unlisted _ _ _ _ _ INV); exact Hz| exact NE]. }
-    rewrite E, q_in_list. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto. tauto.
+    rewrite E, q_in_list. OSSVerify.Common.Lib.AndN.rsplit; auto. tauto.
   - intros m b ai Hb. pose proof (old_group _ _ _ _ _ INV m b ai Hb) as GO. split; [| split; [| split; [| split]]].
     5:{ exact (g_under _ _ _ _ _ _ GO). }
     + intros NF Hai. apply q_in. left. exact (g_partial _ _ _ _ _ _ GO NF Hai).
@@ -806,7 +808,7 @@ Proof.
   - intros z Hz. (first [ pose proof ((old_zomb _ _ _ _ _ INV z Hz)) as dR_17; dand4 dR_17 as A B C _ | destruct (old_zomb _ _ _ _ _ INV z Hz) as (A & B & C & _) ]).
     assert (E : MR st' z = MR st z).
     { unfold MR, get_meta_rec. rewrite untouched_d; [reflexivity|]. intros h'. apply (zomb_unlisted _ _ _ _ _ INV). exact Hz. }
-    rewrite E. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto. intros IL'. exact (C (d_in_list z IL')).
+    rewrite E. OSSVerify.Common.Lib.AndN.rsplit; auto. intros IL'. exact (C (d_in_list z IL')).
   - intros x b ai Hb. pose proof (old_group _ _ _ _ _ INV x b ai Hb) as GO.
     destruct (aptr_eq_dec x m) as [->|NEm].
     + destruct HX as [(sc & Eh & HD & EX)|(Eh & EX)].

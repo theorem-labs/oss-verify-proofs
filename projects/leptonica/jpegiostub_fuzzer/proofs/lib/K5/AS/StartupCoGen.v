@@ -1,18 +1,17 @@
 (* SPDX-License-Identifier: MIT *)
+(* Modified by Theorem Labs, 2026-12: gc_m, gc_row and gc_one copied from projects/leptonica/edge_fuzzer/proofs/lib/K5/AS/StartupCoGen.v at theorem-labs/oss-verify-proofs commit 07c9dc0b0c67ecc958335a5a694601b3276fb07c; gc_go and gc_go2 removed. *)
 (* Theorem Labs, 2026-11 (LPS 75d69e00): THE START-UP'S JOIN AND HAND-OFF TABLES, COMPUTED.
 
    LPS 75d69e00 leaves [kb_rseq] free ([Run.recorded_kernel], Run.v:4575-4581), so the initial
    knowledge is one state per CONFIG_RSEQ value ([AsanPlanCore.init_kn_with r]) and the recorded
    join ([js_j]) and hole ([HS_*]) tables, collected over one older initial state, no longer
    describe either run.  Instead of recording new literals, each image's tables are COMPUTED
-   from its own start state by the loop below, and the certificate re-checks them.
+   from its own start state by one run of a collector, and the certificate re-checks them.
 
    [lsub J p] puts [J j] where [p] has [PVia j js ...], so the shipped plan term is used
-   unedited.  [gc_go chk dflt n J H] runs [chk H J] (one image's [check] call over the hole table
-   [H] and the join-state table [J]) at most [n] times: a refusal (code 3) at [PMerge j] or at
-   [PHandoff h], or a missing hole (code 4), records the arriving state at that entry the first
-   time and meets it into the entry afterwards (the knowledge facts common to both; the first
-   arrival's registers, maps and pc); any other stop ends the run.  Only [COk] returns a shape.
+   unedited.  [gc_one run J] is one run of the collector ([StartupCoGenCheck.gc_cc] at an image's
+   [check] arguments) from the join seeds [J]; that file says how an arriving state enters a table.
+   Only [COk] returns a shape.
 
    NOTHING HERE IS TRUSTED.  A table is a value; the certificate
    [check .. (gc_get (go_H R)) .. init (lsub (gc_jget (go_J R) dflt) plan) = COk s] is what is
@@ -111,42 +110,18 @@ Definition gc_absorb (t : gtab) (i : nat) (cs : acs) : gtab :=
 Definition gc_jget (J : gtab) (dflt : acs) (j : nat) : acs := match gc_get J j with Some c => c | None => dflt end.
 
 Record gc_out := GCO { go_log : list (Z * Z * Z * Z); go_J : gtab; go_H : gtab; go_shape : option shape }.
-Fixpoint gc_go (chk : (nat -> option acs) -> (nat -> acs) -> cres) (dflt : acs) (n : nat) (J H : gtab)
-         (log : list (Z * Z * Z * Z)) : gc_out :=
-  match n with
-  | O => GCO (rev log) J H None
-  | S n' =>
-    match chk (gc_get H) (gc_jget J dflt) with
-    | COk s => GCO (rev ((0, 0, 0, 0) :: log)) J H (Some s)
-    | CErr c w cs =>
-        let row := (c, s_pc (a_ss cs), cg_tag w, Z.of_nat (nxt cs)) in
-        if (Z.eqb c 3 || Z.eqb c 4)%bool then
-          match w with
-          | PMerge j => gc_go chk dflt n' (gc_absorb J j cs) H (row :: log)
-          | PHandoff h => gc_go chk dflt n' J (gc_absorb H h cs) (row :: log)
-          | _ => GCO (rev (row :: log)) J H None
-          end
-        else GCO (rev (row :: log)) J H None
-    end
-  end.
 
-(* THE HAND-OFF TABLE, COLLECTED UNDER THE FINAL JOIN TABLE ONLY.  [check] runs a [PVia]'s
-   continuation from its join state BEFORE its arms, so until an arm's first refusal at [PMerge j]
-   replaces the recorded seed [J j], the continuation runs from that seed, which was collected over
-   the older initial state, and the hand-offs it reaches are recorded from it.  [gc_go] then meets
-   every later arrival into those entries, and the meet keeps only the facts the old state and the
-   new one spell alike.  At LPS 727298f3 the stack window's [KWr] (8 MiB then, the model's
-   [StoreOk.stack_window_depth] bytes now) and argv[0]'s word at sp0 + 8 (the strings now sit above
-   the AT_RANDOM bytes) are not among them, so every hand-off state lost them.  [gc_go2] runs
-   [gc_go] once for the join table and then again over that join table with an empty hole table:
-   the first run ended in [COk] with that join table and no merge reads the hole table, so the
-   second run's hand-off states come from runs from the given start state only.  Its log is the two
-   runs' logs, the first ending in the [(0, 0, 0, 0)] row. *)
-Definition gc_go2 (chk : (nat -> option acs) -> (nat -> acs) -> cres) (dflt : acs) (n : nat) (J : gtab) : gc_out :=
-  let R := gc_go chk dflt n J [] [] in
-  match go_shape R with
-  | Some _ => let R2 := gc_go chk dflt n (go_J R) [] [] in GCO (go_log R ++ go_log R2) (go_J R2) (go_H R2) (go_shape R2)
-  | None => R
+(* the join table, the hand-off table and the log that a run threads through the plan *)
+Definition gc_m : Type := (gtab * gtab * list (Z * Z * Z * Z))%type.
+Definition gc_row (c : Z) (w : plan) (cs : acs) : Z * Z * Z * Z := (c, s_pc (a_ss cs), cg_tag w, Z.of_nat (nxt cs)).
+
+(* one [gc_cc] run from the join seeds [J] and an empty hand-off table: its tables, its log (a row
+   per entry it added or met, then [(0, 0, 0, 0)] when the run ended in [COk], or the row of the
+   refusal that ended it) and the shape it returned *)
+Definition gc_one (run : gc_m -> cres * gc_m) (J : gtab) : gc_out :=
+  match run (J, [], []) with
+  | (COk s, (J', H', lg)) => GCO (rev ((0, 0, 0, 0) :: lg)) J' H' (Some s)
+  | (CErr c w cs, (J', H', lg)) => GCO (rev (gc_row c w cs :: lg)) J' H' None
   end.
 
 (* the shape a run returned, or a hole no plan reaches (so a failed run cannot certify) *)

@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD1u.v, with its module paths changed and its addresses moved to libreac/fuzz_disco's ASan build; the image top is YImgTop.IMG_TOP in place of a literal; the sink's path, mode, "rwa" and trailer strings are removed from tfib_AIL, FINV_IVS and finv_img_ivs, tfib_AIL's icell cases are the four rows tfib_icells keeps, and tfib_AIL, finv_img_ivs, finv_frame and finv_acall_post read the sink's cells through tfib_K's ak_owned (tfib_owned_iff, tfib_core_owned). *)
 (* Modified by Theorem Labs, 2026-11: made from A/AD1u.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
+(* Modified by Theorem Labs, 2026-11: of the lines above, the second 2026-10 one comes from A/AD1u.v and is true of that file; this twin declares nothing, so tfib_AIL and the other names in that line are not here, only imports and settings. *)
 (* Theorem Labs, 2026-11: cut to the declarations the usage path at 16 GiB uses. *)
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Reusable Require YImgTop.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Reusable Require YZ00.

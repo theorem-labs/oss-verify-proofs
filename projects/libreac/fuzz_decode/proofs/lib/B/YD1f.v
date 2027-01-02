@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YD1f.v (donor image sha256 1c29845fe605), with its module paths changed and its addresses moved to libreac/fuzz_decode's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: fuzz_decode.asan-ubsan's YD1d.AVIS13 starts with the ODR-registration page (epg 551, 4096), which tfib_ahs_pres_hid shows to be in VZ through YD1e.ODR_extra, and musl_maps starts at index 4 of ALLMAPS, not 3. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed tfib_holes_imgsh, hw, argH, LIM, inst, IMGSH and 1 more; removed SINV, tfib_AR_init). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -11,7 +12,7 @@ BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr.
 From OSSVerify.libreac.fuzz_decode.images Require Import AsanUbsan.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.B Require Import YD1v.
-From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YK11 YP09 YK00 YK04 YA0i YA0n YK0g YK0c YK0d YK0e YK0f YG00 YG01 YG0f YG0v YG0n YG0r YM05 YD1h. From OSSVerify.Proofs.libreac.fuzz_decode.lib.B Require Import YK09 YA01 YA0c YA0e YA0d YA02 YA0j YB12 YB1h YB13 YB01r YG0b YF0m YD1g YD2i YD1d YD1e.
+From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YK11 YP09 YK00 YK04 YA0i YA0n YK0g YK0c YK0d YK0e YK0f YG00 YG01 YG0f YG0v YG0n YG0r YM05 YD1h. From OSSVerify.Proofs.libreac.fuzz_decode.lib Require Import Reusable.YK09 B.YA01 B.YA0c B.YA0e B.YA0d B.YA02 B.YA0j B.YB12 B.YB1h B.YB13 B.YB01r B.YG0b B.YF0m B.YD1g B.YD2i B.YD1d B.YD1e.
 
 
 

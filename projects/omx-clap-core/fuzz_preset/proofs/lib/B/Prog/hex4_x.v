@@ -22,6 +22,8 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition HEX4_B : Z := img_sigma AS_hex4.
 Definition GOT_SHADOW_B : Z := hex4_val (A_OBJ 0).
 Definition SHADOW_CELL_B : Z := hex4_val (A_OBJ 12).

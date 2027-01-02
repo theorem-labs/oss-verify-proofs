@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: made for libreac/fuzz_boxreg's ASan+UBSan build (fuzz_boxreg.asan-ubsan) from
-   the module of the same name in proofs/cgif/cgif_file_fuzzer/lib/A/ACed.v (origin/ossv/recipes), its lemmas
+   the module of the same name in proofs/cgif/cgif_file_fuzzer/lib/A/ACed.v (a working branch), its lemmas
    tfibX_AMEMSET (:145), tfibX_AMEMCPY (:150) and tfibX_ABCMP (:158) only, at boxreg's B asyms instance and in the
    statement form of lib/B/Prog/BoxBClose.v. *)
 (* The B twin of lib/A/ACed.v: the ASan intrinsic instances of fuzz_boxreg.asan-ubsan. Rule 24: no function is proved

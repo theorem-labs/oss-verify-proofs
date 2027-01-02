@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/F3F.v, with its module paths, module names, addresses and numbers changed; 312 of its 369 lines of code are new or changed and 807 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/P6F.v; 30 of its 136 lines of code are new or changed and 263 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/Prog/Seg/P6Fs.v -- segment P6 of fuzz_ctrl image A (libreac v1.9.0, ASan build): the pre stretch of the
    split runs p6_evt / p6_evt_ro of lib/A/Prog/Seg/P6F.v (a Theorem Labs lane's), restated with the MINIMAL premise list the
    walk's glue (lib/A/ACtlG/P6.v) consumes.  rule 24: no function proved (a segment stretch).  Written by a Theorem Labs
@@ -46,7 +47,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import memcmp_c bcmp_
   RcAsanFP RcAsanFPLib reac_ctrl_parse_c reac_ctrl_identity_reply_c.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require Import P6.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require P6F.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require YK11.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Reusable.YK11.
 (* Last: StepF's step (evtF goals) shadows Step's (evt goals). *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import ExecF StepF.
 Import ListNotations.
@@ -142,7 +143,7 @@ Qed.
 (* P6F.v imports image-A's YK11 before its ro stretches (P6F.v:215-218), so P6F.p6_evt_ro_pre_F's seg_rom is that
    YK11's.  This file names it through a full-path alias instead (no short name of the six twin modules), so the ro
    statement below is P6F.p6_evt_ro_pre_F's term; the constr_eq pin checks it. *)
-Module AYK := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Module AYK := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 
 (* ---- a Theorem Labs lane's p6_evt_ro_pre_F (P6F.v:223-252), verbatim, from the minimal stretch ---- *)
 

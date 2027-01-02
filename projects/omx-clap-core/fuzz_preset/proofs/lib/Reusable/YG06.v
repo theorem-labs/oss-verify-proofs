@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YG06.v, with its module paths changed; its addresses are still cgif_file_fuzzer.asan's. *)
+(* Modified by Theorem Labs, 2026-12: one nia with the whole context is a lia with the seven facts that it needs. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From Stdlib Require Import Sorting.Permutation.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YG00 YG0a YG01 YG04 YG02.
@@ -384,7 +385,7 @@ pose proof (wr_alloc_al _ _ _ _ _ _ C2) as AL2. pose proof (wr_fa _ _ _ _ _ _ C2
 apply Z.mod_divide in AL2 as [q Hq]; [|lia]. apply Z.mod_divide in Fal as [qf Hqf]; [|unfold kFreeArrayMapSize; lia].
 rewrite Hq, <- Z.mul_add_distr_r, Z.div_mul by lia. rewrite A2, A1 in Hq.
 assert (q <= 65536 - 10240) by nia. pose proof (fa_len_nonneg _ (wr_runs _ _ _ _ _ _ C1)) as FL0. rewrite F1 in FL0.
-unfold kFreeArrayMapSize in *. nia. }
+unfold kFreeArrayMapSize in *. clear - OK2 FL0 Hneed Hcnt1 H Hcnt4 Hqf. lia. }
 - pose proof (cls_ok_populate c r2 _ _ _ _ C2 Ksz) as CP. cbn beta in CP. rewrite Ecnt in CP.
 apply CP; [lia|]. rewrite F2, F1. lia.
 - rewrite reg_upd_reg by (lia || exact HL2). cbnr. pose proof (wf_prim_ev _ _ _ _ _ W2) as PE. unfold kUserMapSize in *. lia.

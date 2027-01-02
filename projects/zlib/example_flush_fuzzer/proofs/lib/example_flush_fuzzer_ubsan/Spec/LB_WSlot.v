@@ -5,10 +5,8 @@ From Stdlib Require Import ZArith NArith List Bool Lia Permutation FinFun.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase State Specs.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Lib Require Import Decode.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import STree Malloc MallocCtrl KInv KStep KLink KEv
-  MI_Tree MI_Inv MI_Kit MI_Arith MI_List MI_Geom MI_Ext MI_Ext2 MI_Shadow MI_Pres1 MI_Pres2 MI_Pres3 MI_Pres4
-  MI_WFree2 MI_Ledger MI_WAMeta MI_WAMeta2 MI_WTry MI_WTry2 MI_WGroup MI_Cnt MI_TF2 MI_WCreate2 MI_WSlot MI_WSlot2 MI_WSlot3
-  LB_Tables LB_Inv LB_Sum LB_Kernel LB_KCount LB_Embed LB_Bound LB_Count LB_WNtf LB_XferF LB_Tree LB_QM LB_WAMeta LB_WTry LB_Cnt LB_AG LB_WFree.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import Malloc MallocCtrl KInv KStep KLink KEv MI_Tree MI_Inv MI_Kit MI_Arith MI_List MI_Geom MI_Ext MI_Ext2 MI_Shadow MI_Pres1 MI_Pres2 MI_Pres3 MI_Pres4 MI_WFree2 MI_Ledger MI_WAMeta MI_WAMeta2 MI_WTry MI_WTry2 MI_WGroup MI_Cnt MI_TF2 MI_WCreate2 MI_WSlot MI_WSlot2 MI_WSlot3 LB_Tables LB_Inv LB_Sum LB_Kernel LB_KCount LB_Embed LB_Bound LB_Count LB_WNtf LB_XferF LB_Tree LB_QM LB_WAMeta LB_WTry LB_Cnt LB_AG LB_WFree.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.

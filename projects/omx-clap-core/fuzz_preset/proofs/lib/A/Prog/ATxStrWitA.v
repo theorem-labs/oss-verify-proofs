@@ -49,6 +49,8 @@ Import ListNotations.
 Local Set Warnings "-abstract-large-number".
 Local Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- image-free checkers and their soundness (BTxStrWitB.v's, restated here so that no B' file is loaded into this
    A' file) ---- *)
 Definition tsw_allb (f : Z -> bool) (P : list (Z * Z)) : bool :=
@@ -172,6 +174,11 @@ Proof. vm_compute. reflexivity. Qed.
 (* ---- (2) INSTANCE WITNESSES of the walk's static image premises (B := AD2l.TfibB) ---- *)
 (* ts_lit_img_A: .str.25 (the quote, 0x21320) and .str.26 (the backslash, 0x21340), one byte each, read-only, not
    owned, not errno, their granules' const-shadow cells 0x7fffc264 / 0x7fffc268 = 2 (AF0m.Tfib_const_shadow) *)
+Local Ltac in_by_search :=
+  lazymatch goal with |- In ?c ?l =>
+    let c' := eval vm_compute in c in let l' := eval vm_compute in l in
+    let rec at_ q k := lazymatch q with c' :: _ => k | _ :: ?r => at_ r (S k) end in
+    let n := at_ l' 0%nat in apply (nth_error_In l n); vm_compute; reflexivity end.
 Lemma tsw_lit_img_TfibA :
   kept_img (PA := PA) TA (VAL (A_OBJ 2) + 70432) 1 /\ kept_img (PA := PA) TA (VAL (A_OBJ 2) + 70464) 1.
 Proof.
@@ -185,7 +192,7 @@ rewrite tsw_obj2_A. split; unfold kept_img;
   intros ly. cbn [as_const AD2l.TfibB]. unfold AF0m.Tfib_const.
   apply in_or_app. right. apply in_or_app. right.
   replace (shadow_addr 0x21320) with 0x7fffc264 by (vm_compute; reflexivity).
-  unfold AF0m.Tfib_const_shadow. repeat (first [left; reflexivity | right]).
+  unfold AF0m.Tfib_const_shadow. in_by_search.
 - assert (Ea : a = 0x21340) by lia. subst a.
   split; [apply tsw_in_ro_b_sound; vm_compute; reflexivity|].
   split; [apply tsw_not_in_zrs; vm_compute; reflexivity|].
@@ -194,7 +201,7 @@ rewrite tsw_obj2_A. split; unfold kept_img;
   intros ly. cbn [as_const AD2l.TfibB]. unfold AF0m.Tfib_const.
   apply in_or_app. right. apply in_or_app. right.
   replace (shadow_addr 0x21340) with 0x7fffc268 by (vm_compute; reflexivity).
-  unfold AF0m.Tfib_const_shadow. repeat (first [left; reflexivity | right]).
+  unfold AF0m.Tfib_const_shadow. in_by_search.
 Qed.
 
 (* ts_hex_img_A: tx_string.hex (0x212e0, 16 bytes) lies in one zero-shadow range of TfibB, read-only, not owned,
@@ -204,7 +211,7 @@ Proof.
 rewrite tsw_obj2_A. unfold kept_at. right. left.
 split; [|split; [vm_compute; discriminate|split; [vm_compute; discriminate|]]].
 - unfold in_zs. exists 0x212e0, (0x212f0 - 0x212e0). split; [|lia].
-  cbn [as_zero_shadow AD2l.TfibB]. unfold AF0m.Tfib_zero_shadow. repeat (first [left; reflexivity | right]).
+  cbn [as_zero_shadow AD2l.TfibB]. unfold AF0m.Tfib_zero_shadow. in_by_search.
 - intros a Ha.
   assert (H : zallb (fun x => tsw_in_ro_b SEGS (@pa_relro_lo _ ALIST PA) (@pa_relro_hi _ ALIST PA) x &&
                      negb (existsb (tsw_zr_b x) (as_owned_static TA))) 0x212e0 16 = true)

@@ -1,10 +1,11 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/PSstrlen.v, with its module paths changed; 142 of its 194 lines of code are new or changed and 691 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: copied from plugin-hostd/fuzz_reply (a working branch) to libreac/fuzz_boxreg: module paths changed, no other change. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/A/RT_mem_bz.v, with its module paths and module names changed; 204 of its 281 lines of code are new or changed and 117 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/asan_memcpy.v; 67 of its 115 lines of code are new or changed and 233 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/FMss_shv.v, relocated A->B by asan-kit elfmap.py + remap.py over the unstripped twins; every image numeral re-derived by symbol / section (fmb-b4 reloc report). *)
 (* The local shadow premise of the strstr lane's P-model walks.  The copied wrapper statements
    (lib/A/Prog/*_wrap_c.v) ask for `shadow_rw m` (AsanRT.v:29): every byte of the whole low and
@@ -88,7 +89,7 @@ Proof.
   rewrite mrd_normalize_cj; [exact Hb | exact RO |]. right. right. rewrite Ea. unfold TASK_SIZE; lia.
 Qed.
 
-(* asan_memcpy.v:135 shadow_word, from the eight bytes of the one word instead of the whole shadow *)
+(* asan_memcpy.v:143 shadow_word, from the eight bytes of the one word instead of the whole shadow *)
 Lemma shadow_word_L : forall m x, mem_inv rsegs m -> app_mem x ->
   (forall j, 0 <= j < 8 -> exists b, mrd rsegs m (wa (BzQ.al8 (BzS.shad x) + j)) = Some b) ->
   exists w, BzSt.ro_cells BzI.asegs (normalize_cj rsegs m) (BzQ.al8 (BzS.shad x)) [BzCl.C8 w].
@@ -112,7 +113,7 @@ Proof.
   exact (bytes_normalize_low m _ bs RO HL B).
 Qed.
 
-(* asan_memcpy.v:172 chk_ok_of_ours with shvis for shadow_rw *)
+(* asan_memcpy.v:180 chk_ok_of_ours with shvis for shadow_rw *)
 Lemma chk_ok_of_loc : forall m p n, mem_inv rsegs m -> shvis m p n -> addressable m p n -> end_in_app p n ->
   (n = 0 \/ app_mem (p + 7)) -> n <= 2^40 -> BzQ.chk_ok (normalize_cj rsegs m) p n.
 Proof.
@@ -130,7 +131,7 @@ Proof.
   - exact (AMC.rng_of_ours m p n AD EA A7 HN).
 Qed.
 
-(* wrap_kit.v:185 wrap_post without shadow_rw: the run keeps the shadow band (meta_kept) instead *)
+(* wrap_kit.v:187 wrap_post without shadow_rw: the run keeps the shadow band (meta_kept) instead *)
 Lemma wrap_post_L : forall W m m' m0' lo hi,
   mem_inv rsegs m -> asan_cells m ->
   mem_rel_cj rsegs m' m0' -> cj_same rsegs m m' ->

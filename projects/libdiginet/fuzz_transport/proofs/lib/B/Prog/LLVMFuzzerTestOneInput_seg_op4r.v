@@ -8,6 +8,11 @@
    cell and offset below is decode's own. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_decode/lib/A/DecodeCallocWrap.v, with its module paths and module names changed; 3365 of its 3449 lines of code are new or changed and 788 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/B/Prog/LLVMFuzzerTestOneInput_seg_cfg.v, with its module paths and module names changed; 1064 of its 1161 lines of code are new or changed and 3352 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there; in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the equations of quotients and
+   remainders first. *)
 (* LLVMFuzzerTestOneInput_seg_op4r: Lemma lc_op4r_ok : lc_op4r_stmt (lib/B/Prog/LLVMFuzzerTestOneInput_segs.v), the
    raw arm of op 4 of LLVMFuzzerTestOneInput in fuzz_transport.asan-ubsan, offsets +0x12bc .. +0x1344 of the listing
    lib/B/Prog/DgnTransportBList.v (0x8255c .. 0x825e4), from the cut SUBR to the cut S4.
@@ -76,10 +81,11 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require TWorld TWorld
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TSim Require Agree QueueFacts LoopOk LinksProof.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require DgnSpec.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.TransportGB.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TWL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorldLemmas.
@@ -90,7 +96,7 @@ Module AG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TSim.Agree.
 Module QF := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TSim.QueueFacts.
 Module LOK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TSim.LoopOk.
 Module LP := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TSim.LinksProof.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
 Module LCK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.LeafCgKit.
 Module AKA := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.AsanKA.
 Module LCRS := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.check_refusal_submit_cg.
@@ -141,6 +147,8 @@ Definition o4r_Ew (w : Z) : env :=
   mkEnv (fun n => if (n =? 11)%nat then Z_to_bv 64 w else Z_to_bv 64 65535) (fun _ => []).
 Definition o4r_take_chk : bool :=
   forallb (fun w => Z.eqb (bv_unsigned (sv_denot (o4r_Ew w) o4r_TAKE)) (w mod 25)) (map Z.of_nat (seq 0 65536)).
+(* from here on: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma o4r_take_chk_ok : o4r_take_chk = true.
 Proof. vm_compute. reflexivity. Qed.
 

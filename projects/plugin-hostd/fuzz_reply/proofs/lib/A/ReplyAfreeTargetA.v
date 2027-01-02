@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Theorem Labs, 2026-10-31 (a Theorem Labs lane, row 3D of the primed-free plan, for a Theorem Labs lane's reply top): reply's free
-   target at image A, ReplyAllocTargets.afree_target_reply (CfF1's primed text, lib/A/ReplyAllocTargets.v:42-44:
+   target at image A, ReplyAllocTargets.afree_target_reply (a Theorem Labs lane's primed text, lib/A/ReplyAllocTargets.v:42-44:
    `forall fx rc, @YG0dcfR.afree_realizes_cf_rh fx rc CfImg_A CfParams_reply tfibsegs TfibB`), from reply's primed
    Deallocate instance ReplyDeallocInst.afree_realizes_cf_rh_reply_all, whose conclusion is that text word for word.
    rule 24: no function proved (kind: statement text; one `exact`).

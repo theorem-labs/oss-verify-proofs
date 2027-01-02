@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -19,7 +21,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Local Open Scope Z_scope.
 
@@ -179,7 +181,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 
@@ -464,7 +466,7 @@ Ltac open_inv H := destruct H as (SRC & DST & CP & MI & MU & WM).
 Ltac inv_tac :=
   lazymatch goal with
   | |- mc_inv _ _ _ _ _ _ _ _ _ =>
-      split; [eassumption | split; [eassumption | split; [ | OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Lib.AndN.rsplit; eassumption ]]];
+      split; [eassumption | split; [eassumption | split; [ | OSSVerify.Common.Lib.AndN.rsplit; eassumption ]]];
       lazymatch goal with CP : copied _ _ (Z.to_nat ?P) |- copied _ _ (Z.to_nat ?P') =>
         first [ exact CP | replace (Z.to_nat P') with (Z.to_nat P) by lia; exact CP ] end
   end.
@@ -486,7 +488,7 @@ Ltac finish2 :=
   | |- _ = _ /\ _ => split; [ cbv delta [mkR]; reflexivity | ]
   | |- _ = _ => cbv delta [mkR]; reflexivity
   end;
-  OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Lib.AndN.and_splits; try assumption.
+  OSSVerify.Common.Lib.AndN.and_splits; try assumption.
 
 (* [comment removed for export] *)
 Ltac mc_fin :=

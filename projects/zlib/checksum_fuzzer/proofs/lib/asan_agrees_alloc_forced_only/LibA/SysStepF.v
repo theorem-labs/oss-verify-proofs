@@ -1,11 +1,24 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); tlia likewise; its tactic ihere is Local; its Tactic Notation icall is Local; its tactics ipost,
+   sys_mem_unmaps, sys_mem_write and sys_nret_raw are renamed with the suffix _SysStepF, each with a Local alias under
+   its old name. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState Mem Cells Exec Step Frame Arr Tac ITree Nodes Decode SysStep.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec Mem Cells Exec MachineStepsAndNumberGoals Frame Arr Tac ITree Nodes Decode SysStep.
+Import MachineSteps_MStateAndPropExec.PropExec MachineSteps_MStateAndPropExec.MState Mem Cells Exec
+  MachineStepsAndNumberGoals.Step OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Frame
+  Arr OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Tac ITree
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Decode
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.SysStep.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Export ExecF ITreeA NodesA StepF.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
@@ -13,6 +26,10 @@ Import Exc.
 Open Scope bv_scope.
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
+Local Ltac StoreFast.tlia ::= gdisp_t_core ltac:(idtac; StoreFast.sf_unhide) ltac:(tlia_body).
+Local Ltac StoreFast.lia3 ::= gdisp ltac:(lia3_body).
 Notation implA segs RNG t Q ms := (@implF node segs (at_nodeA segs) fstepA _ RNG t Q ms).
 
 
@@ -22,7 +39,7 @@ Lemma implF_from_evtF : forall {node : Type} segs (atn : node -> footprint -> ma
 Proof. intros node segs atn fst R RNG t Q ms H. eapply implF_evtF; [exact H|]. intros ms' H'; exact H'. Qed.
 
 Ltac iprefix := apply implF_from_evtF.
-Ltac ihere := apply evtF_done.
+Local Ltac ihere := apply evtF_done.
 
 
 Ltac at_nodeA_red :=
@@ -88,7 +105,7 @@ Tactic Notation "fstep_intro" ident(rsp) ident(RNG') ident(a) ident(HF) ident(Hd
   intros rsp RNG' a HF Hdec; fstep_transport HF.
 
 
-Ltac sys_mem_write :=
+Ltac sys_mem_write_SysStepF :=
   lazymatch goal with
   | |- evtF ?segs _ ?Q (MS ?R ?F ?pc ?fc ?rv (write_to_mem ?m (Z_to_bv 64 ?B) ?bs) ?ro) =>
     change (write_to_mem m (Z_to_bv 64 B) bs) with (write_to_mem m (wa B) bs);
@@ -112,6 +129,7 @@ Ltac sys_mem_write :=
     | _ => fail "sys_mem_write: no hypothesis rw_cells" segs m B "[CB _ _]"
     end
   end.
+Local Ltac sys_mem_write := sys_mem_write_SysStepF.
 
 Ltac sys_mem_zeros :=
   lazymatch goal with
@@ -130,7 +148,7 @@ Ltac sys_mem_zeros :=
     clear Heqm Ha Hn Han; try clear m
   end.
 
-Ltac sys_mem_unmaps :=
+Ltac sys_mem_unmaps_SysStepF :=
   lazymatch goal with
   | |- evtF ?segs _ ?Q (MS ?R ?F ?pc ?fc ?rv (apply_unmaps ?m [(?A, Z_to_bv 64 ?n)]) ?ro) =>
     let a := lazymatch A with wa ?a => a | Z_to_bv 64 ?a => a end in
@@ -144,6 +162,7 @@ Ltac sys_mem_unmaps :=
     remember (apply_unmaps m [(wa a, Z_to_bv 64 n)]) as m' eqn:Heqm;
     clear Heqm Ha Hn Han; try clear m
   end.
+Local Ltac sys_mem_unmaps := sys_mem_unmaps_SysStepF.
 
 Ltac sys_nret :=
   cbv beta delta [efferr_ci eff0_ci efferr eff0];
@@ -161,7 +180,7 @@ Ltac sys_nret :=
         | rewrite apply_mem_unmaps; sys_mem_unmaps
         | idtac ].
 
-Ltac sys_nret_raw :=
+Ltac sys_nret_raw_SysStepF :=
   cbv beta delta [efferr_ci eff0_ci efferr eff0];
   rewrite nret_MSsvc; rewrite ?mkR_set_a0; simp_regs;
   (lazymatch goal with
@@ -171,6 +190,7 @@ Ltac sys_nret_raw :=
    | _ => idtac
    end);
   first [ rewrite apply_mem_zeros | rewrite apply_mem_unmaps | rewrite apply_mem_none | idtac ].
+Local Ltac sys_nret_raw := sys_nret_raw_SysStepF.
 
 
 
@@ -211,7 +231,7 @@ Proof.
   intros [|a] RNG' ms' Hp; cbn in *; [apply evtF_done; exact I | apply HQ; exact Hp].
 Qed.
 
-Tactic Notation "icall" uconstr(SPEC) :=
+Local Tactic Notation "icall" uconstr(SPEC) :=
   (lazymatch goal with |- evtF _ _ _ _ => apply evtF_done | _ => idtac end);
   first [ eapply SPEC
         | eapply implF_epost_mono; [ eapply SPEC | ] ];
@@ -222,7 +242,7 @@ Tactic Notation "icallk" uconstr(SPEC) :=
   eapply implF_epost_evtF; [ eapply SPEC | ];
   try (lazymatch goal with |- rng _ _ _ => solve_rng end).
 
-Ltac ipost segs :=
+Ltac ipost_SysStepF segs :=
   let a := fresh "ans" in let RNG' := fresh "RNG" in let ms' := fresh "ms'" in let PO := fresh "POST" in
   intros a RNG' ms' PO;
   (let T := type of PO in let T := eval hnf in T in
@@ -249,3 +269,4 @@ Ltac ipost segs :=
   | |- context [ret_pc (Z_to_bv 64 ?n)] => is_Zlit n;
       replace (ret_pc (Z_to_bv 64 n)) with (Z_to_bv 64 n) by (symmetry; apply ret_pc_even; [ lia | reflexivity ])
   end.
+Local Ltac ipost segs := ipost_SysStepF segs.

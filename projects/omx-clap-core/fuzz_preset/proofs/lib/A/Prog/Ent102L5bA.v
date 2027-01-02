@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one command that only wrote text is taken out. *)
 (* omx-clap-core/fuzz_preset, image A' (asan, harness fix #102, PIN sha256
    1be0f53d96cb9d6c2d5c92820c254e9db28e4830054a02631390e27c9547dc44, unstripped twin bff8519bbe3ea0e4):
    SEGMENT L5b of LLVMFuzzerTestOneInput (entry 0x815e0), the call check_round_trip (&doc), proved against
@@ -60,7 +62,7 @@
    budget across the row's own plain steps is Ent102CutsA.v's shared adapters ec_journal_rebase / ec_journal_unbase
    around YCbqG.v's ajournal_x_materialize (LL0A's use the worked example).
    rule 24: proves function LLVMFuzzerTestOneInput, segment L5b (reuse search: proof-index LLVMFuzzerTestOneInput
-   check_round_trip check_reject_clean_starved on main / ossv/recipes / ossv/candidates / release/pau-projects-recipes,
+   check_round_trip check_reject_clean_starved on main / working branches,
    exit=0, + 364 cold refs by name and by every cut address, checker CONFIRM; NEW walk on the #102 pins).
    NUMERALS: 0x300 / 0x304 / 0x308 are this lane's slot offsets (DERIVED: EC_AR_RM - EC_BASE, +4, +8); 128 / 120 / 104
    / 88 / 56 / 32 / 16 / 8 are LENGTHs; 144 is EC_SAVE + 16; 32768 is LLVMF_STK; 3 * 2 ^ 20 is the text's length
@@ -134,6 +136,8 @@ Hypothesis sat_rq_crt :
 (* one conjunct of ec_pre by its TYPE (Ent102CallA.v ec_conj_pick), so this row does not depend on ec_pre's order *)
 Local Ltac l5b_pre H := clear - H; unfold ec_pre in H; ec_conj_pick H.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem seg_L5b_A :
   @seg_L5b_stmt fx rc ci cp PI RL A_prog_listing PA B SK EC_RA EC_EMPTY EC_A_MOD_AT EC_A_STAMP EC_SIO EC_SIO_IMG
     ec_ccut ec_lcut.
@@ -584,5 +588,4 @@ Qed.
 
 End L5B.
 
-Print Assumptions seg_L5b_A.
 About seg_L5b_A.

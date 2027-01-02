@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith List Lia Bool FMapPositive.
@@ -18,7 +19,7 @@ From OSSVerify.Proofs.openssl.bignum.lib.HXS Require Import HxsStep HxsStepSound
 From OSSVerify.Proofs.openssl.bignum.lib.Spec Require Import BnBase BnWords BgWords.
 From OSSVerify.Proofs.openssl.bignum.lib.BnW Require Import BnMem.
 From OSSVerify.Proofs.openssl.bignum.lib.BgBnW Require Import W_mul_normal.
-From OSSVerify.Proofs.openssl.bignum.lib.BnBoth Require Import AsKit AsLoop.
+From OSSVerify.Proofs.openssl.bignum.lib Require Import BnAsan.AsKit BnBoth.AsLoop.
 From OSSVerify.Proofs.openssl.bignum.lib.BgHXB Require Import HxbImage HxbInv HxbHooks HxbSqr4Init.
 From OSSVerify.Proofs.openssl.bignum.lib.BgBnW2 Require Import HxPoly2.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

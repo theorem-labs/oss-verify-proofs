@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one command that only wrote text is taken out. *)
 (* omx-clap-core/fuzz_preset, image B' (asan-ubsan, harness fix #102, PIN sha256
    d663f82d7f488d30f8e8d7496cb814e595a2f3cbbf16bde81a65cb3ea9af0994, unstripped twin c90d4fa5):
    SEGMENT L5b of LLVMFuzzerTestOneInput (entry 0x816cc), the call check_round_trip (&doc), proved against
@@ -54,7 +56,7 @@
    lib/A/Prog/Ent102L6BfLem.v's (blob a37e0dc13d12, by path); the chain and the call context are
    lib/A/Prog/Ent102CallB.v's (ec_chain_at, ec_ctx_call_img).
    rule 24: proves function LLVMFuzzerTestOneInput, segment L5b (reuse search: proof-index LLVMFuzzerTestOneInput
-   check_round_trip check_reject_clean_starved on main / ossv/recipes / ossv/candidates / release/pau-projects-recipes,
+   check_round_trip check_reject_clean_starved on main / working branches,
    exit=0, + 364 cold refs by name and by every cut address, checker CONFIRM; NEW walk on the #102 pins).
    NUMERALS: 0x300 / 0x304 / 0x308 are this lane's slot offsets (DERIVED: EC_AR_RM - EC_BASE, +4, +8); 128 / 120 / 104
    / 88 / 56 / 32 / 16 / 8 are LENGTHs; 144 is EC_SAVE + 16; 32768 is LLVMF_STK; 3 * 2 ^ 20 is the text's length
@@ -142,6 +144,8 @@ Hypothesis sat_rq_crt :
 (* one conjunct of ec_pre by its TYPE (Ent102CallB.v ec_conj_pick), so this row does not depend on ec_pre's order *)
 Local Ltac l5b_pre H := clear - H; unfold ec_pre in H; ec_conj_pick H.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* The cut's journal is budgeted (YCbqGwild.ajournal_xw at the spent wild budget WS). A step's
    materialized model keeps it at the same WS: rebased to the empty budget (YCbqGwild.ajournal_xw_rebase),
    materialized there (YCbqG.ajournal_x_materialize), put back on WS by its own wild inclusion
@@ -597,5 +601,4 @@ Qed.
 
 End L5B.
 
-Print Assumptions seg_L5b_B.
 About seg_L5b_B.

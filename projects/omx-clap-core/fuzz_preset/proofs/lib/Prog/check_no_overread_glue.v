@@ -12,8 +12,8 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PjTree P
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import Ledger PjStruct ReaderRes GIInit.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import check_no_overread_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import fuzz_alloc_ran_out_c.
-Module Mem := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.
-Module Frame := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Frame.
+Module Mem := OSSVerify.Common.Lib.Mem.
+Module Frame := OSSVerify.Common.Lib.Frame.
 Import ListNotations.
 Local Open Scope Z_scope.
 

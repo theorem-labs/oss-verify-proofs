@@ -20,10 +20,13 @@
    the keep (MN.memnorm segs memT -> MN.memnorm segs mem2) from their conclusion: each _m / _mR rule is now its
    YGcallx.v original VERBATIM (the _mR forms are proved by it), under its own name for the walks that apply it. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the reserved-region ledger); internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10: fuzz_preset, the ENGINE HALF OF THE MEMNORM PER-CALL KEEPS (c-omx-alloc's MemnormKeeps
-   measurement, the internal file MEMNORM-KEEPS.md; decisions a Theorem Labs lane 10:42Z / 10:50Z / 11:00Z, a Theorem Labs lane 10:41Z).
+(* Modified by Theorem Labs, 2026-12: other line numbers in 21 comments; 2 comments reworded. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 27 line numbers in comments corrected. *)
+(* Theorem Labs, 2026-10: fuzz_preset, the ENGINE HALF OF THE MEMNORM PER-CALL KEEPS (a Theorem Labs lane's MemnormKeeps
+   measurement, the internal working note, not in this delivery; decisions a Theorem Labs lane 10:42Z / 10:50Z / 11:00Z, a Theorem Labs lane 10:41Z).
    rule 24: no function proved. rule 24: proves no function (kind: engine lemmas).
-   MN.memnorm is YAkMemnorm.memnorm (YAkMemnorm.v:41): the body of YAjMemnorm.memnorm (= Lib.Mem.mem_inv segs m /\
+   MN.memnorm is YAkMemnorm.memnorm (YAkMemnorm.v:43): the body of YAjMemnorm.memnorm (= Lib.Mem.mem_inv segs m /\
    MemNorm.task_mem segs m, YCbqGmn's MN.memnorm) written over LPS only. The two convert into each other
    (YAkMemnormJ.memnorm_kit_j, `exact H`); a consumer that needs the YAjMemnorm form converts in its own leaf.
    No call rule can derive memnorm segs mem' from a text's post: every post states mem' through views only (aview,
@@ -37,28 +40,28 @@
    - aj_intrin_at_xm, aj_intrin_at_xm_fr, aj_bcmp_at_xm: YGcallMx.v's aj_intrin_at_x, aj_intrin_at_x_fr, aj_bcmp_at_x
      with the keep (MN.memnorm segs memT -> MN.memnorm segs mem2) as the last conclusion conjunct (memcpy goes
      through aintrin). EVERY call rule here states the keep as an implication in its conclusion, with no
-     MN.memnorm premise (h-hpreset-7 11:30Z, measured by h-rw-pre-5's BPjGet): a walk carries the invariant
+     MN.memnorm premise (a Theorem Labs lane 11:30Z, measured by a Theorem Labs lane's BPjGet): a walk carries the invariant
      R m := (P mem -> P m) (the srr_inv_laws_imp form), so at a call it holds the implication, not P memT;
    - aintrin_realizes_xm_conj / abcmp_realizes_xm_conj: the ARx -> ARx /\ P lifts (YGcallMx.v Section cj).
-   FAMILY 1b, the strcmp / strlen twins in the read-only-premise form (c-libc-stdio 11:46Z rom_view decision; section 8
+   FAMILY 1b, the strcmp / strlen twins in the read-only-premise form (a Theorem Labs lane 11:46Z rom_view decision; section 8
    below). Consumers (and):
-   B/Prog/ExvB_Stmt.v:318 / :322 (EXV_HYP's strcmp and strlen fields, the _xro texts),
-   B/Prog/ExvB_Disp_str.v:538 and B/Prog/ExvB_Loop_A2_call.v:495 (aj_strcmp_at_xro), B/Prog/ExwB.v:436 (Hypothesis
-   STRLEN, astrlen_realizes_xro) and :674 (aj_strlen_at_xro). Each passes (SK) segs B PST ARx rlo rhi LAWS segs_low in
+   B/Prog/ExvB_Stmt.v:319 / :323 (EXV_HYP's strcmp and strlen fields, the _xro texts),
+   B/Prog/ExvB_Disp_str.v:539 and B/Prog/ExvB_Loop_A2_call.v:495 (aj_strcmp_at_xro), B/Prog/ExwB.v:438 (Hypothesis
+   STRLEN, astrlen_realizes_xro) and :676 (aj_strlen_at_xro). Each passes (SK) segs B PST ARx rlo rhi LAWS segs_low in
    the order this file's twins take them.
-   - astrcmp_realizes_xro / astrlen_realizes_xro: the consumers' texts, copied VERBATIM from h-rw-pre-7's
-     B/Prog/ExvB_StrcmpRo.v (blob af14c24f474d) and h-pre-b3's B/Prog/ExwB_StrlenRo.v (blob d38c23bec721).
+   - astrcmp_realizes_xro / astrlen_realizes_xro: the consumers' texts, copied VERBATIM from a Theorem Labs lane's
+     B/Prog/ExvB_StrcmpRo.v (blob af14c24f474d) and a Theorem Labs lane's B/Prog/ExwB_StrlenRo.v (blob d38c23bec721).
      Checked by a diff: each is YGcallMx.v's astrcmp_realizes_x / astrlen_realizes_x with the one premise
      `rom_view segs W mem` replaced by `arodata_okP segs rlo rhi B (aview segs (w_H W) mem)` (byte-identical after that
      substitution), and so are the consumers' rules aj_strcmp_at_xro / aj_strlen_at_xro (statements and proofs).
      Same Variable order (segs B ARx rlo rhi), so each copy converts to the consumer's definition;
    - astrcmp_realizes_xrom / astrlen_realizes_xrom: those texts with the keep as the last post conjunct; the _forget
      lemmas give the _xro texts back; the _conj lifts take them to ARx /\ P;
-   - aj_strcmp_at_xro / aj_strlen_at_xro: the consumers' rules, MOVED here (h-hpreset-7 12:41Z) from
+   - aj_strcmp_at_xro / aj_strlen_at_xro: the consumers' rules, MOVED here (a Theorem Labs lane 12:41Z) from
      ExvB_StrcmpRo.v:74 / ExwB_StrlenRo.v:72, statement and proof verbatim but for the text's arguments
      (`astrcmp_realizes_xro pc` there, `astrcmp_realizes_xro segs B ARx rlo rhi pc` here, the text being this file's
      global). NO memnorm keep: for a walk that needs only the rodata swap and must not be given an unread memnorm
-     obligation (h-hpreset-7's `same` walk);
+     obligation (a Theorem Labs lane's `same` walk);
    - aj_strcmp_at_xrom / aj_strlen_at_xrom: aj_strcmp_at_xro / aj_strlen_at_xro (= YGcallMx.v's aj_strcmp_at_x /
      aj_strlen_at_x with the premise renamed) with the keep an implication in the conclusion. The proofs pass
      arodata_okP to the text unread; no proof reads rom_view.
@@ -67,16 +70,16 @@
      PresetRodata.arodata_okP: one home. The leaf is LiaTwx2-free but NOT override-free (a Theorem Labs lane's measured probe,
      2026-10-29: `Print Ltac lia` after Requiring the leaf alone prints the YM05 / YM03 body, "Redefined by: YM05
      YM03"), and this file already carries that override, so the leaf buys one home only, not a stock lia.
-   - astrlen_realizes_xm / aj_strlen_at_xm (section 9; h-verbs-1 12:36Z: literal's walks carry rom_view, not
+   - astrlen_realizes_xm / aj_strlen_at_xm (section 9; a Theorem Labs lane 12:36Z: literal's walks carry rom_view, not
      arodata_okP, on both images): YGcallMx.v's astrlen_realizes_x / aj_strlen_at_x in the rom_view form, with the
      keep (text: last post conjunct; rule: implication in the conclusion) and nothing else; astrlen_realizes_xm_forget
      gives astrlen_realizes_x back, astrlen_realizes_xm_conj lifts it to ARx /\ P.
 
-   FAMILY 2, fake frames (consumers: h-hpreset-7's frame-class lane, which pays stack_malloc0_contract_xm /
+   FAMILY 2, fake frames (consumers: a Theorem Labs lane's frame-class lane, which pays stack_malloc0_contract_xm /
    stack_malloc1_contract_xm from the image walks FCm0s.v:49 / FCm1s.v:51 in its own per-image leaves (lib/A/FCm01xm.v
    and the AU twin) through memnorm_frame_of; the parse_value walk across __asan_stack_malloc_1, image A pc 0x85efc,
    through aj_stack_malloc_at_xm; and the walks that retire a fake frame through __asan_set_shadow_f5, e.g. image A'
-   pc 0x82bec, through aj_set_shadow_at_xm). The contracts are not here (h-hpreset-7 11:00Z): they need the image
+   pc 0x82bec, through aj_set_shadow_at_xm). The contracts are not here (a Theorem Labs lane 11:00Z): they need the image
    walks, and those stay in the per-image leaves.
    - astack_malloc_realizes_xm: FCiface.v's astack_malloc_realizes_x with the keep as the last post conjunct;
    - aj_stack_malloc_at_xm: YGcallSx.v's aj_stack_malloc_at_x for it (Section hypotheses as YGcallSx.v Section x),
@@ -85,13 +88,13 @@
    - memnorm_frame_of: memnorm survives one symbolic-runner phase. The phase lemmas (FCm0r.v:67-88 fs_phase /
      fs_phase_to, from SRr_run_gen, YA0o.v) end in frame_of E (ss_mem ss) (ms_mem ms) (ms_mem ms1), and the walk holds
      the phase's start st_ok (FCm0s.v :167, :303, :348, :385). Evidence (s1b blobs YP09.v 2538c5959920, YP0l.v
-     12ec6262ab0c, the same as): st_ok (YP0l.v:102) contains
-     mem_ok segs E (ms_mem ms) (ss_mem ss), which is Forall region_ok (YP09.v:158); region_ok (YP09.v:138) gives
-     writable_at m (base + o) for every o in [r_wlo, r_whi); writable_at m a := wview segs m (Z_to_bv 64 a) <> None
-     (YP09.v:136); in_wrange (YP09.v:861) is the union of those windows. So every byte that frame_of (YP09.v:863)
-     lets change is writable_at (mrestrict H (ms_mem ms)), and wview_not_ro + wview_absent_seg close it (here as
-     ak_wview_not_ro / ak_wview_absent_seg, below). The statement is h-hpreset-7's frame-step hypothesis at
-     P := memnorm segs, generic in segs.
+     12ec6262ab0c, the same as): st_ok (common/Reusable/YP0l.v) contains
+     mem_ok segs E (ms_mem ms) (ss_mem ss), which is Forall region_ok (common/Reusable/YP09.v); region_ok
+     (common/Reusable/YP09.v) gives writable_at m (base + o) for every o in [r_wlo, r_whi); writable_at m a := wview
+     segs m (Z_to_bv 64 a) <> None (common/Reusable/YP09.v); in_wrange (common/Reusable/YP09.v) is the union of those
+     windows. So every byte that frame_of (common/Reusable/YP09.v) lets change is writable_at (mrestrict H (ms_mem ms)),
+     and wview_not_ro + wview_absent_seg close it (here as ak_wview_not_ro / ak_wview_absent_seg, below). The statement
+     is a Theorem Labs lane's frame-step hypothesis at P := memnorm segs, generic in segs.
    - aset_shadow_realizes_xm: FCiface.v's aset_shadow_realizes_x with the keep as the last post conjunct;
      aset_shadow_realizes_xm_forget gives aset_shadow_realizes_x back;
    - aj_set_shadow_at_xm: YGcallSx.v's aj_set_shadow_at_x for it (Section x's hypotheses, so the same arguments),
@@ -99,14 +102,14 @@
      read off the post (the text's mem' is the call's mem2);
    - aset_shadow_realizes_xm_conj: the ARx -> ARx /\ P lift (ARcfx: P := xs_placed_cf). The text keeps S (no
      set_fs), so, unlike astack_malloc_realizes_xm_conj, it needs no law on P.
-   KEEP VERDICT FOR set_shadow (measured as the internal file MEMNORM-KEEPS.md sec. 6 did for stack_malloc): B. Not A: the text's
+   KEEP VERDICT FOR set_shadow (measured as the internal working note, not in this delivery, sec. 6 did for stack_malloc): B. Not A: the text's
    post states mem' only through ARx, aview (Some v on [q, q + n), equal elsewhere) and apresent, so the two gaps of
-   the internal file MEMNORM-KEEPS.md sec. 2.2 stay open: a byte equal to its ROM value at a read-only image address where mem holds
+   the internal working note, not in this delivery, sec. 2.2 stay open: a byte equal to its ROM value at a read-only image address where mem holds
    none leaves every view equal (mem_inv fails), and a byte at a hidden address at or above TASK_SIZE leaves every
    view and every apresent fact equal (task_mem fails); so aj_set_shadow_at_x cannot derive the keep. Not C: the walk
-   behind FCapi.v:41 preset_set_shadow_f5_x, FCf5.v:83 set_shadow_gen_x, makes no kernel step (its post has
+   behind FCapi.v:42 preset_set_shadow_f5_x, FCf5.v:83 set_shadow_gen_x, makes no kernel step (its post has
    same_but_materialized md md') and changes memory only by machine stores: the stub phase f5_phase (FCf5.v:62)
-   leaves the overlay equal (MEQ1, FCf5.v:115), and musl memset (AE3d.v:1049 tfib_memset, under store_ok,
+   leaves the overlay equal (MEQ1, FCf5.v:115), and musl memset (AE3d.v:1053 tfib_memset, under store_ok,
    FCf5.v:137) is one msteps run. PAYMENT ROUTE, for the per-image leaf as for stack_malloc's contracts (compiled in a
    scratch leaf over FCf5.v, not committed; the commit message that added this paragraph has the result):
    set_shadow_f5_contract_xm is set_shadow_gen_x's proof plus one assert before SRr_ret and the keep as the last
@@ -115,11 +118,11 @@
    memnorm_munrestrict gives MN.memnorm mem2 (mem2 := munrestrict H mem1 m2r, FCf5.v:146). memnorm_frame_of is not
    needed: the stub phase writes nothing.
 
-   FAMILY 3, helpers (consumers: rows proved by the MemNorm cj-kit composition, e.g. c-libc-stdio's strcmp row through
+   FAMILY 3, helpers (consumers: rows proved by the MemNorm cj-kit composition, e.g. a Theorem Labs lane's strcmp row through
    MemNorm.evt_normalize_cj (memnorm_same_cj); rows whose new bytes are all wview-defined at the call
    (memnorm_new_wview)):
-   - memnorm_same_cj, memnorm_new_wview (the internal file MEMNORM-KEEPS.md sec. 4.5). memnorm_same_cj is stated over cj_same_ak, the
-     body of MemNorm.cj_same (MemNorm.v:541, through cj_drop :527) over YAkMemnorm.ro_addr; MemNorm.cj_same segs m m'
+   - memnorm_same_cj, memnorm_new_wview (the internal working note, not in this delivery, sec. 4.5). memnorm_same_cj is stated over cj_same_ak, the
+     body of MemNorm.cj_same (MemNorm.v:545, through cj_drop :531) over YAkMemnorm.ro_addr; MemNorm.cj_same segs m m'
      converts to cj_same_ak segs m m';
    - region_free_app_l gives
      the reserved prefix of a fresh grant's guard (Mmap.v:1566-1570, region_free (vm_reserved h ++ vm_maps h) a n).
@@ -135,7 +138,7 @@
      where frame_bytes_x reads it.
 
    FAMILY 5, the poison / unpoison call rules that EXPORT the text's keep (consumers: S1's walks, which cross
-   __asan_poison_memory_region (own B) and __asan_unpoison_memory_region (fuzz_free A / B); h-rw-cmd-3's fuzz_realloc
+   __asan_poison_memory_region (own B) and __asan_unpoison_memory_region (fuzz_free A / B); a Theorem Labs lane's fuzz_realloc
    walk (AL3, three poison / unpoison calls); section 11). YGcallPx.v's texts apoison_realizes_x / aunpoison_realizes_x
    end with (YAkMemnorm.memnorm segs mem -> YAkMemnorm.memnorm segs mem') since s1b, so no text twin is
    needed, and YGcallPx.v's rules drop it (`& _`):
@@ -146,7 +149,7 @@
      to them as YGcallPx.v's do. These four are all the poison / unpoison call rules of YGcallPx.v; it has no _ct
      form. A script checked that each statement differs from its original only in the name, the added conjunct and
      the text's spelling (YGcallPx.apoison_realizes_x segs B ARx hd pc here, apoison_realizes_x pc inside YGcallPx.v's
-     Section px); the commit message of the commit that merged section 11 into cold/c-omx-alloc-mxmn has its output.
+     Section px); the commit message of the commit that merged section 11 into a working branch has its output.
 
    WHICH RULE TO USE. A rule with the keep has the conjunct (MN.memnorm segs memT -> MN.memnorm segs mem2) last in its
    conclusion, and its text has (MN.memnorm segs mem -> MN.memnorm segs mem') last in its post; no rule has a memnorm
@@ -178,22 +181,22 @@
    |              |                       |                            |             |      | call, b in the ghost set Hpc
    | unpoison     | aj_unpoison_x_m       | aunpoison_realizes_x       | none        | yes  | a symbolic state at the callee
    |              |                       |                            |             |      | entry, b in the ghost set Hpc
-   Design note (h-hpreset-7 12:37Z): a call rule exists in the form the walk can supply; nobody proves a general
-   rom_view -> arodata_okP bridge (it is false in general: h-hpreset-7's s911_rob_unsat_A). A script checked, for
+   Design note (a Theorem Labs lane 12:37Z): a call rule exists in the form the walk can supply; nobody proves a general
+   rom_view -> arodata_okP bridge (it is false in general: a Theorem Labs lane's s911_rob_unsat_A). A script checked, for
    strcmp and strlen, that _xro differs from YGcallMx.v's _x only in the one read-only premise, that _xrom differs from
    _xro only in the keep, and that aj_strlen_at_xm / aj_strlen_at_xrom (and their texts) differ only in the one
    premise; the commit message of the commit that added section 9 has its output.
 
    WHY A SEPARATE FILE AND NOT YGcallMx.v, AND WHY YAkMemnorm: YAjMemnorm.v Requires lib/Lib/Mem.v, Mem.v Requires
-   PropExec, and PropExec Exports LiaTwx2, whose `Ltac lia ::=` (LiaTwx2.v:187) changes lia for every proof after
+   PropExec, and PropExec Exports LiaTwx2, whose `Ltac lia ::=` (common/Lib/LiaTwx2.v) changes lia for every proof after
    the Require. So the keeps are kept out of YGcallMx.v (whose proofs, like the image walks FCm0s / FCm1s, run on the
    stock lia) and are stated over YAkMemnorm.memnorm. This file Requires neither YAjMemnorm, nor MemNorm.v, nor
    lib/Lib/Mem.v (nor lib/A/PRH_Base.v), so lib/Lib/LiaTwx2.v is not in its Require closure; lib/Spec/PresetRodata.v
    Requires only Stdlib, BvBase / MemImageType and YK11 / YG0f / YG0n, all already Required here. The lia redefinitions
-   that are in it are the engine's own (YM03.v:182, YM05.v:63, YM04.v:36), all already in YGcallMx.v's / YGcallSx.v's
-   closure. The facts it needs from those files are copied below, each named at its source: ak_wview_absent_seg
-   (YAjMemnorm.v:45), ak_wview_not_ro (Lib/Mem.v:298), cj_drop_ak / cj_same_ak (MemNorm.v:527 / :541). No YAkMemnormJ
-   bridge is in this file: it would Require YAjMemnorm.
+   that are in it are the engine's own (YM03.v, YM05.v:66, YM04.v, each a [Ltac ::=]), all already in YGcallMx.v's /
+   YGcallSx.v's closure. The facts it needs from those files are copied below, each named at its source:
+   ak_wview_absent_seg (YAjMemnorm.v:48), ak_wview_not_ro (common/Lib/Mem.v), cj_drop_ak / cj_same_ak (MemNorm.v:527 /
+   :541). No YAkMemnormJ bridge is in this file: it would Require YAjMemnorm.
 
    Numerals: 1, 3, 4, 10, 11, 12 are RISC-V register numbers (WORD); 16 (stack alignment), 2 (the factor of the
    2 * ESTACK window), 256 (byte modulus), 0 and 10 (frame classes), 8 (shadow granule), 2 ^ 32, 2 ^ 63, 2 ^ 64 are
@@ -244,7 +247,7 @@ Variable segs : list Segment.
 Variable B : asyms.
 Variable ARx : alayout -> astate -> list Z -> world segs -> (word -> option byte) -> Model -> Prop.
 
-(* YGcallMx.v:82 aintrin_realizes_x, plus the keep *)
+(* YGcallMx.v:89 aintrin_realizes_x, plus the keep *)
 Definition aintrin_realizes_xm (op : memop) (pc : Z) : Prop :=
 forall ly S Hp W regs mem md d x n,
 ecall_pre_x segs B ARx ly S Hp W regs mem md ->
@@ -266,7 +269,7 @@ match op with OCpy => aview segs (w_H W) mem (x + i) | OSet => Some (x mod 256) 
 (forall a, apresent (w_H W) mem a -> apresent (w_H W) mem' a) /\
 (MN.memnorm segs mem -> MN.memnorm segs mem')).
 
-(* YGcallMx.v:126 abcmp_realizes_x, plus the keep *)
+(* YGcallMx.v:133 abcmp_realizes_x, plus the keep *)
 Definition abcmp_realizes_xm (pc : Z) : Prop :=
 forall ly S Hp W regs mem md x y n,
 ecall_pre_x segs B ARx ly S Hp W regs mem md ->
@@ -289,7 +292,7 @@ getr regs' 10 = v /\
 (forall a, apresent (w_H W) mem a -> apresent (w_H W) mem' a) /\
 (MN.memnorm segs mem -> MN.memnorm segs mem')).
 
-(* FCiface.v:52 astack_malloc_realizes_x, plus the keep *)
+(* FCiface.v:53 astack_malloc_realizes_x, plus the keep *)
 Definition astack_malloc_realizes_xm (cid : Z) : Prop :=
 forall ly S Hp W regs mem md pos S',
 ecall_pre_x segs B ARx ly S Hp W regs mem md ->
@@ -308,7 +311,7 @@ aview segs (w_H W) mem' a = aview segs (w_H W) mem a) /\
 (forall a, spZ regs - ESTACK <= a < spZ regs -> apresent (w_H W) mem' a) /\
 (MN.memnorm segs mem -> MN.memnorm segs mem')).
 
-(* FCiface.v:70 aset_shadow_realizes_x, plus the keep *)
+(* FCiface.v:71 aset_shadow_realizes_x, plus the keep *)
 Definition aset_shadow_realizes_xm (pc v : Z) : Prop :=
 forall ly S Hp W regs mem md cid pos q n,
 ecall_pre_x segs B ARx ly S Hp W regs mem md -> In (cid, pos) (frames S) ->
@@ -438,7 +441,7 @@ split; [exact HP|]. split; [exact Hres|]. split; [exact Heff|]. split; [exact Hf
 split; [exact Hpres2 | exact Hmn].
 Qed.
 
-(* YGcallMx.v:214 aj_intrin_at_x, plus the keep: the text's mem' is the call's mem2 *)
+(* YGcallMx.v:309 aj_intrin_at_x, plus the keep: the text's mem' is the call's mem2 *)
 Lemma aj_intrin_at_xm : forall op pc, aintrin_realizes_xm segs B ARx op pc ->
 forall W regsT memT STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc mdc k d x n (o : Z) raw,
 AJ STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc W memT mdc k ->
@@ -583,7 +586,7 @@ apply (ajournal_x_frame_writeR (SK := SK) segs B PST ARx LAWS segs_low R STK sp0
 - apply same_but_materialized_refl.
 Qed.
 
-(* YGcallMx.v:273 aj_intrin_at_x_fr, plus the keep: mem2 is the text's mem' (memi below is the journal's only) *)
+(* YGcallMx.v:458 aj_intrin_at_x_fr, plus the keep: mem2 is the text's mem' (memi below is the journal's only) *)
 Lemma aj_intrin_at_xm_fr : forall op pc, aintrin_realizes_xm segs B ARx op pc ->
 forall W regsT memT STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc mdc k d x n (o : Z) raw,
 AJ STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc W memT mdc k ->
@@ -673,7 +676,7 @@ split; [exact HP|]. split; [exact Hres|]. split; [exact Hcmp|]. split; [exact Hf
 split; [exact Hpres2 | exact Hmn].
 Qed.
 
-(* YGcallMx.v:449 aj_bcmp_at_x, plus the keep *)
+(* YGcallMx.v:632 aj_bcmp_at_x, plus the keep *)
 Lemma aj_bcmp_at_xm : forall pc, abcmp_realizes_xm segs B ARx pc ->
 forall W regsT memT STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc mdc k x y n (o : Z) raw,
 AJ STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc W memT mdc k ->
@@ -713,7 +716,7 @@ Hypothesis LAWS : AR_laws_x segs B ARx HL.
 Hypothesis segs_low : forall a, in_img segs a -> 0 <= a < kLowMemEnd.
 Hypothesis errno_low : api_env segs B.
 Hypothesis OWNLOW : ARx_owned_low_law segs B ARx.
-(* YGcallSx.v:69 SMX *)
+(* YGcallSx.v:77 SMX *)
 Hypothesis SMX : forall ly S Hp W mem md cid, ARx ly S Hp W mem md -> 0 <= cid <= 10 ->
   count_cid cid (frames S) < fs_frames cid ->
   exists pos S', apath (stack_malloc cid S) [] (PFake cid pos, S') /\ (exists f, S' = set_fs f S) /\
@@ -798,7 +801,7 @@ eapply (acall_kept_of_journal_x segs B ARx segs_low); [exact HJ1 | exact HAR | i
 intros b m i Hb Hi _. rewrite Eab2. exact Hb.
 Qed.
 
-(* YGcallSx.v:74 aj_stack_malloc_at_x, plus the keep *)
+(* YGcallSx.v:159 aj_stack_malloc_at_x, plus the keep *)
 Lemma aj_stack_malloc_at_xm : forall cid, astack_malloc_realizes_xm segs B ARx cid -> 0 <= cid <= 10 ->
 forall W regsT memT STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc mdc k (o : Z) raw,
 AJ STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc W memT mdc k ->
@@ -885,7 +888,7 @@ split; [exact Hown|]. right. unfold in_zr. cbn [fst snd]. zlia.
 split; [exact HP|]. split; [exact Heff|]. split; [exact Hfr | exact Hmn].
 Qed.
 
-(* YGcallSx.v:147 aj_set_shadow_at_x, plus the keep: the text's mem' is the call's mem2 *)
+(* YGcallSx.v:251 aj_set_shadow_at_x, plus the keep: the text's mem' is the call's mem2 *)
 Lemma aj_set_shadow_at_xm : forall pc v, aset_shadow_realizes_xm segs B ARx pc v ->
 forall W regsT memT STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc mdc k cid pos q n (o : Z) raw,
 AJ STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc W memT mdc k ->
@@ -962,7 +965,7 @@ End cjs.
 (* ---------------------------------------------------------------------------- *)
 (* 5. Copied facts (this file Requires neither YAjMemnorm nor lib/Lib/Mem.v nor MemNorm.v; header).              *)
 
-(* copied from YAjMemnorm.v:45 wview_absent_seg: an overlay byte made where wview is defined lies in a segment *)
+(* copied from YAjMemnorm.v:49 wview_absent_seg: an overlay byte made where wview is defined lies in a segment *)
 Lemma ak_wview_absent_seg : forall segs m a, wview segs m a <> None -> m a = None ->
   find_segment segs (bv_unsigned a) 1 <> None.
 Proof.
@@ -970,7 +973,7 @@ Proof.
   destruct (find_segment segs (bv_unsigned a) 1); [discriminate|]. exfalso. apply W. reflexivity.
 Qed.
 
-(* copied from lib/Lib/Mem.v:298 wview_not_ro, over YAkMemnorm.ro_addr *)
+(* copied from wview_not_ro of common/Lib/Mem.v, over YAkMemnorm.ro_addr *)
 Lemma ak_wview_not_ro : forall segs m a, wview segs m a <> None -> m a = None -> MN.ro_addr segs a = false.
 Proof.
   intros segs m a H Hm. unfold wview, MN.ro_addr in *. rewrite Hm in H.
@@ -978,7 +981,7 @@ Proof.
   destruct (seg_writable seg); [reflexivity|]. exfalso; apply H; reflexivity.
 Qed.
 
-(* MemNorm.v:527 cj_drop and :541 cj_same, body for body over YAkMemnorm.ro_addr; MemNorm.cj_same segs m m' converts
+(* MemNorm.v:531 cj_drop and :545 cj_same, body for body over YAkMemnorm.ro_addr; MemNorm.cj_same segs m m' converts
    to cj_same_ak segs m m' *)
 Definition cj_drop_ak (segs : list Segment) (a : word) : bool :=
   orb (MN.ro_addr segs a)
@@ -1035,7 +1038,7 @@ End fr.
 (* 7. Family 3: helpers.                                                          *)
 
 (* a run that leaves every cj_drop address unchanged keeps memnorm (the MemNorm cj-kit row route; the task_mem half
-   is MemNorm.v:950 task_mem_same_cj's proof) *)
+   is MemNorm.v:954 task_mem_same_cj's proof) *)
 Lemma memnorm_same_cj : forall segs m m',
   MN.memnorm segs m -> cj_same_ak segs m m' -> MN.memnorm segs m'.
 Proof.
@@ -1092,7 +1095,7 @@ Variable B : asyms.
 Variable ARx : alayout -> astate -> list Z -> world segs -> (word -> option byte) -> Model -> Prop.
 Variables rlo rhi : Z.
 
-(* VERBATIM ExvB_StrcmpRo.v:43-67 (blob af14c24f474d): YGcallMx.v:150 astrcmp_realizes_x with rom_view -> arodata_okP *)
+(* VERBATIM ExvB_StrcmpRo.v:43-67 (blob af14c24f474d): YGcallMx.v:157 astrcmp_realizes_x with rom_view -> arodata_okP *)
 Definition astrcmp_realizes_xro (pc : Z) : Prop :=
 forall ly S Hp W regs mem md x y kx ky,
 ecall_pre_x segs B ARx ly S Hp W regs mem md ->
@@ -1119,7 +1122,7 @@ getr regs' 10 = v /\
 (forall a, 0 <= a < 2 ^ 64 -> ~ (spZ regs - 2 * ESTACK <= a < spZ regs) -> aview segs (w_H W) mem' a = aview segs (w_H W) mem a) /\
 (forall a, apresent (w_H W) mem a -> apresent (w_H W) mem' a)).
 
-(* VERBATIM ExwB_StrlenRo.v:45-64 (blob d38c23bec721): YGcallMx.v:104 astrlen_realizes_x with rom_view -> arodata_okP *)
+(* VERBATIM ExwB_StrlenRo.v:45-64 (blob d38c23bec721): YGcallMx.v:111 astrlen_realizes_x with rom_view -> arodata_okP *)
 Definition astrlen_realizes_xro (pc : Z) : Prop :=
 forall ly S Hp W regs mem md x k,
 ecall_pre_x segs B ARx ly S Hp W regs mem md ->
@@ -1211,7 +1214,7 @@ exact (conj Hc (conj K1 (conj K2 (conj K3 (conj K4 (conj K5 K6)))))).
 Qed.
 End strtexts.
 
-(* the lifts ARx -> ARx /\ P (YGcallMx.v:590 / :606), for the texts with the keep *)
+(* the lifts ARx -> ARx /\ P (YGcallMx.v:592 / :608), for the texts with the keep *)
 Section strcj. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable segs : list Segment.
 Variable B : asyms.
@@ -1323,7 +1326,7 @@ Qed.
 
 (* MOVED here from B/Prog/ExvB_StrcmpRo.v:74 (blob af14c24f474d), statement and proof verbatim but for the text's
    arguments (the text is this file's global astrcmp_realizes_xro): no memnorm keep, for a walk that needs only the
-   rodata swap (h-hpreset-7 12:41Z) *)
+   rodata swap (a Theorem Labs lane 12:41Z) *)
 Lemma aj_strcmp_at_xro : forall pc, astrcmp_realizes_xro segs B ARx rlo rhi pc ->
 forall W regsT memT STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc mdc k x y kx ky (o : Z) raw,
 AJ STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc W memT mdc k ->
@@ -1626,7 +1629,7 @@ End strrules.
 
 
 (* ---------------------------------------------------------------------------- *)
-(* 9. strlen in the rom_view form (h-verbs-1 12:36Z: literal's walks carry rom_view, not arodata_okP, on both
+(* 9. strlen in the rom_view form (a Theorem Labs lane 12:36Z: literal's walks carry rom_view, not arodata_okP, on both
    images). YGcallMx.v's astrlen_realizes_x / aj_strlen_at_x with the keep, nothing else (checked by a script; see
    the commit message). *)
 Section strx. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
@@ -1637,7 +1640,7 @@ Variable PST : list (Z * Z).
 Variable ARx : alayout -> astate -> list Z -> world segs -> (word -> option byte) -> Model -> Prop.
 Local Abbreviation AJ := (ajournal_x (SK := SK) segs B PST ARx).
 
-(* YGcallMx.v:104 astrlen_realizes_x, plus the keep *)
+(* YGcallMx.v:111 astrlen_realizes_x, plus the keep *)
 Definition astrlen_realizes_xm (pc : Z) : Prop :=
 forall ly S Hp W regs mem md x k,
 ecall_pre_x segs B ARx ly S Hp W regs mem md ->
@@ -1728,7 +1731,7 @@ split; [exact HP|]. split; [exact Hres|]. split; [exact Hfr|].
 split; [exact Hpres2 | exact Hmn].
 Qed.
 
-(* YGcallMx.v:392 aj_strlen_at_x, plus the keep (an implication in the conclusion) *)
+(* YGcallMx.v:548 aj_strlen_at_x, plus the keep (an implication in the conclusion) *)
 Lemma aj_strlen_at_xm : forall pc, astrlen_realizes_xm pc ->
 forall W regsT memT STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc mdc k x len (o : Z) raw,
 AJ STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc W memT mdc k ->
@@ -1771,7 +1774,7 @@ split; [reflexivity|]. exists regs', mem', md'.
 exact (conj Hc (conj K1 (conj K2 (conj K3 (conj K4 (conj K5 K6)))))).
 Qed.
 
-(* YGcallMx.v:590 astrlen_realizes_x_conj, for the text with the keep *)
+(* YGcallMx.v:773 astrlen_realizes_x_conj, for the text with the keep *)
 Lemma astrlen_realizes_xm_conj : forall pc, astrlen_realizes_xm segs B ARx pc -> astrlen_realizes_xm segs B ARP pc.
 Proof.
 intros pc AS ly S Hp W regs mem md x k [[HAR HPl] Hrest]. intros.
@@ -2478,7 +2481,7 @@ rewrite (YA0o.st_ok_restrict_mkst segs (w_H W) E ss ms HS Hrv), Hpc'.
 eapply (aj_poison_at_x_mR R); eassumption.
 Qed.
 
-(* YGcallPx.v:240 aj_poison_at_x, plus the keep (the text's last post conjunct) *)
+(* YGcallPx.v:317 aj_poison_at_x, plus the keep (the text's last post conjunct) *)
 Lemma aj_poison_at_x_m : forall pc, YGcallPx.apoison_realizes_x segs B ARx hd pc ->
 forall W regsT memT STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc mdc k b n (o : Z) raw,
 ajournal_x (SK := SK) segs B PST ARx STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc W memT mdc k ->
@@ -2545,7 +2548,7 @@ split; [exact HP|]. split; [|split; [exact Hfr | split; [exact Hpres2 | exact Hm
 intros g Hg. destruct (YGcallPx.shd_idx_g hd b g Hb8 H8 Hg) as [Eg Hi]. rewrite Eg. exact (Hsh _ Hi).
 Qed.
 
-(* YGcallPx.v:280 aj_unpoison_at_x, plus the keep (the text's last post conjunct) *)
+(* YGcallPx.v:380 aj_unpoison_at_x, plus the keep (the text's last post conjunct) *)
 Lemma aj_unpoison_at_x_m : forall pc, YGcallPx.aunpoison_realizes_x segs B ARx hd pc ->
 forall W regsT memT STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc mdc k b n (o : Z) raw,
 ajournal_x (SK := SK) segs B PST ARx STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc W memT mdc k ->
@@ -2565,7 +2568,7 @@ aview segs (w_H W) mem2 a = aview segs (w_H W) memT a) /\
 (MN.memnorm segs memT -> MN.memnorm segs mem2)).
 Proof. exact (aj_unpoison_at_x_mR (@wle segs) (wle_refl segs) (wle_trans segs)). Qed.
 
-(* YGcallPx.v:320 aj_poison_x, plus the keep at the call's memory *)
+(* YGcallPx.v:434 aj_poison_x, plus the keep at the call's memory *)
 Lemma aj_poison_x_m : forall pc, YGcallPx.apoison_realizes_x segs B ARx hd pc ->
 forall W E ss ms STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc mdc k b n (o : Z) spw raw,
 st_ok segs E ss (restrict (w_H W) ms) -> ss_pc ss = pc -> ss_resv ss = None ->
@@ -2624,7 +2627,7 @@ rewrite (YA0o.st_ok_restrict_mkst segs (w_H W) E ss ms HS Hrv), Hpc'.
 eapply (aj_unpoison_at_x_mR R R_refl R_trans); eassumption.
 Qed.
 
-(* YGcallPx.v:350 aj_unpoison_x, plus the keep at the call's memory *)
+(* YGcallPx.v:490 aj_unpoison_x, plus the keep at the call's memory *)
 Lemma aj_unpoison_x_m : forall pc, YGcallPx.aunpoison_realizes_x segs B ARx hd pc ->
 forall W E ss ms STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc mdc k b n (o : Z) spw raw,
 st_ok segs E ss (restrict (w_H W) ms) -> ss_pc ss = pc -> ss_resv ss = None ->

@@ -1,0 +1,564 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Spec/MI_Pres4.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
+
+From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
+From stdpp Require Import gmap.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Spec Require Import STree Malloc MallocCtrl KInv
+  MI_Tree MI_Inv MI_Kit MI_Arith MI_List MI_Geom MI_Ext MI_Ext2 MI_Shadow MI_Pres1 MI_Pres2 MI_Pres3.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_MI_Pres4 () := "C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec6Malloc4aptrI99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec6Malloc5lhead00C47Corelib4Init5Logic3iffC46Stdlib5Lists4List2InC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec7MI_List4fupdC47Corelib4Init9Datatypes3appK47Corelib4Init9Datatypes4list02K47Corelib4Init9Datatypes4list01I47Corelib4Init5Logic2or00I47Corelib4Init5Logic3and00I47Corelib4Init5Logic2eq00C47Corelib4Init5Logic3notC47Corelib7Classes9MorphismsMtrans_co_eq_inv_impl_morphismC47Corelib7Classes?RelationClasses>iff_TransitiveC47Corelib7Classes9Morphisms?eq_proper_proxyC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec8MI_Pres47fupd_inC35stdpp4base6decideC35stdpp4base:decide_relC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec7MI_List<lhead_eq_decI47Corelib4Init6Specif7sumbool00C47Corelib4Init5Logic8eq_ind_rI47Corelib4Init9Datatypes4list00K99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec6Malloc5lhead01C47Corelib7Classes>Morphisms_Prop?or_iff_morphismC47Corelib7Classes9MorphismsNReflexive_partial_app_morphismC47Corelib7Classes9Morphisms:respectfulC47Corelib7Classes>Morphisms_Prop@and_iff_morphismC47Corelib7Classes9MorphismsFreflexive_proper_proxyC47Corelib7Classes9MorphismsIreflexive_reflexive_proxyC47Corelib7Classes?RelationClasses=iff_ReflexiveC46Stdlib5Lists4List:in_app_iffK47Corelib4Init5Logic3and01I47Corelib4Init5Logic5False00C47Corelib4Init5Logic6or_indC47Corelib4Init5Logic7and_indK47Corelib4Init5Logic2or02K47Corelib4Init5Logic2or01C47Corelib4Init5Logic9False_indK47Corelib4Init5Logic2eq01".
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Local Open Scope Z_scope.
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
+
+Definition xfresh (X : extras) (f : option aptr) : extras := mkX (x_idle X) (x_zomb X) (x_pend X) (x_orph X) f.
+
+Lemma data0_shape r : data_of r = data_of meta0 <-> r = mkMeta (m_prev r) (m_next r) None 0 0 0 0 0 0.
+Proof.
+  destruct r; unfold data_of, m_set_prev, m_set_next, meta0; cbn. split; intros H; [injection H; intros; subst; reflexivity| injection H; intros; subst; reflexivity].
+Qed.
+
+Lemma data0_mem r : data_of r = data_of meta0 -> m_mem r = None.
+Proof. intros H. apply data_of_eq in H. destruct H as (H & _). exact H. Qed.
+
+Section DEXT.
+Variables (st st' : mstate).
+Hypothesis DE : forall x, data_of (MR st' x) = data_of (MR st x).
+Lemma de_fields x :
+  m_mem (MR st' x) = m_mem (MR st x) /\ m_avail (MR st' x) = m_avail (MR st x) /\ m_freed (MR st' x) = m_freed (MR st x)
+  /\ m_last_idx (MR st' x) = m_last_idx (MR st x) /\ m_freeable (MR st' x) = m_freeable (MR st x)
+  /\ m_sizeclass (MR st' x) = m_sizeclass (MR st x) /\ m_maplen (MR st' x) = m_maplen (MR st x).
+Proof. apply data_of_eq. apply DE. Qed.
+Lemma de_mem x : m_mem (MR st' x) = m_mem (MR st x). Proof. apply de_fields. Qed.
+Lemma de_avail x : m_avail (MR st' x) = m_avail (MR st x). Proof. apply de_fields. Qed.
+Lemma de_freed x : m_freed (MR st' x) = m_freed (MR st x). Proof. apply de_fields. Qed.
+Lemma de_last x : m_last_idx (MR st' x) = m_last_idx (MR st x). Proof. apply de_fields. Qed.
+Lemma de_freeable x : m_freeable (MR st' x) = m_freeable (MR st x). Proof. apply de_fields. Qed.
+Lemma de_sc x : m_sizeclass (MR st' x) = m_sizeclass (MR st x). Proof. apply de_fields. Qed.
+Lemma de_maplen x : m_maplen (MR st' x) = m_maplen (MR st x). Proof. apply de_fields. Qed.
+Lemma de_stride x : get_stride (MR st' x) = get_stride (MR st x). Proof. apply get_stride_data. apply DE. Qed.
+Lemma de_gbase x : gbase (MR st' x) = gbase (MR st x). Proof. unfold gbase. rewrite de_mem. reflexivity. Qed.
+Lemma de_sstart x i : sstart (MR st' x) i = sstart (MR st x) i. Proof. unfold sstart. rewrite de_gbase, de_stride. reflexivity. Qed.
+Lemma de_slot_start' x i : slot_start' (MR st' x) i = slot_start' (MR st x) i.
+Proof. unfold slot_start'. rewrite de_mem, de_stride. reflexivity. Qed.
+Lemma de_cnt x : cnt_of (MR st' x) = cnt_of (MR st x). Proof. unfold cnt_of. rewrite de_last. reflexivity. Qed.
+Lemma de_gend x : gend (MR st' x) = gend (MR st x). Proof. unfold gend. rewrite de_sstart, de_cnt. reflexivity. Qed.
+End DEXT.
+
+Record ctx_but_heads (c c' : mctx) : Prop := mkCBH {
+  cb_secret : c_secret c' = c_secret c;
+  cb_init : c_init_done c' = c_init_done c;
+  cb_mc : c_mmap_counter c' = c_mmap_counter c;
+  cb_am : c_avail_meta c' = c_avail_meta c;
+  cb_amc : c_avail_meta_count c' = c_avail_meta_count c;
+  cb_amac : c_avail_meta_area_count c' = c_avail_meta_area_count c;
+  cb_shift : c_meta_alloc_shift c' = c_meta_alloc_shift c;
+  cb_mah : c_meta_area_head c' = c_meta_area_head c;
+  cb_mat : c_meta_area_tail c' = c_meta_area_tail c;
+  cb_amas : c_avail_meta_areas c' = c_avail_meta_areas c;
+  cb_usage : c_usage c' = c_usage c;
+  cb_unmap : c_unmap_seq c' = c_unmap_seq c;
+  cb_bounces : c_bounces c' = c_bounces c;
+  cb_seq : c_seq c' = c_seq c;
+  cb_brk : c_brk c' = c_brk c
+}.
+Lemma cbh_refl c : ctx_but_heads c c. Proof. constructor; reflexivity. Qed.
+
+Lemma cbh_set_head st h v : ctx_but_heads (s_ctx st) (s_ctx (set_head h v st)).
+Proof. destruct h; constructor; reflexivity. Qed.
+
+Lemma inv_L_lists st LS : inv_L st LS -> lists_ok st LS.
+Proof. intros [L1 L2 L3 L4 L5 L6 L7 L9]. constructor; auto. Qed.
+
+Lemma head_of_app (l : list aptr) g : l <> [] -> head_of (l ++ [g]) = head_of l.
+Proof. destruct l; cbn; congruence. Qed.
+
+Section RELINK.
+Variables (X X' : extras) (st st' : mstate) (L : mled) (BL : list blk) (LS LS' : lhead -> list aptr).
+Hypothesis INV : INVL X st L BL LS.
+Hypothesis DE : forall x, data_of (MR st' x) = data_of (MR st x).
+Hypothesis KEYS : forall x, s_metas st' !! x <> None <-> s_metas st !! x <> None.
+Hypotheses (HR : s_regions st' = s_regions st) (HSh : s_shadow st' = s_shadow st) (HN : s_next_rid st' = s_next_rid st)
+           (HA : s_areas st' = s_areas st) (HG : s_groups st' = s_groups st) (HS : s_slots st' = s_slots st)
+           (HT : s_tick st' = s_tick st) (HX : s_secret st' = s_secret st) (HV : s_reserved st' = s_reserved st).
+Hypothesis HC : ctx_but_heads (s_ctx st) (s_ctx st').
+Hypothesis XE : x_pend X' = x_pend X /\ x_orph X' = x_orph X /\ x_zomb X' = x_zomb X.
+Hypothesis LO' : lists_ok st' LS'.
+Hypothesis H_free : forall m, In m (LS' LFree) -> data_of (MR st m) = data_of meta0.
+Hypothesis H_active : forall sc m, In m (LS' (LActive sc)) -> 0 <= sc < 48 /\ live_group st m /\ m_sizeclass (MR st m) = sc.
+Hypothesis H_keys : forall sc, LS' (LActive sc) <> [] -> 0 <= sc < 48.
+Hypothesis H_actkeys : forall sc g, c_active (s_ctx st') !! sc = Some g -> 0 <= sc < 48.
+Hypothesis H_idle : forall m, In m (x_idle X') -> s_metas st' !! m = Some meta0 /\ ~ in_list LS' m.
+Hypothesis H_zomb : forall z, In z (x_zomb X) -> m_next (MR st' z) = None /\ m_prev (MR st' z) = None /\ ~ in_list LS' z.
+Hypothesis H_groups : forall m b ai, s_groups st !! b = Some (mkGhdr (Some m) ai) ->
+   (x_fresh X' <> Some m -> ai < m_last_idx (MR st m) -> In m (LS' (LActive (m_sizeclass (MR st m)))))
+   /\ (x_fresh X' <> Some m -> m_sizeclass (MR st m) < 48 -> ~ in_list LS' m -> m_avail (MR st m) = 0 /\ m_freed (MR st m) = 0)
+   /\ (x_fresh X' <> Some m -> forall sc, In m (LS' (LActive sc)) -> Some m <> head_of (LS' (LActive sc)) ->
+         m_avail (MR st m) = 0 /\ m_freed (MR st m) <> 0)
+   /\ (m_sizeclass (MR st m) = 63 -> ~ in_list LS' m)
+   /\ (x_fresh X' <> Some m -> m_sizeclass (MR st m) < 48 -> get_stride (MR st m) < UNIT * size_class (m_sizeclass (MR st m)) ->
+         m_avail (MR st m) = 0 /\ m_freed (MR st m) = 0).
+
+Let dmem := de_mem st st' DE. Let davail := de_avail st st' DE. Let dfreed := de_freed st st' DE.
+Let dlast := de_last st st' DE. Let dfreeable := de_freeable st st' DE. Let dsc := de_sc st st' DE.
+Let dmaplen := de_maplen st st' DE. Let dstride := de_stride st st' DE. Let dgbase := de_gbase st st' DE.
+Let dsstart := de_sstart st st' DE. Let dslot := de_slot_start' st st' DE. Let dcnt := de_cnt st st' DE. Let dgend := de_gend st st' DE.
+
+Lemma rl_hosts b m : hosts st' b m <-> hosts st b m. Proof. apply hosts_ext. exact HG. Qed.
+Lemma rl_live m : live_group st' m <-> live_group st m. Proof. apply live_group_ext. exact HG. Qed.
+Lemma rl_frontier rid r : frontier st' rid r = frontier st rid r.
+Proof. unfold frontier. rewrite (cb_amas _ _ HC). reflexivity. Qed.
+Lemma rl_usage sc : usage st' sc = usage st sc.
+Proof. unfold usage, ctx. rewrite (cb_usage _ _ HC). reflexivity. Qed.
+Lemma rl_gcnt sc : gcnt st' sc = gcnt st sc.
+Proof.
+  apply gcnt_ext_groups; [exact HG|]. intros b h m Hb Hm. rewrite dsc, dcnt. auto.
+Qed.
+
+Theorem INVL_relink : INVL X' st' L BL LS'.
+Proof.
+  destruct XE as (XP & XO & XZ).
+  destruct INV as (IR & IA & IM & IL & IG & IS & ISH).
+  pose proof HC as [cs1 cs2 cs3 cs4 cs5 cs6 cs7 cs8 cs9 cs10 cs11 cs12 cs13 cs14 cs15].
+  split; [| split; [| split; [| split; [| split; [| split]]]]].
+  -   destruct IR; constructor; rewrite ?HR, ?HN, ?HV, ?HG, ?XO, ?cs6, ?cs7, ?cs10, ?cs15; try assumption.
+    + eapply Permutation_trans; [exact ir_metas|]. erewrite map_ext; [apply Permutation_refl|]. intros [rid r]; cbn. rewrite rl_frontier. reflexivity.
+    + intros rid r H1 H2. rewrite rl_frontier. exact (ir_metalen rid r H1 H2).
+    + intros rid r H1 H2. rewrite rl_frontier. exact (ir_brkfront rid r H1 H2).
+  -   destruct IA; constructor; rewrite ?HR, ?HA, ?HX, ?cs1, ?cs2, ?cs3, ?cs4, ?cs5, ?cs6, ?cs8, ?cs9, ?cs10, ?cs11, ?cs12, ?cs13, ?cs14; try assumption.
+    + intros a ar Ha. destruct (ia_areas a ar Ha) as ((r & ? & ? & ? & ? & ?) & ? & ? & ?). split; [| auto]. exists r. rewrite rl_frontier. auto.
+    + intros m mr Hm. assert (K : s_metas st' !! m <> None) by congruence. apply KEYS in K.
+      destruct (s_metas st !! m) as [mr0|] eqn:E; [| congruence]. exact (ia_metas m mr0 E).
+    + destruct ia_avail as [A1 A2]. split; [exact A1|]. intros Hc. destruct (A2 Hc) as (a & T & E & Hk). exists a. split; [exact T|]. split; [exact E|].
+      intros k Hk2. destruct (s_metas st' !! mslot a k) eqn:E2; [| reflexivity]. exfalso.
+      assert (K : s_metas st' !! mslot a k <> None) by congruence. apply KEYS in K. apply K. apply Hk. exact Hk2.
+    + intros sc Hsc. rewrite rl_usage, rl_gcnt. exact (ia_usage sc Hsc).
+  -   destruct IM as [M1 M2 M3 M4 M5]; constructor.
+    + intros m Hm. apply data0_shape. rewrite DE. apply data0_shape. apply M1. rewrite <- dmem. exact Hm.
+    + intros m b Hm. rewrite dmem in Hm. rewrite rl_hosts, XZ. apply M2. exact Hm.
+    + intros b h Hb. rewrite HG in Hb. destruct (M3 b h Hb) as (m & ? & ? & ?). exists m. rewrite dmem, dlast. auto.
+    + exact H_idle.
+    + intros z Hz. rewrite XZ in Hz. destruct (H_zomb z Hz) as (A1 & A2 & A3). destruct (M5 z Hz) as (_ & _ & _ & b & B1 & B2).
+      split; [exact A3|]. split; [exact A1|]. split; [exact A2|]. exists b. rewrite dmem, HG. auto.
+  -   destruct LO' as [Q1 Q2 Q3 Q4 Q5]. constructor; try assumption.
+    + intros m Hm. apply data0_shape. rewrite DE. apply H_free. exact Hm.
+    + intros sc m Hm. destruct (H_active sc m Hm) as (A1 & A2 & A3). rewrite rl_live, dsc. auto.
+    + intros [sc|] Hne; [| exact I]. apply H_keys. exact Hne.
+  -   destruct IG as [G1 G2 G3 G4 G5]; constructor.
+    + intros m b ai Hb. rewrite HG in Hb. pose proof (G1 m b ai Hb) as GO. destruct (H_groups m b ai Hb) as (P1 & P2 & P3 & P4 & P5).
+      destruct GO; constructor; rewrite ?dmem, ?davail, ?dfreed, ?dlast, ?dfreeable, ?dsc, ?dmaplen, ?dstride, ?dcnt, ?dgend, ?HR, ?HS; try assumption.
+      * apply KEYS. exact g_present.
+      * destruct g_sc as [A|(A1 & A2 & A3 & A4)]; [left; exact A| right]. auto.
+      * intros Hml. destruct (g_nest Hml) as (p & i & ? & ? & ? & ? & ?). exists p, i. rewrite dgbase, dsstart, dstride, dsc. auto 10.
+    + intros b ai Hb. rewrite HG in Hb. exact (G2 b ai Hb).
+    + intros m1 m2 b1 b2 ai1 ai2 H1 H2. rewrite HG in H1, H2. rewrite !dlast, !dsc. eapply G3; eassumption.
+    + intros rid r Hr Hk Ho. rewrite HR in Hr. rewrite XO in Ho. destruct (G4 rid r Hr Hk Ho) as (m & Hm & Hml). exists m. rewrite rl_hosts, dmaplen. auto.
+    + intros b h Hb. rewrite HG in Hb. rewrite HR. exact (G5 b h Hb).
+  -   destruct IS as [S1 S2 S3 S4 S5 S6]; constructor.
+    + intros s m i Hs. rewrite HS in Hs. destruct (S1 s m i Hs) as (? & ? & ?). rewrite rl_live, dlast, dslot. auto.
+    + intros b m i Hb Hi. rewrite HS, dslot. apply (S2 b); [apply rl_hosts; exact Hb| rewrite <- dlast; exact Hi].
+    + intros b m ai i Hb Hi. rewrite HG in Hb. rewrite dlast in Hi. rewrite dslot, HG, davail, dfreed, XP. exact (S3 b m ai i Hb Hi).
+    + intros s Hs. rewrite HS. apply S4. rewrite <- XP. exact Hs.
+    + exact S5.
+    + intros k Hk. destruct (S6 k Hk) as (m & i & ? & ?). exists m, i. rewrite HS, dstride. auto.
+  -   apply (inv_SH_view st st'); auto.
+Qed.
+End RELINK.
+
+Lemma present_MR st x : s_metas st !! x <> None -> s_metas st !! x = Some (MR st x).
+Proof. unfold MR, get_meta_rec. destruct (s_metas st !! x); [reflexivity| congruence]. Qed.
+
+Lemma fupd_in LS h l h' m : In m (fupd LS h l h') <-> (h' = h /\ In m l) \/ (h' <> h /\ In m (LS h')).
+Proof.
+  unfold fupd. destruct (decide (h' = h)) as [E|NE]; split; intros H; try tauto.
+  all: destruct H as [[H1 H2]|[H1 H2]]; first [exact H2| congruence].
+Qed.
+
+Section OLD.
+Variables (X : extras) (st : mstate) (L : mled) (BL : list blk) (LS : lhead -> list aptr).
+Hypothesis INV : INVL X st L BL LS.
+
+Lemma old_lists : lists_ok st LS. Proof. apply inv_L_lists. exact (proj1 (proj2 (proj2 (proj2 INV)))). Qed.
+Lemma old_free m : In m (LS LFree) -> data_of (MR st m) = data_of meta0.
+Proof. intros H. apply data0_shape. exact (il_free _ _ (proj1 (proj2 (proj2 (proj2 INV)))) m H). Qed.
+Lemma old_active sc m : In m (LS (LActive sc)) -> 0 <= sc < 48 /\ live_group st m /\ m_sizeclass (MR st m) = sc.
+Proof. exact (il_active _ _ (proj1 (proj2 (proj2 (proj2 INV)))) sc m). Qed.
+Lemma old_keys sc : LS (LActive sc) <> [] -> 0 <= sc < 48.
+Proof. intros H. exact (il_keys _ _ (proj1 (proj2 (proj2 (proj2 INV)))) (LActive sc) H). Qed.
+Lemma old_actkeys sc g : c_active (s_ctx st) !! sc = Some g -> 0 <= sc < 48.
+Proof. exact (ia_active_keys _ (proj1 (proj2 INV)) sc g). Qed.
+Lemma old_idle m : In m (x_idle X) -> s_metas st !! m = Some meta0 /\ ~ in_list LS m.
+Proof. exact (im_idle _ _ _ (proj1 (proj2 (proj2 INV))) m). Qed.
+Lemma old_zomb z : In z (x_zomb X) -> m_next (MR st z) = None /\ m_prev (MR st z) = None /\ ~ in_list LS z /\
+  exists b, m_mem (MR st z) = Some b /\ s_groups st !! b = None.
+Proof. intros H. destruct (im_zomb _ _ _ (proj1 (proj2 (proj2 INV))) z H) as (A & B & C & D). auto. Qed.
+Lemma old_group m b ai : s_groups st !! b = Some (mkGhdr (Some m) ai) -> group_ok X st LS m b ai.
+Proof. intros H. exact (ig_ok _ _ _ (proj1 (proj2 (proj2 (proj2 (proj2 INV))))) m b ai H). Qed.
+Lemma old_63 m b ai : s_groups st !! b = Some (mkGhdr (Some m) ai) -> m_sizeclass (MR st m) = 63 -> ~ in_list LS m.
+Proof. intros H E. destruct (g_sc _ _ _ _ _ _ (old_group m b ai H)) as [[[_ Hlt] _]|(_ & _ & _ & NI)]; [lia| exact NI]. Qed.
+
+Lemma listed_next m h : In m (LS h) -> m_next (MR st m) <> None.
+Proof. intros H. apply (lists_in_next_some st LS old_lists h m H). Qed.
+Lemma listed_present m h : In m (LS h) -> s_metas st !! m <> None.
+Proof. intros H. destruct (m_next (MR st m)) as [x|] eqn:E; [exact (present_of_next st m x E)|]. exfalso. exact (listed_next m h H E). Qed.
+Lemma head_listed h a : get_head st h = Some a -> In a (LS h).
+Proof. intros H. rewrite (il_head _ _ (proj1 (proj2 (proj2 (proj2 INV)))) h) in H. destruct (LS h); cbn in H; [discriminate|]. inversion H. left. reflexivity. Qed.
+Lemma prev_listed h a x : In a (LS h) -> m_prev (MR st a) = Some x -> In x (LS h).
+Proof. intros Ha Hp. destruct (lists_prev_in st LS old_lists h a Ha) as (y & Hy & E & _). rewrite Hp in E. inversion E. subst. exact Hy. Qed.
+Lemma next_listed h a x : In a (LS h) -> m_next (MR st a) = Some x -> In x (LS h).
+Proof. intros Ha Hn. destruct (lists_next_in st LS old_lists h a Ha) as (y & Hy & E & _). rewrite Hn in E. inversion E. subst. exact Hy. Qed.
+Lemma idle_unlisted m h : In m (x_idle X) -> ~ In m (LS h).
+Proof. intros Hi H. apply (proj2 (old_idle m Hi)). exists h. exact H. Qed.
+Lemma zomb_unlisted z h : In z (x_zomb X) -> ~ In z (LS h).
+Proof. intros Hz H. apply (proj1 (proj2 (proj2 (old_zomb z Hz)))). exists h. exact H. Qed.
+Lemma idle_not_live m : In m (x_idle X) -> ~ live_group st m.
+Proof.
+  intros Hi [b Hb]. pose proof (hosts_mem _ _ _ (proj1 (proj2 (proj2 INV))) _ _ Hb) as M.
+  destruct (old_idle m Hi) as [E _]. unfold MR, get_meta_rec in M. rewrite E in M. cbn in M. discriminate.
+Qed.
+Lemma zomb_not_live z : In z (x_zomb X) -> ~ live_group st z.
+Proof.
+  intros Hz [b Hb]. pose proof (hosts_mem _ _ _ (proj1 (proj2 (proj2 INV))) _ _ Hb) as M.
+  destruct (old_zomb z Hz) as (_ & _ & _ & b' & M' & G'). rewrite M in M'. inversion M'. subst. destruct Hb as [ai Hb]. rewrite Hb in G'. discriminate.
+Qed.
+Lemma free_not_live m : In m (LS LFree) -> ~ live_group st m.
+Proof.
+  intros Hf [b Hb]. pose proof (hosts_mem _ _ _ (proj1 (proj2 (proj2 INV))) _ _ Hb) as M.
+  pose proof (data0_mem _ (old_free m Hf)) as D. rewrite D in M. discriminate.
+Qed.
+End OLD.
+
+Lemma INVL_set_fresh X st L BL LS f :
+  INVL X st L BL LS -> x_fresh X = None -> INVL (xfresh X f) st L BL LS.
+Proof.
+  intros INV HF.
+  refine (INVL_relink X (xfresh X f) st st L BL LS LS INV (fun x => eq_refl) (fun x => iff_refl _)
+            eq_refl eq_refl eq_refl eq_refl eq_refl eq_refl eq_refl eq_refl eq_refl (cbh_refl _) _
+            (old_lists _ _ _ _ _ INV) (old_free _ _ _ _ _ INV) (old_active _ _ _ _ _ INV) (old_keys _ _ _ _ _ INV)
+            (old_actkeys _ _ _ _ _ INV) _ _ _).
+  - cbn. auto.
+  - cbn. apply (old_idle _ _ _ _ _ INV).
+  - intros z Hz. destruct (old_zomb _ _ _ _ _ INV z Hz) as (A & B & C & _). auto.
+  - intros m b ai Hb. pose proof (old_group _ _ _ _ _ INV m b ai Hb) as GO.
+    assert (NF : x_fresh X <> Some m) by (rewrite HF; discriminate).
+    split; [| split; [| split; [| split]]].
+    + intros _. exact (g_partial _ _ _ _ _ _ GO NF).
+    + intros _. exact (g_unlisted _ _ _ _ _ _ GO NF).
+    + intros _. exact (g_rest _ _ _ _ _ _ GO NF).
+    + exact (old_63 _ _ _ _ _ INV m b ai Hb).
+    + intros _. exact (g_under _ _ _ _ _ _ GO NF).
+Qed.
+
+Lemma INVL_clear_fresh X st L BL LS g :
+  INVL X st L BL LS -> x_fresh X = Some g ->
+  (forall b ai, s_groups st !! b = Some (mkGhdr (Some g) ai) ->
+     (ai < m_last_idx (MR st g) -> In g (LS (LActive (m_sizeclass (MR st g)))))
+     /\ (m_sizeclass (MR st g) < 48 -> ~ in_list LS g -> m_avail (MR st g) = 0 /\ m_freed (MR st g) = 0)
+     /\ (forall sc, In g (LS (LActive sc)) -> Some g <> head_of (LS (LActive sc)) -> m_avail (MR st g) = 0 /\ m_freed (MR st g) <> 0)
+     /\ (m_sizeclass (MR st g) < 48 -> get_stride (MR st g) < UNIT * size_class (m_sizeclass (MR st g)) -> m_avail (MR st g) = 0 /\ m_freed (MR st g) = 0)) ->
+  INVL (xfresh X None) st L BL LS.
+Proof.
+  intros INV HF OB.
+  refine (INVL_relink X (xfresh X None) st st L BL LS LS INV (fun x => eq_refl) (fun x => iff_refl _)
+            eq_refl eq_refl eq_refl eq_refl eq_refl eq_refl eq_refl eq_refl eq_refl (cbh_refl _) _
+            (old_lists _ _ _ _ _ INV) (old_free _ _ _ _ _ INV) (old_active _ _ _ _ _ INV) (old_keys _ _ _ _ _ INV)
+            (old_actkeys _ _ _ _ _ INV) _ _ _).
+  - cbn. auto.
+  - cbn. apply (old_idle _ _ _ _ _ INV).
+  - intros z Hz. destruct (old_zomb _ _ _ _ _ INV z Hz) as (A & B & C & _). auto.
+  - intros m b ai Hb. pose proof (old_group _ _ _ _ _ INV m b ai Hb) as GO.
+    destruct (aptr_eq_dec m g) as [->|NE].
+    + destruct (OB b ai Hb) as (O1 & O2 & O3 & O4). split; [| split; [| split; [| split]]]; auto. exact (old_63 _ _ _ _ _ INV g b ai Hb).
+    + assert (NF : x_fresh X <> Some m) by (rewrite HF; congruence).
+      split; [| split; [| split; [| split]]].
+      * intros _. exact (g_partial _ _ _ _ _ _ GO NF).
+      * intros _. exact (g_unlisted _ _ _ _ _ _ GO NF).
+      * intros _. exact (g_rest _ _ _ _ _ _ GO NF).
+      * exact (old_63 _ _ _ _ _ INV m b ai Hb).
+      * intros _. exact (g_under _ _ _ _ _ _ GO NF).
+Qed.
+
+Lemma queue_frame h g st : let st' := queue_st h g st in
+  s_regions st' = s_regions st /\ s_shadow st' = s_shadow st /\ s_next_rid st' = s_next_rid st
+  /\ s_areas st' = s_areas st /\ s_groups st' = s_groups st /\ s_slots st' = s_slots st
+  /\ s_tick st' = s_tick st /\ s_secret st' = s_secret st /\ s_reserved st' = s_reserved st
+  /\ ctx_but_heads (s_ctx st) (s_ctx st').
+Proof.
+  unfold queue_st, q_link, q_single. destruct (get_head st h) as [a|]; [destruct (m_prev (get_meta_rec st a))| destruct h]; cbn;
+    repeat split; try reflexivity; constructor; reflexivity.
+Qed.
+
+Lemma queue_metas_other h g st x :
+  x <> g -> (forall a, get_head st h = Some a -> x <> a /\ m_prev (MR st a) <> Some x) ->
+  s_metas (queue_st h g st) !! x = s_metas st !! x.
+Proof.
+  intros NE H. unfold queue_st, q_link, q_single. destruct (get_head st h) as [a|] eqn:E.
+  - destruct (H a eq_refl) as [NA NP]. unfold MR in NP.
+    destruct (m_prev (get_meta_rec st a)) as [pv|] eqn:Ep; rewrite !s_metas_upd_meta, !lookup_insert_ne by congruence; reflexivity.
+  - rewrite set_head_metas, s_metas_upd_meta, lookup_insert_ne by congruence. reflexivity.
+Qed.
+
+Lemma dequeue_frame h m st : let st' := dequeue h m st in
+  s_regions st' = s_regions st /\ s_shadow st' = s_shadow st /\ s_next_rid st' = s_next_rid st
+  /\ s_areas st' = s_areas st /\ s_groups st' = s_groups st /\ s_slots st' = s_slots st
+  /\ s_tick st' = s_tick st /\ s_secret st' = s_secret st /\ s_reserved st' = s_reserved st
+  /\ ctx_but_heads (s_ctx st) (s_ctx st').
+Proof.
+  unfold dequeue.
+  destruct (m_prev (get_meta_rec st m)) as [pv|]; destruct (m_next (get_meta_rec st m)) as [nx|]; cbn -[get_head optr_eqb aptr_eqb];
+  repeat match goal with |- context [if ?c then _ else _] => destruct c end; try destruct h; cbn;
+  repeat split; try reflexivity; constructor; reflexivity.
+Qed.
+
+Lemma dequeue_metas_other h m st x :
+  x <> m -> m_prev (MR st m) <> Some x -> m_next (MR st m) <> Some x ->
+  s_metas (dequeue h m st) !! x = s_metas st !! x.
+Proof.
+  intros NE NP NN. unfold dequeue, MR in *.
+  rewrite s_metas_upd_meta, lookup_insert_ne by congruence.
+  destruct (m_prev (get_meta_rec st m)) as [pv|]; destruct (m_next (get_meta_rec st m)) as [nx|]; cbn -[get_head optr_eqb aptr_eqb upd_meta set_head];
+  repeat match goal with |- context [if ?c then _ else _] => destruct c end;
+  rewrite ?set_head_metas, ?s_metas_upd_meta, ?lookup_insert_ne by congruence; try reflexivity;
+  rewrite ?set_head_metas, ?s_metas_upd_meta, ?lookup_insert_ne by congruence; try reflexivity.
+Qed.
+
+Lemma get_head_active st sc : get_head st (LActive sc) = c_active (s_ctx st) !! sc.
+Proof. reflexivity. Qed.
+
+Section QUEUE.
+Variables (X : extras) (st : mstate) (L : mled) (BL : list blk) (LS : lhead -> list aptr) (g : aptr) (h : lhead).
+Hypothesis INV : INVL X st L BL LS.
+Hypothesis NL : m_next (MR st g) = None.
+Hypothesis PRES : s_metas st !! g <> None.
+Hypothesis HQ : match h with
+  | LActive sc => 0 <= sc < 48 /\ live_group st g /\ m_sizeclass (MR st g) = sc /\ x_fresh X = Some g
+  | LFree => data_of (MR st g) = data_of meta0 /\ ~ In g (x_idle X) /\ ~ In g (x_zomb X)
+  end.
+Let st' := queue_st h g st.
+Let LS' := fupd LS h (LS h ++ [g]).
+
+Lemma q_in m h' : In m (LS' h') <-> In m (LS h') \/ (h' = h /\ m = g).
+Proof.
+  unfold LS'. rewrite fupd_in, in_app_iff. cbn. destruct (decide (h' = h)) as [->|NE]; intuition congruence.
+Qed.
+Lemma q_in_list m : in_list LS' m <-> in_list LS m \/ m = g.
+Proof.
+  unfold in_list. split.
+  - intros [h' H]. apply q_in in H. destruct H as [H|[_ ->]]; [left; exists h'; exact H| right; reflexivity].
+  - intros [[h' H]| ->]; [exists h'; apply q_in; left; exact H| exists h; apply q_in; right; auto].
+Qed.
+
+Lemma g_not_idle : ~ In g (x_idle X).
+Proof.
+  destruct h as [sc|]; [| exact (proj1 (proj2 HQ))]. destruct HQ as (_ & Hl & _). intros Hi. exact (idle_not_live _ _ _ _ _ INV g Hi Hl).
+Qed.
+Lemma g_not_zomb : ~ In g (x_zomb X).
+Proof.
+  destruct h as [sc|]; [| exact (proj2 (proj2 HQ))]. destruct HQ as (_ & Hl & _). intros Hz. exact (zomb_not_live _ _ _ _ _ INV g Hz Hl).
+Qed.
+Lemma untouched x : (forall h', ~ In x (LS h')) -> x <> g -> s_metas st' !! x = s_metas st !! x.
+Proof.
+  intros NI NE. apply queue_metas_other; [exact NE|]. intros a Ha. split.
+  - intros ->. exact (NI h (head_listed _ _ _ _ _ INV h a Ha)).
+  - intros Hp. exact (NI h (prev_listed _ _ _ _ _ INV h a x (head_listed _ _ _ _ _ INV h a Ha) Hp)).
+Qed.
+
+Theorem INVL_queue : INVL X st' L BL LS'.
+Proof.
+  destruct (queue_frame h g st) as (F1 & F2 & F3 & F4 & F5 & F6 & F7 & F8 & F9 & FC).
+  refine (INVL_relink X X st st' L BL LS LS' INV (queue_data h g st) _ F1 F2 F3 F4 F5 F6 F7 F8 F9 FC _ _ _ _ _ _ _ _ _).
+  -   intros x. split; [| apply queue_keys_mono]. intros K. apply queue_keys in K.
+    destruct K as [K|[->|[Hh|(a & Ha & Hp)]]]; [exact K| exact PRES| |].
+    + exact (listed_present _ _ _ _ _ INV x h (head_listed _ _ _ _ _ INV h x Hh)).
+    + exact (listed_present _ _ _ _ _ INV x h (prev_listed _ _ _ _ _ INV h a x (head_listed _ _ _ _ _ INV h a Ha) Hp)).
+  - auto.
+  - apply lists_queue; [apply (old_lists _ _ _ _ _ INV)| exact NL].
+  - intros m Hm. apply q_in in Hm. destruct Hm as [Hm|[E ->]]; [exact (old_free _ _ _ _ _ INV m Hm)|]. subst h. exact (proj1 HQ).
+  - intros sc m Hm. apply q_in in Hm. destruct Hm as [Hm|[E ->]]; [exact (old_active _ _ _ _ _ INV sc m Hm)|]. subst h. destruct HQ as (A & B & C & _). auto.
+  - intros sc Hne. destruct (decide (LActive sc = h)) as [E|NE].
+    + subst h. exact (proj1 HQ).
+    + unfold LS' in Hne. rewrite fupd_ne in Hne by exact NE. exact (old_keys _ _ _ _ _ INV sc Hne).
+  - intros sc x Hx. rewrite <- get_head_active in Hx. unfold st' in Hx. rewrite queue_head in Hx.
+    destruct (decide (LActive sc = h)) as [E|NE]; [subst h; exact (proj1 HQ)|]. exact (old_actkeys _ _ _ _ _ INV sc x Hx).
+  - intros m Hm. cbn in Hm. destruct (old_idle _ _ _ _ _ INV m Hm) as [E NI].
+    assert (NE : m <> g) by (intros ->; exact (g_not_idle Hm)).
+    split; [rewrite untouched; [exact E| intros h'; apply (idle_unlisted _ _ _ _ _ INV); exact Hm| exact NE]|].
+    rewrite q_in_list. tauto.
+  - intros z Hz. destruct (old_zomb _ _ _ _ _ INV z Hz) as (A & B & C & _).
+    assert (NE : z <> g) by (intros ->; exact (g_not_zomb Hz)).
+    assert (E : MR st' z = MR st z).
+    { unfold MR, get_meta_rec. rewrite untouched; [reflexivity| intros h'; apply (zomb_unlisted _ _ _ _ _ INV); exact Hz| exact NE]. }
+    rewrite E, q_in_list. repeat split; auto. tauto.
+  - intros m b ai Hb. pose proof (old_group _ _ _ _ _ INV m b ai Hb) as GO. split; [| split; [| split; [| split]]].
+    5:{ exact (g_under _ _ _ _ _ _ GO). }
+    + intros NF Hai. apply q_in. left. exact (g_partial _ _ _ _ _ _ GO NF Hai).
+    + intros NF Hsc NI. apply (g_unlisted _ _ _ _ _ _ GO NF Hsc). rewrite q_in_list in NI. tauto.
+    + intros NF sc Hm Hh. apply q_in in Hm. destruct Hm as [Hm|[E ->]].
+      * apply (g_rest _ _ _ _ _ _ GO NF sc Hm). unfold LS' in Hh. destruct (decide (LActive sc = h)) as [E|NE].
+        -- subst h. rewrite fupd_eq in Hh. rewrite head_of_app in Hh; [exact Hh|]. intros E0. rewrite E0 in Hm. exact Hm.
+        -- rewrite fupd_ne in Hh by exact NE. exact Hh.
+      * exfalso. subst h. apply NF. exact (proj2 (proj2 (proj2 HQ))).
+    + intros H63. rewrite q_in_list. intros [NI| ->]; [exact (old_63 _ _ _ _ _ INV m b ai Hb H63 NI)|].
+      destruct h as [sc|].
+      * destruct HQ as (A & _ & C & _). lia.
+      * pose proof (hosts_mem _ _ _ (proj1 (proj2 (proj2 INV))) _ _ (ex_intro _ ai Hb)) as M.
+        rewrite (data0_mem _ (proj1 HQ)) in M. discriminate.
+Qed.
+End QUEUE.
+
+Section DEQUEUE.
+Variables (X X' : extras) (st : mstate) (L : mled) (BL : list blk) (LS : lhead -> list aptr) (m : aptr) (h : lhead) (l1 l2 : list aptr).
+Hypothesis INV : INVL X st L BL LS.
+Hypothesis HL : LS h = l1 ++ m :: l2.
+Hypothesis HX : (exists sc, h = LActive sc /\ x_fresh X = None /\ X' = xfresh X (Some m)) \/ (h = LFree /\ X' = xidle X (m :: x_idle X)).
+Let st' := dequeue h m st.
+Let LS' := fupd LS h (l1 ++ l2).
+
+Lemma m_listed : In m (LS h). Proof. rewrite HL. apply in_app_iff. right. left. reflexivity. Qed.
+Lemma d_in x h' : In x (LS' h') -> In x (LS h').
+Proof.
+  unfold LS'. rewrite fupd_in. intros [[-> H]|[_ H]]; [| exact H]. rewrite HL. apply in_app_iff in H. apply in_app_iff. cbn. tauto.
+Qed.
+Lemma d_in_rev x h' : In x (LS h') -> x <> m -> In x (LS' h').
+Proof.
+  intros H NE. unfold LS'. apply fupd_in. destruct (decide (h' = h)) as [->|NE'].
+  - left. split; [reflexivity|]. rewrite HL in H. apply in_app_iff in H. apply in_app_iff. cbn in H. destruct H as [H|[H|H]]; [tauto| congruence| tauto].
+  - right. auto.
+Qed.
+Lemma d_in_list x : in_list LS' x -> in_list LS x.
+Proof. intros [h' H]. exists h'. apply (d_in x h' H). Qed.
+Lemma m_out : ~ in_list LS' m.
+Proof.
+  intros [h' H]. unfold LS' in H. apply fupd_in in H. destruct H as [[-> H]|[NE H]].
+  - pose proof (il_nodup _ _ (proj1 (proj2 (proj2 (proj2 INV)))) h) as ND. rewrite HL in ND.
+    destruct (NoDup_In_split l1 l2 m ND) as [N1 N2]. apply in_app_iff in H. tauto.
+  - apply NE. exact (il_disj _ _ (proj1 (proj2 (proj2 (proj2 INV)))) h' h m H m_listed).
+Qed.
+Lemma untouched_d x : (forall h', ~ In x (LS h')) -> s_metas st' !! x = s_metas st !! x.
+Proof.
+  intros NI. apply dequeue_metas_other.
+  - intros ->. exact (NI h m_listed).
+  - intros Hp. exact (NI h (prev_listed _ _ _ _ _ INV h m x m_listed Hp)).
+  - intros Hn. exact (NI h (next_listed _ _ _ _ _ INV h m x m_listed Hn)).
+Qed.
+Lemma nonhead_old x : In x (LS' h) -> Some x <> head_of (LS' h) -> Some x <> head_of (LS h).
+Proof.
+  intros Hx Hh. unfold LS' in Hx, Hh. rewrite fupd_eq in Hx, Hh. rewrite HL. destruct l1 as [|a l1']; cbn in *.
+  - intros E. inversion E. subst x.
+    pose proof (il_nodup _ _ (proj1 (proj2 (proj2 (proj2 INV)))) h) as ND. rewrite HL in ND. cbn in ND.
+    apply NoDup_cons in ND as [N _]. apply N. apply list_elem_of_In. exact Hx.
+  - exact Hh.
+Qed.
+Lemma MR'_m : MR st' m = data_of (MR st m).
+Proof.
+  pose proof (dequeue_data h m st m) as D. fold st' in D. rewrite <- D.
+  unfold st', dequeue, MR. rewrite get_meta_rec_upd_same. reflexivity.
+Qed.
+
+Theorem INVL_dequeue : INVL X' st' L BL LS'.
+Proof.
+  destruct (dequeue_frame h m st) as (F1 & F2 & F3 & F4 & F5 & F6 & F7 & F8 & F9 & FC).
+  refine (INVL_relink X X' st st' L BL LS LS' INV (dequeue_data h m st) _ F1 F2 F3 F4 F5 F6 F7 F8 F9 FC _ _ _ _ _ _ _ _ _).
+  -   intros x. split; [| apply dequeue_keys_mono]. intros K. apply dequeue_keys in K.
+    destruct K as [K|[->|[Hp|Hn]]]; [exact K| exact (listed_present _ _ _ _ _ INV m h m_listed)| |].
+    + exact (listed_present _ _ _ _ _ INV x h (prev_listed _ _ _ _ _ INV h m x m_listed Hp)).
+    + exact (listed_present _ _ _ _ _ INV x h (next_listed _ _ _ _ _ INV h m x m_listed Hn)).
+  - destruct HX as [(sc & Eh & HD & ->)|(Eh & ->)]; cbn; auto.
+  - apply lists_dequeue; [apply (old_lists _ _ _ _ _ INV)| exact HL].
+  - intros x Hx. exact (old_free _ _ _ _ _ INV x (d_in x LFree Hx)).
+  - intros sc x Hx. exact (old_active _ _ _ _ _ INV sc x (d_in x _ Hx)).
+  - intros sc Hne. apply (old_keys _ _ _ _ _ INV sc). intros E. apply Hne. unfold LS'. unfold fupd.
+    destruct (decide (LActive sc = h)) as [E2|NE2]; [| exact E]. exfalso. rewrite E2, HL in E. destruct l1; discriminate.
+  - intros sc x Hx. rewrite <- get_head_active in Hx. unfold st' in Hx. rewrite dequeue_head in Hx.
+    destruct (decide (LActive sc = h)) as [E|NE]; [| exact (old_actkeys _ _ _ _ _ INV sc x Hx)].
+    apply (old_keys _ _ _ _ _ INV sc). rewrite E, HL. destruct l1; discriminate.
+  - intros x Hx.
+    assert (OLD : In x (x_idle X) -> s_metas st' !! x = Some meta0 /\ ~ in_list LS' x).
+    { intros Hi. destruct (old_idle _ _ _ _ _ INV x Hi) as [E NI]. split.
+      - rewrite untouched_d; [exact E|]. intros h'. apply (idle_unlisted _ _ _ _ _ INV). exact Hi.
+      - intros IL'. exact (NI (d_in_list x IL')). }
+    destruct HX as [(sc & Eh & HD & EX)|(Eh & EX)]; rewrite EX in Hx; cbn in Hx; [exact (OLD Hx)|].
+    destruct Hx as [<-|Hx]; [| exact (OLD Hx)].
+    split; [| exact m_out].
+    rewrite (present_MR st' m (dequeue_key_m h m st)). f_equal. rewrite MR'_m.
+    apply (old_free _ _ _ _ _ INV). rewrite <- Eh. exact m_listed.
+  - intros z Hz. destruct (old_zomb _ _ _ _ _ INV z Hz) as (A & B & C & _).
+    assert (E : MR st' z = MR st z).
+    { unfold MR, get_meta_rec. rewrite untouched_d; [reflexivity|]. intros h'. apply (zomb_unlisted _ _ _ _ _ INV). exact Hz. }
+    rewrite E. repeat split; auto. intros IL'. exact (C (d_in_list z IL')).
+  - intros x b ai Hb. pose proof (old_group _ _ _ _ _ INV x b ai Hb) as GO.
+    destruct (aptr_eq_dec x m) as [->|NEm].
+    + destruct HX as [(sc & Eh & HD & EX)|(Eh & EX)].
+      * pose proof m_listed as ML. rewrite Eh in ML. destruct (old_active _ _ _ _ _ INV sc m ML) as (A1 & A2 & A3).
+        rewrite EX. cbn. split; [| split; [| split; [| split]]]; [intros NF; exfalso; apply NF; reflexivity..| | intros NF; exfalso; apply NF; reflexivity]. intros H63. lia.
+      * exfalso. pose proof m_listed as ML. rewrite Eh in ML. exact (free_not_live _ _ _ _ _ INV m ML (ex_intro _ b (ex_intro _ ai Hb))).
+    + assert (HNF : x_fresh X' <> Some x -> x_fresh X <> Some x).
+      { destruct HX as [(sc & Eh & HD & ->)|(Eh & ->)]; cbn; [rewrite HD; intros _; discriminate| exact (fun H => H)]. }
+      split; [| split; [| split; [| split]]].
+      5:{ intros NF. exact (g_under _ _ _ _ _ _ GO (HNF NF)). }
+      * intros NF Hai. apply d_in_rev; [| exact NEm]. exact (g_partial _ _ _ _ _ _ GO (HNF NF) Hai).
+      * intros NF Hsc NI. apply (g_unlisted _ _ _ _ _ _ GO (HNF NF) Hsc). intros [h' H]. apply NI. exists h'. apply d_in_rev; [exact H| exact NEm].
+      * intros NF sc Hx Hh. apply (g_rest _ _ _ _ _ _ GO (HNF NF) sc (d_in x _ Hx)).
+        destruct (decide (LActive sc = h)) as [E|NE].
+        -- rewrite E in Hx, Hh |- *. exact (nonhead_old x Hx Hh).
+        -- unfold LS' in Hh. rewrite fupd_ne in Hh by exact NE. exact Hh.
+      * intros H63 IL'. exact (old_63 _ _ _ _ _ INV x b ai Hb H63 (d_in_list x IL')).
+Qed.
+End DEQUEUE.
+
+Section ROTATE.
+Variables (X : extras) (st : mstate) (L : mled) (BL : list blk) (LS : lhead -> list aptr) (sc : Z) (a a' : aptr) (rest : list aptr).
+Hypothesis INV : INVL X st L BL LS.
+Hypothesis HL : LS (LActive sc) = a :: rest.
+Hypothesis Hn : m_next (MR st a) = Some a'.
+Hypothesis OB : x_fresh X <> Some a -> rest <> [] -> m_avail (MR st a) = 0 /\ m_freed (MR st a) <> 0.
+Let h := LActive sc.
+Let st' := set_head h (Some a') st.
+Let LS' := fupd LS h (rest ++ [a]).
+
+Lemma r_in x h' : In x (LS' h') <-> In x (LS h').
+Proof.
+  ltac2:(KReplay.run1 (kr_t_MI_Pres4 ()) [] "p%1p%2p'2g0000S10g001GS11g002aS12g003:S13Q10f1g003QS14p,2LSp,1hg004iQ10p,4restg005FS15Q10p,1ag005fQ10O1O3S16O3S17f0O4O3g006FS18g006`S19g007;S1:Q11f0p,1hO3S1;Q13Q10f1Q17O3O2Q19g007US1<Q1;O1S1=Q13Q10f1p,2LSf0O1O3S1>O2O2O2g007nS1?p-0Q12g008hS1@Q13Q10f2Q14p,2LSp,1hQ17f1O4O3Q18Q19Q1:Q11f1p,1hO3S1AQ13Q10f2Q17O3O2Q19Q1<Q1AO1S1BQ13Q10f2p,2LSf1O1O3S1CO2O2f0Q1CQ1Cg009YS1Dp-0Q1CO2O9i205lemmapB0120g00:Ep,2LSp,1hQ17f0f1O5g00;aQ1;g00<5Q11Q11Q1:Q11O1g00<Mf0p,1hO6O2g00=mS1EQ1;Q1=O2Q1EQ1AQ1BQ12Q18Q19Q1:Q11f2p,1hO3S1FQ13Q10f3Q17O3O2Q19Q1<Q1FO1S1GQ13Q10f3p,2LSf2O1O3S1HO2O2Q1HO2f0Q1Fg00>MS1IQ11p,1hQ11Q12Q18Q19Q1;Q13Q10f5Q17O3S1JO2Q19Q1=Q13Q10f5p,2LSf0O1O3S1KO2O2Q1KO2i212h'pB0121Q1Ig00>kS1LQ10O1Q15Q10p,1ap,4restO3S1MQ1LQ10O1Q12Q18Q19Q1:Q11g00?KS1Np,2scO1Q1Np,2scO1O3S1OQ1JO2S1PQ19Q1<Q1OO1S1QQ13Q10f5f0O3S1RO2O2Q1RO2i221lpB0122Q12Q13Q10f4Q17O3S1SQ18Q13Q10f4p,4restO3Q13Q10f4Q16O3O2S1TO2Q1?p-0Q12Q1@Q18Q1PQ19Q1QQ13Q10f5Q1MO3S1UO2S1VO2Q18Q19Q1OQ18Q13Q10f5p,4restO3S1WQ13Q10f5Q16O3O2S1XO2S1YQ1VO2g00@eQ1PQ1Yg00AVp-0p-0p-0i231BpB1123Q12g00BQp-0p-0Q12Q12O4Q19g00C8Q1Og00CjS1Zp-0Q12g00D]p-0Q12g00ESO3S1[Q1OO4Q1JQ1Xf0O;Q1VQ1VQ1Zp-0Q12Q1[Q1VO4O6Q1UQ1UQ1Dp-0Q1UO2O9pB0120g00FCQ10p,4restQ16f4O4p,3LS'p,1hO1Q1LQ10O1g00FbS1\Q18Q19Q1OQ18Q1WQ18Q1:Q10p,1af5O3S1]g00G=S1^O2O2O2Q19Q1QQ18Q1]Q1WO2S1_O2O2S1`Q18Q1:Q10p,1af6O3S1aQ13Q10f6p,4restO3S1bO2S1cpB1000Q1_Q18Q19Q1OQ18Q1bQ18Q1aQ1^O2O2O2S1dQ19Q1QQ1cO2S1eO2S1fpB1000Q1`g00GZS1gQ1dQ1eQ1cQ1dg00H6S1hQ1OQ18Q13Q10f7p,4restO3S1iQ18Q1:Q10p,1af7O3S1jQ1^O2S1kO2S1lQ18Q1jQ1iO2S1mQ1OQ18Q13Q10f8p,4restO3S1nQ18Q1:Q10p,1af8O3S1oQ1^O2O2Q1gQ13Q10f9p,4restO3S1pQ18Q1:Q10p,1af9O3S1qQ1^O2S1rQ18Q1qQ1pO2S1sQ1pg00HSS1tQ1:Q10p,1af:O3S1uQ13Q10f:p,4restO3S1vf0O3i242H0pB0124Q1rQ1gQ1uQ1^Q18Q1uQ1vO2Q1ug00HmS1wQ1:Q10p,1af;O3S1xQ13Q10f;p,4restO3S1yf0O3i252H1pB0125Q1^g00IGS1zQ18Q1xQ1yO2f0O2pB0125f0O6pB0124f0O6pB0125i261HpB0126f0O5pB0124Q1eQ1hQ1QQ1mQ1mQ1QQ18Q1oQ1nO2Q1gQ1qQ1pQ1sQ1qg00IfQ11Q1Np,2scO1O2S1{Q1Of3f0O1pB2125Q1^Q1^Q1zQ18Q1:Q10p,1af<O3Q13Q10f<p,4restO3O2f0O2pB0125f0O1pB2125S1|pB0124Q1pQ1|pB0124f0O6pB0125pB0126f0O5pB0124f0O6pB0126Q1_Q1gQ1aQ1bQ1fQ1aQ1wQ19Q1OQ1lO2S1}Q19Q1QQ1mO2S1~Q1\Q1OQ1lQ1{Q1tQ1iQ1kQ1wQ1jQ1^f0O3O3O4O3pB0124Q1bQ1wQ1}Q1~Q1\Q1OQ1lQ1{Q1wQ1iQ1kf0O3O4O3pB0124f0O6pB0126O4i272X0pB2127Q12Q18Q19Q1OQ1TO2Q19Q1QQ13Q10f4Q1MO3S20O2O2Q20O2eO2p,2LSQ1Np,2scO1O1p,2HLO6Q12Q18Q19Q1:Q11p,1hp,1hO3S21Q1SO2Q19Q1<Q21O1Q13Q10f4p,2LSp,1hO1O3S22O2O2Q22O2ef3f0O6i281epB0128f0O1Q1Gp,3LS'p,1hO1Q1LQ10O1Q1\Q18Q19Q1:Q11f4p,1hO3S23Q1JO2Q19Q1<Q23O1Q13Q10f5p,2LSf4O1O3S24O2O2S25Q13Q10f6p,2LSf5O1O3S26pB1000Q24Q18Q19Q1:Q11f5p,1hO3S27Q13Q10f6Q17O3O2S28Q19Q1<Q27O1S29Q26O2S2:O2pB1000Q25Q1gQ28Q2:Q26Q28Q1hQ1:Q11f6p,1hO3S2;Q13Q10f7Q17O3Q13Q10f7p,2LSf6O1O3S2<Q2;Q13Q10f8Q17O3f5f1O1Q1^Q1zQ13Q10f:p,2LSf9O1O3f0O2pB2124pB0125pB0126f0O5pB0124Q2:Q1hQ1<Q2;O1S2=Q2<Q2<Q2=Q13Q10f8p,2LSf7O1O3f0pB0125pB0126f0O5pB0124f0O6pB0126Q24Q1tQ28Q2:Q1\Q29Q26Q27f3f0O1Q1^Q1zQ1^f0O2pB2125pB0124Q29ef0O4O3pB0126O4pB2127i292NEpB0129f0O1i2:1si2;1nn200112:0002111281112;pB212:O2Q12Q13Q10f1p,3LS'f0O1O3Q1>O2epB0121i2<1xpB012<o").
+Qed.
+Lemma r_in_list x : in_list LS' x <-> in_list LS x.
+Proof. unfold in_list. split; intros [h' H]; exists h'; apply r_in; exact H. Qed.
+
+Theorem INVL_rotate : INVL X st' L BL LS'.
+Proof.
+  refine (INVL_relink X X st st' L BL LS LS' INV (fun x => eq_refl) (fun x => iff_refl _)
+            eq_refl eq_refl eq_refl eq_refl eq_refl eq_refl eq_refl eq_refl eq_refl (cbh_set_head st h (Some a')) _
+            _ _ _ _ _ _ _ _).
+  - auto.
+  - apply lists_rotate; [apply (old_lists _ _ _ _ _ INV)| exact HL| exact Hn].
+  - intros m Hm. apply r_in in Hm. exact (old_free _ _ _ _ _ INV m Hm).
+  - intros sc0 m Hm. apply r_in in Hm. exact (old_active _ _ _ _ _ INV sc0 m Hm).
+  - intros sc0 Hne. apply (old_keys _ _ _ _ _ INV sc0). intros E. apply Hne. unfold LS', fupd.
+    destruct (decide (LActive sc0 = h)) as [E2|NE2]; [| exact E]. exfalso. unfold h in E2. inversion E2. subst. rewrite HL in E. discriminate.
+  - intros sc0 x Hx. rewrite <- get_head_active in Hx. unfold st' in Hx.
+    destruct (decide (LActive sc0 = h)) as [E|NE].
+    + apply (old_keys _ _ _ _ _ INV sc0). unfold h in E. inversion E. subst. rewrite HL. discriminate.
+    + rewrite get_head_set_head_other in Hx by exact NE. exact (old_actkeys _ _ _ _ _ INV sc0 x Hx).
+  - intros m Hm. cbn in Hm. destruct (old_idle _ _ _ _ _ INV m Hm) as [E NI]. split; [| rewrite r_in_list; exact NI].
+    unfold st'. rewrite set_head_metas. exact E.
+  - intros z Hz. destruct (old_zomb _ _ _ _ _ INV z Hz) as (A & B & C & _).
+    unfold st', MR. rewrite get_meta_rec_set_head. fold (MR st z). rewrite r_in_list. auto.
+  - intros m b ai Hb. pose proof (old_group _ _ _ _ _ INV m b ai Hb) as GO. split; [| split; [| split; [| split]]].
+    5:{ exact (g_under _ _ _ _ _ _ GO). }
+    + intros NF Hai. apply r_in. exact (g_partial _ _ _ _ _ _ GO NF Hai).
+    + intros NF Hsc NI. rewrite r_in_list in NI. exact (g_unlisted _ _ _ _ _ _ GO NF Hsc NI).
+    + intros NF sc0 Hm Hh. destruct (decide (LActive sc0 = h)) as [E|NE].
+      * unfold h in E. inversion E. subst sc0. unfold LS' in Hm, Hh. fold h in Hm, Hh. rewrite fupd_eq in Hm, Hh.
+        apply in_app_iff in Hm. destruct Hm as [Hm|[<-|[]]].
+        -- apply (g_rest _ _ _ _ _ _ GO NF sc). { unfold h in HL. rewrite HL. right. exact Hm. }
+           unfold h in HL. rewrite HL. cbn. intros E2. inversion E2. subst m.
+           pose proof (il_nodup _ _ (proj1 (proj2 (proj2 (proj2 INV)))) (LActive sc)) as ND. rewrite HL in ND.
+           apply NoDup_cons in ND as [N _]. apply N. apply list_elem_of_In. exact Hm.
+        -- apply OB; [exact NF|]. intros ->. cbn in Hh. apply Hh. reflexivity.
+      * unfold LS' in Hm, Hh. rewrite fupd_ne in Hm, Hh by exact NE. exact (g_rest _ _ _ _ _ _ GO NF sc0 Hm Hh).
+    + intros H63. rewrite r_in_list. exact (old_63 _ _ _ _ _ INV m b ai Hb H63).
+Qed.
+End ROTATE.

@@ -1,5 +1,5 @@
-(* fuzz_preset, #102 re-walk row T9 (the internal file FREE-PIECES-102.md Part 7a), file CrtImgB102: the B' IMAGE FACTS of
-   check_round_trip at the CONCRETE B instance PI_prog_B (lib/B/PAImg_prog.v:403). Crt102ImgB.v Section b proves them
+(* fuzz_preset, #102 re-walk row T9 (the internal working note, not in this delivery, Part 7a), file CrtImgB102: the B' IMAGE FACTS of
+   check_round_trip at the CONCRETE B instance PI_prog_B (lib/B/PAImg_prog.v:409). Crt102ImgB.v Section b proves them
    over any {PA : PAImg B_prog_listing} from five hypotheses (HB_base, HB_entry, HB_segs, HB_relro, HB_hi); here each
    hypothesis is a closed lemma at PI_prog_B, and each Section-b lemma is instantiated with them, so the cut pcs, the
    two literals (MOD_AT / STAMP), the GOT pairs and the image facts hold at PI_prog_B with no premise left.
@@ -25,7 +25,7 @@
    - HB_relro_cf : S1ImgB.pst_not_ro_B (its pst_ro_b_B is vm_compute over prh_img_B's statics and the relro range).
    - HB_hi_cf    : pa_hi is IMG_TOP_B = 0x601000 (YImgTop.v), lia.
 
-   crt102_cap / crt102_smx (Crt102Img.v:276 / :289) name no image: the capacity bound reads the text's frames bound
+   crt102_cap / crt102_smx (Crt102Img.v:277 / :290) name no image: the capacity bound reads the text's frames bound
    (ck_FRAMES_CAP, FR_check_round_trip) and fs_frames 3, and the existential quantifies segs. They serve B' as stated;
    no B' copy is made. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.

@@ -1,33 +1,128 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* [U14B-unc2] A2 2026-11-12: carried to unc2's combined image by tools/merge3_u2.sh: ours = my unc text (U1B, built at unc c31)
-   moved by tools/t12.py (the measured unc -> unc2 combined image map), base = G's unc ASan twin moved the same
-   way, theirs = G2's unc2 ASan twin moved by tools/g2b_u2.py.
-   Any comment above or below that names the unc merge describes the unc text this one was carried from. *)
-(* [U14B] A2 2026-11-12: the 1.4 uncompress chain.  This text is a 3-way merge (tools/merge3.sh run top1): the view's
-   text, the 1.3.1 ASan twin as base, and G's 1.4 ASan twin U1A/U2cA (cure C36 / C43) moved to the combined image by
-   tools/g2b.py.  Of the 20 conflicts, 8 keep the view's side (the combined image's constants and its depot-chain
-   hypotheses UI0 / UINB), 12 take G's side (tools/resolve.py), then by hand (marked [U14B]): the combined registers
-   (s3 = destLen, s5 = *destLen / left), the combined outbuf shadow end 2148276368, INIT's binder tr, UINB. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_ubsan_agrees_alloc_forced_only/U2B/U2cB.v, SHA-256
+   429abba6a511732315ee130635e4884765b89cc5cf5047f0471aab5a3379a186; loads name the new library's files; tactic settings
+   that came from other files are Local lines; a Proof using line keeps one lemma's premises as they were; a Proof using
+   line keeps the premises of some lemmas as they were; names the joined files without a walk for the modules that stand
+   there now; names of files that are joined now; comments added or reworded. *)
+(* Modified by Theorem Labs, 2026-12: loads and names of other files brought up to date. *)
+(* the 1.4 uncompress chain on the combined image, as U2A/U2cA.v on the ASan image, with the combined image's constants
+   and its depot-chain hypotheses UI0 / UINB: s3 = destLen, s5 = *destLen / left, the outbuf shadow ends at 2148276360,
+   and INIT has the binder tr. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge SysStep ITree Nodes Decode Arr FP Bytes InitMem CTree.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Spec Require Import Prelim Monad STree AsanCtrl AsanEmbed AsanProgDeps Harness CMonad CMonadX ProgAC.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Spec Require HarnessC Client.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.LibA Require Import ExecF ITreeA SysStepF Shadow.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import BImg RtCells AProto ABase ABytes AMalloc_iface AUri_kit CProto CProtoX.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.zspec.zmodel Require Import ZIface InflateState InflateInv.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.IK Require Import IDefs.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2A Require Import U2AShadow U2AArr U2ABlob UwAKit.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac
+  RegsEquivAnd2More.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Tac
+  RegsEquivAnd2More.Image.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineStepsAndNumberGoals.
+Import MachineStepsAndNumberGoals.ZBridge.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require SysStepAndMonadX
+  ITree Nodes Decode Arr MemAnd3More InitMem CTree.
+Import SysStepAndMonadX.SysStep ITree
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Decode Arr MemAnd3More.FP
+  MemAnd3More.Bytes InitMem CTree.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Prelim StdioAnd5More
+  STree AsanCtrl AsanEmbed AsanProgDepsAnd2More Harness RSimAnd8More CRSimAnd7More.
+Import Prelim StdioAnd5More.Monad STree
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.AsanCtrl AsanEmbed
+  AsanProgDepsAnd2More.AsanProgDeps
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.Harness RSimAnd8More.CMonad
+  RSimAnd8More.CMonadX CRSimAnd7More.ProgAC.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require
+  ClientAndClientDecide.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require StepFAndExecF ITreeA
+  NodesAAndSysStepF Shadow.
+Import StepFAndExecF.ExecF ITreeA NodesAAndSysStepF.SysStepF Shadow.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require BImg
+  Stdio_kitAndRtCells.
+Import BImg Stdio_kitAndRtCells.RtCells.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ck Require C8_Iface.
+Import C8_Iface.RtCells.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require
+  AProtoAnd2More.
+Import AProtoAnd2More.AProto.
+
+Import C8_Iface.AProto.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import ABase.
+Import C8_Iface.ABase.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import ABytes.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require
+  BothStatementsAndWalkKit.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require BothRuntimeState_general2And3More
+  AsanStatementsAndWalkKit_general C8_Iface_general KitCore_general.
+Import BothRuntimeState_general2And3More.ABase_general.ABase AsanStatementsAndWalkKit_general.AMalloc_iface
+  C8_Iface_general.ABase
+  KitCore_general.ABase
+  BothStatementsAndWalkKit.AMalloc_iface.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require
+  BothRuntimeState_factsAnd2More.
+Import AsanStatementsAndWalkKit_general.AUri_kit BothRuntimeState_factsAnd2More.BothStatementsAndWalkKit_facts.AUri_kit
+  BothStatementsAndWalkKit.AUri_kit.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require
+  CProtoAnd2More.
+Import CProtoAnd2More.CProto CProtoAnd2More.CProtoX.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require ZIface
+  InflateState InflateInvTabAndInflateInv.
+Import ZIface InflateState InflateInvTabAndInflateInv.InflateInv.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK Require Import IDefs.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require U2AShadow
+  U2AArrAnd3More U2ABlobAndU2AStore.
+Import U2AShadow U2AArrAnd3More.U2AArr U2ABlobAndU2AStore.U2ABlob U2AArrAnd3More.UwAKit.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2A Require Import U2AObj.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2B Require Import U2BObj U2BClient U2BIface U2BGlue U2BIfaceS InfBBase InfBIface.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require AsanMemset_code_generalAndC8_2_general2.
+Import AsanMemset_code_generalAndC8_2_general2.AsanMemset_code_general.U2AIface.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2B Require U2BObj
+  U2GlueAndU2Client U2IfaceAnd2More InfBBase InfGlueEAnd3More.
+Import U2BObj U2GlueAndU2Client.U2BClient U2IfaceAnd2More.U2BIface U2GlueAndU2Client.U2BGlue U2IfaceAnd2More.U2BIfaceS
+  InfBBase InfGlueEAnd3More.InfBIface.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2A Require Import U2cA_glue.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2B Require Import U2cB_pre U2cB_loop U2cB_epi U2cB_inv U2cB_loopA U2cB_tail.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2B Require Import U1BGlue.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Common Require Import DrvAgree RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2B Require U2cB_pre
+  U2cB_loop U2cB_epi U2c_invAnd2More.
+Import U2cB_pre U2cB_loop U2cB_epi U2c_invAnd2More.U2cB_inv U2c_invAnd2More.U2cB_loopA U2c_invAnd2More.U2cB_tail.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2B Require Inf_uwAnd6More.
+Import Inf_uwAnd6More.U1BGlue.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require
+  SFW1_lemmasAnd2More STRW_memsetAndRunDraw.
+Import SFW1_lemmasAnd2More.DrvAgree STRW_memsetAndRunDraw.RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Kept Require Import ABase
+  AMalloc_iface.
+
+(* the settings that this file had from the files that it loads *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require LiaTuning ZifyLit.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac PreOmega.Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require ZArithSel.
+Local Ltac Lia.lia ::= ZArithSel.gdisp ltac:(LiaTuning.lia_tuned).
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac
+  MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.Step.is_concrete_map R ::= Tac.is_concrete_map_of_tac R.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_get ::= Tac.map_cbv_get_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_set ::= Tac.map_cbv_set_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store ::= Tac.mem_after_store_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store_opt ::= Tac.mem_after_store_opt_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.solve_load ::= Tac.solve_load_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.transport_chunks segs m a bs ::= Tac.transport_chunks_of_tac segs m a bs.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_FastStepsAndStepDiet MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.Step.step_core segs R F pc fc rv m ro ::=
+  MachineSteps_FastStepsAndStepDiet.StepFast.step_core_of_stepfast segs R F pc fc rv m ro.
+Local Ltac MachineStepsAndNumberGoals.Step.zstep ::= MachineSteps_FastStepsAndStepDiet.StepFast.zstep_of_stepfast.
+
+Local Ltac StepFAndExecF.StepF.step_core segs RNG R F pc fc rv m ro ::= StepFAndExecF.StepF.step_core_of_stepf segs RNG
+  R F pc fc rv m ro.
+Local Ltac StepFAndExecF.StepF.zstep ::= StepFAndExecF.StepF.zstep_of_stepf.
+
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require ZifyLit.
+Local Ltac ZifyLit.zify_pre_extra ::= RunDraw.atop_facts.
+Local Notation in_ranges := NodesAAndSysStepF.NodesA.in_ranges.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -131,7 +226,7 @@ Definition ustatics (m' : amem) : Prop :=
   /\ shadow_bytes m' 2148243592 2148276360 (fun _ => 0) /\ bytes_at bsegs m' D (map (Z_to_bv 8) payload).
 
 Lemma ustatics_agree : forall m1 m2, magree bsegs uset m1 m2 -> ustatics m1 -> ustatics m2.
-Proof.
+Proof using rc sp D F1 n payload trc PLEN N26 TRL.
   intros m1 m2 AG (V & T & (obr & O) & SO & PB). unfold ustatics.
   split; [unfold ver_sh in *; eapply shadow_bytes_magree; [exact AG| exact V|]; intros a Ha; left; lia|].
   split.
@@ -167,7 +262,8 @@ Proof.
 Qed.
 
 Lemma uset_below : forall a, uset a -> a < ATOP.
-Proof.
+Proof using rc AI L RNG sp m s LB D F1 n payload trc AH PAY N26 TRL.
+  clear D16.
   intros a U. atop_facts. destruct U as [->|[K|[K|[K|[K|K]]]]]; try (unfold A_OUTBUF in *; lia).
   destruct PAY as [(pd & PDI & _)|(N0 & _)]; [| exfalso; lia].
   pose proof (AI_block_bounds AI _ _ _ _ _ _ AH PDI) as (_ & _ & X). cbn [ab_addr ab_size] in X. lia.
@@ -176,7 +272,7 @@ Qed.
 Lemma uset_outside_fake : forall RNGx stx LBx mx c F N a,
   AHEAP AI L RNGx stx LBx mx -> (forall b, In b LB -> In b LBx) -> In (mkABlock (ABFake c) F N) LBx -> ablk F (F + N) ->
   uset a -> ~ (F <= a < F + N).
-Proof.
+Proof using rc AI L sp LB D F1 n payload trc PAY D16 N26 TRL.
   intros RNGx stx LBx mx c F N a AHx SUB FIN FBK U. pose proof (ablk_lin _ _ FBK) as (K1 & K2 & K3 & K4). unfold AIMG_HI in K1.
   destruct U as [->|[K|[K|[K|[K|K]]]]].
   - apply (ablk_clear_band _ _ _ FBK). unfold KLS. lia.
@@ -192,6 +288,7 @@ Qed.
 Lemma uset_outside_fsh : forall F N a, ablk F (F + N) -> F mod 8 = 0 -> 0 <= N -> N mod 8 = 0 ->
   uset a -> ~ (Z.shiftr F 3 + 2147450880 <= a < Z.shiftr F 3 + 2147450880 + N / 8).
 Proof.
+  clear D16.
   intros F N a FBK F8 N0 N8 U. pose proof (ablk_lin _ _ FBK) as (K1 & K2 & K3 & K4). unfold AIMG_HI in K1.
   assert (SHB : 2148285184 <= Z.shiftr F 3 + 2147450880 /\ Z.shiftr F 3 + 2147450880 + N / 8 <= 0x10007fff8000).
   { rewrite Z.shiftr_div_pow2 by lia. change (2 ^ 3) with 8. Z.div_mod_to_equations. lia. }
@@ -201,7 +298,8 @@ Proof.
 Qed.
 
 Lemma client_outside_stk : forall a lo', ATOP <= lo' -> aclient_addr CI LB SP a -> ~ (lo' <= a < SP).
-Proof.
+Proof using rc AI L RNG sp m s LB D F1 n payload trc AH N26 TRL.
+  clear SP16.
   intros a lo' LO' [H|[(iv & Hiv & Hr)|[(b & Hb & Hr)|(a' & Ha' & ->)]]]; atop_facts.
   - lia.
   - pose proof (AI_aci_img AI iv Hiv) as X. unfold AIMG_HI in X. lia.
@@ -214,13 +312,13 @@ Proof.
 Qed.
 
 Lemma uspa_f : SP - 176 <= SPA <= SP - 160 /\ SPA mod 32 = 0.
-Proof. rewrite ESPA. Z.div_mod_to_equations. lia. Qed.
+Proof using rc sp D F1 n SPA payload trc SP16 ESPA TRL. rewrite ESPA. Z.div_mod_to_equations. lia. Qed.
 
 Lemma uc_head : forall (t0 t1 t2 a4 a5 a6 a7 t3 t4 t5 t6 : word),
   evtF bsegs RNG (fun ms3 => exists (Fu : Z) (m3 : amem) (y5 y6 y7 y13 y14 y15 y16 y17 y28 y29 y30 y31 : word) (j8 j16 : list byte)
                                  (p1 ti no ao p2 to msg state dt p3 adler reserved : word),
       ms3 = MS (mkR (Z_to_bv 64 0x8cf80) (Z_to_bv 64 SPA) gp tp y5 y6 y7 sp (Z_to_bv 64 SPA) (Z_to_bv 64 (Fu + 32)) (Z_to_bv 64 141152) (Z_to_bv 64 112)
-                    (* [U14B] A2 2026-11-12: the COMBINED 1.4 image: s3 = destLen, s5 = *destLen (U2cB_pre's uc_hdr) *)
+                    (* the COMBINED 1.4 image: s3 = destLen, s5 = *destLen (U2cB_pre's uc_hdr) *)
                     y13 y14 y15 y16 y17 (Z_to_bv 64 Fu) (Z_to_bv 64 DL) (Z_to_bv 64 SL)
                     (Z_to_bv 64 262144) (Z_to_bv 64 D) (Z_to_bv 64 (Fu + 32))
                     (Z_to_bv 64 (Z.shiftr Fu 3 + 2147450880)) (Z_to_bv 64 Fu) (Z_to_bv 64 2147450880) (Z_to_bv 64 n) y28 y29 y30 y31)
@@ -389,13 +487,14 @@ Notation LBN := (LBn Fu S p LB).
 Notation UINV := (uc_inv AI ra sp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 L SPA Fu (fflag L 2 Fu) lo S D n payload p LB j8 j16 n trc m RNG s SL).
 Notation LOOP pc x1 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 len v10 left x28 x29 x30 x31 mm :=
   (MS (mkR x1 (Z_to_bv 64 SPA) gp tp x5 x6 x7 sp (Z_to_bv 64 SPA) x10 x11 x12 x13 x14 x15 x16 x17
-           (* [U14B] A2 2026-11-12: the COMBINED 1.4 image: s3 = destLen, s5 = left (as LOOP in U2cB_loop) *)
+           (* the COMBINED 1.4 image: s3 = destLen, s5 = left (as LOOP in U2cB_loop) *)
            (Z_to_bv 64 Fu) (Z_to_bv 64 DL) (Z_to_bv 64 SL) (Z_to_bv 64 left) v10 (Z_to_bv 64 Zs)
            (Z_to_bv 64 (Z.shiftr Fu 3 + 2147450880)) (Z_to_bv 64 Fu) (Z_to_bv 64 2147450880) (Z_to_bv 64 len) x28 x29 x30 x31)
       FR (Z_to_bv 64 pc) fc None mm (seg_rom bsegs)).
 
 Lemma uc_keep_cl : forall a, uc_keep sp SPA Fu SL a -> aclient_addr CI (FB2 Fu :: LB) SPA a /\ ~ in_ranges [(Zs, Zs + 112)] a.
-Proof.
+Proof using rc AI L RNG sp m s LB D F1 lo n SPA payload trc SL ESL AH F1IN F1128 F1B N26 LOC LOS SP16 SPTOP ESPA TRL Fu
+  F256 FBK RNG1 sA1 p S m4 AH4.
   intros a KP. pose proof (ablk_lin _ _ FBK) as (FL1 & FL2 & FL3 & FL4). pose proof (ablk_lin _ _ F1B) as (GL1 & GL2 & GL3 & GL4). unfold AIMG_HI in *.
   pose proof uspa_f as (SPAB & _). pose proof LOS as LOS'. unfold UC_STACK in LOS'. atop_facts.
   pose proof (AI_layout AI _ _ _ _ _ AH) as (_ & _ & TOP & _).
@@ -433,7 +532,9 @@ Lemma uc_start : forall (x5 x6 x7 x11 x12 x13 x14 x15 x16 x17 x28 x29 x30 x31 : 
       ms5 = LOOP A_INFLATE (Z_to_bv 64 0x8d198) y5 y6 y7 (Z_to_bv 64 Zs) (Z_to_bv 64 0) y12 y13 y14 y15 y16 y17 0 (Z_to_bv 64 4294967295) 0 y28 y29 y30 y31 m5
       /\ UINV 0 RNG1 sA1 LBN st v m5)
     (LOOP 0x8cf80 (Z_to_bv 64 0x8cf80) x5 x6 x7 (Z_to_bv 64 0) x11 x12 x13 x14 x15 x16 x17 n (Z_to_bv 64 D) 262144 x28 x29 x30 x31 m4).
-Proof.
+Proof using AH AH4 CA4 D16 ESL ESPA F1128 F1B F1IN F256 FBK FPL FRM3 ISTC4 JARR4 LBH LOC LOS MI4 N26 NL0 NL2 OBC OK PAY
+  PBY
+  PF3 PFO PLEN RD RF ROB RS1 RSD RSF RSOB RSTK S0SP S16 SBK SP16 SPTOP ST4 STRM4 TABC1 TABC2 TAIL4 TRL UNP US3 VCL.
   intros x5 x6 x7 x11 x12 x13 x14 x15 x16 x17 x28 x29 x30 x31.
   pose proof uspa_f as (SPAB & SPA32). pose proof LOS as LOS'. unfold UC_STACK in LOS'.
   pose proof (AI_layout AI _ _ _ _ _ AH) as (_ & _ & TOP & _).
@@ -593,14 +694,16 @@ Proof.
               & -> & F256 & FBK & RF & RSF & AH3 & MI3 & STL3 & FRM3 & STRM3 & PF3 & US3).
   pose proof (ablk_lin _ _ FBK) as (FL1 & FL2 & FL3 & FL4). unfold AIMG_HI in FL1.
   assert (F8 : Fu mod 8 = 0) by (Z.div_mod_to_equations; lia).
-  unfold fuzz_oneAC, HarnessC.fuzz_one, Client.CLIENT_PRE, Client.CLIENT_OPT.
-  change (ProgA.amalloc AAllocAsan) with amalloc_M. change (ProgA.afree AAllocAsan) with afree_M. change (ProgA.aptr AAllocAsan) with AsanCtrl.aptr.
-  unfold Client.STATE_SIZE, Client.WINDOW_SIZE. cbn [alloc_all length].
+  unfold fuzz_oneAC, CRSimAnd7More.HarnessC.fuzz_one, ClientAndClientDecide.Client.CLIENT_PRE,
+    ClientAndClientDecide.Client.CLIENT_OPT.
+  change (AsanProgDepsAnd2More.ProgA.amalloc AAllocAsan) with amalloc_M. change (AsanProgDepsAnd2More.ProgA.afree
+    AAllocAsan) with afree_M. change (AsanProgDepsAnd2More.ProgA.aptr AAllocAsan) with AsanCtrl.aptr.
+  unfold ClientAndClientDecide.Client.STATE_SIZE, ClientAndClientDecide.Client.WINDOW_SIZE. cbn [alloc_all length].
   apply implMAC_lift_bind_assoc.
   eapply implMAC_lift_bind.
   { apply implMA_unfold.
     eapply (INIT L RNG (Z_to_bv 64 577408) (Z_to_bv 64 SPA) gp tp y5 y6 y7 sp (Z_to_bv 64 SPA) (Z_to_bv 64 (Fu + 32)) (Z_to_bv 64 141152) (Z_to_bv 64 112)
-                 (* [U14B] A2: the combined inflateInit_stmtA keeps its (unused) binder tr; G's ASan statement dropped it *)
+                 (* the combined inflateInit_stmtA keeps its (unused) binder tr; the ASan statement dropped it *)
                  y13 y14 y15 y16 y17 _ _ _ _ _ _ _ _ _ _ y28 y29 y30 y31 FR fc m3 s (FB2 Fu :: LB) Fu (Fu + 32) lo (bv_unsigned ra :: trc));
       [exact AH3| split; [left; reflexivity| split; [reflexivity| split; [exact F256| exact FBK]]]
       | | exact STRM3| exact (u2_img_of_aheap AI _ _ _ _ _ AH3)| destruct US3 as (V & _); exact V
@@ -640,15 +743,17 @@ Proof.
                      (Datatypes.S (Z.to_nat (umu n st))) RNG1 sA1 st v m5 0x8d198); [lia| right; reflexivity| exact INV]. }
   cbv beta. intros ms6 [UE|IMPL].
   -
-    apply implMAC_choice_r. apply implMAC_lift. change (implMA RNG1 (HarnessC.fuzz_without afree_M [p]) sA1 QF ms6). unfold HarnessC.fuzz_without.
+    apply implMAC_choice_r. apply implMAC_lift. change (implMA RNG1 (CRSimAnd7More.HarnessC.fuzz_without afree_M [p])
+      sA1 QF ms6). unfold CRSimAnd7More.HarnessC.fuzz_without.
     eapply implMA_bind.
     { eapply (uc_tail AI fflag AI_fake_flag AI_fake_release END gp tp FR fc ra sp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 L SPA Fu F1 (fflag L 2 Fu) lo S D n payload p LB
                       j8 j16 n trc m RNG s SL ESL LOC LOS ESPA SP16 SPTOP F256 FBK F1B F1IN LBH SBK OBC TPE eq_refl UF1 UF2 RF RSF RF1 RSDL RSSL RSTK RIMG
                       false 0 RNG1 sA1 (LBn Fu S p LB) p ms6); [split; reflexivity| exact UE]. }
     intros u s' RNG' ms' FIN. apply implMA_ret. apply evtF_done. destruct u. unfold QF. split; [reflexivity| exact FIN].
   -
-    apply implMAC_choice_l. apply implMAC_lift. change (implMA RNG1 (HarnessC.fuzz_with amalloc_M afree_M [32768] [p]) sA1 QF ms6).
-    unfold HarnessC.fuzz_with. cbn [alloc_all].
+    apply implMAC_choice_l. apply implMAC_lift. change (implMA RNG1 (CRSimAnd7More.HarnessC.fuzz_with amalloc_M afree_M
+      [32768] [p]) sA1 QF ms6).
+    unfold CRSimAnd7More.HarnessC.fuzz_with. cbn [alloc_all].
     eapply (implMA_bind _ _ _ _ (fun ps' s' RNG' ms' => exists pw Wd, ps' = [pw; p] /\
               uc_end AI gp tp FR fc ra sp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 L SPA Fu (fflag L 2 Fu) lo S D n payload p LB j8 j16 n trc m RNG s SL
                      Wd RNG' s' (HB pw Wd 32768 :: LBn Fu S p LB) ms')).

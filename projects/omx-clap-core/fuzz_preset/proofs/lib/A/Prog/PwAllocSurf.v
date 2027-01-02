@@ -12,7 +12,7 @@
    (PRH_Base.v prh_glob / prh_ledger take `most own`: prh_most and prh_own are conjuncts of prh_glob), so a reader
    keeps them by keeping memory and a writer by keeping them off its cell (pas_glob_keep); (ii) prh_pst has seven
    cells (g_most, g_own_ran_out added), so PST_sep gives 21 disjointness facts (pas_sep7).
-   Listings (neutral, h-w6rep-2's allocsurf-dis directory; MEASURED on f0d2e8d4, equal mod pc-relative
+   Listings (neutral, a Theorem Labs lane's allocsurf-dis directory; MEASURED on f0d2e8d4, equal mod pc-relative
    fields on bff8519bbe3e):
      fuzz_alloc_live        auipc a0 ; ld a0 <- g_live ; ret                                            (3 words)
      fuzz_alloc_peak        auipc a0 ; ld a0 <- g_peak ; ret                                            (3 words)
@@ -22,7 +22,7 @@
                             or a0,a1,a0 ; auipc a1 ; sd a0 -> g_fail_at ; ret                           (9 words)
    The walks read these words from the image (build_table over the segments), so a different body fails them. None
    makes an instrumented access: the readers load a static, the writers store into a static, which is PST.
-   Shape (h-hpreset-7's split; ExUtf8.v / ExUtf8W.v / lib/B ExUtf8B.v):
+   Shape (a Theorem Labs lane's split; ExUtf8.v / ExUtf8W.v / lib/B ExUtf8B.v):
    1. pas_rd_run / pas_wr_run state a byte run as machine behaviour over ANY segments (no journal, no ledger);
    2. the cores pas_<fn>_core, parametric in the image ({PI : PrhImg} {PA : PAImg L}) and in the allocator relation
       ARx, build fpost (YCbqG's apost_base_x at PST := prh_pst) from the byte run: a reader by ajournal_x_init and
@@ -36,7 +36,7 @@
       segments, and the image facts of prh_img_A's statics by computation (S1ImgA.v's checkers copied; S1ImgA.v is
       not Required);
    4. the five texts at PA := PI_prog_A, PI := prh_img_A, cp := CfParams_preset, ARx := FuzzStrdup.v's ARcf /\
-      xs_placed_cf. LAWS is the allocator laws' lift (h-mani-a8's AR_laws_ok_cf -> YGcallcf.v's AR_laws_x_xs, as
+      xs_placed_cf. LAWS is the allocator laws' lift (a Theorem Labs lane's AR_laws_ok_cf -> YGcallcf.v's AR_laws_x_xs, as
       FuzzStrdup.v:235-236 cites it). Opened hypothesis: PST_unowned (PST_ok's B half).
    fuzz_alloc_fail's saturating sum is pas_sat: s = (c + k) mod 2 ^ 64, and s | -(s <u c) is the text's
    `if k <? SIZE_MAXZ - c then c + k else SIZE_MAXZ` in all three cases (no wrap; c + k = SIZE_MAX, no wrap; wrap).
@@ -413,7 +413,7 @@ Qed.
 End c.
 
 (* ==== 4. image A' (asan, #102: PI_prog_A / prh_img_A on the #102 pins): the byte runs, then the five texts ==== *)
-(* image facts of prh_img_A's seven statics, by computation on the concrete segments (S1ImgA.v:26-55's checkers,
+(* image facts of prh_img_A's seven statics, by computation on the concrete segments (S1ImgCheck.v's checkers,
    copied, not imported) *)
 Definition pas_wv_b (segs : list Segment) (a : Z) : bool :=
   match wview segs (fun _ => None) (Z_to_bv 64 a) with Some _ => true | None => false end.
@@ -760,7 +760,7 @@ Context {SK : YI16.sink_head}.
 #[local] Abbreviation PIA := prh_img_A.
 Variable B : asyms.
 #[local] Abbreviation ARc := (fun ly S Hp W mem md => ARcf (cp := CP) SEGS B ly S Hp W mem md /\ xs_placed_cf ly S).
-(* the allocator's laws at ARcf: h-mani-a8's AR_laws_ok_cf (YG0lawscf.v), and AR_laws_x from them (YGcallcf.v),
+(* the allocator's laws at ARcf: a Theorem Labs lane's AR_laws_ok_cf (YG0lawscf.v), and AR_laws_x from them (YGcallcf.v),
    exactly as FuzzStrdup.v:235-236 *)
 Let LAWS_cf : AR_laws_cf (cp := CP) SEGS B := AR_laws_ok_cf (cp := CP) SEGS B.
 Let LAWS : AR_laws_x SEGS B ARc (@cf_head CP) := AR_laws_x_xs (cp := CP) SEGS B LAWS_cf.
@@ -792,7 +792,7 @@ Proof.
 exact (pas_fail_core B ARc SK _ LAWS PST_OK pas_pst_sep_A pas_pst_al_A pas_pst_rw_A pas_pst_top_A pas_fail_run_A).
 Qed.
 
-(* THE FIVE TOPS, at the kit's room-live instance h-mani-a8's prh_room_live_a8 (PRH_Base.v:218, from YGcfRoomLive's
+(* THE FIVE TOPS, at the kit's room-live instance a Theorem Labs lane's prh_room_live_a8 (PRH_Base.v:272, from YGcfRoomLive's
    proved laws), as S1's FuzzStrdup.v:533 / FuzzFree.v:896 state theirs; the owner's form for the signature *)
 Theorem fuzz_alloc_live_holds :
   tfuzz_alloc_live_specX (cp := CP) (PI := PIA) (RL := prh_room_live_a8 (cp := CP)) (PA := PA) B ARc SK.

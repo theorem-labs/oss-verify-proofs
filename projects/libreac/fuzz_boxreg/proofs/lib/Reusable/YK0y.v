@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YK0y.v, with its module paths changed; rz_cases is proved by the rz_silent constructor of boxreg's realizes (lib/Reusable/YK15.v), which has no realizes_nonempty, following pg-core f8f56869a0c. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YK0y.v, with its module paths changed; rz_cases is proved by the rz_silent constructor of boxreg's realizes (lib/Reusable/YK15.v), which has no realizes_nonempty, following pg-core. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: changed node_chk_ev, node_chk, node_det, node_ret_only, node_ret_only_copyins, rz_ret_only, rz_ret_only_copyins, rz_ret_only_silent, rz_ret_only_copyins_silent; its imports changed. *)
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.

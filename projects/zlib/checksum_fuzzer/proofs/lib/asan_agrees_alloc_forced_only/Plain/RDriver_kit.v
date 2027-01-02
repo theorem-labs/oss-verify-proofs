@@ -1,12 +1,24 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* reloc14 *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); tlia likewise; Proof using lines that clear unused section variables on 20 section lemmas.
+   Addresses of this build written as names of its symbol module, Symbols.Plain, with offsets. *)
+(* Modified by Theorem Labs, 2026-12: 2 Local redefinitions of tactics from Stdlib's Zify, so its
+   proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken; 1 comment is removed. *)
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge SysStep ITree Nodes Decode Arr FP InitMem.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac Image
+  MachineStepsAndNumberGoals SysStep ITree Nodes Decode Arr FP InitMem.
+Import OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Tac Image
+  MachineStepsAndNumberGoals.ZBridge
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.SysStep ITree
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Decode Arr FP InitMem.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import DrvAgree Startup_kit.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import PImg F_syscalls StdioFiles Startup.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import MallocBlocks MallocTree MallocHINV Malloc_iface.
@@ -14,6 +26,9 @@ From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Pla
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require RMalloc_ifaceP.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim STree Malloc Monad Stdio Driver Prog.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import RunDraw.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Symbols.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
@@ -21,6 +36,10 @@ Open Scope Z_scope.
 Open Scope mspec_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
+Local Ltac StoreFast.tlia ::= gdisp_t_core ltac:(idtac; StoreFast.sf_unhide) ltac:(StoreFast.tlia_body).
+Local Ltac StoreFast.lia3 ::= gdisp ltac:(StoreFast.lia3_body).
 Notation pph := PImg.p_phdrs.
 
 
@@ -28,7 +47,7 @@ Section CANSEC1. Context {rc : runConstT} {rl : runLaunchT}.
 Lemma implM_of_enode : forall {A} (n : node) (pl : resp -> option A) (P : A -> machine_state -> Prop) (s : PState) ms,
   impl psegs (at_node psegs) (enode n pl) (epost P) ms ->
   implM psegs (msys n pl) s (fun a s' ms' => P a ms' /\ s' = s) ms.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@NONE; @m]).
   intros A n pl P s ms H. unfold implM, msys, enode in *. cbn in *.
   eapply evt_mono; [exact H|]. intros ms1 [Hat Hk]. split; [exact Hat|].
   intros rsp. specialize (Hk rsp). destruct (pl rsp) as [a|]; cbn in *; [|exact Hk].
@@ -48,7 +67,8 @@ Section Pieces.
       (u64s (Startup_B.pauxv RL_la hw pentry uid RL_gid (Z_to_bv 64 (rnd_addr (la_rseq RL_la) sp argv envp))
                              (Z_to_bv 64 (xfn_base RL_top argv envp RL_execfn)))) /\
     bytes_at psegs m (rnd_addr (la_rseq RL_la) sp argv envp) (rnd_bytes draw).
-  Proof.
+  Proof using rl sp argv envp uid hw draw m IMG ROK. ltac2:(PinC.pin_clear [@rl; @sp; @argv; @envp; @uid; @hw; @draw;
+    @m; @IMG; @ROK; @NONE]).
     destruct ROK as (G & _).
     destruct (img_pieces psegs RL_la pph pentry sp RL_top argv envp RL_execfn uid RL_gid hw draw m IMG G)
       as (B0 & B1 & _ & B3 & B4 & _).
@@ -61,7 +81,8 @@ Section Pieces.
       p + Z.of_nat (length s) + 1 + Z.of_nat (length slack) <= usp + Z.of_nat (length (pimg sp argv envp uid hw draw)) /\
       bytes_at psegs m p (s ++ Z_to_bv 8 0 :: slack) /\
       (- (p + Z.of_nat (length s) + 1)) mod 8 <= Z.of_nat (length slack).
-  Proof.
+  Proof using rl sp argv envp uid hw draw m IMG ROK. ltac2:(PinC.pin_clear [@rl; @sp; @argv; @envp; @uid; @hw; @draw;
+    @m; @IMG; @ROK; @NONE]).
     intros i s Hn _. destruct ROK as (G & _).
     exact (img_argv_cstring psegs RL_la pph pentry sp RL_top argv envp RL_execfn uid RL_gid hw draw m IMG G i s Hn).
   Qed.
@@ -74,7 +95,7 @@ Section Geom.
   Hypothesis ROK : launch_ok RL_la sp RL_top argv envp RL_execfn.
 
   Lemma str_base_lo : usp + 8 * (argc argv + envc envp) + 184 <= str_base RL_top argv envp RL_execfn.
-  Proof.
+  Proof using rl sp argv envp ROK. ltac2:(PinC.pin_clear [@rl; @sp; @argv; @envp; @ROK; @NONE; @m]).
     destruct ROK as (G & _). pose proof (str_base_ge _ _ _ _ _ _ G) as SB.
     pose proof (head_len_ge (la_rseq RL_la) argv envp) as HL.
     assert (ASZ : (160 <= auxv_size (la_rseq RL_la))%nat) by (unfold auxv_size, auxv_count; destruct (la_rseq RL_la); lia).
@@ -83,7 +104,8 @@ Section Geom.
 
   Lemma pimg_end : usp + Z.of_nat (length (pimg sp argv envp uid hw draw)) = bv_unsigned RL_top
                    /\ bv_unsigned RL_top <= 0x800000000000.
-  Proof.
+  Proof using rl sp argv envp uid hw draw ROK. ltac2:(PinC.pin_clear [@rl; @sp; @argv; @envp; @uid; @hw; @draw; @ROK;
+    @NONE; @m]).
     destruct ROK as (G & TW). unfold sp_window_hi in TW.
     pose proof (img_length RL_la pph pentry sp RL_top argv envp RL_execfn uid RL_gid hw draw G) as L.
     unfold pimg. split; lia.
@@ -105,12 +127,15 @@ Section CANSEC2. Context {rc : runConstT} {rl : runLaunchT}.
 Section InitFacts.
   Variables (sp0 : word) (argv envp : list (list byte)) (uid hw : word) (draw : EntryDraw) (m : mem).
   Notation usp0 := (bv_unsigned sp0).
-  Hypothesis NONE : forall a : word, (0x1e000 <= bv_unsigned a < 0x51000)%Z -> outside (pcrt_written) (bv_unsigned a) -> m a = None.
-  Hypothesis LIBC1 : rw_cells psegs m 0x4fd90 [C1 (Z_to_bv 8 1); C1 (Z_to_bv 8 0); C1 (Z_to_bv 8 0); C1 (Z_to_bv 8 0); C4 (Z_to_bv 64 0)].
-  Hypothesis LIBC2 : rw_cells psegs m 0x4fd98 [C8 (Z_to_bv 64 (auxv_addr sp0 argv envp)); C8 (Z_to_bv 64 0); C8 (Z_to_bv 64 224); C8 (Z_to_bv 64 8); C8 (Z_to_bv 64 0);
+  Hypothesis NONE : forall a : word, (0x1e000 <= bv_unsigned a < Symbols.Plain.Seg.top)%Z -> outside (pcrt_written)
+    (bv_unsigned a) -> m a = None.
+  Hypothesis LIBC1 : rw_cells psegs m Symbols.Plain.s___libc [C1 (Z_to_bv 8 1); C1 (Z_to_bv 8 0); C1 (Z_to_bv 8 0); C1
+    (Z_to_bv 8 0); C4 (Z_to_bv 64 0)].
+  Hypothesis LIBC2 : rw_cells psegs m Symbols.Plain.s___libc_p8 [C8 (Z_to_bv 64 (auxv_addr sp0 argv envp)); C8 (Z_to_bv
+    64 0); C8 (Z_to_bv 64 224); C8 (Z_to_bv 64 8); C8 (Z_to_bv 64 0);
                                      C8 (Z_to_bv 64 4096); CB 48 (repeat (Z_to_bv 8 0) 48)].
-  Hypothesis GOTG : rw_cells psegs m 0x1e780 [C8 (Z_to_bv 64 0x4fd70)].
-  Hypothesis GUARD : rw_cells psegs m 0x4fd70 [C8 CAN].
+  Hypothesis GOTG : rw_cells psegs m 0x1e780 [C8 (Z_to_bv 64 Symbols.Plain.s___stack_chk_guard)].
+  Hypothesis GUARD : rw_cells psegs m Symbols.Plain.s___stack_chk_guard [C8 CAN].
   Hypothesis MI : mem_inv psegs m.
   Hypothesis IMG : bytes_at psegs m usp0 (pimg sp0 argv envp uid hw draw).
   Hypothesis SPLO : sp_window_lo <= usp0.
@@ -119,13 +144,16 @@ Section InitFacts.
   Hypothesis ROK : launch_ok RL_la sp0 RL_top argv envp RL_execfn.
 
   Lemma heap_init : RHEAP (ps_init (reservedZ psegs) ATOP) [] m /\ rw_cells psegs m RAUXV_CELL [C8 (Z_to_bv 64 (auxv_addr sp0 argv envp))].
-  Proof.
+  Proof using rc sp0 argv envp m NONE LIBC1 LIBC2 GOTG GUARD MI. ltac2:(PinC.pin_clear [@rc; @sp0; @argv; @envp; @m;
+    @NONE; @LIBC1; @LIBC2; @GOTG; @GUARD; @MI]).
     apply RMalloc_ifaceP.RHEAP_init_proof; [| exact LIBC1| exact LIBC2| exact GOTG| exact GUARD| exact MI].
     intros a Ha. apply NONE; [lia|]. unfold pcrt_written. cbn. lia.
   Qed.
 
   Lemma rauxv_ok_init : rauxv_ok m usp0.
-  Proof.
+  Proof using rc rl sp0 argv envp uid hw draw m NONE LIBC1 LIBC2 GOTG GUARD MI IMG HSEC HATOP ROK. ltac2:(PinC.pin_clear
+    [@rc; @rl; @sp0; @argv; @envp; @uid; @hw; @draw; @m; @NONE; @LIBC1; @LIBC2; @GOTG; @GUARD; @MI; @IMG; @HSEC; @HATOP;
+    @ROK]).
     destruct (stack_pieces sp0 argv envp uid hw draw m IMG ROK) as (_ & _ & AUXW & RND).
     destruct (pimg_end sp0 argv envp uid hw draw ROK) as [PE TW].
     pose proof (str_base_lo sp0 argv envp ROK) as SBL.
@@ -169,7 +197,7 @@ Section InitFacts.
     end.
   Lemma zscanN_sound : forall s fuel base n,
     zscanN s fuel base n = true -> forall i, (i < n)%N -> hex_byte_at s (base + i)%N = Some (Z_to_bv 8 0).
-  Proof.
+  Proof using . ltac2:(PinC.pin_clear [@NONE; @m]).
     clear. intros s fuel. induction fuel as [|f IH]; intros base n H i Hi; cbn [zscanN] in H.
     - apply N.eqb_eq in H. lia.
     - destruct (N.eqb_spec n 0) as [E0|Hn0]; [lia|].
@@ -181,12 +209,12 @@ Section InitFacts.
         specialize (IH _ _ H2 (i - h)%N ltac:(lia)). replace (base + h + (i - h))%N with (base + i)%N in IH by lia. exact IH.
   Qed.
   Lemma stage_scanN : zscanN Src_zlib_checksum_fuzzer_repro_seg_bytes_003 64 (Z.to_N (PREAD_STAGE - 0x1f000)) 65536 = true.
-  Proof. vm_cast_no_check (@eq_refl bool true). Qed.
+  Proof using . ltac2:(PinC.pin_clear [@NONE; @m]). vm_cast_no_check (@eq_refl bool true). Qed.
   Lemma stage_chunk_bytes : Z.to_N (Uint63.to_Z (PrimString.length Src_zlib_checksum_fuzzer_repro_seg_bytes_003) / 2) = 0x32000%N.
-  Proof. vm_compute. reflexivity. Qed.
+  Proof using . ltac2:(PinC.pin_clear [@NONE; @m]). vm_compute. reflexivity. Qed.
   Lemma stage_rw_bytes : forall n A, PREAD_STAGE <= A -> A + Z.of_nat n <= PREAD_STAGE + 65536 ->
     InitMem.rw_bytes_b psegs A (repeat (Z_to_bv 8 0) n) = true.
-  Proof.
+  Proof using . ltac2:(PinC.pin_clear [@NONE; @m]).
     clear. induction n as [|n IH]; intros A HA HB; [reflexivity|].
     cbn [repeat InitMem.rw_bytes_b]. unfold PREAD_STAGE in HA, HB.
     assert (SB : segment_byte_at (seg_bytes Src_zlib_checksum_fuzzer_repro_segment_003) (Z.to_N (A - 0x1f000)) = Some (Z_to_bv 8 0)).
@@ -199,7 +227,8 @@ Section InitFacts.
       destruct (Z.leb_spec0 0x10000 A); destruct (Z.leb_spec0 (A + 1) 0x13000); cbn [andb]; try lia.
       destruct (Z.leb_spec0 0x13000 A); destruct (Z.leb_spec0 (A + 1) 0x1e000); cbn [andb]; try lia.
       destruct (Z.leb_spec0 0x1e000 A); destruct (Z.leb_spec0 (A + 1) 0x1f000); cbn [andb]; try lia.
-      destruct (Z.leb_spec0 0x1f000 A); destruct (Z.leb_spec0 (A + 1) 0x51000); cbn [andb]; try lia. reflexivity. }
+      destruct (Z.leb_spec0 0x1f000 A); destruct (Z.leb_spec0 (A + 1) Symbols.Plain.Seg.top); cbn [andb]; try lia.
+        reflexivity. }
     unfold seg_rom, memory_read, wview. change (Z.of_N 1) with 1. rewrite FS.
     replace (seg_readable Src_zlib_checksum_fuzzer_repro_segment_003) with true by (vm_compute; reflexivity).
     replace (seg_writable Src_zlib_checksum_fuzzer_repro_segment_003) with true by (vm_compute; reflexivity).
@@ -208,7 +237,7 @@ Section InitFacts.
     rewrite IH by (unfold PREAD_STAGE; lia). reflexivity.
   Qed.
   Lemma stage_init : STG m.
-  Proof.
+  Proof using rc m NONE. ltac2:(PinC.pin_clear [@rc; @m; @NONE]).
     exists (repeat (Z_to_bv 8 0) PSTAGE_LEN). unfold PREAD_STAGE.
     assert (E : PSTAGE_LEN = Z.to_nat 65536) by (apply Nat2Z.inj; rewrite PSTAGE_LEN_Z, Z2Nat.id by lia; reflexivity).
     rewrite E. replace (Z.to_nat 65536) with (length (repeat (Z_to_bv 8 0) (Z.to_nat 65536))) at 1 by (rewrite repeat_length; reflexivity).
@@ -220,31 +249,37 @@ Section InitFacts.
   Qed.
 
   Lemma trun_cells0_init : trun_cells0 m.
-  Proof.
+  Proof using rc m NONE. ltac2:(PinC.pin_clear [@rc; @m; @NONE]).
     unfold trun_cells0, PINIT_FLAG, PGOT_FUZZ_INIT, PFUZZ_INIT, wz.
-    pimg_chunk0 NONE m 0x2fa00 [C1 (Z_to_bv 8 0); CB 3 (repeat (Z_to_bv 8 0) 3); C1 (Z_to_bv 8 0)] H1.
+    pimg_chunk0 NONE m constr:(Symbols.Plain.s_target_run_initialized) [C1 (Z_to_bv 8 0); CB 3 (repeat (Z_to_bv 8 0) 3);
+      C1 (Z_to_bv 8 0)] H1.
     pimg_chunk0 NONE m 0x1e748 [C8 (Z_to_bv 64 0)] H2.
     split; [exact H1|]. split; [exact H2|].
     apply atx_cells0_init. intros a Ha. unfold atx_addr, PATX, PATX_N, PAEF_INCB in Ha. apply NONE; [lia| unfold pcrt_written; cbn; lia].
   Qed.
 
-  Lemma dso_cell_init : rw_cells psegs m 0x1f798 [C8 (Z_to_bv 64 0x1f798)].
-  Proof. pimg_chunk0 NONE m 0x1f798 [C8 (Z_to_bv 64 0x1f798)] H. exact H. Qed.
+  Lemma dso_cell_init : rw_cells psegs m Symbols.Plain.s___dso_handle [C8 (Z_to_bv 64 Symbols.Plain.s___dso_handle)].
+  Proof using rc m NONE. ltac2:(PinC.pin_clear [@rc; @m; @NONE]). pimg_chunk0 NONE m
+    constr:(Symbols.Plain.s___dso_handle) [C8 (Z_to_bv 64 Symbols.Plain.s___dso_handle)]
+    H. exact H. Qed.
 
   Lemma empty_cells_init : rw_cells psegs m PEMPTY [CB 16 (repeat (Z_to_bv 8 0) 16)].
-  Proof. unfold PEMPTY. pimg_chunk0 NONE m 0x2fa10 [CB 16 (repeat (Z_to_bv 8 0) 16)] H. exact H. Qed.
+  Proof using rc m NONE. ltac2:(PinC.pin_clear [@rc; @m; @NONE]). unfold PEMPTY. pimg_chunk0 NONE m
+    constr:(Symbols.Plain.Sec.s_bss_p10060) [CB 16
+    (repeat (Z_to_bv 8 0) 16)] H. exact H. Qed.
 
   Lemma stderr_file0_init : stderr_file0 m.
-  Proof.
+  Proof using rc m NONE. ltac2:(PinC.pin_clear [@rc; @m; @NONE]).
     unfold stderr_file0, file_cells, wz.
-    pimg_chunk0 NONE m 0x1f7c0%Z (file_cells (Z_to_bv 64 5) 0 0 0 0x1810c 0x501d0 0 2 (Z_to_bv 64 0) 0xffffffff (repeat (Z_to_bv 8 0) 80)) H.
+    pimg_chunk0 NONE m 0x1f7c0%Z (file_cells (Z_to_bv 64 5) 0 0 0 Symbols.Plain.s___stdio_write
+      Symbols.Plain.Sec.s_bss_p30820 0 2 (Z_to_bv 64 0) 0xffffffff (repeat (Z_to_bv 8 0) 80)) H.
     unfold file_cells in H. exact H.
   Qed.
 End InitFacts.
 
 
 Lemma le4_of_bytes : forall b0 b1 b2 b3 : byte, exists w : word, le4 w = [b0; b1; b2; b3].
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@NONE; @m]).
   intros b0 b1 b2 b3.
   pose proof (bv_unsigned_in_range 8 b0) as R0. pose proof (bv_unsigned_in_range 8 b1) as R1.
   pose proof (bv_unsigned_in_range 8 b2) as R2. pose proof (bv_unsigned_in_range 8 b3) as R3.
@@ -266,12 +301,14 @@ Proof.
   rewrite E0, E1, E2, E3. reflexivity.
 Qed.
 
-Lemma libc_head_byte : forall (m : mem) (a : Z), 0x4fd90 <= a < 0x4fd98 ->
+Lemma libc_head_byte : forall (m : mem) (a : Z), Symbols.Plain.s___libc <= a < Symbols.Plain.s___libc_p8 ->
   exists b : byte, mrd psegs m (wa a) = Some b /\ wview psegs m (wa a) <> None.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@m; @IMG; @NONE]).
   intros m a Ha.
   assert (IMG : exists b0, seg_rom psegs (wa a) = Some b0 /\ wview psegs (fun _ => None) (wa a) <> None).
-  { assert (E : a = 0x4fd90 \/ a = 0x4fd91 \/ a = 0x4fd92 \/ a = 0x4fd93 \/ a = 0x4fd94 \/ a = 0x4fd95 \/ a = 0x4fd96 \/ a = 0x4fd97) by lia.
+  { assert (E : a = Symbols.Plain.s___libc \/ a = Symbols.Plain.s___libc_p1 \/ a = Symbols.Plain.s___libc_p2 \/ a =
+    Symbols.Plain.s___libc_p3 \/ a = Symbols.Plain.s___libc_p4 \/ a = Symbols.Plain.s___libc_p5 \/ a =
+    Symbols.Plain.s___libc_p6 \/ a = Symbols.Plain.s___libc_p7) by lia.
     destruct E as [->|[->|[->|[->|[->|[->|[->| ->]]]]]]]; (eexists; split; [vm_compute; reflexivity| vm_compute; discriminate]). }
   destruct IMG as (b0 & SR & WV).
   destruct (m (wa a)) as [b|] eqn:E.
@@ -281,17 +318,17 @@ Qed.
 
 Lemma RHEAP_libc_head : forall s LB m, RHEAP s LB m ->
   exists (cdt thr sec : byte) (tm1 : word),
-    rw_cells psegs m 0x4fd90 [C1 cdt; C1 thr; C1 sec; C1 (Z_to_bv 8 0); C4 tm1].
-Proof.
+    rw_cells psegs m Symbols.Plain.s___libc [C1 cdt; C1 thr; C1 sec; C1 (Z_to_bv 8 0); C4 tm1].
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @m; @NONE]).
   intros s LB m (st & LB0 & _ & _ & MREP & _).
   destruct MREP as (_ & _ & (_ & NL & _) & _).
-  destruct (libc_head_byte m 0x4fd90 ltac:(lia)) as (b0 & R0 & W0).
-  destruct (libc_head_byte m 0x4fd91 ltac:(lia)) as (b1 & R1 & W1).
-  destruct (libc_head_byte m 0x4fd92 ltac:(lia)) as (b2 & R2 & W2).
-  destruct (libc_head_byte m 0x4fd94 ltac:(lia)) as (b4 & R4 & W4).
-  destruct (libc_head_byte m 0x4fd95 ltac:(lia)) as (b5 & R5 & W5).
-  destruct (libc_head_byte m 0x4fd96 ltac:(lia)) as (b6 & R6 & W6).
-  destruct (libc_head_byte m 0x4fd97 ltac:(lia)) as (b7 & R7 & W7).
+  destruct (libc_head_byte m Symbols.Plain.s___libc ltac:(lia)) as (b0 & R0 & W0).
+  destruct (libc_head_byte m Symbols.Plain.s___libc_p1 ltac:(lia)) as (b1 & R1 & W1).
+  destruct (libc_head_byte m Symbols.Plain.s___libc_p2 ltac:(lia)) as (b2 & R2 & W2).
+  destruct (libc_head_byte m Symbols.Plain.s___libc_p4 ltac:(lia)) as (b4 & R4 & W4).
+  destruct (libc_head_byte m Symbols.Plain.s___libc_p5 ltac:(lia)) as (b5 & R5 & W5).
+  destruct (libc_head_byte m Symbols.Plain.s___libc_p6 ltac:(lia)) as (b6 & R6 & W6).
+  destruct (libc_head_byte m Symbols.Plain.s___libc_p7 ltac:(lia)) as (b7 & R7 & W7).
   destruct (le4_of_bytes b4 b5 b6 b7) as [tm1 Htm].
   destruct NL as [[_ NLB] NLW]. unfold RNEED_LOCKS in NLB, NLW.
   pose proof (proj2 (proj2 NLB) 0%nat ltac:(cbn; lia)) as R3. cbn [cells_bytes cbytes app nth_error b8 MallocRep.b8] in R3.
@@ -302,19 +339,19 @@ Proof.
     intros i Hi. cbn [length] in Hi.
     destruct i as [|[|[|[|[|[|[|[|i]]]]]]]]; cbn [nth_error Z.of_nat Pos.of_succ_nat Pos.succ]; try lia.
     + exact R0. + exact R1. + exact R2.
-    + replace (0x4fd90 + 3) with (0x4fd93 + Z.of_nat 0) by lia. exact R3.
+    + replace (Symbols.Plain.s___libc + 3) with (Symbols.Plain.s___libc_p3 + Z.of_nat 0) by lia. exact R3.
     + exact R4. + exact R5. + exact R6. + exact R7.
   - cbn [cells_size csize Nat.add]. split; [lia|]. split; [lia|].
     intros i Hi.
     assert (E : i = 0 \/ i = 1 \/ i = 2 \/ i = 3 \/ i = 4 \/ i = 5 \/ i = 6 \/ i = 7) by lia.
     destruct E as [->|[->|[->|[->|[->|[->|[->| ->]]]]]]]; cbn [Z.add].
     + exact W0. + exact W1. + exact W2.
-    + replace (0x4fd90 + 3) with (0x4fd93 + 0) by lia. exact W3.
+    + replace (Symbols.Plain.s___libc + 3) with (Symbols.Plain.s___libc_p3 + 0) by lia. exact W3.
     + exact W4. + exact W5. + exact W6. + exact W7.
 Qed.
 
 Lemma RHEAP_ssp : forall s LB m, RHEAP s LB m -> ssp_cells m CAN.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @m; @NONE]).
   intros s LB m (st & LB0 & _ & _ & MREP & _). destruct MREP as (_ & _ & (_ & _ & _ & G1 & G2) & _).
   unfold ssp_cells, got_ssp, ssp_guard. unfold RGOT_SSP, RSSP_GUARD in G1, G2. split; [exact G1| exact G2].
 Qed.

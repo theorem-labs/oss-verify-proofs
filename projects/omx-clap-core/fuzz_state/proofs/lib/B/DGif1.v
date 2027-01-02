@@ -8,6 +8,8 @@
 (* Modified by Theorem Labs, 2026-10: moved to a working branch (cgif file sha256 6c3f687b3e39; FS-INSTANCE 1.1 W and 3 A): imports EVroom; qv_geom_cgif bounds the class-24 region by EVroom.ev_user_room in place of unfolding EV_MAX; rview_cgif drops the removed DMiface.di_rview_t 2 ^ 31 conjunct. By 3-way merge (base = agreloc, theirs = agreloc, ours = this file's image-B rows); no numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: fs's B/YFf0.batch_geom and B/YFex.batch_geom bound rg_mapped_user (reg S kBatchClass) by kFreeArrayOffset where cgif's state 2 ^ 31 (the kit's EV_MAX = 11776); batch_range_v and ARm_gap's BATCH step unfold kFreeArrayOffset where lia needs its value (L edit, as B/YFhl.v:262). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 3 comments reworded, 16 line numbers in comments corrected and 5 taken out. *)
 (* The cgif_file instance of the generic Deallocate interface DGif0.DIface: ARX = ARXr = ARX_cgif, AOX = aowned,
    rpre = rpre_dealloc_cgif, fpre = fpre_cgif (True), ft = free, lpost = qtight, dpost = CLdepot.dpost_x tfibsegs B,
    dbody = YFeu.drain_body, QB = qloose and DRq = DRq_cgif (YG03.RIx).  The class-24 batch bound L24 is a variable;
@@ -180,7 +182,7 @@ Local Notation T := (ly_T ly).
 Local Notation q := (st_qthread S).
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* Facts of ARm alone (YFfu.v:140-159, 263, 294).                                                                   *)
+(* Facts of ARm alone (YFfu.v:148-167, 265, 296).                                                                   *)
 Lemma cell_state_v : ARm B ly S rd0 -> forall c e (w : nat) e', In c (acells B ly S) -> c = ACell e w (AV e') ->
 val_mem tfibsegs m0 (aeval B ly e) w (aeval B ly e').
 Proof.
@@ -205,14 +207,14 @@ Proof. intros M. pose proof (lo_top ly (am_layout B ly S rd0 M)) as (T1 & T2 & _
 Lemma HB17 : 0 <= 17 < 256 /\ Z.land 17 127 = 17.
 Proof. split; [lia | reflexivity]. Qed.
 
-(* dn_unw (YFfu.v:264) *)
+(* dn_unw (YFfu.v:266) *)
 Lemma unw_v : ARm B ly S rd0 -> val_mem tfibsegs m0 (T + t_unwinding) 1 0.
 Proof.
 intros M. replace (T + t_unwinding) with (aeval B ly (AT t_unwinding)) by reflexivity.
 eapply (cell_stateZ_v M); [|reflexivity]. unfold acells. rewrite !in_app_iff. do 8 right. left. reflexivity.
 Qed.
 
-(* dn_ial (YFfu.v:295, ial_vals, at st_internal_inited S = true) *)
+(* dn_ial (YFfu.v:305, ial_vals, at st_internal_inited S = true) *)
 Lemma ial_vals_v : ARm B ly S rd0 ->
 val_mem tfibsegs m0 TFIB_IAL_FLAG 1 (if st_internal_inited S then 1 else 0) /\ val_mem tfibsegs m0 (TFIB_IAL_FLAG + 1) 1 0 /\
 (if st_internal_inited S then val_mem tfibsegs m0 TFIB_IAL_W 8 4096 /\ val_mem tfibsegs m0 (TFIB_IAL_W + 8) 8 (TFIB_IAL_W + 16)
@@ -257,7 +259,7 @@ intros M. split.
 - exact (tfib_const_lookup B TS ly S (w_H W) mem (TFIB_INST + 0x328) 8 0x100000 M ltac:(vm_compute; reflexivity)).
 Qed.
 
-(* dv_junk: the thread's stats words are thread junk (YFfu.v:158-168). *)
+(* dv_junk: the thread's stats words are thread junk (YFfu.v:160-170). *)
 Lemma junk_pres_v : ARm B ly S rd0 -> img_cover ly -> forall a, T + t_stats + 24 <= a < T + t_stats + 40 -> apresent (w_H W) mem a.
 Proof.
 intros M IMG a Ha.
@@ -270,7 +272,7 @@ left. unfold ajunk. right. right. do 5 (apply in_or_app; right). apply in_or_app
 Qed.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* The quarantine (YFfu.v:335-352, YFg1.v:256): Wf's byte sums and qmeter's qtight part.                           *)
+(* The quarantine (YFfu.v:337-354, YFg1.v:258): Wf's byte sums and qmeter's qtight part.                           *)
 Lemma items_n_pos_v : ARm B ly S rd0 -> forall b x, In b (all_batches S) -> In x (b_items b) -> 1 <= ck_n x.
 Proof.
 intros M b x Hb Hx. pose proof (am_wf B ly S rd0 M) as WF.
@@ -304,7 +306,7 @@ pose proof (sum_bytes_ge_v M (qc_list q) ltac:(intros y Hy; unfold all_batches; 
 pose proof (proj1 (qmeter_tight _ HQ)) as QT. lia.
 Qed.
 
-(* The geometry of a batch (YFf0.v:125 batch_geom, YG0s.v:196 region_in_prim; as YFfu.v:370 / :687-693). *)
+(* The geometry of a batch (YFf0.v:125 batch_geom, YG0s.v:201 region_in_prim; as YFfu.v:372). *)
 Lemma batch_range_v : ARm B ly S rd0 -> forall b, In b (all_batches S) ->
 ly_space ly <= ly_space ly + b_self b /\ ly_space ly + b_self b + kBatchBytes <= ly_space ly + kSpaceSize /\
 (ly_space ly + b_self b) mod 8192 = 0 /\ kHighMemBeg <= ly_space ly + b_self b /\ ly_space ly + b_self b + kBatchBytes <= ASAN_CEIL.
@@ -331,7 +333,7 @@ pose proof (batch_range_v M b0 Hb0) as (_ & _ & _ & H4 & H5). ceil. unfold kHigh
 Qed.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* The block [p] of size [n] and its chunk [k] (YFg1.v:57-200, 266, 273; YFfu.v:378, 384, 675-683).               *)
+(* The block [p] of size [n] and its chunk [k] (YFg1.v:59-202, 268, 275; YFfu.v:380, 386).               *)
 Variables (p : sptr) (n : Z) (k : chunk).
 Local Notation pa := (sptr_addr B ly p).
 Local Notation nn := (req_size n).
@@ -343,7 +345,7 @@ Lemma Enn_v : KV -> nn = ck_n k.
 Proof. intros (_ & _ & _ & _ & _ & Hr). unfold ck_n. rewrite Hr. reflexivity. Qed.
 Lemma hdr_In_v : KV -> forall c, In c (chunk_cells k) -> In c (acells B ly S).
 Proof. intros (_ & _ & Hk & _) c Hc. unfold acells. rewrite !in_app_iff. do 2 right. left. apply in_flat_map. exists k. split; [exact Hk | exact Hc]. Qed.
-(* dv_nonnull: a chunk's user pointer is a primary or secondary pointer (YG0s.v:239 chunk_facts). *)
+(* dv_nonnull: a chunk's user pointer is a primary or secondary pointer (YG0s.v:244 chunk_facts). *)
 Lemma nonnull_v : KV -> p <> PNull.
 Proof.
 intros (M & _ & Hk & _ & Hu & _) E. pose proof (chunk_facts B ly S rd0 k M Hk) as (_ & _ & _ & _ & _ & _ & _ & _ & GG).
@@ -471,7 +473,7 @@ unfold zdisjoint in D7, D2, D6, D4, D5, DD. cbn [fst snd] in D7, D2, D6, D4, D5,
 unfold DGgiC.PSTATIC, DGgi.PSTATIC. cbv zeta. intros a Ha.
 clear - Ha D7 D2 D6 D4 D5 DD EP ER G5. unfold DGgiC.N8v, DGgi.N8v in *. dsplits; lia.
 Qed.
-(* dv_pres (YFfu.v:681-682) *)
+(* dv_pres (YFfu.v) *)
 Lemma pres_v : KV -> forall a, pa - 16 <= a < pa + 8 -> apresent (w_H W) mem a.
 Proof.
 intros HK a Ha. pose proof (p_zone_v HK) as PZ. pose proof (Enn_v HK) as EN. pose proof HK as (M & _ & Hk & _).
@@ -479,7 +481,7 @@ pose proof (YFfl.ext_rounded B ly S rd0 M k Hk) as (ER & NN1 & NN2 & NN3). rewri
 apply YFfu.vis_apresent_off; [exact (zone3_off_img _ _ a PZ ltac:(unfold DGgiC.N8v, DGgi.N8v; lia))|].
 destruct (Z_lt_le_dec a pa); [apply (meta_vis_v HK); lia | apply (user_vis_v HK); lia].
 Qed.
-(* The block's shadow is in the shadow region (YFfu.v:385 p_facts). *)
+(* The block's shadow is in the shadow region (YFfu.v:395 p_facts). *)
 Lemma sh_range_v : KV -> SHADOW_OFF + 514 <= DGgi.SPv pa /\ DGgi.SPv pa + DGgi.CNT8v nn <= kHighMemBeg.
 Proof.
 intros HK. pose proof HK as (M & _ & Hk & _). pose proof (Enn_v HK) as EN. pose proof (Epa_v HK) as EP.
@@ -492,7 +494,7 @@ pose proof (YFfl.hs_bounds (pa + (nn + 7) / 8 * 8 - 8) ltac:(lia) ltac:(ceil; un
 unfold shadow_addr in S2. replace (pa + (nn + 7) / 8 * 8 - 8) with (pa + ((nn + 7) / 8 - 1) * 8) in S2 by lia. rewrite Z.div_add in S2 by lia.
 split; lia.
 Qed.
-(* dv_shpres (YFfu.v:683-684) *)
+(* dv_shpres (YFfu.v) *)
 Lemma shpres_v : KV -> forall a, dshadow pa nn a -> apresent (w_H W) mem a.
 Proof.
 intros HK a Ha. unfold dshadow in Ha. change (DGgi.SPv pa <= a < DGgi.SPv pa + DGgi.CNT8v nn) in Ha. pose proof (sh_range_v HK) as [S1 S2].
@@ -501,14 +503,14 @@ apply YFfu.vis_apresent; [unfold SHADOW_OFF, kHighMemBeg, TFIB_IMG_END in *; lia
 Qed.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* The last batch of the thread's quarantine cache (YFfu.v:211-247, 351, 369, 686-700).                            *)
+(* The last batch of the thread's quarantine cache (YFfu.v:213-249, 353, 371).                            *)
 Variables (lastb : batch) (initr : list batch).
 Definition BV : Prop := ARm B ly S rd0 /\ rev (qc_list q) = lastb :: initr.
 Lemma qlist0_v : BV -> qc_list q = rev initr ++ [lastb].
 Proof. intros (_ & Hrev). rewrite <- (rev_involutive (qc_list q)), Hrev. reflexivity. Qed.
 Lemma lastb_in_v : BV -> In lastb (all_batches S).
 Proof. intros HB. unfold all_batches. rewrite (qlist0_v HB), !in_app_iff. left. right. left. reflexivity. Qed.
-(* db_qc (YFfu.v:217) *)
+(* db_qc (YFfu.v:219) *)
 Lemma qc_vals_v : BV -> val_mem tfibsegs m0 (T + t_qc) 8 (DGgi.QSv q) /\ val_mem tfibsegs m0 (T + t_qc + 8) 8 (DGgi.QFv ly q) /\
 val_mem tfibsegs m0 (T + t_qc + 16) 8 (DGgi.Bv ly lastb) /\ val_mem tfibsegs m0 (T + t_qc + 24) 8 (DGgi.QBv q).
 Proof.
@@ -525,7 +527,7 @@ replace (DGgi.Bv ly lastb) with (aeval B ly (match rev (qc_list q) with [] => AN
 eapply (cell_state_v M); [apply IN; do 2 right; left; reflexivity | reflexivity].
 - replace (T + t_qc + 24) with (aeval B ly (aoff (AT t_qc) 24)) by (cbn; lia). eapply (cell_stateZ_v M); [apply IN; do 3 right; left; reflexivity | reflexivity].
 Qed.
-(* db_b (YFfu.v:232) *)
+(* db_b (YFfu.v:234) *)
 Lemma batch_vals_v : BV -> val_mem tfibsegs m0 (DGgi.Bv ly lastb + 8) 8 (DGgi.BBv lastb) /\ val_mem tfibsegs m0 (DGgi.Bv ly lastb + 16) 8 (DGgi.BCv lastb).
 Proof.
 intros HB. pose proof HB as (M & _). pose proof (qlist0_v HB) as QL.
@@ -536,7 +538,7 @@ cbn [batch_cells app] in IN. split.
 - replace (DGgi.Bv ly lastb + 8) with (aeval B ly (aoff (batch_exp lastb) 8)) by (unfold DGgiC.Bv, DGgi.Bv; cbv zeta; cbn; lia). eapply (cell_stateZ_v M); [apply IN; right; left; reflexivity | reflexivity].
 - replace (DGgi.Bv ly lastb + 16) with (aeval B ly (aoff (batch_exp lastb) 16)) by (unfold DGgiC.Bv, DGgi.Bv; cbv zeta; cbn; lia). eapply (cell_stateZ_v M); [apply IN; do 2 right; left; reflexivity | reflexivity].
 Qed.
-(* db_pres, the byte count and item count words (YFfu.v:696-701) *)
+(* db_pres, the byte count and item count words (YFfu.v) *)
 Lemma bcell_pres_v : BV -> forall a, DGgi.Bv ly lastb + 8 <= a < DGgi.Bv ly lastb + 24 -> apresent (w_H W) mem a.
 Proof.
 intros HB a Ha. pose proof HB as (M & _). pose proof (lastb_in_v HB) as LB.
@@ -546,7 +548,7 @@ destruct (Z_lt_le_dec a (DGgi.Bv ly lastb + 16)).
 + replace a with (DGgi.Bv ly lastb + 8 + (a - (DGgi.Bv ly lastb + 8))) by lia. eapply YFfu.val_mem_vis; [exact V5 | lia].
 + replace a with (DGgi.Bv ly lastb + 16 + (a - (DGgi.Bv ly lastb + 16))) by lia. eapply YFfu.val_mem_vis; [exact V6 | lia].
 Qed.
-(* db_pres, the slot word: batch_junk of a last batch with room (YFfu.v:241 slot_vis).  The room is needed: for a
+(* db_pres, the slot word: batch_junk of a last batch with room (YFfu.v:251 slot_vis).  The room is needed: for a
    full batch the slot word is the first word after the batch. *)
 Lemma slot_pres_v : BV -> DGgi.BCv lastb < kBatchSlots -> forall a, DGgi.SLOTv ly lastb <= a < DGgi.SLOTv ly lastb + 8 -> apresent (w_H W) mem a.
 Proof.
@@ -559,7 +561,7 @@ replace a with (aeval B ly (aoff (batch_exp lastb) (24 + 8 * Z.of_nat (length (b
 apply (vis_range_v M _ (kBatchBytes - 24 - 8 * Z.of_nat (length (b_items lastb)))); [|unfold kBatchBytes; lia].
 left. unfold ajunk. right. right. rewrite !in_app_iff. do 4 right. left. unfold quar_junk. apply in_flat_map. exists lastb. split; [exact LB | left; reflexivity].
 Qed.
-(* db_range (YFfu.v:687-693) *)
+(* db_range (YFfu.v) *)
 Lemma brange_v : BV -> ly_space ly <= DGgi.Bv ly lastb /\ DGgi.Bv ly lastb + kBatchBytes <= ly_space ly + kSpaceSize /\
 0 <= DGgi.QFv ly q < 2 ^ 64 /\ DGgi.Bv ly lastb mod 8192 = 0.
 Proof.
@@ -567,7 +569,7 @@ intros HB. pose proof HB as (M & _). pose proof (lastb_in_v HB) as LB.
 pose proof (batch_range_v M lastb LB) as (H1 & H2 & H3 & _). pose proof (qf_range_v M) as QF.
 unfold DGgiC.Bv, DGgi.Bv. cbv zeta. dsplits; first [assumption | lia].
 Qed.
-(* db_bounds: the byte sums of Wf and qtight (YFfu.v:352 QB_facts, with qtight in place of the arm's room). *)
+(* db_bounds: the byte sums of Wf and qtight (YFfu.v:362 QB_facts, with qtight in place of the arm's room). *)
 Lemma bb_v : BV -> qmeter S -> 0 <= DGgi.BBv lastb /\ DGgi.BBv lastb <= kQuarantineCacheMax /\ 8192 * DGgi.QSv q <= kQuarantineCacheMax.
 Proof.
 intros HB HQ. pose proof HB as (M & _). pose proof (qlist0_v HB) as QL. pose proof (lastb_in_v HB) as LB.
@@ -587,7 +589,7 @@ intros HB. pose proof HB as (M & _). pose proof (lastb_in_v HB) as LB. pose proo
 pose proof (proj1 (Forall_forall _ _) (wq_batches _ (wf_quarantine _ _ _ _ _ WF)) lastb LB) as [_ H2].
 unfold DGgiC.BCv, DGgi.BCv. apply Nat2Z.inj_le in H2. rewrite Z2Nat.id in H2 by (unfold kBatchSlots; lia). exact H2.
 Qed.
-(* db_disj: batches and chunks are disjoint (YFfl.v:224 batch_vs_chunk; YFfu.v:694-695). *)
+(* db_disj: batches and chunks are disjoint (YFfl.v:228 batch_vs_chunk; YFfu.v). *)
 Lemma pbdisj_v : KV -> rev (qc_list q) = lastb :: initr -> DGgi.PBDISJ ly pa nn lastb.
 Proof.
 intros HK Hrev. pose proof HK as (M & _ & Hk & _). pose proof (Enn_v HK) as EN. pose proof (Epa_v HK) as EP.
@@ -1664,7 +1666,7 @@ destruct (extent_zone B ly S _ k0 M Hk0) as [[Z1 Z2]|(m & len & Zin & Z1 & Z2)].
 + eapply own_shadow_sec; [exact M | exact Zin |]. unfold kPage in *. lia.
 Qed.
 
-(* (di_owned_b) The last batch's byte count, item count and slot are owned (own_batch, YG0q.v:222), or, for a full
+(* (di_owned_b) The last batch's byte count, item count and slot are owned (own_batch, YG0q.v:224), or, for a full
    last batch, the word just past the batch object (dgo_own_past_batch). *)
 Lemma owned_b_cgif : forall inst ly S W mem md lastb initr a,
 ARX_cgif B inst ly S W mem md -> rev (qc_list (st_qthread S)) = lastb :: initr -> 0 <= a < 2 ^ 64 -> bwrites ly lastb a ->

@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool.
@@ -9,7 +10,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr.
 From OSSVerify.fast_float.from_chars.images Require Import AsanUbsan.
 From OSSVerify.Proofs.fast_float.from_chars.lib.Common Require Import PropExec ShapeSet RealizesCfg AsanAcct FxLin FxCore FxSound FxMem FxFacts FxSubst FxDrv FxCall.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require Import FxBacking FxChDen FxChRecont FxChFam FxChSep.
-From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require Import AcCarve AcSteps AcEntry AcSplitS AcPsr.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require Import AACB.AcCarve AACB.AcSteps AACB.AcEntry AAC.AcSplitS AACB.AcPsr.
 From OSSVerify.Proofs.fast_float.from_chars.lib.Common Require FxLoop.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require FxQNode FxQRNodeS AsanQSites AsanPNodes AsanCpS FxBDec.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require FxBDec.
@@ -36,8 +37,8 @@ From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require FxChNull.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require FxChEnt FxChStart FxChWv.
 Import OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxBacking OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChDen OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChLib OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChNull.FxChSeg OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChSep OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChNull.FxChNode OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChEnt OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChStart OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChWv.
 From OSSVerify.Proofs.fast_float.from_chars.lib.Common Require FxLoop.
-From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require FxQNode FxMNode FxRunPost FxRunPostM AsanSNodes AsanCpS.
-Import OSSVerify.Proofs.fast_float.from_chars.lib.Common.FxLoop.FxQChk OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxQNode OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxMNode OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxRunPost OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxRunPostM OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanSNodes OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanCpS.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require FXDB.FxQNode FXDB.FxMNode FXD.FxRunPost FXD.FxRunPostM FXDB.AsanSNodes FXDB.AsanCpS.
+Import OSSVerify.Proofs.fast_float.from_chars.lib.Common.FxLoop.FxQChk OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxQNode OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxMNode OSSVerify.Proofs.fast_float.from_chars.lib.FXD.FxRunPost OSSVerify.Proofs.fast_float.from_chars.lib.FXD.FxRunPostM OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanSNodes OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanCpS.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -193,8 +194,8 @@ From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require FxChNull.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require FxChEnt FxChStart FxChWv.
 Import OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxBacking OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChDen OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChLib OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChNull.FxChSeg OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChSep OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChNull.FxChNode OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChEnt OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChStart OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChWv.
 From OSSVerify.Proofs.fast_float.from_chars.lib.Common Require FxLoop.
-From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require FxQNode FxMchr FxMNode FxRunPost FxRunPostM FxSNodes AsanCpS.
-Import OSSVerify.Proofs.fast_float.from_chars.lib.Common.FxLoop.FxQChk OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxQNode OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxMchr OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxMNode OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxRunPost OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxRunPostM OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxSNodes OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanCpS.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require FXDB.FxQNode FXDB.FxMchr FXDB.FxMNode FXD.FxRunPost FXD.FxRunPostM FXDB.FxSNodes FXDB.AsanCpS.
+Import OSSVerify.Proofs.fast_float.from_chars.lib.Common.FxLoop.FxQChk OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxQNode OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxMchr OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxMNode OSSVerify.Proofs.fast_float.from_chars.lib.FXD.FxRunPost OSSVerify.Proofs.fast_float.from_chars.lib.FXD.FxRunPostM OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxSNodes OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanCpS.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AAXB Require AXG_np.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AAXB Require AXG_ims.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -358,8 +359,8 @@ From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require FxChNull.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require FxChEnt FxChStart FxChWv.
 Import OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxBacking OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChDen OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChLib OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChNull.FxChSeg OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChSep OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChNull.FxChNode OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChEnt OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChStart OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChWv.
 From OSSVerify.Proofs.fast_float.from_chars.lib.Common Require FxLoop.
-From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require FxQNode FxMchr FxMNode FxRunPost FxRunPostM FxSNodes AsanCpS.
-Import OSSVerify.Proofs.fast_float.from_chars.lib.Common.FxLoop.FxQChk OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxQNode OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxMchr OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxMNode OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxRunPost OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxRunPostM OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxSNodes OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanCpS.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require FXDB.FxQNode FXDB.FxMchr FXDB.FxMNode FXD.FxRunPost FXD.FxRunPostM FXDB.FxSNodes FXDB.AsanCpS.
+Import OSSVerify.Proofs.fast_float.from_chars.lib.Common.FxLoop.FxQChk OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxQNode OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxMchr OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxMNode OSSVerify.Proofs.fast_float.from_chars.lib.FXD.FxRunPost OSSVerify.Proofs.fast_float.from_chars.lib.FXD.FxRunPostM OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxSNodes OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanCpS.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AAXB Require AXG_np.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AAXB Require AXG_ims.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AAXB Require AXG_ims.
@@ -658,10 +659,10 @@ End Node.
 (* [comment removed for export] *)
 End AsanImsZ.
 
-From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require FxNormWI.
-From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require FxNormWI.
-From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require FxNormWI.
-Import OSSVerify.Proofs.fast_float.from_chars.lib.Common.FxLoop.FxQChk OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxQNode OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxQRNodeS OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanQSites OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanPNodes OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanCpS OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxBDec OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxBDec.FxVConst OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxBandNode OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanBNodes.AsanOvlNode OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanBNodes.AsanImmS OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcEntry.AsanMergeS OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcMALp.FxRgNodes OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanQcsNode.AsanRpNode OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanQcsNode.AsanRpNodeS OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanQcsNode.FxWrapOut OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChEnt.FxPlaceE OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChEnt.FxPlaceW OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxBDec.FxVLin OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanBNodes.AsanImsZ OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxNormWI.FxNormW OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxNormWI.FxSplitW32 OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxNormWI.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require FXD.FxNormWI.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require FXD.FxNormWI.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require FXD.FxNormWI.
+Import OSSVerify.Proofs.fast_float.from_chars.lib.Common.FxLoop.FxQChk OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxQNode OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxQRNodeS OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanQSites OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanPNodes OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanCpS OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxBDec OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxBDec.FxVConst OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxBandNode OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanBNodes.AsanOvlNode OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanBNodes.AsanImmS OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcEntry.AsanMergeS OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcMALp.FxRgNodes OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanQcsNode.AsanRpNode OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanQcsNode.AsanRpNodeS OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanQcsNode.FxWrapOut OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChEnt.FxPlaceE OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChEnt.FxPlaceW OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxBDec.FxVLin OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanBNodes.AsanImsZ OSSVerify.Proofs.fast_float.from_chars.lib.FXD.FxNormWI.FxNormW OSSVerify.Proofs.fast_float.from_chars.lib.FXD.FxNormWI.FxSplitW32 OSSVerify.Proofs.fast_float.from_chars.lib.FXD.FxNormWI.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.

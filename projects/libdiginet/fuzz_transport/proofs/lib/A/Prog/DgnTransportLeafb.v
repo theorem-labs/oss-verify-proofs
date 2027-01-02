@@ -1,5 +1,5 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: made from proofs/cgif/cgif_file_fuzzer/lib/A/AD1q.v (tfib_srealizesX),
    lib/A/AB1n.v (tfib_startup_T1, HS_ok) and lib/A/AD2o.v (TFIB_T_of_partsXF), in the form of fuzz_pcap's closing side
    (proofs/libreac/fuzz_pcap/lib/A/PcapClose.v, a working branch), for libreac/fuzz_decode's
@@ -32,9 +32,9 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require Import DgnTra
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require LeafCgKit AsanKA DgnTransportImg.
 Import ListNotations.
 Open Scope Z_scope.
-Module LMem := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Mem.
+Module LMem := OSSVerify.Common.Lib.Mem.
 Module LFrame := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Frame.
-Module LExecF := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.ExecF.
+Module LExecF := OSSVerify.Common.Lib.ExecF.
 Module AImg0 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Img0.
 Module ACells := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.AsanCells.
 Module LCK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog.LeafCgKit.

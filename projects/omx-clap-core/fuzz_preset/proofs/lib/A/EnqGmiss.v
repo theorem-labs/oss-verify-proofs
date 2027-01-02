@@ -5,7 +5,9 @@
 (* Modified by Theorem Labs, 2026-10-30: a Theorem Labs lane's P'' delta to proofs/cgif/cgif_file_fuzzer/lib/EnqGmiss.v (-> a working branch = cf layer + lanes H / M, file sha256 ecaf4ac21aee) applied at A' by a 3-way merge: base = the text relocated cgif -> A', theirs = the text relocated the same way, ours = this file; 22 lines changed, no numeral in the delta. *)
 (* Modified by Theorem Labs, 2026-10-30: lane B2's comment-only delta to proofs/cgif/cgif_file_fuzzer/lib/EnqGmiss.v (-> a working branch, B2's sha of record on layer, file sha256 fd42537792fa) applied by the same 3-way merge; 3 comment lines (im_rmax's route), no code. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (lane B2; integrator ReallocPrimary).
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
+(* Theorem Labs, 2026-10-30 (lane B2; a Theorem Labs lane).
    rule 24: proves function __sanitizer::QuarantineCache<__asan::QuarantineCallback>::Enqueue (the MISS arm: a new
    batch is needed and the class-24 cache is EMPTY, so Enqueue calls the internal allocator's Refill in the middle
    of its walk), frame-generic, at omx-clap-core/fuzz_preset's asan image A' (Enqueue 0x36a74).  Reuse search:
@@ -19,10 +21,10 @@
    configuration is read with [ms_mem (cfg_ms _)], so no refill pc, no stack size and no register convention
    appears in any statement.
 
-   WHY THE REFILL IS TWO FIELDS (the scout's fact table, agent ReallocPrimary.WalkB2.FactMiss).  cgif's miss arm
+   WHY THE REFILL IS TWO FIELDS (the scout's fact table, agent a Theorem Labs lane).  cgif's miss arm
    reads four things out of its own [enq_pre] that the shared cf premise does NOT carry: the budget conjunct
    (YFg6.v:356), all of [refill_reg X kBatchClass] (YFg6.v:356, :862, :876), the [rroom] half of [qloosem]
-   (YFg6.v:356), and [wf_fa_room], which the cf Wf drops (YFg6.v:862, YFf2.v:141-149).  NONE of them may be a
+   (YFg6.v:356), and [wf_fa_room], which the cf Wf drops (YFg6.v:862, YFf2.v:145-153).  NONE of them may be a
    premise of this arm.  They are spent INSIDE two fields that an instance fills from its own refill contract and
    its own refill-tree apost:
    - [im_refill]: the callee's contract AT THE CALL CONFIGURATION the first segment reached, premised on that
@@ -122,15 +124,15 @@ Record EnqIfaceMiss : Prop := {
      chunk_ok_cf, through the Wf_cf conjunct of enq_pre_cf), as for ir_nmax / ih_nmax (fresh reviewer, 01:1xZ). *)
   im_nmax : forall inst ly X W regs mem md k, EPRE inst ly X W regs mem md k -> 1 <= ck_n k < NMAXD;
 
-  (* RMAXD's window, in DMwalkIF's form (cgif/cgif_file_fuzzer lib/DMwalkIF.v (file sha256 0b0918eebd50; donor not released) :307 rmaxd_ok), as EnqGbase.v:202 [ih_rmaxd_ok]: a
+  (* RMAXD's window, in DMwalkIF's form (cgif/cgif_file_fuzzer lib/DMwalkIF.v (file sha256 0b0918eebd50; donor not released) :307 rmaxd_ok), as EnqGbase.v:203 [ih_rmaxd_ok]: a
      field, not a Section hypothesis, so that it is a compiled lemma at each instance. *)
   im_rmaxd_ok : 2 ^ 31 <= RMAXD <= kFreeArrayOffset;
 
   (* the class-24 region's mapped-user bound of this instance, AT THE REFILLED STATE X1: that is where the tail walk
      reads it.  cgif_file: YFf2.nb_geom's fifth conjunct at X1.  At cf, batch_room_cf ALONE does not give it:
-     batch_room_cf (YG00cf.v:350-351, `rg_mapped_user + kUserMapSize <= kFreeArrayOffset`) holds at the PRE-state X
+     batch_room_cf (YG00cf.v:363-364, `rg_mapped_user + kUserMapSize <= kFreeArrayOffset`) holds at the PRE-state X
      (an enq_pre_cf conjunct), and regs_only X X1 (im_apostg) says nothing about [reg X1].  The cf instance closes it
-     at X1 itself: the refill leaf's relation gives Wf_cf at X1 (amc_wf), and YG01cf.mapped_bound_cf (YG01cf.v:252)
+     at X1 itself: the refill leaf's relation gives Wf_cf at X1 (amc_wf), and YG01cf.mapped_bound_cf (YG01cf.v:254)
      bounds every class's mapped-user bytes by kFreeArrayOffset (cgif/cgif_file_fuzzer lib/YGcfInstEnqMisscgif.v
      (file sha256 4f95afc368e7; donor not released) :134-138). *)
   im_rmax : forall inst ly X W regs mem md k c1 X1 W5 c5 l,

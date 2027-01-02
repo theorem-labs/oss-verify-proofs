@@ -5,8 +5,8 @@
    struct.asan.runtime) in place of mallocng's. Statements only. Written by startcert/aframeapi.py. *)
 From Stdlib Require Import ZArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK15 YP09 YO0f YO0d YO09 YL00 YL0g
-  YL0i YI14 YI16 YL01.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09 A.Reusable.YL00 A.Reusable.YL0g
+  A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import PContract MemNorm.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Contract AsanRTInv.

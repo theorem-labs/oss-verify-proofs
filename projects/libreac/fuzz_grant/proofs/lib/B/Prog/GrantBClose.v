@@ -37,7 +37,7 @@
 
    Print Assumptions of the top (inside the Section, and again after it) lists exactly the open walks PB_<f>, the
    runtime and image facts RT_* / IMG_* that reach it, the three parameters fx, rc, B, and axioms of
-   origin/ossv/recipes:toolchain/allowed-axioms.txt. *)
+   a working branch toolchain/allowed-axioms.txt. *)
 
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.

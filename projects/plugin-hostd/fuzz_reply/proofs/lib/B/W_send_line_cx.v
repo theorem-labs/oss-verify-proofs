@@ -4,7 +4,7 @@
    form of the cgif walks of proofs/cgif/cgif_file_fuzzer/lib/A/AC8h.v (call sites), lib/A/AC8b.v (a loop over
    concrete cut states) and lib/A/ACfj.v (segments joined at cut points).
    REUSE (rule 24): proof-index send_line (2026-10-29T14:19Z) finds only the released UBSan proofs lib/U/Prog/
-   send_line*.v (another image) and does not cover lib/B; git grep over origin/cold/* finds two donors and no lib/B
+   send_line*.v (another image) and does not cover lib/B; git grep over working branches finds two donors and no lib/B
    W_send_line* or pb_send_line (checker line `R24BSendLine: CONFIRM`).  Ported here, STRUCTURE only (no theorem
    crosses either framework):
    - image A, new framework: a working branch lib/A/W_send_line_cx.v / _entry.v / _loop.v /

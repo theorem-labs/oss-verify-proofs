@@ -1,7 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (a Theorem Labs lane, row img-instok-B of a Theorem Labs lane's REPLY-IMG-ROWS.md (sha256 a33a582e3ffd; internal record), for a Theorem Labs lane's cf layer at
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Theorem Labs, 2026-10-30 (a Theorem Labs lane, row img-instok-B of a Theorem Labs lane's working note, not in this delivery (sha256 a33a582e3ffd; internal record), for a Theorem Labs lane's cf layer at
    plugin-hostd/fuzz_reply).
    rule 24: no function proved (kind: measurement; image rows, closed computations at reply's image B,
    fuzz_reply.asan-ubsan pin 10ffb5f9202a).
@@ -17,13 +18,13 @@
      (Variable B : asyms, :141; Hypothesis TS : im_syms B, :187), and the Sec layer's YGcfInstSec.v:1346 (
      Section b, Variable B :353, Hypothesis TS :755), the same text in both:
        Hypothesis INST_AG : ag_inst_ok (as_inst B).
-     (It replaced Sec's IOK_AG, YGcfInstSec.v:1280, the line CF-UNIT-HYPS.md (sha256 77b3f94c95d2; internal record) row 49 cites:
+     (It replaced Sec's IOK_AG, YGcfInstSec.v:1280, the line a working note, not in this delivery (sha256 77b3f94c95d2; internal record) row 49 cites:
        Hypothesis IOK_AG : forall inst, IOK inst -> ag_inst_ok inst.
      and the unit's IOK_ok, IOK i -> i = as_inst B, gives that form from INST_AG.)
      cgif's discharge: YGcfInstHitcgif.v:115-119 INST_AG_cgif.
    - FM_INST_OK, the F2a layer's YGcfInstFreeModel.v:45 (Section a, Variable B : asyms, :39):
        Definition FM_INST_OK : Prop := dg_inst_ok (as_inst B).
-     (:43, the line CF-UNIT-HYPS.md (sha256 77b3f94c95d2; internal record) row 49 cites, was the IOK form
+     (:43, the line a working note, not in this delivery (sha256 77b3f94c95d2; internal record) row 49 cites, was the IOK form
        Definition FM_INST_OK (IOK : Z -> Prop) : Prop := forall i, IOK i -> dg_inst_ok i.)
      cgif's discharge: DGif1.v:2159-2160 inst_cgif, `unfold inst_ok, TFIB_INST; lia`.
    At image B the instance object is TFIB_INST = 0xa2fd8 (B/YF0m.v:17; ts_inst, B/YF0m.v:870): 0x9fdf8 <= 0xa2fd8,
@@ -41,7 +42,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG00 Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1v YB1q YF0l YF0m YF0x.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ImgBaseAG ImgBaseDG.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.ImgBaseAG A.ImgBaseDG.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AGif2reply AGif0reply DGif0reply.
 Open Scope Z_scope.
 

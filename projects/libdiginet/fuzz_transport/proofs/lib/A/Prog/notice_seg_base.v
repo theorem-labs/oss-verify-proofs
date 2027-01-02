@@ -1,3 +1,8 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* notice_seg_base: the shared part of the walk of notice on fuzz_transport.asan (lib/A/Prog/notice_cgW.v): the
    symbolic states, regions and atoms of the walk, the model's paths of notice_m, the notice the callees get, and
    the steps that change a symbolic state between runs (a register set to an equal value, regions dropped or
@@ -36,13 +41,13 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.TransportG.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
 Module TI := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TImg.
 Module TWL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorldLemmas.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
 Module FCells := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.AsanCells.
 Module LIL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog.check_inflight_lost_cg.
 Module LIA := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog.check_inflight_acked_cg.

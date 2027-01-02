@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the place_declined_b premise on the mmap nodes, whose no-access outcome is the linux_place_is address; the vDSO/vvar-free premise on the mprotect nodes; the sys_rob obligation in rz_mmap and rz_mmap_refused); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -237,7 +238,7 @@ Proof.
        grant_ok_na / grant_ok_na_pin  (the four)            BACKWARD FALSE - four hygiene
          conditions do not single out the address Linux's search returns;
        grant_ok  (placement + four + budget)                FORWARD UNPROVABLE - measured,
-         a farm round got all the way through ([admissible] applied, M1-M4
+         a build-cluster round got all the way through ([admissible] applied, M1-M4
          landed, all five rewrites fired) and left
            Unable to unify "true" with "true && true && true && true && true &&
             (vm_backing_used model + nZ <=? vm_limit (m_vmmaps model))".
@@ -250,7 +251,7 @@ Proof.
      [0 < nZ] and [nZ mod page_size = 0]), which is what MmapSim.v:194-197 says in the tree's
      own words the four are kept for - and it now also has the placement fact, which the old
      RHS did not carry at all.  The atom's exact shape was printed by a speaking probe,
-     in a farm round, which is why the old [(G1 & G2 & G3 & G4)] pattern
+     in a build-cluster round, which is why the old [(G1 & G2 & G3 & G4)] pattern
      reported "Expects a conjunctive pattern made of 0 patterns" and not an arity mismatch. *)
   rewrite H3. unfold noaccess_model. fold nZ. fold n.
   split.
@@ -339,9 +340,9 @@ Lemma node_mmap_noaccess_refused : forall ms model x8,
   place_declined_b (m_kernel model) (m_vmmaps model) (ms_gpr ms 0)
     (page_round_up_Z (bv_unsigned (ms_gpr ms 1))) = false ->
   (* THE PREMISE FOLLOWS mmap_noaccess_outcome_si'S RHS, which at #38 is the single
-     atom [Placement.linux_place_is] (:206-217).  This is a WEAKER premise, not a
+     atom [Placement.linux_place_is] (:224-225).  This is a WEAKER premise, not a
      wider statement: [linux_place_is a = true -> grant_ok_na a = true] is the bridge
-     proved at :287-297, so its contrapositive turns any caller's
+     proved at :304-310, so its contrapositive turns any caller's
      [forall a, grant_ok_na ... = false] into this one, and the lemma it states is
      strictly stronger than the released form.  Caller census, engine `git grep -c`
      over `projects/openssl/echconfiglist_parser/*`: this name has

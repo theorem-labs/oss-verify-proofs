@@ -8,7 +8,7 @@
    so it is false for k > K_INIT = 14,335 in every state, while one LLVMFuzzerTestOneInput call charges at least
    9,696 and the harness runs it 1 to 4 times; a SUMMED per-call budget is unsatisfiable, so the non-primary room
    (the secondary count, the error buffer, the batch class) is a state invariant that each allocator call keeps.
-   PRIMARY room (classes 1-30) is c-frame-alloc's room_at (PresetRoom.v); the two are complementary.
+   PRIMARY room (classes 1-30) is a Theorem Labs lane's room_at (PresetRoom.v); the two are complementary.
    room_live_cf S has three conjuncts, each with the headroom of RK_realloc = 2 calls:
    (a) length (st_sec_arr S) + 2 < cf_sec_live_max. Kept from Wf_cf + qtight at the call's start through
        sec_arr_bound_cf (st_sec_arr <= live_sec_blocks + QSEC_MAX), under the program's live-set premise
@@ -39,7 +39,9 @@
    premise rl_param_ok
    (QSEC_MAX + 6 < cf_sec_live_max) holds for preset (16,000) and reply (8,192). The live-set premises are stated
    over L := map snd (blocks S), the form PresetLiveSec.v's live_sec_state / live_c24_state conclude. The preset
-   statements under h-pre-b1's names are in lib/A/CfRoomLivePreset.v. ROOM_cf_k, RK_* and K_INIT are not changed. *)
+   statements under a Theorem Labs lane's names are in lib/A/CfRoomLivePreset.v. ROOM_cf_k, RK_* and K_INIT are not changed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YK11 YM05 YG0f.
@@ -56,6 +58,8 @@ Local Set Warnings "-abstract-large-number".
 Local Open Scope Z_scope.
 Local Open Scope am_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---------------------------------------------------------------------------- *)
 (* 0. Constants.                                                                  *)
 Definition ERRB_MAX_cf : Z := 6000.
@@ -1148,7 +1152,7 @@ Qed.
 
 (* The LIVE class-24 blocks only: the allocated chunks of st_chunks whose request is class 24 (map snd (blocks s)).
    The quarantined class-24 chunks and the batches are counted by n24 (above), not here; this comment said otherwise
-   until 2026-10-29 (corrected on a Theorem Labs lane's internal file CCNT24-FREE.md measurement; the file header was right). *)
+   until 2026-10-29 (corrected on a Theorem Labs lane's internal working note, not in this delivery measurement; the file header was right). *)
 Definition ccnt24 (s : astate) : Z := Z.of_nat (PresetRoom.ccnt kBatchClass (map snd (blocks s))).
 
 Section N. Context {ci : CfImg} {cp : CfParams}.
@@ -1373,7 +1377,7 @@ Qed.
 
 (* ---------------------------------------------------------------------------- *)
 (* 10. A driver-phase step, generic: one malloc_cf or free_cf from a state with at  *)
-(*     most 3 live blocks. h-pre-b1's names are in lib/A/CfRoomLivePreset.v.        *)
+(*     most 3 live blocks. A Theorem Labs lane's names are in lib/A/CfRoomLivePreset.v.        *)
 Definition rl_step (S S' : astate) : Prop :=
   (exists n tr trc p, apath (malloc_cf n tr S) trc (p, S')) \/ (exists p tr trc, apath (free_cf p tr S) trc (tt, S')).
 

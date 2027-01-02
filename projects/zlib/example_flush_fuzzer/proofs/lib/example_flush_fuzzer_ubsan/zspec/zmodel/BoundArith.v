@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma cb_budget_le, which no proof uses, is taken out. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import ZIface DeflateState Trees Deflate
   OverlayFBS OverlayRace OverlayCmp OverlayFlush DeflateInv DeflInvTally.
@@ -45,23 +46,6 @@ Proof. intros x Hx. rewrite Z.shiftr_div_pow2 by lia. unfold cdiv8. change (2 ^ 
 
 
 Definition cb_budget (n : Z) : Z := n + 11 + 5 * (n / 16383).
-
-Lemma cb_budget_le : forall n, 0 <= n <= 2 ^ 26 -> cb_budget n <= compressBound_m n.
-Proof.
-  intros n Hn. unfold cb_budget, compressBound_m.
-  rewrite !Z.shiftr_div_pow2 by lia. change (2 ^ 12) with 4096. change (2 ^ 14) with 16384. change (2 ^ 25) with 33554432.
-  pose proof (Z.div_pos n 33554432 ltac:(lia) ltac:(lia)) as P25.
-  assert (U25 : n / 33554432 <= 2) by (enough (n / 33554432 < 3) by lia; apply Z.div_lt_upper_bound; lia).
-  pose proof (Z.div_mod n 16383 ltac:(lia)) as E. pose proof (Z.mod_pos_bound n 16383 ltac:(lia)) as R.
-  set (q := n / 16383) in *. set (r := n mod 16383) in *.
-  assert (Q : 0 <= q <= 4097) by (subst q; split; [apply Z.div_pos; lia | enough (n / 16383 < 4098) by lia; apply Z.div_lt_upper_bound; lia]).
-  assert (A : 4 * q - 1 <= n / 4096) by (apply Z.div_le_lower_bound; lia).
-  assert (B : q - 1 <= n / 16384) by (apply Z.div_le_lower_bound; lia).
-  assert (A0 : 0 <= n / 4096) by (apply Z.div_pos; lia).
-  assert (B0 : 0 <= n / 16384) by (apply Z.div_pos; lia).
-  rewrite wrap64_id by lia. lia.
-Qed.
-
 
 Definition scov (x : Z * Z) : Z := let '(d, lc) := x in if d =? 0 then 1 else lc + MIN_MATCH.
 

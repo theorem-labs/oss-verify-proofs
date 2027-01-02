@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas set_sym_next_tree_fc and tree_fc_set_sym_next, which no proof uses,
+   are taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -298,11 +300,6 @@ Lemma zst_S' : forall s t k i, i = Z.of_nat k ->
   set_tree_fc (zst s t k) t (arr_set (tree_fc (zst s t k) t) i (wrap16 0)) = zst s t (S k).
 Proof. intros s t k i ->. apply zst_S. Qed.
 
-Lemma set_sym_next_tree_fc : forall s v a,
-  set_tree_fc (set_sym_next s v) TL a = set_sym_next (set_tree_fc s TL a) v.
-Proof. intros. destruct s; reflexivity. Qed.
-Lemma tree_fc_set_sym_next : forall s v t, tree_fc (set_sym_next s v) t = tree_fc s t.
-Proof. intros s v [| |]; reflexivity. Qed.
 Lemma set_sym_next_opt_len : forall s a b,
   set_opt_len (set_sym_next s a) b = set_sym_next (set_opt_len s b) a.
 Proof. intros. destruct s; reflexivity. Qed.

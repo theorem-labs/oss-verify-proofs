@@ -3,6 +3,9 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/MemnormHitK.v (a working branch, file sha256 27e8828a0fd7) onto omx-clap-core/fuzz_preset's asan image (unstripped fuzz_preset.asan, sha256 f0d2e8d40c7e; pin d83eb25dbf0d); module paths changed; its 3 image addresses moved by code-verified function pairs (4 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: relocated from the old pin A (pinned fuzz_preset.asan d83eb25dbf0d, twin f0d2e8d40c7e; this file) to A' (#102 pin 1be0f53d96cb, twin bff8519bbe3e) by the relocation route of record, frozen alreloc ced0368250cb6538 (a working branch), --assume-source, --resolve the internal file resolve-102.txt (2 lines name this file); 3 numerals changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; two register numbers are told apart by computation before lia is
+   tried. *)
 (* Theorem Labs, 2026-10 (task MEMNORM): the hit-k arm of AGil.v with memnorm kept.  [ARM_HITK_em] is
    AGil.ARM_HITK_e with MemnormT.alloc_leaf_em (ErrnoG.alloc_leaf_e plus `memnorm mem -> memnorm mem'`) in place of
    ErrnoG.alloc_leaf_e.  rule 24: no function proved (kind: arm twin, frame corollary).
@@ -57,6 +60,8 @@ Local Open Scope Z_scope.
 Section a. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Local Open Scope am_scope.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* memnorm is kept by a memory that equals [mem] outside at_RETkw's raw frame zones (AGif0n.v:112-114, the clause in
    the form at_RETkw states it). *)
 Lemma memnorm_at_RETkw : forall ly (regs0 : bvmap 5 word) n cl v odd (mem mem' : word -> option byte),
@@ -127,14 +132,14 @@ Variables (mtag stag : Z).
 Hypothesis IF : AIface B U mt ARX AOX rpre nmax lmax lpost dpost mtag stag.
 Hypothesis IFK : AIfaceK B U mt ARX AOX rpre nmax lmax lpost dpost mtag stag.
 Hypothesis TS : TfibSyms B.
-Local Ltac bvne := first [cbn; lia | vm_compute; congruence | intros X; vm_compute in X; discriminate X].
+Local Ltac bvne := first [intros X; vm_compute in X; discriminate X | cbn; lia | vm_compute; congruence].
 (* copy of AGil.v:89-91, unchanged *)
 (* can_fill of the caller's call site: 1 (malloc, realloc) or 0 (calloc). *)
 Variable cf : Z.
 Hypothesis Hcf01 : cf = 0 \/ cf = 1.
 (* copy of AGil.v:280-285, unchanged *)
 (* ERRNO-KEPT: errno's 4 bytes lie outside at_RETkw's raw frame (the WIN windows, the depot zone, the new block and
-   its shadow) at any layout and stack pointer in that layout's stack.  From h-decbox-a9's ErrnoApart
+   its shadow) at any layout and stack pointer in that layout's stack.  From a Theorem Labs lane's ErrnoApart
    image Props (discharged once per image in ErrnoApartcgif). *)
 Hypothesis EAI : ErrnoApart.errno_in_img.
 Hypothesis EAS : ErrnoApart.errno_apart_shadow_ag.

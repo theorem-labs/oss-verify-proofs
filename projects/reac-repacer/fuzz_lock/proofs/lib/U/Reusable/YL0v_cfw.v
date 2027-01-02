@@ -3,21 +3,25 @@
 (* Modified by Theorem Labs, 2026-10: copied from lib/Reusable/YL0v.v. *)
 (* Modified by Theorem Labs, 2026-11: copied from proofs/libreac/fuzz_scene/lib/Reusable/YL0v_cfw.v, with its module paths, module names, addresses and numbers changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the exec file name in the launch's string area; explicit reduction flags for the launch's runs; bytes_at_app named). *)
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YP0n2_cfw and 1 other module in place of removed files with the same code. *)
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import
-YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0k YK0n YP0n.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import
-YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0f YP04.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YO05 YO00.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0k YK0n YP0n.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0f YP04.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YO05 YO00.
 From OSSVerify.reac_repacer.fuzz_lock.images Require Import Ubsan.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YN3v YH00 YH01 YH03 YN3e YN35 YN3f YN3g YN34 YN3i YN3b.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YO0d YH02 YL0v YK15_cfw YP0n_cfw YP0n2_cfw YN3g_cfw YN3g2_cfw YN35_cfw SymTac_cfw.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import SlotAgree AgreeLift.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YN3v. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YH00 YH01 YH03 YN3e YN35 YN3f YN3g YN34 YN3i YN3b.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YM05.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YO0d.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YH02 YL0v.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YK15_cfw.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YP0n_cfw YP0n2_cfw.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YN3g_cfw YN3g2_cfw YN35_cfw SymTac_cfw.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib Require Import SlotAgree AgreeLift.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.

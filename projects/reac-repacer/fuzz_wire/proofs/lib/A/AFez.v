@@ -5,6 +5,12 @@
 (* Modified by Theorem Labs, 2026-10: EV_MAX raised to 11776 in lib/Reusable/YG00.v, as in omx-clap-core/fuzz_manifest's copy of this file; primary-region offset bounds use kFreeArrayOffset instead of 2 ^ 31. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/A/AFez.v (donor image sha256 c2c7559b29bd), with its module paths changed, names GrantSyms -> WireSyms; the empty-depot proof steps (KnBlockExt and the two cases of st_depot) taken from proofs/libreac/fuzz_knock/lib/A/AFez.v. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in six places the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -107,6 +113,8 @@ Lemma HLr : (Z.to_nat c < length (st_regions X))%nat.
 Proof. geo. rewrite (wf_len_regions _ _ _ _ _ WF). lia. Qed.
 Lemma CLS : cls_ok c (reg X c) (cache X c) true (chunk_offs X c) (batch_offs X c).
 Proof. geo. pose proof (wf_classes _ _ _ _ _ WF c ltac:(lia)) as C. unfold wf_class in C. rewrite Hci in C. exact C. Qed.
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma class_facts : 32 <= class_size c <= kMaxSize /\ class_size c mod 32 = 0 /\ 2 <= max_cached c <= 16 /\ max_cached c mod 2 = 0 /\ 1 <= N <= 8 /\ max_cached c = 2 * N.
 Proof. geo.
 pose proof (class_ok c ltac:(lia)) as (K1 & K2 & K3 & K4 & K5 & K6). unfold N.
@@ -151,6 +159,8 @@ Lemma S'_len_regions : length (st_regions X1) = length (st_regions X). Proof. ge
 Lemma frames' : frames S' = frames X.              Proof. geo. unfold frames. rewrite S'_fs. reflexivity. Qed.
 Lemma all_batches_S' : all_batches S' = all_batches X. Proof. geo. unfold all_batches. rewrite S'_qthread, S'_qglobal. reflexivity. Qed.
 Lemma q_items_S' : q_items S' = q_items X. Proof. geo. unfold q_items. rewrite all_batches_S'. reflexivity. Qed.
+(* the lia of YM05.v again, so that the next lemma takes the same hypotheses of the section as before *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma reg_other' : forall c', 0 <= c' -> c' <> c -> reg S' c' = reg X c'.
 Proof. geo. intros c' H1 H2. unfold S', XK_push. rewrite reg_upd_pc. unfold X1, XK_drain. destruct full; [|reflexivity]. rewrite reg_upd_pc. apply reg_upd_reg_other; lia. Qed.
 Definition regc' : region := let r := reg X c in
@@ -278,6 +288,8 @@ split; [clear - IP; lia|]. split; [clear - IP; lia|]. split; [exact ZT|]. split;
 assert (ZT' : 4096 <= T) by (clear - ZT; unfold zone3 in ZT; lia). clear ZT.
 repeat split; try assumption; try lia.
 Qed.
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma D_cases : forall a, D a ->
 (T <= a < T + kThreadObjSize /\ DT a) \/ (ly_prim ly <= a < ly_prim ly + kPrimResvSize /\ (DR a \/ DF a)) \/ (ly_stk_lo ly <= a < ly_stk_hi ly).
 Proof. geo.
@@ -308,6 +320,8 @@ intros a Ha. pose proof HIGH as HI. zget HI (ly_T ly) kThreadObjSize ZZ. pose pr
 split; [hnum; unfold kLowShadowBeg in *; lia|]. intros HD.
 apply D_cases in HD as [[Y _]|[[Y _]|Y]]; hnum; unfold kLowShadowBeg in *; lia.
 Qed.
+(* the lia of YM05.v again, so that the next lemma takes the same hypotheses of the section as before *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma SX : forall i j x0 y, nth_error (static_extents ly) i = Some x0 -> nth_error (static_extents ly) j = Some y -> i <> j -> zdisjoint x0 y.
 Proof. geo.
 intros i j x0 y Hi Hj Hne. destruct (Nat.lt_ge_cases i j).
@@ -384,6 +398,8 @@ apply D_cases in HD as [[Y _]|[[Y _]|Y]].
 + zd (SECX _ 0 _ Xin eq_refl).
 + zd (SECX _ 8 _ Xin eq_refl).
 Qed.
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma ok_secpage : forall y r o a, In y (st_chunks X) -> ck_beg y = PSec r o -> ly_sec ly r <= a < ly_sec ly r + kPage -> ok a.
 Proof. geo.
 intros y r o a Hy Eby Ha. pose proof (chunk_facts B ly X rd y M Hy) as (G1 & G2 & G3 & G4 & G5 & G6 & G7 & G8 & GG). rewrite Eby in GG.
@@ -443,6 +459,8 @@ lo <= aeval B ly (c_at ce) /\ aeval B ly (c_at ce) + Z.max 1 (Z.of_nat (c_w ce))
 Lemma cell_xfer : forall ce, cell_holds B ly rd ce ->
 (forall j, 0 <= j < Z.max 1 (Z.of_nat (c_w ce)) -> ok (aeval B ly (c_at ce) + j)) -> cell_holds B ly rd' ce.
 Proof. intros ce Hce Hok. eapply (cell_holds_agree B ly rd rd' ce Hce). intros j Hj. apply AGok, Hok, Hj. Qed.
+(* the lia of YM05.v again, so that the next lemma takes the same hypotheses of the section as before *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma cells_xfer : forall Lc lo len, okr lo len -> Forall (cell_in lo len) Lc -> Forall (cell_holds B ly rd) Lc -> Forall (cell_holds B ly rd') Lc.
 Proof.
 intros Lc lo len OK IN OLD'. apply Forall_forall. intros ce Hce. apply cell_xfer; [exact (proj1 (Forall_forall _ _) OLD' ce Hce)|].
@@ -463,6 +481,8 @@ unfold ck_base, sptr_addr. destruct (ck_beg y) as [|o|r o|c' p']; try solve [des
 Qed.
 Lemma EA0 : forall y, aeval B ly (sptr_exp (ck_beg y)) = ck_base B ly y. Proof. geo. reflexivity. Qed.
 Ltac fcons := apply Forall_cons; [split; cbn; lia|].
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma cells_regions : Forall (cell_holds B ly rd') (flat_map (region_cells S') (zseq 1 31)).
 Proof.
 pose proof HIGH as (H1 & H2 & H3 & H4 & H5 & H6 & S1 & S2 & ROFF & EFA & ERG & F0 & ROOM & FMX & K5 & _).
@@ -573,11 +593,15 @@ destruct (ck_beg y) as [|o|r o|c' p'] eqn:Eby; try solve [destruct Hce].
 assert (OKP : okr (ly_sec ly r) 32) by (intros a Ha; eapply (ok_secpage y r o a Hy Eby); unfold kPage; lia).
 apply (cell_xfer _ Oc). intros j Hj. apply OKP. destruct Hce as [<-|[<-|[<-|[<-|[]]]]]; cbn in Hj |- *; lia.
 Qed.
+(* the lia of YM05.v again, so that the next lemma takes the same hypotheses of the section as before *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma batch_own_cells_within : forall b2 nx ce, In ce (batch_own_cells b2 nx) -> cell_in (ly_space ly + b_self b2) (24 + 8 * Z.of_nat (length (b_items b2))) ce.
 Proof. geo.
 intros b2 nx ce Hce. unfold batch_own_cells in Hce. destruct Hce as [<-|[<-|[<-|Hce]]]; try (unfold cell_in; cbn; lia).
 apply in_map_iff in Hce as ([i y] & <- & Hix). apply in_combine_l in Hix. apply in_seq in Hix. unfold cell_in; cbn; lia.
 Qed.
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma cells_quar : Forall (cell_holds B ly rd') (quar_cells S').
 Proof.
 assert (OLDQ : Forall (cell_holds B ly rd) (quar_cells X)) by (old_in; do 4 right; left; exact HIN).
@@ -702,7 +726,8 @@ apply ok_below. unfold d_tab_words, kLowMemEnd, kHighMemBeg in *. tbnum. lia.
 assert (NB : Z.of_nat (length (st_depot X)) <= 4096).
 { pose proof (wf_depot _ _ _ _ _ WF) as [ND INC]. pose proof (NoDup_incl_length ND INC). destruct (am_universe B ly X rd M) as (U1 & _). unfold DEPOT_MAX in U1. lia. }
 rewrite EDp in NB.
-(* NB is mapped after the first Put (depot_ok's post branch, YG0n.v:213), so position 4 of owned / static_extents (nb_ext) is its extent. *)
+(* NB is mapped after the first Put (depot_ok's post branch, YG0n.v:218), so position 4 of owned / static_extents
+   (nb_ext) is its extent. *)
 assert (NBX : In (ly_NB ly, kNodesBlockSize) (owned_extents ly) /\ nth_error (static_extents ly) 4 = Some (ly_NB ly, kNodesBlockSize))
 by (rewrite <- (nb_ext_set ly HNB0); exact (conj (nth_error_In _ _ (nb_ext_nth ly)) (nb_ext_nth_st ly))).
 pose proof (proj1 (Forall_forall _ _) (lo_app _ LO) (ly_NB ly, kNodesBlockSize) (proj1 NBX)) as [N1 N2]. cbn [fst snd] in N1, N2.
@@ -711,6 +736,8 @@ assert (OKN : forall kk, 0 <= kk < 16 -> ok (ly_NB ly + 16 * id + kk)).
 split; intros kk Hkk; rewrite AGok; auto; [apply OKN; lia|].
 replace (ly_NB ly + 16 * id + 8 + Z.of_nat kk) with (ly_NB ly + 16 * id + (8 + Z.of_nat kk)) by lia. apply OKN. lia.
 Qed.
+(* the lia of YM05.v again, so that the next lemma takes the same hypotheses of the section as before *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma fa_poison_high : forall lo len g, In (lo, len) (fa_poison_ranges ly X) -> lo <= g < lo + len -> 4096 <= g /\ g < ASAN_CEIL.
 Proof. geo.
 intros lo len g Hin Hg. unfold fa_poison_ranges in Hin. apply in_app_iff in Hin as [Hin|Hin].
@@ -742,6 +769,8 @@ apply ok_shb. split; [clear - OB1; unfold SHADOW_OFF, kLowShadowBeg in *; lia | 
 Qed.
 Lemma vis_keep : forall Lr, Forall (range_vis B ly rd) Lr -> Forall (range_vis B ly rd') Lr.
 Proof. intros Lr H. exact (Forall_range_vis_keep B ly rd rd' Lr VIS H). Qed.
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma junk' : Forall (range_vis B ly rd') (ajunk B ly S').
 Proof.
 pose proof HIGH as (H1 & H2 & H3 & H4 & H5 & H6 & S1 & S2 & ROFF & EFA & ERG & F0 & ROOM & FMX & K5 & P1 & P2 & CN1 & CN2 & MX & _).
@@ -777,6 +806,8 @@ apply VIS. match type of JX0 with rd ?a <> None => match goal with |- rd ?b <> N
 - rewrite cache_other' by (lia || exact NE). apply (vis_keep _). apply Forall_forall. intros r Hr. apply (proj1 (Forall_forall _ _) J4).
 apply in_flat_map. exists c'. split; [exact Hc'|]. unfold cache_junk. rewrite Hci. exact Hr.
 Qed.
+(* the lia of YM05.v again, so that the next lemma takes the same hypotheses of the section as before *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma areas' : Forall (range_vis B ly rd') (aareas S').
 Proof. rewrite aareas'. exact (vis_keep _ (am_areas B ly X rd M)). Qed.
 Lemma client' : Forall (range_vis B ly rd') (aclient S').

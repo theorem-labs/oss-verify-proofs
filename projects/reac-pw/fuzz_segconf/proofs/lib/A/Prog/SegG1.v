@@ -39,11 +39,12 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/reac_box_catalogue.v, with its module paths and module names changed; 1440 of its 1488 lines of code are new or changed and 405 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/LLVMFuzzerTestOneInput_s18.v, with its module paths and module names changed; 158 of its 203 lines of code are new or changed and 1443 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the Print Assumptions sentence is taken out. *)
 (* reac-pw/fuzz_segconf, image A: the harness walk of group G1 (the G1 harness walk), pb_LLVMFuzzerTestOneInput
    (lib/A/Prog/LLVMFuzzerTestOneInput.v), at image A's listing instance PI := SegImg.PB_seg, the sink head
    AE2k.tfib_sink_head, the trivial meter MT := YCbp.ameter_triv and an allocator record B with HB : AF0m.SegBSyms B, with
    every premise discharged that the landed text allows (the walk's Arguments order and rows: the G1 lane's
-   WALK-HYPOTHESES.md):
+   working note, not in this delivery):
    - record and listing facts, each from one lemma: TL / TLF / ML / PRW (SegRecRest seg_palib / seg_palibf /
      seg_model_laws / seg_prw_tfib at B HB), VOBJS / SIGP (seg_val_objs_PB / seg_sig_prog_PB), ASF / FFL
      (seg_astack_free_law / seg_frame_flag_law), BSYM := HB, the meter laws MTL / MTFL (kit YCbp.ameter_triv_laws /
@@ -280,4 +281,3 @@ Qed.
 End g1.
 
 About cl_LLVMFuzzerTestOneInput.
-Print Assumptions cl_LLVMFuzzerTestOneInput.

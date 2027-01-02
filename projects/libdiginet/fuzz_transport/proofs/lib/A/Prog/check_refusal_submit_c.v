@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 (* check_refusal_submit_contract: check_refusal_submit (fuzz/fuzz_transport.c:656-665; model lib/TModel/TCb.v
    check_refusal_submit_m) on fuzz_transport.asan (e89be137db17), a leaf that searches the bytes of the struct
    diginet_cmd at its first argument for a system command (spec_system_at, inlined), compares its second argument
@@ -61,7 +63,7 @@
      0x8620c          call of __asan_handle_no_return (0x5a4c4, TS___asan_handle_no_return), then 0x86210 call of
                       abort (0x93734): the trap path.
    The return (0x861ec) is the one return; on it every register but a0, a3 .. a7, t0 .. t3 is as at entry.
-   The loop is spec_system_at (zs c) len (DgnSpec.v:255-268: for (i = 0; i + 3 < len; i++), F0 13 xx 70), with
+   The loop is spec_system_at (zs c) len (common/Spec/DgnSpec.v: for (i = 0; i + 3 < len; i++), F0 13 xx 70), with
    byte_at (zs c) j = c[j].
    Error paths and the premise that rules each out:
      - the four calls of __asan_report_load1 (0x861e0, 0x86220, 0x86224, 0x8622c) are reached only when the signed

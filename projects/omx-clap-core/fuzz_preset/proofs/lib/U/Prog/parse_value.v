@@ -2,10 +2,12 @@ From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM05 YL0i YL01.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Contract KindBGlue Img0.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YM05 YL0i YL01.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import Contract KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Img0.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require MState Mem Frame Exec Cells Step.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PjTree PjGrammar.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjStruct PjIn.
@@ -15,9 +17,9 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import parse_
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require PvDisp PvItems PvLit PvStr PvNumB literal_c strtod_c skip_ws_c.
 Import ListNotations.
 Local Open Scope Z_scope.
-Module Frame := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Frame.
-Module MState := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.MState.
-Module Exec := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Exec.
+Module Frame := OSSVerify.Common.Lib.Frame.
+Module MState := OSSVerify.Common.Lib.MState.
+Module Exec := OSSVerify.Common.Lib.Exec.
 
 Lemma disp_shape : forall ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc m q text len p d tb v lo ms,
   pv_disp_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc m q text len p d tb v lo ms ->

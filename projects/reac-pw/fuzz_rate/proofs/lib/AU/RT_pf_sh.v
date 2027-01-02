@@ -10,13 +10,13 @@
      the non-owned ones from the contract's consts_view over PCM_CR, the owned ones from AR (FMInst.fmi_rom_viewO);
    - the post: the walk changes only [sp - PCOM_DEPTH, sp), inside the contract's window [sp - K, sp). *)
 (* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/RT_pf_sh.v, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/RT_pf_sh.v was made and quote that file's image-A values; the code below carries image B's values; a numeral in a comment that quotes the donor's text (lib/A/RT_pf_sh.v keeps its donor's comment text) is kept as lib/A/RT_pf_sh.v writes it. *)
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz Require BvWfKernel.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require A.Bz.BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A Require Import I_pcxgram.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require Import A.Bz.A.I_pcxgram.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require Import YG0d YG0f YG0n.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require Import YF0x.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Rt Require Import PfFacts SnShared.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require Import FMpfStep.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require Import A.FMpfStep.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
@@ -114,7 +114,7 @@ Proof.
   split; [unfold pcomx_ok; rewrite W; reflexivity | exact C].
 Qed.
 
-(* ==== the per-piece pcom arm (port-fm R1 W0-pcom) ==== *)
+(* ==== the per-piece pcom arm (a Theorem Labs lane R1 W0-pcom) ==== *)
 (* the coverage entries of the arguments one piece consumes: none for a literal, the string's for %.*s after its
    precision's, None for each other argument *)
 Definition pc_cin1 (p : pf_piece) : list (option Z) :=
@@ -263,7 +263,7 @@ Definition FF_pcom : fmt_fam := fun rd rs f ws T =>
   pf_parse fmt = Some ps /\ Forall pf_fm_piece ps /\ pf_args_asan rd rs ws args /\ pf_args_amem ws args /\
   pf_text ps args = Some T /\ pf_prec_pos ps args.
 
-(* FF_pcom at any piece predicate PK (port-fm R1 W0-pcom); FF_pcom is FF_pcomK pf_fm_piece *)
+(* FF_pcom at any piece predicate PK (a Theorem Labs lane R1 W0-pcom); FF_pcom is FF_pcomK pf_fm_piece *)
 Definition FF_pcomK (PK : pf_piece -> Prop) : fmt_fam := fun rd rs f ws T =>
   exists (fmt : list Z) (ps : list pf_piece) (args : list pf_arg),
   fmt_at rd rs f fmt /\ fmt <> [] /\ f + Z.of_nat (length fmt) + 1 <= TFIB_IMG_END /\

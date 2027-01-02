@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD1g.v at theorem-labs/oss-verify-proofs@6b32741d849a, with its module paths changed, names TfibSyms -> GrantSyms and its addresses moved to libreac/fuzz_grant's ASan build; the runtime's mapped regions start at or above page 1530 (fuzz_grant.asan's image top 0x5fa000 >> 12), as the collected hand-off states bound them, not cgif_file_fuzzer.asan's 1531. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/A/AD1g.v (donor image sha256 61768cf4739b), with its module paths changed, names TfibSyms -> WireSyms and its addresses moved to reac-repacer/fuzz_wire's ASan build; the statement static_img_chk, the definitions IMG_P, TFIB_IMG and ximg, the tactic upg, the image-bound proof steps, which write the image bounds as numbers instead of YImgTop's, and xowned_sound's cbn list without Z.eqb, taken from proofs/libreac/fuzz_grant/lib/A/AD1g.v; TFIB_RANGES writes its five page floors YImgTop.IMG_TOP / 4096 as 1525 and uF keeps fuzz_knock's closing lia, without the unfold of YImgTop.IMG_TOP; one image-bound goal is closed by Z_mod_mult without the fallback step. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the CONFIG_RSEQ-sized auxiliary vector; the launch's ProcInput, mmap base and entry draw; the start-up hand-off states computed in the build; the launch input with its SIGPIPE default free; the launch's string area with the exec file name); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; two checks by computation run once, as a VM cast in the kernel, not twice. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -152,6 +154,8 @@ Definition hole_chk (ch : acs) : bool :=
 && (a_abytes ch <=? 2461292544) && (a_eager ch <=? 16515072) && (23112583966720 <=? a_ylo ch)
 && forallb (avis_ok ch) (a_vis ch) && existsb (pair_eqb STK_P) (a_vis ch)
 && kn_mem (KDisj (SA (ELit 2147446784) 0) (ELit 17592186048512) (SA (epg 364) 0) (ELit 4096)) ch.
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma tfib_holes_chk : forallb hole_chk HS_tfib_list_all = true.
 Proof. vm_compute. reflexivity. Qed.
 Section g.
@@ -1256,9 +1260,9 @@ forallb (xzero ch0) IF_ZERO && forallb (xvis ch0) IF_VIS && forallb (xcell ch0) 
 && forallb (xcell ch0) TFIB_CONST
 && kn_mem (KZero STKZ_A STKZ_N) ch0.
 Lemma tfib_holes_if : forallb if_chk HS_tfib_list_all = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma xowned_all : forallb xowned TFIB_CONST = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma static_img_chk : forallb (fun r : Z * Z => (0x10000 <=? fst r) && (fst r + snd r <=? 0x10000 + 0x5e5000))%bool (Tfib_owned_static ++ Tfib_zero_shadow) = true.
 Proof. vm_compute. reflexivity. Qed.
 Lemma zcovered_sound : forall z w k, zcovered z w = true -> 0 <= k < w -> Exists (in_zr (z + k)) (as_owned_static B).

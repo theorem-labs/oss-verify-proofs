@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas init_config_eq, ms0_svc and run_eq, which no proof uses, are taken
+   out; comments are brought up to date. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -8,7 +10,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem DecodeC.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Lib Require Import PropExec MState Frame Exec ITree Nodes RegsEquiv FP InitMem.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Lib Require Import ITreeFO RegsEquivFO.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.FO Require Import FOCore.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.FO Require Import FOCore.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
@@ -22,11 +24,6 @@ Definition ms0 (segs : list Segment) (pc : N) (ph : PhdrInfo)
 Definition mo0 (segs : list Segment) (lim : Z) (en : ExecEntry) (inp : ProcInput) : Model :=
   with_vdso (vdso_run_init (ed_vdso (en_draw en)))
     (init_model (segments_reserved segs) (en_brk en) (en_mmap_base en) (en_sp en) lim inp).
-
-Lemma init_config_eq : forall segs pc ph lim en inp,
-  init_config segs pc ph (en_sp en) (en_brk en) (en_mmap_base en) (en_draw en) lim inp
-  = mkCfg (init_machine_state segs pc ph (en_sp en) (en_mmap_base en) (en_draw en) inp) (mo0 segs lim en inp).
-Proof. reflexivity. Qed.
 
 Lemma mo0_not_halted : forall segs lim en inp, m_halted (mo0 segs lim en inp) = None.
 Proof. reflexivity. Qed.
@@ -63,13 +60,6 @@ Lemma valid_entry_either : forall segs pc ph sp brk mb dr inp, valid_input_eithe
   (valid_sp sp /\ valid_brk segs brk /\ valid_mmap_base mb /\ entry_stack_fits sp (in_argv inp) (in_envp inp)
    /\ entry_launch_ok_va Sv48 (mkEntry sp brk mb dr) inp).
 Proof. intros. apply valid_entry_sv48. apply valid_input_either_va_size. assumption. Qed.
-
-
-Lemma ms0_svc : forall segs pc ph en inp, ms_svc_pending (ms0 segs pc ph en inp) = None.
-Proof. reflexivity. Qed.
-
-
-
 
 Definition tree_ok {R : Type} (segs : list Segment) (pc : N) (ph : PhdrInfo) (lim : Z)
     (t : prog_tree R) (Q : R -> machine_state -> Prop) : Prop :=
@@ -329,9 +319,9 @@ Proof.
       destruct (interp_eff_accesses sg t0 m0) as [rep| |] end;
       [| cbn [drop_access_report]; intro H; discriminate H | cbn [drop_access_report]; intro H; discriminate H].
     (* access_report's parameter is explicit on the projection: the model
-       declares Arguments only for mkAccessReport ( RiscvSemantics.v:945),
-       so a bare "access_value rep" reads rep as the Type argument.  The tree's
-       own spelling is "access_value _ rep" (AS/AsanAcct.v:545). *)
+       declares Arguments only for mkAccessReport (RiscvSemantics.v:945),
+       so a bare "access_value rep" reads rep as the Type argument.
+       Lib/RegsEquiv.v writes "access_value _ rep" too. *)
     destruct (access_value _ rep) as [c m']. cbn [drop_access_report access_value].
     intro H. injection H as <-. reflexivity.
 Qed.
@@ -390,9 +380,7 @@ Proof.
   rewrite (wview_app segs tail _ _ _ E) in Hw. discriminate Hw.
 Qed.
 
-(* port727 (a worker): the donor's case patterns (this lineage's at_node, Lib/Nodes , has the donor's
-   conjuncts), with the eight list-free nodes closed by a goal selector: the donor's `- ... all: exact H` left them
-   open in our build. *)
+(* the eight nodes without a list are closed by a goal selector *)
 Lemma at_node_lift : forall segs tail n ms,
   at_node segs n ms -> at_node (segs ++ tail) n (set_rom (seg_rom (segs ++ tail)) ms).
 Proof.
@@ -466,21 +454,6 @@ Lemma set_rom_ms0 : forall segs tail pc ph en inp,
   set_rom (seg_rom (segs ++ tail)) (ms0 segs pc ph en inp)
   = init_ms (segs ++ tail) pc ph (en_sp en) (en_mmap_base en) (en_draw en) inp.
 Proof. reflexivity. Qed.
-(* port727 (a worker, merge3 CONFLICT resolved): our lineage states run_eq for the plain run and run_scfg_eq for
-   every configuration; both over the run's list, as the donor's port states its run_eq. *)
-Lemma run_eq : forall segs pc ph lim en inp,
-  run (mkImage segs pc ph) lim en inp =
-  let vsegs := segs ++ vdso_segments (in_kernel inp) (en_sp en) (en_mmap_base en) in
-  let c0 := mkCfg (init_machine_state vsegs pc ph (en_sp en) (en_mmap_base en) (en_draw en) inp) (mo0 segs lim en inp) in
-  {| bh_traces := obs_trace vsegs c0;
-     bh_errors := reaches_error vsegs c0;
-     bh_all_errors := all_traces_error vsegs c0;
-     bh_unmodeled := reaches_unmodeled vsegs c0 |}.
-Proof.
-  intros segs pc ph lim [sp brk mb rnd] inp. cbn [run en_sp en_mmap_base en_draw en_brk].
-  unfold mo0. cbn [en_sp en_mmap_base en_draw en_brk].
-  rewrite <- (run_segments_reserved segs inp sp mb). reflexivity.
-Qed.
 
 Lemma run_scfg_eq : forall cfg segs pc ph lim en inp,
   run_scfg cfg (mkImage segs pc ph) lim en inp =
@@ -496,10 +469,10 @@ Proof.
   rewrite <- (run_segments_reserved segs inp sp mb). reflexivity.
 Qed.
 
-(** Since the forced-only port the node relation is sound for the FILTERED run at the zlib re-issue's
-    configuration ([Nodes.nodes_sound_fo]), so a tree describes [run_scfg alloc_forced_cfg]. *)
-(* port727 (a worker, merge3 CONFLICT resolved): the donor's port over our forced-only kit: run_scfg_eq,
-   init_behaviour_eqv_cfg, nodes_sound_fo and the impl_run_*2_cfg lemmas (no pending-call premise). *)
+(** The node relation is sound for the FILTERED run under [alloc_forced_cfg] ([Nodes.nodes_sound_fo]), so a tree
+    describes [run_scfg alloc_forced_cfg]. *)
+(* The runs where only allocations are forced: run_scfg_eq, init_behaviour_eqv_cfg, nodes_sound_fo and the impl_run_*2_cfg
+   lemmas. *)
 Lemma run_of_tree : forall {R : Type} segs pc ph lim (t : itree node R) (Q : R -> machine_state -> Prop) en inp,
   valid_entry (mkImage segs pc ph) en inp ->
   in_va_size inp = Sv48 ->
@@ -545,7 +518,6 @@ Proof. intros T1 T2 H tr. symmetry. apply H. Qed.
 
 Lemma trace_equiv_trans : forall T1 T2 T3, trace_equiv T1 T2 -> trace_equiv T2 T3 -> trace_equiv T1 T3.
 Proof. intros T1 T2 T3 H1 H2 tr. rewrite (H1 tr). apply H2. Qed.
-(* port727 (a worker, merge3 CONFLICT resolved): the donor's port; our only edit was ACFG -> alloc_forced_cfg. *)
 
 Theorem runs_of_trees_gen :
   forall {RS RT : Type}
@@ -598,9 +570,3 @@ Proof.
               (valid_input_either_of_valid_input _ Hvi)) as ((HerrS & _ & _) & (HerrT & _ & _) & Htr).
   split; [exact HerrS|]. split; [exact HerrT| exact Htr].
 Qed.
-
-
-
-
-
-

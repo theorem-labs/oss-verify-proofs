@@ -4,9 +4,10 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YC85.v for libreac/fuzz_boxreg's program walk (as fuzz_identity's lib/A/Prog/YC85.v, carries it): the listing's names are bsym; module paths changed. No image numeral occurs in this file. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/A/Prog/YC85.v, with its module paths and module names changed; 313 of its 404 lines of code are new or changed and 320 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its line references point at the lines they name, or name what they cite: one that named another line, into Reusable/YGCalloc.v, whose comment lines this change also moved, is corrected, and it and the one into Reusable/YG0d.v now name what they cite in place of a line number; the carried 2026-10 line that says the file was copied from cgif_file_fuzzer's YC85.v for libreac/fuzz_boxreg's program walk describes fuzz_boxreg's lib/A/Prog/YC85.v, which the line after it names as this file's source: the code of this file names no bsym and holds numerals of this image, such as LF_FREE_RAS and LF_CALLOC_RAS. The head comment gives op_read's two free calls at 0x83754 and 0x8375c, where it gave the addresses of the moves before them; the comments name lib/A/Rt/LinkMallocDepotCalloc.v as the file of acalloc04_rule_d and no longer call the _w rules or the two trace hypotheses other declarations text for text; the comment on afree04_rule_of_w now says that each of the two free _w rules gives the frame's rule and that no lemma gives acalloc04_rule from acalloc04_rule_w, where it said that each _w rule gives the frame's rule. *)
 (* LLVMFuzzerTestOneInput on image A: the allocator calls of its walk that are RAW allocator rules (not an own
    allocating callee's contract), shared by the walk's phases (one file, by ruling).
-   The sites: free at 0x82e6c / 0x82e74 (op_decide), 0x83750 / 0x83758 (op_read), 0x838d8 (op_write), 0x83b88 /
+   The sites: free at 0x82e6c / 0x82e74 (op_decide), 0x83754 / 0x8375c (op_read), 0x838d8 (op_write), 0x83b88 /
    0x83b90 (the exit); calloc at 0x82c74 / 0x82c84 (the set-up).
 
    1. THE RULES WITH THE IO AND DEPOT CLAUSES (open item W1). The frame's journal-level rules (lib/Reusable/YC5d.v
@@ -14,9 +15,9 @@
       cannot carry the bound lf_jbk states on the depot's wild part (YG01.v wild_part) across them; nor of the
       model's descriptors and file system, which lf_jbk carries too. `afree04_rule_w`, `afree_null04_rule_w` and
       `acalloc04_rule_w` are the three rules, premises unchanged, with two more LAST post clauses, in the form the
-      malloc depot states them (lib/A/Rt/LinkMallocDepot.v afree04_rule_d / afree_null04_rule_d /
-      acalloc04_rule_d, agreed 2026-10-30; amalloc04_rule_d there is the malloc twin):
-      - `same_io mdc md2` (YG0d.v:37): the realization every rule is proved from gives it (YG0d.v acall_post, which
+      malloc depot states them (lib/A/Rt/LinkMallocDepot.v afree04_rule_d / afree_null04_rule_d, LinkMallocDepotCalloc.v
+      acalloc04_rule_d, agreed 2026-10-30; amalloc04_rule_d in LinkMallocDepot.v is the malloc twin):
+      - `same_io mdc md2` (YG0d.v): the realization every rule is proved from gives it (YG0d.v acall_post, which
         malloc_leaf and the free / calloc posts carry; YCbq.v aj_free_at_io keeps it for free), the frame's rules drop
         it;
       - `depot_step (call_trace lyc pc0 regsT ch) (st_depot Sc) (st_depot S2)` (YGwildCount.v): the depot is kept,
@@ -35,8 +36,8 @@
       pc0, cut at kUnwindMax, YG00.v:375 unwind_of_chain; call_trace0_unwind is the exact equation). The named
       Section hypotheses a walk takes are `lf_trace_free B` (the seven free sites LF_FREE_RAS, pc0 =
       pc_free_ra0 (as_code B)) and `lf_trace_calloc B pc0` (the two calloc sites LF_CALLOC_RAS, pc0 = the calloc
-      interceptor's own return address, 0x545a0 on image A, lib/A/DecodeCalloc.v DEC_A_calloc_ra0). Both are, text
-      for text, lib/A/ACejSites.v llvmf_site_in at `as_universe B = Tfib_univ` and `pc_free_ra0 (as_code B) =
+      interceptor's own return address, 0x545a0 on image A, lib/A/DecodeCalloc.v DEC_A_calloc_ra0). Both follow
+      from lib/A/ACejSites.v llvmf_site_in at `as_universe B = Tfib_univ` and `pc_free_ra0 (as_code B) =
       0x5420c` (the start-up files; the top discharges them there).
    4. THE CHAIN AT A SITE OF LLVMFuzzerTestOneInput (lf_site_chain, over LLVMFuzzerTestOneInputDefs.v): at every
       cut of the body, a call made with sp = s1 (or lower) and s0 = the entry sp has the frame chain `lf_chain cx`:
@@ -145,7 +146,7 @@ Context (SK : YI16.sink_head).
 
 (* ==========================================================================
    2. The three rules with the io and depot clauses (open item W1): the malloc depot forms
-      (lib/A/Rt/LinkMallocDepot.v afree04_rule_d / afree_null04_rule_d / acalloc04_rule_d), text for text
+      (lib/A/Rt/LinkMallocDepot.v afree04_rule_d / afree_null04_rule_d, LinkMallocDepotCalloc.v acalloc04_rule_d)
    ========================================================================== *)
 Section r.
 Variable segs : list Segment.
@@ -202,7 +203,7 @@ acall_kept segs B lyc Sc W memT W2 mem2 (sp0 + o - ASTACK) (sp0 + o) (fun _ => F
 mo_le MT Sc S2 (mo_free MT) /\
 same_io mdc md2 /\ depot_step (ctr lyc (pc_free_ra0 code) regsT ch) (st_depot Sc) (st_depot S2)).
 
-(* YGCalloc.v:258 acalloc04_rule at the walk's journal (YCbq.v ajournal, acall_kept) and meter, and the two
+(* YGCalloc.v acalloc04_rule at the walk's journal (YCbq.v ajournal, acall_kept) and meter, and the two
    clauses *)
 Definition acalloc04_rule_w (pc pc0 cmax cdepth : Z) : Prop :=
 forall W regsT memT STK sp0 FP ly S W0 mem md own lyc Sc mdc k nm sz (o : Z) raw ch,
@@ -228,7 +229,7 @@ acall_kept segs B lyc Sc W memT W2 mem2 (sp0 + o - ASTACK) (sp0 + o) (fun a => r
 mo_le MT Sc S2 (mo_malloc MT (nm * sz)) /\
 same_io mdc md2 /\ depot_step (ctr lyc pc0 regsT ch) (st_depot Sc) (st_depot S2)).
 
-(* each _w rule gives the frame's rule *)
+(* each of the two free _w rules gives the frame's rule; no lemma gives acalloc04_rule from acalloc04_rule_w *)
 Lemma afree04_rule_of_w : afree04_rule_w -> afree04_rule segs B MT.
 Proof.
   intros R W regsT memT STK sp0 FP ly S W0 mem md own lyc Sc mdc k pa n o raw ch

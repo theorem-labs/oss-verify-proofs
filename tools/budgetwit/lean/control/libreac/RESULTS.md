@@ -2,8 +2,8 @@
 
 ## Reference and result
 
-The reference is branch `lean/libreac` at commit
-`b0aef8518ca2a9313b20a19284d6ff1e07eb632b`.
+The reference is branch `lean/libreac` at its commit of 2026-11-08 04:01 UTC, the merge of
+pull request #2288 (libreac comment series 4 v4).
 
 The seven requested files total **4,272 lines** on that ref. The 4,858-line / nine-file number
 in the original hand-build record includes a larger set than these seven files.
@@ -53,7 +53,7 @@ One regeneration, measured with Bash's `time`, took `regeneration_elapsed_s=0.24
 recipe replay, not a fresh-harness proof-time measurement. The reference witness was already
 available while constructing this recipe. No new harness was proved in this exercise.
 
-**[INFERENCE] Planning estimate:** 1–3 agent-hours plus farm time for another harness with the
+**[INFERENCE] Planning estimate:** 1–3 agent-hours plus build-cluster time for another harness with the
 same YK15/AllocMode carrier, existing released walk proofs and straightforward non-allocation
 grant premises, versus the recorded 5.5 hours by hand for the reference libreac witness. This estimate covers choosing
 ranges and renames, supplying changed premises and a top-level witness, then checking types
@@ -115,16 +115,16 @@ All staging trees, generated outputs, logs and bytecode caches were outside the 
 in the scratch checkout. The recipe directory contains only the manifest, rename tables,
 fragments, counts and this report.
 
-## Farm control
+## Build-cluster control
 
 Green `lean-precheck` Job: **`libreac-lean-budgetwit-control-1108-055435-tn8t8`**.
 Unit label: `libreac__fuzz_knock`. Lean version: `4.34.0`.
 Packed tree: `7f5f88844260f6e3b10ce68c0e07b1dc1cc63cc380d5977c674f498483eadb78`.
-The package was a scratch directory, so the farm records `commit=none, dirty=1`; source
+The package was a scratch directory, so the build cluster records `commit=none, dirty=1`; source
 provenance is the fetched ref above and the manifest's pinned source hashes, not a claimed
 commit of these uncommitted edits.
 
-The submission used the existing farm driver, unchanged sizing, a successful server-side
+The submission used the existing build-cluster driver, unchanged sizing, a successful server-side
 Job dry run, then watched only `PodScheduled=False` pods until the pending gate cleared.
 Scheduled Pending pods with running init containers did not block it. The staging script
 used the existing `libreac-farmbuild.sh` driver with `PKG` set to the scratch Lake package,
@@ -157,7 +157,7 @@ smoke_rc=0
 ```
 
 All 48 discharged-type comparisons ran successfully: 42 `equal`, six `extra_grant`.
-The proof modules and axiom/kernel verdicts were restored from the same-byte farm ledger;
+The proof modules and axiom/kernel verdicts were restored from the same-byte build-cluster ledger;
 **this run did not perform a fresh 1,113-module axiom or kernel replay**. The elaborator probe
 and its negative controls ran afresh in the preserved layout smoke phase. Each of
 `usage_never_refused`, `plain_budget_witness` and `plain_halts_not_vacuous` printed exactly:
@@ -172,7 +172,7 @@ Job `libreac-lean-budgetwit-control-1108-055435-tn8t8` established the recorded 
 build, cached axiom/kernel verdicts and fresh type-comparison smoke results above.
 The final emitted probe was byte-compared with this run's probe input and matched.
 
-Three preceding Jobs were red while developing the control: `053936-5skvs` (the farm's
+Three preceding Jobs were red while developing the control: `053936-5skvs` (the build cluster's
 import scanner treated the redundant `import Lean` as a package target), `054237-lckc4`
 (the original emit-nil theorem was named `realizes_emit_nil`, not `rz_emit_nil`), and
 `055017-jf7m9` (`mkArrow` in the negative-control code is monadic). Their full Job names have
@@ -183,7 +183,7 @@ in the external scratch directory. Pending-only submit attempts were not treated
 ## Time spent
 
 From the first recorded clock (`2026-11-08T05:28:14+00:00`) through the green control and final
-checks (`2026-11-08T06:00:03.189023+00:00`): **0.530 worker wall-hours**, including farm waits.
+checks (`2026-11-08T06:00:03.189023+00:00`): **0.530 worker wall-hours**, including build-cluster waits.
 This is one worker's elapsed time; the peer review was not separately metered. It is not a
 measurement of proving a previously unseen harness, which is why the 1–3-hour estimate above
 is marked as an inference.

@@ -24,7 +24,7 @@ Directories with neither MANIFEST.md nor MANIFEST (their files are in no slice):
 | `core-reloc-A/got-cells.tsv` | `2fa1c7d8ced2ebc4c7a7aa912ac44824fc15a935f67cf17863c30d800e6ec630` |
 | `core-reloc-A/image-derived-counts.tsv` | `e89be272ca5d89c9b797869feb426ee7536d004ef00766130f2349bc15b72738` |
 | `core-reloc-A/measurements.txt` | `36d47ce5b0b8381952f4a6cb378c59dc2f06d20a1b1242dd2647bbbeee61730c` |
-| `core-reloc-A/per-file.tsv` | `b7a704fff0c592ae425c837328ed82b8f14a053880a048fce1b752d320e59af1` |
+| `core-reloc-A/per-file.tsv` | `8ea94f2783d0c2916a0b0bcceecf434af82c504f1340eb0d4411e1d937c71a1e` |
 | `core-reloc-A/port_addr_check.tsv` | `c7cdd4f47f8b6bc3ea48735a441f6d7af3caddf6973068aa177fd4bfe41ce0fe` |
 | `core-reloc-A/portcore-d9e0589898fd-check.txt` | `f8092b5ac6dac99ea46aab97cc8eb1298d43fc25e8acbf17385b61208db377f4` |
 | `core-reloc-A/roundconst-v2.tsv` | `38af094a15405f723d447e401229f4b6b1a46595fa840fdc6938982ee193c171` |
@@ -34,9 +34,9 @@ Directories with neither MANIFEST.md nor MANIFEST (their files are in no slice):
 | `core-reloc-B/class5-check.tsv` | `1040407c0915d8e181cbbec6a93ac1d6d976644a0f7a75d5a42751e71b67d2bd` |
 | `core-reloc-B/codeptr-findings.tsv` | `30be4554ead4285f1b2bbc0d19ba4328cfd470ab757eef51b369f7f641b16031` |
 | `core-reloc-B/comments-restored.tsv` | `cf67f3e96a777282b14871933b0d0d33fdb28976c4e6383cc186ad5485cd43fb` |
-| `core-reloc-B/crosscheck-alreloc-a5c53bb2bed4.tsv` | `9566755dd9e59673729011c5ff4e01859b689c3347efcd7c7534edb233e2e659` |
+| `core-reloc-B/crosscheck-alreloc-a5c53bb2bed4.tsv` | `d166fec2fe38e18a7aa467a2b9c8e170f6ee4337f0aa1ac57a5deadc03ad7c68` |
 | `core-reloc-B/decisions.tsv` | `3f1eac93a64886d82b646db40de71d7b6b5ab7c60eaeb0ec7bac647cee48399e` |
-| `core-reloc-B/files.tsv` | `3791cbf05cfa1f0e75362ee417de057fcb7b94ff91e6d3e600b0ddbbf18fd427` |
+| `core-reloc-B/files.tsv` | `03490760da2eb25c068c02fbd275a3e95f63f27b46b5f1ae0a32bf63ee0f6426` |
 | `core-reloc-B/got-cells.tsv` | `46da3d10dfa4c294359d69220d449d7a96527e7f6bc51a026e4c4fb152cc3664` |
 | `core-reloc-B/got-converse.tsv` | `aba55651ec6a7088b19c3bf8bfe3c34043b489c95b1e22a76709f9f3c1997e09` |
 | `core-reloc-B/image-derived-counts.tsv` | `e8806187d15a6e3800ab7a99396134ba70fe6dc8aaea111c24b5bac4abdfcbdd` |

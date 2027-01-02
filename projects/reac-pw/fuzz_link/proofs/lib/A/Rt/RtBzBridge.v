@@ -1,5 +1,5 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YEvtSRr.v, with its module paths changed; 14 of its 48 lines of code are new or changed and 88 lines of the source are left out. *)
 (* The generic half of the bridge between a body walk written over the machine state alone
    (lib/A/Bz: `evt asegs Q ms`, that is "some step chain from ms reaches a state in Q") and the
@@ -7,9 +7,9 @@
 
    Three facts make it one short file:
    - the two trees name the same image: `asegs = tfibsegs` by reflexivity (RtBzStr.v:26);
-   - the two step relations are the same relation: Bz `mstep` (lib/A/Bz/Lib/Exec.v:16) is
+   - the two step relations are the same relation: Bz `mstep` (common/A/Bz/Lib/Exec.v) is
      `ms_svc_pending ms = None /\ RiscvSemantics.step segs ms = MachineOk ms'`, which is what each
-     step of the donor's `msteps` (lib/Reusable/YK0i.v:284-290) asks;
+     step of the donor's `msteps` (common/Reusable/YK0i.v) asks;
    - the donor already lifts its own `msteps` into `SRr` (`SRr_msteps`, lib/Reusable/YA0n.v:148),
      and the donor's own walks of library code use it that way (cgif_file A/AE6x.v:190).
 

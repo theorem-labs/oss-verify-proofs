@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD1l.v, with its module paths changed, names kept (TfibSyms) and its addresses moved to libreac/fuzz_scene's ASan build. *)
-(* Modified by Theorem Labs, 2026-10: by h-rw-pre-6, file_is_img's R_A3 window is scene's [654472, 655312) (R_A3 of the generated AD2j / YD2j, 840 bytes), not cgif's upper bound 665712 (cgif's .data end / old_tz_size). *)
+(* Modified by Theorem Labs, 2026-10: by a Theorem Labs lane, file_is_img's R_A3 window is scene's [654472, 655312) (R_A3 of the generated AD2j / YD2j, 840 bytes), not cgif's upper bound 665712 (cgif's .data end / old_tz_size). *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AD1l.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_role's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the channel-reader premise). *)
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require YZ00.

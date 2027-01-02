@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from projects/libreac/fuzz_scene/proofs/lib/A/AD1r.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to libdiginet/fuzz_codec's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/AD1r.v of this library by derive_y.py: module names A.Axyz -> AU.Yxyz, addresses moved from libdiginet/fuzz_codec's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/AD1r.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput and its premises; the top-anchored stack strings; the CONFIG_RSEQ auxv layout; the channel-reader premise of fdchan). *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -19,6 +21,7 @@ Unset Lia Cache. Unset Nia Cache.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.AU Require Import YD21 YD25 YD23 YD2h YD1w YD2f YD2b YD2g YD1s YD2c YD2d YD29 YD2e.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YO05 YO09 YO06 YO01.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
 Definition RA_EMITC : Z := 0x808a8.
@@ -91,6 +94,8 @@ Lemma S_VPr_eq : S_VPr = mkSS RA_EMIT (sr_sets (ss_regs S_VP) ([(10%bv, SLit 2)]
 Proof. vm_compute. reflexivity. Qed.
 Lemma S_LR_eq : S_LR = mkSS RA_LLVMF (sr_sets (ss_regs S_L) ([(10%bv, SLit 0)] ++ junk_upd K_LR CLOB')) L_mem None (ss_facts S_L).
 Proof. vm_compute. reflexivity. Qed.
+(* from here on: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma rsFQ_eq : rsFQ = tl L_mem0 /\ ss_mem S_XM = WIN (-208) :: rsFQ /\ ss_mem S_FQr = WIN (-208) :: rsFQ /\ concat XM_pieces = CM_mem
 /\ tl (ss_mem S_FQ) = tl L_mem0 /\ tl (ss_mem S_VP) = tl L_mem0 /\ tl (ss_mem S_L2) = tl L_mem /\ ss_mem S_BR = ss_mem S_VP /\ ss_mem S_FQ = ss_mem S_VP
 /\ ss_mem S_LR = L_mem /\ ss_mem S_L = L_mem.

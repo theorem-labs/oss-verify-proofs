@@ -10,7 +10,7 @@
    ef7c8ca98529; S7a_WriterRet.v 8c237bd1fbb4): the ledger carries `most own`; fpre's last conjunct is frm_zero
    (FRM0-ENTRY); the text takes its consumer window prh_cons_from and its per-event live room prh_live_evs at entry
    (put's are supplied by S7a_WriterRet's prhWriter_cons_at / prhWriter_live_evs_at in ps_put_step), and posts the
-   FLOAT form fpostWFm with prh_granted (DEAD-PUTSTRING). THE FLOAT THREADING (WalkS7bR's internal file REFIT-WRITER.md): the
+   FLOAT form fpostWFm with prh_granted (DEAD-PUTSTRING). THE FLOAT THREADING (WalkS7bR's internal working note, not in this delivery): the
    record holds the ENTRY float state x_fx;
    the pre is stated at it (fpre (fx := x_fx X)), the final post ps_Qfin is the float form relative to it, and every
    join carries the CURRENT float state's relation (frm_zero of the current fx, fregs_kept_x (x_fx X) fx); the joins
@@ -217,7 +217,7 @@ destruct (aview_byte SEGS _ _ _ _ E6) as (_ & _ & _ & R6). destruct (aview_byte 
 lia.
 Qed.
 
-(* ---- PORT of cgif YC44.v:407-452 (origin/ossv/recipes): the listing engine WITHOUT shadow tokens, over YCbqG's
+(* ---- PORT of cgif YC44.v:407-452 (a working branch): the listing engine WITHOUT shadow tokens, over YCbqG's
    ajournal_x (journal step YCbqG.v SRr_chain_AJx). put_string's stores into its fake frame's shadow (the poisoning
    at A 0x88448-0x88468, 0x884ec, 0x885bc, 0x88644-0x88660) lie in the shadow span the token engine reserves, so those
    stretches run here; a stretch may end at a call (the post at the callee's entry, as YC80x's runner). ---- *)
@@ -487,7 +487,7 @@ Definition ps_uar_ok : Prop := (forall i, 0 <= i < 4 -> in_img SEGS (as_uar_cell
   (as_uar_cell B + 4 <= VAL (A_OBJ 12) \/ VAL (A_OBJ 12) + 8 <= as_uar_cell B).
 Hypothesis HOBJ : ps_objs_disj.
 Hypothesis HUARC : ps_uar_ok.
-(* the engine's / instance's side conditions of the frame-area step (YGcallSx.v Section x, owner c-omx-alloc) *)
+(* the engine's / instance's side conditions of the frame-area step (YGcallSx.v Section x, owner a Theorem Labs lane) *)
 Hypothesis segs_low : forall a, in_img SEGS a -> 0 <= a < kLowMemEnd.
 Hypothesis errno_low : api_env SEGS B.
 Hypothesis OWNLOW : ARx_owned_low_law SEGS B ARx.
@@ -515,8 +515,8 @@ Hypothesis HPAB : pa_lo = IMG_LO /\ pa_hi = IMG_TOP.
 Hypothesis PST_ok : forall a, Exists (in_zr a) (@prh_pst prh_img_A) ->
   in_img SEGS a /\ ~ Exists (in_zr a) (as_owned_static B) /\ ~ (as_errno B <= a < as_errno B + 4).
 Hypothesis HPSTRO : forall a, in_roP SEGS pa_relro_lo pa_relro_hi a -> ~ Exists (in_zr a) (@prh_pst prh_img_A).
-(* the memory invariant the walk carries: GENERIC (h-hpreset-7's 12:18Z ruling), instantiated once at the top as the
-   YAkMemnorm keep; the walk crosses calls, so it also takes srr_inv_call (YSRrMemnorm, h-w6u-pre) *)
+(* the memory invariant the walk carries: GENERIC (a Theorem Labs lane's 12:18Z ruling), instantiated once at the top as the
+   YAkMemnorm keep; the walk crosses calls, so it also takes srr_inv_call (YSRrMemnorm, a Theorem Labs lane) *)
 Variable Pm : (word -> option byte) -> Prop.
 Hypothesis PLAW : srr_inv_laws SEGS Pm.
 Hypothesis PCALL : srr_inv_call SEGS Pm.
@@ -1116,7 +1116,7 @@ Definition ps_wkeep (X : psx) (Wc : world SEGS) (memc : word -> option byte) : P
     aview SEGS (w_H Wc) memc a = aview SEGS (w_H (x_W X)) (x_mem X) a.
 
 (* the CURRENT float state (this Section's fx) against the entry's x_fx: the rounding mode is 0 and the callee-saved f
-   registers are the entry's (the internal file REFIT-WRITER.md's float-threading design, point 2); a float-changing call moves it to fx' *)
+   registers are the entry's (the internal working note's float-threading design, not in this delivery, point 2); a float-changing call moves it to fx' *)
 Definition ps_float (X : psx) : Prop := YK0o.frm_zero (@YK11.fp_csr fx) /\ fregs_kept_x (x_fx X) fx.
 (* what every join point carries about the current state (lyc Sc Hpc Wc memc mdc kc): the journal from the entry with
    the frame owned, the frame layout, the saved slots, the frame's flag-cell word, the string, the writer after the
@@ -2184,7 +2184,7 @@ Qed.
 End h.
 End f.
 End d.
-(* ---- the float state across a float-changing call (the internal file REFIT-WRITER.md's design, points 2-3): fregs_kept_x is reflexive
+(* ---- the float state across a float-changing call (the internal working note's design, not in this delivery, points 2-3): fregs_kept_x is reflexive
    and transitive (its definition, YCbqG.v:26), and a join's ps_common moves to the call's fx' once the float clause
    holds there (every other conjunct reads no float state). Stated after the Sections, generic in both float
    states. ---- *)

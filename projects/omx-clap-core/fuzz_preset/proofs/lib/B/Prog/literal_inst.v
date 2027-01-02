@@ -7,8 +7,8 @@
    alreloc of record c4338d099cfb8025 (moved: one comment numeral below, by a resolve line; the row is in the commit).
    The instance: B := YD2l.TfibB (image B's generated record, lib/Reusable/YD2l.v 95803a8b9493, the B' record,
    at this tree's base),
-   ARx := YG0ncf.ARcf (cp := CfParams_preset) rsegs TfibB (h-mani-a8's second allocator instance), HL := cf_head
-   CfParams_preset. The instance facts are h-rw-man-5's lib/B/PALibB.v (blob 5baa19c890f7, = a commit's; one text
+   ARx := YG0ncf.ARcf (cp := CfParams_preset) rsegs TfibB (a Theorem Labs lane's second allocator instance), HL := cf_head
+   CfParams_preset. The instance facts are a Theorem Labs lane's lib/B/PALibB.v (blob 5baa19c890f7, = a commit's; one text
    for every pin): LAWS := PALibB.exvi_eh_laws, PAL := PALibB.exvi_eh_palib, each closed there (exvi_eh_palib field by
    field by vm_compute at the B' record and the #102 listing PI_prog_B; exvi_eh_laws by YG0lawscf.AR_laws_ok_cf). These
    are the INSTANCE WITNESSES of the two image-fact premises of literal_holds (LAWS, PAL); no other image fact is a

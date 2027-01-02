@@ -314,7 +314,7 @@ getr regs 10 = w64 d -> getr regs 11 = w64 n -> getr regs 12 = w64 f ->
 1 <= n < 2 ^ 31 -> 0 < d -> 0 < f ->
 astr_at W mem f (printf_facts_c.pf_bytes fmt) ->
 printf_facts_c.pf_parse fmt = Some ps ->
-(* The four premises from `ps = ..` to `PF_GLOBALS_TOP <= d` NARROW the contract (a Theorem Labs lane's ruling, SNP-ROUTE.md
+(* The four premises from `ps = ..` to `PF_GLOBALS_TOP <= d` NARROW the contract (a Theorem Labs lane's ruling, a working note, not in this delivery
    section 7.5; the location premises on the same ground, 2026-10-30), in the text of a working branch
    lib/A/RT_pf_snp_srr.v asnprintf_realizes_xn, so that its proof plugs this contract by exact:
    - the pieces are reply's one format "%s %d ";

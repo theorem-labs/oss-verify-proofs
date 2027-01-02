@@ -1,7 +1,7 @@
 (* lib/B/Prog/bcmp_wrap_on.v -- route (C) (a Theorem Labs lane 09:20Z; a Theorem Labs lane wave L1, writer a Theorem Labs lane): the PROOFS of the `_on`
-   forms (statements in lib/B/Prog/bcmp_wrap_c_on.v) of bcmp_wrap_c.v's contracts. bcmp_wrap_c.v and bcmp_wrap_F.v stay byte-identical apart from comment text (bcmp_wrap.v is not in this delivery).
-   rule 24: no function proved here that is not already proved: bcmp_wrap's run is bcmp_wrap_F.v's, re-run with the
-   narrowed premise (projects/libreac/fuzz_ctrl/proofs/lib/B/Prog/bcmp_wrap_F.v:364-537, same script).
+   forms (statements in lib/B/Prog/bcmp_wrap_c_on.v) of bcmp_wrap_c.v's contracts. bcmp_wrap_c.v is byte-identical apart from comment words (bcmp_wrap.v and bcmp_wrap_F.v are not in this delivery).
+   rule 24: no function proved here that was not proved before: bcmp_wrap's run is bcmp_wrap_F.v's, re-run with the
+   narrowed premise (projects/libreac/fuzz_ctrl/proofs/lib/B/Prog/bcmp_wrap_F.v:364-537 of theorem-labs/oss-verify-proofs commit 1993f7b908b36a9ac1fcb4577d6ea3fa7fd1e147, same script; the line numbers of bcmp_wrap_F.v below are that file's).
 
    PRE: `shadow_rw m` -> `shadow_rw_on (bcmp_wrap_shadow_R L R N) m`. The run READS shadow only in the two ASan range
    checks (bcmp_wrap_F.v:451-455), one per string, each inside a Theorem Labs lane's sh_word_on region of that string (none when
@@ -238,3 +238,4 @@ Proof. exact (bcmp_wrap_contract_on_of_F_on bcmp_wrap_holds_F_on). Qed.
 
 Print Assumptions bcmp_wrap_holds_F_on.
 Print Assumptions bcmp_wrap_holds_on.
+(* Modified by Theorem Labs, 2026-12: the comment at the head says that bcmp_wrap_F.v is not in this delivery, and names the public commit that holds it. *)

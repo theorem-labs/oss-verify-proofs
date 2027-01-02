@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/jsoncons/fuzz_bigint/lib/L5TCopyS.v, with its module paths and module names changed; 722 of its 760 lines of code are new or changed and 210 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/reac_box_model_blockF.v, with its module paths and module names changed; 9 of its 45 lines of code are new or changed and 724 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/Prog/asan_stack_malloc_cF.v -- image A's FOOTPRINT contract of __asan_stack_malloc_<c>, STATEMENT ONLY
    (route (C) wave, a Theorem Labs lane 11:50Z; writer a Theorem Labs lane). Before this file the only generic text was the local copy
    in lib/A/Prog/reac_ctrl_parseF.v (a version not in this delivery), whose comment says the unit's own is to be published; this is it.
@@ -25,7 +26,7 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState Mem Exec Frame.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import asan_stack_malloc_c ImgBounds.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import A.Prog.asan_stack_malloc_c B.Prog.ImgBounds.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import ExecF.
 Import ListNotations.
 Open Scope Z_scope.

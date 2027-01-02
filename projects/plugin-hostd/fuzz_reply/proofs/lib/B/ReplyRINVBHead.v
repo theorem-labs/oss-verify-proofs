@@ -42,7 +42,7 @@
    proved as A's RI_*_holds over lib/B/ReplyRINVB.v's fr_RINV. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* proves no function (rule 24; kind: model rules): six of image B top_x's RINV obligations at RINV := ReplyRINVB.fr_RINV
-   (row G-BRI-head; B-TOPX-OWNERS.md (sha256 705727227472; internal record) rows 51, 53, 59, 60, 61, 62).
+   (row G-BRI-head; a working note, not in this delivery (sha256 705727227472; internal record) rows 51, 53, 59, 60, 61, 62).
    Each `_b` lemma states, token for token, the Section hypothesis of the same name in lib/B/ReplyBTop.v
    (a working branch, :100, :101, :105-108), each for every rc and fx:
      RI_src_b     : ReplyBTop.v :100 (B top_x RI_src,     Btop:321)

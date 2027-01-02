@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: module paths changed to omx-clap-core fuzz_manifest (copied from cgif_file_fuzzer, no other change). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack). *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -18,7 +19,7 @@ Open Scope Z_scope.
    (theories/Common/CatExec.v:304).  Its first argument is the stack VMA's END, not [sp]: at this
    revision the strings sit at the TOP of the block, above the AT_RANDOM bytes and the
    arch_align_stack pad (CatExec.v:403-415).  The already-ported twin in this tree is
-   Reusable/YN3e.v:91, which passes (ed_top rnd) (in_argv inp) (in_envp inp) (in_execfn inp). *)
+   Reusable/YN3e.v:95, which passes (ed_top rnd) (in_argv inp) (in_envp inp) (in_execfn inp). *)
 Definition envp_words (top : word) (argv envp : list (list byte)) (execfn : list byte) : list word :=
 fst (string_addrs (cat_env_base top argv envp execfn) envp) ++ [Z_to_bv 64 0].
 Definition envp_block (top : word) (argv envp : list (list byte)) (execfn : list byte) : list byte :=

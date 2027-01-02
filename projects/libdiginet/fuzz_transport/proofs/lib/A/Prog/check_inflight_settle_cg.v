@@ -66,7 +66,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require diginet_sessi
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require TWorld TCb.
 Import ListNotations.
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
 Module LSD := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog.diginet_session_deadline_cg.

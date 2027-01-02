@@ -1,9 +1,11 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Spec.StrBytes and 5 other modules in place of removed files with the same code. *)
 From Stdlib Require Import ZArith NArith Arith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Tac Bytes.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Spec Require Import StrFun StrStr StrBytes TwoWay TwSearch TwMaxSuf.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import StrFun StrStr StrBytes TwoWay TwSearch TwMaxSuf.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Prog Require Import twoway_strstr_c memcmp_c memcmp twoway_loops_c twoway_loops TwFrame1 TwFrame2 TwFrame3 TwSetup_c.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require TacDiet2.
 Local Ltac OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib.Step.transport_chunks segs m a bs ::= OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib.TacDiet2.diet_transport_chunks segs m a bs.

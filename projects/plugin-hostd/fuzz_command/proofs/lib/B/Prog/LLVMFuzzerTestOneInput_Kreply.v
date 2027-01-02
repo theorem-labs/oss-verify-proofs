@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the first step of segment K of LLVMFuzzerTestOneInput's ASan+UBSan walk (plugin-hostd/fuzz_command image B, 0x86a04 `add s7,s3,s4`, 0x86a08 `sub s8,s6,s4`, 0x86a0c `addi a0,sp,120`, 0x86a10 `jal check_reply`, up to the return point 0x86a14): check_reply returns at an FP state of its own (apost_baseF), so the call goes through PaFx.v's cl_callSF and srr_after_callF and the cut after it is applied at the returned FP state; the B twin of lib/A/Prog/LLVMFuzzerTestOneInput_Kreply.v, in the form of proofs/cgif/cgif_file_fuzzer/lib/A/ACh2.v:122-290 and A/ACh1.v:114-226 (a program call through cl_callS over the callee's contract, the callee's premises discharged at the call state, the next point's statement applied at the call's post state). Proves no function (kind: segment lemma). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -11,16 +12,16 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01 YP0i YCbn.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN3v YI04 YI09 YI08 YI0n YI0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d YCbq.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaRun PaShadow CmdSyms CmdList CmdPa.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-PaJournal CmdPaLib PaSB PaDenot.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdBase.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaRun A.Prog.PaShadow B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+A.Prog.PaJournal B.Prog.CmdPaLib A.Prog.PaSB A.Prog.PaDenot.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.CmdBase.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YI16 YE00 YI00 YC5d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaCall PaCallPg PaArt PaNoChain PaFx.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YM05.
@@ -28,10 +29,10 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv CommandModel.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YCfn YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdRep CmdObj CmdRo CmdRecFacts.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-sup_reply_code_c check_reply_answer_c check_reply_c check_arity_c check_words_c check_refusal_c
-check_round_trip_c verbs_receive_c LLVMFuzzerTestOneInput_c
-LLVMFuzzerTestOneInput_defs LLVMFuzzerTestOneInput_Kcut LLVMFuzzerTestOneInput_Karity_s1 HarnessPropsA HarnessPropsABridge.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+B.Prog.sup_reply_code_c B.Prog.check_reply_answer_c B.Prog.check_reply_c B.Prog.check_arity_c B.Prog.check_words_c B.Prog.check_refusal_c
+B.Prog.check_round_trip_c B.Prog.verbs_receive_c B.Prog.LLVMFuzzerTestOneInput_c
+B.Prog.LLVMFuzzerTestOneInput_defs B.Prog.LLVMFuzzerTestOneInput_Kcut B.Prog.LLVMFuzzerTestOneInput_Karity_s1 A.Prog.HarnessPropsA B.Prog.HarnessPropsABridge.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require SlotSpec HarnessProps.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Spec Require StrFun.
 Import ListNotations.
@@ -112,14 +113,14 @@ Variable MT : ameter_ops.
 #[local] Notation RHI := CMD_RHI.
 (* the callee's statement, exactly LLVMFuzzerTestOneInput_c.v's Section hypothesis (every FP state) *)
 Hypothesis HCHECK_REPLY : forall fx0 : YK11.FPState, @tcheck_reply_spec fx0 rc SK PI B MT.
-(* the per-binary facts, with the names of a Theorem Labs lane's RULING-STMT.md section 1 *)
+(* the per-binary facts, with the names of a Theorem Labs lane's working note, not in this delivery, section 1 *)
 Hypothesis LAWS : AR_laws SEGS B.
 Hypothesis HB : CmdBSyms B.
 Hypothesis IMG : cmd_img_facts SEGS B.
 Hypothesis SIGP : cmd_sig_prog.
 Hypothesis MTFL : ameter_fs_laws MT.
 (* every record fact this step needs is a lemma of lib/B/Prog/CmdRecFacts.v, closed over LAWS, HB and IMG
-   (RULING-STMT.md section 2.1), so this walk carries no record hypothesis. *)
+   (a working note, not in this delivery, section 2.1), so this walk carries no record hypothesis. *)
 
 Ltac lt_getr_loc := repeat first [ rewrite getr_same by reg_neq_tac | rewrite getr_other by reg_neq_tac ].
 

@@ -7,7 +7,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib Require Import AllocSlots Contract FrameAPI ZAllocator AgreeFrame AgreeShape ZTraceSpec.
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib Require AllocRoom.
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Prog Require QdiscSlot.
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U Require SlotAgree AgreeZlib Contract FrameAPI ZAllocator.
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib Require SlotAgree. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U Require AgreeZlib. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib Require Contract. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U Require FrameAPI ZAllocator.
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Prog Require QdiscSlotCF.
 Import ListNotations.
 Open Scope Z_scope.

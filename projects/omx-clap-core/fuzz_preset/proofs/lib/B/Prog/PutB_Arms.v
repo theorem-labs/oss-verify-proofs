@@ -30,6 +30,9 @@
    SRr and PutB.v lifts it.
    Numerals: indices DERIVED (PutB_Base.PK); 112 (LENGTH: put's frame); 64 / 65 / 66 / 70 (after-stretch / after-call
    atom indices, DERIVED); 4096, 2 ^ 28, 2 ^ 32, 2 ^ 46, 2 ^ 47, 2 ^ 64 (DERIVED bounds). *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia get only the facts that they need; lia and tauto get
+   no hypothesis where they need none. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -89,6 +92,8 @@ Section h.
 Variable B : asyms.
 Variable ARx : alayout -> astate -> list Z -> world SEGS -> (word -> option byte) -> Model -> Prop.
 Hypothesis PE : putb_env (SK := SK) B ARx.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Let LAWS : AR_laws_x SEGS B ARx cf_head := pe_laws B ARx PE.
 Let TL : PALib B := pe_tl B ARx PE.
 Let RUN := paj_run_x (SK := SK) (PL := PL_prog_B) (PI := PA) B (@prh_pst prh_img_B) ARx LAWS.
@@ -366,10 +371,11 @@ all: rewrite U12, U34 in Hc.
     aview SEGS (w_H W) M1 a = aview SEGS (w_H W) mem a).
   { intros a Ha Hout Hos. apply aview_eq_of.
     rewrite (HFr0 (Z_to_bv 64 a)), (HFr (Z_to_bv 64 a)); [reflexivity | |];
-    rewrite unsigned_lit_small by lia; intros (r & Hr & Hra');
+    rewrite unsigned_lit_small by (clear - Ha; lia); intros (r & Hr & Hra');
     match type of Hr with In _ ?rs => let v := eval vm_compute in rs in change rs with v in Hr end;
     repeat (destruct Hr as [<- | Hr];
-      [cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hra'; rewrite ?Usp, ?Uo in Hra'; lia | ]);
+      [cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hra'; rewrite ?Usp, ?Uo in Hra'; (clear - Hout Hra' Hos; lia)
+      | ]);
     destruct Hr. }
   assert (KLOW : forall a, 0 <= a < YM05.alloc_ceiling -> aview SEGS (w_H W) M1 a = aview SEGS (w_H W) mem a)
     by (intros a Ha; apply KEEP; lia).
@@ -411,7 +417,7 @@ all: rewrite U12, U34 in Hc.
       [ cbn [nth put_saved];
         match goal with |- val_mem _ _ (spZ regs + ?od) _ (bv_unsigned (getr regs ?r)) =>
           let od' := eval vm_compute in od in let k := eval vm_compute in (Z.to_nat (bv_unsigned r)) in
-          change od with od'; apply (FR k r od'); [lia | reflexivity | cbn; tauto] end
+          change od with od'; apply (FR k r od'); [(clear; lia) | reflexivity | cbn; (clear; tauto)] end
       | ]).
     lia. }
   (* the struct: buf, len, cap, failed = 0 *)
@@ -450,7 +456,8 @@ all: rewrite U12, U34 in Hc.
     { intros x Hx. pose proof (put_shadow_low x ltac:(lia)). rewrite KLOW by lia. reflexivity. }
     apply (range_addressable_sub _ _ buf (WriterApp.w_cap st)); [exact Bra | lia | lia]. }
   assert (Hhull_d : 0 < n -> shadow_hull_vis (aview SEGS (w_H W) M1) (buf + len) n).
-  { intros Hn1 s0 Hs0. pose proof (put_hull_low (buf + len) n s0 ltac:(lia) Hn1 ltac:(lia) Hs0).
+  { intros Hn1 s0 Hs0. pose proof (put_hull_low (buf + len) n s0 ltac:((clear - Hb1 Hch0; lia)) Hn1
+  ltac:((clear - HCV Hc Hb2; lia)) Hs0).
     rewrite KLOW by lia. exact (put_hull_sub _ buf (WriterApp.w_cap st) (buf + len) n Bhull ltac:(lia) ltac:(lia) Hn1 s0 Hs0). }
   (* the source [s, s + n): read-only, addressable, apart from the destination *)
   assert (Hsc : s + n <= YM05.alloc_ceiling) by lia.
@@ -462,8 +469,9 @@ all: rewrite U12, U34 in Hc.
   { eapply (range_addressable_agree (aview SEGS (w_H W) mem)); [|exact Sra].
     intros x Hx. pose proof (put_shadow_low x ltac:(lia)). rewrite KLOW by lia. reflexivity. }
   assert (Hhull_s : 0 < n -> shadow_hull_vis (aview SEGS (w_H W) M1) s n).
-  { intros Hn1 s0 Hs0. pose proof (put_hull_low s n s0 ltac:(lia) Hn1 ltac:(lia) Hs0).
-    rewrite KLOW by lia. exact (Shull Hn1 s0 Hs0). }
+  { intros Hn1 s0 Hs0. pose proof (put_hull_low s n s0 ltac:((clear - S4096; lia)) Hn1 ltac:((clear - HCV Hsc; lia))
+  Hs0).
+    rewrite KLOW by (clear - HCV H; lia). exact (Shull Hn1 s0 Hs0). }
   (* the tail at wle' segs RZ_cf: the plain journal lifted (wle_wle') *)
   pose proof (ajournal_xwR_mono (SK := SK) SEGS B (@prh_pst prh_img_B) ARx (@wle SEGS) (wle' SEGS RZ)
     (wle_wle' SEGS RZ) _ _ _ _ _ Hp _ _ _ _ _ _ _ _ _ _ _ _ HJ) as HJR.
@@ -471,7 +479,8 @@ all: rewrite U12, U34 in Hc.
   apply (putb_tail B ARx PE P PLAW PCALL ly S Hp W regs mem md d o s n buf len (WriterApp.w_cap st)
     (prhWriter_cfp o buf (WriterApp.w_cap st))
     ly S Hp W R1 M1 _ _ _ HJR HPM Hra Hgp Htp Hal16 Hd0 Hd16 Hol Hoh Ho8 Hsp1 R8 R9 R18 R23 R19 R22 R24 R3 R4 Hsv
-    W0 W8 W16 W24 Hcr ltac:(lia) HWK HFPo ltac:(lia) ltac:(lia) ltac:(lia) Hamr_d Hawr_d Hra_d Hhull_d S4096 Hsc Samr
+    W0 W8 W16 W24 Hcr ltac:((clear; lia)) HWK HFPo ltac:((clear - HWMAX Hn0; lia)) ltac:((clear - Hb1 Hch0; lia))
+    ltac:((clear - Hc Hb2; lia)) Hamr_d Hawr_d Hra_d Hhull_d S4096 Hsc Samr
     Hsvis Hdisj Hra_s Hhull_s).
   (* the post: the capacity is unchanged, the text grows by bs, the ledger is the entry's over the new bytes *)
   intros regs' mem' md' k' HJ' HPM' Hkeep' Hcopy' Hnul' V0' V8' V16' V24'.
@@ -499,8 +508,9 @@ all: rewrite U12, U34 in Hc.
     - apply (put_bytes_keep W mem M1 buf _ Hba). intros j Hj. apply KLOW. lia.
     - eapply (range_addressable_agree (aview SEGS (w_H W) mem)); [|exact Bra].
       intros x Hx. pose proof (put_shadow_low x ltac:(lia)). rewrite KLOW by lia. reflexivity.
-    - intros s0 Hs0. pose proof (put_hull_low buf (WriterApp.w_cap st) s0 ltac:(lia) ltac:(lia) ltac:(lia) Hs0).
-      rewrite KLOW by lia. exact (Bhull s0 Hs0).
+    - intros s0 Hs0. pose proof (put_hull_low buf (WriterApp.w_cap st) s0 ltac:((clear - Hbr; lia))
+    ltac:((clear - Hcr Hcap0; lia)) ltac:((clear - HCV Hb2; lia)) Hs0).
+      rewrite KLOW by (clear - HCV H; lia). exact (Bhull s0 Hs0).
     - apply (put_bytes_keep W mem M1 s bs Sba). intros j Hj. apply KLOW. lia.
     - lia.
     - rewrite <- Hlen_def, Hn. exact Hkeep'.
@@ -741,20 +751,21 @@ lazymatch type of HSX with ?T -> _ => assert (HRKX : T) by
    [ eapply (region_kept_stack_sub_xR (SK := SK) SEGS B (@prh_pst prh_img_B) ARx (wle' SEGS RZ) E2 STK_fuzz_realloc _ _
        ly S Hp W
        (ms_mem MSC) _ ly2 S2 Hp2 W2 mem2 md2 k1 2%nat (-112) 0 (-112) 0 _ (spZ regs) (STK_put + d) (spZ regs + d) _
-       ly S Hp W mem md [] _ HJin HJ2 Usp2); lia
+       ly S Hp W mem md [] _ HJin HJ2 Usp2); (clear - HKs Hd0; lia)
    | eapply (region_kept_stack_sub_xR (SK := SK) SEGS B (@prh_pst prh_img_B) ARx (wle' SEGS RZ) E2 STK_fuzz_realloc _ _
        ly S Hp W
        (ms_mem MSC) _ ly2 S2 Hp2 W2 mem2 md2 k1 10%nat 0 32 0 32 _ o (STK_put + d) (spZ regs + d) _
-       ly S Hp W mem md [] _ HJin HJ2 Uo2); lia ]) end.
+       ly S Hp W mem md [] _ HJin HJ2 Uo2); (clear - Hol HKs Hoh; lia) ]) end.
 specialize (HSX HRKX); clear HRKX; rewrite <- restrict_mkst_fx in HSX.
 remember (havoc E2 66 (map (getr regs2) CLOB)) as E3 eqn:HE3 in HSX.
 assert (HEI3 : img_env VAL A_LIM E3) by (rewrite HE3; apply img_env_havoc; [exact HEI | cbv; lia]).
 assert (OLD3 : forall kk, (kk < 66)%nat -> ew E3 kk = ew E2 kk) by (intros kk Hk; rewrite HE3; apply ew_havoc_old; exact Hk).
 assert (SHOK3 : sh_ok SEGS put_Bx put_SH E3 (mrestrict (w_H W2) mem2))
   by (apply (put_shok B ARx PE E3 ly2 S2 Hp2 W2 mem2 md2 o HAR2);
-      [ rewrite OLD3, OLD2 by lia; exact E32
-      | rewrite OLD3, OLD2 by lia; exact E10
-      | rewrite ?Eslo2; lia | rewrite ?Eshi2; lia | lia | lia ]).
+      [ rewrite OLD3, OLD2 by (clear; lia); exact E32
+      | rewrite OLD3, OLD2 by (clear; lia); exact E10
+      | rewrite ?Eslo2; (clear - Hol Hslo HKs; lia) | rewrite ?Eshi2; (clear - Hoh Htop2 Hdtop; lia) |
+      (clear - HCO1; lia) | (clear - Hoh H47 Htop2 Hdtop; lia) ]).
 assert (Usp3 : bv_unsigned (ew E3 2) = spZ regs) by (rewrite OLD3 by lia; exact Usp2).
 assert (Uo3 : bv_unsigned (ew E3 10) = o) by (rewrite OLD3 by lia; exact Uo2).
 clear HS SHOK HJ HEI. rename HSX into HS. rename SHOK3 into SHOK. rename HJ2 into HJ.
@@ -764,7 +775,7 @@ destruct (put_realloc_cases B ARx PE rp_sm rp_x rp_os rp_H0 rp_i rp_hist buf (Wr
 all: psrr_branch_tok RUNIR BRR HS SHOK put_Bspan.
 all: match goal with Hb : branch_taken _ _ _ = _ |- _ => rename Hb into Hc0 end.
 all: assert (E370 : ew E3 70 = getr regs2 10) by (rewrite HE3; reflexivity).
-all: rewrite branch_eq_U, U_SOff, (U_lit E3 0 ltac:(lia)), E370, Z.add_0_r, zcanon_id in Hc0
+all: rewrite branch_eq_U, U_SOff, (U_lit E3 0 ltac:((clear; lia))), E370, Z.add_0_r, zcanon_id in Hc0
   by (unfold M64; apply u64_range).
 all: try solve [ destruct HNULL as (U0 & _); rewrite U0 in Hc0; discriminate Hc0
               | destruct HSUCC as (res & Ur & _ & Hr4 & _); rewrite Ur in Hc0; apply Z.eqb_eq in Hc0;
@@ -779,7 +790,8 @@ all: try solve [ destruct HNULL as (U0 & _); rewrite U0 in Hc0; discriminate Hc0
   apply (SRr_SRrG SEGS (wle' SEGS RZ) (wle_wle' SEGS RZ)).
   apply (RET W2 E3 _ _ _ _ HS eq_refl ltac:(vm_compute; reflexivity)). intros matR.
   assert (HAG : env_agree 32 (Ereg regs (put_extra buf len (WriterApp.w_cap st))) E3).
-  { split; [intros kk Hk; rewrite OLD3, OLD2 by lia; apply EL; unfold A_TEXT; lia | rewrite HE3, HE2; reflexivity]. }
+  { split; [intros kk Hk; rewrite OLD3, OLD2 by (clear - Hk; lia); apply EL; unfold A_TEXT; (clear - Hk; lia) | rewrite
+  HE3, HE2; reflexivity]. }
   assert (HP : aregs_preserved regs (ms_regs MSN)).
   { pose proof HS as HS'. unfold st_ok_pi in HS'.
     eapply (aregs_preserved_of_st_ok SEGS); [exact HS' | exact HAG | vm_compute; reflexivity]. }
@@ -805,20 +817,23 @@ all: try solve [ destruct HNULL as (U0 & _); rewrite U0 in Hc0; discriminate Hc0
   assert (D0 : forall (kx : nat) (wx : word), ew E3 kx = wx -> sv_denot E3 (SOff kx 0) = wx)
     by (intros kx wx Hk; cbn [sv_denot]; rewrite Hk, Z.add_0_r; apply Z_to_bv_bv_unsigned).
   assert (W0 : val_mem SEGS (mrestrict (w_H W2) (ms_mem MSN)) o 8 buf).
-  { pose proof (field_of_region SEGS E3 _ 10 o _ 0 32 0 32 0 8%N (SOff 33 0) buf HRS Uo3 ltac:(cbn; tauto)
-      ltac:(apply D0; rewrite OLD3, OLD2 by lia; exact E33) ltac:(cbn; lia) ltac:(cbn; lia)) as Hv.
+  { pose proof (field_of_region SEGS E3 _ 10 o _ 0 32 0 32 0 8%N (SOff 33 0) buf HRS Uo3 ltac:(cbn; (clear; tauto))
+      ltac:(apply D0; rewrite OLD3, OLD2 by (clear; lia); exact E33) ltac:(cbn; (clear - Hbr; lia))
+      ltac:(cbn; (clear; lia))) as Hv.
     rewrite Z.add_0_r in Hv. exact Hv. }
   assert (W8 : val_mem SEGS (mrestrict (w_H W2) (ms_mem MSN)) (o + 8) 8 len)
-    by exact (field_of_region SEGS E3 _ 10 o _ 0 32 0 32 8 8%N (SOff 34 0) len HRS Uo3 ltac:(cbn; tauto)
-      ltac:(apply D0; rewrite OLD3, OLD2 by lia; exact E34) ltac:(cbn; lia) ltac:(cbn; lia)).
+    by exact (field_of_region SEGS E3 _ 10 o _ 0 32 0 32 8 8%N (SOff 34 0) len HRS Uo3 ltac:(cbn; (clear; tauto))
+      ltac:(apply D0; rewrite OLD3, OLD2 by (clear; lia); exact E34) ltac:(cbn; (clear - Hlen; lia))
+      ltac:(cbn; (clear; lia))).
   assert (W16 : val_mem SEGS (mrestrict (w_H W2) (ms_mem MSN)) (o + 16) 8 (WriterApp.w_cap st))
     by exact (field_of_region SEGS E3 _ 10 o _ 0 32 0 32 16 8%N (SOff 35 0) (WriterApp.w_cap st) HRS Uo3
-      ltac:(cbn; tauto) ltac:(apply D0; rewrite OLD3, OLD2 by lia; exact E35) ltac:(cbn; lia) ltac:(cbn; lia)).
+      ltac:(cbn; (clear; tauto)) ltac:(apply D0; rewrite OLD3, OLD2 by (clear; lia); exact E35)
+      ltac:(cbn; (clear - Hcr; lia)) ltac:(cbn; (clear; lia))).
   assert (W24 : val_mem SEGS (mrestrict (w_H W2) (ms_mem MSN)) (o + 24) 4 1)
     by exact (field_of_region SEGS E3 _ 10 o _ 0 32 0 32 24 4%N (SLit 1) 1 HRS Uo3 ltac:(cbn; tauto)
       eq_refl ltac:(cbn; lia) ltac:(cbn; lia)).
   assert (KLOWN : forall a, 0 <= a < YM05.alloc_ceiling -> aview SEGS (w_H W2) (ms_mem MSN) a = aview SEGS (w_H W2) mem2 a)
-    by (intros a Ha; apply KEEPN; lia).
+    by (intros a Ha; apply KEEPN; (clear - HCV Ha HCSP Hol; lia)).
   (* the post: failed, text and capacity kept, the ledger counts the call *)
   exists ly2, S2, Hp2, (ms_regs MSN), (ms_mem MSN). eexists. exists (0 + k1).
   split.
@@ -830,7 +845,7 @@ all: try solve [ destruct HNULL as (U0 & _); rewrite U0 in Hc0; discriminate Hc0
   split.
   { intros a Ha Hnf.
     assert (Hos : ~ (o <= a < o + 32)) by (intros Ho; apply Hnf; exists (o, o + 32); split; [left; reflexivity | cbn; lia]).
-    rewrite KEEPN by lia. rewrite GIN by lia. apply KEEPC; lia. }
+    rewrite KEEPN by (clear - H47 Htop2 Hdtop HCV HCSP Ha Hos; lia). rewrite GIN by lia. apply KEEPC; lia. }
   split; [exact HP|].
   unfold putb_postP. split; [|exact HPM].
   unfold putb_post, tputP_Q. split; [exact HROOM2|].
@@ -850,7 +865,8 @@ all: try solve [ destruct HNULL as (U0 & _); rewrite U0 in Hc0; discriminate Hc0
     - left. split; [exact Hz|]. split; [exact Hb0 | exact Ht0].
     - right. split; [exact Hg|]. split; [exact HinL|]. split; [lia|]. split.
       + exists rest. rewrite <- Erest. split; [exact Hrl|].
-        apply (put_bytes_keep W2 mem2 (ms_mem MSN) buf OLD (Hbkeep Hb0)). intros j Hj. apply KEEPN; lia.
+        apply (put_bytes_keep W2 mem2 (ms_mem MSN) buf OLD (Hbkeep Hb0)). intros j Hj.
+        apply KEEPN; (clear - HCV Hbr Hrl Hb2 Hj HCSP Hol; lia).
       + intros Hf; discriminate Hf. }
   (* the outcome: [false], the allocation set to fail (cnt = fail; DEAD-PUT: no refusal, PutB_Base.put_realloc_cases) *)
   exists [false]. split.
@@ -945,7 +961,7 @@ assert (Hsv : forall j, (j < 13)%nat -> val_mem SEGS (mrestrict (w_H W2) (ms_mem
     [ cbn [nth put_saved];
       match goal with |- val_mem _ _ (spZ regs + ?od) _ (bv_unsigned (getr regs ?r)) =>
         let od' := eval vm_compute in od in let k := eval vm_compute in (Z.to_nat (bv_unsigned r)) in
-        change od with od'; apply (FR k r od'); [((clear - Hch0; lia) || slia_fb) | reflexivity | cbn; tauto] end
+        change od with od'; apply (FR k r od'); [((clear; lia) || slia_fb) | reflexivity | cbn; (clear; tauto)] end
     | ]).
   ((clear - Hj; lia) || slia_fb). }
 (* the struct: res, len, newcap, failed = 0 *)

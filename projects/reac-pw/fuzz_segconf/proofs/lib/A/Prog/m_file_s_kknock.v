@@ -39,7 +39,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/reac_box_catalogue.v, with its module paths and module names changed; 494 of its 542 lines of code are new or changed and 405 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* m_file on fuzz_segconf.asan (image A, 0x85ebc): segment S_MF_KKNOCKP of its walk (KKNOCK 0x86b20 -> KDONE
-   0x86cd0; the G2 walk owner's guide/MF-CUTS-A.md sections 2 and 4). The LONGP / KKNOCKP segment lane of the G2 walk owner's G2.
+   0x86cd0; the G2 walk owner's working note, not in this delivery, sections 2 and 4). The LONGP / KKNOCKP segment lane of the G2 walk owner's G2.
    The segment is cut at KK_HIT 0x86b38 and KK_MISS 0x86be4 (lib/A/Prog/m_file_s_kknock_d.v):
    lib/A/Prog/m_file_s_kknock_h.v proves KK_HITX from KDONE (the store kept_knock[n_kept] = 1 and m_refuse 0x86ccc);
    this file proves the rest and closes the segment:

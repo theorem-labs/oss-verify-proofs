@@ -1,0 +1,20 @@
+(* SPDX-License-Identifier: MIT *)
+(** [Statements.ubsan_halts], from a theorem of this proof library: the halting walk of [ubsan_halts_any_exit]
+    with its exit set narrowed to [Exits.ok_or_refused] (every exit node of the program tree exits with status 0
+    or 2; lib/ubsan_halts).  The library states that theorem over its own names for the memory images; the alias
+    texts in the World folder of lib/ubsan_halts_any_exit make each of them the repository's image of the same
+    build, which [world_ubsan_is_images] below checks by computation. *)
+From LinuxProcessSemantics.LinuxProcessSem Require Import MemImageType.
+From OSSVerify.zlib.gzio_fuzzer Require Statements Images.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.World Require Tgt_gzio_fuzzer_ubsan.
+Require OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts.HaltsRowsOkr.
+
+Lemma world_ubsan_is_images :
+  mkImage Tgt_gzio_fuzzer_ubsan.M.loaded_segments Tgt_gzio_fuzzer_ubsan.M.init_pc Tgt_gzio_fuzzer_ubsan.M.phdrs = Images.ubsan.
+Proof. reflexivity. Qed.
+
+Theorem ubsan_halts_holds : Statements.ubsan_halts.
+Proof.
+  unfold Statements.ubsan_halts. rewrite <- world_ubsan_is_images.
+  exact ((OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts.HaltsRowsOkr.gzio_halts_ubsan_closed_okr)).
+Qed.

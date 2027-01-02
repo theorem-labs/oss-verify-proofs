@@ -1,7 +1,8 @@
-(* copied from proofs/cgif/cgif_file_fuzzer/lib/ErrnoG.v (c-asan, cold/c-asan-nmax-param: the fs install head of record, to be byte-checked against the ~20:30Z installed sha), module paths changed only. *)
+(* copied from proofs/cgif/cgif_file_fuzzer/lib/ErrnoG.v (a Theorem Labs lane, a working branch: the fs install head of record, to be byte-checked against the ~20:30Z installed sha), module paths changed only. *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Errno-kept twins of the frame-generic Allocate / Deallocate contracts, and the callee add-ons their proofs read.
 
    Every frame clause of AllocG.alloc_post and DeallocG.dealloc_post / dealloc_post_raw excludes [ascratch B stk regs],
@@ -26,7 +27,7 @@
      (AGif0n.AIface), [AIfaceME] (AGif0n.AIfaceM).  Each restates a field's contract with errno kept between the
      memory at the call and the memory at the return; a callee whose post frames both the view and the raw memory gets
      both forms.
-   No arm is proved here.  The consumers (h-decbox-a5, h-rw-dec-3, h-aag-7) thread the conjunct through the arms in
+   No arm is proved here.  The consumers (Theorem Labs lanes) thread the conjunct through the arms in
    step 2.
 
    Moved to ErrnoGS.v, names and statements unchanged: the secondary path's add-ons aes_depot_t, aes_post_grant_v_t,
@@ -235,7 +236,7 @@ End a.
 (* Callee posts with a frame that does not conclude errno, each with its add-on:                                   *)
 (* - StackDepotPut (DIface.di_depot, DGif0.v:279-297): the post frames the raw memory only (DGif0.v:294-295), outside *)
 (*   the depot's stack window and [dg_dzone], which DImg does not keep apart from errno; one form, [de_depot_t];    *)
-(* - Enqueue / Drain / Recycle / CacheDealloc: acall_post_x's view frame excludes ascratch (DMspec.v:109), and so    *)
+(* - Enqueue / Drain / Recycle / CacheDealloc: acall_post_x's view frame excludes ascratch (DMspec.v:110), and so    *)
 (*   does DIfaceR's raw frame (DIfaceR.v:55); two forms each: the view form (DIface's contract, DGif0.v:302-325 /    *)
 (*   326 and DMiface.v:216-239, plus errno_kept_v) and the raw form (DIfaceR's contract, DIfaceR.v:140-175, plus      *)
 (*   errno_kept).  amreal has no conjunction rule (an IAsk node is an existential over the kernel's answers,         *)

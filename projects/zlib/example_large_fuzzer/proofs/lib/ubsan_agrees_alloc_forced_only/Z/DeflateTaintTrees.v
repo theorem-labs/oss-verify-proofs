@@ -39,6 +39,8 @@ From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_on
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import DeflateTaintBT.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import DeflateTaintBT2.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_DeflateTaintTrees () := KReplay.lz_vm "##=YI47Corelib7Numbers7BinNums1Z00I99OSSVerify6Proofs4zlibDexample_large_fuzzer3libNubsan_agrees_alloc_forced_only1Z<DeflateState=d!s3%_state!t=w?!t=&TaintRel3REL00C!t6tA!t6/Trees>init_block_rel!tAu5!t5$:!t5,C:!uL~!uL&5FlushB!uR-pending!y^,4Init5Logic2eq!w3w!yZ0:ds!tR'C!tR19Datatypes4negbC56Stdlib6ZArith6BinInt1Z3eqbK!{m?1I!t#<bool!uYw@!w@/Bits2Bx!yY{9bi_windupC!x376eq_ind!uZ~!uZ'=!tW+!|@$!wY,Classes9MorphismsNReflexive_partial_app_m!sF&!sa?:respectfu!t0/Program6Basics4flip!sD=imp!tl@@r!tl,roper!sS?I!sS,!s]0xy!s\?J!sR,eq_dom!sc,!s]5?Relation!s6&>flip_R!sWNimpl!sW?!tg,?eq!uk&!u;;!t'3<eq!tZO8symmetr!t$JS!sT%ic!z~~!z~';rel_Bx_same!t=u?!#6y$lockModel7tfb_fin".
 Local Open Scope Z_scope.
 
 Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
@@ -888,12 +890,7 @@ Proof. exact (k_init_block ds_pending false true keeps_pending eq_refl e). Qed.
 Lemma fin_rel : forall Bq e1 e2, REL W C Bq bnd ms pm e1 e2 ->
   REL W C (Bx Bq (ds_pending e1) (ds_pending (tfb_fin last e1))) bnd ms pm (tfb_fin last e1) (tfb_fin last e2).
 Proof.
-  intros Bq e1 e2 Re. unfold tfb_fin. cbv zeta.
-  pose proof (init_block_rel W C bnd ms pm Bq e1 e2 Re) as Ri.
-  pose proof (init_block_pending e1) as Ep.
-  destruct (negb (last =? 0)).
-  - rewrite <- Ep. apply bi_windup_rel. exact Ri.
-  - rewrite <- Ep at 1. apply rel_Bx_same. exact Ri.
+  ltac2:(KReplay.run1z (kr_t_DeflateTaintTrees ()) [] "##@Hp%1p'2g0000S10p-0pB1000g000NS11Q11g002=S12p,1Wp,1Cf2p,3bndp,2msp,2pmf1f0O8g003e!sK'!sI43f2!sM$9Q!sp-3!sM3g005XS13f2O1Q13f1O1!t#$7;f3O1g0098S14Q10g009RS15Q13f3O1O1Q15!s/$3g00;<g00;Zp,4lastg00<7O2O1S16g00<US17Q17!tV-g00=5S18f7Q15f6!ss$!sH$1f0g00>[S19Q13f6O1O1S1:!s2&n010!s#$2!v\%;O1O!uH4Q1;!sq'Q!sl%5!sl%<!s2&!sl1O8!tA$@=Q10!tT$!sV+!s8%!u&+Q18f7f!sJ%:!tG9:Q1<O8i201zpB012!t#$Y!wC+6!sX5!t;$Q13f4O1f2O9Q15f5O1f1O6Q!w=$Q1=!s:&!w/$BJS1>Q!yM-!s22Q!w0&1Q11p-0i212s2pB1121i222s1!s2$2S1?i232pm!s5$3S1@i242ms!s5$4S1Ai25!ty$B1125S1Bi261B!s4$6S1C!ti%!tF+O1S1Dg00CES1E!t_1BQ1DQ!s;$Q1A!s]%O1!s7$7Q1@!s7$7!s7,?!s70!u:&!u4%!s@$1!s@'p-0!s7'g00Clp-!tC$-0g00DJS1FO4S1GO4S1HO4S1IO4S1JO4S1KO4S1LO4S1M!xI&O1Q!vp?C!s/%S1N!u@+!sD/!s;$MO4S1OQ12g00DhS1P!sK1N!si'Q!sf4!s{%OO4S1Rg00EUS1SQ1QQ!s4$FKS1T!sV4OQ!s;3CQ1M!s;4BQ1L!s;%!w?$K!s2$!w:%J!s2'?Q1I!s2$!w02H!s;%!w'$Gg00GB!s1$Fg00H3O3O4!s$23Q12O4p,1Wg00HdS1U!tZ/!w'$2O8!|R%!sA3CO2Q!~f3!~V+VO3!sC&VQ!s3%!wp3!s%%!s8+i272hi!u>$7S1Wi282lo!s5$8S1X!zJ-W!zJ0!xb2!s@'DO4S1YO4S1ZQ18Q!xF3X!xF'[!xF4!t9%ZO4S1\Q1SQ1[Q1\!wj4XQ1Z!wj'WQ1Y!s2'!sJ/Dg00I!tG0O1!w=,8O4f7!vs2f7O2!vl+Vg00J?!s|$!uL%g00Jj!uV&V!sM&f0O6!w%%!sq%Q1VO2O>!#4\&3bnd!t2&!s2$O2!#4p&ms!s>$7!s1$!s=$pm!#5/%!s=&pmO2!x?&!s,+U!z/$!xS%2!#5Y,5!sC/5O1O2OJi295lemmapB0129f1g00K!#6PKQ1=f2O:O2i2:1bn0112:!#8F%1pB212:i2;2Ep!s2$;i2<2Ri!s2$<!#8F13Q15!#;h$!#:E%Q16!#9S%2!#;R$!s/$!#:>2]!#8u8]!sj31!sj'1!#:<4e!tY=g00MHS1^!#<e%f2O2S1_!tB9_Q!sN,1O2O8ei2=2Re!vv$=i2>2e2!s2$>i2?2e1!s2$?i2@2Bq!s2$@o").
 Qed.
 
 Lemma fin_pending_mono e : ds_pending e <= ds_pending (tfb_fin last e) <= ds_pending e + 2.

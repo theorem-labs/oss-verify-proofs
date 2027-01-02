@@ -1,4 +1,5 @@
 (* Modified by Theorem Labs, 2026-10: new file, operation 5 (wake) of the fuzz_transport harness keeps the simulation invariant: the refusals, the failed send, and the send from WAKING (a Theorem Labs lane). *)
+(* Modified by Theorem Labs, 2026-12: the case that needs its own tactic is named, not tried after the others fail. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require Import DgnSpec DgnLib.
@@ -160,7 +161,7 @@ Proof.
       - exact (agree_cfg_ff W0 W5 rs_wake Hw ltac:(vm_compute; reflexivity) (ac_cfg _ _ _ HC)).
       - exact (agree_io_ff I W0 W5 rs_wake Hw ltac:(vm_compute; reflexivity) (ac_io _ _ _ HC)).
       - constructor; oclose2 HC HK Hz Hw EW.
-      - constructor; first [oclose2 HC HK Hz Hw EW | frames_e2 Hw EW].
+      - constructor; [> oclose2 HC HK Hz Hw EW .. | frames_e2 Hw EW].
       - constructor; oclose2 HC HK Hz Hw EW.
       - exact (agree_q_frame ops (ops + 1) W0 W5 rs_wake (ac_q _ _ _ HC) ltac:(lia) Hw
                  ltac:(vm_compute; reflexivity)).

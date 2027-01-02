@@ -7,7 +7,7 @@
 (* Modified by Theorem Labs, 2026-10-30: comments only: the inherited header made true of this image-B file (the address
    named as fuzz_reply.asan-ubsan's); the inherited fuzz_pcap -> fuzz_reply.asan claim is kept and marked as about the
    lib/A source. *)
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz Require BvWfKernel.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require A.Bz.BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.

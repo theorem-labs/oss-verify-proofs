@@ -1,15 +1,66 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/U2A/U2ACall.v, SHA-256
+   4af9448f9ba78e1941db8d7da149744709c3731fbfef096ed2e58a1b3959b526; loads name the new library's files; tactic settings
+   that came from other files are Local lines; names the joined files without a walk for the modules that stand there
+   now; names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: loads and names of other files brought up to date. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Arr Bytes ZBridge Tac InitMem.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Arr MemAnd3More.
+Import Arr MemAnd3More.Bytes.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineStepsAndNumberGoals.
+Import MachineStepsAndNumberGoals.ZBridge.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac InitMem.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import Shadow.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW Require Import AImg RtCells ABase I_asan_memset I_asan_memcpy.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import StepF.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW Require AImg
+  Stdio_kitAndRtCells.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW.AImg
+  Stdio_kitAndRtCells.RtCells.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ck Require C7_Iface.
+Import C7_Iface.RtCells.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW Require Import ABase.
+
+Import C7_Iface.ABase.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require StepFAndExecF.
+Import StepFAndExecF.StepF.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require
+  STRW_memsetAndRunDraw.
+Import STRW_memsetAndRunDraw.RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.Contracts.Memory Require InstrumentedAndFillInstrumented
+  AsanAndFillAsan.
+(* the settings that this file had from the files that it loads *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require LiaTuning ZifyLit.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac PreOmega.Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
+Local Ltac Lia.lia ::= LiaTuning.lia_tuned.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac
+  MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.Step.is_concrete_map R ::= Tac.is_concrete_map_of_tac R.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_get ::= Tac.map_cbv_get_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_set ::= Tac.map_cbv_set_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store ::= Tac.mem_after_store_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store_opt ::= Tac.mem_after_store_opt_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.solve_load ::= Tac.solve_load_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.transport_chunks segs m a bs ::= Tac.transport_chunks_of_tac segs m a bs.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_FastStepsAndStepDiet MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.Step.step_core segs R F pc fc rv m ro ::=
+  MachineSteps_FastStepsAndStepDiet.StepFast.step_core_of_stepfast segs R F pc fc rv m ro.
+Local Ltac MachineStepsAndNumberGoals.Step.zstep ::= MachineSteps_FastStepsAndStepDiet.StepFast.zstep_of_stepfast.
+
+Local Ltac StepFAndExecF.StepF.step_core segs RNG R F pc fc rv m ro ::= StepFAndExecF.StepF.step_core_of_stepf segs RNG
+  R F pc fc rv m ro.
+Local Ltac StepFAndExecF.StepF.zstep ::= StepFAndExecF.StepF.zstep_of_stepf.
+
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require ZifyLit.
+Local Ltac ZifyLit.zify_pre_extra ::= RunDraw.atop_facts.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -56,9 +107,15 @@ Lemma asan_memset_callz :
            F (Z_to_bv 64 0x5d56c) fc None m (seg_rom asegs)).
 Proof.
   intros until junk. intros RS D0 DN N0 C0. intros.
-  eapply evtF_mono; [eapply (asan_memset_spec RNG _ (Z_to_bv 64 SPV) _ _ _ _ _ _ _ (Z_to_bv 64 D) (Z_to_bv 64 c) (Z_to_bv 64 n));
-                     rewrite ?unsigned_lit by lia; eassumption|].
-  cbv beta. unfold asan_memset_post, amemset_postz. rewrite !unsigned_lit by lia. intros ms' PO. exact PO.
+  eapply evtF_mono.
+  - refine (InstrumentedAndFillInstrumented.FillInstrumented.lower _ AsanAndFillAsan.FillAsan.verified
+      (InstrumentedAndFillInstrumented.Instrumented.Build_args RNG ra (Z_to_bv 64 SPV) gp tp t0 t1 t2 s0 s1
+        (Z_to_bv 64 D) (Z_to_bv 64 c) (Z_to_bv 64 n) a3 a4 a5 a6 a7
+        s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc m lo junk RLO2 RHI2 RLO2 RHI2) _).
+    unfold AsanAndFillAsan.FillAsan.image. InstrumentedAndFillInstrumented.FillInstrumented.expose.
+    rewrite !unsigned_lit by lia. repeat first [assumption | split].
+  - unfold AsanAndFillAsan.FillAsan.image, amemset_postz. InstrumentedAndFillInstrumented.FillInstrumented.expose.
+    rewrite !unsigned_lit by lia. intros ms' PO. exact PO.
 Qed.
 
 Definition amemcpy_postz (ra gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word) (fc : bv 32)
@@ -97,9 +154,16 @@ Lemma asan_memcpy_callz :
            F (Z_to_bv 64 0x5d0d0) fc None m (seg_rom asegs)).
 Proof.
   intros until junk. intros RS D0 DN S0 SN N0. intros.
-  eapply evtF_mono; [eapply (asan_memcpy_spec RNG _ (Z_to_bv 64 SPV) _ _ _ _ _ _ _ (Z_to_bv 64 D) (Z_to_bv 64 S) (Z_to_bv 64 n));
-                     rewrite ?unsigned_lit by lia; eassumption|].
-  cbv beta. unfold asan_memcpy_post, amemcpy_postz. rewrite !unsigned_lit by lia. intros ms' PO. exact PO.
+  eapply evtF_mono.
+  - refine (InstrumentedAndFillInstrumented.Instrumented.lower _ AsanAndFillAsan.Asan.verified
+      (InstrumentedAndFillInstrumented.Instrumented.Build_args RNG ra (Z_to_bv 64 SPV) gp tp t0 t1 t2 s0 s1
+        (Z_to_bv 64 D) (Z_to_bv 64 S) (Z_to_bv 64 n) a3 a4 a5 a6 a7
+        s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc m lo junk RLO1 RHI1 RLO2 RHI2)
+      src _).
+    unfold AsanAndFillAsan.Asan.image. InstrumentedAndFillInstrumented.Instrumented.expose.
+    rewrite !unsigned_lit by lia. repeat first [assumption | split].
+  - unfold AsanAndFillAsan.Asan.image, amemcpy_postz. InstrumentedAndFillInstrumented.Instrumented.expose.
+    rewrite !unsigned_lit by lia. intros ms' PO. exact PO.
 Qed.
 
 End CANSEC1.

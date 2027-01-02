@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 From OSSVerify.Proofs.boost_beast.http_request.lib.Common Require KReplay.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -570,7 +571,7 @@ Proof. intros [|] a n; reflexivity. Qed.
    An ecall now CLEARS the load-reserved reservation.  [sysret] is this tree's name
    for the state [advance_past_svc (apply_effect ms eff)] produces, so it must clear
    it too: with [ms_resv := ms_resv ms] the equation [restrict_sysret] below states is
-   false, which is the farm's "Unable to unify sysret (restrict L S {...}) ... with
+   false, which is the build cluster's "Unable to unify sysret (restrict L S {...}) ... with
    restrict L' S' (advance_past_svc (apply_effect {...} eff))" at :572.
    [restrict] keeps [ms_resv] (LazyRestrict.v:41-54 via [with_mem]), so nothing else
    in the chain can supply the None.  OLD body, for the record:
@@ -2409,7 +2410,7 @@ Proof.
       (* 75d69e00: the budget charges [brk_grow_bytes] = max 0 (page_round_up r
          - page_round_up brk), not [bv_unsigned (req - b)].  Both ends are page
          aligned here, so it is [d].  Same three lines as the already-repaired
-         in-unit As/AsanNodesMmB.v:135-138 and As/AsanRefNodes.v:537-540. *)
+         in-unit As/AsanNodesMmB.v:140-143 and As/AsanRefNodes.v:537-540. *)
       unfold Mmap.brk_grow_bytes in Hg. fold h b in Hg. rewrite Hureq in Hg.
       rewrite (page_round_up_Z_aligned (bv_unsigned b)) in Hg by (first [lia | exact Hbal]).
       rewrite (page_round_up_Z_aligned (bv_unsigned b + d)) in Hg

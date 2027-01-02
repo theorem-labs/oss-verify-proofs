@@ -17,6 +17,8 @@
    YB13.v:25, YB1h.v:38 fail on FACTS). The text is lib/A's twin with the B modules; names and argument
    orders are final. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -87,7 +89,7 @@ destruct (in_wrange_drv E rs a Hok Hw) as [Hs|Hd].
 + pose proof (DRVW_rw a Hd) as X. clear - Ha X. lia.
 Qed.
 
-(* YG0n.v:535 ALedger_same, for ALedger_cf. *)
+(* YG0n.v:555 ALedger_same, for ALedger_cf. *)
 Lemma ALedger_cf_same : forall ly S md md',
 ALedger_cf tfibsegs ly S md -> m_vmmaps md' = m_vmmaps md -> m_vm_lazy md' = m_vm_lazy md ->
 eager_used md' = eager_used md -> ALedger_cf tfibsegs ly S md'.
@@ -426,7 +428,7 @@ unfold drv_keep_ok in Hc. destruct (r_base r) as [[|[|[|[|[|[|[|n]]]]]]]|]; try 
 * apply andb_prop in Hc as [Hc _]. apply andb_prop in Hc as [Hc _]. apply andb_prop in Hc as [_ Hc]. apply Z.leb_le in Hc. right. lia.
 Qed.
 
-(* YCe5.v:322 *)
+(* YCe5.v:324 *)
 Lemma sep_blocks_cf : forall ly S Hp W mem md b m p n,
 ARcf tfibsegs B ly S Hp W mem md -> In (b, m) (ablocks B ly S) -> In (p, n) (ablocks B ly S) -> (b, m) <> (p, n) ->
 zdisjoint (b, req_size m) (p, req_size n).
@@ -447,7 +449,7 @@ pose proof asan_consts as (C1 & C2 & C3 & C4 & C5).
 unfold app_addr, in_app, amem_range, ASAN_CEIL, kLowShadowBeg, kLowMemEnd, kHighMemBeg, kHighMemEnd, kHighShadowEnd, kImgLo in *. lia.
 Qed.
 
-(* AD25.v:685, at Hp = []: there the cf shadow law's hidden-head skip hd_skip [] q is 0. *)
+(* AD25.v:686, at Hp = []: there the cf shadow law's hidden-head skip hd_skip [] q is 0. *)
 Lemma range_addressable_of_block'_cf : forall ly S W mem md q m a n,
 ARcf tfibsegs B ly S [] W mem md -> In (q, m) (ablocks B ly S) -> q <= a -> a + n <= q + req_size m ->
 range_addressable (aview tfibsegs (w_H W) mem) SHADOW_OFF a n.
@@ -459,7 +461,7 @@ destruct (Z_lt_le_dec 0 n); [|apply range_addressable_nil; lia].
 eapply block_shadow_range; [exact Hbs | lia | lia].
 Qed.
 
-(* AD25.v:694 *)
+(* AD25.v:695 *)
 Lemma shadow_hull_vis_of_block'_cf : forall ly S Hp W mem md q m d n,
 ARcf tfibsegs B ly S Hp W mem md -> In (q, m) (ablocks B ly S) -> q <= d -> d + n <= q + req_size m -> 0 < n ->
 shadow_hull_vis (aview tfibsegs (w_H W) mem) d n.

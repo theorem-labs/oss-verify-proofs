@@ -3,13 +3,14 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from projects/cgif/cgif_file_fuzzer/proofs/lib/YA0b.v (donor image sha256 1c29845fe605), with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed Zify, Dp4, uid, SINV_SINV0, SINV_frame, SINV0_vals and 5 more; added nb_e_str0, RES_cover, groups, net, nofile, urnd and 24 more; removed hw, s0_fits). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK15 YK18 YK00 YK04 YK05.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YK0c YK0e YK0f. From OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB Require Import YK09.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YK0c YK0e YK0f. From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import Reusable.YK09.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB Require Import YA0c YA0e YA02.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YK0b.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB Require Import YA03 YA0a.

@@ -1,5 +1,6 @@
 (* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: recorded proofs written out as text, statements written out as text, the launch's channel reader. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.boost_json.fuzz_parse.lib.RefU Require RefU0Gc5. (* [comment removed for export] *)
@@ -106,7 +107,7 @@ Ltac kbm_open K :=
 (* [comment removed for export] *)
 Lemma KLB_KLBM : ltac2:(zQ "50!h9!ka!pb!te!hi2>1L$3>4pbrk$0>2mo$1>0@4$4?2HC^3^2^1@3$2^4^3^2").
 (* Replay replaced by explicit text (rule 11g); the zQ STATEMENT above is
-   untouched, so no caller changes.  CAUSE, from a farm round
+   untouched, so no caller changes.  CAUSE, from a build-cluster round
    (the source branch) at this line:
      Anomaly "decompose_lambda_n_decls: not enough declarations."
    [KLB] gained two fields at the revision ([kb_vdso_in], [kb_vdso_disj]; see

@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -28,7 +30,7 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require AndN.   (* [comme
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.   (* [comment removed for export] *)
 Import ListNotations.
@@ -222,7 +224,7 @@ Context {Clg : Ceiling}.
     (first [ pose proof ((sec_nch A m md AI)) as dR_14; dand4 dR_14 as N1 N2 N3 N4 | pose proof (sec_nch A m md AI) as (N1 & N2 & N3 & N4) ]).
     assert (NE : chunks <> []) by (intros E; pose proof sk_In as X; rewrite E in X; destruct X).
     assert (NZ : (0 < length chunks)%nat) by (destruct (sr_chunks (a_sec A)); [congruence| cbn; lia]).
-    unfold kChunksBlockCount in *. destruct N3 as [N3|N3]; [lia|]. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia. exact NE.
+    unfold kChunksBlockCount in *. destruct N3 as [N3|N3]; [lia|]. OSSVerify.Common.Lib.AndN.rsplit; try lia. exact NE.
   Qed.
 
   Lemma sk_pa : aobj pa (8 * nch) /\ pa + 8 * nch <= alloc_ceiling /\ pa mod 8 = 0 /\ aobj pa kPtrArrayReserve /\ 8 * nch <= kPtrArrayReserve.
@@ -431,7 +433,7 @@ Context {Clg : Ceiling}.
                      apart h msz (p_nodes0 P) kDepotNodesBlock /\ apart h msz (p_frames0 P) kStackStoreBlockBytes.
     Proof.
       (first [ pose proof ((sk_sep_fixed i _ NTH)) as dR_37; dand5 dR_37 as D1 D2 D3 D4 D5 | pose proof (sk_sep_fixed i _ NTH) as (D1 & D2 & D3 & D4 & D5) ]). cbn [cs_map cs_n] in *. (first [ pose proof (sk_pa) as dR_38; dand5 dR_38 as _ _ _ _ LE | pose proof sk_pa as (_ & _ & _ & _ & LE) ]).
-      pose proof sk_nch as (N1 & _). unfold apart in *. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption. lia.
+      pose proof sk_nch as (N1 & _). unfold apart in *. OSSVerify.Common.Lib.AndN.rsplit; try assumption. lia.
     Qed.
 
     (* [comment removed for export] *)
@@ -452,7 +454,7 @@ Context {Clg : Ceiling}.
       split.
       { destruct CASE as [EQ|NE]; [left; exact EQ| right]. pose proof (sk_hdr_at _ _ E1) as R.
         replace (Z.of_nat (Z.to_nat (nch - 1))) with (nch - 1) in R by lia. exact R. }
-      unfold apart in *. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+      unfold apart in *. OSSVerify.Common.Lib.AndN.rsplit; lia.
     Qed.
   End AtIndex.
 End SecKit.

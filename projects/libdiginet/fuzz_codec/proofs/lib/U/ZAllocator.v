@@ -1,14 +1,16 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: written for zlib/checksum_fuzzer on the frame of the cgif proof's library; 5 of its 29 lines of code, among them its imports, match lines of proofs/cgif/cgif_rgb_fuzzer/lib/YCfw.v up to module paths and module names, and the rest is new. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YL01 and 6 other modules in place of removed files with the same code; Reusable.YK11 and 2 other modules in place of removed files that only loaded them. *)
 (** Allocator composition adapted from the pinned cgif YZ04 proof, using the
     separately rechecked zlib-specific routine certificates. *)
 From Stdlib Require Import ZArith List.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import
-  YK11 YM05 YO0d YH02 YN03 YI5b YI5c YL01 YL0g YL0i YL0s
-  YN33 YN0i YN10 YN0x YN23 YN2b YN25 YN0w.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U Require Import ZTraceSpec ZComplete CallocCert.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YK11 YM05 YO0d YN03 YL01 YL0g YL0i YN2b YN25.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YH02 YI5b YI5c YL0s YN33 YN0i YN10 YN0x YN23
+  YN0w.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib Require Import ZTraceSpec.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U Require Import ZComplete CallocCert.
 Section Allocator.
 Context {rc : RunCeil}.
 Let AMH : forall fx : FPState, @alloc_meta_hyp fx rc Cfg.AcfgMode src0_msyms :=

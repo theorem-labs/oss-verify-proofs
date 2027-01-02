@@ -729,7 +729,7 @@ Qed.
 Definition H1 : word -> bool := fun a => (HID a && negb (argH E a) && negb (sliverb sp a))%bool.
 (* w_H8 for W1: on the two shadow bands H1 is constant on each 8-byte-aligned word (the world record's field w_H8). A section
    hypothesis: AWH8.H1_H8, generated beside this file by gen_ad2 through the core's YWH8.H1_H8, proves it, and
-   the consumers pass it to W1; gen_ad2 checked its side conditions on these states (the wh8 rules of provenance/evidence/startup-AB/inputs/set/frozen/wh8.py.frozen-fe8327d6bb7e at a4e873577f2c) first. *)
+   the consumers pass it to W1; gen_ad2 checked its side conditions on these states (the wh8 rules of provenance/evidence/startup-AB/inputs/set/frozen/wh8.py.frozen-fe8327d6bb7e at theorem-labs/oss-verify-proofs@6d15d8457aee) first. *)
 Hypothesis H1_8 : forall a : Z, YG0f.in_band_rw a -> H1 (Z_to_bv 64 a) = H1 (Z_to_bv 64 (a - a mod 8)%Z).
 #[local] Notation m1 := (mrestrict H1 FULL).
 (* The SAME term as YP08's own [m0] abbreviation (YP08.v:507), so the [m0_*] lemmas below

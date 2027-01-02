@@ -1,8 +1,17 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* AS/AsanPlanSoundSums = our text + 's own edits to theories/Common/AsanPlanSoundSums.v, 3-way merged (proposal md5 ); the old text is kept aside *)
-(* A1 split: Section Sound gains VSEGS + VSEGS_nx after SEGS; srealizes / cfg over SEGS ++ VSEGS; call_core moves the specs' msteps to the run's ROM (apsx_msteps_set_rom) and passes the tail *)
+(* Modified by Theorem Labs, 2026-12: its Require sentence loads Common/PropExec.v in place of a deleted copy
+   of the same code (the sentence is split, its names in the same order); lia's entry points first run ZArithSel's
+   hypothesis selection (Local redefinitions after its Requires); Proof using lines that clear unused section variables
+   on 60 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: its 3 redefinitions of zify_convert_to_euclidean_division_equations_flag made
+   Local; 1 Local redefinition of a tactic from Stdlib's Zify, so its proofs run the same tactic body as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken; 1 comment is reworded. *)
+(* AS/AsanPlanSoundSums: this library's text, with the edits that linux-process-semantics made to theories/Common/AsanPlanSoundSums.v *)
+(* Section Sound takes VSEGS, segments that are not executable (VSEGS_nx), beside SEGS; srealizes and cfg are over SEGS
+   ++ VSEGS; call_core moves the specs' msteps to the run's ROM (apsx_msteps_set_rom) and passes VSEGS on as the tail *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
@@ -10,22 +19,36 @@ From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import
-  PropExec CatExec CatSim SeqExec StoreOk ShapeAlg AgentLib
-  AsanAcct AsanAcctShape SpinAlg Hoare.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AxSymExec3 AxSymExec3Sound AxSymRun3 AsanPlanCore AsanPlan AsanPlanSound.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import PropExec.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require
+  AsanTraceLemmasAndSymbolicSteps_CatExec AsanTraceLemmas_Writes StoreOk ShapeAlg AgentLib AsanAcct
+  AsanSymbolicStepsAndStartupPlan AsanTraceLemmasAndSymbolicSteps_SpinLoopsAndLazyFrame Hoare.
+Import AsanTraceLemmasAndSymbolicSteps_CatExec.CatExec AsanTraceLemmas_Writes.CatSim
+  AsanTraceLemmasAndSymbolicSteps_CatExec.SeqExec
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.StoreOk
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.ShapeAlg
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.AgentLib AsanAcct
+  AsanSymbolicStepsAndStartupPlan.AsanAcctShape AsanTraceLemmasAndSymbolicSteps_SpinLoopsAndLazyFrame.SpinAlg
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.Hoare.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AxSymExec3 AxSymExec3Sound
+  AsanPlanCore AsanPlan AsanStartupPlanAndTraceLemmas.
+Import AxSymExec3 AxSymExec3Sound AsanSymbolicStepsAndStartupPlan.AxSymRun3 AsanPlanCore AsanPlan
+  AsanStartupPlanAndTraceLemmas.AsanPlanSound.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AsanPopFree.
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(Corelib.Init.Datatypes.false).
 Unset Lia Cache.
 Local Instance asanreflect_fx : PropExec.FPState := PropExec.fx0.
 Import ListNotations.
 Open Scope Z_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
 Module APSX.
 Import AX2. Import AX2S. Import AP. Import APS.
 
-Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 
 
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Definition kept_ok (regs regs' : bvmap 5 word) : Prop :=
   forall r : bv 5, r <> 0%bv -> ~ In (ridx r) caller_saved -> getr regs' r = getr regs r.
 
@@ -295,11 +318,11 @@ Proof.
   { rewrite Z.shiftl_mul_pow2 by lia. rewrite Z.lor_comm. rewrite lor_shl_disjoint by lia. lia. }
   rewrite Hlor. f_equal.
   - apply bv_eq. rewrite Z_to_bv_unsigned. unfold bv_wrap. change (bv_modulus 8) with (2 ^ 8).
-    Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
+    Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
     change (2 ^ 8) with 256 in *. lia.
   - rewrite Z.shiftr_div_pow2 by lia. change (2 ^ 8) with 256 in *.
     replace ((bv_unsigned b + 256 * bytes_le_to_Z rest) / 256) with (bytes_le_to_Z rest) by lia. exact IH.
-    Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+    Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Qed.
 
 Lemma word_to_le_bytes_of_bytes : forall bs,
@@ -323,14 +346,14 @@ Section KnowTests.
 Variable segs : list Segment.
 
 Lemma adenot_SA : forall E b off, adenot E (SA b off) = Z_to_bv 64 (estart E (SA b off)).
-Proof. intros. unfold adenot, v_addi, estart. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear [@nx0; @LIMIT]). intros. unfold adenot, v_addi, estart. reflexivity. Qed.
 
 Lemma kwritable_sound : forall E M allkn k b off n,
   know_ok segs E M allkn ->
   know_ok segs E M k -> kwritable allkn k b off n = true -> 0 <= n ->
   store_ok segs M (Z_to_bv 64 (estart E (SA b off))) (Z.to_nat n) = true
   /\ 0 <= estart E (SA b off) /\ estart E (SA b off) + n <= 2 ^ 64.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @A; @nx0; @LIMIT]).
   intros E M allkn k b off n Hall HK H Hn. induction k as [|K rest IH]; [discriminate|].
   apply Forall_cons_iff in HK as [HKK Hrest].
   destruct K; try exact (IH Hrest H).
@@ -364,7 +387,7 @@ Lemma kwritable_x_sound : forall E M allkn k b off n,
   (forall m, Z.of_nat m <= elenZ E n ->
      store_ok segs M (Z_to_bv 64 (estart E (SA b off))) m = true)
   /\ 0 <= estart E (SA b off) /\ estart E (SA b off) + elenZ E n <= 2 ^ 64.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @A; @nx0; @LIMIT]).
   intros E M allkn k b off n Hall HK H. induction k as [|K rest IH]; [discriminate|].
   apply Forall_cons_iff in HK as [HKK Hrest].
   destruct K; try exact (IH Hrest H).
@@ -400,7 +423,7 @@ Lemma kzero_x_sound : forall E M allkn k b off n,
   know_ok segs E M k -> kzero_x allkn k b off n = true ->
   (forall i, 0 <= i < elenZ E n -> M (Z_to_bv 64 (estart E (SA b off) + i)) = Some (Z_to_bv 8 0))
   /\ 0 <= estart E (SA b off) /\ estart E (SA b off) + elenZ E n <= 2 ^ 64.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @A; @nx0; @LIMIT]).
   intros E M allkn k b off n Hall HK H. induction k as [|K rest IH]; [discriminate|].
   apply Forall_cons_iff in HK as [HKK Hrest].
   destruct K; try exact (IH Hrest H).
@@ -433,7 +456,7 @@ Qed.
 
 Lemma kimg_cut_sound : forall E M k a n,
   know_ok segs E M k -> know_ok segs E M (kimg_cut k a n).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @a; @nx0; @LIMIT]).
   intros E M k a n HK. unfold kimg_cut, know_ok. apply Forall_flat_map. apply Forall_forall. intros K Hin.
   pose proof (proj1 (Forall_forall _ _) HK K Hin) as HKK.
   unfold kimg_cut1. destruct K; try (apply Forall_one; exact HKK).
@@ -458,7 +481,7 @@ Lemma lookup_piece : forall E M k b off w v hs,
   know_lookup segs k b off w false [] [] = LHit v [] hs ->
   flat E (SA b off) (Z.of_nat w) ->
   piece_ok E M b off w v.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @nx0; @LIMIT]).
   intros E M k b off w v hs HK Hw HL Hfl.
   pose proof (know_lookup_sound segs E M k b off w false [] [] HK ltac:(lia) ltac:(lia)) as X.
   rewrite HL in X. destruct (X ltac:(constructor) Hfl) as (bs & Hrd & Hlen & Hv).
@@ -469,7 +492,7 @@ Qed.
 Lemma kread8e_piece : forall E M k b off v,
   know_ok segs E M k -> kread8e segs k b off = Some v -> flat E (SA b off) 8 ->
   piece_ok E M b off 8 v.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @nx0; @LIMIT]).
   intros E M k b off v HK H Hfl. unfold kread8e in H.
   destruct (know_lookup segs k b off 8 false [] []) as [v' scs hs|scs hs|] eqn:HL; try discriminate.
   destruct scs; [|discriminate]. injection H as ->.
@@ -479,7 +502,7 @@ Qed.
 Lemma kreadZ1_byte : forall E M k b off z,
   know_ok segs E M k -> kreadZ segs k b off 1 = Some z -> flat E (SA b off) 1 ->
   rdn segs M (Z_to_bv 64 (estart E (SA b off))) 1 = Some [Z_to_bv 8 z] /\ 0 <= z < 256.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @nx0; @LIMIT]).
   intros E M k b off z HK H Hfl. unfold kreadZ in H.
   destruct (know_lookup segs k b off 1 false [] []) as [v' scs hs|scs hs|] eqn:HL; try discriminate.
   destruct v' as [z0| | | | | | |]; try discriminate. destruct scs; [|discriminate]. injection H as <-.
@@ -499,7 +522,7 @@ Lemma kread_bytes_sound : forall E M k len b off zs,
   0 <= estart E (SA b off) -> estart E (SA b off) + Z.of_nat len <= 2 ^ 64 ->
   rdn segs M (Z_to_bv 64 (estart E (SA b off))) len = Some (map (fun z => Z_to_bv 8 z) zs)
   /\ length zs = len /\ Forall (fun z => 0 <= z < 256) zs.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @nx0; @LIMIT]).
   intros E M k len. induction len as [|len IH]; intros b off zs HK H Hlo Hhi.
   - cbn in H. injection H as <-. split; [reflexivity|]. split; [reflexivity | constructor].
   - cbn [kread_bytes] in H.
@@ -522,7 +545,7 @@ Qed.
 
 Lemma zbytes_of_small : forall zs, Forall (fun z => 0 <= z < 256) zs ->
   zbytes_le_to_Z zs = bytes_le_to_Z (map (fun z => Z_to_bv 8 z) zs).
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@nx0; @LIMIT]).
   intros zs Hall. rewrite <- zbytes_map. rewrite map_map. f_equal.
   induction Hall as [|z rest Hz Hrest IH]; [reflexivity|]. cbn [map]. f_equal; [|exact IH].
   symmetry. rewrite Z_to_bv_unsigned. apply bv_wrap_small. change (bv_modulus 8) with 256. lia.
@@ -536,7 +559,7 @@ Lemma copy_facts_sound : forall E M k sb db fuel sk dk n kc,
   exists bs, length bs = Z.to_nat n
     /\ rdn segs M (Z_to_bv 64 (estart E (SA sb sk))) (Z.to_nat n) = Some bs
     /\ forall M', rdn segs M' (Z_to_bv 64 (estart E (SA db dk))) (Z.to_nat n) = Some bs -> know_ok segs E M' kc.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @nx0; @LIMIT]).
   intros E M k sb db fuel. induction fuel as [|f IH]; intros sk dk n kc HK H Hn Hfuel Slo Shi Dlo Dhi.
   - cbn [copy_facts] in H. injection H as <-. assert (n = 0) by lia. subst n.
     exists []. split; [reflexivity|]. split; [reflexivity|]. intros M' _. constructor.
@@ -688,40 +711,48 @@ Hypothesis SEGS_wr : segs_wr_ok.
 
 Lemma w_reg_sound : forall E cs R FULL model n,
   CSOK E cs R FULL model -> (0 < n < 32)%nat -> getr R (Z_to_bv 5 (Z.of_nat n)) = edenot E (reg cs n).
-Proof. intros. eapply reg_sound; try eassumption. Unshelve. all: aps_fill. Qed.
+Proof using SEGS A LIMIT SINV argH FS0. ltac2:(PinC.pin_clear [@SEGS; @A; @LIMIT; @SINV; @argH; @FS0; @nx0]). intros.
+  eapply reg_sound; try eassumption. Unshelve. all: aps_fill. Qed.
 
 Lemma w_reg_lit_sound : forall E cs R FULL model n z,
   CSOK E cs R FULL model -> (0 < n < 32)%nat -> reg_lit cs n = Some z ->
   getr R (Z_to_bv 5 (Z.of_nat n)) = Z_to_bv 64 z /\ 0 <= z < two64.
-Proof. intros. eapply reg_lit_sound; try eassumption. Unshelve. all: aps_fill. Qed.
+Proof using SEGS A LIMIT SINV argH FS0. ltac2:(PinC.pin_clear [@SEGS; @A; @LIMIT; @SINV; @argH; @FS0; @nx0]). intros.
+  eapply reg_lit_sound; try eassumption. Unshelve. all: aps_fill. Qed.
 
 Lemma w_split_lit_denot : forall E e b k, split_lit e = (b, k) ->
   edenot E e = Z_to_bv 64 (bv_unsigned (edenot E b) + k).
-Proof. intros. eapply split_lit_denot; try eassumption. Unshelve. all: aps_fill. Qed.
+Proof using . ltac2:(PinC.pin_clear [@nx0; @LIMIT]). intros. eapply split_lit_denot; try eassumption. Unshelve. all:
+  aps_fill. Qed.
 
 Lemma w_know_ok_havoc : forall E M M' k b o n,
   know_ok SEGS E M k ->
   (forall x : word, bv_unsigned x < estart E (SA b o) \/ estart E (SA b o) + elenZ E n <= bv_unsigned x -> M' x = M x) ->
   mem_grows M M' ->
   know_ok SEGS E M' (kn_havoc k b o n).
-Proof. intros. eapply know_ok_havoc; try eassumption. Unshelve. all: aps_fill. Qed.
+Proof using SEGS. ltac2:(PinC.pin_clear [@SEGS; @nx0; @LIMIT]). intros. eapply know_ok_havoc; try eassumption. Unshelve.
+  all: aps_fill. Qed.
 
 Lemma w_flat_x_sound : forall E M k b off n,
   know_ok SEGS E M k -> flat_x k b off n = true ->
   0 <= estart E (SA b off) /\ estart E (SA b off) + bv_unsigned (edenot E n) <= 2 ^ 64 /\ 0 < bv_unsigned (edenot E n).
-Proof. intros. eapply flat_x_sound; try eassumption. Unshelve. all: aps_fill. Qed.
+Proof using SEGS. ltac2:(PinC.pin_clear [@SEGS; @nx0; @LIMIT]). intros. eapply flat_x_sound; try eassumption. Unshelve.
+  all: aps_fill. Qed.
 
 Lemma w_env_agree_le : forall b b' E E', env_agree b' E E' -> (b <= b')%nat -> env_agree b E E'.
-Proof. intros b b' E E' [Hv Hb] Hle. split; [|exact Hb]. intros n Hn. apply Hv. lia. Qed.
+Proof using . ltac2:(PinC.pin_clear [@nx0; @LIMIT]). intros b b' E E' [Hv Hb] Hle. split; [|exact Hb]. intros n Hn.
+  apply Hv. lia. Qed.
 
 Lemma w_cs_ok_agree : forall E E' cs R FULL model,
   env_agree (nxt cs) E E' -> fresh_ok nx0 cs = true -> CSOK E cs R FULL model -> CSOK E' cs R FULL model.
-Proof. intros. eapply cs_ok_agree; try eassumption. Unshelve. all: aps_fill. Qed.
+Proof using SEGS A nx0 LIMIT SINV argH argH_agree SINV_agree FS0. ltac2:(PinC.pin_clear [@SEGS; @A; @nx0; @LIMIT; @SINV;
+  @argH; @argH_agree; @SINV_agree; @FS0]). intros. eapply cs_ok_agree; try eassumption. Unshelve. all: aps_fill. Qed.
 
 Lemma w_hid_agree : forall b E E' cs model,
   env_agree b E E' -> (nx0 <= b)%nat -> pairs_vars_lt b (a_vis cs ++ a_ghost cs) = true ->
   HID E' cs model = HID E cs model.
-Proof. intros. eapply hid_agree; try eassumption. Unshelve. all: aps_fill. Qed.
+Proof using A nx0 argH argH_agree. ltac2:(PinC.pin_clear [@A; @nx0; @argH; @argH_agree; @LIMIT]). intros. eapply
+  hid_agree; try eassumption. Unshelve. all: aps_fill. Qed.
 
 Lemma w_cs_ok_frame : forall E cs R FULL model ss' R' FULL' model',
   CSOK E cs R FULL model -> same_but_materialized model model' -> MInv (allowA A E cs) model' ->
@@ -729,27 +760,32 @@ Lemma w_cs_ok_frame : forall E cs R FULL model ss' R' FULL' model',
   know_ok SEGS E (MR E cs model FULL') (s_know ss') ->
   (forall a, HID E cs model a = true -> FULL' a = FULL a) ->
   CSOK E (with_ss cs ss') R' FULL' model'.
-Proof. intros. eapply cs_ok_frame; try eassumption. Unshelve. all: aps_fill. Qed.
+Proof using SEGS A LIMIT SINV argH SINV_frame FS0. ltac2:(PinC.pin_clear [@SEGS; @A; @LIMIT; @SINV; @argH; @SINV_frame;
+  @FS0; @nx0]). intros. eapply cs_ok_frame; try eassumption. Unshelve. all: aps_fill. Qed.
 
 Lemma w_lazy_cover_cs : forall E cs R FULL model,
   CSOK E cs R FULL model -> lazy_cover (HID E cs model) (m_vm_lazy model) (allowA A E cs).
-Proof. intros. eapply lazy_cover_cs; try eassumption. Unshelve. all: aps_fill. Qed.
+Proof using SEGS A nx0 LIMIT HULL_ok SINV argH FS0. ltac2:(PinC.pin_clear [@SEGS; @A; @nx0; @LIMIT; @HULL_ok; @SINV;
+  @argH; @FS0]). intros. eapply lazy_cover_cs; try eassumption. Unshelve. all: aps_fill. Qed.
 
 Lemma w_A_wf_allowA : forall E cs, A_wf (allowA A E cs).
-Proof. intros. eapply A_wf_allowA; try eassumption. Unshelve. all: aps_fill. Qed.
+Proof using A nx0. ltac2:(PinC.pin_clear [@A; @nx0; @LIMIT]). intros. eapply A_wf_allowA; try eassumption. Unshelve.
+  all: aps_fill. Qed.
 
 Lemma w_H_off_segments_cs : forall E cs model, H_off_segments SEGS (HID E cs model).
-Proof. intros. eapply H_off_segments_cs; try eassumption. Unshelve. all: aps_fill. Qed.
+Proof using SEGS A SEGS_in_hull HULL_ok argH argH_high. ltac2:(PinC.pin_clear [@SEGS; @A; @SEGS_in_hull; @HULL_ok;
+  @argH; @argH_high; @nx0; @LIMIT]). intros. eapply H_off_segments_cs; try eassumption. Unshelve. all: aps_fill. Qed.
 
 Lemma w_fresh_ok_parts : forall cs, fresh_ok nx0 cs = true ->
   AP.sr_vars_lt (nxt cs) (s_regs (a_ss cs)) = true /\ AP.kn_vars_lt (nxt cs) (kn cs) = true
   /\ maps_vars_lt (nxt cs) (a_maps cs) = true /\ pairs_vars_lt (nxt cs) (a_vis cs ++ a_ghost cs) = true
   /\ AP.expr_vars_lt (nxt cs) (a_brk cs) = true /\ fd_vars_lt (nxt cs) (a_fd cs) = true /\ (nx0 <= nxt cs)%nat.
-Proof. intros. eapply fresh_ok_parts; try eassumption. Unshelve. all: aps_fill. Qed.
+Proof using nx0. ltac2:(PinC.pin_clear [@nx0; @LIMIT]). intros. eapply fresh_ok_parts; try eassumption. Unshelve. all:
+  aps_fill. Qed.
 
 
 Lemma find_segment_In : forall segs a n seg, find_segment segs a n = Some seg -> In seg segs.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@segs; @a; @nx0; @LIMIT]).
   intros segs a n seg. induction segs as [|s0 rest IH]; cbn [find_segment]; intros H; [discriminate|].
   destruct (Z.leb (Z.of_N (seg_base s0)) a && Z.leb (a + n) (Z.of_N (seg_base s0) + Z.of_N (seg_size s0)))%bool.
   - injection H as <-. left. reflexivity.
@@ -759,7 +795,7 @@ Qed.
 Lemma wview_rd1 : forall M (a : word) b,
   wview SEGS M a = Some b ->
   (match M a with Some b0 => Some b0 | None => seg_rom SEGS a end) = Some b.
-Proof.
+Proof using SEGS SEGS_wr. ltac2:(PinC.pin_clear [@SEGS; @SEGS_wr; @a; @nx0; @LIMIT]).
   intros M a b H. unfold wview in H. destruct (M a) as [b0|]; [exact H|].
   unfold seg_rom, memory_read. change (Z.of_N 1) with 1.
   destruct (find_segment SEGS (bv_unsigned a) 1) as [seg|] eqn:Hf; [|discriminate].
@@ -772,7 +808,7 @@ Lemma store_ok_rdn : forall n M (a : word),
   bv_unsigned a + Z.of_nat n <= 2 ^ 64 ->
   store_ok SEGS M a n = true ->
   exists bs, rdn SEGS M a n = Some bs /\ length bs = n.
-Proof.
+Proof using SEGS SEGS_wr. ltac2:(PinC.pin_clear [@SEGS; @SEGS_wr; @a; @nx0; @LIMIT]).
   induction n as [|n IH]; intros M a Hnw Hst.
   - exists []. split; reflexivity.
   - cbn [store_ok] in Hst. destruct (wview SEGS M a) as [b|] eqn:Hv; [|discriminate].
@@ -797,7 +833,9 @@ Lemma call_core : forall cs E E' R FULL model T (ret : Z) sr2 k' nx2 regs' MR',
       CSOK E' (with_ss cs (mk_ss ret sr2 k' nx2)) R' FULL' model' -> m_fs model' = m_fs model ->
       srealizes (SEGS ++ VSEGS) (cfg R' ret FULL' model') T) ->
   srealizes (SEGS ++ VSEGS) (cfg R (pc cs) FULL model) T.
-Proof.
+Proof using SEGS VSEGS VSEGS_nx A nx0 LIMIT SEGS_wx SEGS_in_hull HULL_ok SINV argH argH_high argH_agree SINV_frame
+  SINV_agree FS0. ltac2:(PinC.pin_clear [@SEGS; @VSEGS; @VSEGS_nx; @A; @nx0; @LIMIT; @SEGS_wx; @SEGS_in_hull; @HULL_ok;
+  @SINV; @argH; @argH_high; @argH_agree; @SINV_frame; @SINV_agree; @FS0; @a]).
   intros cs E E' R FULL model T ret sr2 k' nx2 regs' MR' HC Hfresh Hag Hms HR' HK' Hk.
   destruct (w_fresh_ok_parts cs Hfresh) as (Fsr & Fkn & Fmaps & Fallow & Fbrk & Ffd & Fle).
   set (H := HID E cs model).
@@ -830,7 +868,7 @@ Qed.
 
 Lemma sr_vars_lt_fresh : forall rs sr nx b,
   AP.sr_vars_lt b sr = true -> (nx + length rs <= b)%nat -> AP.sr_vars_lt b (sr_fresh sr rs nx) = true.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@nx0; @LIMIT]).
   induction rs as [|r rest IH]; intros sr nx b Hsr Hb; cbn [sr_fresh length] in *; [exact Hsr|].
   apply IH; [|lia]. apply sr_vars_lt_upd; [exact Hsr|]. cbn [AP.expr_vars_lt]. apply Nat.ltb_lt. lia.
 Qed.
@@ -847,7 +885,9 @@ Lemma call_node_sound : forall cs cs' E R FULL model T (ret : Z) rv k' regs' MR'
       env_agree nx0 E E' /\ env_agree (nxt cs) E E' -> CSOK E' cs' R' FULL' model' -> m_fs model' = m_fs model ->
       srealizes (SEGS ++ VSEGS) (cfg R' (pc cs') FULL' model') T) ->
   srealizes (SEGS ++ VSEGS) (cfg R (pc cs) FULL model) T.
-Proof.
+Proof using SEGS VSEGS VSEGS_nx A nx0 LIMIT SEGS_wx SEGS_in_hull HULL_ok SINV argH argH_high argH_agree SINV_frame
+  SINV_agree FS0. ltac2:(PinC.pin_clear [@SEGS; @VSEGS; @VSEGS_nx; @A; @nx0; @LIMIT; @SEGS_wx; @SEGS_in_hull; @HULL_ok;
+  @SINV; @argH; @argH_high; @argH_agree; @SINV_frame; @SINV_agree; @FS0]).
   intros cs cs' E R FULL model T ret rv k' regs' MR' HC Hac Hms Hkept Hrv HK' Hk.
   unfold after_call in Hac.
   match type of Hac with context [if ?c then _ else _] => destruct c eqn:Hc; [|discriminate] end.
@@ -868,18 +908,18 @@ Definition ext_call2 (E : env) (nx : nat) (R' : bvmap 5 word) (vals : list word)
   ext_list (ext_call E nx R') (nx + NCS) vals.
 
 Lemma ext_call2_agree : forall E nx R' vals, env_agree nx E (ext_call2 E nx R' vals).
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@nx0; @LIMIT]).
   intros E nx R' vals. unfold ext_call2.
   destruct (ext_call_agree E nx R') as [H1 H2]. destruct (ext_list_agree (ext_call E nx R') (nx + NCS) vals) as [H3 H4].
   split; [|rewrite H2; exact H4]. intros n Hn. rewrite H1 by exact Hn. apply H3. lia.
 Qed.
 
 Lemma ext_call2_agree16 : forall E nx R' vals, env_agree (nx + NCS) (ext_call E nx R') (ext_call2 E nx R' vals).
-Proof. intros. unfold ext_call2. apply ext_list_agree. Qed.
+Proof using . ltac2:(PinC.pin_clear [@nx0; @LIMIT]). intros. unfold ext_call2. apply ext_list_agree. Qed.
 
 Lemma ext_call2_at : forall E nx R' vals i, (i < length vals)%nat ->
   ev (ext_call2 E nx R' vals) (nx + NCS + i) = nth i vals (Z_to_bv 64 0).
-Proof. intros. unfold ext_call2. apply ext_list_at. assumption. Qed.
+Proof using . ltac2:(PinC.pin_clear [@nx0; @LIMIT]). intros. unfold ext_call2. apply ext_list_at. assumption. Qed.
 
 Lemma call_node_sound2 : forall cs cs' E R FULL model T (ret : Z) rv k' extra vals regs' MR',
   CSOK E cs R FULL model ->
@@ -893,7 +933,9 @@ Lemma call_node_sound2 : forall cs cs' E R FULL model T (ret : Z) rv k' extra va
       env_agree nx0 E E' /\ env_agree (nxt cs) E E' -> CSOK E' cs' R' FULL' model' -> m_fs model' = m_fs model ->
       srealizes (SEGS ++ VSEGS) (cfg R' (pc cs') FULL' model') T) ->
   srealizes (SEGS ++ VSEGS) (cfg R (pc cs) FULL model) T.
-Proof.
+Proof using SEGS VSEGS VSEGS_nx A nx0 LIMIT SEGS_wx SEGS_in_hull HULL_ok SINV argH argH_high argH_agree SINV_frame
+  SINV_agree FS0. ltac2:(PinC.pin_clear [@SEGS; @VSEGS; @VSEGS_nx; @A; @nx0; @LIMIT; @SEGS_wx; @SEGS_in_hull; @HULL_ok;
+  @SINV; @argH; @argH_high; @argH_agree; @SINV_frame; @SINV_agree; @FS0]).
   intros cs cs' E R FULL model T ret rv k' extra vals regs' MR' HC Hac Hms Hkept Hrv HK' Hk.
   unfold after_call2 in Hac.
   match type of Hac with context [if ?c then _ else _] => destruct c eqn:Hc; [|discriminate] end.
@@ -920,7 +962,7 @@ Qed.
 Lemma ret_lit_sound : forall E cs R FULL model r,
   CSOK E cs R FULL model -> ret_lit cs = Some r ->
   getr R (Z_to_bv 5 1) = Z_to_bv 64 r /\ ret_ok (Z_to_bv 64 r) /\ 0 <= r < two64.
-Proof.
+Proof using SEGS A LIMIT SINV argH FS0. ltac2:(PinC.pin_clear [@SEGS; @A; @LIMIT; @SINV; @argH; @FS0; @nx0]).
   intros E cs R FULL model r HC H. unfold ret_lit in H.
   destruct (reg cs 1) as [z| | | | | | |] eqn:Hr; try discriminate.
   destruct (Z.eqb (z mod 2) 0 && Z.ltb z two64 && Z.leb 0 z)%bool eqn:Hc; [|discriminate]. injection H as <-.
@@ -933,7 +975,7 @@ Qed.
 
 
 Lemma split_lit_vars : forall e b k m, split_lit e = (b, k) -> AP.expr_vars_lt m e = true -> AP.expr_vars_lt m b = true.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@nx0; @LIMIT]).
   intros e b k m H Hv. unfold split_lit in H.
   destruct e; try (injection H as <- <-; first [exact Hv | reflexivity]).
   lazymatch type of H with (match ?o with _ => _ end) = _ => destruct o end; try (injection H as <- <-; exact Hv).
@@ -942,20 +984,21 @@ Proof.
 Qed.
 
 Lemma nth_map_seq : forall {T} (f : nat -> T) W i d, (i < W)%nat -> nth i (map f (seq 0 W)) d = f i.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@nx0; @LIMIT]).
   intros T f W i d Hi. rewrite (nth_indep _ d (f 0%nat)) by (rewrite length_map, length_seq; exact Hi).
   rewrite map_nth. rewrite seq_nth by exact Hi. reflexivity.
 Qed.
 
 Lemma nth_repeat_lt : forall {T} (a d : T) m j, (j < m)%nat -> nth j (repeat a m) d = a.
-Proof. intros T a d m. induction m as [|m IH]; intros j Hj; [lia|]. destruct j; [reflexivity|]. cbn. apply IH. lia. Qed.
+Proof using . ltac2:(PinC.pin_clear [@a; @nx0; @LIMIT]). intros T a d m. induction m as [|m IH]; intros j Hj; [lia|].
+  destruct j; [reflexivity|]. cbn. apply IH. lia. Qed.
 
 Lemma k0_sound : forall E M k db dk ne dst k0,
   know_ok SEGS E M k ->
   (if off_image_x A k db dk ne then Some k
    else match dst, ne with ELit d, ELit n => Some (kimg_cut k (d mod two64) n) | _, _ => None end) = Some k0 ->
   know_ok SEGS E M k0.
-Proof.
+Proof using SEGS A. ltac2:(PinC.pin_clear [@SEGS; @A; @nx0; @LIMIT]).
   intros E M k db dk ne dst k0 HK H.
   destruct (off_image_x A k db dk ne); [injection H as <-; exact HK|].
   destruct dst; try discriminate. destruct ne; try discriminate. injection H as <-.
@@ -965,14 +1008,14 @@ Qed.
 Lemma wbytes_fill_at : forall M (s : word) b n i,
   bv_unsigned s + n <= 2 ^ 64 -> 0 <= i < n ->
   wbytes M s (repeat b (Z.to_nat n)) (Z_to_bv 64 (bv_unsigned s + i)) = Some b.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@nx0; @LIMIT]).
   intros M s b n i Hnw Hi.
   replace i with (Z.of_nat (Z.to_nat i)) by lia.
   rewrite wbytes_nth by (rewrite repeat_length; lia). f_equal. apply nth_repeat_lt. lia.
 Qed.
 
 Lemma Z_to_bv8_mod : forall c, Z_to_bv 8 (c mod 256) = Z_to_bv 8 c.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@nx0; @LIMIT]).
   intros c. apply bv_eq. rewrite !Z_to_bv_unsigned. unfold bv_wrap. change (bv_modulus 8) with 256.
   apply Z.mod_mod. lia.
 Qed.
@@ -980,7 +1023,9 @@ Qed.
 Lemma summary_fill_sound : forall entry cmax,
   fill_spec SEGS entry cmax ->
   node1_stmt SEGS VSEGS A nx0 LIMIT SINV argH FS0 always (fun cs => summary_fill A nx0 cs entry cmax).
-Proof.
+Proof using SEGS VSEGS VSEGS_nx A nx0 LIMIT SEGS_wx SEGS_in_hull HULL_ok SINV argH argH_high argH_agree SINV_frame
+  SINV_agree FS0. ltac2:(PinC.pin_clear [@SEGS; @VSEGS; @VSEGS_nx; @A; @nx0; @LIMIT; @SEGS_wx; @SEGS_in_hull; @HULL_ok;
+  @SINV; @argH; @argH_high; @argH_agree; @SINV_frame; @SINV_agree; @FS0]).
   intros entry cmax SUM cs cs' E R FULL model T HC _ Hn Hk.
   pose proof HC as HKN. apply co_know in HKN.
   set (M := MR E cs model FULL) in *.
@@ -1070,7 +1115,7 @@ Lemma store_ok_sub : forall M (a : word) n (b : word) m,
   store_ok SEGS M a n = true ->
   bv_unsigned a <= bv_unsigned b -> bv_unsigned b + Z.of_nat m <= bv_unsigned a + Z.of_nat n ->
   store_ok SEGS M b m = true.
-Proof.
+Proof using SEGS. ltac2:(PinC.pin_clear [@SEGS; @a; @nx0; @LIMIT]).
   intros M a n b m Hnw Hst Hlo Hhi. apply store_ok_of_all; [lia|].
   intros x Hx. eapply (store_ok_all SEGS M n a Hnw Hst). lia.
 Qed.
@@ -1078,7 +1123,9 @@ Qed.
 Lemma summary_miz_sound :
   miz_spec SEGS (x_memiszero A) ->
   node1_stmt SEGS VSEGS A nx0 LIMIT SINV argH FS0 always (fun cs => summary_miz A nx0 cs).
-Proof.
+Proof using SEGS VSEGS VSEGS_nx A nx0 LIMIT SEGS_wx SEGS_in_hull HULL_ok SINV argH argH_high argH_agree SINV_frame
+  SINV_agree FS0. ltac2:(PinC.pin_clear [@SEGS; @VSEGS; @VSEGS_nx; @A; @nx0; @LIMIT; @SEGS_wx; @SEGS_in_hull; @HULL_ok;
+  @SINV; @argH; @argH_high; @argH_agree; @SINV_frame; @SINV_agree; @FS0; @a]).
   intros SUM cs cs' E R FULL model T HC _ Hn Hk.
   pose proof HC as HKN. apply co_know in HKN.
   set (M := MR E cs model FULL) in *.
@@ -1162,7 +1209,9 @@ Qed.
 Lemma summary_copy_sound : forall entry,
   copy_spec SEGS entry ->
   node1_stmt SEGS VSEGS A nx0 LIMIT SINV argH FS0 always (fun cs => summary_copy SEGS A nx0 cs entry).
-Proof.
+Proof using SEGS VSEGS VSEGS_nx A nx0 LIMIT SEGS_wx SEGS_in_hull HULL_ok SINV argH argH_high argH_agree SINV_frame
+  SINV_agree FS0 SEGS_wr. ltac2:(PinC.pin_clear [@SEGS; @VSEGS; @VSEGS_nx; @A; @nx0; @LIMIT; @SEGS_wx; @SEGS_in_hull;
+  @HULL_ok; @SINV; @argH; @argH_high; @argH_agree; @SINV_frame; @SINV_agree; @FS0; @SEGS_wr]).
   intros entry SUM cs cs' E R FULL model T HC _ Hn Hk.
   pose proof HC as HKN. apply co_know in HKN.
   set (M := MR E cs model FULL) in *.
@@ -1388,7 +1437,7 @@ Qed.
 
 Lemma img_cov_sound : forall E M k a b,
   know_ok SEGS E M k -> img_cov k a b = true -> forall i, a <= i < b -> M (Z_to_bv 64 i) = None.
-Proof.
+Proof using SEGS. ltac2:(PinC.pin_clear [@SEGS; @a; @nx0; @LIMIT]).
   intros E M k a b HK H i Hi. unfold img_cov in H. apply existsb_exists in H as [K [HinK HKb]].
   destruct K as [| | |lo hi| | | | | |]; try discriminate.
   apply andb_prop in HKb as [H1 H2]. apply Z.leb_le in H1. apply Z.leb_le in H2.
@@ -1397,23 +1446,25 @@ Proof.
 Qed.
 
 Lemma SEALED_BYTES_length : length SEALED_BYTES = 4095%nat.
-Proof. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear [@nx0; @LIMIT]). reflexivity. Qed.
 
 Lemma SEALED_W_bytes : word_to_le_bytes 8 (Z_to_bv 64 SEALED_W) = firstn 8 SEALED_BYTES.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@nx0; @LIMIT]).
   replace SEALED_W with (bytes_le_to_Z (firstn 8 SEALED_BYTES)) by (vm_compute; reflexivity).
   apply word_to_le_bytes_of_bytes_n; reflexivity.
 Qed.
 
 Lemma SEALED_BYTES_nth_hi : forall j, (8 <= j < 4095)%nat -> nth j SEALED_BYTES (Z_to_bv 8 0) = Z_to_bv 8 0.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@nx0; @LIMIT]).
   intros j Hj. unfold SEALED_BYTES. rewrite app_nth2 by (cbn; lia). cbn [length]. apply nth_repeat_lt. lia.
 Qed.
 
 Lemma summary_istrncpy_sound :
   istrncpy_spec SEGS (x_istrncpy A) (x_sealed A) ->
   node1_stmt SEGS VSEGS A nx0 LIMIT SINV argH FS0 always (fun cs => summary_istrncpy A nx0 cs).
-Proof.
+Proof using SEGS VSEGS VSEGS_nx A nx0 LIMIT SEGS_wx SEGS_in_hull HULL_ok SINV argH argH_high argH_agree SINV_frame
+  SINV_agree FS0. ltac2:(PinC.pin_clear [@SEGS; @VSEGS; @VSEGS_nx; @A; @nx0; @LIMIT; @SEGS_wx; @SEGS_in_hull; @HULL_ok;
+  @SINV; @argH; @argH_high; @argH_agree; @SINV_frame; @SINV_agree; @FS0]).
   intros SUM cs cs' E R FULL model T HC _ Hn Hk.
   pose proof HC as HKN. apply co_know in HKN.
   set (M := MR E cs model FULL) in *.
@@ -1484,7 +1535,7 @@ Qed.
 
 Lemma firstn_skipn_map_nth : forall {T} (d : T) k (l : list T) m, (m + k <= length l)%nat ->
   firstn k (skipn m l) = map (fun q => nth (m + q)%nat l d) (seq 0 k).
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@nx0; @LIMIT]).
   intros T d k. induction k as [|k IH]; intros l m Hm; [reflexivity|].
   cbn [seq map]. rewrite <- seq_shift, map_map.
   destruct (skipn m l) as [|x rest] eqn:Hs.
@@ -1500,7 +1551,7 @@ Lemma popfree_facts_sound : forall E M lb lk cnt c s K (base : word),
   bv_unsigned base = estart E (SA lb lk) ->
   (K <= Z.to_nat cnt)%nat -> 0 < cnt -> estart E (SA lb lk) + 4 * cnt <= 2 ^ 64 -> 0 <= estart E (SA lb lk) ->
   know_ok SEGS E (wbytes M base (pf_bytes c s (Z.to_nat cnt))) (popfree_facts lb lk cnt c s K).
-Proof.
+Proof using SEGS. ltac2:(PinC.pin_clear [@SEGS; @nx0; @LIMIT]).
   intros E M lb lk cnt c s K base Hbase HK Hcnt Hhi Hlo. unfold popfree_facts. apply Forall_forall. intros Kx Hin.
   apply in_map_iff in Hin as [t [<- Hint]]. apply in_seq in Hint.
   set (D := estart E (SA lb lk)) in *. set (j := cnt - 1 - Z.of_nat t).
@@ -1523,7 +1574,9 @@ Qed.
 Lemma summary_popfree_sound :
   popfree_spec SEGS (x_popfree A) ->
   forall args, node1_stmt SEGS VSEGS A nx0 LIMIT SINV argH FS0 always (fun cs => summary_popfree A nx0 cs args).
-Proof.
+Proof using SEGS VSEGS VSEGS_nx A nx0 LIMIT SEGS_wx SEGS_in_hull HULL_ok SINV argH argH_high argH_agree SINV_frame
+  SINV_agree FS0. ltac2:(PinC.pin_clear [@SEGS; @VSEGS; @VSEGS_nx; @A; @nx0; @LIMIT; @SEGS_wx; @SEGS_in_hull; @HULL_ok;
+  @SINV; @argH; @argH_high; @argH_agree; @SINV_frame; @SINV_agree; @FS0]).
   intros SUM args cs cs' E R FULL model T HC _ Hn Hk.
   pose proof HC as HKN. apply co_know in HKN.
   set (M := MR E cs model FULL) in *.
@@ -1609,31 +1662,52 @@ Qed.
 
 Theorem node_x_sound_XIMemset :
   fill_spec SEGS (x_imemset A) 256 -> x_stmt SEGS VSEGS A nx0 LIMIT rz SINV argH FS0 XIMemset.
-Proof. intros SUM args. exact (summary_fill_sound _ _ SUM). Qed.
+Proof using SEGS VSEGS VSEGS_nx A nx0 LIMIT rz SEGS_wx SEGS_in_hull HULL_ok SINV argH argH_high argH_agree SINV_frame
+  SINV_agree FS0. ltac2:(PinC.pin_clear [@SEGS; @VSEGS; @VSEGS_nx; @A; @nx0; @LIMIT; @rz; @SEGS_wx; @SEGS_in_hull;
+  @HULL_ok; @SINV; @argH; @argH_high; @argH_agree; @SINV_frame; @SINV_agree; @FS0]). intros SUM args. exact
+  (summary_fill_sound _ _ SUM). Qed.
 
 Theorem node_x_sound_XMemset :
   fill_spec SEGS (x_memset A) two64 -> x_stmt SEGS VSEGS A nx0 LIMIT rz SINV argH FS0 XMemset.
-Proof. intros SUM args. exact (summary_fill_sound _ _ SUM). Qed.
+Proof using SEGS VSEGS VSEGS_nx A nx0 LIMIT rz SEGS_wx SEGS_in_hull HULL_ok SINV argH argH_high argH_agree SINV_frame
+  SINV_agree FS0. ltac2:(PinC.pin_clear [@SEGS; @VSEGS; @VSEGS_nx; @A; @nx0; @LIMIT; @rz; @SEGS_wx; @SEGS_in_hull;
+  @HULL_ok; @SINV; @argH; @argH_high; @argH_agree; @SINV_frame; @SINV_agree; @FS0]). intros SUM args. exact
+  (summary_fill_sound _ _ SUM). Qed.
 
 Theorem node_x_sound_XIMemcpy :
   copy_spec SEGS (x_imemcpy A) -> x_stmt SEGS VSEGS A nx0 LIMIT rz SINV argH FS0 XIMemcpy.
-Proof. intros SUM args. exact (summary_copy_sound _ SUM). Qed.
+Proof using SEGS VSEGS VSEGS_nx A nx0 LIMIT rz SEGS_wx SEGS_in_hull HULL_ok SINV argH argH_high argH_agree SINV_frame
+  SINV_agree FS0 SEGS_wr. ltac2:(PinC.pin_clear [@SEGS; @VSEGS; @VSEGS_nx; @A; @nx0; @LIMIT; @rz; @SEGS_wx;
+  @SEGS_in_hull; @HULL_ok; @SINV; @argH; @argH_high; @argH_agree; @SINV_frame; @SINV_agree; @FS0; @SEGS_wr]). intros SUM
+  args. exact (summary_copy_sound _ SUM). Qed.
 
 Theorem node_x_sound_XMemcpy :
   copy_spec SEGS (x_memcpy A) -> x_stmt SEGS VSEGS A nx0 LIMIT rz SINV argH FS0 XMemcpy.
-Proof. intros SUM args. exact (summary_copy_sound _ SUM). Qed.
+Proof using SEGS VSEGS VSEGS_nx A nx0 LIMIT rz SEGS_wx SEGS_in_hull HULL_ok SINV argH argH_high argH_agree SINV_frame
+  SINV_agree FS0 SEGS_wr. ltac2:(PinC.pin_clear [@SEGS; @VSEGS; @VSEGS_nx; @A; @nx0; @LIMIT; @rz; @SEGS_wx;
+  @SEGS_in_hull; @HULL_ok; @SINV; @argH; @argH_high; @argH_agree; @SINV_frame; @SINV_agree; @FS0; @SEGS_wr]). intros SUM
+  args. exact (summary_copy_sound _ SUM). Qed.
 
 Theorem node_x_sound_XMemIsZero :
   miz_spec SEGS (x_memiszero A) -> x_stmt SEGS VSEGS A nx0 LIMIT rz SINV argH FS0 XMemIsZero.
-Proof. intros SUM args. exact (summary_miz_sound SUM). Qed.
+Proof using SEGS VSEGS VSEGS_nx A nx0 LIMIT rz SEGS_wx SEGS_in_hull HULL_ok SINV argH argH_high argH_agree SINV_frame
+  SINV_agree FS0. ltac2:(PinC.pin_clear [@SEGS; @VSEGS; @VSEGS_nx; @A; @nx0; @LIMIT; @rz; @SEGS_wx; @SEGS_in_hull;
+  @HULL_ok; @SINV; @argH; @argH_high; @argH_agree; @SINV_frame; @SINV_agree; @FS0]). intros SUM args. exact
+  (summary_miz_sound SUM). Qed.
 
 Theorem node_x_sound_XIStrncpy :
   istrncpy_spec SEGS (x_istrncpy A) (x_sealed A) -> x_stmt SEGS VSEGS A nx0 LIMIT rz SINV argH FS0 XIStrncpy.
-Proof. intros SUM args. exact (summary_istrncpy_sound SUM). Qed.
+Proof using SEGS VSEGS VSEGS_nx A nx0 LIMIT rz SEGS_wx SEGS_in_hull HULL_ok SINV argH argH_high argH_agree SINV_frame
+  SINV_agree FS0. ltac2:(PinC.pin_clear [@SEGS; @VSEGS; @VSEGS_nx; @A; @nx0; @LIMIT; @rz; @SEGS_wx; @SEGS_in_hull;
+  @HULL_ok; @SINV; @argH; @argH_high; @argH_agree; @SINV_frame; @SINV_agree; @FS0]). intros SUM args. exact
+  (summary_istrncpy_sound SUM). Qed.
 
 Theorem node_x_sound_XPopFree :
   popfree_spec SEGS (x_popfree A) -> x_stmt SEGS VSEGS A nx0 LIMIT rz SINV argH FS0 XPopFree.
-Proof. intros SUM args. exact (summary_popfree_sound SUM args). Qed.
+Proof using SEGS VSEGS VSEGS_nx A nx0 LIMIT rz SEGS_wx SEGS_in_hull HULL_ok SINV argH argH_high argH_agree SINV_frame
+  SINV_agree FS0. ltac2:(PinC.pin_clear [@SEGS; @VSEGS; @VSEGS_nx; @A; @nx0; @LIMIT; @rz; @SEGS_wx; @SEGS_in_hull;
+  @HULL_ok; @SINV; @argH; @argH_high; @argH_agree; @SINV_frame; @SINV_agree; @FS0]). intros SUM args. exact
+  (summary_popfree_sound SUM args). Qed.
 
 End Sound.
 

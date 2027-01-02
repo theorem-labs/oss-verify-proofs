@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput; the launch premises valid_launch and entry_launch_ok_va; the CONFIG_RSEQ flag of the start-up layer). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Bool.
@@ -161,7 +162,7 @@ Definition match_shape (F P : sst) (MF MP : smodel) : tree lin := let ps := pair
 End AsanFinEnt.
 
 Import OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTbl OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanEntry OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPlan OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanStart OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanFinC OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTMain2.AsanStartAll OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTMain2.AsanFinAB OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTMain2.AsanFinEnt.
-From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require Import AcAst AcConvG AcSubst.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require Import AAC.AcAst AACB.AcConvG AACB.AcSubst.
 Import ListNotations.
 
 Module AsanShort.

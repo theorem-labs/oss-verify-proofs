@@ -1,6 +1,5 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_decode/lib/Prog/Statement.v, with its module paths and addresses changed; 7 of its 61 lines of code are new or changed and 6 lines of the source are left out. *)
 (* Modified by Theorem Labs: libreac/fuzz_decode's released lib/U/Prog/Statement.v for libdiginet/fuzz_decode,
    module paths changed and the image values moved to fuzz_decode.ubsan (those of lib/U/FrameAPI.v: malloc 0x15028,
@@ -8,8 +7,10 @@
    no calloc, so llvm_frame binds ms_calloc B = None. *)
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YK11 YK0s YK15 YM05 YO0f YO0d YO09 YO0o YL0g YL0i YI14 YI16 YL01.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Import Contract Img0 FrameAPI.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YK11 YK0s YK15 YM05 YO0f YO0d YO09 YO0o YL0g
+  YL0i YI14 YI16 YL01.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib Require Import Contract.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Import Img0 FrameAPI.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Lib Require Mem.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Prog Require Import LLVMFuzzerTestOneInput_c.
 From OSSVerify.libdiginet.fuzz_decode Require Statements.

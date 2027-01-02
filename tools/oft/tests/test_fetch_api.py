@@ -15,6 +15,22 @@ from oft import facts, fetch
 from oft.tests.helpers import tree
 from oft.tests.test_fetch_check import HAVE_ZSTD, make_release
 
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "/tools/oft/phrasebook.yaml",
+    "/tools/oft/schemas/counterexample.yaml",
+    "/tools/oft/schemas/harness.yaml",
+    "/tools/oft/schemas/project.yaml",
+    "/tools/oft/schemas/release.yaml",
+    "/tools/oft/schemas/third-party-proofs.yaml",
+)
+TEST_FOLDERS = (
+    "/tools/oft/templates",
+    "fixtures/tree",
+)
+TEST_NAMED = (".",)
+NO_ACTION_SKIP_REASONS = ("zstd is not installed",)
+
 
 def run(fn, *args, **kw):
     out = io.StringIO()
@@ -46,7 +62,8 @@ class Host:
 
         self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self.base = "http://127.0.0.1:%d" % self.server.server_port
-        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        # serve_forever looks for shutdown() each poll_interval; its default, 0.5 s, made every close() wait that long
+        threading.Thread(target=self.server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True).start()
 
     def close(self):
         self.server.shutdown()

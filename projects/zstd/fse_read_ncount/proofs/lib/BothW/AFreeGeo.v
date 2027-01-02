@@ -1,13 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame Arr ITree Nodes Decode.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.LibA Require Import ExecF.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Spec Require Import STree AsanCtrl AsanEmbed.
-From OSSVerify.Proofs.zstd.fse_read_ncount.lib.BothW Require Import BImg ABase ARep ARepQ ARepFrame ALayout AHeapP AModelFacts.
+From OSSVerify.Proofs.zstd.fse_read_ncount.lib Require Import BothW.BImg BothW.ABase BothW.ARep BothW.ARepQ BothW.ARepFrame BothW.ALayout BothW.AHeapP AsanW.AModelFacts.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Common Require Import RunDraw.
 Import ListNotations.
 (* [comment removed for export] *)

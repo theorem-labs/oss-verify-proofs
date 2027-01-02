@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/B/Prog/LLVMFuzzerTestOneInput_defs.v, with its module paths, module names, addresses and numbers changed; 469 of its 518 lines of code are new or changed and 289 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Prog/LLVMFuzzerTestOneInput_defs.v, with its module paths and module names changed; 107 of its 132 lines of code are new or changed and 493 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* m_file on fuzz_segconf.asan-ubsan (image B, pin c3796c0b38f3), segment S_MF_HDRA (HDR 0x864f4 -> HFIND 0x865c0 or
    TAIL 0x86820): the statements at the segment's own points and how they chain to m_file_m.v's S_MF_HDRA. Statement
    text and logic only; each point's walk is in lib/B/Prog/mf_hdra_<k>.v. A walk lane of the image-B m_file-family owner's G2B.
@@ -43,7 +44,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import SegModel.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require seg_spec.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import SegPgBase SegABase.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaTable SegSyms SegList SegPa.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaTable B.Prog.SegSyms B.Prog.SegList B.Prog.SegPa.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import m_file_c m_file_m mf_hdra_t.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require SegInstB.
 Import ListNotations.

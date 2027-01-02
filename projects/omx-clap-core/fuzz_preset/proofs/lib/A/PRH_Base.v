@@ -49,7 +49,7 @@
   - DRIVER-SIDE OBLIGATION (OWNER: the driver-contract owner, of the LLVMFuzzerTestOneInput slot): the primary
     room is excluded ONCE, globally - P8's preset_room -> room_at -> no_null_preset - and with it every
     refusal arm of the texts below the driver (S1, tx_put, and every caller that passes one up). It is stated
-    and Qed: lib/A/PresetCfnA.v:695 preset_no_refusal, under the walk's named premise run_allocs_follow.
+    and Qed: lib/A/PresetCfnA.v:697 preset_no_refusal, under the walk's named premise run_allocs_follow.
   - STRUCT LAYOUTS THE TEXTS READ BY OFFSET (for the instruction-level compare on the final pins; measured on A
     f0d2e8d4 and B 3b5e1a09 by the lanes; none of these structs is in the harness patch except `text`, which gains a
     `failed` field): pj_in (p 0, end 8, depth 16; 24 bytes); pj (56-byte node: type 0, num 8, str 16, kids 24, keys 32,
@@ -154,7 +154,7 @@ Inductive prh_fn : Type :=
    THE ENTRY SUM for the interface's K_LLVMF is 6 + 2 + 2 + 66 = 76 for these texts. The S1 owner's K_LLVMF is 140,
    which adds 64 for pj_free's fake-stack-failure path. THAT 64, AND THE `4 ENTRY CALLS` OF 4 x 140 <= u_wmax, ARE
    the S1 owner's NUMBERS, NOT RE-MEASURED HERE [INFERENCE]; the S1 owner is turning them into a proof
-   (lib_wild_budget). 140 is kept as the upper bound: lib/A/WildRoomInstA.v:27 (and lib/AU/WildRoomInstB.v:27) proves 4 * 140 <= u_wmax on both
+   (lib_wild_budget). 140 is kept as the upper bound: lib/A/WildRoomInstA.v:28 (and lib/AU/WildRoomInstB.v:28) proves 4 * 140 <= u_wmax on both
    images (3920 A', 3926 B'; A' was 3998 before prh_univ_closure's clause 5 added 78 fixed traces). ---- *)
 Definition prh_wk (F : prh_fn) : nat :=
   match F with
@@ -240,8 +240,8 @@ Definition SIZE_MAXZ : Z := 2 ^ 64 - 1.
 
 (* THE HEAD IS AT LEAST ONE SHADOW GRANULE WIDE: ONE spelling, which a walk takes as a Section hypothesis
    `HW : prh_head_wide` and the preset instantiation discharges by the allocator-model owner's
-   `preset_head_wide : 8 <= @cf_head CfParams_preset` (lib/A/CfParamsPreset.v:95, a8, merged byte-equal).
-   It is NOT a CfParams field (the kit owner's ruling: another harness's cf_head is unmeasured, YGcfNames.v:173 allows 0).
+   `preset_head_wide : 8 <= @cf_head CfParams_preset` (lib/A/CfParamsPreset.v:204, a8, merged byte-equal).
+   It is NOT a CfParams field (the kit owner's ruling: another harness's cf_head is unmeasured, YGcfNames.v:174 allows 0).
    Three independent reasons: the recursive-reader author's harness-block shadow after a call; the slice walker's "" text at cf_head = 0 (the
    NUL store at A 0x87ea4 breaks the ledger's val_mem out 8 (Q + 1)); and the amem_range8 high-start bound the kept_at
    producers of cstr_ok derive from a harness block's user pointer s >= kHighMemBeg + cf_head. A premise of PRH_FnPj.v:1134 / :2027,
@@ -250,7 +250,7 @@ Definition prh_head_wide {cp : CfParams} : Prop := 8 <= cf_head.
 
 (* CFHEAD-16: THE HEAD IS THE RUN MODEL'S (the kit owner's ruling D1, 2026-10-29): ONE convention in
    prh_head_wide's shape, a walk Section hypothesis `HH : prh_head16`, discharged by reflexivity at CfParams_preset
-   (its cf_head is 16, lib/A/CfParamsPreset.v:142, and PresetReqAt.HEAD is 16). NOT a premise of any text: the
+   (its cf_head is 16, lib/A/CfParamsPreset.v:144, and PresetReqAt.HEAD is 16). NOT a premise of any text: the
    supplies that need it (pj_write / pj_string / pj_set run-premise supplies, PRH_Supply; the reader's count bridges
    prhPs_evs_model / prhPg_evs_model) take it from the walk, so no text carries it and no consumer is told twice. *)
 Definition prh_head16 {cp : CfParams} : Prop := cf_head = PresetReqAt.HEAD.
@@ -309,8 +309,8 @@ Definition prh_room_live_a8 {cp : CfParams} : PrhRoomLive :=
    PRH_FnAlloc.tfuzz_free_specX), the free-caller walker's, kept as a record only
    (lib/A/Draft/PRH_FnFree_RP.v:200 at that ref; the file does not land, C1 2026-10-31). Its SECOND HOME, the kit's
    copy in lib/A/PRH_OfPost.v, is deleted (2026-10-30). The walk's corollaries are Qed in
-   lib/A/Prog/Ent102OfPost.v: tcheck_no_overread_grantedX_of_post (:593), tparse_noting_grantedX_of_post (:599)
-   and tcheck_as_written_grantX_of_post (:641), into lib/A/Prog/Ent102GrantA.v's granted texts
+   lib/A/Prog/Ent102OfPost.v: tcheck_no_overread_grantedX_of_post (:595), tparse_noting_grantedX_of_post (:601)
+   and tcheck_as_written_grantX_of_post (:643), into lib/A/Prog/Ent102GrantA.v's granted texts
    (tcheck_no_overread_grantedX takes `rp_x = x`, :234; tcheck_as_written_grantX the consumer window
    prh_cons_from .. 2, :174). NOT in this tree: the driver-contract owner's l1_tcno_exactX (lib/A/Ent102CutsA.v
    states none; lib/A/Prog/Ent102GrantA.v:208 names it that file's PROVISIONAL text) and X_parse_noting_exact.
@@ -361,7 +361,7 @@ Definition prh_room_live_a8 {cp : CfParams} : PrhRoomLive :=
    realized path: amreal (lib/Reusable/YG0d.v:73-92) follows only grant answers (bit = 1) and spin branches, so every
    result of a realized allocator call ends a GRANTED path, `exists trc, YG00.apath t trc r /\ YG0d.gflag trc = true`
    (YG0d.amreal_SRr04 :190-212; AGif0n.amreal_apath_gflag :403-405), on which the rpost flag is true
-   (prh_rpost_granted below). That is the S1 owner's E-chain (`NULL-REACH-102.md (sha256 c6cb4de56ecb; internal record)` sec. 5): its U1
+   (prh_rpost_granted below). That is the S1 owner's E-chain (`a working note, not in this delivery (sha256 c6cb4de56ecb; internal record)` sec. 5): its U1
    (amalloc_realizes_cf, the realloc law) is the rule each leaf's walk already takes at its allocator call, and its U2
    (run_allocs_follow, PresetCfnA.v) is exactly the hypothesis above, made pointwise. The environment's grant is a
    premise of no text. THE ENGINE HAS NO SRr FORALL-INTRODUCTION (lib/Reusable/YA0n.v:36-201: SRr is a continuation
@@ -389,7 +389,7 @@ Proof.
   rewrite <- H2 at 2. f_equal. rewrite skipn_skipn. f_equal. apply Nat.add_comm.
 Qed.
 
-(* the singleton case, so a text stated with nth_error (the S1 owner's internal file S1-EVENT-FORM.md) and one stated with
+(* the singleton case, so a text stated with nth_error (the S1 owner's internal working note, not in this delivery) and one stated with
    prh_run_at are the same statement *)
 (* the two-way form (the S10 walk's lemma, taken into the kit verbatim: one home). A caller splits its own list
    with this and applies each callee's text at the position the split names. *)
@@ -566,7 +566,7 @@ Qed.
    take cp and break the two sections that take {RL : PrhRoomLive} with no cp in scope (lib/A/Prog/PRW_AfnBridge.v
    Section w, PwAllocSurf.v Section T, both on the bridge branch). So it is a SECOND class over the same RL, and a
    text or walk that needs the law takes {RF : PrhRoomFree} as well. The instance is a8's RL_free_step
-   (lib/Reusable/YGcfRoomLive.v:1443), true of room_live_cf by that lemma, not by conversion. ---- *)
+   (lib/Reusable/YGcfRoomLive.v:1447), true of room_live_cf by that lemma, not by conversion. ---- *)
 Class PrhRoomFree {cp : CfParams} {RL : PrhRoomLive} : Type := MkPrhRoomFree {
   RF_free : forall {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg}
     segs B ly S Hp W regs mem md ch L24 p tr trc r,
@@ -586,7 +586,7 @@ Definition prh_room_free_a8 {cp : CfParams} : @PrhRoomFree cp prh_room_live_a8 :
    requests moved by the j events before it, in the kit's
    live-set vocabulary (PresetReqAt.hlive_from over PresetRoom.rs_live (YGcfRoom.room_of_cf S), the reader posts'
    live-set equation), so the predicate names no state but the text's own entry S. At j = 0 they are blocks_bytes S
-   (YG01.v:332 sums the ck_req of the allocated chunks, which YGcfRoom.v:46's rs_live lists; the live-bytes owner's
+   (YG01.v:332 sums the ck_req of the allocated chunks, which YGcfRoom.v:47's rs_live lists; the live-bytes owner's
    PresetLiveBytes.blocks_bytes_zsum), so the first conjunct is the tree's own per-event shape, lib/A/Prog/
    S1Ledger.v:688-700 prh_live_room's `blocks_bytes S + (n + cf_head) <= LIVE_MAX` for a SINGLE request n at the state
    where it happens, which the leaves fuzz_malloc / fuzz_realloc take (PRH_FnAlloc.v:303 / :647, at cnt <> fail). A
@@ -603,7 +603,7 @@ Definition prh_room_free_a8 {cp : CfParams} : @PrhRoomFree cp prh_room_live_a8 :
    j <= 51; a put that does not grow asked blocks_bytes S + w_cap + cf_head), and the ruling's pretty read-back
    figure 84.6e9 is a SUM OF MAXIMA, not a peak (PRH_FnParse.rd_room's note derives it: 84,557,175,536 from the
    plain bounds at a 3 MiB input), against a MEASURED whole-run peak of 8.30e9 (8,301,643,889: the S1 owner's
-   `LIVE-BYTES-PEAK.md (sha256 7630a5979582; internal record)`) and a PROVED bound of 1e10 (the live-bytes owner's PresetLiveBytes.blocks_bytes_bound_preset_peak
+   `working note, not in this delivery (sha256 7630a5979582; internal record)`) and a PROVED bound of 1e10 (the live-bytes owner's PresetLiveBytes.blocks_bytes_bound_preset_peak
    :1569). Wherever the sum form held it implies this one (each event's live bytes plus request lie under the entry
    bytes plus the callee's maximum), so no caller loses; the run model proves this one at every event.
    THE DISCHARGER (not silently assumed): the live-bytes owner's entry_sum_ok / entry_sum_closed (M1
@@ -822,7 +822,7 @@ Definition prh_hblock (ly : alayout) (S : astate) (Hp : list Z) (W : world segs)
   val_mem segs (rdW W mem) (a - cf_head) 8 k.
 
 (* THE LEDGER: Lam lists the live harness blocks (user address, user size), as preset's plain Ledger.v:45-50;
-   g_live is their sum; Hp is exactly their bases (only own / disown move Hp, YGcfNames.v:489-494) *)
+   g_live is their sum; Hp is exactly their bases (only own / disown move Hp, YGcfNames.v:490-495) *)
 Definition prh_ledger (ly : alayout) (S : astate) (Hp : list Z) (W : world segs) (mem : word -> option byte)
   (Lam : list (Z * Z)) (peak cnt fail ran most own : Z) : Prop :=
   prh_glob W mem (Ledger.lsum Lam) peak cnt fail ran most own /\ NoDup (map fst Lam) /\
@@ -874,11 +874,11 @@ Definition prh_lin (Lam : list (Z * Z)) (a k : Z) : Prop := In (a, k) Lam.
    `forall a k, lblk a k -> a <> 0` of the P8 owner's pj_foR_member (lib/A/PjFoMember.v)
    at lblk := prh_lin Lam, as tpj_set_specX's present-key arm needs it. THE LAW: prh_ledger's Forall
    gives prh_hblock, whose second conjunct puts (a - cf_head, k + cf_head) in ablocks B ly S; AR_laws_x's field
-   alx_blocks (YCbqG.v:332, ARx_blocks_law :139) gives 4096 <= a - cf_head for that block; CfParams' cf_head_nonneg
-   (YGcfNames.v:187) gives 0 <= cf_head. So a >= 4096. prh_head_wide (8 <= cf_head) is NOT needed. LAWS is an explicit
+   alx_blocks (YCbqG.v:334, ARx_blocks_law :142) gives 4096 <= a - cf_head for that block; CfParams' cf_head_nonneg
+   (YGcfNames.v:191) gives 0 <= cf_head. So a >= 4096. prh_head_wide (8 <= cf_head) is NOT needed. LAWS is an explicit
    argument, as at cstr_ok_ro below: neither this Section nor PRH_FnPj's carries AR_laws_x, so the walk that proves a
    text passes its own LAWS. WITNESS that the premises hold together: at the harness entry with Lam = [] (the entry
-   invariant's ledger at [], Ent102CutsA.ec_inv's ledger conjunct at Lam = [] (kept by Ent102L2A.l2_rebuild), at ARc, whose laws are l1_LAWS, Prog/Ent102L1AHelp.v:171;
+   invariant's ledger at [], Ent102CutsA.ec_inv's ledger conjunct at Lam = [] (kept by Ent102L2A.l2_rebuild), at ARc, whose laws are l1_LAWS, Prog/Ent102L1AHelp.v:175;
    the conclusion is vacuous there), and at a one-block Lam, prh_alloc_post's grant arm at Lam = []
    (PRH_FnAlloc.v:250-257: the ledger at [(res, n)], with 4096 + cf_head <= res); Prog/FuzzFree.v's ff_head_range
    takes the same three premises at ARcfx. *)
@@ -908,7 +908,7 @@ Qed.
 (* THE HARNESS BLOCK LIST IS FUNCTIONAL (the kit owner's order, 2026-10-29): the premise
    `forall a k k', lblk a k -> lblk a k' -> k = k'` of the P8 owner's pj_foR_member at lblk := prh_lin Lam. It is
    three lines from prh_ledger_nodup (:861) above, and a walk-local copy of the same fact already exists
-   (lib/Prog/pj_free.v:334's pf_nodup_fst), which is the second body this kit deletes rather than acquires. ONE HOME,
+   (lib/Prog/pj_free.v:340's pf_nodup_fst), which is the second body this kit deletes rather than acquires. ONE HOME,
    cited twice. No AR law and no ARx are needed: the ledger's NoDup (map fst Lam) is the whole content. *)
 Lemma prh_lin_functional : forall ly S Hp W mem Lam peak cnt fail ran most own,
   prh_ledger ly S Hp W mem Lam peak cnt fail ran most own ->
@@ -920,7 +920,7 @@ Proof.
   induction Lam as [|p t IH]; intros ND a k k' H1 H2.
   - destruct H1.
   - (* stdpp's NoDup passes to Stdlib's List.NoDup by NoDup_ListNoDup, the tree's own idiom
-       (lib/A/Prog/S1Ledger.v:125-141, FuzzFree.v:979) *)
+       (lib/A/Prog/S1Ledger.v:125-141, FuzzFree.v:986) *)
     apply NoDup_ListNoDup in ND. cbn [map] in ND.
     apply NoDup_cons_iff in ND as [Hnin ND'].
     assert (ND2 : NoDup (map fst t)) by (apply NoDup_ListNoDup; exact ND').
@@ -1011,7 +1011,7 @@ Definition fpre (STK : Z) ly S Hp (W : world segs) regs mem md ch : Prop :=
   (* THE RETURN ADDRESS IS BELOW THE CEILING (the kit owner's ruling, on the slice walker's two put-family measurements). It is
      what makes case 2 of put / write_value / put_string (o = spZ regs + 8, where [o - 16] is the callee's OWN saved
      ra: put `sd ra,104(sp)` A 0x87098, write_value `sd ra,168(sp)` 0x86c90, put_string `sd ra,184(sp)` 0x88374)
-     closable at all: afn_pre_x gives only YK0s.ret_ok (getr regs 1) and 4096 <= raZ regs (YCbqG.v:361), no upper
+     closable at all: afn_pre_x gives only YK0s.ret_ok (getr regs 1) and 4096 <= raZ regs (YCbqG.v:363), no upper
      bound, so "the saved ra is a text address below the ceiling" is true of the binary and not derivable in a walk.
      EACH CALL SITE DISCHARGES IT FROM THE jal's OWN RETURN PC, a literal of the listing. Stated HERE, in the kit's fpre,
      NOT in the engine's afn_pre_x: YCbqG.v is on 242 heads and moving for fields 17 and 18. *)
@@ -1020,8 +1020,8 @@ Definition fpre (STK : Z) ly S Hp (W : world segs) regs mem md ch : Prop :=
      float-form posts (fpostWF, YCbqG.apost_base_xF) assert frm_zero of the EXIT float state, and a function that runs
      no float instruction exits with its entry one - COUNTEREXAMPLE without this conjunct: put_string (o, s, bs =
      [0x61]) entered with fcsr = 0x20 (frm = 1), no byte special, no snprintf, so fx' = fx and frm_zero fails; the
-     same at write_value / pj_write of JNull. The engine's snprintf row asks the same at entry (YGcallSnp.v:115 in
-     the engine blob of record 4d8e45b39354, frm0_entry; :116 in the previous blob 5b6dc61efe87). Stated ONCE here, not per text: every text that can reach a snprintf would otherwise repeat it.
+     same at write_value / pj_write of JNull. The engine's snprintf row asks the same at entry (YGcallSnp.v:116 in
+     the engine blob of record 4d8e45b39354, frm0_entry; :117 in the previous blob 5b6dc61efe87). Stated ONCE here, not per text: every text that can reach a snprintf would otherwise repeat it.
      Callers supply it: a float-form callee's post returns frm = 0, and the driver starts at fcsr = 0. *)
   frm_zero (@YK11.fp_csr fx).
 
@@ -1197,7 +1197,7 @@ Qed.
    In_univ_is_fixed), and the coercion is what HID the clause-4 defect of 2026-10-29: the kit's clause 4 read as membership
    in the universe and was membership in the finite FIXED list, FALSE at B' for every data word (the S1 owner's
    B_clause4_In_fails, lib/ZZUnivWild.v).
-   THE UNIVERSE QUESTION IS ANSWERED (the S1 owner's P'' answer, the internal file UNIVERSE-PER-RUN.md; the unit owner and the kit owner
+   THE UNIVERSE QUESTION IS ANSWERED (the S1 owner's P'' answer, the internal working note, not in this delivery; the unit owner and the kit owner
    approved it): as_universe is a function of the IMAGE only, the fixed code traces plus the wild prefixes [pc0; r]
    (YG01.univ_of; YG0f.v as_universe : Univ), not of the run. So the closure takes no run words. DW-SPLIT (the two
    run-word lists) was meaning-neutral and is SUPERSEDED; the run-word lists DW are REMOVED from every text and lemma,
@@ -1205,10 +1205,10 @@ Qed.
    the room count replace the last three). prh_cur_low and prh_cur_entry's sp - 16 arm stay: the count needs them.
    THE ROOM COUNT, NOT PROVED (owned by the S1 owner): the depot stores each DISTINCT wild trace once (YG00.v depot_put),
    against u_wmax = DEPOT_MAX - |u_fix|. The worst case per run is 560 distinct wild traces against 3926 on B' and 496
-   against 3920 on A' (the internal file UNIVERSE-PER-RUN.md section 3 said 3998 on A': clause 5 added 78 fixed traces to A's universe
+   against 3920 on A' (the internal working note, not in this delivery, section 3 said 3998 on A': clause 5 added 78 fixed traces to A's universe
    since). The engine's call premise is `admits (as_universe B)
    (call_trace ..) S` (YG0d.v amalloc_realizes / afree_realizes), and admits of a wild trace needs that room; a fixed
-   trace needs none (YG01.admits_fix). The count is the missing proof (the internal file TRACE-CARRIER.md:255-261).
+   trace needs none (YG01.admits_fix). The count is the missing proof (the internal working note, not in this delivery).
    THE CURSOR WORD PER IMAGE: on A' the cursor frees read the CODE word 0x85e6c, the return site of pj_parse's
    `jal parse_value`, so both A' cursor traces are fixed traces (4a). The DATA words are B' only: parse_items reads
    t0 + len, parse_string reads pj_parse's never-written slot sp - 48 = q - 8.
@@ -1336,7 +1336,7 @@ Qed.
    here, comment-only).
    WHY. A free, or a realloc of a live block, re-hides shadow. So a run that crosses one ends at the world relation
    YA0nH.wle' segs YGcfRehidePost.RZ_cf (the hidden set grows only inside the fixed zone RZ_cf), not at wle
-   (`PRIMED-SHAPES.md (sha256 9e4880d18317; internal record)` sec. 1). Every post family below has ONE form over a world relation R, named with the
+   (`a working note, not in this delivery (sha256 9e4880d18317; internal record)` sec. 1). Every post family below has ONE form over a world relation R, named with the
    suffix R, on the S1 owner's published pattern (22:19Z) over the engine's R forms:
    YCbqG.v apost_base_xR / apost_base_xFR / ajournal_xR, YCbqGwild.v apost_base_xbR / apost_base_xbFR / fpostW_xbR /
    fpostWF_xbR.
@@ -1521,7 +1521,7 @@ Lemma fpostWFm_R_wle : forall STK d FP regs ly S Hp W mem md Q,
 Proof. reflexivity. Qed.
 
 (* ---- THE BUDGETED TWINS: the posts of a text whose subtree can STORE A WILD TRACE (the trace carrier P'', the unit
-   owner's ruling 22:03Z item 5; design the S1 owner's internal file WILD-COUNT.md, engine lib/Reusable/YCbqGwild.v taken by path).
+   owner's ruling 22:03Z item 5; design the S1 owner's internal working note, not in this delivery, engine lib/Reusable/YCbqGwild.v taken by path).
    
    WHY THEY ARE NEEDED. The posts above all state the journal at the EMPTY budget (YCbqG.v ajournal_x = ajournal_xw
    at []), whose last conjunct is `incl (wild_part U (st_depot S')) (wild_part U (st_depot S))`: NO NEW WILD TRACE.
@@ -1690,7 +1690,7 @@ Definition wbudget_if (f0 : Z) (SET : list (list Z)) (k : nat) (WS : list (list 
 (* The R FAMILIES block: the closer over any world relation R, and the kept name RESTATED IN
    PLACE. fpostb is AFTER-FREE-ONLY (at wle') and fpost is SHARED (at wle), so the kept lemma concludes fpost's R form
    at wle'. The route is the old one at R: ajournal_xw_normR, then the fixed trace leaves the budget (ajx_budgetR with
-   wild_incl_fix and ajxR_wild, inlined: the proof of the engine's R form YCbqG.ajournal_xw_fix1R, YCbqG.v:638). *)
+   wild_incl_fix and ajxR_wild, inlined: the proof of the engine's R form YCbqG.ajournal_xw_fix1R, YCbqG.v:640). *)
 Lemma fpost_of_fpostb_fixR (R : world segs -> world segs -> Prop) (tr : list Z) : forall STK FP regs ly S Hp W mem md
   (Q : alayout -> astate -> list Z -> world segs -> bvmap 5 word -> (word -> option byte) -> Model -> Prop) W' c',
   In tr (u_fix (as_universe B)) ->
@@ -1720,15 +1720,15 @@ Proof. exact (fpost_of_fpostb_fixR (wle' segs YGcfRehidePost.RZ_cf) tr). Qed.
    removal deleted - prh_cur_ok, and prh_cur_entry's sp - 8 arm - with the TRACE the free makes rather than the word
    it reads). The two definitions below are those arms word for word with `In w DW_trace` replaced by
    `In (that free's trace) CW`; prh_cur_low and prh_cur_entry's sp - 16 arm are untouched and still do their work -
-   the chain stop is what makes the trace exactly [pc0; r; w] (the S1 owner's internal file UNIVERSE-PER-RUN.md section 1), that is,
+   the chain stop is what makes the trace exactly [pc0; r; w] (the S1 owner's internal working note, not in this delivery, section 1), that is,
    what makes |CW| = pi_univ_cur = 2 rather than a chain-depth family.
-   RULED FORM (the unit owner through the kit owner, 2026-10-30; the S1 owner's wording, the internal file WILD-COUNT.md:173-176 and
+   RULED FORM (the unit owner through the kit owner, 2026-10-30; the S1 owner's wording, the internal working note, not in this delivery and
    :179-186): the four cursor texts - pj_parse, parse_value, parse_items, parse_string - take CW (at the instances,
    YCbqGwild.cw_of Tfib_wild w1 w2, the two cursor traces) and TWO entry premises at S: (i) `wild_room (as_universe B)
    CW 0 (st_depot S)`, (ii) every cursor free trace at q is in CW (prh_cw_ok / prh_cw_entry / prh_cw_pj below). The
    post is at `wbudget CW 0`. A CALLER of pj_parse supplies (i) by YCbqGwild.wild_room_set
    (`wild_room U [] (2 + k) d -> wild_room U CW k d`), since prh_wk F_pj_parse = 2.
-   THE PROOF ROUTE NEEDS NO NEW LEMMA: admission at each cursor free by wild_room_admits (the internal file WILD-COUNT.md:183); after
+   THE PROOF ROUTE NEEDS NO NEW LEMMA: admission at each cursor free by wild_room_admits (the internal working note, not in this delivery); after
    the free, ajournal_xw_room (YCbqGwild.v:501) with WS = [tr] and wfresh_one_in (YCbqGwild.v:130) gives `wild_room U CW 0 (st_depot S')`,
    so the SECOND cursor free is admitted and a repeat costs nothing.
    WHY THIS AND NOT A COUNT THREAD THROUGH THE POSTS: a separate walk measured a countermodel against the older,
@@ -1844,7 +1844,7 @@ Definition prh_refusal_exit (ERR : list Z) (STK : Z) (FP : list (Z * Z)) (regs :
 Definition cstr (W : world segs) (mem : word -> option byte) (p : Z) (l : list Z) : Prop :=
   garr8 segs (rdW W mem) p (l ++ [0]) /\ Forall (fun c => c <> 0) l.
 (* cstr_ok's range is YGcfStr.amem_range8 p (len + 1) (DECIDED by the stdio-unit owner, premise owner, and the S1 owner, engine
-   owner: the engine's strlen / strcmp rules ask exactly that through chk_ok / rng_ok, YGcfStr.v:112-119): 8 bytes to
+   owner: the engine's strlen / strcmp rules ask exactly that through chk_ok / rng_ok, YGcfStr.v:113-120): 8 bytes to
    spare past the NUL and, in high memory, a start at or above kHighMemBeg + 15. It replaces the one-byte-short
    amem_range p (len + 8), which it implies. Producers (the walk-kit lead's cstr_ok producer audit): the four texts with kept_at
    (fuzz_strdup, pj_set, pj_string, put_string) derive it from kept_at + prh_ledger + the blocks law at cf_head >= 8;
@@ -1855,16 +1855,16 @@ Definition cstr (W : world segs) (mem : word -> option byte) (p : Z) (l : list Z
    the walk-identity check's S8aWord counterexample 1 and the kit owner's eight-consumer audit, then withdrew it on the image-B memnorm owner's
    measurement; recorded so the next lane does not propose it again). The proposal was to give cstr_ok the caller's
    STK and regs and the clause `forall a, p <= a <= p + len -> ~ (spZ regs - STK <= a < spZ regs)`, which the engine's
-   own rules ask (astrlen_realizes_cf / astrcmp_realizes_cf, YGcfStr.v:142-143, :166). IT IS ALREADY IMPLIED, in every
+   own rules ask (astrlen_realizes_cf / astrcmp_realizes_cf, YGcfStr.v:143-144, :167). IT IS ALREADY IMPLIED, in every
    one of the eight texts: cstr_ok's own `p + len + 1 <= alloc_ceiling` (below) and astk_ok's `alloc_ceiling <=
    ly_stk_lo ly` and `ly_stk_lo ly + STK <= spZ regs` (YCbq.v:334, reached by every text through fpre -> afn_pre_x,
-   YCbqG.v:362) give `p + len < alloc_ceiling <= spZ regs - STK`, so no byte of the string can lie in
+   YCbqG.v:364) give `p + len < alloc_ceiling <= spZ regs - STK`, so no byte of the string can lie in
    [spZ regs - STK, spZ regs) - for ANY STK, since astk_ok quantifies over the text's own. A predicate that cannot
    express an obligation is not a defect when the obligation follows from what it already says. *)
 Definition cstr_ok (W : world segs) (mem : word -> option byte) (p : Z) (l : list Z) : Prop :=
   (* SRC-CEIL, THE CEILING BOUNDS THE STRING'S OWN BYTES (the kit owner's rule, 2026-10-29: a `+ 8` stays
      only where it covers an access, and the dead-arm sweep found it covers none). The bytes read are [p, p + len], the NUL
-     included: the strlen / strcmp rules (YGcfStr.v:134-179) read them and exclude them from the stack window (this
+     included: the strlen / strcmp rules (YGcfStr.v:135-180) read them and exclude them from the stack window (this
      bound with astk_ok, the note above), and read past the NUL only inside the NUL's aligned word, whose bytes the
      last conjunct holds; amem_range8's 8-byte margin is against kLowMemEnd / kHighMemEnd, not this ceiling. The old
      `p + len + 8` bounded no access and is FALSE of a non-block (a fake-frame local ending at alloc_ceiling), so the

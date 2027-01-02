@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* omx-clap-core/fuzz_preset (both images; generic over the listing and the PAImg, as lib/A/Ent102CutsA.v is): THE
    CONSUMER'S _of_post BRIDGE for check_no_overread (the kit owner's ruling 01:50Z, measure-then-decide; harness fix #102). It
    derives the walk's ENTRY-KEYED callee text from the batch kit's POST-FORM text PRH_FnCheck.tcheck_no_overread_specX
@@ -150,7 +151,7 @@ Variable ARx : alayout -> astate -> list Z -> world segs -> (word -> option byte
 Variable SK : YI16.sink_head.
 #[local] Notation ck_frm0 := (@PRH_FnCheck.ck_frm0 fx).
 
-(* l1_tcno_exactX_wb: Ent102CutsA.l1_tcno_exactX (Ent102CutsA.v:146-191, eee068f42333) WORD FOR WORD with three
+(* l1_tcno_exactX_wb: Ent102CutsA.l1_tcno_exactX (Ent102CutsA.v:147-192, eee068f42333) WORD FOR WORD with three
    changes, all the batch kit's (PRH_FnCheck.v:770, :786; the hull :803): (W1) the wild room after `ck_frm0 ->`; (W2) the
    budgeted post `fpostFbm B ARx SK (YCbqGwild.wbudget [] (prh_wk F_check_no_overread))` in place of
    `fpostFm B ARx SK`; (W3) the hull budget after (W1), with the text's SRr' segs RZ_cf in place of SRr. *)

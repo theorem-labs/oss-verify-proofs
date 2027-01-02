@@ -25,6 +25,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/check_round_trip.v, with its module paths and module names changed; 135 of its 172 lines of code are new or changed and 5016 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/pf_seg_B10b_r.v, with its module paths and module names changed; 16 of its 45 lines of code are new or changed and 143 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* reac-pw/fuzz_segconf, image B (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca): segment B10b of
    reac_segconf_parse_file's walk, S_B10b_holds : S_B10b B (lib/B/Prog/pf_pieces.v: HA_TAIL n -> H_INTENT n,
    INTENT 0x888e4 -> TAIL 0x88600). The B10b segment lane of the image-B G3 walk owner, 2026-10-30.
@@ -76,8 +77,8 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import SegModel.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require seg_spec.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require Import pf_pieces_spec.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require RtFormat.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaTable SegSyms SegList SegAddr SegPa
-  SegGlob SegObj.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaTable B.Prog.SegSyms B.Prog.SegList B.Prog.SegAddr B.Prog.SegPa
+  B.Prog.SegGlob B.Prog.SegObj.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import SegPgBase SegABase refuse_c
   reac_segconf_parse_file_c SegInstB pf_pieces.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import pf_seg_B10b_k pf_seg_B10b_c pf_seg_B10b_r

@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10 (lane F2a, a working branch): the generic cf layer's Deallocate interface, its POST
    fields (DGif0.di_post_n, di_post_c) over the cf relation ARcf.  rule 24: no function proved (kind: interface-instance
    discharge: the allocator relation re-established at Deallocate's return).
@@ -311,7 +312,7 @@ pose proof (region_in_prim ly kBatchClass (amc_layout _ _ _ _ _ M) ltac:(unfold 
 unfold kBatchBytes, kFreeArrayOffset in *. lia.
 Qed.
 
-(* hs_bounds (YFf0.v:152) *)
+(* hs_bounds (YFf0.v:154) *)
 Lemma g_hs_bounds : forall g, 4096 <= g -> g + 8 <= kHighMemEnd -> kLowShadowBeg <= shadow_addr g < kHighMemBeg.
 Proof.
 intros g H1 H2. unfold shadow_addr, SHADOW_OFF, kLowShadowBeg, kHighMemBeg, kHighMemEnd in *.

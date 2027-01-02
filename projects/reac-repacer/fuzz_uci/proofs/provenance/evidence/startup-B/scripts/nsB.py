@@ -26,7 +26,7 @@ sys.path.insert(0, PG)
 import port_core as P  # noqa: E402
 
 HUB = need('UCIB_OVPI')
-GREF = '4f87de75d6772f4c4d7a147cec9da775eaade18d'
+GREF = 'internal'
 GLIB = 'proofs/libreac/fuzz_grant/lib/'
 LT = need('UCIB_LT')   # local scratch: donorlib/ = `git archive proofs/cgif/cgif_file_fuzzer/lib`
 TMOD = 'OssFuzzTheorems.Proofs.reac_repacer.fuzz_uci.lib'

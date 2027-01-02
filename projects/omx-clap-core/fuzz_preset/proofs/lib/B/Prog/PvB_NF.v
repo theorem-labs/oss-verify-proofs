@@ -2,10 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: fuzz_preset image B (asan-ubsan), parse_value 0x8637c, SEGMENT N (the number arm), sub-piece
-   F of lib/B/Prog/PvB_NCut.v: C (0x86864) -> T (0x8688c), over h-verbs-1's ONE image-B program listing
+   F of lib/B/Prog/PvB_NCut.v: C (0x86864) -> T (0x8688c), over a Theorem Labs lane's ONE image-B program listing
    (lib/B/Listing_prog.v, PL_prog_B). It proves pnF_stmt (PvB_NCut.v).
    rule 24: no function proved
-   rule 24: proves no function (kind: segment lemma). Reuse search: `proof-index parse_value` (h-hpreset-7 04:10Z, EXIT=0
+   rule 24: proves no function (kind: segment lemma). Reuse search: `proof-index parse_value` (a Theorem Labs lane 04:10Z, EXIT=0
    unpiped, index built 2026-10-29T04:26:29Z): "parse_value: 14 file(s) named for it, 35 file(s) use its address, 0
    related; in an earlier delivery 58 named for it and 794 name(s) that hold it, in 68 tree(s)"; second-agent CONFIRM
    (ParseValueLookupConfirm 04:21Z): no released srealizes-form proof of this program's parse_value; new proof
@@ -51,6 +51,7 @@
    281474976710656 72057594037927936 (LENGTH: the eight little-endian byte weights of a 64-bit word);
    4096, 0x7fff7f800000, 2 ^ 47, 2 ^ 62, 2 ^ 64 (LENGTH: address and value ranges, the allocator ceiling's lower
    bound of YCbq.v asan_consts); 6 (LENGTH: the shift field's width). No ADDRESS. *)
+(* Modified by Theorem Labs, 2026-12: slow calls of lia get only the facts that they need. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -90,7 +91,7 @@ Proof.
   pose proof (H 0%nat ltac:(lia)) as H0. pose proof (H 1%nat ltac:(lia)) as H1.
   pose proof (H 2%nat ltac:(lia)) as H2. pose proof (H 3%nat ltac:(lia)) as H3.
   pose proof (H 4%nat ltac:(lia)) as H4. pose proof (H 5%nat ltac:(lia)) as H5.
-  pose proof (H 6%nat ltac:(lia)) as H6. pose proof (H 7%nat ltac:(lia)) as H7.
+  pose proof (H 6%nat ltac:((clear; lia))) as H6. pose proof (H 7%nat ltac:(lia)) as H7.
   clear H. cbv beta in H0, H1, H2, H3, H4, H5, H6, H7.
   replace (2 ^ (8 * Z.of_nat 0)) with 1 in H0 by reflexivity.
   replace (2 ^ (8 * Z.of_nat 1)) with 256 in H1 by reflexivity.
@@ -100,7 +101,7 @@ Proof.
   replace (2 ^ (8 * Z.of_nat 5)) with 1099511627776 in H5 by reflexivity.
   replace (2 ^ (8 * Z.of_nat 6)) with 281474976710656 in H6 by reflexivity.
   replace (2 ^ (8 * Z.of_nat 7)) with 72057594037927936 in H7 by reflexivity.
-  rewrite Z.div_1_r in H0. lia.
+  rewrite Z.div_1_r in H0. clear - Hk H0 H1 H2 H3 H4 H5 H6 H7; lia.
 Qed.
 
 Lemma pnF_wtl_len : forall n (v : word), length (word_to_le_bytes n v) = n.
@@ -680,7 +681,7 @@ Proof.
   assert (SHO : forall z, 0 <= z < 2 ^ 47 -> 0 <= SHADOW_OFF + z / 8 < 2 ^ 64 /\
                   (SHADOW_OFF + z / 8 < pe_v en \/ pe_v en + 4 <= SHADOW_OFF + z / 8) /\
                   (SHADOW_OFF + z / 8 < pe_q en \/ pe_q en + 8 <= SHADOW_OFF + z / 8)).
-  { intros z Hz. unfold SHADOW_OFF, kLowMemEnd, kHighMemBeg, kHighMemEnd in *. lia. }
+  { intros z Hz. unfold SHADOW_OFF, kLowMemEnd, kHighMemBeg, kHighMemEnd in *. clear - Hvam Hqr Hz; lia. }
   assert (KRA : forall a n, 0 <= a -> a + n <= 2 ^ 47 ->
      range_addressable (aview SEGS (w_H W') mem) SHADOW_OFF a n ->
      range_addressable (aview SEGS (w_H W') mem2) SHADOW_OFF a n).
@@ -795,26 +796,26 @@ Proof.
     - split.
       { intros kk Hkk. rewrite Emem2. apply pnF_wb_in8; [lia | lia | exact Hkk |].
         destruct (SEPQ (pe_q en + Z.of_nat kk) ltac:(lia)) as (_ & _ & _ & (Hh & _) & _). exact Hh. }
-      split; [apply KVb; [intros j Hj; cbn in Hj; lia | exact Cq8]|].
-      split; [apply KVb; [intros j Hj; cbn in Hj; lia | exact Cq16]|].
+      split; [apply KVb; [intros j Hj; cbn in Hj; (clear - Hqv Hqr Hj; lia) | exact Cq8]|].
+      split; [apply KVb; [intros j Hj; cbn in Hj; (clear - Hqv Hqr Hj; lia) | exact Cq16]|].
       split; [intros x Hx; exact (writable_at_grows SEGS _ _ x GROW (Crw x Hx))|].
       split; [exact Cqm8|]. split; [exact Ct0|]. split; [exact Ctlen|].
       split; [lia|]. split; [exact Clen|].
-      split; [apply KGb; [intros j Hj; lia | exact Ctb]|].
+      split; [apply KGb; [intros j Hj; (clear - Htv Ct0 Ctlen Clen Cqt Hj; lia) | exact Ctb]|].
       split; [exact Cqt | exact Cd].
     - pose proof HSRC as (S1 & S2 & S3 & S4 & S5 & S6).
-      split; [apply KGb; [intros j Hj; lia | exact S1]|].
+      split; [apply KGb; [intros j Hj; (clear - Hqlo Htv Clen HSTK Hc1 Hc2 Hqr S2 S3 Hj; lia) | exact S1]|].
       split; [exact S2|]. split; [exact S3|]. split; [exact S4|].
       split; [apply KRA; [lia | lia | exact S5]|].
       intros Hl. apply KHV. exact (S6 Hl).
     - intros a Ha Hnw. cbv beta in Hnw.
       rewrite <- (HNODE a Ha ltac:(cbv beta; intros Hc; apply Hnw; right; exact Hc)).
-      apply KEEPn; [lia | intros Hc; apply Hnw; left; exact Hc | lia].
+      apply KEEPn; [(clear - Hvr Ha; lia) | intros Hc; apply Hnw; left; exact Hc | (clear - Hqv Ha; lia)].
     - apply KRA; [lia | lia | exact HVRA]. }
   split.
   { (* v->type = 3 *)
     apply (val_mem_kept SEGS (w_H W') (w_H W') mem1 mem2 (pe_v en) 4 3).
-    - intros j Hj. rewrite Emem2. apply pnF_aview_out; rewrite ?Hbl8; lia.
+    - intros j Hj. rewrite Emem2. apply pnF_aview_out; rewrite ?Hbl8; (clear - Hqr Hvr Hj Hqv; lia).
     - intros kk Hkk. rewrite Emem1. apply pnF_wb_in4; [lia | lia | exact Hkk |].
       destruct (SEPV (pe_v en + Z.of_nat kk) ltac:(lia)) as (_ & _ & (Hh & _) & _). exact Hh. }
   split; [exact KVb | exact KGb].
@@ -875,9 +876,9 @@ Proof.
   assert (Hltxt : length (firstn m (c :: y)) = m) by (rewrite length_firstn; lia).
   (* the kept values of the node and of the block *)
   assert (Mstr1 : val_mem SEGS (rdW W2 mem2) (pe_v en + 16) 8 res)
-    by (apply KV1; [intros j Hj; cbn in Hj; lia | exact Mstr]).
+    by (apply KV1; [intros j Hj; cbn in Hj; (clear - Hqv Hvr Hj; lia) | exact Mstr]).
   assert (Mnum1 : val_mem SEGS (rdW W2 mem2) (pe_v en + 8) 8 bits)
-    by (apply KV1; [intros j Hj; cbn in Hj; lia | exact Mnum]).
+    by (apply KV1; [intros j Hj; cbn in Hj; (clear - Hqv Hvr Hj; lia) | exact Mnum]).
   assert (Gres1 : garr8 SEGS (rdW W2 mem2) res (firstn m (c :: y) ++ [0])).
   { apply KG1; [|exact Gres]. intros j Hj. rewrite length_app, Hltxt in Hj. cbn [length] in Hj.
     split; [lia|]. split; [|left; lia].
@@ -887,10 +888,11 @@ Proof.
   (* the shadow byte of the node: 0, because the node is addressable and 8-aligned *)
   destruct (HVRA (pe_v en + 7) ltac:(lia)) as (s0 & Hs0v & Hs0ok).
   assert (Es0 : s0 = 0).
-  { unfold saddr_ok in Hs0ok. assert (E7 : (pe_v en + 7) mod 8 = 7) by (Z.div_mod_to_equations; lia). lia. }
+  { unfold saddr_ok in Hs0ok. assert (E7 : (pe_v en + 7) mod 8 = 7) by
+  (Z.div_mod_to_equations; (clear - Hv8 H H0 H34; lia)). clear - Hs0ok E7; lia. }
   subst s0.
   assert (Esh : shadow_of_addr SHADOW_OFF (pe_v en + 7) = pe_v en / 8 + SHADOW_OFF)
-    by (unfold shadow_of_addr; Z.div_mod_to_equations; lia).
+    by (unfold shadow_of_addr; Z.div_mod_to_equations; (clear - Hv8 H H0 H4; lia)).
   rewrite Esh in Hs0v. unfold aview in Hs0v.
   destruct (mbyte SEGS (mrestrict (w_H W2) mem) (pe_v en / 8 + SHADOW_OFF)) as [sb|] eqn:Esb;
     [|discriminate Hs0v].
@@ -902,7 +904,7 @@ Proof.
   assert (SHQ : aview SEGS (w_H W2) mem (SHADOW_OFF + pe_q en / 8) = Some 0).
   { apply (alx_zshadow_byte SEGS B ARx LAWS lyc Sc Hpc W2 mem md2 (pe_q en) HAR). rewrite Elo, Ehi. lia. }
   assert (SHB : SHADOW_OFF + pe_q en / 8 < pe_v en \/ pe_v en + 4 <= SHADOW_OFF + pe_q en / 8)
-    by (unfold SHADOW_OFF, kLowMemEnd, kHighMemBeg, kHighMemEnd in *; lia).
+    by (unfold SHADOW_OFF, kLowMemEnd, kHighMemBeg, kHighMemEnd in *; (clear - Hvam Hqr; lia)).
   assert (SHQ1 : aview SEGS (w_H W2) mem1 (SHADOW_OFF + pe_q en / 8) = Some 0).
   { rewrite <- SHQ. rewrite Emem1. apply pnF_aview_out; rewrite ?pnF_wtl_len;
       [lia | lia | unfold SHADOW_OFF in *; lia | exact SHB]. }
@@ -1025,7 +1027,8 @@ Proof.
       assert (E : mrestrict (w_H W2) mem1 (Z_to_bv 64 (pe_q en + i)) =
                   mrestrict (w_H W2) mem (Z_to_bv 64 (pe_q en + i))).
       { rewrite Emem1. apply pnF_wb_out; rewrite ?pnF_wtl_len;
-          [lia | lia | rewrite YK00.u64_lit by lia; lia]. }
+          [(clear - Hv4096; lia) | (clear - Hvr; lia) | rewrite YK00.u64_lit by (clear - Hqr Hi; lia);
+          (clear - Hqv Hi; lia)]. }
       rewrite E. unfold mrestrict. rewrite Hh, Hb0. discriminate. }
   clear Hf He Hd. intros md12 Hsm12 HMN2.
   change (munrestrict (w_H W2) mem1 (wbytes (mrestrict (w_H W2) mem1) (Z_to_bv 64 (pe_q en))

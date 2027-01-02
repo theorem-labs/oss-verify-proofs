@@ -15,6 +15,9 @@
    Section hypothesis per program walk; the runtime, kit and computed rows are Lemmas citing lib/B/Rt, lib/B/Prog/
    LeafCgClose.v and lib/B/UciBFacts.v; the read-only range 0x96bc8 .. 0x97e20 and the memchr window 0x10350 ..
    0x10370 are image B's; module paths and names changed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: the nine Print Assumptions sentences are taken out; other line numbers in 1
+   comment. *)
 (* The image-B composition of fuzz_uci's two ASan+UBSan statements from the 18 rows below (proves no function).
    Image A's twin is lib/A/UciClose.v: the same 18 rows in the same order (the 8 program and runtime rows, the 3 KIT
    rows, the 7 COMPUTE rows), the same CORE lemmas and the same composition, with B's modules (lib/B, lib/B/Prog,
@@ -72,10 +75,10 @@ Module UHS := OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.A.UciHaltsSpec.
 Module LK := OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog.LeafCgKit.
 Module LF := OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog.LeafCgFacts.
 Module BF0s := OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Rt.YF0s.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import UciPSyms.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require Import A.Prog.UciPSyms.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require UciPAddr UciPImg UciCg LLVMFuzzerTestOneInput_cg
   check_no_overread_cg check_value_cg check_clamp_cg rp_uci_int_cg rp_hot_clamp_F_c rp_hot_clamp_cg PaBase LeafCgClose.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Rt Require MemchrDef Memchr.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require A.Rt.MemchrDef B.Rt.Memchr.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require UciBFacts YE2k YE01 YD1u.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YG05 YG0t YE00.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require Import YE01 YE2k.
@@ -92,7 +95,7 @@ Module UAddr := OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog.UciPAddr.
 Module BImg := OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog.UciPImg.
 Module PB := OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog.PaBase.
 Module BLC := OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog.LeafCgClose.
-Module MD := OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Rt.MemchrDef.
+Module MD := OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.A.Rt.MemchrDef.
 Module BMc := OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Rt.Memchr.
 Module BF := OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.UciBFacts.
 Module BE2k := OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.YE2k.
@@ -294,7 +297,7 @@ Proof.
   - split; [|exact Himg]. unfold app_addr, in_app, ASAN_CEIL in *. lia.
   - split; [exact H4096|]. split; [|exact Hceil]. unfold zone2, off_img, kLowShadowBeg, kHighMemBeg in *. lia.
 Qed.
-(* HB_SINK_IMG_LAWS: lib/B/YD1u.v:45 tfib_AIL at UciB. HB_SINK_KEPT / HB_META_KEPT: lib/B/YE01.v:86 asink_none_kept /
+(* HB_SINK_IMG_LAWS: lib/B/YD1u.v:53 tfib_AIL at UciB. HB_SINK_KEPT / HB_META_KEPT: lib/B/YE01.v:86 asink_none_kept /
    :157 ameta_inv_kept, specialised to one journal step, as the entry's statement takes them. *)
 Lemma HB_SINK_IMG_LAWS : @asink_img_laws SK segs B KS.
 Proof. exact (BD1u.tfib_AIL B BD2l.UciB_syms). Qed.
@@ -474,15 +477,6 @@ Theorem uci_asan_ubsan_halts_of_parts : USt.asan_ubsan_halts.
 Proof. exact (uci_asan_ubsan_halts_of_tfib uci_B_TFIB_T_of_parts). Qed.
 
 About uci_B_TFIB_T_of_parts.
-Print Assumptions uci_B_TFIB_T_of_parts.
 About uci_asan_ubsan_agrees_of_parts.
-Print Assumptions uci_asan_ubsan_agrees_of_parts.
 About uci_asan_ubsan_halts_of_parts.
-Print Assumptions uci_asan_ubsan_halts_of_parts.
-Print Assumptions LIB_CONTRACT.
-Print Assumptions H_RT_MEMCHR.
-Print Assumptions H_RT_STACK_MALLOC1.
-Print Assumptions H_LEAF_GLUE.
-Print Assumptions HB_CELLS.
-Print Assumptions HB_FFL.
 End asan_ubsan.

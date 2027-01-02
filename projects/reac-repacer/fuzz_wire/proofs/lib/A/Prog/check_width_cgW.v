@@ -9,6 +9,8 @@
    lib/A/Prog/check_clamp_cgW.v (here through lib/A/Prog/WireCcLeafb.v wcc_leafb_journal, the leaf taken by
    WireCg.v wire_leaf_at). The w_width loop and the frame law are this unit's plain walk lib/Prog/check_width.v
    (width_loop, w_width_frame_law, fc_model_neg), restated over image A's rp_frame_channels_model. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* check_width_cgW: wire_check_width_holds : forall fx rc B MT, wire_check_width_holds_stmt.
 
    The code (fuzz_wire.asan 0x80708 = wire_sigma WS_check_width; objdump of record sha256 6785ad425989):
@@ -324,7 +326,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog Require Import WirePSyms
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog Require Import check_width_cg.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog Require LeafCgKit LeafCgFacts LeafCgGlue WirePImg AsanKA.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog Require rp_frame_channels_cg.
-Module YK11 := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module LCK := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog.LeafCgKit.
 Module LRFC := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog.rp_frame_channels_cg.
 Module AKA := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog.AsanKA.

@@ -2,6 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: from proofs/plugin-hostd/fuzz_reply/lib/A/DMdeq.v (blob 3243049aaf38) onto omx-clap-core/fuzz_preset's asan image (unstripped fuzz_preset.asan, sha256 bff8519bbe3e; pin 1be0f53d96cb); module paths changed; 7 image numerals moved by port_addr_check 3d2eee813cce MAPS predictions and the twins' symbol + offset map (0 model labels and sizes kept); no other numeral changed; comments removed (the source file keeps them). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in one place the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same. *)
+(* Modified by Theorem Labs, 2026-12: comments on settings of lia say why the lemmas below keep section hypotheses. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -31,6 +35,8 @@ Set Printing Depth 100. Set Printing Width 200.
 Ltac numconst := ceil; unfold zone3, zone3cases, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, kHighMemEnd, ASAN_CEIL, kThreadObjSize, kSpaceSize, kPrimResvSize,
 TFIB_IMG_END, kBatchBytes, DRSTACK, LFRAME, A_QUAR, A_ALLOCATOR, o_quar, kQuarantineMin in *.
 Section c. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma apart8192 : forall x y, x mod 8192 = 0 -> y mod 8192 = 0 -> x <> y -> x + 8192 <= y \/ y + 8192 <= x.
 Proof.
 intros x y Hx Hy NE. pose proof (Z.div_mod x 8192 ltac:(lia)) as Ex. pose proof (Z.div_mod y 8192 ltac:(lia)) as Ey.
@@ -313,6 +319,8 @@ rewrite Z.add_0_r. replace (firstaddr R') with (match nth_error R' 0 with Some b
 unfold firstaddr, addr. destruct R'; reflexivity.
 - apply (chunk_atom1 _ _ 8 34%nat (b_bytes b)); [reflexivity | lia | exact V8 | r8 | cbn; lia]. }
 Qed.
+(* the lia of YM05.v again: callers pass section hypotheses to the lemma below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma PAIRS1_ok : pairwise_disjoint E1 AFgl.REG0.
 Proof.
 pose proof Usp1 as (U1 & U2 & U3 & U4 & U5). pose proof b_facts as (B1 & B2 & B3 & B4 & B5 & _).
@@ -325,6 +333,8 @@ rewrite !unsigned_lit_small by lia. unfold A_QUAR, A_ALLOCATOR, o_quar.
 cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
 repeat split; lia.
 Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma FACTS1_ok : atoms_ok E1 (f_atoms AFgl.FFL).
 Proof.
 pose proof Usp1 as (U1 & U2 & U3 & U4 & U5). pose proof b_facts as (B1 & B2 & B3 & B4 & B5 & B6 & B7 & B8). pose proof SUM as SBD.

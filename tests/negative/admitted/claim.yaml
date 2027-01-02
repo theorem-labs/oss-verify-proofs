@@ -1,4 +1,2 @@
-claims: toy/exit0/plain_halts
-theorem: plain_halts_holds
 refused_at: axioms
-because: Candidate.neg_admitted.Proof.plain_halts_holds
+because: OSSVerify.Proofs.toy.admitted.plain_halts.Proof.plain_halts_holds

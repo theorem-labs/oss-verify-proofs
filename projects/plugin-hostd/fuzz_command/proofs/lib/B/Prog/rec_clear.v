@@ -8,6 +8,7 @@
    has A's 26 instructions at other addresses (the image-B walk lib/B/Prog/rec_clear.v of a working branch,
    read as the B-code template, has the same instructions, calls and trap sites). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 
 (* The walk of rec_clear (BASE + AF_rec_clear = 0x899e4, 26 instructions, 104 bytes, one block, no instrumented
    check, no UBSan trap site, no call of an __asan_report_* entry: measured on fuzz_command.asan-ubsan
@@ -56,8 +57,8 @@ YG00 YG0a YG01 YG0f YG0n YG0d YG0q YCbq.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YC5d YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-PaTable PaSym PaStep PaRun PaShadow PaJournal PaCall PaCallRun PaDenot PaNoChain PaLibF PaLibG PaLibH PaSB CmdSyms CmdList CmdAddr CmdPa CmdPaLib CmdBase CmdRep CmdObj.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal B.Prog.PaCall B.Prog.PaCallRun A.Prog.PaDenot B.Prog.PaNoChain B.Prog.PaLibF B.Prog.PaLibG B.Prog.PaLibH A.Prog.PaSB B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdAddr B.Prog.CmdPa B.Prog.CmdPaLib A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdZsh RecBLemmas CmdRecFacts.
@@ -292,7 +293,7 @@ Variable B : asyms.
 Variable MT : ameter_ops.
 #[local] Notation RLO := CMD_RLO.
 #[local] Notation RHI := CMD_RHI.
-(* the per-binary facts, cgif's names (a Theorem Labs lane's RULING-STMT.md section 1) *)
+(* the per-binary facts, cgif's names (a Theorem Labs lane's working note, not in this delivery, section 1) *)
 Hypothesis HB : CmdBSyms B.
 Hypothesis TL : PALib B.
 Hypothesis MTL : ameter_laws MT.

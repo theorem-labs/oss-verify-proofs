@@ -2,10 +2,12 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumA.v, with its module paths and module names changed; 1285 of its 1379 lines of code are new or changed and 684 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* fuzz_preset, the #102 IMAGE-GENERIC GLUE of the tx_string walk (fuzz_preset.c merged :408-430, body instruction-equal
    to the base's :374-396), shared by image A' and image B'.
-   OWNER: h-rw-pre-5 (lane TxStrBp), branch cold/h-rw-pre-5-r102-txstrB; announced blob: to be named when it lands
-   (pins102). THE SHARED HOME (K0 / S10's owner h-hpreset-7, 2026-10-29 19:36Z): S10's own #102 move cites this file and
+   OWNER: a Theorem Labs lane (lane TxStrBp), a working branch; announced blob: to be named when it lands
+   (pins102). THE SHARED HOME (K0 / S10's owner Theorem Labs lane, 2026-10-29 19:36Z): S10's own #102 move cites this file and
    BTxValueB's lib/A/Prog/Tx102Glue.v (the text state), not the reverse. It is the #102 form of S10's old-pin
    lib/A/Prog/S10TxStrGlue.v (blob 472f01fdb977), with S10's lemma names (the
    ts_ family) wherever a statement keeps its shape; it Requires NO S10 file: the text state is Tx102Glue's tx_state /
@@ -46,7 +48,7 @@
      entry's (ts_pre carries it);
    - kept_img is PER-INSTANCE (pa_lo / pa_hi): the literals' route is Tx102Glue's s10_src_img, under its img_box /
      img_cf_box;
-   - image bounds are PER-INSTANCE: img_shadow_vis_x over `@cf_img_lo ci` / `@cf_img_top ci` (h-mani-a8's rule
+   - image bounds are PER-INSTANCE: img_shadow_vis_x over `@cf_img_lo ci` / `@cf_img_top ci` (a Theorem Labs lane's rule
      18:56Z), pal_uar_img over the same bounds (never YImgTop's IMG_LO / IMG_TOP, never pa_box).
    Generic over `{L : ptable asym} {PA : PAImg L}`, the PrhImg `{PI}`, the CfImg `{ci}` and the sink head `{SK}`;
    CfParams is CfParams_preset (cf_head = 16). Every image-dependent number is a NAMED Context parameter: the seam
@@ -99,7 +101,7 @@ Open Scope Z_scope.
 
 (* ======================================================================================================== *)
 (* ---- THE SEGMENT ENVIRONMENT, inlined from S10's lib/A/Prog/S10Env.v (blob d8ca1dd59ead, identical in every S10
-   copy; owner h-hpreset-7) so that this file depends on no S10 file (the lead's condition (1), 2026-10-29): image- and
+   copy; owner a Theorem Labs lane) so that this file depends on no S10 file (the lead's condition (1), 2026-10-29): image- and
    text-agnostic, no PRH_* text; S10's names kept (TE, te_*, ts_st_ok, ts_rok, ts_chunk, ts_keep, ts_vm_av, ...) ---- *)
 (* ======================================================================================================== *)
 (* ---- registers and the segment environment ---- *)
@@ -520,7 +522,7 @@ Context {ARx : alayout -> astate -> list Z -> world SEGS -> (word -> option byte
 #[local] Notation AJR R := (ajournal_xR (SK := SK) SEGS B PST ARx R).
 #[local] Notation RCF := (YA0nH.wle' SEGS YGcfRehidePost.RZ_cf).
 #[local] Notation SRRCF := (YA0nH.SRr' SEGS YGcfRehidePost.RZ_cf).
-(* ---- the allocator laws at the cf instance's head (25 fields, YCbqG.v:331-357; 16 at YCbqG 83da015952be) ---- *)
+(* ---- the allocator laws at the cf instance's head (25 fields, YCbqG.v:332-358; 16 at YCbqG 83da015952be) ---- *)
 Context {LAWS : AR_laws_x SEGS B ARx cf_head}.
 (* MARKED STAND-IN (owner a Theorem Labs lane, the unit's image binding of B: PALib's fields, pal_got_uar and its disjointness included) *)
 Context {PAL : PALib (L := L) (PI := PA) B}.
@@ -572,7 +574,7 @@ Definition TS_add : list Z := WriterSpec.wstr bs.
 Definition TS_ks : list Z := TxModel.plen (TxModel.strp bs).
 Definition FP0 : list (Z * Z) := prhtx_fp t b0 cap0.
 
-(* ---- segment A1: the prologue, the GOT words, to the flag's load (A and B byte-identical, h-rw-pre-5) ---- *)
+(* ---- segment A1: the prologue, the GOT words, to the flag's load (A and B byte-identical, a Theorem Labs lane) ---- *)
 Definition A1_regions : smem :=
   [ YP09.mkRegion (Some 2%nat) (-160) 0 (-160) 0 [];
     got_regionP;
@@ -734,7 +736,7 @@ Definition ts_saved (Wc : world SEGS) (memc : word -> option byte) : Prop :=
 Definition ts_mem (Wc : world SEGS) (memc : word -> option byte) (F fl : Z) : Prop :=
   ts_saved Wc memc /\
   rdword (aview SEGS (w_H Wc) memc) (F + 56) = Some fl.
-(* the two spill words of the fake frame F at sp1 + 16 and sp1 + 24. SEPARATE from ts_mem (h-hpreset-7's ruling,
+(* the two spill words of the fake frame F at sp1 + 16 and sp1 + 24. SEPARATE from ts_mem (a Theorem Labs lane's ruling,
    2026-10-29 07:2xZ): image A spills them BEFORE the opening quote's tx_put (A 0x84f10 / 0x84f40, call 0x84f84),
    image B AFTER it (B call 0x855a4, spills 0x855ac / 0x855b0); ts_put_call carries them across a call when they hold *)
 Definition ts_spill (Wc : world SEGS) (memc : word -> option byte) (F : Z) : Prop :=
@@ -778,7 +780,7 @@ Definition ts_liveR (R : world SEGS -> world SEGS -> Prop)
   F = frame_addr lyc 0 pos /\
   ts_mem Wc memc F (flag_addr lyc 0 pos).
 (* ts_live keeps its OWN body, with ts_liveR beside it as the copy over R. It was kept for walks that took a ts_live
-   hypothesis apart; no file does now (BTxStep.v:290 / BTxString.v:288 liveb and ATxStep.v:298 livea are @ts_liveR
+   hypothesis apart; no file does now (BTxStep.v:290 / BTxString.v:297 liveb and ATxStep.v:307 livea are @ts_liveR
    at WR). ts_live_R_wle below is the guard that the two bodies cannot drift. *)
 Definition ts_live (lyc : alayout) (Sc : astate) (Hpc : list Z) (Wc : world SEGS) (memc : word -> option byte)
   (mdc : Model) (kj pos F b cap f own : Z) (ks add pre : list Z) : Prop :=

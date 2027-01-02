@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -12,7 +13,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame Arr Tac ITree Nodes Decode InitMem.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.LibA Require Import ExecF.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Spec Require Import STree AsanCtrl AsanEmbed.
-From OSSVerify.Proofs.zstd.simple_decompress.lib.BothW Require Import BImg ABase ABytes AModelFacts ASecFacts ARep ALayout AHeapP ARepKit ARepFrame.
+From OSSVerify.Proofs.zstd.simple_decompress.lib Require Import BothW.BImg BothW.ABase BothW.ABytes AsanT.AModelFacts BothW.ASecFacts BothW.ARep BothW.ALayout BothW.AHeapP BothW.ARepKit BothW.ARepFrame.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Common Require Import RunDraw.
 Import ListNotations.
 Open Scope Z_scope.

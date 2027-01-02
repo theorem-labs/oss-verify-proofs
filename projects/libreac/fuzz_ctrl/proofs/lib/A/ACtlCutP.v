@@ -14,10 +14,10 @@
    letters dropped from the name (they are the record's idx argument): row "A815cc_at b" is C_A815cc_at.
 
    RULE 24 (released proofs first).  proof-index LLVMFuzzerTestOneInput (index v5, built 2026-10-28
-   20:16:23Z, ossv/recipes): 30 files named for it, 1290 uses of its address,
+   20:16:23Z, a working branch): 30 files named for it, 1290 uses of its address,
    105 related; released proofs for seven other units, as ASan for bluez/fuzz_hci and for the donor
    cgif/cgif_file_fuzzer.  Second-agent check a Theorem Labs lane, 21:10Z: CONFIRM -- cgif is the only released ASan
-   donor matching this unit on branch (ossv/recipes), LPS (2afba80c) and framework (afn_pre / ajournal); the
+   donor matching this unit on a working branch, LPS (2afba80c) and framework (afn_pre / ajournal); the
    donor's constants are A/ACfn.v:20-25.  This file restates ctrl's cut text against that donor's form.
 
    FIELD MAP (brief cutp-transcribe.md), applied to every body:
@@ -378,7 +378,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require reac_ctrl_kind_name_c
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require memcmp_c reac_box_catalogue_c.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require reac_ctrl_identity_fragment_c.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require asan_memset_c.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Spec Require StrFun.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Spec.StrFun.
 Import ListNotations.
 Local Open Scope Z_scope.
 
@@ -409,7 +409,7 @@ Module MCA := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.memcmp_c.
 Module CATA := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.reac_box_catalogue_c.
 Module FGA := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.reac_ctrl_identity_fragment_c.
 Module AMC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.asan_memset_c.
-Module SFA := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Spec.StrFun.
+Module SFA := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Spec.StrFun.
 
 (* The core's segment list, as ACtlCut.v takes it: a notation, not a Variable, so that `world segs` is the
    pre's type and not a new one (ACtlCut.v, 22:37Z; the donor's A/AB1v.v:12). *)

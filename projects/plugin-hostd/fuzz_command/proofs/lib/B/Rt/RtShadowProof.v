@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the shadow-fill entries __asan_set_shadow_00 (0x5a4f0), _f5 (0x5a5f8) and _f8 (0x5a610) of plugin-hostd/fuzz_command, over the asan-state definitions and the musl memset walk of the cgif_file_fuzzer proof as plugin-hostd/fuzz_command holds them; one image instead of the two-image selector; addresses; module names; TfibSyms becomes CmdBSyms; a third entry. *)
 (* Modified by Theorem Labs, 2026-10: moved from this harness's lib/A/Rt/RtShadowProof.v to plugin-hostd/fuzz_command's ASan+UBSan image (fuzz_command.asan-ubsan): module paths lib/A to lib/B, and the addresses by the name-keyed A-to-B address map: the entries 0x5a53c, 0x5a644 and 0x5a65c, the .got word 0xa5f70, the real_memset slot 0xa7e10 and musl's memset 0x9ea9c; the listing in the comment is re-read from that image; the proof text is unchanged. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -19,7 +20,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YB1v YB1w YE34 YF0l YF0m YF0x YE2y YE3d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN32.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtShadow.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Rt.RtShadow.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YM05.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

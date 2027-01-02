@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libpcap/fuzz_pcap/lib/E2/Lib/Tac.v; 978 of its 1011 lines of code are new or changed and 2109 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/A4.v, with its module paths and module names changed; 3124 of its 3235 lines of code are new or changed and 900 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment F4 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A), stated with the official cuts of A/Prog/SlotInv.v
    (Inv_A<addr>_at): no local cut text. The two entry cuts are 0x81dfc (the return point of `jal reac_ctrl_parse`
    at 0x81df8, Inv_A81dfc_at) and 0x81e54 (the target of `beqz s2,81dbc` at 0x81dbc, the empty-record arm,
@@ -40,8 +41,8 @@
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes ZBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTInv AsanRTFacts PContract MemNorm AsanLift KindBGlue.
@@ -52,7 +53,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import memcmp_c bcmp_
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import SlotModel SlotInv RcAsanFPLib.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require Import Tac_slot Tac_b5 Tac_fs.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog Require RcIdentModel.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL Require Tac Bytes.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Tk.UL.Tac B.Tk.UL.Bytes.
 Import YK11.
 Open Scope Z_scope.
 
@@ -3141,7 +3142,7 @@ Qed.
 (* ---------------- path 1 runs in the UL engine ----------------
    The UL step tactic steps a register file `mkR (getr regs 1) ...` (as F5 does); the 0x81dfc block is run with
    Tac_slot.sl_run in the UL engine, imported here for the rest of the Section. *)
-Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Tac OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Bytes.
+Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Tac OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Bytes.
 Import YK11.
 Open Scope Z_scope.
 

@@ -1,8 +1,9 @@
 (* SPDX-License-Identifier: MIT *)
+(* Modified by Theorem Labs, 2026-12: collect_handoffs is removed, since PlanWalk.v collects the hand-off states in one run. *)
 (* Recorded start-up data made again for LPS 727298f3, over this unit's plan and state types
    (AsanPlan.plan, AsanPlanCore.acs).  Made from spirv-tools/spvtools_binary_parser_fuzzer's
    bpA/Start/AsPlanRegen.v (the renumbering) and jsoncons/fuzz_bigint's PlanRegenK.v
-   (collect_handoffs, join_states; the bounds of join_states as skcms's PlanRegen.v takes them).
+   (join_states; the bounds of join_states as skcms's PlanRegen.v takes them).
 
    1. [psh f p]: a recorded plan's variable renumbering, a total increasing map [f] applied where
       the plan is checked, so the recorded plan is never rewritten.  The launch has more plan
@@ -14,10 +15,9 @@
       field stays (registers, widths, list indices, ids, counts, size thresholds).
       SOUNDNESS DOES NOT REST ON THIS CLASSIFICATION: a certificate re-checks the renumbered plan,
       so a wrong map or classification can only make a certificate fail.
-   2. [collect_handoffs]: the hand-off states, computed in the build by re-running the
-      certificate's own check with the table found so far.  A state computed this way is a
-      definition: the certificate that names it checks the plan again and the state the run
-      reaches there must imply it. *)
+   2. The hand-off table and the join of two states at one hand-off.  PlanWalk.v fills the table in the build, from one
+      run of the certificate's own check.  A state computed this way is a definition: the certificate that names it
+      checks the plan again and the state the run reaches there must imply it. *)
 From Stdlib Require Import ZArith List Bool.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.AS Require Import AxSymExec3 AsanPlanCore AsanPlan.
 Import ListNotations. Import AX2. Import AP.
@@ -208,29 +208,6 @@ Definition join_states (a b : acs) : acs :=
            (Nat.max (s_next ss) (nxt b)) None)
       (a_maps a) (Z.max (a_totsz a) (a_totsz b)) (Z.min (a_ylo a) (a_ylo b)) (Z.max (a_eager a) (a_eager b))
       (a_vis a) (a_ghost a) (Z.max (a_abytes a) (a_abytes b)) (a_brk a) (a_fd a) (a_tidset a).
-
-(** [run js] is the certificate's own check with hand-off table [js].  At a hand-off the table
-    lacks ([CErr 4]) the reached state becomes its entry; at one whose entry the reached state
-    does not imply ([CErr 3]) the entry becomes the join of the two.  Any other answer stops the
-    collection with the table as it is, so a node refused elsewhere shows in the build as a
-    failing certificate. *)
-Fixpoint collect_handoffs (fuel : nat) (run : (nat -> option acs) -> cres) (m : list (nat * acs))
-  : list (nat * acs) :=
-  match fuel with
-  | O => m
-  | S f =>
-      match run (hlookup m) with
-      | CErr code (PHandoff h) cs =>
-          if Z.eqb code 4 then collect_handoffs f run (hupd h (hform cs) m)
-          else if Z.eqb code 3 then
-            match hlookup m h with
-            | Some a => collect_handoffs f run (hupd h (join_states a cs) m)
-            | None => m
-            end
-          else m
-      | _ => m
-      end
-  end.
 
 Definition hstate (m : list (nat * acs)) (dflt : acs) (h : nat) : acs :=
   match hlookup m h with Some a => a | None => dflt end.

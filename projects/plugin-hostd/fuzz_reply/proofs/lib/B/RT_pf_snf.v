@@ -17,7 +17,7 @@
 
    lia hygiene (measured on RT_pf_vsn.v): the destination's two separation premises are disjunctions and the two
    Z.min equations split too, so all four are hidden right after the facts this proof needs from them are derived. *)
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz Require BvWfKernel.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require A.Bz.BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.

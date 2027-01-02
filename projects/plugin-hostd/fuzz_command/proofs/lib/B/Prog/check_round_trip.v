@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: the program walk of check_round_trip on the ASan+UBSan build of
    plugin-hostd/fuzz_command (image fuzz_command.asan-ubsan, 0x882d8, 287 instructions), the B twin of
-   lib/A/Prog/check_round_trip.v (B-PREP.md): A's code at +0x300 (+0x308 between 0x8842c and 0x88598, +0x304 after
+   lib/A/Prog/check_round_trip.v (a working note, not in this delivery): A's code at +0x300 (+0x308 between 0x8842c and 0x88598, +0x304 after
    the unimp), with one UBSan trap branch, the real-stack slots 96/104/112/120 permuted (first[] at 120, the state
    byte at 96, w at 104, the copy count at 112) and two reloads of first[] and the count in place of A's s6/s11.
    The trap (0x88428 `bnez (s6 & 7)`, to the unimp at 0x88694) is refuted in crt_s3 from the statement's premise
@@ -16,7 +16,7 @@
    rec_calls_copy, joined, send_message and rec_calls_free by cl_callS_wide and rec_calls_equal by cl_callS_na
    (PaNoChain.v), each with its contract as a Section hypothesis. The skip path (no word, or the daemon did not act)
    joins the epilogue at 0x88614; the abort edges (0x8868c) are excluded by rt_okA and the callees' posts.
-   Re-fit to statement passes 4, 4b and 5 (a Theorem Labs lane's PASS4-REFIT.md): the callee and runtime hypotheses hold at every
+   Re-fit to statement passes 4, 4b and 5 (a Theorem Labs lane's working note, not in this delivery): the callee and runtime hypotheses hold at every
    FP state (forall fx0) and the segments use them at the ambient fx. send_message reaches the printf wrappers, so the
    points before its return (ST_B .. ST_F) prove the FP-existential post crt_postF (apost_baseF); crt_s6 calls
    send_message by PaFx.v's cl_callS_wideF with the rounding-mode premise HFRM and goes on at the FP state fx1 it
@@ -27,6 +27,7 @@
    crt_frame) on afn_pre's chain (achain_push, crt_chain), and chain_pre for the runtime allocation entries is
    achain_chain_pre of it. joined's premise at its call: len's 8 bytes present (the journal's window); B's joined
    asks no frame chain from len and no stack above it (pass 5b, joined_c.v), so the walk needs no astack_pres. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -34,21 +35,21 @@ BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0j YK0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01 YP00 YP0i YCbn.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN3v YI04 YG0s.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaStep.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaStep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d YCbq.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YI16 YG0p YC5d YG0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YM05.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaRun PaShadow PaJournal CmdSyms CmdList CmdPa CmdPaLib.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaDenot PaSB PaLibG PaLibH PaLibF PaCallRun PaCall.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdPaLib.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaDenot A.Prog.PaSB B.Prog.PaLibG B.Prog.PaLibH B.Prog.PaLibF B.Prog.PaCallRun B.Prog.PaCall.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaNoChain PaArt PaFx.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtString RtStack RtShadow RtAlloc RtAlloc04.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Rt.RtDefs B.Rt.RtString A.Rt.RtStack A.Rt.RtShadow B.Rt.RtAlloc B.Rt.RtAlloc04.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Spec Require VerbsRun.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdChk CmdBase CmdRep CmdObj CmdRo.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob B.Prog.CmdChk A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import xmalloc_c rec_clear_c verbs_receive_c
   sup_reply_code_c joined_c send_message_c rec_calls_copy_c rec_calls_equal_c rec_calls_free_c check_round_trip_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import rec_calls_free_rep check_round_trip_k check_round_trip_m.
@@ -160,7 +161,7 @@ Hypothesis ASF5 : forall fx0 : YK11.FPState, @astack_free_cls_realizes fx0 rc SE
 Hypothesis ASH00 : forall fx0 : YK11.FPState, @aset_shadow_realizes fx0 rc SEGS B (SIG CS___asan_set_shadow_00) 0.
 Hypothesis ASHF8 : forall fx0 : YK11.FPState, @aset_shadow_realizes fx0 rc SEGS B (SIG CS___asan_set_shadow_f8) 0xf8.
 Hypothesis HVAL : cmd_val_objs.
-(* the per-binary record (a Theorem Labs lane's RULING-STMT.md section 1, by the names it fixes): the image's symbol record,
+(* the per-binary record (a Theorem Labs lane's working note, not in this delivery, section 1, by the names it fixes): the image's symbol record,
    the runtime trampolines (TL) and side-stack entries (TLF), the model and meter laws, the program-call targets, the
    program statics, and the image facts (IMG) *)
 Hypothesis HB : CmdBSyms B.
@@ -173,7 +174,7 @@ Hypothesis MTFL : ameter_fs_laws MT.
 Hypothesis SIGP : cmd_sig_prog.
 Hypothesis PRW : prog_rw SEGS B.
 Hypothesis IMG : cmd_img_facts SEGS B.
-(* the record's facts, from CmdRecFacts.v (RULING-STMT section 2.1): the read-only range lies in the image and below
+(* the record's facts, from CmdRecFacts.v (a working note, not in this delivery, section 2.1): the read-only range lies in the image and below
    the overflow-list head, the program statics lie in the image and outside the read-only range; at every AR state the
    record's checks give the shadow (cmd_addressable_chk), a live block its word tail (cmd_heap_tail_vis), arodata_okP
    a Theorem Labs lane's read-only view (cmd_rom_view_on) and cmd_ro_ok (cmd_ro_ok_of_aro, at its uses) *)

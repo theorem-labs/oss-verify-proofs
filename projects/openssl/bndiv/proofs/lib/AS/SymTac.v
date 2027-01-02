@@ -2,15 +2,16 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the StreamSim, CatSim and WallSim names are qualified as AS.* because ShapeAlg now loads the VCommon copies after them, with a comment saying why). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.openssl.bndiv.lib.AS Require Import
-  ExitSim PropExec CatExec CatSim SeqExec StreamExec MmapSim WallSim StreamSim
-  DrainSim StoreOk Footprint SymExec StepTac ShapeAlg.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import
+  AS.ExitSim AS.PropExec AS.CatExec AS.CatSim AS.SeqExec AS.StreamExec AS.MmapSim AS.WallSim AS.StreamSim
+  AS.DrainSim AS.StoreOk VCommon.Footprint AS.SymExec AS.StepTac AS.ShapeAlg.
 (* [AS.ShapeAlg], last in the list above, reaches [VCommon.Cfg.RomWrite]
    (ShapeAlg.v:13), which imports [VCommon.FileSim] (RomWrite.v:12), which
    imports [VCommon.StreamSim] and with it [VCommon.CatSim] and

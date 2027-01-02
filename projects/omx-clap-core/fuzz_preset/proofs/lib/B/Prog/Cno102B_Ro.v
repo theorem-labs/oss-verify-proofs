@@ -3,6 +3,9 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/CrcB.v, with its module paths and module names changed; 1165 of its 1242 lines of code are new or changed and 437 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/Cno102B_E2.v, with its module paths and module names changed; 927 of its 1066 lines of code are new or changed and 1103 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; a name is unfolded through the goal, not in the hypothesis, so that the
+   kernel does not compute the unfolded side. *)
 (* rule 24: no function proved
    rule 24: proves no function (kind: segment lemma)
    fuzz_preset, image B' (#102 pins: asan-ubsan sha256 d663f82d7f488d30): the SHARED STEP KIT of the re-walk of
@@ -121,6 +124,8 @@ Open Scope Z_scope.
    frame, struct and shadow offsets needs it on (S4_PsU.v's reset) *)
 #[local] Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- pure helpers ---- *)
 (* two distinct-base members of a pairwise-disjoint mapped list are disjoint *)
 Lemma ro_pairwise_map : forall (f : Z * Z -> Z * Z) (l : list (Z * Z)) x y,
@@ -394,6 +399,7 @@ Lemma cnb_hs_callR : forall (R : world SEGS -> world SEGS -> Prop)
 Proof.
 intros R W fxk regs mem md Q off off' s Hpl Ho -> HK.
 pose proof (@pa_B_ok _ _ PA) as (HB0 & HB1 & _). pose proof cnb_off_val as HO.
+revert Hpl; unfold B_prog_tpi_cno; intros Hpl.
 pose proof (cert_slot asym (clookup pa_tbl) VAL SIGMA B_prog_listing pa_cert (CNB_OFF + off) (PCall s 1%bv) Hpl)
   as (Hck & _ & _).
 unfold pi_slot_check in Hck. cbv zeta in Hck.

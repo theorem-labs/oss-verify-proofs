@@ -1,5 +1,5 @@
 (* omx-clap-core/fuzz_preset, Spec: the COMPILED CHECK that every home of in_roP / arodata_okP is the leaf's term.
-   (h-hpreset-7's control, 2026-10-29: "keep one compiled check that the re-exported names are the leaf's terms ...
+   (a Theorem Labs lane's control, 2026-10-29: "keep one compiled check that the re-exported names are the leaf's terms ...
    it is the only thing that proves the re-export is not a second definition in disguise".)
    constr_eq is SYNTACTIC (no unfolding): it succeeds only if the two sides are the same constant. A file that defined
    its own convertible copy again would pass a `reflexivity` check and FAIL this one. The one re-exporter is

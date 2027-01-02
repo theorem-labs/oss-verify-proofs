@@ -14,7 +14,7 @@
        (cnt = g_count = 0, ran = g_ran_out = 0); section 2 is that start-up fact. The frame lemmas take any cnt ran.
    (2) PINV reads only fixed image cells and needs no layout, so the lemmas cgif stated over AR only to place the sink's
        metadata block (ly_extra) are stated WITHOUT any allocator invariant. The four that need the allocator's laws
-       (a call's frame clause, the client blocks) are over preset's second instance ARcf (h-mani-a8's
+       (a call's frame clause, the client blocks) are over preset's second instance ARcf (a Theorem Labs lane's
        lib/Reusable/YG0ncf.v, YG0dcf.v): from the start-up onward every driver allocator site is over ARcf.
    (3) DROPPED with the sink (parent's decision: preset's driver writes no file): the sink laws tfib_AIL (AD1u.v:36-61,
        with the A_PATH / A_WB / A_RWA / A_TRAILER cells at :46-49), ameta_inv and its block (AD1u.v:63, 66, 131-136,
@@ -46,6 +46,9 @@
        (AD1u.v:103-115), and finv_lyle (AD1u.v:146-151: no layout in PINV, and no user in the driver).
    Class arguments are universally quantified in each statement, never left to a #[global] instance. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack; the start-up certificate per CONFIG_RSEQ flag with states computed in the build). *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 4 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 5 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -115,8 +118,8 @@ frame_of E rs (mrestrict H m) (mrestrict H m') -> forallb AD1y.drv_win_ok rs = t
 sp_window_lo <= usp ->
 PINV (aview segs H m) cnt ran -> PINV (aview segs H m') cnt ran.
 
-(* AD1u.v:176-220, over ARcf: a call's frame clause (acall_post_cf, YG0dcf.v:70) and the owned-static / client-block
-   laws (AR_laws_cf, YG0dcf.v:358). The ghost set Hp is any. The call's exception set E may also hold bytes off the
+(* AD1u.v:176-220, over ARcf: a call's frame clause (acall_post_cf, YG0dcf.v:255) and the owned-static / client-block
+   laws (AR_laws_cf, YG0dcf.v:702). The ghost set Hp is any. The call's exception set E may also hold bytes off the
    image (the third disjunct: malloc_leaf_cf's E holds the errbuf extent). *)
 Definition finv_acall_post_pinv_A : Prop :=
 forall (fx : YK11.FPState) (rc : YM05.RunCeil) (ci : CfImg) (cp : CfParams) B,
@@ -162,7 +165,7 @@ forall (H : word -> bool) (m m' : word -> option byte) lo hi cnt ran,
 pinv_ivs_avoid lo hi = true ->
 PINV (aview segs H m) cnt ran -> PINV (aview segs H m') cnt ran.
 
-(* AD1v.v:31-40 (AR, the layout and top_ok dropped: the driver's windows and its stack avoid the cells). *)
+(* AD1v.v:32-41 (AR, the layout and top_ok dropped: the driver's windows and its stack avoid the cells). *)
 Definition finv_run_pinv_A : Prop :=
 forall (H : word -> bool) E rs (m m' : word -> option byte) usp cnt ran,
 frame_of E rs (mrestrict H m) (mrestrict H m') -> forallb AD1y.drv_win_ok rs = true ->
@@ -204,7 +207,7 @@ usp - 65536 <= lo -> hi <= usp ->
 (forall a, P a -> exists p n, In (p, n) (ablocks B ly S) /\ p <= a < p + req_size n) ->
 PINV (aview segs (w_H W) mem) cnt ran -> PINV (aview segs (w_H W) mem') cnt ran.
 
-(* AD1w.v:181-197 (AR, the layout and top_ok dropped). *)
+(* AD1w.v:183-199 (AR, the layout and top_ok dropped). *)
 Definition finv_printf_pinv_A : Prop :=
 forall (H : word -> bool) (mem mem' : word -> option byte) usp splo cnt ran,
 sp_window_lo <= usp -> usp - 4096 <= splo <= usp ->
@@ -215,10 +218,10 @@ PINV (aview segs H mem) cnt ran -> PINV (aview segs H mem') cnt ran.
 (* 2. The start-up certificate gives PINV at the image values (donor AD2k.v:113-174, tfib_finv_handoff): the four .bss
       ledger cells g_ran_out = g_live = g_peak = g_count = 0, g_fail_at = SIZE_MAX (its 8 .data image bytes are ff), the
       stdio cells threaded = need_locks = ofl_lock = 0 and ofl_head = NULL; so cnt = ran = 0. Quantifiers: AD2k.v's
-      Section e; the world is the driver's start-up world W1 (lib/A/AD2i.v:768). #102 / W8 core (int102
-      preset-tree-at-2026-10-29T21-08-23Z.tsv (sha256 7ae478810979; internal record)): W1 takes the proof of its section hypothesis H1_8 (AD2i.v:507, the world field w_H8); the
+      Section e; the world is the driver's start-up world W1 (lib/A/AD2i.v:1046). #102 / W8 core (int102
+      preset-tree-at-2026-10-29T21-08-23Z.tsv (sha256 7ae478810979; internal record)): W1 takes the proof of its section hypothesis H1_8 (AD2i.v:735, the world field w_H8); the
       statement holds at every such proof (PINV reads w_H W1 = AD2i.H1 only), so the proof is a binder H8 here and
-      the driver passes PWorldH8.H1_H8 (lib/A/PWorldH8.v), as AD1d.v / AD1f.v:98 do. *)
+      the driver passes PWorldH8.H1_H8 (lib/A/PWorldH8.v), as AD1d.v / AD1f.v:102 do. *)
 Definition tfib_finv_handoff_pinv_A : Prop :=
 forall (fx : YK11.FPState) (rc : YM05.RunCeil)
 (sp : word) (rdraw : EntryDraw) (brk : word) (inp : ProcInput)

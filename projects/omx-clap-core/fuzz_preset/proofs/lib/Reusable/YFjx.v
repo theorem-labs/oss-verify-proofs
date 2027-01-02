@@ -2,6 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YFjx.v, with its module paths changed; relocated to fuzz_preset asan-ubsan (pin f8f98a95bc52), map sha256 69a6a2e91fb7, checker port_addr_check.py 39e67a7eb166. *)
+(* Modified by Theorem Labs, 2026-12: one lemma names the hypotheses of its section that it takes, so that its arguments
+   stay the same; each goal of two long conjunctions on ranges, and two bounds, get only the few facts that they need;
+   slow calls of lia get only the facts that they need. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YImgCellsB.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YImgTop.
@@ -437,20 +440,23 @@ s_join HR k clob SJ ]
 end.
 Let m0 := mrestrict (w_H W) mem0.
 Lemma PAIRS_ok : pairwise_disjoint E0 SREG0.
-Proof.
+Proof using DPOST Hidx Hres Hsp IMG LY Nrange S W mem0.
 pose proof high_facts as (hf1 & hf2 & hf3 & hf4 & hf5 & hf6 & hf7 & hf8 & hq1 & hq2 & hqa & hta & hsa & hca & hf9).
 pose proof (lo_top ly LY) as (T1 & T2 & T3 & T4 & T5 & T6 & T7). destruct Hsp as (S1 & S2 & S3 & S4).
 ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, kHighMemEnd, ASAN_CEIL, kThreadObjSize, kSpaceSize, kPrimResvSize, kPtrArrayResv, t_cache, t_unwinding, YImgTop.IMG_LO_B in hf1, hf2, hf3, hf4, hf5, hf6, hf7, hf8, hq1, hq2, T2, T4, T7.
 apply pairwise_disjoint_of_extents. unfold SREG0, REG0, lit1, lit4, lit8, lits8, atom8, atom8w, extent_of_region, CTZ_TABLE, R_bsl, B_INSTANCE_OFF_2B0_CELL, B_INSTANCE_OFF_2D8_CELL, B_INSTANCE_OFF_2C0_CELL, B_INSTANCE_OFF_2C8_CELL, B_GOT_0X48, B_GOT_OFF_48_VAL, B_SECONDARYALLOCATORNAME_CELL, B_RODATA_0X9002, B_COMMON_FLAGS_DONT_USE_OFF_100_CELL, B_COMMON_FLAGS_DONT_USE_OFF_90_CELL, B_GOT_0X40, B_GOT_OFF_40_VAL, B_PAGESIZECACHED_CELL, B_RODATA_0XD8, B_ASAN_INITED_CELL, B_MALLOC_CONTEXT_SIZE_CELL, B_GOT_0X50, B_GOT_OFF_50_VAL, B_COMMON_FLAGS_DONT_USE_OFF_20_CELL, B_TSD_KEY_INITED_CELL, B_TSD_KEY_CELL, B_CAN_POISON_MEMORY_CELL, B_GOT_0X58, B_GOT_OFF_58_VAL, B_ASAN_FLAGS_DONT_USE_DIRECTLY_OFF_30_CELL, B_ASAN_FLAGS_DONT_USE_DIRECTLY_OFF_48_CELL, B_GOT_0X60, B_GOT_OFF_60_VAL, B_ASAN_SHADOW_MEMORY_DYNAMIC_ADDRESS_CELL, B_GOT_0X68, B_GOT_OFF_68_VAL, B_GOT_0X70, B_GOT_OFF_70_VAL, B_GOT_0X78, B_GOT_OFF_78_VAL, B_KHIGHMEMEND_CELL, B_KMIDMEMBEG_CELL, B_KMIDMEMEND_CELL, B_GOT_0X80, B_GOT_OFF_80_VAL, B_REAL_MEMSET_CELL, B_MEMSET_PC, B_MFHOOKS_OFF_8_CELL, B_INSTANCE_OFF_318_CELL, B_INSTANCE_OFF_328_CELL, B_INSTANCE_OFF_20_CELL, B_GOT_0XA0, B_GOT_0XA8, B_GOT_OFF_A8_VAL, B_SEALED_REPORT_IN_PROGRESS_CELL, B_RODATA_0X48.
 cbn [firstn app map YP09.r_base YP09.r_lo YP09.r_hi base_val length Z.of_nat Pos.of_succ_nat Pos.succ].
 unfold aSB, aSHB, aC, aT, aTOP, aBSL. pose proof BSLv_range as HB. unfold TFIB_INST, B_INSTANCE_CELL in HB.
-rewrite E2, EaT, EaC, EaBSL. unfold w64. rewrite !unsigned_lit_small by zlia.
+rewrite E2, EaT, EaC, EaBSL. unfold w64. rewrite !unsigned_lit_small by (clear - hf7 hf1 HB; zlia).
 pose proof stack_ivs as (SI1 & SI2 & SI3 & SI4). pose proof HCX as (CP & CT & QT & CQ). unfold zdisjoint in CP, CT, QT, CQ. cbn [fst snd] in CP, CT, QT, CQ.
 clear - sp0 T SB S1 S3 T2 T4 T7 hf1 hf2 hf3 hf4 hf5 hf6 hf7 hf8 hq1 hq2 SI1 SI2 SI3 SI4 CP CT QT CQ HB.
 unfold TFIB_TP, TFIB_TSD, TFIB_INST, o_sec, o_sec_chunks, o_sec_reserved, o_sec_n, o_sec_sorted, o_sec_stats, o_sec_mutex, t_unwinding, ASTACK, B_BUILTIN_TLS_OFF_C8_CELL, B_PTHREAD_TSD_MAIN_CELL, B_INSTANCE_CELL in *.
 cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
 unfold sp0, T, SB in *. unfold t_cache, t_stats, kThreadObjSize, kPrimResvSize, kPtrArrayResv in *.
-repeat split; zlia.
+unfold zone3cases, TFIB_IMG_LO, TFIB_IMG_END, kLowShadowBeg, kHighMemBeg in hf1, hf7, hq1.
+(* each goal needs few facts: none (two literals), the range of one block, or that two blocks lie apart *)
+repeat split; first [ clear; lia | clear - hf1; lia | clear - S1 T7; lia | clear - hf7; lia | clear - HB; lia | clear -
+hq1; lia | clear - hf4 hf5 SI1 SI2 SI3 SI4 CP CT QT CQ; lia | (clear - T7 S1 HB hf7 hf1; zlia) ].
 Qed.
 Lemma FACTS_ok : atoms_ok E0 (f_atoms FS).
 Proof.
@@ -483,7 +489,7 @@ split. { apply (AF 41%nat idx); [exact EaNCH| | | |]. all: clear - Hidx; unfold 
 split. { apply (AF 42%nat MSv); [exact EaMS| | | |]. all: clear - Z8 Z9; first [zlia | replace (2 ^ 12) with 4096 by reflexivity; exact Z9]. }
 split. { apply (AJ 43%nat j5); reflexivity. }
 split. { apply (AJ 44%nat j6); reflexivity. }
-split. { apply (AF 47%nat SHBv); [exact EaSHB| | | |]. all: unfold SHBv; first [zlia | reflexivity]. }
+split. { apply (AF 47%nat SHBv); [exact EaSHB| | | |]. all: unfold SHBv; first [(clear; zlia) | reflexivity]. }
 split. { apply (AJ 49%nat j1); reflexivity. }
 split. { apply (AJ 50%nat j2); reflexivity. }
 split. { apply (AJ 51%nat j3); reflexivity. }

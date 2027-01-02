@@ -1,36 +1,95 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/BaseAsanU2.v, SHA-256
+   77d5f2a254d94f975aa62ba8b725e91b872135ec58c0600e4dc9620c0ffe5386; loads name the new library's files; tactic settings
+   that came from other files are Local lines; the plain walk is the one of ck/PlainWalkToday.v; names the joined files
+   without a walk for the modules that stand there now; names of files that are joined now; comments added or reworded.
+   *)
+(* Modified by Theorem Labs, 2026-12: one theorem that nothing uses left out; loads and names of other files brought up
+   to date. *)
 From Stdlib Require Import ZArith List.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence MustExit HaltsAllowed.
 From LinuxProcessSemantics.LinuxProcessSem Require Import Run.
 From LinuxProcessSemantics.LinuxProcessSem Require Import MemImageType.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require Import ZTopC AsanMain.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import PImg PlainClosed.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW Require Import AImg AMalloc_iface AFake_iface AHarness_iface ADriver_iface AInstance AInstanceM AInstanceF
-     AFreeAll AMain_final AClient_inst AMain_u2closed.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require Import U2AIface InfAIface.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require ZTopCAndZTop AsanMain.
+Import ZTopCAndZTop.ZTopC AsanMain.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import PImg.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ck Require Import PlainWalkToday.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW Require Import AImg.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ck Require C7_Iface.
+Import C7_Iface.ABase.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW Require
+  AsanStatementsAndWalkKit.
+Import AsanStatementsAndWalkKit.AMalloc_iface.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW Require AFake_iface
+  AHarness_iface F_tlsgaAnd5More.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW.AFake_iface
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW.AHarness_iface
+  F_tlsgaAnd5More.ADriver_iface.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW Require Import AFake_inst.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ck Require C7_12.
+Import C7_12.AFreeAll.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW Require
+  AMain_closedAnd3More AFake_arep1AndAClient_inst AMain_u2closed.
+Import AMain_closedAnd3More.AMain_final AFake_arep1AndAClient_inst.AClient_inst
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW.AMain_u2closed.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require U2IfaceAnd2More
+  InfGlueEAnd3More.
+Import U2IfaceAnd2More.U2AIface InfGlueEAnd3More.InfAIface.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require
+  STRW_memsetAndRunDraw.
+Import STRW_memsetAndRunDraw.RunDraw.
 Require LinuxProcessSemantics.LinuxProcessSem.State.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.FO Require Import FOCore.
+(* the settings that this file had from the files that it loads *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require LiaTuning ZifyLit.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require SFModel_generalAndF_memset_general.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac Lia.lia ::= asan_agrees_alloc_forced_only.Lib.LiaTuning.lia_tuned.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac
+  MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.Step.is_concrete_map R ::= Tac.is_concrete_map_of_tac R.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_get ::= Tac.map_cbv_get_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_set ::= Tac.map_cbv_set_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store_opt ::= Tac.mem_after_store_opt_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.solve_load ::= Tac.solve_load_of_tac.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_FastStepsAndStepDiet MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.Step.step_core segs R F pc fc rv m ro ::=
+  MachineSteps_FastStepsAndStepDiet.StepFast.step_core_of_stepfast segs R F pc fc rv m ro.
+Local Ltac MachineStepsAndNumberGoals.Step.zstep ::= MachineSteps_FastStepsAndStepDiet.StepFast.zstep_of_stepfast.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require StepFAndExecF.
+Local Ltac StepFAndExecF.StepF.step_core segs RNG R F pc fc rv m ro ::= StepFAndExecF.StepF.step_core_of_stepf segs RNG
+  R F pc fc rv m ro.
+Local Ltac StepFAndExecF.StepF.zstep ::= StepFAndExecF.StepF.zstep_of_stepf.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require SFModel.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.ZBridge.zs_wrap e ::= MachineStepsAndNumberGoals.ZBridge.zs_wrap_land e.
+Local Ltac MachineStepsAndNumberGoals.ZBridge.zs_wrap_in e H ::= MachineStepsAndNumberGoals.ZBridge.zs_wrap_land_in e H.
+Local Ltac MachineStepsAndNumberGoals.ZBridge.zs_idioms ::=
+  SFModel_generalAndF_memset_general.SFModel_general.SFModel.zs_idioms_sf.
+Local Ltac MachineStepsAndNumberGoals.ZBridge.zs_idioms_in H ::=
+  SFModel_generalAndF_memset_general.SFModel_general.SFModel.zs_idioms_sf_in H.
+
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require ZifyLit.
+Local Ltac ZifyLit.zify_pre_extra ::= RunDraw.atop_facts.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 Theorem base_asan_u2 :
   strong_universal_error_free_T_scfg_budgets alloc_forced_cfg SanitizerBudgets.lim_source SanitizerBudgets.lim_target
     (mkImage psegs p_init_pc p_phdrs) (mkImage asegs a_init_pc a_phdrs).
-Proof. exact (base_asan plain_implC_closed ASTAGE asan_implC_u2). Qed.
-
-Theorem base_asan_plain_u2 :
-  strong_universal_error_free_T_scfg alloc_forced_cfg (mkImage psegs p_init_pc p_phdrs) (mkImage asegs a_init_pc a_phdrs).
-Proof. exact (base_asan_plain plain_implC_closed ASTAGE asan_implC_u2). Qed.
+Proof. exact (base_asan plain_walk_today ASTAGE asan_implC_u2). Qed.
 
 Theorem halts_asan_u2_core :
   halts_core alloc_forced_cfg LinuxProcessSemantics.LinuxProcessSem.State.source_alloc_limit AnyExit.codes
     (mkImage asegs a_init_pc a_phdrs).
-Proof. exact (halts_asanC plain_implC_closed ASTAGE asan_implC_u2). Qed.
+Proof. exact (halts_asanC plain_walk_today ASTAGE asan_implC_u2). Qed.
 
-(* the tracker tier 1 port: the forced-only entry's halts row (every family forced-only, at the shipped budget),
-   read off the core by monotonicity in the configuration. *)
+(* the halting statement with every family forced-only, at the shipped budget, read off the core by monotonicity in the
+   configuration. *)
 Theorem halts_asan_u2 :
   halts_allowed_T_scfg_budgets forced_only_cfg ShippedBudgets.lim_source AnyExit.codes (mkImage asegs a_init_pc a_phdrs).
 Proof.

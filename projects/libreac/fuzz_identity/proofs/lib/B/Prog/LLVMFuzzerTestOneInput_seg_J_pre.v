@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: restates text of projects/cgif/cgif_file_fuzzer/proofs/lib/A/ACik.v:90-93, for
    libreac/fuzz_identity's asan-ubsan build (lib/B). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The shared part of segment J of LLVMFuzzerTestOneInput's build-B walk (fuzz_identity.asan-ubsan), +0x1388 .. +0x1988
    (0x81afc .. 0x820fc, 384 slots): the width decision, the expected name and display, and the fits check.
    seg_J of lib/B/Prog/LLVMFuzzerTestOneInput_inv.v: the symbolic start state of every one of its runs, the
@@ -35,7 +36,7 @@ From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import
 LLVMFuzzerTestOneInput LLVMFuzzerTestOneInput_inv LLVMFuzzerTestOneInput_seg_J_loops_stmt.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require LLVMFuzzerTestOneInput_seg_J_model.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require put_dec.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Rt Require Import StrlenDef StrcmpDef MemchrDef SetShadowDef.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import B.Rt.StrlenDef B.Rt.StrcmpDef B.Rt.MemchrDef A.Rt.SetShadowDef.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Prog Require SlotModel RcIdentModel IdentSpec.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

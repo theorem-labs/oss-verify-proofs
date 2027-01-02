@@ -1,14 +1,15 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the new launch (process input, auxv, group id, exec file name); taken in part from projects/jsoncons/fuzz_bigint/proofs/lib/Bo0DiagArms.v, lines 18-19, 24-25, 30-31, 42-43. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require BvWfKernel.
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.jsoncons.fuzz_ubjson_encoder.images Require Import AsanUbsan.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import PropExec ShapeAlg SpinAlg Spec HeapIface HeapIfaceA HeapIfaceAEx IcptIfaceAB0 LibIface LibIfaceAB Eb0DrvLib Eb0DrvStdio Eb0DrvG ErbMainPhaseA ErbDrvMain ErbDiagArmRefuse ErbDiagFwrite ErbDiagArmMsg ErbDiagStrK ErbDiagArmOpen
-  Eb0DrvLibL Eb0DrvLibInit ErbDrvOpenFail ErbDrvH ErbDiagArmRead.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.PropExec S8.ShapeAlg S8.SpinAlg S8.Spec S8.HeapIface S8.HeapIfaceA S8.HeapIfaceAEx S9.IcptIfaceAB0 S8.LibIface S8.LibIfaceAB S9.Eb0DrvLib S9.Eb0DrvStdio S9.Eb0DrvG S9.ErbMainPhaseA S9.ErbDrvMain S9.ErbDiagArmRefuse S9.ErbDiagFwrite S9.ErbDiagArmMsg S9.ErbDiagStrK S9.ErbDiagArmOpen
+  S9.Eb0DrvLibL S9.Eb0DrvLibInit S9.ErbDrvOpenFail S9.ErbDrvH S9.ErbDiagArmRead.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Open Scope Z_scope.

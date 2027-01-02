@@ -7,6 +7,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_decode/lib/A/DecodeClose.v, with its module paths and module names changed; 1425 of its 1489 lines of code are new or changed and 431 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_decode/lib/B/Prog/LLVMFuzzerTestOneInput_leafb.v, with its module paths and module names changed; 316 of its 463 lines of code are new or changed and 1342 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* DgnDecodeCgRun: the helper lemmas the image-A caller-journal walks of fuzz_decode.asan (lib/A/Prog/*_cg.v walks)
    share: one footprint run of lib/Lib/ExecF.v carried into SRr, the runtime cells of lib/A/AsanCells.v read from the
    allocator invariant AR, a sub-range of a read range, and the small facts about the reader aview, the world's hidden
@@ -46,7 +48,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require LeafCgKit Lea
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require Import DgnTransportCg.
 Import ListNotations.
 Open Scope Z_scope.
-Module YKK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YKK := OSSVerify.Common.Reusable.YK11.
 Module LCK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog.LeafCgKit.
 Module ACells := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.AsanCells.
 

@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: new for LPS 727298f3: the start-up invariant SINV0L, which binds the run's mmap base existentially by launch_base_ok and LAUNCH0, its lemmas, and cs_ok_SINV0L, which repacks AsanInit's SINV0 into it. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (** THE START-UP INVARIANT WITH THE RUN'S MMAP BASE CLOSED INSIDE IT.
 
     At #38 [AsanInit.SINV0] reads the run's mmap base: its memory conjunct is
@@ -85,12 +86,12 @@ Qed.
     [AsanInit.SINV0_agree] reaches [argH0_agree] and so carries [segs : list Segment]
     as its first argument, which [SINV0L] deliberately does not have in scope: the
     whole point of the closed invariant is that a past-start-up consumer holds no
-    image context.  Measured in a farm build,
+    image context.  Measured in a build-cluster build,
     AsanInitL.v:79: "The term "Hag" has type "env_agree NX0 E E'" while it is expected
     to have type "list Segment"", with the whole environment printed and no [segs] in
     it.  [AsanNodesStartXInit.v:126] states the same fact and CAN use the donor,
     because its own Section declares [segs].  The proof below is
-    [AsanInit.v:645-646]'s, verbatim, at top level. *)
+    [AsanInit.v:704-705]'s, verbatim, at top level. *)
 Lemma E_SP0_L : AP.expr_vars_lt NX0 e_sp0_early = true.
 Proof. reflexivity. Qed.
 
@@ -112,7 +113,7 @@ Qed.
 (** [argH0]'s facts, over some launch base.
 
     THE FOUR LEADING ARGUMENTS ARE SUPPLIED BY HAND, AND THEY ARE UNUSED.  Measured with
-    an About probe (a one-target farm build): the discharged type is
+    an About probe (a one-target build-cluster build): the discharged type is
       argH0_high : list Segment -> atable -> PhdrInfo -> N ->
         forall sp rdraw brk0 mbase inp, valid_sp sp -> valid_argv .. -> valid_envp .. ->
         entry_launch_ok_va Sv48 (mkEntry sp brk0 mbase rdraw) inp ->

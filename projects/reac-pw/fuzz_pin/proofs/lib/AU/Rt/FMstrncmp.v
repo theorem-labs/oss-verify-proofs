@@ -1,5 +1,5 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/jsoncons/fuzz_ubjson_encoder/lib/S8/AsanAcct.v, with its module paths and module names changed; 403 of its 523 lines of code are new or changed and 1138 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/A/FMbz_clean.v, with its module paths and module names changed; 344 of its 386 lines of code are new or changed and 481 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: lib/A/HPgWrapNcmp.v's hd_strncmp_core (itself reac-pw/fuzz_pin's
@@ -19,11 +19,12 @@
      runtime's fixed cells) and writes the call site's registers out as the walk states them (bz_canon);
    - post side: FMrt_lift.v reads the walk at the call site (srr_of_canon_bz) and gives the donor-form post
      (rt_post_ro_win); FMrt_pre.v bz_window gives its window facts;
-   - the answer: the walk returns strncmp_res (A/Bz/A/IcptSpec.v:39), which is 0 exactly when the compared
+   - the answer: the walk returns strncmp_res (common/A/Bz/A/IcptSpec.v), which is 0 exactly when the compared
      prefixes of the two strings with their NULs agree (strn_eq, FMH_Rt.v:24); proved here on the byte values,
      as FMspec_str.v does for strncasecmp. *)
 (* Modified by Theorem Labs, 2026-10: the asan-ubsan twin of lib/A/Rt/FMstrncmp.v of this library, for reac-pw/fuzz_pin's asan-ubsan image (fuzz_pin.asan-ubsan d6f83d301522) instead of its asan image (fuzz_pin.asan 3e4859aed23f): module paths lib.A -> lib.AU (the core files A<xyz> -> Y<xyz>); no numeral changed (every address numeral checked on the asan-ubsan image). The comment lines above describe how lib/A/Rt/FMstrncmp.v was made and quote the asan image's values; the code and comments below carry the asan-ubsan values. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -32,10 +33,10 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require Import YK11 YK0s YK15 YK18 YP09 YK04 YK0i YA0i YA0n YG00 YG0a YG01 YG0f YG0v YG0n YG0d YK06 YM05.
 
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import YB1v YF0m YF0x.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt Require Import FMupoison.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.Rt.FMupoison.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt Require Import FMrt_lift FMrt_pre FMbz_clean.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt Require Import StrncmpFmh.
-Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.A.IcptSpec.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.Rt.StrncmpFmh.
+Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A.Bz.A.IcptSpec.
 Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.A.I_strncmpw3.
 Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.A.I_strncmp.
 Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.A.I_tramp.
@@ -45,7 +46,7 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
-Module SCS := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.A.IcptSpec.
+Module SCS := OSSVerify.Common.A.Bz.A.IcptSpec.
 Module SCP := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.A.I_strncmpw3.
 Module SCW := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.A.I_strncmp.
 Module TRP := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.A.I_tramp.

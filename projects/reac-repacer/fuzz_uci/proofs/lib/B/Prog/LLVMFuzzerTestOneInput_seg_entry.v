@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs: the entry segment of the image-A walk of reac-repacer/fuzz_uci's LLVMFuzzerTestOneInput, in the form of proofs/libreac/fuzz_decode/lib/A/Prog/LLVMFuzzerTestOneInput_seg_entry.v (en_entry, the run of the prologue by the Pa engine, reg_at / saved_tac) and LLVMFuzzerTestOneInput_seg_early.v (the input byte checked by the token rule, the branch on the size test): fuzz_uci.asan's prologue, its two shadow-checked loads and its first cut point. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/LLVMFuzzerTestOneInput_seg_entry.v, with its module paths, module names and numbers changed; 54 of its 483 lines of code are new or changed and 27 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* LLVMFuzzerTestOneInput_seg_entry: u_entry_ok : u_entry_stmt (lib/B/Prog/LLVMFuzzerTestOneInput_segs.v), the entry
    segment of the image-B walk of fuzz_uci.asan-ubsan's LLVMFuzzerTestOneInput, in the form of the image-A walk's
    lib/A/Prog/LLVMFuzzerTestOneInput_seg_entry.v (the same symbolic entry state, region of MARGIN_MAX and closing
@@ -45,8 +46,8 @@ From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require YI16.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require Import YB1v YCfn.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require YE2k AsanCells.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.A.Prog Require Import PaRun PaShadow.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import PaJournal UciPSyms UciPList UciPAddr UciPPa
-  UciPPaLib UciPImg UciCg.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require Import B.Prog.PaJournal A.Prog.UciPSyms B.Prog.UciPList B.Prog.UciPAddr B.Prog.UciPPa
+  B.Prog.UciPPaLib B.Prog.UciPImg B.Prog.UciCg.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import LLVMFuzzerTestOneInput_cg
   LLVMFuzzerTestOneInput_segs LLVMFuzzerTestOneInput_seg_lib.
 Import ListNotations.

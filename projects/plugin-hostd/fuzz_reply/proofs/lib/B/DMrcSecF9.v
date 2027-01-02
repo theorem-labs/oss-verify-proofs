@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMrcSecF9.v (H4 flag-free secondary Recycle walk set; file sha256 f9143ebbed3d) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 26 image addresses moved: 25 data addresses by port_addr_check e55e1b52a8a0 MAPS predictions and 1 hand map (memset's entry, the word of __interception::real_memset in both pinned images); 0 function pairs; 2 model constants KEPT (4194240 = SHADOW_OFF / 512, which the tool had moved as data addresses; restored after an audit); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/DMrcSecF9.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), and its fuzz_reply.asan-ubsan addresses relocated from fuzz_reply.asan (26 addresses; the 2 model constants 4194240 KEPT, restored after an audit; per-numeral report). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10-30 (lane B1, slice H4): TWIN of YFf9.v over the CUT-READ record DMrcSecFc.sec_cut and the cut
    relation ARXr (rcc_pre_x) instead of cgif's ARm (rcc_pre); the size bounds come from lmaxd_ok / nmaxd_ok. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
@@ -24,7 +25,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YFfj.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YFew YFeu YFfm YFf3 YFf4 YFff YFgu YFf5 YFgw YFfb DMrcSecGx DMrcSecGxWalk DMrcSecGv YFg8 YFfc DMrcSecF6 DMrcSecFe DMrcSecF7 YB13.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ImgBaseDG AGif2reply DGif0reply DMspec DMiface.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.ImgBaseDG B.AGif2reply B.DGif0reply A.DMspec A.DMiface.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require DMwalkIF DMrcSecFc.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

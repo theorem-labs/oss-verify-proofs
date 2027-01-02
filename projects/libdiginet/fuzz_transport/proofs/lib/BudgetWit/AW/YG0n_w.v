@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YG0n.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from Reusable/YG0n.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the run_segments lift and the system-call ROM robustness; the vDSO pair in the reserved ranges); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: the comment on the missing al_limit clause in Record ALedger now says that Reusable/YG08.v's meter_room, mroom_slack and rroom_slack read al_limit by name, and that released lemmas such as Reusable/YG0n.v's ALedger_same and the ALedger_S' of A/AFex.v and B/YFex.v carry it by position; the Relocated line below gives libreac/fuzz_grant's file as lib/YG0n.v, which at the commit it was relocated from is lib/Reusable/YG0n.v. *)
 (* Relocated from proofs/libreac/fuzz_grant/lib/YG0n.v by port_core 83f5203d2a2f onto libdiginet/fuzz_transport (asan). *)
 (* Theorem Labs, 2026-11: cut to the declarations the usage path at 16 GiB uses. *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
@@ -315,9 +316,9 @@ region_free rx (w64 (ly_Q ly)) (w64 kPtrArrayResv) = true /\
 region_free rx (w64 (ly_prim ly)) (w64 kPrimResvSize) = true.
 Record ALedger (S : astate) (md : Model) : Prop := {
 al_img : forall sg, In sg segs -> fst (ly_img ly) <= Z.of_N (seg_base sg) /\ Z.of_N (seg_base sg) + Z.of_N (seg_size sg) <= fst (ly_img ly) + snd (ly_img ly);
-(* Theorem Labs, 2026-11: no al_limit clause (Reusable/YG0n.v's ASAN_VM_LMIN <= vm_limit). Its released readers, Reusable/YG08.v's
-   meter_room, mroom_slack and rroom_slack, are on the allocator's growth path, which the usage path does not
-   take; they are not twinned here. *)
+(* Theorem Labs, 2026-11: no al_limit clause (Reusable/YG0n.v's ASAN_VM_LMIN <= vm_limit). The released lemmas that read al_limit by name are Reusable/YG08.v's meter_room, mroom_slack
+   and rroom_slack; they are on the allocator's growth path, which the usage path does not take, and they are not twinned here. Released lemmas that destruct an ALedger and rebuild it,
+   such as Reusable/YG0n.v's ALedger_same and the ALedger_S' of A/AFex.v and B/YFex.v, carry the field by position, not by name; ALedger_same is twinned below, without this clause. *)
 al_reserved : exists rx : list (word * word),
 vm_reserved (m_vmmaps md) = segments_reserved segs ++ rx /\ res_tail_ok rx;
 al_prim : exists pieces, prim_pieces_ok S pieces /\

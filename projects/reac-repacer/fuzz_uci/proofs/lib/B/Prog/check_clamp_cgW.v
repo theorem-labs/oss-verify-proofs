@@ -1,11 +1,15 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
-(* Modified by Theorem Labs, 2026-10: the entry segment of the image-A walk of libreac/fuzz_decode's LLVMFuzzerTestOneInput, with proof steps adapted from proofs/libreac/fuzz_grant/lib/A/Prog/CtrlStampHeadamp.v (pb_reac_ctrl_stamp_headamp's prologue and its class-0 stack malloc, origin/cold/pg-prog), proofs/libreac/fuzz_grant/lib/A/Prog/GrantACja.v (land_m32, denot_and_m32, sp1_facts), proofs/libreac/fuzz_grant/lib/A/Prog/GrantFrame.v (val_mem_of_rd32, rdword_of_val_mem, val_mem_moved), lib/Reusable/YCbq.v (call_effect_journal) and lib/A/Prog/YC85.v (aj_stack_malloc_atS); module paths changed. *)
+(* Modified by Theorem Labs, 2026-10: the entry segment of the image-A walk of libreac/fuzz_decode's LLVMFuzzerTestOneInput, with proof steps adapted from proofs/libreac/fuzz_grant/lib/A/Prog/CtrlStampHeadamp.v (pb_reac_ctrl_stamp_headamp's prologue and its class-0 stack malloc, a working branch), proofs/libreac/fuzz_grant/lib/A/Prog/GrantACja.v (land_m32, denot_and_m32, sp1_facts), proofs/libreac/fuzz_grant/lib/A/Prog/GrantFrame.v (val_mem_of_rd32, rdword_of_val_mem, val_mem_moved), lib/Reusable/YCbq.v (call_effect_journal) and lib/A/Prog/YC85.v (aj_stack_malloc_atS); module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: the walk is reac-repacer/fuzz_uci's check_clamp in image A, in the shape of the released image-A walks proofs/libreac/fuzz_decode/lib/A/Prog/LLVMFuzzerTestOneInput_seg_entry.v, .../LLVMFuzzerTestOneInput_seg_copy.v and .../LLVMFuzzerTestOneInput_seg_exit_tail.v: module paths, listing symbol type, the symbolic states, the cut points and every address and offset are this function's; the fake-frame class is 1, the single intrinsic is __asan_memcpy of 20 bytes, and the result is the caller-journal contract of lib/A/Prog/check_clamp_cg.v. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/check_clamp_cgW.v, with its module paths changed; 663 of its 1139 lines of code are new or changed and 8 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/check_clamp_cgW.v, with its module paths, module names and numbers changed; 13 of its 1148 lines of code are new or changed and 4 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
+(* Modified by Theorem Labs, 2026-12: one comment stands at another place. *)
 (* The image-B twin of this unit's lib/A/Prog/check_clamp_cgW.v, proving lib/B/Prog/check_clamp_cg.v at fuzz_uci.asan-ubsan: the B core's names and listing modules, image B's offsets, and the one more guard of image B, the UBSan alignment trap at +0x124 / +0x128 refuted by the statement's premise pin mod 4 = 0. *)
 (* check_clamp_cgW: Theorem uci_check_clamp_cg_holds : uci_check_clamp_cg_holds_stmt.
    The walk has five pieces, at the offsets of the audited listing lib/B/Prog/UciPList.v:
@@ -43,8 +47,8 @@ From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require Import YImgTop.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require YI16 YI5b YI5c.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.A.Prog Require Import PaTable PaSym PaStep PaRun PaShadow.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import PaJournal.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import
-UciPSyms UciPList UciPAddr UciPPa UciPImg UciPPaLib UciPCJ.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require Import
+A.Prog.UciPSyms B.Prog.UciPList B.Prog.UciPAddr B.Prog.UciPPa B.Prog.UciPImg B.Prog.UciPPaLib B.Prog.UciPCJ.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require Import YB1v Img0.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require YE2k AsanCells YF0x.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib Require Import Cells Step Frame ExecF Mem.
@@ -55,6 +59,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require rp_hot_clamp_cg L
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require rp_hot_clamp_c AsanKA.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Prog Require rp_hot_clamp_c.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
@@ -69,6 +74,8 @@ Module AKA := OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog.AsanKA.
   OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable.YI5c.src0_sink
   OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable.YI5c.src0_sink_laws : typeclass_instances.
 
+(* from here on: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 (* The shadow band the token engine is told about (the donor's YC4b.v Bspan at this unit's shadow base). *)
 Definition CBspan : Z * Z := (SHADOW_OFF, SHADOW_OFF + 2 ^ 44 - 1).
 (* The empty span, for the runs that read no shadow byte (the donor's seg_early E_B0). *)

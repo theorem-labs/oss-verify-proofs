@@ -1,7 +1,7 @@
 (* TransportGNotice: the notice-call kit of the G-form caller-journal walks of image A (lib/A/W_journalG.v ajournal_gx
    over lib/A/TransportG.v G_HARNESS) that take a side-stack frame of their own and call notice (notice_cg.v) from it.
-   It holds the one copy of the generic lemmas of AW59's MonNtcKit.v (h-hreply-s5-p7) and of AW54's
-   SlostNtcKit.v (h-rw-man-11). Where the two overlapped, AW59's lemma is the one kept: SlostNtcKit.v's
+   It holds the one copy of the generic lemmas of AW59's MonNtcKit.v (a Theorem Labs lane) and of AW54's
+   SlostNtcKit.v (a Theorem Labs lane). Where the two overlapped, AW59's lemma is the one kept: SlostNtcKit.v's
    sn_ra_zero was frame_ra_zero, sn_hull_in frame_hull_vis (with the empty range too) and sn_tframe a case of
    trans_tframe_at_kept_gx. MonNtcKit.v's dk_kept_nfz_gw is TransportGFrame.v's, Required here. Nothing here names the
    function that calls notice, a register of a particular function or an image address.
@@ -51,12 +51,12 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.TransportG.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TI := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TImg.
 Module TWL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorldLemmas.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink_laws : typeclass_instances.

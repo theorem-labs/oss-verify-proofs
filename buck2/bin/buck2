@@ -1,0 +1,137 @@
+#!/usr/bin/env bash
+# Runs the pinned Buck2 release in this checkout. It installs the release once, by checksum, under
+# $BUCK2_CACHE (default $XDG_CACHE_HOME/ossv-buck2, else ~/.cache/ossv-buck2), in a directory named
+# for the archive's checksum, so a new archive never reuses an old install. The release's bundled
+# prelude is the build's prelude (.buckconfig, [external_cells]).
+#
+# The release is Theorem's fork of Buck2. linux-process-semantics and other repositories copy the
+# rules of buck2/rules/rocq/ and pin this same release, 2026-12-24.1. So the rule that those rules
+# use no Buck2 or prelude feature that the oldest release pinned by a repository that takes them
+# lacks is held at this release, this stage's own pin; and they pass ctx.actions.run none of the
+# fork's path-mapping parameters (artifact_paths, artifact_path_projections, working_directory,
+# scratch).
+#
+# The gnu build, not the musl one, whose malloc takes about twice the client CPU. It needs glibc
+# 2.39 or later.
+#
+# Every command runs in Buck2's default isolation dir, v2, whatever BUCK_ISOLATION_DIR says, unless
+# its own words name one with --isolation-dir: Buck2 lays every output under
+# buck-out/<isolation dir>/, so the dir is in every action's key, and two callers in two dirs share
+# no action result.
+#
+# A command that reads the tree's configuration gets the run's date as the config value
+# ossv.run_date: OSSV_RUN_DATE where set, else today's date in UTC, as YYYY-MM-DD. The date reaches
+# an action in no other way, so that every caller of one day gives an action that reads it one key.
+#
+# `build` and `bxl` stop when BUILD_SERVICE_ENDPOINT is unset: every action runs on the build
+# service, which Buck2 reaches through a loopback proxy at that address. This script starts none.
+set -euo pipefail
+
+# release_cache sets cache to the folder of the installs, and install_release VERSION SHA256 URL installs that release
+# there once and sets bin to its program; for a job that reaches no outside host, BUCK2_ARCHIVES names a folder, in one
+# of whose folders the archive lies under its SHA-256. Each runs as a command of its own under set -e: in an && list or
+# a condition bash runs a function with no errexit, past a failed check. Sourced, the file stops here.
+release_cache() { cache=${BUCK2_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/ossv-buck2}; }
+install_release() {
+  release_cache
+  local dir=$cache/$1-${2:0:16}
+  bin=$dir/buck2
+  if [[ ! -x $bin ]]; then
+    mkdir -p -- "$dir"
+    tmp=$(mktemp -d -- "$dir/.download.XXXXXX")
+    trap 'rm -rf -- "$tmp"' EXIT
+    if [[ -n ${BUCK2_ARCHIVES:-} ]]; then
+      local given=("$BUCK2_ARCHIVES"/*/"$2")
+      if [[ ! -f ${given[0]} ]]; then
+        echo "buck2/bin/buck2: $BUCK2_ARCHIVES holds no archive of SHA-256 $2" >&2
+        exit 1
+      fi
+      cp -- "${given[0]}" "$tmp/buck2.zst"
+    else
+      # Each try is bounded so that the four tries and curl's waits between them end within run.py's INSTALL_S, which
+      # bounds CI's install inside gate's limit.
+      # -q first: curl reads no .curlrc, which could change the call.
+      curl -q -fsSL --proto =https --connect-timeout 20 --max-time 150 --retry 3 --retry-all-errors -o "$tmp/buck2.zst" "$3"
+    fi
+    printf '%s  %s\n' "$2" "$tmp/buck2.zst" | sha256sum -c --quiet -
+    zstd -dq -o "$tmp/buck2" -- "$tmp/buck2.zst"
+    chmod 0755 -- "$tmp/buck2"
+    # The first install stays: a client starts its daemon by its own program's path, so one that runs already fails
+    # where a second install takes that path. mv places the program where no program that runs stands there and ln
+    # cannot: over a file that is not executable or a dangling link, and in a file system without hard links.
+    ln -- "$tmp/buck2" "$bin" 2> /dev/null || [[ -x $bin ]] || mv -- "$tmp/buck2" "$bin"
+    rm -rf -- "$tmp"
+    trap - EXIT
+  fi
+}
+(return 0 2>/dev/null) && return 0
+
+# The fork tags the release release/$version: version names the install folder, so it holds no slash.
+version=2026-12-24.1
+machine=$(uname -m)
+case $machine in
+  x86_64) sha256=63a8fdc77688a7c0d6dd1ea187395d757c46f978cbfac594d2300533648954d0 ;;
+  aarch64) sha256=1e3b5edcf4df83fb2eb8f1cb31a6382541de808562b961284c104429301388b0 ;;
+  *)
+    echo "buck2/bin/buck2: Buck2 release $version has no build for the machine $machine, only x86_64 and aarch64" >&2
+    exit 2
+    ;;
+esac
+url=https://github.com/theorem-labs/buck2/releases/download/release%2F$version/buck2-$machine-unknown-linux-gnu.zst
+
+# The command is the first word that is no universal option or its value.
+command=
+own_dir=false
+for ((i = 1; i <= $#; i++)); do
+  case ${!i} in
+    --isolation-dir)
+      own_dir=true
+      i=$((i + 1))
+      ;;
+    --isolation-dir=*) own_dir=true ;;
+    -v | --verbose | --oncall | --client-metadata | --setting | --agent-context) i=$((i + 1)) ;;
+    -*) ;;
+    *)
+      command=${!i}
+      break
+      ;;
+  esac
+done
+unset BUCK_ISOLATION_DIR
+lead=()
+$own_dir || lead=(--isolation-dir v2)
+
+case $command in
+  build | bxl)
+    if [[ -z ${BUILD_SERVICE_ENDPOINT:-} ]]; then
+      echo "BUILD_SERVICE_ENDPOINT is unset: point it at a loopback proxy of the build service" >&2
+      exit 2
+    fi
+    ;;
+esac
+config=()
+case $command in
+  build | bxl | targets | cquery | aquery | uquery | query | audit)
+    date=${OSSV_RUN_DATE-$(date -u +%F)}
+    if [[ ! $date =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+      echo "buck2/bin/buck2: OSSV_RUN_DATE is '$date', not a date YYYY-MM-DD" >&2
+      exit 2
+    fi
+    config=(-c "ossv.run_date=$date")
+    ;;
+esac
+
+install_release "$version" "$sha256" "$url"
+
+# The config value goes after the command's own words, where every such command takes it (`audit`
+# takes it after its subcommand), and before a `--`, after which `buck2 bxl` passes the words to
+# the script.
+if ((${#config[@]})); then
+  args=()
+  while [[ $# -gt 0 && $1 != -- ]]; do
+    args+=("$1")
+    shift
+  done
+  exec "$bin" "${lead[@]}" "${args[@]}" "${config[@]}" "$@"
+fi
+exec "$bin" "${lead[@]}" "$@"

@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: generated from proofs/cgif/cgif_file_fuzzer/lib/YB1h.v (commit theorem-labs/oss-verify-proofs@6b32741d849a), with its module paths changed and its image constants (segments_reserved, their sum, segment 2/3 sizes, rw window) recomputed from libdiginet/fuzz_codec's asan-ubsan image (sha256 73109e32e77b...) by gen_ab1hk.py (sha256 0f51cb9cdb18); every fetched word checked equal. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: tfib_hex3 is the lemma of YB13.v, not a second scan of the same bytes. *)
 (* Read from: fuzz_codec.asan-ubsan (libdiginet/fuzz_codec asan-ubsan) sha256 73109e32e77beff294d41ae6f16d607479ad1884485781b322645e6f8afa99c3; unstripped twin sha256 43feeaa314a42fe569b4443c710a74561e9077e617f7412cc54fbf4a6557b266 *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -12,6 +13,7 @@ From OSSVerify.libdiginet.fuzz_codec.images Require Import AsanUbsan.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YK11 YK1a YK00 YK04 YK07 YP02. From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.AU Require Import YB1v.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YK0c YK09 YA01 YA0c YA0e YA0f YA02.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.AU Require Import YB12.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.AU Require YB13.
 Unset Lia Cache. Unset Nia Cache.
 Import ListNotations.
 Import AX2. Import APC. Import APG.
@@ -75,7 +77,7 @@ Qed.
 Lemma tfib_hex2 : scanN AsanUbsan_seg_bytes_002 64 0 12288 = true.
 Proof. vm_compute. reflexivity. Qed.
 Lemma tfib_hex3 : scanN AsanUbsan_seg_bytes_003 64 0 5619712 = true.
-Proof. native_compute. reflexivity. Qed.
+Proof. exact YB13.tfib_hex3. Qed.
 Lemma tfib_len2 : Z.to_N (Uint63.to_Z (PrimString.length AsanUbsan_seg_bytes_002) / 2) = 12288%N.
 Proof. vm_compute. reflexivity. Qed.
 Lemma tfib_len3 : Z.to_N (Uint63.to_Z (PrimString.length AsanUbsan_seg_bytes_003) / 2) = 5619712%N.

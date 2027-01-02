@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the mmap decline premise place_declined_b; the revised stack window; recorded proofs re-encoded or written as text where the change reaches them). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 From OSSVerify.Proofs.spirv_tools.spvtools_binary_parser_fuzzer.lib Require BvWfKernel.
 
 From OSSVerify.Proofs.spirv_tools.spvtools_binary_parser_fuzzer.lib Require BW_0Gc.
@@ -186,11 +187,11 @@ Section LargeAlloc.
 Proof.
     (* LPS revision repair (#38 / 75d69e00, checker 2c6b6db8).  large_alloc_head's recorded
        KReplay term was typed against the pre-revision contract and the kernel rejects it
-       (an earlier farm round: Illegal application, eq_ind_r at Z).  A KReplay body
+       (an earlier build-cluster round: Illegal application, eq_ind_r at Z).  A KReplay body
        cannot be patched in part, so the proof is re-authored as explicit text, ported from
        boost-beast/http_request As/AS_LargeAlloc.v large_alloc_head (as repaired there), whose
        Section is name-for-name this one and which compiled on the pinned checker in
-       a farm round.  Every binary-specific literal is re-keyed from THIS
+       a build-cluster round.  Every binary-specific literal is re-keyed from THIS
        tree's own statements: the mmap ecall pc 0xcc570 from bpB/Rt/BW_LargeAlloc1.v:120
        (large_alloc_seg1's post) with its fetch lemma ecall_aa368 at bpB/Rt/BecLazy.v:312
        (NOT BecLazyMadvise's ecall_aa3ac at 0xcc5b4, which is the madvise ecall); AINST

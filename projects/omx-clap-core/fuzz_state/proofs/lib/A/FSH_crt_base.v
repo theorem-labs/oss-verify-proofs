@@ -14,10 +14,10 @@
    regions, in the order YI0n.st_ok_add_region' / FSW_frame.fsw_readd_frame_regions put them); crt_spec_of_base checks
    that crt_base / crt_post state exactly check_round_trip_spec.
 
-   Port-from: cgif origin/ossv/recipes proofs/cgif/cgif_file_fuzzer/lib/A/ACj6.v:42-90 (flcx, fl_base, fl_E, fl_post,
+   Port-from: cgif a working branch proofs/cgif/cgif_file_fuzzer/lib/A/ACj6.v:42-90 (flcx, fl_base, fl_E, fl_post,
    fl_from) and lib/A/ACid.v:57-118 (fl_baseX, fl_EX, fl_postX, fl_fromX0): the shape only; the content is crt's
    (FSH_Fn_crt.v) and the env layout is a Theorem Labs lane's crcs_extra (a working branch,
-   lib/A/FSH_check_reject_clean_starved.v:210-218). A new file: no licence lines (internal).
+   lib/A/FSH_check_reject_clean_starved.v:211-219). A new file: no licence lines (internal).
    rule 24: proves no function (kind: segment-walk interface of check_round_trip, build A), PORTED from
    a working branch proofs/omx-clap-core/fuzz_state/lib/A/Prog/check_round_trip_*.v - the
    bespoke ASan proof of THIS function on the SAME fs.asan bytes (0x81a9c), Qed, Require closure 334 files with 0
@@ -229,7 +229,7 @@ Definition crt_base (cx : crt_cx) : Prop :=
      here so no positional destruct of crt_base moves; a Theorem Labs lane 07:4xZ, ENTRY pays it) *)
   Forall (fun q => c_t cx + Z.of_nat (length (c_tb cx)) + 1 <= fst q \/ fst q + snd q <= c_t cx) (c_U cx).
 
-(* the post's Q over the record's fields, in the stream owner's restated count form (a Theorem Labs lane 23:58Z): g_count is
+(* the post's Q over the record's fields, in the restated count form (a Theorem Labs lane 23:58Z): g_count is
    bumped by allocations only, never by a free, so the increment is at most the released CRT_ALLOCS = 68
    (lib/Prog/check_round_trip_c.v:17, :54 `cnt <= cnt' <= cnt + CRT_ALLOCS`), not EV_check_round_trip = 78, which counts
    the frees too. S0 carries that form since a working branch, so crt_allocs IS FSH_Fn_crt.CRT_ALLOCS
@@ -279,7 +279,7 @@ Proof. intros cx pos text want. reflexivity. Qed.
 (* ================= the walk's boundary invariants (owner: a Theorem Labs lane, by a Theorem Labs lane's decision 00:4xZ) =================
    One `crt_INV_<pc>` per call boundary, of type crt_inv. Each is the document / buffer state the program holds at that
    pc - the ASan twin of the released plain proof's St_k (lib/Prog/check_round_trip_stdefs.v St0..St7 on
-   origin/ossv/recipes). The text of each is the PROVING group's, sent to me and taken verbatim:
+   a working branch). The text of each is the PROVING group's, sent to me and taken verbatim:
      0x82068 (A -> B) and 0x821ac (B -> C): a Theorem Labs lane, 00:41Z.
      0x82268 (C -> D): a Theorem Labs lane, 23:5xZ (its register list, with s9 = back and s8 = same corrected from the
        disassembly: 0x8207c `mv s9, a0` after the first decode, 0x81cd0 `mv s8, a0` after the second malloc).
@@ -796,7 +796,7 @@ Definition crt_INV_81fb8 : crt_inv :=
      awr_byte tfibsegs B STK_check_round_trip (spZ (c_regs cx)) FS_PSTAT_FP (ablocks B (c_ly cx) (c_S cx))
        (ablocks B ly3 S3) ly3 [(3, c_pos cx)] (frames (c_S cx)) a) /\
   (* what the loop body's two ASan shadow checks and its NUL test read (a Theorem Labs lane 05:0xZ): the text and output bytes
-     lie in live CURRENT blocks (range_addressable_of_block, YCbq.v:2723; shent_ok_of_range :2732), are disjoint, the
+     lie in live CURRENT blocks (range_addressable_of_block, YCbq.v:2723; shent_ok_of_range :2724), are disjoint, the
      text has no inner NUL (the released invariant's premise, check_round_trip_loops.v:806-809), and neither buffer
      overlaps a user-poisoned head, so the machine's shadow reads as `unpoison U3` does *)
   (exists pt kt, In (pt, kt) (ablocks B ly3 S3) /\ pt <= c_t cx /\ c_t cx + Z.of_nat (length (c_tb cx)) + 1 <= pt + kt) /\
@@ -1277,7 +1277,7 @@ assert (HSTK : 208 <= STK_check_round_trip) by (unfold STK_check_round_trip; vm_
 unfold crt_ss_ret, fss_ret_s0_args, fss_ret_s0_regs, crt_ret_regions, crt_s0_region, fs_ret_s0_region,
   crt_slot_region, crt_frame_region, crt_shadow_region.
 cbn [ss_mem].
-assert (HFarm : forall a, crt_F cx <= a < crt_F cx + 512 ->
+assert (HF_arm : forall a, crt_F cx <= a < crt_F cx + 512 ->
   awr_byte tfibsegs B STK_check_round_trip (spZ (c_regs cx)) FS_PSTAT_FP (ablocks B (c_ly cx) (c_S cx))
     (ablocks B ly3 S3) ly3 [(3, c_pos cx)] (frames (c_S cx)) a).
 { intros a Ha. left. right. right. right. exists 3, (c_pos cx). split; [left; reflexivity|]. left.
@@ -1294,7 +1294,7 @@ apply awr_ok_cons_stack_off with (n := 9%nat) (d := crt_sp1 cx - spZ (c_regs cx)
   [reflexivity | cbn; rewrite E9; lia | cbn; lia | cbn; lia|].
 (* the frame itself: the own-frame arm *)
 apply awr_ok_cons_gen with (k := 47%nat) (b := crt_F cx); [reflexivity | exact E47 | | ].
-{ cbn [YP09.r_wlo YP09.r_whi]. intros a Ha. apply HFarm. rewrite crt_frame3 in Ha. lia. }
+{ cbn [YP09.r_wlo YP09.r_whi]. intros a Ha. apply HF_arm. rewrite crt_frame3 in Ha. lia. }
 (* the frame's shadow granules: the same arm, through in_frames' shadow disjunct *)
 apply awr_ok_cons_gen with (k := 19%nat) (b := crt_SF cx); [reflexivity | exact E19 | | ].
 { cbn [YP09.r_wlo YP09.r_whi]. intros a Ha. apply HSarm. rewrite crt_frame3 in Ha. cbn in Ha. lia. }

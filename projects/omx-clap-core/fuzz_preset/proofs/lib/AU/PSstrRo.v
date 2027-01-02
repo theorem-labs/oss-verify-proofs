@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-29 (PresetStrRo, c-libc-stdio lane): image B's strcmp and strlen rows at the call-site texts
+(* Theorem Labs, 2026-10-29 (PresetStrRo, a Theorem Labs lane): image B's strcmp and strlen rows at the call-site texts
    with the narrow read-only premise (lib/Reusable/YGcfStrRo.v). rule 24: the functions are proved by the Qed rows
    this file cites (lib/AU/PSstrcmp.v ps_strcmp_realizes_cfm_B, lib/AU/PSstrlen.v ps_strlen_realizes_cfm_B_closed);
    this file only carries them to the other texts.
@@ -11,7 +11,7 @@
    THE IMAGE FACT. `romB_check`: every owned byte in a non-writable segment of image B' (YB1v.tfibsegs =
    AsanUbsan.M.loaded_segments, the #102 asan-ubsan twin c90d4fa5, pin d663f82d) is a const cell of
    lib/Reusable/YF0m.v Tfib_const_abs holding its image byte, and errno lies outside those segments. The B' YF0m.v
-   (blob f82202ebccdf, h-pre-b3 bp-startup, gen_yf0m.py from d663f82d and its collected states) makes it true;
+   (blob f82202ebccdf, a Theorem Labs lane bp-startup, gen_yf0m.py from d663f82d and its collected states) makes it true;
    vm_compute decides it (first measured 2026-10-29 by a scratch copy of this check: `= true`). With it,
    `rom_view_B_cf` turns the consumers' arodata_okP into our row's rom_view at every ARcf state.
 

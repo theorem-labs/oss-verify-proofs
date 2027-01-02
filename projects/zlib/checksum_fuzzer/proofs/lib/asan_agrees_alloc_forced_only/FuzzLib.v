@@ -1,25 +1,47 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: in this library, its Require sentence loads AS/CatSim.v in place of CatSim.v,
+   which is deleted; each AS/ file differs from the deleted file of the same name only in a comment and, for CatSim and
+   ExitSim, in loading the AS/ files of this group; lia's entry points first run ZArithSel's hypothesis selection (Local
+   redefinitions after its Requires); a duplicate tactic deleted (one copy is kept in
+   asan_agrees_alloc_forced_only/FuzzZ.v); its top-level ::= of Zify.zify_convert_to_euclidean_division_equations_flag
+   is #[export]. *)
+(* Modified by Theorem Labs, 2026-12: its #[export] redefinition of
+   Zify.zify_convert_to_euclidean_division_equations_flag made Local; 1 Local redefinition of a
+   tactic from Stdlib's Lia, so its proofs run the same tactic body as before. *)
+(* Modified by Theorem Labs, 2026-12: the proof of am_ok_all gives the computed value to the kernel once, by a VM cast
+   at Qed, instead of computing it twice. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   a qualified name of a module of another merged file starts with that file's name; lines that got too long are
+   broken. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only Require Import
-  PropExec CatExec CatSim SeqExec StepTac Hoare WalkTac StoreOk Frame RefMemcpyLib AgentLib SumWalkTac.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only Require PropExec
+  WalkBasicsAndTraceLemmas_SeqExec.
+Import OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec
+  WalkBasicsAndTraceLemmas_SeqExec.CatExec. From
+    OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AsanTraceLemmas_Writes.
+Import AsanTraceLemmas_Writes.CatSim. From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only
+  Require WalkBasicsAndTraceLemmas_StepTac
+  Hoare WalkBasicsAndChecksumLemmas StoreOk WalkBasics TraceLemmas_Files.
+Import WalkBasicsAndTraceLemmas_SeqExec.SeqExec WalkBasicsAndTraceLemmas_StepTac.StepTac
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Hoare WalkBasicsAndChecksumLemmas.WalkTac
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.StoreOk WalkBasics.Frame
+  WalkBasics.RefMemcpyLib TraceLemmas_Files.AgentLib WalkBasicsAndChecksumLemmas.SumWalkTac.
+Local Ltac Lia.nia ::= nia_of_propexec.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
 
-Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 
 
-Ltac rwH :=
-  repeat match goal with
-         | H : getr ?rg ?i = _ |- context [getr ?rg ?i] => rewrite !H
-         end.
 
-
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_noncert).
 Definition lkeeps (l : list reg) (regs regs' : bvmap 5 word) : Prop :=
   forall r : reg, In r l -> getr regs' r = getr regs r.
 
@@ -54,7 +76,7 @@ Proof. intros l regs regs' r K Hr. apply K, Hr. Qed.
 Lemma keeps_cs_lkeeps : forall regs regs', keeps_cs regs regs' <-> lkeeps callee_saved regs regs'.
 Proof. intros; split; intros K r Hr; apply K, Hr. Qed.
 
-Ltac not_inl := first [ apply RefMemcpyLib.not_in_regs_dec; reflexivity | cbv; intuition discriminate ].
+Ltac not_inl := first [ apply WalkBasics.RefMemcpyLib.not_in_regs_dec; reflexivity | cbv; intuition discriminate ].
 Ltac solve_lkeeps :=
   repeat (apply lkeeps_upd; [| not_inl]); first [apply lkeeps_refl | assumption].
 
@@ -270,7 +292,7 @@ Definition am_ok (m : Z) : bool := (Z.shiftr (m * AM) 65 =? m / 347)%Z.
 Lemma am_ok_all : forall m, (0 <= m < 65537)%Z -> am_ok m = true.
 Proof.
   intros m Hm. apply (zallN_spec 65537%N am_ok); [|exact Hm].
-  vm_compute. reflexivity.
+  vm_cast_no_check (eq_refl true).
 Qed.
 
 Lemma adler_q : forall n, (0 <= n <= 1048576)%Z ->

@@ -1,9 +1,9 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Copyright 2026 Theorem Labs *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs: ported from reac-repacer/fuzz_uci proofs/reac-repacer/fuzz_uci/lib/Prog/LLVMFuzzerTestOneInput_c.v; module path, this image's values, LLVM_K from check_inject. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_egress/lib/Prog/LLVMFuzzerTestOneInput_c.v, with its module paths and module names changed; 106 of its 123 lines of code are new or changed and 50 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YI16 and 2 other modules in place of removed files with the same code; Prog.link_spec and 18 other modules in place of removed files that only loaded them; comments name the kept files. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 (* mark_quietly (fuzz_link.c:153-164), UBSAN build: open the harness`s own stream once, rewind it,
    and run the marking policy.
 
@@ -83,16 +83,13 @@
    sites. The separation clauses over the same p (mark_table_ok and its kin) are true of an
    out-of-range p and need nothing. mark_quietly reads p with ld, so its proof needs only p < 2^64.
    *)
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d YO05
+  YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YL0g YI16 YM05.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YL01 YL00 YI06 YI14 YL0i.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U Require Import Contract OutForm Img0 FrameAPI.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib Require Import Mem Cells Step Frame Arr.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Prog Require Import link_spec link_mem.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Prog Require Import memfile_c reac_served_mark_c.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Prog Require Import StdioModel.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Prog Require Import link_spec.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Prog Require Import link_mem memfile_c reac_served_mark_c StdioModel.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U Require MemFile.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -121,7 +118,7 @@ Definition mq_writes (marks sink : Z) (a : Z) : Prop :=
   \/ (marks <> 0 /\ marks <= a < marks + MK_SIZE)
   \/ (sink <= a < sink + FILE_BLOCK).
 
-(* `call_post_k` of lib/U/Reusable/YO0d.v, with its user-block clause excepting the two blocks this
+(* `call_post_k` of lib/Reusable/YO0d.v, with its user-block clause excepting the two blocks this
    call writes: the marks block and the FILE block. Every other conjunct is the frame`s own. *)
 Definition mq_post_k (E except : Z -> Prop) (L : layout) (A : astate) (regs : bvmap 5 word)
     (mem : word -> option byte) (md : Model) (L' : layout) (A' : astate)

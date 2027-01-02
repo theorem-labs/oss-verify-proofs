@@ -1,4 +1,4 @@
-(* copied from proofs/cgif/cgif_file_fuzzer/lib/ErrnoApart.v (c-asan, cold/c-asan-nmax-param: the fs install head of record, to be byte-checked against the ~20:30Z installed sha), module paths changed only. *)
+(* copied from proofs/cgif/cgif_file_fuzzer/lib/ErrnoApart.v (a Theorem Labs lane, a working branch: the fs install head of record, to be byte-checked against the ~20:30Z installed sha), module paths changed only. *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* errno lies apart from every zone the frame-generic Allocate / Deallocate walks frame out.
@@ -8,7 +8,7 @@
    states that ONCE per zone family, image-free; ErrnoApartcgif.v discharges each image fact ONCE for cgif_file.
 
    The zones, measured from every frame clause of AGif0n / AGif4 / DGif0 / DMiface / DMspec / DIfaceR:
-   - stack windows [sp0 - k, sp0): ascratch (YG0d.v:214-215, used by DMspec.v:109, DIfaceR.v:55, AllocG / DeallocG),
+   - stack windows [sp0 - k, sp0): ascratch (YG0d.v:221-222, used by DMspec.v:110, DIfaceR.v:55, AllocG / DeallocG),
      at_RETw / at_RETkw (AGif0n.v:89, :112, inside WIN), if_depot / if_depot_miss (AGif0n.v:192, :349), if_refill's
      premise (AGif0n.v:288, :291), rleaf (AGif0n.v:263-267), sfin (AGif4.v:87-88, inside WIN and DXz), ifs_depot
      (AGif4.v:261), di_depot (DGif0.v:294), dmem_c / dmem_m / dmem_n (DGif0.v:160, :184, :195), dmem_q (DMiface.v:120);
@@ -57,6 +57,7 @@
    header gives the consumer's fix).  This file's Require closure reaches none of AGif4, YA08, YA09, YA0e. *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/Reusable/ErrnoApart.v, derived mechanically (bkit derive_b.py): its Require lines name the lib/B copies; nothing else differs. The comments are the A file's. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed; line numbers cited in comments updated. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.

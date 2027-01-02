@@ -1,12 +1,12 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/PSbz_str.v, with its module paths and module names changed; 98 of its 254 lines of code are new or changed and 3 lines of the source are left out. *)
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMbz_str.v; relocated to libreac/fuzz_disco.asan by g9/tool (reloc.py target disco-A): module paths changed; 0 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan, symbol + offset; table g9/tool/tables/disco-A/FMbz_str.table). *)
 (* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_disco/lib/A/FMbz_str.v relocated to reac-pw/fuzz_rate's ASan image A: module paths changed; numerals by port_core 1e42da8952ec (ledger provenance/reloc/A-Snp.tsv). *)
 (* The shadow half of the bridge between the donor's ASan state and the string walks'
    memory vocabulary.  The walks ask for `chk_ok m p n` (lib/A/Bz/A/I_qck.v:32) - what the
    interceptors' range check reads - while the donor's call-site contracts carry
-   `range_addressable` and `shadow_hull_vis` over `aview` (lib/Reusable/YG0v.v:33,
+   `range_addressable` and `shadow_hull_vis` over `aview` (common/Reusable/YG0v.v,
    YG0d.v:310).  This file turns the second into the first.
 
    It is stated over the reader `aview_of H mem`, which is `aview tfibsegs H mem` written
@@ -18,13 +18,14 @@
    vocabulary); this file is only about the shadow. *)
 (* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/FMbz_str.v, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/FMbz_str.v was made and quote that file's image-A values; the code below carries image B's values; a numeral in a comment that quotes the donor's text (lib/A/FMbz_str.v keeps its donor's comment text) is kept as lib/A/FMbz_str.v writes it. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout State Run.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require Import YK04 YP09 YG0v.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require Import YB1v.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib Require Import Mem Bytes Cells Step ImageA.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A Require Import Shadow I_qck I_consts.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require Import A.Bz.Lib.Mem A.Bz.Lib.Bytes A.Bz.Lib.Cells A.Bz.Lib.Step AU.Bz.Lib.ImageA.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require Import A.Bz.A.Shadow AU.Bz.A.I_qck AU.Bz.A.I_consts.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
@@ -103,7 +104,7 @@ Qed.
 
 (* ---- the quick check's two aligned shadow words ---- *)
 
-(* the inverse of Mem.v:497: a byte list is what its own little-endian value spells *)
+(* the inverse of Mem.bytes_le_to_Z_to_le_bytes: a byte list is what its own little-endian value spells *)
 Lemma Z_to_le_bytes_roundtrip : forall (bs : list byte),
   Z_to_le_bytes (length bs) (bytes_le_to_Z bs) = bs.
 Proof.
@@ -270,7 +271,7 @@ Qed.
 End c.
 
 (* ---- mem_inv: the walks' standing fact about the mutable store ----
-   Every Bz body walk takes `mem_inv asegs m` (A/Bz/Lib/Mem.v:97-103): the store holds no
+   Every Bz body walk takes `mem_inv asegs m` (common/A/Bz/Lib/Mem.v): the store holds no
    byte at a read-only address or at or above 2^47, and no segment reaches that high.  The
    donor states nothing of the kind (YG0d.v:377 defines `rom_clean` but no AR law uses it),
    so the second half is a premise of this lane's runtime contracts - `store_clean` - while

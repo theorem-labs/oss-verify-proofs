@@ -14,6 +14,7 @@
    The symbolic runs of the driver's exit path (jx_run and the XSTS facts of YD27.v / YD28.v) name no allocator
    invariant and are used as they are. Rule 24: no function is proved here (composition / driver layer of a port). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the model's channel reader that fdchan asks for beside the descriptor (cs_ok's co_rdr, proved at the launch)). *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -241,7 +242,7 @@ destruct (in_wrange_drv E rs a Hok Hw) as [Hs|Hd].
 Qed.
 
 (* ---------------------------------------------------------------------- *)
-(* 4. The exit leaf. Donor: YD27.v:99-135 (Section f), :258-308 (run_to_exit), :671-699 (tfib_exit_leaf). *)
+(* 4. The exit leaf. Donor: YD27.v:100-136 (Section f), :258-308 (run_to_exit), :671-699 (tfib_exit_leaf). *)
 Variable xst : nat -> (word -> bool) -> (word -> option byte) -> Prop.
 Variable est : (word -> bool) -> (word -> option byte) -> Prop.
 Hypothesis XFR : xst_frame_tfa xst.

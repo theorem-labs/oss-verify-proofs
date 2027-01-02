@@ -1,8 +1,17 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); its tactic sec_facts is Local. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Plain/RunDraw.v, SHA-256
+   2db7005ca6da216465338da915261917b34c61425477ea3e2fa9a6120a824674; only the target's name and the library's path;
+   names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: one tactic that nothing uses left out. *)
 From Stdlib Require Import ZArith Lia.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Export RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require
+  STRW_memsetAndRunDraw.
+Export STRW_memsetAndRunDraw.RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Open Scope Z_scope.
 
@@ -13,12 +22,9 @@ Ltac atop_facts :=
   | _ : context [@ATOP _] |- _ => pose proof atop_range as ATOPR
   | _ => idtac
   end.
-Ltac sec_facts :=
-  lazymatch goal with
-  | _ : (0 <= @SECRET _ < 2^64)%Z |- _ => idtac
-  | _ => pose proof sec_range as SECR
-  end.
 
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(LiaTuning.lia_tuned).
 Definition pstage_len_sig : { n : nat | Z.of_nat n = 65536 }.
 Proof. exists (Z.to_nat 65536). apply Z2Nat.id. apply Z.leb_le. reflexivity. Qed.
 Definition PSTAGE_LEN : nat := proj1_sig pstage_len_sig.

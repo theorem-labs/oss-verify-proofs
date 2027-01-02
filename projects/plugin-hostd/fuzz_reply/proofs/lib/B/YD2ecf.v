@@ -11,7 +11,7 @@
    with NP back from the malloc (np_after_malloc_cf), the interface's call-0 invariant (B/YD1w_cf_inv.v
    fr_lib_inv_init_ok from B/YD2e_fp.v PL_gf_start), the read-only view (B/YD1r_fp.v rom_view_of_arodata), no
    harness block yet (B/YFrInit_fp.v fr_hblks_init) and the run count's room for the loop's at most 4 calls
-   (KF-COUNT #7: the payload malloc adds at most 1 to the prefix's count, nsec_malloc_cf, and NS_START at init_state
+   (a Theorem Labs lane #7: the payload malloc adds at most 1 to the prefix's count, nsec_malloc_cf, and NS_START at init_state
    pays the prefix and the 4 calls). *)
 (* Modified by Theorem Labs, 2026-10: image B's twin of lib/A/AD2ecf.v (a working branch): A's hand
    edits to its generator copy, applied to this generator copy with image B's modules and numerals (row A3). *)
@@ -539,7 +539,7 @@ assert (HNP' : NP S') by exact (np_after_malloc_cf B NP NPS tfibsegs ly S Hp W m
 assert (Hblocks : blocks S' = [(pb, cap); (p', payload_len data)] /\ ~ In p' [pb]).
 { rewrite Hbl in Hbl'. destruct p'; [exfalso; exact (Hnn' eq_refl) | exact Hbl' | exact Hbl' | exact Hbl']. }
 destruct Hblocks as [Hblocks Hp'].
-(* KF-COUNT #7: the payload malloc is the prefix's last; the count is at most NS init_state + 12 at the loop's entry *)
+(* A Theorem Labs lane #7: the payload malloc is the prefix's last; the count is at most NS init_state + 12 at the loop's entry *)
 assert (HNS' : NS S' <= NS S + 1).
 { pose proof (YGcfXs.cfx_ipost_apath _ _ tr (p', S') (nsec_malloc_cf (payload_len data) trc S) Hpath) as N.
   cbv beta in N. cbn [snd] in N. destruct (from_primary (payload_len data)); lia. }

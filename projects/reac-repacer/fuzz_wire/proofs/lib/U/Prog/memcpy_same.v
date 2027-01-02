@@ -1,6 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module names: Spec.StrFun and 1 other module in place of removed files with the same code. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -11,33 +14,33 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Lib Require Import Tac Arr Bytes.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Spec Require Import StrFun.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Strw Require Import STRW_tac.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Spec Require Import StrFun.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Strw Require Import STRW_tac.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U Require Import Img0.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Prog Require Import memcpy_c memcpy_same_c.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Lib Require StepFast.
-#[local] Ltac2 Set OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Lib.StepFast.sfx_on := Ltac2.Init.true.   (* [comment removed for export] *)
-Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Lib.StepFast.sf_step_core segs R F pc fc rv m ro.
-Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Lib.Step.zstep ::= OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Lib.StepFast.sf_zstep.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.   (* [comment removed for export] *)
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Lib Require Destzna.
-Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Lib.Tac.destruct_exs PO ::= OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Lib.Destzna.dk_exs PO.
-Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Lib.Tac.destruct_ands PO ::= OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Lib.Destzna.dk_ands PO.
+Local Ltac OSSVerify.Common.Lib.Tac.destruct_exs PO ::= OSSVerify.Common.Lib.Destzna.dk_exs PO.
+Local Ltac OSSVerify.Common.Lib.Tac.destruct_ands PO ::= OSSVerify.Common.Lib.Destzna.dk_ands PO.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Lib Require WeqGuard.
-Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Lib.ZBridge.word_eq_tac ::= OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Lib.WeqGuard.word_eq_guarded.
+Local Ltac OSSVerify.Common.Lib.ZBridge.word_eq_tac ::= OSSVerify.Common.Lib.WeqGuard.word_eq_guarded.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Lib Require Stor0fe.
-Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Lib.Step.mem_after_store ::= OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Lib.Stor0fe.sb_mem_after_store.
+Local Ltac OSSVerify.Common.Lib.Step.mem_after_store ::= OSSVerify.Common.Lib.Stor0fe.sb_mem_after_store.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Lib Require Dieta54.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Lib Require AndN.   (* [comment removed for export] *)
-Local Ltac lia ::= OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
@@ -160,7 +163,7 @@ Section Proofs.
   Ltac open_inv H := destruct H as (SRC & DST & CP & MI & MU & WM).
   Ltac inv_tac :=
     lazymatch goal with
-    | |- INV _ _ _ => split; [eassumption | split; [eassumption | split; [ | OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Lib.AndN.rsplit; eassumption ]]];
+    | |- INV _ _ _ => split; [eassumption | split; [eassumption | split; [ | OSSVerify.Common.Lib.AndN.rsplit; eassumption ]]];
         lazymatch goal with CP : copied _ _ (Z.to_nat ?P) |- copied _ _ (Z.to_nat ?P') =>
           first [ exact CP | replace (Z.to_nat P') with (Z.to_nat P) by lia; exact CP ] end
     end.

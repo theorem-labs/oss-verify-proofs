@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from projects/cgif/cgif_file_fuzzer/proofs/lib/A/AFfl.v (donor image sha256 7093581aab04), with its module paths changed and its addresses moved to libreac/fuzz_scene's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: copied from projects/libreac/fuzz_scene/proofs/lib/A/AFfl.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to libdiginet/fuzz_codec's ASan build. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -13,6 +15,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YG0l YG0
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.A Require Import AB1v AF0m AF0x AFl0 AFeq.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YM05.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Ltac ceil := try (let H := fresh "CR" in let H2 := fresh "CR" in pose proof (proj1 (@YG0f.ASAN_CEIL_range _)) as H; pose proof H as H2; unfold YG0f.ASAN_CEIL in H2).
 Local Set Warnings "-abstract-large-number".
@@ -417,6 +420,8 @@ apply D_cases in HD as [[X Y]|[[X Y]|[[X _]|[X|[X|[X|[X|[X _]]]]]]]]; ceil; unfo
 - zd (KX 4 _ eq_refl ltac:(lia)).
 - zd (KX 5 _ eq_refl ltac:(lia)).
 Qed.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma ok_other : forall x a, In x (st_chunks S) -> ck_beg x <> ck_beg k -> ck_base B ly x <= a < ck_base B ly x + ck_extent x -> ok a.
 Proof. geo'.
 intros x a Hx Hne Ha. pose proof (chunks_disjoint B ly S rd x k M Hx Hk Hne) as DJ.

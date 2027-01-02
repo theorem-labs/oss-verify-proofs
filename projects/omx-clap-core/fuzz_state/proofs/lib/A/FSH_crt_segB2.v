@@ -5,6 +5,11 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/Reusable/YN0j.v, with its module paths and module names changed; 546 of its 584 lines of code are new or changed and 260 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSH_crt_segC.v, with its module names and addresses changed; 1881 of its 1980 lines of code are new or changed and 485 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment, for the shared proof library. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* check_round_trip 0x81a9c (fuzz_state.c:278-314 with round_trip_document fs.c:229-264 inlined), fs.asan (image
    tfibsegs, the pinned fuzz_state.asan sha256 64b53ff86172bb07f93f146e67b81a0354bca88e0a580e93fb1da01406fb76e0): the ASan
    walk of FSH_Fn_crt.v check_round_trip_spec, lane B2 = segments 14-19, from the return of the second pj_object at
@@ -25,7 +30,7 @@
    off the engine's call-site state, the FP relation of the after-call (FSW_K3.fsw_fp_sub) and the frame's flag word
    outside the callee's footprint (FSH_crt_base.crt_after_call's premises), and pj_set's `rd_sum Dold0 <= live` from
    the exact live equation (a Theorem Labs lane's restated pj_set_spec, a working branch,
-   FSH_Fn_reader.v:532). The three FP-cover obligations crt_pjset_fp_ok_150 / _17c / _1a8 are taken by path from
+   FSH_Fn_reader.v:533). The three FP-cover obligations crt_pjset_fp_ok_150 / _17c / _1a8 are taken by path from
    a working branch lib/A/FSH_crt_segB.v:65-119 (with the frame offsets they name).
 
    The six segments (MEASURED, capstone 5.0.7 over the pinned fs.asan):
@@ -65,6 +70,8 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ================= the FP-cover obligations of the three pj_set sites, BY PATH from a working branch
    lib/A/FSH_crt_segB.v:65-119 (text unchanged) ================= *)
 (* ================= the class-3 frame's objects (offsets from F, MEASURED 0x81f80-0x81fa0) ================= *)
@@ -277,7 +284,7 @@ destruct (HFP a Hf) as [Hlt | [(b & n & Hbn & Hr) | Hp]]; [lia| |].
 Qed.
 End t.
 
-(* ================= pj_set's `rd_sum Dold0 <= live` at the three sites (FSH_Fn_reader.v:549, Dold0 = kids_blk kids cap
+(* ================= pj_set's `rd_sum Dold0 <= live` at the three sites (FSH_Fn_reader.v:556, Dold0 = kids_blk kids cap
    ++ keys_blk 6 keys cap) from the EXACT live equation the boundary invariants carry (FSH_crt_base.crt_INV_821ac's
    `live = c_live cx + enc_size len + dec_size tb2 + rd_sum (Ddoc ++ Dst)`; the inner invariants of this lane carry the
    same equation with v's blocks Dv appended), through FSH_crt_site.crt_dold0_le (this lane's text, moved there). *)

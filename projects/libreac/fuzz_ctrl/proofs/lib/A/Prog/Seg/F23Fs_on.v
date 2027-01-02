@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/P5.v, with its module paths, module names, addresses and numbers changed; 1068 of its 1186 lines of code are new or changed and 1084 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/F23.v; 113 of its 263 lines of code are new or changed and 1036 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/Prog/Seg/F23Fs_on.v -- route (C) twin of lib/A/Prog/Seg/F23Fs.v's f23_evt_Fs (Seg/F23Fs.v:72-300), for the
    glue stage F23 of a Theorem Labs lane (owner a Theorem Labs lane). ADDITIVE: Seg/F23Fs.v (and Seg/F23.v, Seg/F23F.v) are Required and
    unchanged in this delivery apart from comment text; since this twin was written, F23Fs.v names MState by its full path and F23F.v gained its own f23_evt_F_on; this file adds one Definition and one Lemma. Proves no function (kind: segment run).
@@ -41,8 +42,8 @@
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06 YN2e.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06 A.Reusable.YN2e.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTInv AsanRTFacts PContract MemNorm
@@ -61,7 +62,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require MemNormF.
 (* Last: StepF's step / if_true_by (evtF goals) shadow Step's (evt goals); RngBytes for rng_bytes. *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import ExecF StepF RngBytes.
 Import ListNotations.
-Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 Open Scope Z_scope.
 
 Module AC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Contract.
@@ -70,7 +71,7 @@ Module LE := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Exec.
 Module MNF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.MemNormF.
 (* lib/A/Tk/UL's MState (the copy the .glob of the first build records for unsigned_lit / ret_pc_even), by an alias,
    so ctrlgate's DUP check (lib/Lib/MState.v and lib/A/Bz/Lib/MState.v are also in the closure) sees one copy. *)
-Module ULMS := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.
+Module ULMS := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.
 
 (* F23Fs.v's footprint hint for `step` (Seg/F23Fs.v:59-69), cited: F23Fs.v sets the hint Local. *)
 Local Ltac OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.StepF.acc_hint ::=

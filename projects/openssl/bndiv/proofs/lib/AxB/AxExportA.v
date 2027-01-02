@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (entry_block, eb_sp and argc_len take the launch's rseq flag; ex_argv_rep is re-proved on the new entry block, strings at the stack top, bounds USTACK_TOP - 9 and - 8, from BootLayout, AsanWEntry and AsanWEb in place of InitMem). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -12,8 +13,8 @@ From OSSVerify.Proofs.openssl.bndiv.lib.Lib Require RzCPS.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.BootWitness Require BootLayout.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require AsanWEntry AsanWEb.
 From OSSVerify.Proofs.openssl.bndiv.lib.B Require Import RT_iface D_defs.
-From OSSVerify.Proofs.openssl.bndiv.lib.VCommon Require Import FastWord.
-From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import ExTrie AxLazy AxLin AxVal AxMem AxZZ AxState AxSys AxAcct AxMeasure AxLz AxEntryRel AxFd AxModelRel.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import Common.FastWord.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import Common.Ax.ExTrie VCommon.Ax.AxLazy VCommon.Ax.AxLin VCommon.Ax.AxVal VCommon.Ax.AxMem VCommon.Ax.AxZZ VCommon.Ax.AxState VCommon.Ax.AxSys VCommon.Ax.AxAcct VCommon.Ax.AxMeasure VCommon.Ax.AxLz VCommon.Ax.AxEntryRel VCommon.Ax.AxFd VCommon.Ax.AxModelRel.
 From OSSVerify.Proofs.openssl.bndiv.lib.AxA Require Import AxExport AxExportH AxExportV.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

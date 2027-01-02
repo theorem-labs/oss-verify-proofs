@@ -1,13 +1,74 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_ubsan_agrees_alloc_forced_only/BothW/ATsafeCore.v, SHA-256
+   6db7167d1b4a5d41eb78adf3becc51dce96c3f239913c48a4098ce4bd4dad7cb and
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_ubsan_agrees_alloc_forced_only/BothW/AFake_iface.v, SHA-256
+   e66ca6ea37bbc2f0342e98caa0952a31f1179f773902e241be33a1231dab5b0e; 2 files joined in one, each a module with its old
+   name; loads name the new library's files; tactic settings that came from other files are Local lines; names the
+   joined files without a walk for the modules that stand there now. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_ubsan_agrees_alloc_forced_only/BothW/ATsafeCoreAndAFake_iface.v,
+   SHA-256 ea22ad2d413a649bd6d33a4050268102d204166dd93aa534c0cf8dacf4e64ec5; one module of it, as a file of its own;
+   lemmas, definitions and tactics that nothing uses left out; loads and names of other files brought up to date;
+   comments reworded. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import PropExec MState ITree Nodes Decode.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.LibA Require Import AcctCore ExecF ITreeA ModelX MmXfer NodesA.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Spec Require Import Monad RSimProg.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import AProto.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import LiaTuning.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec.
+Import MachineSteps_MStateAndPropExec.PropExec.
+Import MachineSteps_MStateAndPropExec.MState.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import ITree Nodes
+  Decode.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require AcctCore
+  StepFAndExecF ITreeA.
+Import AcctCore StepFAndExecF.ExecF ITreeA.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require
+  AsanMachineSteps_MmapAnswers.
+Import AsanMachineSteps_MmapAnswers.ModelX.
+Import AsanMachineSteps_MmapAnswers.MmXfer.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require NodesAAndSysStepF.
+Import NodesAAndSysStepF.NodesA.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require StdioAnd5More
+  RSimProgAnd5More.
+Import StdioAnd5More.Monad RSimProgAnd5More.RSimProg.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require
+  AProtoAnd2More.
+Import AProtoAnd2More.AProto.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ck Require C8_Iface.
+Import C8_Iface.AProto.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require
+  STRW_memsetAndRunDraw.
+Import STRW_memsetAndRunDraw.RunDraw.
+(* the settings that this file had from the files that it loads *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require LiaTuning ZifyLit.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac PreOmega.Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
+Local Ltac Lia.lia ::= LiaTuning.lia_tuned.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac
+  MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.Step.is_concrete_map R ::= Tac.is_concrete_map_of_tac R.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_get ::= Tac.map_cbv_get_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_set ::= Tac.map_cbv_set_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store ::= Tac.mem_after_store_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store_opt ::= Tac.mem_after_store_opt_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.solve_load ::= Tac.solve_load_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.transport_chunks segs m a bs ::= Tac.transport_chunks_of_tac segs m a bs.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_FastStepsAndStepDiet MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.Step.step_core segs R F pc fc rv m ro ::=
+  MachineSteps_FastStepsAndStepDiet.StepFast.step_core_of_stepfast segs R F pc fc rv m ro.
+Local Ltac MachineStepsAndNumberGoals.Step.zstep ::= MachineSteps_FastStepsAndStepDiet.StepFast.zstep_of_stepfast.
+
+Local Ltac StepFAndExecF.StepF.step_core segs RNG R F pc fc rv m ro ::= StepFAndExecF.StepF.step_core_of_stepf segs RNG
+  R F pc fc rv m ro.
+Local Ltac StepFAndExecF.StepF.zstep ::= StepFAndExecF.StepF.zstep_of_stepf.
+
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require ZifyLit.
+Local Ltac ZifyLit.zify_pre_extra ::= STRW_memsetAndRunDraw.RunDraw.atop_facts.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
@@ -27,9 +88,6 @@ Fixpoint TS {R} (RNG : footprint) (A : alw) (t : itree node R) (mo : Model) (Q :
       forall rsp mo' evs, nstepA n mo rsp mo' evs ->
         exists RNG' A', fstepS n rsp RNG RNG' /\ alw_le A A' /\ TS RNG' A' (k rsp) mo' Q
   end.
-
-Lemma TS_acct : forall {R} RNG A (t : itree node R) mo Q, TS RNG A t mo Q -> acct_ok NMAX RNG A mo.
-Proof. intros R RNG A [r|n k] mo Q H; exact (proj1 H). Qed.
 
 Lemma TS_unfold_vis : forall {R} RNG A n (k : resp -> itree node R) mo Q,
   TS RNG A (Vis n k) mo Q <->
@@ -213,10 +271,6 @@ Proof.
   intros X P k Q Hk HA RNG A s mo Hp. unfold mbind, mget. cbn. apply Hk. auto.
 Qed.
 
-Lemma TSM_if : forall {X} (b : bool) (P : preT) (m1 m2 : M St X) (Q : postM X),
-  (b = true -> TSM P m1 Q) -> (b = false -> TSM P m2 Q) -> TSM P (if b then m1 else m2) Q.
-Proof. intros X [|] P m1 m2 Q H1 H2; [apply H1| apply H2]; reflexivity. Qed.
-
 Lemma TSM_pure : forall {X} (P : preT) (phi : Prop) (m : M St X) (Q : postM X),
   (forall RNG A s mo, P RNG A s mo -> phi) -> (phi -> TSM P m Q) -> TSM P m Q.
 Proof. intros X P phi m Q Hphi H RNG A s mo Hp. apply (H (Hphi _ _ _ _ Hp)). exact Hp. Qed.
@@ -265,9 +319,6 @@ Definition abud (A : alw) (k : Z) : Prop :=
 
 Lemma abud_mono : forall A k k', abud A k -> k <= k' -> abud A k'.
 Proof. intros A k k' (L & N & Hl & HL) Hk. exists L. split; [exact N|]. split; [lia| exact HL]. Qed.
-
-Lemma abud_le : forall (A B : alw) k, abud B k -> alw_le A B -> abud A k.
-Proof. intros A B k (L & N & Hl & HL) HAB. exists L. split; [exact N|]. split; [exact Hl|]. intros p Hp. apply HL, HAB, Hp. Qed.
 
 Definition aunion (A : alw) (ps : list word) : alw := fun p => A p \/ In p ps.
 
@@ -340,11 +391,4 @@ Proof.
   intros lz A lo len ps Hlo Hhi H. apply rng_fp_ok; [exact Hlo| exact Hhi|]. intros z Hz. right. right. apply H. exact Hz.
 Qed.
 
-Lemma rng_fp_ok_range : forall lz A lo len, 0 <= lo -> lo + len <= 2^64 ->
-  rng (fp_ok lz (aunion A (range_pages lo len))) lo len.
-Proof. intros. apply rng_fp_ok_union; auto. intros z Hz. apply range_pages_spec; lia. Qed.
-
-Lemma rng_fp_ok_allowed : forall lz (A : alw) lo len,
-  0 <= lo -> lo + len <= 2^64 -> (forall z, lo <= z < lo + len -> A (page_base_of z)) -> rng (fp_ok lz A) lo len.
-Proof. intros lz A lo len Hlo Hhi H. apply rng_fp_ok; auto. intros z Hz. right. apply H. exact Hz. Qed.
 End CANSEC2.

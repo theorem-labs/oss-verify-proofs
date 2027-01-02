@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import Rtauto.   (* [comment removed for export] *)
@@ -99,7 +101,7 @@ Context {Clg : Ceiling}.
       + intros c' Hc'. unfold ref_reg. destruct (Z.eqb_spec c' QB) as [->|NE]; [| exact (R1 c' Hc')].
         (first [ pose proof ((R1 QB CR)) as dR_8; dand11 dR_8 as A1 A2 A3 A4 A5 A6 A7 A8 A9 A10 A11 | destruct (R1 QB CR) as (A1 & A2 & A3 & A4 & A5 & A6 & A7 & A8 & A9 & A10 & A11) ]). unfold wf_region. cbn [rg_mapped_user rg_allocated_user rg_mapped_fa rg_free].
         pose proof (ref_rest_length fr 1 ltac:(lia)) as RL.
-        OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption; try lia.
+        OSSVerify.Common.Lib.AndN.rsplit; try assumption; try lia.
         all: try exact NDr.
         all: try (match goal with H : In ?j (ref_rest _ _) |- _ => pose proof (A9 _ (ref_in_rest _ _ _ H)); lia end).
         all: try (intros H0; destruct (A10 H0) as [_ E]; generalize E; clear; intros E; unfold ref_rest; rewrite E; cbn; reflexivity).
@@ -127,11 +129,11 @@ Context {Clg : Ceiling}.
         * (* [comment removed for export] *) assert (JF : In j fr) by (apply (ref_in_rest _ 1); exact JR).
           assert (NJf : ~ In j fetched) by (intros H; exact (DISJ _ JR H)).
           clear - COV NFC' NFV NFQ NFB NCV NCQ NCB NVQ NVB NQB Cold FRold JR JF NJf.
-          OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try ptauto. all: intros [H1 H2]; try ptauto.
+          OSSVerify.Common.Lib.AndN.rsplit; try ptauto. all: intros [H1 H2]; try ptauto.
           all: try (destruct H1 as [[? ?]|[? ?]]); try (destruct H2 as [[? ?]|[? ?]]); try ptauto.
         * (* [comment removed for export] *) assert (JF : In j fr) by (apply (ref_in_fetched _ 1); exact JC).
           clear - COV NFC' NFV NFQ NFB NCV NCQ NCB NVQ NVB NQB Cold FRold JR JC JF DISJ.
-          OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try ptauto. all: intros [H1 H2]; try ptauto.
+          OSSVerify.Common.Lib.AndN.rsplit; try ptauto. all: intros [H1 H2]; try ptauto.
           all: try (destruct H1 as [[? ?]|[? ?]]); try (destruct H2 as [[? ?]|[? ?]]); try ptauto.
           all: try (eapply DISJ; eassumption).
           all: try (apply NFV; tauto). all: try (apply NFQ; tauto). all: try (apply NFB; tauto).
@@ -139,7 +141,7 @@ Context {Clg : Ceiling}.
           assert (NJF : ~ In j fr).
           { intros H. rewrite SP in H. apply in_app_iff in H as [H|H]; [exact (JR H)|]. apply JC. rewrite EF. exact H. }
           clear - COV NFC' NFV NFQ NFB NCV NCQ NCB NVQ NVB NQB Cold FRold JR JC NJF.
-          OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try ptauto. all: intros [H1 H2]; try ptauto.
+          OSSVerify.Common.Lib.AndN.rsplit; try ptauto. all: intros [H1 H2]; try ptauto.
           all: try (destruct H1 as [[? ?]|[? ?]]); try (destruct H2 as [[? ?]|[? ?]]); try ptauto.
       + assert (FF : (c' <> QB /\ p_free_ (a_reg A) c' j \/ c' = QB /\ In j (ref_rest fr 1)) <-> p_free_ (a_reg A) c' j) by tauto.
         assert (CC' : (c' <> QB /\ p_cached_ (a_cache A) c' j \/ c' = QB /\ In j fetched) <-> p_cached_ (a_cache A) c' j) by tauto.

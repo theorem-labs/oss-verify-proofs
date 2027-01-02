@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 
 (* [comment removed for export] *)
@@ -40,37 +42,37 @@ Module G_divtf3_round.
 Import Stdlib.ZArith.ZArith Stdlib.NArith.NArith Stdlib.Lists.List Stdlib.micromega.Lia Stdlib.Bool.Bool.
 Import LinuxProcessSemantics.LinuxProcessSem.BvBase LinuxProcessSemantics.LinuxProcessSem.RiscvSemantics LinuxProcessSemantics.LinuxProcessSem.MemImageType LinuxProcessSemantics.LinuxProcessSem.State LinuxProcessSemantics.LinuxProcessSem.Run.
 Import LinuxProcessSemantics.Riscv.Prelude LinuxProcessSemantics.Riscv.Instr LinuxProcessSemantics.Riscv.Decode LinuxProcessSemantics.Riscv.DecodeC LinuxProcessSemantics.Riscv.Sem LinuxProcessSemantics.Riscv.Fpu.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.SFModel.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_f128_mul.F_f128_mul_core1 OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_f128_mul OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_sf_helpers3 OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_scan_calls.F_f128_div_wide OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_scan_calls.F_f128_div_core1 OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_scan_calls.F_f128_div_core2.
+Import OSSVerify.Common.CJ.Lib.SFModel.
+Import OSSVerify.Common.CJ.P.F_f128_mul.F_f128_mul_core1 OSSVerify.Common.CJ.P.F_f128_mul OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_sf_helpers3 OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_scan_calls.F_f128_div_wide OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_scan_calls.F_f128_div_core1 OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_scan_calls.F_f128_div_core2.
 Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.G.G_fmt_fp_lib.G_multf3_core OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.G.G_fmt_fp_lib.G_multf3_tail OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.G.G_divtf3 OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.G.G_divtf3_wide.G_divtf3_core OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.G.G_divtf3_wide.
 
 (* [comment removed for export] *)
 Import Stdlib.micromega.Zify Stdlib.micromega.Lia.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.
+Import OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.
 Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.G.ProgAt3.Prog_divtf3.   Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.G.ProgAt3.ProgAt. 
 (* [comment removed for export] *)
 
 Import ListNotations.
 
 (* [comment removed for export] *)
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.step2_with rp rpm vh ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.astep2_with rp rpm vh.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.SysStep.step_ecall ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.astep_ecall.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.solve_load ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.asolve_load.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.solve_cond ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.asolve_cond.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.step ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.astep2.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.stepz ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.astep2.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.stepz_fast ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.astep2_fast.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.SysStep.sys_nret ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.asys_nret.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Tac.post_call segs m ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.apost_call segs m.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.step2_with rp rpm vh ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.astep2_with rp rpm vh.
+Local Ltac OSSVerify.Common.CJ.Lib.SysStep.step_ecall ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.astep_ecall.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.solve_load ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.asolve_load.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.solve_cond ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.asolve_cond.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.step ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.astep2.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.stepz ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.astep2.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.stepz_fast ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.astep2_fast.
+Local Ltac OSSVerify.Common.CJ.Lib.SysStep.sys_nret ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.asys_nret.
+Local Ltac OSSVerify.Common.CJ.Lib.Tac.post_call segs m ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.apost_call segs m.
 
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.simp_regs ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RegFold.simp_regs_f.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.simp_regs ::= OSSVerify.Common.CJ.RL.Reloc.RegFold.simp_regs_f.
 (* [comment removed for export] *)
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.find_t_eval k t ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.find_t_eval_at k t.
+Local Ltac OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.find_t_eval k t ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.find_t_eval_at k t.
 (* [comment removed for export] *)
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.split_for_access H segs m A cs kn n ::=
-  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.JunkAbs.split_for_access_abs H segs m A cs kn n.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.split_for_access H segs m A cs kn n ::=
+  OSSVerify.Common.CJ.RL.Reloc.JunkAbs.split_for_access_abs H segs m A cs kn n.
 Section Img.
   Context {IMG : RImg}.
   Context {CODE_divtf3_round : CodeAtT img_segs (sym 0x1c6b0) (divtf3_prog_at IMG)}.
@@ -343,37 +345,37 @@ Module G_divtf3_tail.
 Import Stdlib.ZArith.ZArith Stdlib.NArith.NArith Stdlib.Lists.List Stdlib.micromega.Lia Stdlib.Bool.Bool.
 Import LinuxProcessSemantics.LinuxProcessSem.BvBase LinuxProcessSemantics.LinuxProcessSem.RiscvSemantics LinuxProcessSemantics.LinuxProcessSem.MemImageType LinuxProcessSemantics.LinuxProcessSem.State LinuxProcessSemantics.LinuxProcessSem.Run.
 Import LinuxProcessSemantics.Riscv.Prelude LinuxProcessSemantics.Riscv.Instr LinuxProcessSemantics.Riscv.Decode LinuxProcessSemantics.Riscv.DecodeC LinuxProcessSemantics.Riscv.Sem LinuxProcessSemantics.Riscv.Fpu.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.SFModel.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_f128_mul.F_f128_mul_core1 OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_f128_mul OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_sf_helpers3 OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_scan_calls.F_f128_div_wide OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_scan_calls.F_f128_div_core1 OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_scan_calls.F_f128_div_core2.
+Import OSSVerify.Common.CJ.Lib.SFModel.
+Import OSSVerify.Common.CJ.P.F_f128_mul.F_f128_mul_core1 OSSVerify.Common.CJ.P.F_f128_mul OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_sf_helpers3 OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_scan_calls.F_f128_div_wide OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_scan_calls.F_f128_div_core1 OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_scan_calls.F_f128_div_core2.
 Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.G.G_fmt_fp_lib.G_multf3_core OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.G.G_fmt_fp_lib.G_multf3_tail OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.G.G_divtf3 OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.G.G_divtf3_wide.G_divtf3_core OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.G.G_divtf3_wide G_divtf3_round.
 
 (* [comment removed for export] *)
 Import Stdlib.micromega.Zify Stdlib.micromega.Lia.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.G.ProgAt3.Prog_divtf3. Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.NElim.   Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.G.ProgAt3.ProgAt. 
+Import OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.
+Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.G.ProgAt3.Prog_divtf3. Import OSSVerify.Common.CJ.Lib.NElim.   Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.G.ProgAt3.ProgAt. 
 (* [comment removed for export] *)
 
 Import ListNotations.
 
 (* [comment removed for export] *)
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.step2_with rp rpm vh ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.astep2_with rp rpm vh.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.SysStep.step_ecall ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.astep_ecall.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.solve_load ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.asolve_load.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.solve_cond ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.asolve_cond.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.step ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.astep2.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.stepz ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.astep2.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.stepz_fast ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.astep2_fast.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.SysStep.sys_nret ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.asys_nret.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Tac.post_call segs m ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.apost_call segs m.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.step2_with rp rpm vh ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.astep2_with rp rpm vh.
+Local Ltac OSSVerify.Common.CJ.Lib.SysStep.step_ecall ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.astep_ecall.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.solve_load ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.asolve_load.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.solve_cond ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.asolve_cond.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.step ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.astep2.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.stepz ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.astep2.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.stepz_fast ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.astep2_fast.
+Local Ltac OSSVerify.Common.CJ.Lib.SysStep.sys_nret ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.asys_nret.
+Local Ltac OSSVerify.Common.CJ.Lib.Tac.post_call segs m ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.apost_call segs m.
 
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.simp_regs ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RegFold.simp_regs_f.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.simp_regs ::= OSSVerify.Common.CJ.RL.Reloc.RegFold.simp_regs_f.
 (* [comment removed for export] *)
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.find_t_eval k t ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.find_t_eval_at k t.
+Local Ltac OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.find_t_eval k t ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.find_t_eval_at k t.
 (* [comment removed for export] *)
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.split_for_access H segs m A cs kn n ::=
-  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.JunkAbs.split_for_access_abs H segs m A cs kn n.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.split_for_access H segs m A cs kn n ::=
+  OSSVerify.Common.CJ.RL.Reloc.JunkAbs.split_for_access_abs H segs m A cs kn n.
 Section Img.
   Context {IMG : RImg}.
   Context {CODE_divtf3_tail : CodeAtT img_segs (sym 0x1c6b0) (divtf3_prog_at IMG)}.
@@ -715,35 +717,35 @@ Module G_divtf3_main.
 Import Stdlib.ZArith.ZArith Stdlib.NArith.NArith Stdlib.Lists.List Stdlib.micromega.Lia Stdlib.Bool.Bool.
 Import LinuxProcessSemantics.LinuxProcessSem.BvBase LinuxProcessSemantics.LinuxProcessSem.RiscvSemantics LinuxProcessSemantics.LinuxProcessSem.MemImageType LinuxProcessSemantics.LinuxProcessSem.State LinuxProcessSemantics.LinuxProcessSem.Run.
 Import LinuxProcessSemantics.Riscv.Prelude LinuxProcessSemantics.Riscv.Instr LinuxProcessSemantics.Riscv.Decode LinuxProcessSemantics.Riscv.DecodeC LinuxProcessSemantics.Riscv.Sem LinuxProcessSemantics.Riscv.Fpu.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.SFModel.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_f128_mul.F_f128_mul_core1 OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_sf_helpers2 OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_f128_mul OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_f128_mul_top OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_sf_helpers3 OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_scan_calls.F_f128_div_wide OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_scan_calls.F_f128_div_core1 OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_scan_calls.F_f128_div_core2 OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_scan_calls.F_f128_div_top.
+Import OSSVerify.Common.CJ.Lib.SFModel.
+Import OSSVerify.Common.CJ.P.F_f128_mul.F_f128_mul_core1 OSSVerify.Common.CJ.P.F_sf_helpers2 OSSVerify.Common.CJ.P.F_f128_mul OSSVerify.Common.CJ.P.F_f128_mul_top OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_sf_helpers3 OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_scan_calls.F_f128_div_wide OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_scan_calls.F_f128_div_core1 OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_scan_calls.F_f128_div_core2 OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_scan_calls.F_f128_div_top.
 Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.G.G_fmt_fp_lib.G_multf3_core OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.G.G_fmt_fp_lib.G_multf3_tail OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.G.G_fmt_fp_lib.G_multf3_norm OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.G.G_divtf3 OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.G.G_divtf3_wide.G_divtf3_core OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.G.G_divtf3_wide G_divtf3_round G_divtf3_tail OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.G.G_fmt_fp_lib.G_divtf3_norm.
 (* [comment removed for export] *)
-Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.StoreCache.StoreFast.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.StoreCache.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.
+Import OSSVerify.Common.CJ.Lib.StoreCache.StoreFast.
+Import OSSVerify.Common.CJ.Lib.StoreCache.
+Import OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.
 Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.G.ProgAt3.Prog_divtf3.   Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.G.ProgAt3.ProgAt. 
 Import ListNotations.
 
 (* [comment removed for export] *)
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.step2_with rp rpm vh ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.astep2_with rp rpm vh.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.SysStep.step_ecall ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.astep_ecall.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.solve_load ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.asolve_load.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.solve_cond ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.asolve_cond.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.step ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.astep2.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.stepz ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.astep2.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.stepz_fast ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.astep2_fast.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.SysStep.sys_nret ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.asys_nret.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Tac.post_call segs m ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.apost_call segs m.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.step2_with rp rpm vh ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.astep2_with rp rpm vh.
+Local Ltac OSSVerify.Common.CJ.Lib.SysStep.step_ecall ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.astep_ecall.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.solve_load ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.asolve_load.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.solve_cond ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.asolve_cond.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.step ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.astep2.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.stepz ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.astep2.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.stepz_fast ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.astep2_fast.
+Local Ltac OSSVerify.Common.CJ.Lib.SysStep.sys_nret ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.asys_nret.
+Local Ltac OSSVerify.Common.CJ.Lib.Tac.post_call segs m ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.apost_call segs m.
 
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.simp_regs ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RegFold.simp_regs_f.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.simp_regs ::= OSSVerify.Common.CJ.RL.Reloc.RegFold.simp_regs_f.
 (* [comment removed for export] *)
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.find_t_eval k t ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.find_t_eval_at k t.
+Local Ltac OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.find_t_eval k t ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.find_t_eval_at k t.
 (* [comment removed for export] *)
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.split_for_access H segs m A cs kn n ::=
-  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.JunkAbs.split_for_access_abs H segs m A cs kn n.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.split_for_access H segs m A cs kn n ::=
+  OSSVerify.Common.CJ.RL.Reloc.JunkAbs.split_for_access_abs H segs m A cs kn n.
 Section Img.
   Context {IMG : RImg}.
   Context {CODE_divtf3_main : CodeAtT img_segs (sym 0x1c6b0) (divtf3_prog_at IMG)}.
@@ -1093,8 +1095,8 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.G Require G_fmt_fp_lib
 Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.G.G_fmt_fp_lib.G_fmt_fp_calls.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P Require Import F_rscan_lib.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc Require RProgAt.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac. From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc Require Import RProgNotJ. From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc Require Import RProgNot. From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib Require StoreCache.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.StoreCache.StoreFast.
+Import OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac. From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc Require Import RProgNotJ. From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc Require Import RProgNot. From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib Require StoreCache.
+Import OSSVerify.Common.CJ.Lib.StoreCache.StoreFast.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib Require Import StoreCache. From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib Require Import NElim. From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc Require RProgAt. From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc Require JunkAbs.
 Import ListNotations.
 Open Scope Z_scope.
@@ -1103,7 +1105,7 @@ Open Scope bv_scope.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib Require RegFold.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.simp_regs ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.RegFold.simp_regs_raw.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.simp_regs ::= OSSVerify.Common.CJ.Lib.RegFold.simp_regs_raw.
 Definition fmodl_prog (B B_floatsitf B_letf2 B_multf3 B_divtf3 B_fpclassifyl B_200dc : Z) : RStep.ptree :=
   PNode 364%Z
   (PNode 180%Z
@@ -1426,24 +1428,24 @@ Definition fmodl_prog_r1 (B : Z) : RStep.ptree :=
           (PJ_Jalr_nnn 344 0 1 0 4 nil)))))))))))))).
 
 (* [comment removed for export] *)
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.step2_with rp rpm vh ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.astep2_with rp rpm vh.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.SysStep.step_ecall ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.astep_ecall.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.solve_load ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.asolve_load.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.solve_cond ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.asolve_cond.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.step ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.astep2.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.stepz ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.astep2.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.stepz_fast ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.astep2_fast.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.SysStep.sys_nret ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.asys_nret.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Tac.post_call segs m ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.apost_call segs m. (* [comment removed for export] *) Local Ltac transport_chunks segs m a bs ::= transport_chunks_fast segs m a bs. Local Ltac footprint_after_store segs m a bs ::= footprint_after_store_fast segs m a bs. Local Ltac mem_after_store ::= mem_after_store_fast. Local Ltac transport_after_call segs m m' MU WM ::= transport_after_call_fast segs m m' MU WM. Local Ltac mem_after_store ::= mem_after_store_cached. Local Ltac addr_eq_tac ::= addr_eq_tac_cached. Local Ltac transport_after_call segs m m' MU WM ::= transport_after_call_cached segs m m' MU WM. Local Ltac disjoint_goal ::= cbn [disjoint_from fst snd]; simpl_sizes_goal; disjoint_split.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.step2_with rp rpm vh ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.astep2_with rp rpm vh.
+Local Ltac OSSVerify.Common.CJ.Lib.SysStep.step_ecall ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.astep_ecall.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.solve_load ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.asolve_load.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.solve_cond ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.asolve_cond.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.step ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.astep2.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.stepz ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.astep2.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.stepz_fast ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.astep2_fast.
+Local Ltac OSSVerify.Common.CJ.Lib.SysStep.sys_nret ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.asys_nret.
+Local Ltac OSSVerify.Common.CJ.Lib.Tac.post_call segs m ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.apost_call segs m. (* [comment removed for export] *) Local Ltac transport_chunks segs m a bs ::= transport_chunks_fast segs m a bs. Local Ltac footprint_after_store segs m a bs ::= footprint_after_store_fast segs m a bs. Local Ltac mem_after_store ::= mem_after_store_fast. Local Ltac transport_after_call segs m m' MU WM ::= transport_after_call_fast segs m m' MU WM. Local Ltac mem_after_store ::= mem_after_store_cached. Local Ltac addr_eq_tac ::= addr_eq_tac_cached. Local Ltac transport_after_call segs m m' MU WM ::= transport_after_call_cached segs m m' MU WM. Local Ltac disjoint_goal ::= cbn [disjoint_from fst snd]; simpl_sizes_goal; disjoint_split.
 
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.find_t_eval k t ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.find_t_eval_at k t.
+Local Ltac OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.find_t_eval k t ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.find_t_eval_at k t.
 Definition PROGAT_CODE_fmodl (IMG : RImg) := fmodl_prog (sym 0x20260) (sym 0x1bad0) (sym 0x1b24c) (sym 0x1b3d0) (sym 0x1c6b0) (sym 0x1b130) (sym 0x200dc).
 Definition PROGAT_CODE_fmodl_1 (IMG : RImg) := fmodl_prog_r1 (sym 0x200dc).
 (* [comment removed for export] *)
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.split_for_access H segs m A cs kn n ::=
-  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.JunkAbs.split_for_access_abs H segs m A cs kn n.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.split_for_access H segs m A cs kn n ::=
+  OSSVerify.Common.CJ.RL.Reloc.JunkAbs.split_for_access_abs H segs m A cs kn n.
 Section Img.
   Context {IMG : RImg}.
   Context {CODE_fmodl : CodeAtT img_segs (sym 0x20260) (PROGAT_CODE_fmodl IMG)}.

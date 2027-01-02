@@ -2,11 +2,12 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YO0o.v, with its module paths changed. *)
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Reusable.YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YK0s YK0i YM06 YP09 YM05 YK15 YM02.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YK0s B.Reusable.YK0i A.Reusable.YM06 B.Reusable.YP09 B.Reusable.YM05 A.Reusable.YK15 A.Reusable.YM02.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import
 YO0i YO0f YO0g YO0q YO0x YO0d YO0e YO05 YO02 YO03
 YO0p YO0j YO0m YO0l YO0n YO0k.

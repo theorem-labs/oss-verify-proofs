@@ -3,6 +3,9 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGiw.v (file sha256 0b5b8464b6a9) onto omx-clap-core/fuzz_preset's asan-ubsan image (unstripped fuzz_preset.asan-ubsan, sha256 3b5e1a099b53); module paths changed; its 3 image addresses moved by code-verified function pairs (2 port_addr_check 0767e70e074a MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py; 1 the tool cannot place or places wrongly, read out of image B itself); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; one lemma names the hypotheses of its section that it takes, so that its arguments
+   stay the same; slow calls of lia get only the facts that they need. *)
 (* The seed of the g-path MISS arm of the frame-generic Allocate walk: the walk's environment E0 satisfies
    AGi4.MS_1 at Allocate's entry, where the registers [regsU] are REGS_G over the virtual regs0 (as AGj0.SEED_ok) and
    the memory is read through the miss view [mview] (no allocator model).  Ported from the released YFiw (SEEDM_ok
@@ -165,9 +168,9 @@ Proof. intros base a nn x H Hx Hnn. eapply chunk_ok_val; [reflexivity | exact Hx
 Lemma chunk_atom : forall base a (nn : BinNums.N) k d x, ew E0 k = w64 (x - d) -> 0 <= x - d < 2 ^ 64 ->
 val_mem tfibsegs m0 (base + a) (N.to_nat nn) x -> 0 <= x < 2 ^ (8 * Z.of_N nn) -> Z.of_N nn <= 8 ->
 YP09.chunk_ok tfibsegs E0 m0 base (YP09.mkChunk a (CVal nn (SOff k d))).
-Proof.
+Proof using DPOST Htrlen W mem0.
 intros base a nn k d x Hk Hr H Hx Hnn. eapply chunk_ok_val; [| exact Hx | exact Hnn | exact H].
-cbn [sv_denot]. rewrite Hk. unfold w64. rewrite Zbv_add_unsigned. f_equal. zlia.
+cbn [sv_denot]. rewrite Hk. unfold w64. rewrite Zbv_add_unsigned. f_equal. clear; zlia.
 Qed.
 Local Ltac reg_intro := unfold region_ok; cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi YP09.r_chunks base_val].
 Local Ltac lit_region :=
@@ -183,6 +186,8 @@ pose proof (lo_space_al ly LY) as SAL. apply Z.mod_divide in SAL as [q Hq]; [|zl
 unfold AGis.Kv. rewrite Hq, Hw. apply Z.mod_divide; [zlia|]. exists (q * 2048 + cl * 2 ^ 27 + w). zlia.
 Qed.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---------------------------------------------------------------------------------------------------------------- *)
 (* The regions of MS_1: AGhy's frame regions, then tl MREG0 (TAIL0G's first 37 regions, the unwinding region, the
    zero count region, the rest bare).                                                                               *)
@@ -328,7 +333,8 @@ first [zlia | replace (2 ^ 3) with 8 by reflexivity; exact (proj2 (proj2 Hso))].
 split. { apply (AF 12%nat BPv); [rewrite (Er 12 12%bv eq_refl); unfold BPv, w64; symmetry; apply Z_to_bv_bv_unsigned| | | |].
 all: pose proof (u64_range (getr regs0 12)) as U; clear - U Hbp S1 S2 S3 T1 T4 T7; unfold BPv, sp0, AFSTACK in *;
 first [zlia | replace (2 ^ 3) with 8 by reflexivity; exact (proj2 (proj2 Hbp))]. }
-split. { apply (AF 15%nat 1); [rewrite (Er 15 15%bv eq_refl); exact Hcf1| | | |]. all: first [zlia | reflexivity]. }
+split. { apply (AF 15%nat 1); [rewrite (Er 15 15%bv eq_refl); exact Hcf1| | | |]. all: first
+[(clear; zlia) | reflexivity]. }
 (* the released facts *)
 split. { apply (AF 10%nat n); [rewrite E10, Hn; reflexivity| | | |].
 all: clear - Nlo; first [zlia | replace (2 ^ 0) with 1 by reflexivity; apply Z.mod_1_r]. }
@@ -393,8 +399,12 @@ split. { apply (AF 60%nat Uv); [exact EaU| | | |].
 all: pose proof RZ_facts as (_ & RM & _); clear - V1 V2 K32 DR RZr RM; unfold AGis.Uv in *; first [zlia | replace (2 ^ 5) with 32 by reflexivity;
 apply Z.mod_divide in K32 as [q Hq]; [|zlia]; apply Z.mod_divide in RM as [r Hr]; [|zlia]; apply Z.mod_divide; [zlia|]; exists (q + r); zlia]. }
 split. { apply (AF 61%nat SUv); [exact EaSU| | | |].
-all: pose proof RZ_facts as (_ & RM & _); clear - DR K32 RM; first [zlia | replace (2 ^ 2) with 4 by reflexivity; apply Z.mod_divide in K32 as [q Hq]; [|zlia]; apply Z.mod_divide in RM as [r Hr]; [|zlia];
-apply Z.mod_divide; [zlia|]; unfold AGis.SUv, AGis.SKv, AGis.SHBv in *; exists (536862720 + q + r); rewrite Hq in DR; replace (q * 32) with (q * 4 * 8) in DR by zlia; rewrite Z.div_mul in DR by zlia; zlia]. }
+all: pose proof RZ_facts as (_ & RM & _); clear - DR K32 RM; first
+[zlia | replace (2 ^ 2) with 4 by reflexivity; apply Z.mod_divide in K32 as [q Hq]; [|(clear; zlia)]; apply Z.mod_divide
+in RM as [r Hr]; [|(clear; zlia)];
+apply Z.mod_divide; [(clear; zlia)|]; unfold AGis.SUv, AGis.SKv, AGis.SHBv in *; exists (536862720 + q + r); rewrite Hq
+in DR; replace (q * 32) with (q * 4 * 8) in DR by (clear; zlia); rewrite Z.div_mul in DR by (clear; zlia);
+(clear - DR Hr; zlia)]. }
 split. { apply (AF 62%nat FILv); [exact EaFIL| | | |].
 all: clear - DR; first [zlia | replace (2 ^ 0) with 1 by reflexivity; apply Z.mod_1_r]. }
 split; [|exact I]. { apply (AF 63%nat NDv); [exact EaND| | | |].

@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -84,7 +86,7 @@ Import ListNotations.
 Local Ltac Stdlib.micromega.Lia.lia ::= tryif OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.PropExec.noncert_goal_has_var then (Stdlib.micromega.Zify.zify; xlia Stdlib.micromega.Lia.zchecker) else first [ solve [OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.PropExec.noncert_clear_all; Stdlib.micromega.Zify.zify; xlia Stdlib.micromega.Lia.zchecker] | Stdlib.micromega.Zify.zify; xlia Stdlib.micromega.Lia.zchecker ].
 Local Ltac Stdlib.micromega.Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope Z_scope.
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Zk Require F_sy88u MRep MRepAux F_mm4hw RAlllfc RF_mx3o Malllim.
@@ -242,7 +244,7 @@ Proof.
       (first [ pose proof ((mrel_regions _ _ MREL'' rid r Hr)) as dR_9; dex1 dR_9 as r'; dand4 dR_9 as Hr' K' B' L' | pose proof ((mrel_regions _ _ MREL'' rid r Hr)) as dR_9; dand5 dR_9 as r' Hr' K' B' L' | destruct (mrel_regions _ _ MREL'' rid r Hr) as (r' & Hr' & K' & B' & L') ]). exists r'. rewrite PF1. auto.
     - eapply pres_except_trans.
       + eapply pres_except_mono; [exact PE''|]. intros a Ha. eapply (malloc_fp_widen (Clg:=Clg) st0 st3 stF lo (bv_unsigned sp) (bv_unsigned sp - 144) a ltac:(lia)); [| exact Ha].
-        intros rid r Hr. exists r. rewrite PF1. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto. lia.
+        intros rid r Hr. exists r. rewrite PF1. OSSVerify.Common.Lib.AndN.rsplit; auto. lia.
       + eapply pres_except_of_munch'; [exact MU7| exact WM7|].
         intros lo' hi' HI x Hx. pose proof (proj1 (Forall_forall _ _) FS _ HI) as [(q & MSq & E1 & E2)|[E|E]].
         * cbn in E1, E2. subst lo' hi'. left. do 3 right.
@@ -274,7 +276,7 @@ Proof.
   split; [exact PE07|].
   split. { split.
     - intros rid r Hr. rewrite <- REG1 in Hr. (first [ pose proof ((amr_regions _ _ _ REL rid r Hr)) as dR_15; dex1 dR_15 as r'; dand5 dR_15 as H' K' B' L' _ | pose proof ((amr_regions _ _ _ REL rid r Hr)) as dR_15; dand6 dR_15 as r' H' K' B' L' _ | destruct (amr_regions _ _ _ REL rid r Hr) as (r' & H' & K' & B' & L' & _) ]).
-      (first [ pose proof ((mrel_regions _ _ MREL'' rid r' H')) as dR_16; dex1 dR_16 as r''; dand4 dR_16 as H'' K'' B'' L'' | pose proof ((mrel_regions _ _ MREL'' rid r' H')) as dR_16; dand5 dR_16 as r'' H'' K'' B'' L'' | destruct (mrel_regions _ _ MREL'' rid r' H') as (r'' & H'' & K'' & B'' & L'') ]). exists r''. rewrite PF1. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto; [congruence| congruence| lia].
+      (first [ pose proof ((mrel_regions _ _ MREL'' rid r' H')) as dR_16; dex1 dR_16 as r''; dand4 dR_16 as H'' K'' B'' L'' | pose proof ((mrel_regions _ _ MREL'' rid r' H')) as dR_16; dand5 dR_16 as r'' H'' K'' B'' L'' | destruct (mrel_regions _ _ MREL'' rid r' H') as (r'' & H'' & K'' & B'' & L'') ]). exists r''. rewrite PF1. OSSVerify.Common.Lib.AndN.rsplit; auto; [congruence| congruence| lia].
     - rewrite PF7. pose proof (amr_next_rid _ _ _ REL). pose proof (tr_next _ _ _ TR). pose proof (mrel_next _ _ MREL''). lia.
     - rewrite PF8, (mrel_reserved _ _ MREL''), (amr_reserved _ _ _ REL). apply (tr_reserved _ _ _ TR). }
   split. { unfold brk_link_ps in BL'' |- *. rewrite PF11. destruct (c_brk (ctx st3)) as [| |brid boff]; auto.
@@ -345,7 +347,7 @@ Import ListNotations.
 Local Ltac Stdlib.micromega.Lia.lia ::= tryif OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.PropExec.noncert_goal_has_var then (Stdlib.micromega.Zify.zify; xlia Stdlib.micromega.Lia.zchecker) else first [ solve [OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.PropExec.noncert_clear_all; Stdlib.micromega.Zify.zify; xlia Stdlib.micromega.Lia.zchecker] | Stdlib.micromega.Zify.zify; xlia Stdlib.micromega.Lia.zchecker ].
 Local Ltac Stdlib.micromega.Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope Z_scope.
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Zk Require F_sy88u MRep MRepAux F_mm4hw RAlllfc RF_mx3o Malllim.
@@ -367,8 +369,8 @@ Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Step.mem_after_stor
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Tac.transport_after_call segs m m' MU WM ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.TacDiet2.diet_transport_after_call segs m m' MU WM.
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Step.addr_eq_tac ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.TacDiet2.diet_addr_eq_tac.
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.ZBridge.word_eq_tac ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.TacDiet2.diet_word_eq_tac.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.ZBridge.mlia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietLia2.diet_zmlia.
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietLia2.RL.sec := Ltac2.Init.true.
+Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.ZBridge.mlia ::= OSSVerify.Common.Lib.DietLia2.diet_zmlia.
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietLia2.RL.sec := Ltac2.Init.true.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require StepFast.
@@ -581,7 +583,7 @@ Proof.
   assert (HOLD2 : forall q rq, (s_regions st2) !! q = Some rq -> exists r', (s_regions stF) !! q = Some r' /\ r_kind r' = r_kind rq /\ r_base r' = r_base rq /\ r_len rq <= r_len r').
   { intros q rq Hq. (first [ pose proof ((mrel_regions _ _ MREL'' q rq Hq)) as dR_12; dex1 dR_12 as r'; dand4 dR_12 as Hr' K' B' L' | pose proof ((mrel_regions _ _ MREL'' q rq Hq)) as dR_12; dand5 dR_12 as r' Hr' K' B' L' | destruct (mrel_regions _ _ MREL'' q rq Hq) as (r' & Hr' & K' & B' & L') ]). exists r'. rewrite PF1. auto. }
   assert (HOLD3 : forall q rq, (s_regions st3) !! q = Some rq -> exists r', (s_regions stF) !! q = Some r' /\ r_kind r' = r_kind rq /\ r_base r' = r_base rq /\ r_len rq <= r_len r').
-  { intros q rq Hq. exists rq. rewrite PF1. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto. lia. }
+  { intros q rq Hq. exists rq. rewrite PF1. OSSVerify.Common.Lib.AndN.rsplit; auto. lia. }
   assert (INSPAN : forall a, r_base r3 + X - 4 <= a < r_base r3 + X + strideg - 4 -> malloc_fp st0 stF lo (bv_unsigned sp) a).
   { intros a Ha. eapply (malloc_fp_widen (Clg:=Clg) st0 st3 stF lo (bv_unsigned sp) (bv_unsigned sp - 144) a ltac:(lia) HOLD3). apply SPAN3. unfold X in Ha. lia. }
   assert (INMETA : forall a, conc st3 mm <= a < conc st3 mm + 40 -> malloc_fp st0 stF lo (bv_unsigned sp) a).
@@ -766,7 +768,7 @@ Import ListNotations.
 Local Ltac Stdlib.micromega.Lia.lia ::= tryif OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.PropExec.noncert_goal_has_var then (Stdlib.micromega.Zify.zify; xlia Stdlib.micromega.Lia.zchecker) else first [ solve [OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.PropExec.noncert_clear_all; Stdlib.micromega.Zify.zify; xlia Stdlib.micromega.Lia.zchecker] | Stdlib.micromega.Zify.zify; xlia Stdlib.micromega.Lia.zchecker ].
 Local Ltac Stdlib.micromega.Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope Z_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
@@ -778,7 +780,7 @@ Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Step.mem_after_stor
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Tac.transport_after_call segs m m' MU WM ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.TacDiet2.diet_transport_after_call segs m m' MU WM.
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Step.addr_eq_tac ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.TacDiet2.diet_addr_eq_tac.
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.ZBridge.word_eq_tac ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.TacDiet2.diet_word_eq_tac.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.ZBridge.mlia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietLia2.diet_zmlia.
+Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.ZBridge.mlia ::= OSSVerify.Common.Lib.DietLia2.diet_zmlia.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require StepFast.
@@ -958,7 +960,7 @@ Proof using A1 AR AUX CLO ER FIT HK LO MR RQ SC TP.
     { apply (failW_shape stS mm _ MSLS). intros h Hh; (first [ pose proof ((FL h Hh)) as dR_11; dand6 dR_11 as MSh _ p HP MSp _ | destruct (FL h Hh) as (MSh & _ & p & HP & MSp & _) ]); split; [exact MSh|]; intros p' Hp'; rewrite HP in Hp'; inversion Hp'; subst; exact MSp. }
     assert (PE07 : pres_except (malloc_fp st0 stF lo (bv_unsigned sp)) m m7).
     { eapply pres_except_trans.
-      - eapply pres_except_mono; [exact PE04|]. intros a Ha. eapply malloc_fp_mono; [| exact Ha]. intros rid r Hr. exists r. rewrite PF1, REGS. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto; lia.
+      - eapply pres_except_mono; [exact PE04|]. intros a Ha. eapply malloc_fp_mono; [| exact Ha]. intros rid r Hr. exists r. rewrite PF1, REGS. OSSVerify.Common.Lib.AndN.rsplit; auto; lia.
       - eapply pres_except_trans.
         + eapply pres_except_of_munch; [exact MU6| exact WM6|]. intros a Ha NC. cbn. split; [|split; [|exact I]]; intros X; apply NC; left; [left; lia| right; left; rewrite unsigned_lit by lia; lia].
         + eapply pres_except_of_munch'; [exact MU7| exact WM7|].
@@ -1149,13 +1151,13 @@ Proof using A1 AR AUX CLO ER FIT HK LO MR RQ SC TP.
     assert (MREL0S : forall q rq, (s_regions st0) !! q = Some rq ->
               exists r', (s_regions stS) !! q = Some r' /\ r_kind r' = r_kind rq /\ r_base r' = r_base rq /\ r_len rq <= r_len r').
     { intros q rq Hq. (first [ pose proof ((mrel_regions _ _ (er_mrel _ _ ER) q rq Hq)) as dR_26; dex1 dR_26 as r1; dand4 dR_26 as H1 K1 B1 L1 | pose proof ((mrel_regions _ _ (er_mrel _ _ ER) q rq Hq)) as dR_26; dand5 dR_26 as r1 H1 K1 B1 L1 | destruct (mrel_regions _ _ (er_mrel _ _ ER) q rq Hq) as (r1 & H1 & K1 & B1 & L1) ]). rewrite <- REG1 in H1.
-      (first [ pose proof ((amr_regions _ _ _ REL q r1 H1)) as dR_27; dex1 dR_27 as r2; dand5 dR_27 as H2 K2 B2 L2 _ | pose proof ((amr_regions _ _ _ REL q r1 H1)) as dR_27; dand6 dR_27 as r2 H2 K2 B2 L2 _ | destruct (amr_regions _ _ _ REL q r1 H1) as (r2 & H2 & K2 & B2 & L2 & _) ]). exists r2. rewrite REGS. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto; try congruence. lia. }
+      (first [ pose proof ((amr_regions _ _ _ REL q r1 H1)) as dR_27; dex1 dR_27 as r2; dand5 dR_27 as H2 K2 B2 L2 _ | pose proof ((amr_regions _ _ _ REL q r1 H1)) as dR_27; dand6 dR_27 as r2 H2 K2 B2 L2 _ | destruct (amr_regions _ _ _ REL q r1 H1) as (r2 & H2 & K2 & B2 & L2 & _) ]). exists r2. rewrite REGS. OSSVerify.Common.Lib.AndN.rsplit; auto; try congruence. lia. }
     assert (FRESH : forall a, xa <= a < xa + nd -> fresh_addr st0 a).
     { intros a Ha. eapply (fresh_addr_anti st0 stS); [| exact MREL0S|].
       - rewrite RS6, <- RS0. exact (mrel_reserved _ _ (er_mrel _ _ ER)).
       - split; [(let acv := fresh "ACV" in pose proof alloc_ceiling_val as acv); lia|]. eapply (ranges_free_sub _ xa nd); [exact XRF| lia| lia| lia]. }
     assert (HFP2 : forall a, malloc_fp st0 st2 lo (bv_unsigned sp) a -> malloc_fp st0 stF lo (bv_unsigned sp) a).
-    { intros a Ha. eapply malloc_fp_mono; [| exact Ha]. intros q rq Hq. exists rq. split; [apply (proj1 (HOLD q rq Hq))|]. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto. lia. }
+    { intros a Ha. eapply malloc_fp_mono; [| exact Ha]. intros q rq Hq. exists rq. split; [apply (proj1 (HOLD q rq Hq))|]. OSSVerify.Common.Lib.AndN.rsplit; auto. lia. }
     (* [comment removed for export] *)
     assert (OLDW : forall q rq off, (s_regions st2) !! q = Some rq -> r_kind rq = RKGroup -> 0 <= off < round_up_pg (r_len rq) ->
               m9 (wa (r_base rq + off)) = m3 (wa (r_base rq + off))).
@@ -1212,7 +1214,7 @@ Proof using A1 AR AUX CLO ER FIT HK LO MR RQ SC TP.
     split; [exact MRF|]. split; [exact TKF|]. split; [exact UAF|]. split; [exact PE09|].
     split. { split.
       - intros q rq Hq. rewrite <- REG1 in Hq. (first [ pose proof ((amr_regions _ _ _ REL q rq Hq)) as dR_33; dex1 dR_33 as r'; dand5 dR_33 as H' K' B' L' _ | pose proof ((amr_regions _ _ _ REL q rq Hq)) as dR_33; dand6 dR_33 as r' H' K' B' L' _ | destruct (amr_regions _ _ _ REL q rq Hq) as (r' & H' & K' & B' & L' & _) ]).
-        exists r'. split; [apply (proj1 (HOLD q r' H'))|]. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto.
+        exists r'. split; [apply (proj1 (HOLD q r' H'))|]. OSSVerify.Common.Lib.AndN.rsplit; auto.
       - rewrite PF6, NRT. pose proof (amr_next_rid _ _ _ REL) as NX1. pose proof (tr_next _ _ _ TR) as NX0. subst rid. rewrite NRS. lia.
       - rewrite PF7, RST, (amr_reserved _ _ _ REL). apply (tr_reserved _ _ _ TR). }
     split. { unfold brk_link_ps in BL2 |- *. rewrite PF8, BRKT. destruct (c_brk (ctx st2)) as [| |brid boff] eqn:EB; auto.
@@ -1251,7 +1253,7 @@ Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Stdlib.micromega.Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope Z_scope.
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Zk Require F_sy88u MRep MRepAux F_mm4hw RAlllfc RF_mx3o Malllim.

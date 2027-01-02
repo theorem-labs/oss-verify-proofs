@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: the generic part of proofs/cgif/cgif_file_fuzzer/lib/A/ACja.v for libreac/fuzz_scene's program walk, over fuzz_scene's listing. Image objects follow fuzz_scene.asan-ubsan: the GOT word of the shadow-base cell is object 1 (atom 242), the GOT word of the side-stack flag is object 0 (atom 241), the shadow-base cell is object 16 (atom 257) and the side-stack flag cell is object 17 (atom 258), so img_factsF and img_hull_factsF give E240 E241 E242 E257 E258 and Hob241 Hob242 Hob257 Hob258, keptFL keeps those four regions, and aconstsF rewrites with PALib's pal_got_shadow, pal_cell and SceneFrame's palf_got_uar. awrFL, keptFL, fs_roF and fs_rwF keep the walks' atoms for the own side-stack frame (516), its shadow (529), the realigned stack (60) and the stack (2), for any frame class; stack bounds compute the walk's own STK constant; cgif's case for its 40-byte FRAME block (atom 11) is left out, and awrFL_with/keptFL_with take a tactic for a walk's own head regions. Module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: copied by path from a Theorem Labs lane's proofs/libreac/fuzz_grant/lib/A/Prog/GrantACja.v (a working branch) for libreac/fuzz_scene's program walk; the module path and the listing's names changed. The image objects follow fuzz_scene.asan-ubsan (sha256 e98b1ed286c1aa5c3d558cb2069011d2413d58b2122f741531364382a528833f): the GOT word of the shadow-base cell is object 1 (atom 242), the GOT word of the use-after-return flag is object 0 (atom 241), the shadow-base cell is object 16 (atom 257) and the flag cell is object 17 (atom 258). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -13,14 +14,14 @@ From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import
 YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0s.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import
 YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01 YP0i YCbn.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YN3v YI04 YI09 YI08 YI0s.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YCbq.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import Reusable.YCbq.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import YCkd.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import PaRun PaShadow SceneSyms SceneList ScenePa.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import A.Prog.YCkd.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import A.Prog.PaRun A.Prog.PaShadow AU.Prog.SceneSyms AU.Prog.SceneList AU.Prog.ScenePa.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import PaJournal ScenePaLib YC1g YC1h YC81 YC4b SceneFrame YC45.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import SceneBase.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import SceneACjr ACj1.

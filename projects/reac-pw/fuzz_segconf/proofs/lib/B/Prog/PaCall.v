@@ -6,6 +6,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_command/lib/A/Prog/PaCall.v for reac-pw/fuzz_segconf's image A (fuzz_segconf.asan): module paths; csym -> ssym; CmdSyms, CmdPa -> SegSyms, SegPa. *)
 (* Modified by Theorem Labs, 2026-10: copied from lib/A/Prog/PaCall.v for fuzz_segconf.asan-ubsan: module paths. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -13,7 +15,7 @@ BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0s.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP01 YP0i YCbn.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YI04.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK04 YA0i.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YA0n YA0o YCbm YA0q.
@@ -38,7 +40,7 @@ Variable B : asyms.
 Hypothesis LAWS : AR_laws segs B.
 Hypothesis segs_low : forall a, in_img segs a -> 0 <= a < kLowMemEnd.
 (* cgif's YC85 proves this composition clause by clause. The core's journal change
-   adapted the same composition in the core (lib/Reusable/YCbq.v:784 ajournal_sub): a byte of the inner call's
+   adapted the same composition in the core (lib/Reusable/YCbq.v:1084 ajournal_sub): a byte of the inner call's
    footprint must lie in a heap block of the state at the call (or in a block the outer call made), because the
    journal no longer keeps footprint bytes in the image or at or above alloc_ceiling. This lemma is that one, under
    cgif's name, so the call rules below compose exactly as the core does. *)

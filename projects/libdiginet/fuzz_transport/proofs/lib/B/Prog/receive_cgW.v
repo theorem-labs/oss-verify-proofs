@@ -22,7 +22,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import
 receive_seg_head receive_seg_cpy receive_seg_opb receive_seg_rf receive_seg_poll receive_seg_mrx receive_seg_set
 receive_seg_srf receive_seg_inv.
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 
 (* The statement of lib/B/Prog/receive_cg.v. *)
 Theorem transport_receive_cg_holds :

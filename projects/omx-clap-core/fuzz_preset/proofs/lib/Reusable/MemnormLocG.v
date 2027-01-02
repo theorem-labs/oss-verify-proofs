@@ -1,9 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: copied from proofs/omx-clap-core/fuzz_preset/lib/Reusable/MemnormLocG.v, with its module paths changed. *)
-(* copy of cgif/cgif_file_fuzzer lib/MemnormLocG.v (file sha256 2c1064554072; donor not released); do not edit. Only this line is added, the module prefix OSSVerify.Proofs.cgif.cgif_file_fuzzer.lib is this unit's OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable, and line 3 rewords the donor's citation of its brief as the internal file CALLEE-BRIEF.md. *)
+(* copy of cgif/cgif_file_fuzzer lib/MemnormLocG.v (file sha256 2c1064554072; donor not released); do not edit. Only this line is added, the module prefix OSSVerify.Proofs.cgif.cgif_file_fuzzer.lib is this unit's OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable, and line 3 rewords the donor's citation of its brief as the internal working note, not in this delivery. *)
 (* Theorem Labs, 2026-10 (task MEMNORM, callee add-ons): the image-free part of the location lemmas for the memnorm
-   keeps (brief: the internal file CALLEE-BRIEF.md).  rule 24: no function proved (kind: generic lemmas).
+   keeps (brief: the internal working note, not in this delivery).  rule 24: no function proved (kind: generic lemmas).
 
    Over any segment list [segs] (an instance takes its own: cgif_file tfibsegs / im_segs, preset its own), no image
    constant:

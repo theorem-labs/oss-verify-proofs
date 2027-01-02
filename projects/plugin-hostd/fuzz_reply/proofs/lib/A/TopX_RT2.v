@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/TopX_RT2.v, with its module paths changed; 16 of its 58 lines of code are new or changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* top_x group RT (TOPX-OWNERS.md (sha256 bb821fae800d; internal record)), the row lib/A/TopX_RT.v left
+(* top_x group RT (a working note, not in this delivery (sha256 bb821fae800d; internal record)), the row lib/A/TopX_RT.v left
    open: A's top_x (W_LLVMFuzzerTestOneInput_top_x.v at integ)
      ASTRNLEN_x (top_x.v:264) : et_strnlen_spec_x TfibB ARX 0x10350 0x10370 (SIGMA WS_strnlen)
    PROVED at the instance ARX_rt (TopX_RT.v's verbatim copy of top_x.v:125-126's ARX:

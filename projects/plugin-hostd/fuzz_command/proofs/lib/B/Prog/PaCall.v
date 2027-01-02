@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: afree04_sub, afree_null04_sub and amalloc04_sub follow the 04 rules and no longer take In (call_trace0 ...) (as_universe B). *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YC85.v; ajournal_sub_tok is the core's ajournal_sub after the core's journal change (an inner footprint byte lies in a heap block), cl_callS takes that form, and aj_intrin_atS takes the core aj_intrin_at's premise for footprint writes to the program's statics or the caller's stack; the call rule cl_callS and the 04 call lemmas over fuzz_command's listing (csym, CmdPa), from this tree's C5 conversion (the trace premise removed from afree04_sub, afree_null04_sub and amalloc04_sub); module paths. *)
 (* Modified by Theorem Labs, 2026-10: copied from lib/A/Prog/PaCall.v for fuzz_command.asan-ubsan: module paths. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -11,7 +12,7 @@ BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP01 YP0i YCbn.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YI04.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG0v.

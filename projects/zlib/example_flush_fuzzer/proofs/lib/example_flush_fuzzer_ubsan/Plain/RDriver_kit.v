@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma empty_cells_init, which no proof uses, is taken out. *)
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Run.
@@ -11,7 +12,9 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.P
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Malloc Require Import MallocBlocks MallocTree MallocHINV Malloc_iface.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Plain Require Import RMallocRep RMallocTree RMalloc_iface Harness_iface RDriver_iface.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Plain Require RMalloc_ifaceP.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import Prelim STree Malloc Monad Stdio Driver Prog.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import Prelim.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import Malloc Monad Stdio Driver Prog.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Plain Require Import RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
@@ -232,9 +235,6 @@ Section InitFacts.
 
   Lemma dso_cell_init : rw_cells psegs m 0x2a3f0 [C8 (Z_to_bv 64 0x2a3f0)].
   Proof. pimg_chunk0 NONE m 0x2a3f0 [C8 (Z_to_bv 64 0x2a3f0)] H. exact H. Qed.
-
-  Lemma empty_cells_init : rw_cells psegs m PEMPTY [CB 16 (repeat (Z_to_bv 8 0) 16)].
-  Proof. unfold PEMPTY. pimg_chunk0 NONE m 0x3a660 [CB 16 (repeat (Z_to_bv 8 0) 16)] H. exact H. Qed.
 
   Lemma stderr_file0_init : stderr_file0 m.
   Proof.

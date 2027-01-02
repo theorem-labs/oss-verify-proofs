@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (one start state per CONFIG_RSEQ value, and the run's whole input with its mmap base, launch facts, group id and channel reader). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 From OSSVerify.Proofs.spirv_tools.spvtools_binary_parser_fuzzer.lib Require BvWfKernel.
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -46,7 +47,7 @@ Section XAll.
   (* LPS #38: [AsanInit]'s Section takes the run's whole input, the ELF entry as an
      [N] and the mmap base; [AsanNodesStartXInit] mirrors it, and its
      [init_x_sound_*] discharge the launch facts rather than [entry_stack_fits].
-     Arities measured, not guessed, in two earlier farm rounds on the image
+     Arities measured, not guessed, in two earlier build-cluster rounds on the image
      sha256:2c6b6db8...e590fe. *)
   Variable apc : N.
   Variable sp : word.

@@ -15,13 +15,13 @@
    parameters, and each image's addresses live in its own table, lib/A/Rt/StackMalloc8Tbl.v and
    lib/AU/Rt/StackMalloc8Tbl.v (PC_POISON_SHADOW, PC_MEM_TO_SHADOW), measured there. The measurement record,
    with every address, the disassembly it comes from and the relocation finding it guards against ("the
-   460-byte trap"), is REF-12.md (sha256 d6c9cd99702f; internal record) and PORT.md (sha256 198a41e7fad7; internal record).
+   460-byte trap"), is a working note, not in this delivery (sha256 d6c9cd99702f; internal record) and PORT.md (sha256 198a41e7fad7; internal record).
 
    What the summaries need from AR, and why AR is the only state premise (MEASURED, from the disassembly):
    - PoisonShadow reads start-up constant cells: the shadow-offset cell, kHighMemEnd, kMidMemBeg / kMidMemEnd,
      can_poison_memory, clear_shadow_mmap_threshold and the REAL(memset) pointer. MemToShadow reads the shadow
      offset and the same kHighMemEnd / kMidMem* cells. They are start-up facts, so they come from AR's
-     constant-cell list; a Theorem Labs lane's review (21:10Z, CLASS8-REVIEW.md) makes keeping exactly these cells in the
+     constant-cell list; a Theorem Labs lane's review (21:10Z, a working note, not in this delivery) makes keeping exactly these cells in the
      relocated list a CONDITION of the port. While that list is not trustworthy on the dry-run tree, a Theorem Labs lane states
      them as named Section hypotheses of ITS proof, which is why they do not appear in these statements.
    - the value premise 0 <= v < 256 with v <> 0 reaches the can_poison_memory test; v = 0 (the stack-malloc call)
@@ -57,7 +57,7 @@ Variable B : asyms.
    live at `pc`.
 
    The frame premises (0 <= cid <= 10, 0 <= pos < fs_frames cid, the range inside frame (cid, pos)) are what makes
-   "AR kept" true: AR puts NO value on the shadow of a fake frame, live or free (CLASS8-DESIGN.md section 2:
+   "AR kept" true: AR puts NO value on the shadow of a fake frame, live or free (a working note, not in this delivery, section 2:
    am_shadow constrains heap chunks and fa_poison_ranges only, am_zshadow the real stack and the static ranges, and
    a live frame's shadow is client while a free frame's shadow is aowned but unconstrained). The statement does NOT
    ask the frame to be live, because the two call sites differ:

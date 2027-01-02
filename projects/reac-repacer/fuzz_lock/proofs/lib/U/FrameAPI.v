@@ -7,10 +7,11 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/Prog/CF/SRCF.v, with its module paths changed; 71 of its 89 lines of code are new or changed and 164 lines of the source are left out. *)
 (* Modified by Theorem Labs: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/FrameAPI.v for reac-repacer/fuzz_lock; the unit links no calloc: frame_plain binds ms_calloc B = None; the RELRO list is the unit image's; addresses moved by symbol and offset; module path OSSVerify.Proofs.reac_repacer.fuzz_lock.lib. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
 From Stdlib Require Import ZArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YK11 YM05 YO0f YO0d YO09 YL0g YL0i YI14 YI16 YL01.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import Contract.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YK11 YM05 YO0f YO0d YO09 YL0g YL0i YI14 YI16 YL01.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib Require Import Contract.
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Lib Require Mem.
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import Img0.
 From OSSVerify.reac_repacer.fuzz_lock Require Statements.

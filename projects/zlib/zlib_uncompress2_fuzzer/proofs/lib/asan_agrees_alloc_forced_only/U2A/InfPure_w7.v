@@ -1,10 +1,20 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/U2A/InfPure_w7.v, SHA-256
+   64c8fff99fbf38ffcc245c0c932a37abfcbc1bdbd283bffbfac129e290aa00e0; loads name the new library's files; tactic settings
+   that came from other files are Local lines; names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Import ZIface InflateState InflateInv.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require ZIface
+  InflateState InflateInvTabAndInflateInv.
+Import ZIface InflateState InflateInvTabAndInflateInv.InflateInv.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK Require Import IDefs.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require Import InfPure.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require
+  InfPure_entryAnd3More.
+Import InfPure_entryAnd3More.InfPure.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -31,30 +41,9 @@ Lemma pow2_pos : forall k, 0 <= k -> 0 < 2 ^ k.
 Proof. intros. apply Z.pow_pos_nonneg; lia. Qed.
 Lemma pow2_le : forall a b, 0 <= a <= b -> 2 ^ a <= 2 ^ b.
 Proof. intros. apply Z.pow_le_mono_r; lia. Qed.
-Lemma pow2_15 : forall k, 0 <= k <= 15 -> 1 <= 2 ^ k <= 32768.
-Proof. intros k Hk. split; [pose proof (pow2_pos k ltac:(lia)); lia | change 32768 with (2 ^ 15); apply pow2_le; lia]. Qed.
 Lemma pow2_48 : forall k, 0 <= k <= 48 -> 1 <= 2 ^ k <= 281474976710656.
 Proof. intros k Hk. split; [pose proof (pow2_pos k ltac:(lia)); lia | change 281474976710656 with (2 ^ 48); apply pow2_le; lia]. Qed.
-Lemma pow2_add8 : forall k, 0 <= k -> 2 ^ (k + 8) = 256 * 2 ^ k.
-Proof. intros. rewrite Z.pow_add_r by lia. change (2 ^ 8) with 256. lia. Qed.
 
-Lemma land_ones_range : forall a k, 0 <= k -> 0 <= Z.land a (2 ^ k - 1) < 2 ^ k.
-Proof.
-  intros a k Hk. replace (2 ^ k - 1) with (Z.ones k) by (unfold Z.ones; rewrite Z.shiftl_1_l; lia).
-  rewrite Z.land_ones by exact Hk. apply Z.mod_pos_bound. apply Z.pow_pos_nonneg; lia.
-Qed.
-Lemma land_mask_r : forall x k, 0 <= k -> 0 <= Z.land x (2 ^ k - 1) < 2 ^ k.
-Proof. intros. apply land_ones_range. assumption. Qed.
-Lemma land_mask_l : forall x k, 0 <= k -> 0 <= Z.land (2 ^ k - 1) x < 2 ^ k.
-Proof. intros. rewrite Z.land_comm. apply land_ones_range. assumption. Qed.
-Lemma srl_hold : forall hold bits k, 0 <= hold < 2 ^ bits -> 0 <= bits <= 63 -> 0 <= k <= 63 ->
-  Z.shiftr (hold mod 18446744073709551616) (k mod 64) = hold / 2 ^ k.
-Proof.
-  intros hold bits k Hh Hb Hk.
-  assert (2 ^ bits <= 2 ^ 63) by (apply pow2_le; lia).
-  rewrite (Z.mod_small k 64) by lia. rewrite Z.mod_small by (change 18446744073709551616 with (2 * 2 ^ 63); lia).
-  apply Z.shiftr_div_pow2. lia.
-Qed.
 Lemma hold_shr_bound : forall hold bits k, 0 <= hold < 2 ^ bits -> 0 <= k <= bits ->
   0 <= hold / 2 ^ k < 2 ^ (bits - k).
 Proof.
@@ -62,41 +51,6 @@ Proof.
   split; [apply Z.div_pos; lia|].
   apply Z.div_lt_upper_bound; [lia|]. rewrite <- Z.pow_add_r by lia. replace (k + (bits - k)) with bits by lia. lia.
 Qed.
-Lemma shl_byte : forall b s, 0 <= b < 256 -> 0 <= s <= 63 -> Z.shiftl b (s mod 64) = b * 2 ^ s.
-Proof. intros b s Hb Hs. rewrite (Z.mod_small s 64) by lia. rewrite Z.shiftl_mul_pow2 by lia. reflexivity. Qed.
-Lemma hold_pull1 : forall hold bits b, 0 <= hold < 2 ^ bits -> 0 <= bits -> 0 <= b < 256 ->
-  0 <= b * 2 ^ bits /\ 0 <= hold + b * 2 ^ bits < 2 ^ (bits + 8).
-Proof.
-  intros hold bits b Hh Hbits Hb. rewrite Z.pow_add_r by lia. change (2 ^ 8) with 256.
-  pose proof (pow2_pos bits Hbits). nia.
-Qed.
-Lemma shiftl_2 : forall x, Z.shiftl x (2 mod 64) = 4 * x.
-Proof. intros. rewrite Z.shiftl_mul_pow2 by lia. change (2 ^ (2 mod 64)) with 4. lia. Qed.
-Lemma zext32_shift30 : forall x, 0 <= x < 4294967296 ->
-  Z.shiftr (Z.shiftl x 32 mod 18446744073709551616) (30 mod 64) = 4 * x.
-Proof.
-  intros x Hx. change (30 mod 64) with 30. rewrite Z.shiftl_mul_pow2, Z.shiftr_div_pow2 by lia.
-  rewrite Z.mod_small by (change (2 ^ 32) with 4294967296; lia).
-  change (2 ^ 32) with (4 * 2 ^ 30). rewrite Z.mul_assoc, Z.div_mul by lia. lia.
-Qed.
-Lemma shiftl_1_pow : forall k, 0 <= k -> Z.shiftl 1 k = 2 ^ k.
-Proof. intros. rewrite Z.shiftl_1_l. reflexivity. Qed.
-Lemma land_255_id : forall x, 0 <= x < 256 -> Z.land x 255 = x.
-Proof. intros x Hx. change 255 with (Z.ones 8). rewrite Z.land_ones by lia. apply Z.mod_small. lia. Qed.
-Lemma land_le_l : forall a b, 0 <= a -> Z.land a b <= a.
-Proof.
-  intros a b Ha.
-  assert (D : Z.land (Z.ldiff a b) (Z.land a b) = 0).
-  { apply Z.bits_inj'. intros n Hn. rewrite Z.land_spec, Z.ldiff_spec, Z.land_spec, Z.bits_0.
-    destruct (Z.testbit a n), (Z.testbit b n); reflexivity. }
-  pose proof (Z.add_nocarry_lxor _ _ D) as E. rewrite (Z.lxor_lor _ _ D), Z.lor_ldiff_and in E.
-  assert (0 <= Z.ldiff a b) by (apply Z.ldiff_nonneg; left; exact Ha). lia.
-Qed.
-Lemma land_range_r : forall a b, 0 <= b -> 0 <= Z.land a b <= b.
-Proof. intros a b Hb. split; [apply Z.land_nonneg; lia | rewrite Z.land_comm; apply land_le_l; lia]. Qed.
-
-Lemma shiftl_3 : forall x, Z.shiftl x (3 mod 64) = 8 * x.
-Proof. intros. rewrite Z.shiftl_mul_pow2 by lia. change (2 ^ (3 mod 64)) with 8. lia. Qed.
 
 Definition bad_ofP (st : ist) : ist :=
   IST BAD (t_last st) (t_flags st) (t_cin st) (t_cout st) (t_hold st) (t_bits st) (t_out st) (t_ret st)
@@ -398,13 +352,6 @@ Proof.
   destruct st as [mode last flags cin cout hold bits out ret length offset extra lc dc lb db ncode nlen ndist shave nx whave wnext].
   icx_cbn. subst mode.
   assert (X : LENEXT = LENEXT -> extra <= 15 /\ 1 <= length /\ length <= 32768) by mode_get Mo. exact (X eq_refl).
-Qed.
-Lemma sinv_dist_facts : forall cx st lf cf, sinv cx st lf cf -> t_mode st = DIST -> 1 <= t_length st /\ t_length st < 65536.
-Proof.
-  intros cx st lf cf (R & W & P & Mo) Hm. destruct cx as [u p q n ob osz w cin0 cout0 W0 K0 zc].
-  destruct st as [mode last flags cin cout hold bits out ret length offset extra lc dc lb db ncode nlen ndist shave nx whave wnext].
-  icx_cbn. subst mode.
-  assert (X : DIST = DIST -> 1 <= length /\ length < 65536) by mode_get Mo. exact (X eq_refl).
 Qed.
 Lemma sinv_distext_facts : forall cx st lf cf, sinv cx st lf cf -> t_mode st = DISTEXT ->
   t_extra st <= 15 /\ 1 <= t_length st /\ t_length st < 65536 /\ t_offset st < 65536.

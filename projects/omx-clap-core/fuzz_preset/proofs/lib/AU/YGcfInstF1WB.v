@@ -1,6 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10-31: the ALLOCATE part of lib/AU/YGcfInstF1WB.v at a working branch
    (round 6g; build of record the internal file zf-fuzz-preset.build-20261030T181859Z.log), relocated onto round
    misstop-3c with the same names and proof texts: the depot field that preset's B' Allocate top
@@ -121,8 +124,8 @@ End h.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
 (* 6. The field at the layer's walk relation YGcfInstBase.ARXq_cf B IOK Hp and universe U_cf B (U_cf B is cf_tr_ok B
-   by definition, YGcfInstBase.v:598): the text of lib/AU/AllocGtopPresetMB.v's hypothesis HDEP.  ARXq_cf's first
-   conjunct is ARX_cf (YGcfInstBase.v:481-483), whose second conjunct is ARcf (YGcfInstBase.v:68-70).  Then closed at
+   by definition, YGcfInstBase.v:601): the text of lib/AU/AllocGtopPresetMB.v's hypothesis HDEP.  ARXq_cf's first
+   conjunct is ARX_cf (YGcfInstBase.v:483-485), whose second conjunct is ARcf (YGcfInstBase.v:71-73).  Then closed at
    B''s symbol record YD2l.TfibB.                                                                                  *)
 Section rec.
 Variable B : asyms.

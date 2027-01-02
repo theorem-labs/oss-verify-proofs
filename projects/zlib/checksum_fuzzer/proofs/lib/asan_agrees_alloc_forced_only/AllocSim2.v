@@ -1,4 +1,10 @@
-(** * Common.AllocSim2 — mixed-allocator equivalence glue.
+(* Copyright (c) 2026 Theorem Labs, PBC *)
+(* SPDX-License-Identifier: MIT *)
+(* Modified by Theorem Labs, 2026-11: its module paths changed; from linux-process-semantics theories/Common/AllocSim2.v at fb0c460ce74d *)
+(* Modified by Theorem Labs, 2026-12: in this library, its Require sentences load AS/CatSim.v, AS/ExitSim.v and AS/SimInv.v in place of CatSim.v, ExitSim.v and SimInv.v, which are deleted; each AS/ file differs from the deleted file of the same name only in a comment and, for CatSim and ExitSim, in loading the AS/ files of this group. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken; 1 comment is reworded. *)
+(** * AllocSim2 — mixed-allocator equivalence glue.
 
     TRUST BOUNDARY: shared proof library, not the trusted specification.
     Image-INDEPENDENT.
@@ -17,12 +23,22 @@
 From Stdlib Require Import NArith ZArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence OmniEquivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run OmniRun.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only Require Import SimInv ExitSim PropExec CatSim CatExec AllocSim MmapSim.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AsanTraceLemmas_Writes.
+Import AsanTraceLemmas_Writes.SimInv AsanTraceLemmas_Writes.ExitSim.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only Require Import PropExec.
+Import AsanTraceLemmas_Writes.CatSim.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only Require WalkBasicsAndTraceLemmas_SeqExec
+  TraceLemmas_MmapAndAllocSim.
+Import WalkBasicsAndTraceLemmas_SeqExec.CatExec
+  TraceLemmas_MmapAndAllocSim.AllocSim
+  TraceLemmas_MmapAndAllocSim.MmapSim.
 
 Import ListNotations.
 Open Scope bv_scope.
 
 (** The two-element outcome set of a fail/succeed allocator run. *)
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_noncert).
 Definition two_outcomes (bf : list (list byte)) (cf : word)
     (bs : list (list byte)) (cs : word)
     : (list (list byte) * word) -> Prop :=

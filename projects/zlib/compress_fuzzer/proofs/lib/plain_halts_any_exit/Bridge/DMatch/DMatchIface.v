@@ -1,7 +1,7 @@
 (** * Bridge.DMatch.DMatchIface — group M (deflate matching and window): the pair
     statements other groups use.
 
-    PAIR-GROUPS.md, group M.
+    A working note, not in this delivery, group M.
 
     Consumers: group D's dispatch, block
     driver and [deflate_stored] (D12, D8, D7, D13).

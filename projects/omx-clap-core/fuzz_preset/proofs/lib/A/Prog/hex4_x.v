@@ -5,12 +5,14 @@
 (* Modified by Theorem Labs, 2026-10: relocated to the #102 pin A' (asan 1be0f53d, unstripped twin bff8519bbe3e)
     (blob c77e46e7208d). hex4 is instruction-equal on A and A' (#102
    the internal file INSN-COMPARE-9e1283d1.md); alreloc frozen-c4338d099cfb8025 moved 0 numerals here. The walk's one image binding moved
-   from h-verbs-1's per-function listing PI_hex4 (lib/A/PAImg_leaves.v, generated at d83eb25d, no A' twin) to the
+   from a Theorem Labs lane's per-function listing PI_hex4 (lib/A/PAImg_leaves.v, generated at d83eb25d, no A' twin) to the
    #102 listing of record PI_prog_A (PAImg_prog.v 505a51ff7d08): the leaves names were renamed to its names, and
    hex4_A_pc states the entry as the listing's pa_sigma, since A_TEXT of a whole-program listing is the program base
    (A_prog_base), not hex4's entry. A_OBJ 0 / A_OBJ 12 are the shadow-base GOT word / cell in every listing
    (YC1fP.v:319-331). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -34,6 +36,8 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition HEX4_A : Z := A_prog_sigma AS_hex4.
 Definition GOT_SHADOW_A : Z := A_prog_val (A_OBJ 0).
 Definition SHADOW_CELL_A : Z := A_prog_val (A_OBJ 12).

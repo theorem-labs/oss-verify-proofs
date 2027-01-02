@@ -2,8 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD26.v, with its module paths changed and its addresses moved to libreac/fuzz_knock's ASan build; AB1v's tfibsegs is A/AWalkFw0.v's; the steps that use AD1y's image bounds unfold YImgTop.IMG_TOP before their arithmetic. *)
-(* Modified by Theorem Labs, 2026-10: derived from lib/A/AD26.v of this library by derive_y.py: module names A.Axyz -> AU.Yxyz, addresses moved from libreac/fuzz_knock's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/AD26.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
-(* Modified by Theorem Labs, 2026-10 (a Theorem Labs lane, rev6b): the first malloc's continuation takes top_ok across acall_post's grow-then-le layout clause through YD1v's top_ok_gle; no statement changed. *)
+(* Modified by Theorem Labs, 2026-10: derived from lib/A/AD26.v of this library: module names A.Axyz -> AU.Yxyz, addresses moved from libreac/fuzz_knock's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/AD26.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
+(* Modified by Theorem Labs, 2026-10 (a Theorem Labs lane): the first malloc's continuation takes top_ok across acall_post's grow-then-le layout clause through YD1v's top_ok_gle; no statement changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed img_sub_oom1, EL, EL0, EL6, rd0_run, wvb_fds' and 5 more; added efn, same_io_rdr, wvb_rdr'); cs_ok's channel-reader field co_rdr, proved at the launch and carried to the fdchan sites. *)
 From OSSVerify.Proofs.libreac.fuzz_knock.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.libreac.fuzz_knock.lib.Reusable Require YImgTop.

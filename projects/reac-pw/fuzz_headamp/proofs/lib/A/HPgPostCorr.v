@@ -26,6 +26,8 @@
    into t0 on both arms of the byte (`ld t0,0xf0(s1)` 0x82dcc / 0x82de8, where role keeps pp in s11), so the store
    address pp + off + kk is aliased through the atom of that cell (atom 36) instead of s11's. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac-pw/fuzz_headamp image A (fuzz_headamp.asan, pinned sha256
    f3e0669d2819724922df0556b11c2dcd22d1e16fe7e0fe1535ce784b34436c47; addresses measured on the unstripped twin
    b5f352154c54a97c66fd92dfa228e8a854498f6cd313dba0107900546b043f9a): one turn of the corruption loop of
@@ -280,6 +282,8 @@ split; [exact Hin|]. split; [exact Hsuf'|]. split; [exact Hwf|]. split; [exact H
 split; [exact Hoff|]. split; [exact Hob | exact Hb7].
 Qed.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem w10_corr : hs_piece_W10_corr_stmt rsegs B MT.
 Proof.
 unfold hs_piece_W10_corr_stmt. intros cx POST rest kk Hst HR1 HRT.

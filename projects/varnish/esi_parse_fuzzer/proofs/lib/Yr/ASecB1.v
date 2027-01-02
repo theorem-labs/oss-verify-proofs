@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -139,7 +141,7 @@ Context {Clg : Ceiling}.
   Proof.
     (first [ pose proof ((img_rw_bytes v 0x137620 1 ltac:(lia) ltac:(lia))) as dR_3; dex1 dR_3 as bs; destruct dR_3 as [L R] | pose proof ((img_rw_bytes v 0x137620 1 ltac:(lia) ltac:(lia))) as dR_3; dand3 dR_3 as bs L R | destruct (img_rw_bytes v 0x137620 1 ltac:(lia) ltac:(lia)) as (bs & L & R) ]).
     destruct bs as [|b [|]]; cbn in L; try lia. exists b.
-    refine (rwc_rebytes _ _ _ _ _ _ R); cbn; [OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; exact I| reflexivity].
+    refine (rwc_rebytes _ _ _ _ _ _ R); cbn; [OSSVerify.Common.Lib.AndN.rsplit; exact I| reflexivity].
   Qed.
   (* [comment removed for export] *)
 
@@ -157,7 +159,7 @@ Context {Clg : Ceiling}.
   Proof.
     (first [ pose proof ((img_rw_bytes v (ASecComb.LMA + 64) 1 ltac:(ulma; lia) ltac:(ulma; lia))) as dR_6; dex1 dR_6 as bs; destruct dR_6 as [L R] | pose proof ((img_rw_bytes v (ASecComb.LMA + 64) 1 ltac:(ulma; lia) ltac:(ulma; lia))) as dR_6; dand3 dR_6 as bs L R | destruct (img_rw_bytes v (ASecComb.LMA + 64) 1 ltac:(ulma; lia) ltac:(ulma; lia)) as (bs & L & R) ]).
     destruct bs as [|b [|]]; cbn in L; try lia. exists b.
-    refine (rwc_rebytes _ _ _ _ _ _ R); cbn; [OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; exact I| reflexivity].
+    refine (rwc_rebytes _ _ _ _ _ _ R); cbn; [OSSVerify.Common.Lib.AndN.rsplit; exact I| reflexivity].
   Qed.
   Lemma sec_LSTA : exists (na nf ca mx : word) (bsl : list word),
     rw_cells rsegs v (ASecComb.LMA + 72) [C8 na; C8 nf; C8 ca; C8 mx; CB 512 (u64s bsl)] /\ length bsl = 64%nat.
@@ -166,7 +168,7 @@ Context {Clg : Ceiling}.
     destruct ws as [|na [|nf [|ca [|mx bsl]]]]; cbn in L; try lia.
     exists na, nf, ca, mx, bsl. split; [| lia].
     refine (rwc_rebytes _ _ _ _ _ _ R).
-    - cbn -[u64s]. rewrite u64s_length. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; first [exact I | lia].
+    - cbn -[u64s]. rewrite u64s_length. OSSVerify.Common.Lib.AndN.rsplit; first [exact I | lia].
     - cbn [map cells_bytes cbytes]. rewrite app_nil_r, CB8_bytes. reflexivity.
   Qed.
   Lemma sec_GST : exists (sta stm : word), rw_cells rsegs v (ASecComb.LSTAT + 16) [C8 sta; C8 stm].

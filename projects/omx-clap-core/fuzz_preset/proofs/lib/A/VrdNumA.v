@@ -3,6 +3,9 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumD.v, with its module paths and module names changed; 1378 of its 1493 lines of code are new or changed and 601 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/VrdNumEnd.v, with its module paths and module names changed; 40 of its 73 lines of code are new or changed and 1460 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; 14 commands that only wrote text are taken out. *)
+(* Modified by Theorem Labs, 2026-12: settings of lia that change no proof removed. *)
 (* fuzz_preset, slice S5b, lanes VnumG / A2NumP (worker a Theorem Labs lane): parse_value's NUMBER ARM in image A, assembled.
    rule 24: no function proved. rule 24: proves no function (kind: segment lemma).
    vrd_num_a_P is VrdNum.vrd_num_a_stmt_P: the arm with the GENERIC MEMORY INVARIANT P and its three laws
@@ -89,17 +92,3 @@ End a.
 
 (* the axiom audit of the number arm's top lemma and of the lane's new helper texts (the kit's cut re-fit, lane RValue),
    in the build log of record *)
-Print Assumptions vrd_num_a_P.
-Print Assumptions VrdNumTail.vrd_num_tail_P.
-Print Assumptions VrdRefJoinP.vrd_ref_join_P.
-Print Assumptions VrdNum.vrd_ref_join.
-Print Assumptions VrdNum.vrd_pv_post_sh_frame.
-Print Assumptions VrdNum.vrd_ncapR_frame.
-Print Assumptions VrdNum.vrd_frees_leaf.
-Print Assumptions VrdNum.vrd_frees_eof.
-Print Assumptions VrdNum.vrd_frees_cont.
-Print Assumptions VrdNum.vrd_zero_fo.
-Print Assumptions VrdNum.vrd_str_fo.
-Print Assumptions VrdNum.vrd_live_at0.
-Print Assumptions VrdPro.vrd_cur_entry_call.
-Print Assumptions VrdPro.vrd_disp_chain.

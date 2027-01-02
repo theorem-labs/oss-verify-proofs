@@ -1,31 +1,39 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 7 other modules in place of removed files with the same code; Reusable.YK0s and 17 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its Require sentences are grouped by folder. *)
+(* Modified by Theorem Labs, 2026-12: the symbolic step is the faster one of StepFast.v; a member of a short list is
+   found by steps along the list, not by intuition or tauto. *)
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM05 YL0i YL01 YI04.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Contract Img0 KindBGlue.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require MemNorm.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YM05 YL0i YL01 YI04.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import Contract KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Img0.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require MemNorm.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require MState Mem Frame Exec.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PjTree PjGrammar.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require PjRoundTrip.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjStruct.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import CrsNode.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import Ledger ReaderRes GIInit.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import check_reject_clean_starved_c CrsGlue.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import WriterSpec WriterApp WriterValue WriterAppFacts.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import CrsRoom.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import pj_parse_c fuzz_free_c pj_write_c PjWriteNeed.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require WriterRet snprintf_c put_c.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require CrsSegA CrsSegB strtod_c.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require fuzz_alloc_live_c fuzz_alloc_count_c fuzz_alloc_fail_c check_reject_clean_c.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require fuzz_alloc_ran_out_c LedgerCells fuzz_pick_c fuzz_pick.
-Module Mem := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.
-Module Frame := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Frame.
-Module Exec := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Exec.
-Module MState := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.MState.
-Module MemNorm := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.MemNorm.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjStruct CrsNode WriterSpec WriterApp
+  WriterValue WriterAppFacts.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import Ledger ReaderRes GIInit
+  check_reject_clean_starved_c CrsGlue CrsRoom pj_parse_c fuzz_free_c pj_write_c PjWriteNeed.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require WriterRet snprintf_c put_c CrsSegA CrsSegB strtod_c
+  fuzz_alloc_live_c fuzz_alloc_count_c fuzz_alloc_fail_c check_reject_clean_c fuzz_alloc_ran_out_c LedgerCells
+  fuzz_pick_c fuzz_pick.
+Module Mem := OSSVerify.Common.Lib.Mem.
+Module Frame := OSSVerify.Common.Lib.Frame.
+Module Exec := OSSVerify.Common.Lib.Exec.
+Module MState := OSSVerify.Common.Lib.MState.
+Module MemNorm := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.MemNorm.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Local Open Scope Z_scope.
 
 Definition crs_cap (t : jv) (p : bool) : Z := grow_cap 0 0 (piece_lens (wdpieces t p)).
@@ -98,9 +106,9 @@ Hypothesis DOCT : doc <> 0 -> json_read jr_strtod (zb tb) = Some t /\ pj_node (m
   Z.of_nat (length (wdoc t false)) + 1 < 2 ^ 24 /\ Z.of_nat (length (wdoc t true)) + 1 < 2 ^ 28 /\
   (depth t <= 32)%nat.
 Hypothesis CNT0 : cnt < 2 ^ 62 - 2 ^ 30.
-Hypothesis PARSE : forall fx : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @pj_parse_contract fx rc B API F.
-Hypothesis WRITE : forall fx : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @pj_write_need fx rc B API F KW.
-Hypothesis FREE : forall fx : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @fuzz_free_contract fx rc B API F.
+Hypothesis PARSE : forall fx : OSSVerify.Common.Reusable.YK11.FPState, @pj_parse_contract fx rc B API F.
+Hypothesis WRITE : forall fx : OSSVerify.Common.Reusable.YK11.FPState, @pj_write_need fx rc B API F KW.
+Hypothesis FREE : forall fx : OSSVerify.Common.Reusable.YK11.FPState, @fuzz_free_contract fx rc B API F.
 Hypothesis RES0 : rf_ok F A b.
 Hypothesis LED0 : ledger B L A mem Lam peak cnt (2 ^ 64 - 1).
 Hypothesis CELLS0 : rd_cells B mem.
@@ -169,7 +177,7 @@ Lemma crs_glob : forall a, alloc_statics a -> in_globals omx_G a.
 Proof.
   intros a Ha. unfold alloc_statics in Ha.
   destruct Ha as [H|[H|[H|H]]]; [exists G_LIVE, 8 | exists G_PEAK, 8 | exists G_COUNT, 8 | exists G_FAIL, 8];
-    (split; [cbn; tauto | lia]).
+    (split; [cbn; repeat (first [left; reflexivity | right]) | lia]).
 Qed.
 
 Lemma crs_statics_range : forall a, alloc_statics a -> G_FAIL <= a < G_COUNT + 8.
@@ -257,7 +265,7 @@ Proof.
   { intros a Ha.
     assert (Hg : in_globals omx_G a).
     { destruct Ha as [-> | ->]; [exists LedgerCells.GL_OWN_RAN_OUT, 8 | exists LedgerCells.GL_RAN_OUT, 8];
-        (split; [cbn; tauto | lia]). }
+        (split; [cbn; repeat (first [left; reflexivity | right]) | lia]). }
     destruct (HG a Hg) as (Hi & Hr & _ & He & Ho).
     apply (IM a Hi).
     - intros L0 A0 m0 md0 HM. exact (proj1 (Ho L0 A0 m0 md0 HM)).
@@ -454,7 +462,7 @@ Qed.
 Definition G0 : Z := crcs_growth (zb tb) took doc t.
 
 Definition crs_post (c' : config) : Prop :=
-  exists (fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState) L' A' regs' mem' md' Lam' peak',
+  exists (fx' : OSSVerify.Common.Reusable.YK11.FPState) L' A' regs' mem' md' Lam' peak',
     c' = mkCfg (@mkst fx' regs' (getr regs 1) mem' (seg_rom (ms_segs B))) md' /\
     frm_zero (@fp_csr fx') /\
     rpost B API (CRCS_K KW) L A regs mem md alloc_statics (fun _ _ => False) L' A' regs' mem' md' /\
@@ -464,7 +472,7 @@ Definition crs_post (c' : config) : Prop :=
     (doc <> 0 -> pj_node (ms_segs B) mem' (lin Lam') doc t D) /\
     exists bf, rf_ok F A' bf /\ Gp bf.
 
-Lemma crs_finish : forall (fx1 : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState) regsF mem1 md1 L1 A1 Lam1 peak1 b1,
+Lemma crs_finish : forall (fx1 : OSSVerify.Common.Reusable.YK11.FPState) regsF mem1 md1 L1 A1 Lam1 peak1 b1,
   CI0 L1 A1 mem1 md1 Lam1 peak1 (cnt + G0) (2 ^ 64 - 1) b1 G0 -> Permutation Lam1 Lam ->
   frm_zero (@fp_csr fx1) -> regs_preserved regs regsF -> Gp b1 ->
   crs_post (mkCfg (@mkst fx1 regsF (getr regs 1) mem1 (seg_rom (ms_segs B))) md1).
@@ -495,7 +503,7 @@ Qed.
 
 Lemma ci_callpre : forall L1 A1 mem1 md1 Lam1 peak1 cnt1 fail1 b1 g regs1 K1, 0 < size ->
   CI0 L1 A1 mem1 md1 Lam1 peak1 cnt1 fail1 b1 g -> 0 <= K1 -> 112 + K1 <= KK ->
-  spZ regs1 = SP - 112 -> getr regs1 4 = getr regs 4 -> OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0s.ret_ok (getr regs1 1) ->
+  spZ regs1 = SP - 112 -> getr regs1 4 = getr regs 4 -> OSSVerify.Common.Reusable.YK0s.ret_ok (getr regs1 1) ->
   call_pre_k B (aa_MR API) K1 L1 A1 regs1 mem1 md1 /\ st_init_done A1 = true /\
   Frame.stk (ms_segs B) mem1 (SP - KK) SP.
 Proof.
@@ -545,13 +553,13 @@ Definition PK : Z := pick (zb tb) took.
 Lemma crs_pick : 0 < took -> 0 <= PK < took.
 Proof. intros H. unfold PK, pick. rewrite (proj2 (Z.eqb_neq took 0)) by lia. apply Z.mod_pos_bound. lia. Qed.
 
-Lemma crs_call_parse : forall (fx1 : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState) regs1 mem1 (P : config -> Prop),
+Lemma crs_call_parse : forall (fx1 : OSSVerify.Common.Reusable.YK11.FPState) regs1 mem1 (P : config -> Prop),
   0 < size -> 0 < took ->
   CI L A mem1 md Lam peak cnt (cnt + PK) b 0 ->
-  spZ regs1 = SP - 112 -> getr regs1 4 = getr regs 4 -> OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0s.ret_ok (getr regs1 1) ->
+  spZ regs1 = SP - 112 -> getr regs1 4 = getr regs 4 -> OSSVerify.Common.Reusable.YK0s.ret_ok (getr regs1 1) ->
   getr regs1 10 = Z_to_bv 64 data -> getr regs1 11 = Z_to_bv 64 size ->
   getr regs1 12 = Z_to_bv 64 (SP - 112) -> frm_zero (@fp_csr fx1) ->
-  (forall (fx2 : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState) regs2 mem2 md2 L2 A2 Lam2 peak2 tr D',
+  (forall (fx2 : OSSVerify.Common.Reusable.YK11.FPState) regs2 mem2 md2 L2 A2 Lam2 peak2 tr D',
      crs_parse_left cnt (zb tb) took tr D' -> Z.of_nat (calls tr) = PK + 1 ->
      CI L2 A2 mem2 md2 Lam2 peak2 (cnt + (PK + 1)) (2 ^ 64 - 1) (rf_frees F (rf_run F b tr) D') (PK + 1) ->
      Permutation Lam2 Lam -> pj_zero (ms_segs B) mem2 (SP - 112) ->
@@ -657,7 +665,7 @@ Qed.
 
 Lemma ci_write : forall L1 A1 mem1 md1 Lam1 peak1 cnt1 fail1 b1 g regs1 K1 L' A' regs' mem' md' Lam' peak' cnt' fail' b' g',
   0 < size -> CI L1 A1 mem1 md1 Lam1 peak1 cnt1 fail1 b1 g -> 0 <= K1 -> 112 + K1 <= KK ->
-  spZ regs1 = SP - 112 -> getr regs1 4 = getr regs 4 -> OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0s.ret_ok (getr regs1 1) ->
+  spZ regs1 = SP - 112 -> getr regs1 4 = getr regs 4 -> OSSVerify.Common.Reusable.YK0s.ret_ok (getr regs1 1) ->
   regs_preserved regs1 regs' -> aa_MR API L' A' mem' md' -> WF A' -> bounded A' ->
   MemNorm.ro_agree (ms_segs B) mem' ->
   ledger B L' A' mem' Lam' peak' cnt' fail' -> rf_ok F A' b' ->
@@ -736,11 +744,11 @@ Proof.
   rewrite <- DLEN. destruct tb as [|c r]; [contradiction | cbn [length]; lia].
 Qed.
 
-Lemma crs_call_write : forall (fx1 : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState) regs1 mem1 md1 L1 A1 Lam1 peak1 cnt1 fail1 b1 g (p : bool)
+Lemma crs_call_write : forall (fx1 : OSSVerify.Common.Reusable.YK11.FPState) regs1 mem1 md1 L1 A1 Lam1 peak1 cnt1 fail1 b1 g (p : bool)
     (P : config -> Prop),
   doc <> 0 -> CI L1 A1 mem1 md1 Lam1 peak1 cnt1 fail1 b1 g -> Permutation Lam1 Lam ->
   WriterRet.wr_rooms F b1 (w0 cnt1 fail1) (wdpieces t p) ->
-  spZ regs1 = SP - 112 -> getr regs1 4 = getr regs 4 -> OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0s.ret_ok (getr regs1 1) ->
+  spZ regs1 = SP - 112 -> getr regs1 4 = getr regs 4 -> OSSVerify.Common.Reusable.YK0s.ret_ok (getr regs1 1) ->
   getr regs1 10 = Z_to_bv 64 doc -> getr regs1 11 = Z_to_bv 64 (if p then 1 else 0) -> frm_zero (@fp_csr fx1) ->
   (forall c', @pj_write_ret fx1 rc B API F KW L1 A1 regs1 mem1 md1 doc t D p Lam1 peak1 cnt1 fail1 b1 c' ->
      SR (ms_segs B) c' P) ->
@@ -788,15 +796,15 @@ Proof.
   apply Hnin. rewrite <- E. rewrite <- (P9 p0 n0 Hp0 Hp1). exact (cg_blk_of_user L1 A1 p0 n0 Hp1).
 Qed.
 
-Lemma crs_call_wfed : forall (fx1 : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState) regs1 mem1 md1 L1 A1 Lam1 peak1 cnt1 b1 g (p : bool)
+Lemma crs_call_wfed : forall (fx1 : OSSVerify.Common.Reusable.YK11.FPState) regs1 mem1 md1 L1 A1 Lam1 peak1 cnt1 b1 g (p : bool)
     (P : config -> Prop),
   doc <> 0 ->
   CI L1 A1 mem1 md1 Lam1 peak1 cnt1 (2 ^ 64 - 1) b1 g -> Permutation Lam1 Lam ->
   WriterRet.wr_rooms F b1 (w0 cnt1 (2 ^ 64 - 1)) (wdpieces t p) -> cnt1 + wN t p < 2 ^ 64 - 1 ->
-  spZ regs1 = SP - 112 -> getr regs1 4 = getr regs 4 -> OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0s.ret_ok (getr regs1 1) ->
+  spZ regs1 = SP - 112 -> getr regs1 4 = getr regs 4 -> OSSVerify.Common.Reusable.YK0s.ret_ok (getr regs1 1) ->
   getr regs1 10 = Z_to_bv 64 doc -> getr regs1 11 = Z_to_bv 64 (if p then 1 else 0) ->
   frm_zero (@fp_csr fx1) ->
-  (forall (fx2 : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState) regs2 mem2 md2 L2 A2 peak2 q,
+  (forall (fx2 : OSSVerify.Common.Reusable.YK11.FPState) regs2 mem2 md2 L2 A2 peak2 q,
      CI L2 A2 mem2 md2 ((q, crs_cap t p) :: Lam1) peak2 (cnt1 + wN t p) (2 ^ 64 - 1)
        (WriterRet.wfold F b1 (w0 cnt1 (2 ^ 64 - 1)) (wdpieces t p)) (g + wN t p) ->
      (forall p0 n0, In (p0, n0) (user_blocks A) -> (ptr_addr L p0, n0) <> (q - 16, crs_cap t p + 16)) ->
@@ -828,15 +836,15 @@ Proof.
   - exact (crs_new_blk L1 A1 mem1 md1 Lam1 peak1 cnt1 (2 ^ 64 - 1) b1 g _ _ HC Hnin).
 Qed.
 
-Lemma crs_call_wst : forall (fx1 : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState) regs1 mem1 md1 L1 A1 Lam1 peak1 cnt1 b1 g (p : bool) k
+Lemma crs_call_wst : forall (fx1 : OSSVerify.Common.Reusable.YK11.FPState) regs1 mem1 md1 L1 A1 Lam1 peak1 cnt1 b1 g (p : bool) k
     (P : config -> Prop),
   doc <> 0 ->
   CI L1 A1 mem1 md1 Lam1 peak1 cnt1 (cnt1 + k) b1 g -> Permutation Lam1 Lam ->
   0 <= k < wN t p -> WriterRet.wr_rooms F b1 (w0 cnt1 (cnt1 + k)) (wdpieces t p) -> cnt1 + k + 1 < 2 ^ 64 ->
-  spZ regs1 = SP - 112 -> getr regs1 4 = getr regs 4 -> OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0s.ret_ok (getr regs1 1) ->
+  spZ regs1 = SP - 112 -> getr regs1 4 = getr regs 4 -> OSSVerify.Common.Reusable.YK0s.ret_ok (getr regs1 1) ->
   getr regs1 10 = Z_to_bv 64 doc -> getr regs1 11 = Z_to_bv 64 (if p then 1 else 0) ->
   frm_zero (@fp_csr fx1) ->
-  (forall (fx2 : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState) regs2 mem2 md2 L2 A2 peak2,
+  (forall (fx2 : OSSVerify.Common.Reusable.YK11.FPState) regs2 mem2 md2 L2 A2 peak2,
      CI L2 A2 mem2 md2 Lam1 peak2 (cnt1 + (k + 1)) (2 ^ 64 - 1) (wstarve F b1 cnt1 (cnt1 + k) t p) (g + (k + 1)) ->
      regs_preserved regs1 regs2 -> getr regs2 10 = Z_to_bv 64 0 -> frm_zero (@fp_csr fx2) ->
      SR (ms_segs B) (mkCfg (@mkst fx2 regs2 (getr regs1 1) mem2 (seg_rom (ms_segs B))) md2) P) ->
@@ -871,12 +879,12 @@ Proof.
   destruct Hbr as [(_ & Hpk & _) | (_ & Hpk & _)]; rewrite Hpk; lia.
 Qed.
 
-Lemma crs_call_free : forall (fx1 : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState) regs1 mem1 md1 L1 A1 Lam1 peak1 cnt1 b1 g q k
+Lemma crs_call_free : forall (fx1 : OSSVerify.Common.Reusable.YK11.FPState) regs1 mem1 md1 L1 A1 Lam1 peak1 cnt1 b1 g q k
     (P : config -> Prop),
   0 < size ->
   CI L1 A1 mem1 md1 ((q, k) :: Lam1) peak1 cnt1 (2 ^ 64 - 1) b1 g ->
   (forall p0 n0, In (p0, n0) (user_blocks A) -> (ptr_addr L p0, n0) <> (q - 16, k + 16)) ->
-  spZ regs1 = SP - 112 -> getr regs1 4 = getr regs 4 -> OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0s.ret_ok (getr regs1 1) ->
+  spZ regs1 = SP - 112 -> getr regs1 4 = getr regs 4 -> OSSVerify.Common.Reusable.YK0s.ret_ok (getr regs1 1) ->
   getr regs1 10 = Z_to_bv 64 q ->
   (forall regs2 mem2 md2 L2 A2 Lam2,
      CI L2 A2 mem2 md2 Lam2 peak1 cnt1 (2 ^ 64 - 1) (rf_free F b1 (k + 16)) g -> Permutation Lam2 Lam1 ->
@@ -1007,7 +1015,7 @@ Ltac crs_inj E R pc m :=
   pose proof (f_equal ms_mem E) as EM; cbn [ms_regs ms_pc_val ms_mem MState.MS] in ER, EP, EM;
   subst R pc m; clear E.
 
-Lemma crs_kA : forall (fx1 : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState) regs1 pc mem1 md1 (Q : machine_state -> Prop) (P : config -> Prop),
+Lemma crs_kA : forall (fx1 : OSSVerify.Common.Reusable.YK11.FPState) regs1 pc mem1 md1 (Q : machine_state -> Prop) (P : config -> Prop),
   m_halted md1 = None -> m_vm_lazy md1 = [] ->
   Exec.evt rsegs Q (MState.MS (rmk regs1) (@fp_regs fx1) pc (@fp_csr fx1) None mem1 (seg_rom rsegs)) ->
   (forall ms', Q ms' -> exists R pc' m', ms' = MState.MS R (@fp_regs fx1) pc' (@fp_csr fx1) None m' (seg_rom rsegs)) ->
@@ -1024,7 +1032,7 @@ Proof.
   - exact HK.
 Qed.
 
-Lemma crs_k_s8 : forall (fx1 : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState) regs1 mem1 md1 L1 A1 Lam1 peak1 b1,
+Lemma crs_k_s8 : forall (fx1 : OSSVerify.Common.Reusable.YK11.FPState) regs1 mem1 md1 L1 A1 Lam1 peak1 b1,
   CI L1 A1 mem1 md1 Lam1 peak1 (cnt + G0) (2 ^ 64 - 1) b1 G0 -> Permutation Lam1 Lam -> Gp b1 ->
   BR regs1 -> B5 regs1 -> getr regs1 10 = Z_to_bv 64 0 -> frm_zero (@fp_csr fx1) ->
   SR (ms_segs B) (mkCfg (@mkst fx1 regs1 (Z_to_bv 64 0x13e64) mem1 (seg_rom (ms_segs B))) md1) crs_post.
@@ -1201,7 +1209,7 @@ Proof.
   - pose proof (bv_unsigned_in_range 64 f) as Hr. unfold bv_modulus in Hr. cbn in Hr. lia.
 Qed.
 
-Ltac crs_ret := unfold OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0s.ret_ok; apply bv_eq; vm_compute; reflexivity.
+Ltac crs_ret := unfold OSSVerify.Common.Reusable.YK0s.ret_ok; apply bv_eq; vm_compute; reflexivity.
 
 Ltac crs_brs HGr G2 G3 G4 G8 G9 G22 :=
   refine (conj _ (conj _ (conj _ (conj _ (conj _ _)))));
@@ -1267,7 +1275,7 @@ Proof.
   rewrite <- C5. exact HGd.
 Qed.
 
-Lemma crs_k_wst0 : forall (fx1 : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState) regs1 mem1 md1 L1 A1 Lam1 peak1,
+Lemma crs_k_wst0 : forall (fx1 : OSSVerify.Common.Reusable.YK11.FPState) regs1 mem1 md1 L1 A1 Lam1 peak1,
   doc <> 0 -> CI L1 A1 mem1 md1 Lam1 peak1 (cnt + g3) (cnt + g3 + kF) bD5 g3 -> Permutation Lam1 Lam ->
   BR regs1 -> B5 regs1 -> getr regs1 1 = Z_to_bv 64 0x13e64 ->
   getr regs1 10 = Z_to_bv 64 doc -> getr regs1 11 = Z_to_bv 64 0 -> frm_zero (@fp_csr fx1) ->
@@ -1293,7 +1301,7 @@ Proof.
     replace (g3 + kF + 1) with (g3 + (kF + 1)) by lia. exact HC2.
 Qed.
 
-Lemma crs_k_s7 : forall (fx1 : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState) regs1 mem1 md1 L1 A1 Lam1 peak1,
+Lemma crs_k_s7 : forall (fx1 : OSSVerify.Common.Reusable.YK11.FPState) regs1 mem1 md1 L1 A1 Lam1 peak1,
   doc <> 0 -> CI L1 A1 mem1 md1 Lam1 peak1 (cnt + g3) (2 ^ 64 - 1) bD5 g3 -> Permutation Lam1 Lam ->
   BR regs1 -> B5 regs1 -> DS regs1 -> getr regs1 20 = Z_to_bv 64 (cnt + g2) -> frm_zero (@fp_csr fx1) ->
   SR (ms_segs B) (mkCfg (@mkst fx1 regs1 (Z_to_bv 64 0x13e28) mem1 (seg_rom (ms_segs B))) md1) crs_post.
@@ -1332,7 +1340,7 @@ Proof.
   - exact FZ.
 Qed.
 
-Lemma crs_k_s6 : forall (fx1 : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState) regs1 mem1 md1 L1 A1 Lam1 peak1 q,
+Lemma crs_k_s6 : forall (fx1 : OSSVerify.Common.Reusable.YK11.FPState) regs1 mem1 md1 L1 A1 Lam1 peak1 q,
   doc <> 0 ->
   CI L1 A1 mem1 md1 ((q, crs_cap t false) :: Lam1) peak1 (cnt + g3) (2 ^ 64 - 1) bD4 g3 -> Permutation Lam1 Lam ->
   (forall p0 n0, In (p0, n0) (user_blocks A) -> (ptr_addr L p0, n0) <> (q - 16, crs_cap t false + 16)) ->
@@ -1374,7 +1382,7 @@ Proof.
       (crs_s4_rr regs' regs2 _ (crs_s4_rr regs1 regs' _ G20 RR1) RR) FZ).
 Qed.
 
-Lemma crs_k_wfed0 : forall (fx1 : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState) regs1 mem1 md1 L1 A1 Lam1 peak1,
+Lemma crs_k_wfed0 : forall (fx1 : OSSVerify.Common.Reusable.YK11.FPState) regs1 mem1 md1 L1 A1 Lam1 peak1,
   doc <> 0 -> CI L1 A1 mem1 md1 Lam1 peak1 (cnt + g2) (2 ^ 64 - 1) bD3 g2 -> Permutation Lam1 Lam ->
   BR regs1 -> B5 regs1 -> DS regs1 -> getr regs1 20 = Z_to_bv 64 (cnt + g2) -> getr regs1 1 = Z_to_bv 64 0x13e24 ->
   getr regs1 10 = Z_to_bv 64 doc -> getr regs1 11 = Z_to_bv 64 0 -> frm_zero (@fp_csr fx1) ->
@@ -1399,7 +1407,7 @@ Proof.
     rewrite E3. replace (cnt + (g2 + wN t false)) with (cnt + g2 + wN t false) by lia. exact HC2.
 Qed.
 
-Lemma crs_k_s5 : forall (fx1 : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState) regs1 mem1 md1 L1 A1 Lam1 peak1,
+Lemma crs_k_s5 : forall (fx1 : OSSVerify.Common.Reusable.YK11.FPState) regs1 mem1 md1 L1 A1 Lam1 peak1,
   doc <> 0 -> CI L1 A1 mem1 md1 Lam1 peak1 (cnt + g2) (2 ^ 64 - 1) bD3 g2 -> Permutation Lam1 Lam ->
   BR regs1 -> B5 regs1 -> DS regs1 -> getr regs1 10 = Z_to_bv 64 0 -> frm_zero (@fp_csr fx1) ->
   SR (ms_segs B) (mkCfg (@mkst fx1 regs1 (Z_to_bv 64 0x13dbc) mem1 (seg_rom (ms_segs B))) md1) crs_post.
@@ -1434,7 +1442,7 @@ Proof.
   - exact FZ.
 Qed.
 
-Lemma crs_k_wst1 : forall (fx1 : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState) regs1 mem1 md1 L1 A1 Lam1 peak1,
+Lemma crs_k_wst1 : forall (fx1 : OSSVerify.Common.Reusable.YK11.FPState) regs1 mem1 md1 L1 A1 Lam1 peak1,
   doc <> 0 -> CI L1 A1 mem1 md1 Lam1 peak1 (cnt + g1) (cnt + g1 + kT) bD2 g1 -> Permutation Lam1 Lam ->
   BR regs1 -> B5 regs1 -> DS regs1 -> getr regs1 1 = Z_to_bv 64 0x13dbc ->
   getr regs1 10 = Z_to_bv 64 doc -> getr regs1 11 = Z_to_bv 64 1 -> frm_zero (@fp_csr fx1) ->
@@ -1460,7 +1468,7 @@ Proof.
     replace (g1 + kT + 1) with (g1 + (kT + 1)) by lia. exact HC2.
 Qed.
 
-Lemma crs_k_s4 : forall (fx1 : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState) regs1 mem1 md1 L1 A1 Lam1 peak1,
+Lemma crs_k_s4 : forall (fx1 : OSSVerify.Common.Reusable.YK11.FPState) regs1 mem1 md1 L1 A1 Lam1 peak1,
   doc <> 0 -> CI L1 A1 mem1 md1 Lam1 peak1 (cnt + g1) (2 ^ 64 - 1) bD2 g1 -> Permutation Lam1 Lam ->
   BR regs1 -> B5 regs1 -> DS regs1 -> getr regs1 20 = Z_to_bv 64 (cnt + gP) -> frm_zero (@fp_csr fx1) ->
   SR (ms_segs B) (mkCfg (@mkst fx1 regs1 (Z_to_bv 64 0x13d2c) mem1 (seg_rom (ms_segs B))) md1) crs_post.
@@ -1499,7 +1507,7 @@ Proof.
   - exact FZ.
 Qed.
 
-Lemma crs_k_s3 : forall (fx1 : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState) regs1 mem1 md1 L1 A1 Lam1 peak1 q,
+Lemma crs_k_s3 : forall (fx1 : OSSVerify.Common.Reusable.YK11.FPState) regs1 mem1 md1 L1 A1 Lam1 peak1 q,
   doc <> 0 ->
   CI L1 A1 mem1 md1 ((q, crs_cap t true) :: Lam1) peak1 (cnt + g1) (2 ^ 64 - 1) bD1 g1 -> Permutation Lam1 Lam ->
   (forall p0 n0, In (p0, n0) (user_blocks A) -> (ptr_addr L p0, n0) <> (q - 16, crs_cap t true + 16)) ->
@@ -1541,7 +1549,7 @@ Proof.
       (crs_s4_rr regs' regs2 _ (crs_s4_rr regs1 regs' _ G20 RR1) RR) FZ).
 Qed.
 
-Lemma crs_k_wfed1 : forall (fx1 : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState) regs1 mem1 md1 L1 A1 Lam1 peak1,
+Lemma crs_k_wfed1 : forall (fx1 : OSSVerify.Common.Reusable.YK11.FPState) regs1 mem1 md1 L1 A1 Lam1 peak1,
   doc <> 0 -> CI L1 A1 mem1 md1 Lam1 peak1 (cnt + gP) (2 ^ 64 - 1) b0 gP -> Permutation Lam1 Lam ->
   BR regs1 -> B5 regs1 -> DS regs1 -> getr regs1 20 = Z_to_bv 64 (cnt + gP) -> getr regs1 1 = Z_to_bv 64 0x13d28 ->
   getr regs1 10 = Z_to_bv 64 doc -> getr regs1 11 = Z_to_bv 64 1 -> frm_zero (@fp_csr fx1) ->
@@ -1568,7 +1576,7 @@ Qed.
 
 End Doc.
 
-Lemma crs_k_b50 : forall (fx1 : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState) regs1 mem1 md1 L1 A1 Lam1 peak1 b1,
+Lemma crs_k_b50 : forall (fx1 : OSSVerify.Common.Reusable.YK11.FPState) regs1 mem1 md1 L1 A1 Lam1 peak1 b1,
   CI L1 A1 mem1 md1 Lam1 peak1 (cnt + gP) (2 ^ 64 - 1) b1 gP -> Permutation Lam1 Lam ->
   (doc <> 0 -> crs_doc_rooms F b1 (cnt + gP) (zb tb) t) -> Gp (crs_after_doc F b1 (cnt + gP) (zb tb) doc t) ->
   BR regs1 -> DS regs1 -> frm_zero (@fp_csr fx1) ->
@@ -1651,7 +1659,7 @@ Proof.
   rewrite SEG in Hf. apply (crs_ro_seg (Mem.wa a) seg); [rewrite Mem.wa_unsigned by lia; exact Hf | exact Hw].
 Qed.
 
-Lemma crs_kAn : forall (fx1 : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState) regs1 pc mem1 md1 (Q : machine_state -> Prop) (P : config -> Prop),
+Lemma crs_kAn : forall (fx1 : OSSVerify.Common.Reusable.YK11.FPState) regs1 pc mem1 md1 (Q : machine_state -> Prop) (P : config -> Prop),
   m_halted md1 = None -> m_vm_lazy md1 = [] -> MemNorm.ro_agree rsegs mem1 ->
   Exec.evt rsegs Q (MState.MS (rmk regs1) (@fp_regs fx1) pc (@fp_csr fx1) None (MemNorm.normalize rsegs mem1)
     (seg_rom rsegs)) ->
@@ -1685,7 +1693,7 @@ Proof.
   exfalso. apply length_zero_iff_nil in E. pose proof TOOK as T. rewrite E in T. vm_compute in T. lia.
 Qed.
 
-Lemma crs_k_s1 : forall (fx1 : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState) regs1 mem1 md1 L1 A1 Lam1 peak1 b1,
+Lemma crs_k_s1 : forall (fx1 : OSSVerify.Common.Reusable.YK11.FPState) regs1 mem1 md1 L1 A1 Lam1 peak1 b1,
   0 < took -> CI L1 A1 mem1 md1 Lam1 peak1 (cnt + gP) (2 ^ 64 - 1) b1 gP -> Permutation Lam1 Lam ->
   (doc <> 0 -> crs_doc_rooms F b1 (cnt + gP) (zb tb) t) -> Gp (crs_after_doc F b1 (cnt + gP) (zb tb) doc t) ->
   pj_zero (ms_segs B) mem1 (SP - 112) ->
@@ -1765,7 +1773,7 @@ Proof.
   rewrite (MemNorm.mbyte_munch (ms_segs B) W m m' (a + Z.of_nat k) HM); [exact (Hw k Hk) | lia | apply HO; lia].
 Qed.
 
-Lemma crs_k_entry : forall (fx1 : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState), frm_zero (@fp_csr fx1) ->
+Lemma crs_k_entry : forall (fx1 : OSSVerify.Common.Reusable.YK11.FPState), frm_zero (@fp_csr fx1) ->
   getr regs 10 = Z_to_bv 64 data -> getr regs 11 = Z_to_bv 64 size ->
   getr regs 12 = Z_to_bv 64 took -> getr regs 13 = Z_to_bv 64 doc ->
   SR (ms_segs B) (mkCfg (@mkst fx1 regs (Z_to_bv 64 CRCS) mem (seg_rom (ms_segs B))) md) crs_post.
@@ -1860,7 +1868,7 @@ Proof.
       * rewrite EgP, <- Hct. exact (GP1 ltac:(lia) tr D' HPL).
 Qed.
 
-Lemma crs_entry_all : forall (fx1 : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState), frm_zero (@fp_csr fx1) ->
+Lemma crs_entry_all : forall (fx1 : OSSVerify.Common.Reusable.YK11.FPState), frm_zero (@fp_csr fx1) ->
   getr regs 10 = Z_to_bv 64 data -> getr regs 11 = Z_to_bv 64 size ->
   getr regs 12 = Z_to_bv 64 took -> getr regs 13 = Z_to_bv 64 doc ->
   SR (ms_segs B) (mkCfg (@mkst fx1 regs (Z_to_bv 64 CRCS) mem (seg_rom (ms_segs B))) md) crs_post.

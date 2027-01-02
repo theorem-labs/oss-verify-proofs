@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumA.v, with its module names changed; 135 of its 173 lines of code are new or changed and 740 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/Rtt102FStoresA.v; 22 of its 174 lines of code are new or changed and 21 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* B' TWIN (asan-ubsan d663f82d7f488d30, unstripped twin c90d4fa54d43160b) of lib/A/Prog/Rtt102FStoresA.v, by a name map:
    round_trip_text's body on image B is image A's instruction sequence with only pc-relative immediates changed
    (capstone over both twins' symtab bodies; every call site at the same offset), so the twin is the A' file with
@@ -17,7 +18,7 @@
    rtt_seg RT_CMP rtt_at_cmp -> rtt_seg RT_TXE rtt_at_txe; Rtt102FB.v proves it, this file is its store
    segment.
    rule 24: proves no function (kind: segment lemma); the function-level lookup is the brief's.
-   THE CODE (A' +0x184 .. +0x1c8, A' capstone listing :99-116):
+   THE CODE (A' +0x184 .. +0x1c8, A' capstone listing :100-117):
      +388 lw a0, 0x30(s1)     the record's failed (s1 = RT_R sp0, the record at s1 + RT_REC)
      +392 ld s5, 0x18(s1)     the record's buffer, want
      +396 beqz a0, +412

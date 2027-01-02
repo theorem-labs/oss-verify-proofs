@@ -46,7 +46,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ProgWorldBlkApart.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require PropExec ExecF MState Mem Frame Step Cells Regs6ss
   RngBytes.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Img0 AsanRT.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require ImgBounds.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.ImgBounds.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require asan_stack_malloc_c ctrl_lay_block_c ctrl_lay_block
   asan_memset_cF asan_memcpy_cF ctrl_lay_block_F_1 ctrl_lay_block_F_3 ctrl_lay_block_F_7 ctrl_lay_block_F_R1
   ctrl_lay_block_F_R2 ctrl_lay_block_F_R3 ctrl_lay_block_F_R4.
@@ -113,7 +113,7 @@ Proof.
 Qed.
 
 (* The image lies below IMG_HI (the glue's lay_img_below, same proof). *)
-Lemma kept_img_below : forall a, in_img SEGS a -> a < A.Prog.ImgBounds.IMG_HI.
+Lemma kept_img_below : forall a, in_img SEGS a -> a < B.Prog.ImgBounds.IMG_HI.
 Proof.
   intros a (sg & Hin & Hb). pose proof A.MemNormTr.rsegs_below_img as H.
   unfold A.MemNormTr.seg_ends_below in H. rewrite forallb_forall in H. specialize (H sg Hin).
@@ -216,7 +216,7 @@ Proof.
   - (* the image *)
     intros a Hi Ho He.
     pose proof (kept_img_below a Hi) as Hb. pose proof (A.ProgWorld.pws_segs_low a Hi) as Hl.
-    unfold A.Prog.ImgBounds.IMG_HI in Hb. unfold lib.Reusable.YG0f.kLowMemEnd in Hl.
+    unfold B.Prog.ImgBounds.IMG_HI in Hb. unfold lib.Reusable.YG0f.kLowMemEnd in Hl.
     transitivity (aview SEGS (w_H W4) mem4 a).
     { apply (kept_view_munch _ _ _ _ a HM2); [lia | kept_out]. }
     transitivity (aview SEGS (w_H W) mem3 a).

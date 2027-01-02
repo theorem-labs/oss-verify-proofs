@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the main entry reads argv's strings at the top of the launch block (InitMem's str_base), argv's pointer words, the hidden bytes and the stack span from BothMainU's layout lemmas, and splits the stack at the new floor ALO. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation Strings.String.
@@ -14,9 +15,9 @@ From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Spec Require Import Prelim STree 
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.LibA Require Import ExecF ITreeA SysStepF Shadow ModelX.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.AS Require Import MainExport MainFactsBoth MainEntryBoth.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib Require Import TopLevel BothMainU.     (* [comment removed for export] *)
-From OSSVerify.Proofs.simdjson.fuzz_parser.lib.BothW Require Import BImg ABase ABytes RtCells AProto AMalloc_iface AU_kit AU_iface AHarnessU_iface AIos_iface
-     F_syscalls StdioFiles Stdio_kit Stdio_iface MonadF Strnlen_iface AExit F_module_dtor_pre F_module_dtor ADriver_iface AD_kit AD_ctx AD_main_A AD_main_B4 AD_main_C AD_main AMain_asm AFake_iface ALayout ARepInit_kit AD_handoff0 AD_hokit AD_handoff_exit AD_handoff_client
-     AD_argdef.   (* [comment removed for export] *)
+From OSSVerify.Proofs.simdjson.fuzz_parser.lib Require Import BothW.BImg BothW.ABase BothW.ABytes BothW.RtCells BothW.AProto BothW.AMalloc_iface BothW.AU_kit BothW.AU_iface BothW.AHarnessU_iface AsanW.AIos_iface
+     BothW.F_syscalls BothW.StdioFiles BothW.Stdio_kit BothW.Stdio_iface BothW.MonadF BothW.Strnlen_iface BothW.AExit BothW.F_module_dtor_pre BothW.F_module_dtor BothW.ADriver_iface BothW.AD_kit BothW.AD_ctx BothW.AD_main_A BothW.AD_main_B4 BothW.AD_main_C BothW.AD_main BothW.AMain_asm BothW.AFake_iface BothW.ALayout BothW.ARepInit_kit BothW.AD_handoff0 BothW.AD_hokit BothW.AD_handoff_exit BothW.AD_handoff_client
+     BothW.AD_argdef.   (* [comment removed for export] *)
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib Require Import ADkModel.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Common Require Import RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

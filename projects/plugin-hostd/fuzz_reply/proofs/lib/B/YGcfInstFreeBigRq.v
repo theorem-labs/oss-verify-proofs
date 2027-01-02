@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10 (lane F2a, a working branch; owner a Theorem Labs lane): the recycle field of Deallocate's
    big-block arm, DGbigIF.dbg_rq_t (DGbigIF.v:117-125: the cut relation and the recycle invariant for the one chunk at
    QuarantineCallback::Recycle's call, from the memory at Put's size test), at the layer's instance
@@ -41,12 +42,12 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG00 Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05 YGcfNames YG01cf YG00cf YG02cf YG0ncf YG0dcf YG0scf YG0qcf YG03cf YG08cf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YGcfTok YG03dcf YGcfXs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ImgBaseDG DGif0 DGbigIF.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.ImgBaseDG B.DGif0 B.DGbigIF.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfRmodel YGcfMallocCompose YGcfInstBase YGcfInstFreeView.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfInstFreePost YGcfInstFreeModel.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YGcfBatch.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfInstFreeMid.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require CLdepot YFfl YGcfDIface YGcfInstDrainR.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require A.CLdepot B.YFfl B.YGcfDIface B.YGcfInstDrainR.
 Import ListNotations.
 Local Unset Lia Cache. Local Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
@@ -461,7 +462,7 @@ split; [exact RX|]. split; [exact CD|]. split; [exact UQ|]. split; [exact Q1|]. 
 - (* the size conjunct: the chunk's request is below the unit's malloc limit *)
   constructor; [|constructor]. change (ck_n (qk k)) with (ck_n k).
   unfold YGcfInstDrainR.NMAXD_big_cf, ck_n, req_size. destruct (Z.eqb_spec (ck_req k) 0); lia.
-- (* the pending items' bytes (CfF2b): the one chunk's request is below the unit's malloc limit *)
+- (* the pending items' bytes (a Theorem Labs lane): the one chunk's request is below the unit's malloc limit *)
   split.
   { cbn [items_n fold_right]. change (ck_n (qk k)) with (ck_n k). pose proof YG08cf.cf_malloc_max_bound as CMB.
     unfold ck_n, req_size in *. assert (2 ^ 31 = 2147483648) by reflexivity. destruct (Z.eqb_spec (ck_req k) 0); unfold items_n; cbn; lia. }

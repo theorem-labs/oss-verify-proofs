@@ -23,6 +23,10 @@
    (gr_oom_seg / gr_keys_oom_seg are dead here: grow_spec's quiet makes every fuzz_realloc grant, and the resumed a0's
    fact decides the OOM beqz 0x83d6c / 0x83db8 not taken) and the size arithmetic gr_cap2 / gr_sz. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one command that only wrote text is taken out. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -52,6 +56,8 @@ Open Scope Z_scope.
 Fail Definition probe_SK : Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : Reusable.YI14.sink_syms := _.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* the alloc.c statics are image bytes *)
 Lemma fs_pstat_img : forall a, inFP FS_PSTAT_FP a -> in_img tfibsegs a.
 Proof.
@@ -335,7 +341,7 @@ split; [lia|]. split; [lia|]. intros a Ha.
 split.
 - replace a with (v + (a - v)) by lia. exact (Hw (a - v) ltac:(lia)).
 - destruct (PR a Ha) as (Hh & b & Hb). exists b.
-  change (lib.Lib.Mem.wa a) with (Z_to_bv 64 a). unfold lib.Lib.Mem.mrd, mrestrict. rewrite Hh.
+  change (OSSVerify.Common.Lib.Mem.wa a) with (Z_to_bv 64 a). unfold OSSVerify.Common.Lib.Mem.mrd, mrestrict. rewrite Hh.
   rewrite <- (fsw_unpoison_app B ly S U W mem md a HU ltac:(lia) (NS a Ha)). rewrite Hb. reflexivity.
 Qed.
 (* awr_byte for a byte of v's written fields: v in a frame of the entry frames, or in a live block of the call state *)
@@ -1387,4 +1393,3 @@ End H.
    instance; the image is B's tfibsegs): image A's binder list and premise order *)
 Check (@grow_holds : forall (fx : YK11.FPState) (rc : YM05.RunCeil) (SK : YI16.sink_head) (B : asyms),
   FsShadowSyms B -> @fuzz_realloc_spec fx rc SK tfibsegs B -> @grow_spec fx rc SK tfibsegs B).
-Print Assumptions grow_holds.

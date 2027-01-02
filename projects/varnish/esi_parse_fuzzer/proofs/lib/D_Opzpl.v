@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the open-failure tails' fd-2 writes take the channel-reader premise m_channel_reader), as bzip2/bzip2_compress_target's message tails were. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -59,7 +61,7 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require AndN.   (* [comme
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 (* [comment removed for export] *)
-Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_fast_euclid.
+Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Common.Lib.LiaTwx2.zify_fast_euclid.
 Open Scope bv_scope.
 
 (* [comment removed for export] *)
@@ -227,7 +229,7 @@ Section MIS.
   Ltac mk_eq := match goal with |- context [mkst _ _ (MK ?a) _] =>
                   match goal with |- msteps _ _ (mkst _ _ (MK ?b) _) => replace (MK a) with (MK b) by (f_equal; lia) end end.
 
-  Ltac post := OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity; try solve_keeps.
+  Ltac post := OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity; try solve_keeps.
   Ltac sbp := apply sb_val_plain.
 
   (* [comment removed for export] *)
@@ -527,18 +529,18 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require AndN.   (* [comme
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 (* [comment removed for export] *)
-Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_fast_euclid.
+Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Common.Lib.LiaTwx2.zify_fast_euclid.
 Open Scope bv_scope.
 
 (* [comment removed for export] *)
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require LiaSec.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaSec.lia_sec.
+Local Ltac lia ::= OSSVerify.Common.Lib.LiaSec.lia_sec.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Diet8ul.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Diet8ul.dlia_sec.
+Local Ltac lia ::= OSSVerify.Common.Lib.Diet8ul.dlia_sec.
 (* [comment removed for export] *)
 
 (* [comment removed for export] *)
@@ -699,7 +701,7 @@ Section C1.
   Ltac mk_eq := match goal with |- context [mkst _ _ (MK ?a) _] =>
                   match goal with |- msteps _ _ (mkst _ _ (MK ?b) _) => replace (MK a) with (MK b) by (f_equal; lia) end end.
 
-  Ltac post := OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity; try solve_keeps.
+  Ltac post := OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity; try solve_keeps.
   Ltac m24 := eapply (merge_s24 _ _ _ _ _ HOK); [reflexivity | lia | lia | lia | lia].
 
   (* [comment removed for export] *)
@@ -878,7 +880,7 @@ Section C1.
     exists r3, m.
     assert (E : (kk + Z.land m 16 + Z.land m 8 + Z.land m 4 = n - (Z.land m 2 + Z.land m 1))%Z) by lia.
     rewrite E in RUN3, S11, S13.
-    split; [| split; [lia | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption]].
+    split; [| split; [lia | OSSVerify.Common.Lib.AndN.rsplit; try assumption]].
     - eapply msteps_trans; [exact RUN1|]. eapply msteps_trans; [exact RUN2|]. exact RUN3.
     - eapply keeps_trans; [| exact K3]. eapply keeps_trans; eassumption.
   Qed.
@@ -915,18 +917,18 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require AndN.   (* [comme
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 (* [comment removed for export] *)
-Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_fast_euclid.
+Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Common.Lib.LiaTwx2.zify_fast_euclid.
 Open Scope bv_scope.
 
 (* [comment removed for export] *)
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require LiaSec.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaSec.lia_sec.
+Local Ltac lia ::= OSSVerify.Common.Lib.LiaSec.lia_sec.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Diet8ul.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Diet8ul.dlia_sec.
+Local Ltac lia ::= OSSVerify.Common.Lib.Diet8ul.dlia_sec.
 (* [comment removed for export] *)
 
 (* [comment removed for export] *)
@@ -1087,7 +1089,7 @@ Section C2.
   Ltac mk_eq := match goal with |- context [mkst _ _ (MK ?a) _] =>
                   match goal with |- msteps _ _ (mkst _ _ (MK ?b) _) => replace (MK a) with (MK b) by (f_equal; lia) end end.
 
-  Ltac post := OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity; try solve_keeps.
+  Ltac post := OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity; try solve_keeps.
   Ltac m16 := eapply (merge_s16 _ _ _ _ _ HOK); [reflexivity | lia | lia | lia | lia].
 
   (* [comment removed for export] *)
@@ -1268,7 +1270,7 @@ Section C2.
     exists r3, m.
     assert (E : (kk + Z.land m 16 + Z.land m 8 + Z.land m 4 = n - (Z.land m 2 + Z.land m 1))%Z) by lia.
     rewrite E in RUN3, S11, S13.
-    split; [| split; [lia | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption]].
+    split; [| split; [lia | OSSVerify.Common.Lib.AndN.rsplit; try assumption]].
     - eapply msteps_trans; [exact RUN1|]. eapply msteps_trans; [exact RUN2|]. exact RUN3.
     - eapply keeps_trans; [| exact K3]. eapply keeps_trans; eassumption.
   Qed.
@@ -1305,7 +1307,7 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require AndN.   (* [comme
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 (* [comment removed for export] *)
-Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_fast_euclid.
+Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Common.Lib.LiaTwx2.zify_fast_euclid.
 Open Scope bv_scope.
 
 (* [comment removed for export] *)
@@ -1473,7 +1475,7 @@ Section C3.
   Ltac mk_eq := match goal with |- context [mkst _ _ (MK ?a) _] =>
                   match goal with |- msteps _ _ (mkst _ _ (MK ?b) _) => replace (MK a) with (MK b) by (f_equal; lia) end end.
 
-  Ltac post := OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity; try solve_keeps.
+  Ltac post := OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity; try solve_keeps.
   Ltac m8 := eapply (merge_s8 _ _ _ _ _ HOK); [reflexivity | lia | lia | lia | lia].
 
   (* [comment removed for export] *)
@@ -1647,7 +1649,7 @@ Section C3.
     exists r3, m.
     assert (E : (kk + Z.land m 16 + Z.land m 8 + Z.land m 4 = n - (Z.land m 2 + Z.land m 1))%Z) by lia.
     rewrite E in RUN3, S11, S13.
-    split; [| split; [lia | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption]].
+    split; [| split; [lia | OSSVerify.Common.Lib.AndN.rsplit; try assumption]].
     - eapply msteps_trans; [exact RUN1|]. eapply msteps_trans; [exact RUN2|]. exact RUN3.
     - eapply keeps_trans; [| exact K3]. eapply keeps_trans; eassumption.
   Qed.
@@ -1685,9 +1687,9 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_fast_euclid.
+Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Common.Lib.LiaTwx2.zify_fast_euclid.
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 
@@ -1695,7 +1697,7 @@ Open Scope bv_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Dieta54.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 
 (* [comment removed for export] *)
@@ -1856,7 +1858,7 @@ Section ALL.
   Ltac mk_eq := match goal with |- context [mkst _ _ (MK ?a) _] =>
                   match goal with |- msteps _ _ (mkst _ _ (MK ?b) _) => replace (MK a) with (MK b) by (f_equal; lia) end end.
 
-  Ltac post := OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity; try solve_keeps.
+  Ltac post := OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity; try solve_keeps.
   (* [comment removed for export] *)
   Ltac conda := rwH; unfold at_; cond.
 
@@ -1882,17 +1884,17 @@ Section ALL.
     eapply (runs_trans RSEGS _ (fun r => mkst r (0x2adb0 : word) (MK (n - m)) rom)
              (fun r => getr r 1 = ret /\ getr r 11 = at_ src (n - m) /\ getr r 13 = at_ dst (n - m) /\ getr r 12 = Z_to_bv 64 m /\ keeps regs r)).
     { (first [ pose proof ((al16_run _ _ _ _ _ rom HOK regs ret k H1 H11 H13 H12 Hk)) as dR_2; dex1 dR_2 as r; destruct dR_2 as [R P] | pose proof ((al16_run _ _ _ _ _ rom HOK regs ret k H1 H11 H13 H12 Hk)) as dR_2; dand3 dR_2 as r R P | destruct (al16_run _ _ _ _ _ rom HOK regs ret k H1 H11 H13 H12 Hk) as (r & R & P) ]). exists r.
-      subst m. split; [exact R|]. decompose [and] P. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption. }
+      subst m. split; [exact R|]. decompose [and] P. OSSVerify.Common.Lib.AndN.rsplit; try assumption. }
     cbv beta. (intros r2; (first [ intro dR_21; dand5 dR_21 as S1 S11 S13 S12 K2 | intros (S1 & S11 & S13 & S12 & K2) ])).
     eapply (runs_trans RSEGS _ (fun r => mkst r (0x2add0 : word) (MK (n - m + Z.land m 8)) rom)
              (fun r => getr r 1 = ret /\ getr r 11 = at_ src (n - m + Z.land m 8) /\ getr r 13 = at_ dst (n - m + Z.land m 8) /\ getr r 12 = Z_to_bv 64 m /\ keeps regs r)).
     { (first [ pose proof ((al8_run _ _ _ _ _ rom HOK r2 ret (n - m) m (Z.land m 8) S1 S11 S13 S12 ltac:(lia) ltac:(lia) ltac:(lia))) as dR_3; dex1 dR_3 as r; destruct dR_3 as [R P] | pose proof ((al8_run _ _ _ _ _ rom HOK r2 ret (n - m) m (Z.land m 8) S1 S11 S13 S12 ltac:(lia) ltac:(lia) ltac:(lia))) as dR_3; dand3 dR_3 as r R P | destruct (al8_run _ _ _ _ _ rom HOK r2 ret (n - m) m (Z.land m 8) S1 S11 S13 S12 ltac:(lia) ltac:(lia) ltac:(lia)) as (r & R & P) ]).
-      exists r. split; [exact R|]. decompose [and] P. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption. eapply keeps_trans; eassumption. }
+      exists r. split; [exact R|]. decompose [and] P. OSSVerify.Common.Lib.AndN.rsplit; try assumption. eapply keeps_trans; eassumption. }
     cbv beta. (intros r3; (first [ intro dR_22; dand5 dR_22 as T1 T11 T13 T12 K3 | intros (T1 & T11 & T13 & T12 & K3) ])).
     eapply (runs_trans RSEGS _ (fun r => mkst r (0x2b014 : word) (MK (n - m + Z.land m 8 + Z.land m 4)) rom)
              (fun r => getr r 1 = ret /\ getr r 11 = at_ src (n - m + Z.land m 8 + Z.land m 4) /\ getr r 13 = at_ dst (n - m + Z.land m 8 + Z.land m 4) /\ getr r 12 = Z_to_bv 64 m /\ keeps regs r)).
     { (first [ pose proof ((al4_run _ _ _ _ _ rom HOK r3 ret (n - m + Z.land m 8) m T1 T11 T13 T12 ltac:(lia) ltac:(lia) ltac:(lia))) as dR_4; dex1 dR_4 as r; destruct dR_4 as [R P] | pose proof ((al4_run _ _ _ _ _ rom HOK r3 ret (n - m + Z.land m 8) m T1 T11 T13 T12 ltac:(lia) ltac:(lia) ltac:(lia))) as dR_4; dand3 dR_4 as r R P | destruct (al4_run _ _ _ _ _ rom HOK r3 ret (n - m + Z.land m 8) m T1 T11 T13 T12 ltac:(lia) ltac:(lia) ltac:(lia)) as (r & R & P) ]).
-      exists r. split; [exact R|]. decompose [and] P. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption. eapply keeps_trans; eassumption. }
+      exists r. split; [exact R|]. decompose [and] P. OSSVerify.Common.Lib.AndN.rsplit; try assumption. eapply keeps_trans; eassumption. }
     cbv beta. (intros r4; (first [ intro dR_23; dand5 dR_23 as U1 U11 U13 U12 K4 | intros (U1 & U11 & U13 & U12 & K4) ])).
     (first [ pose proof ((t2_run _ _ _ _ _ rom HOK r4 ret (n - m + Z.land m 8 + Z.land m 4) m Hret U1 U11 U13 U12 ltac:(lia) B2 B1 ltac:(lia) ltac:(lia))) as dR_5; dex1 dR_5 as r; destruct dR_5 as [R P] | pose proof ((t2_run _ _ _ _ _ rom HOK r4 ret (n - m + Z.land m 8 + Z.land m 4) m Hret U1 U11 U13 U12 ltac:(lia) B2 B1 ltac:(lia) ltac:(lia))) as dR_5; dand3 dR_5 as r R P | destruct (t2_run _ _ _ _ _ rom HOK r4 ret (n - m + Z.land m 8 + Z.land m 4) m Hret U1 U11 U13 U12 ltac:(lia) B2 B1 ltac:(lia) ltac:(lia)) as (r & R & P) ]).
     exists r. split; [exact R | eapply keeps_trans; eassumption].
@@ -2197,7 +2199,7 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require AndN.   (* [comme
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 (* [comment removed for export] *)
-Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_fast_euclid.
+Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Common.Lib.LiaTwx2.zify_fast_euclid.
 Open Scope bv_scope.
 
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
@@ -2329,7 +2331,7 @@ Section SNL.
         stepn F_2b438 D_2b438.                                       (* [comment removed for export] *)
         stepn F_2b43c D_2b43c.                                       (* [comment removed for export] *)
         rwH. fold s0 s1. unfold mem1. apply mst_refl.
-      - cbv beta. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; try reflexivity; try bveq.
+      - cbv beta. OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; try reflexivity; try bveq.
         intros x Hx N1 N2 N8 N9. cbv [callee_saved In] in Hx.
         repeat (destruct Hx as [<-|Hx];
           [first [ exfalso; match goal with N : ?a <> ?a |- _ => apply N; reflexivity end
@@ -2432,9 +2434,9 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib Require Import D_Op39z.
 Import ListNotations.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_fast_euclid.
+Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Common.Lib.LiaTwx2.zify_fast_euclid.
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 Import SX2. Import SX2S.
@@ -3212,9 +3214,9 @@ Ltac close_exit HR HK P0 Hh Hlazy sp0 :=
         rewrite Z_to_bv_bv_unsigned; reflexivity
       | krd_solve HK | krd_solve HK | krd_solve HK | krd_solve HK | krd_solve HK | krd_solve HK | krd_solve HK
       | krd_solve HK | krd_solve HK   (* [comment removed for export] *)
-      | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; krd_solve HK
-      | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; krd_solve HK ]
-    | left; split; [reflexivity|]; exists (Z_to_bv 64 0), (Z_to_bv 64 0); OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; krd_solve HK ]
+      | OSSVerify.Common.Lib.AndN.rsplit; krd_solve HK
+      | OSSVerify.Common.Lib.AndN.rsplit; krd_solve HK ]
+    | left; split; [reflexivity|]; exists (Z_to_bv 64 0), (Z_to_bv 64 0); OSSVerify.Common.Lib.AndN.rsplit; krd_solve HK ]
   end end end.
 
 Section Tail2.

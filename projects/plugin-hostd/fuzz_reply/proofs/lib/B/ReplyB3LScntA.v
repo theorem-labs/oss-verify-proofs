@@ -44,7 +44,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ReplyLSB Repl
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ReplyLSBDrainPre ReplyLSBTrPeak.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ReplyB3Base ReplyB3LS3.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ReplyB3LS3Arms ReplyLSCntL ReplyB3LS3c.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ReplyB3LS3cArms ReplyTrPeakW.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.ReplyB3LS3cArms A.ReplyTrPeakW.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ReplyB3LSCntM ReplyB3LS3p ReplyB3TrPeakCnt.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ReplyB3TrPeakCntR.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ReplyB3LScnt ReplyB3LScntRP.

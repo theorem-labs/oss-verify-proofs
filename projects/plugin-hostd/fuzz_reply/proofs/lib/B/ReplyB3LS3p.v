@@ -17,7 +17,7 @@
      the meter MT0 quantified first and fr_live_pre `fun S0 => blocks_bytes S0 + CALL_ROOM_B <= LIVE_MAX`), with
      {SK : YI16.sink_head} in Section pot's Context (lf_base's sink argument, as ReplyB3LS3c.v Section c3);
    - rm_rr_cost m h -> rm_rr_cost MT m h (lib/B/ReplyLSBArms.v's copy takes the meter first);
-   - KF-COUNT (the meter pattern of a Theorem Labs lane, A #6, as A's ReplyLS3p.v): A's MT := ameter_triv -> Section pot's
+   - a Theorem Labs lane (the meter pattern of a Theorem Labs lane, A #6, as A's ReplyLS3p.v): A's MT := ameter_triv -> Section pot's
      Context {MT : ameter_ops}, implicit, so the arm rules' callers keep their argument lists (it is read off their
      mo_le arguments, which no proof here reads); rm_cnl_cost / rm_cshe_cost are lib/B/W_LLVMFuzzerTestOneInput_remove.v's
      (pinned below), which take the meter first;
@@ -322,7 +322,7 @@ Context {fx : YK11.FPState} {rc : YM05.RunCeil} {SK : YI16.sink_head}.
 Variable B : asyms.
 (* the call room of fr_LS3 (lib/B/ReplyB3LS3.v, as ReplyLSB.fr_LS takes it) *)
 Variable CALL_ROOM_B : Z.
-(* the meter (KF-COUNT): a Variable, implicit, read off the arm rules' mo_le arguments *)
+(* the meter (a Theorem Labs lane): a Variable, implicit, read off the arm rules' mo_le arguments *)
 Context {MT : ameter_ops}.
 
 (* ================================================================== the potential and LS v3 with it *)

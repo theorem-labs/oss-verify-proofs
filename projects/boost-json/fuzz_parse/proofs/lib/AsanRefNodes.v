@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: recorded proofs written out as text, statements written out as text, lemmas added for the revision. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -289,7 +290,7 @@ Proof. reflexivity. Qed.
 (* RESTORED.  A bulk "devbox checkpoint", DELETED this lemma from
    this file (15 lines, no replacement) while AsanNodesMmLib's srz_mprotect1
    replay still names it, so that replay could not resolve
-   [AsanRefNodes.mprotect_outcome_si] -- the error a farm round
+   [AsanRefNodes.mprotect_outcome_si] -- the error a build-cluster round
    reported at AsanNodesMmLib.v:746 on source
    d483421a1fa6c878c40c53bce51497785858582a.  This is a dangling reference, not
    a proof failure, and it is independent of the grant_ok_na work above; it had

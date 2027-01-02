@@ -1,3 +1,7 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Spec.StrBytes and 5 other modules in place of removed files with the same code. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* lib/A/Prog/TwFrame3.v (RtStr's port, unchanged), re-run over the
    local-shadow TW_ASAN, twoway post and memchr wrapper contract (FMss_TwAsan.v, FMss_twoway_strstr_c.v,
    FMss_memchr_wrap_c.v).  Changed lines: the imports, MCW's type and its unfold, and the memchr call's shadow
@@ -8,7 +12,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Tac Bytes.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A Require Import Img0.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A Require AsanRTFacts.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Spec Require Import StrFun StrStr StrBytes TwoWay TwSearch TwSearchPf.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import StrFun StrStr StrBytes TwoWay TwSearch TwSearchPf.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Prog Require Import twoway_strstr_c memchr_c memchr_wrap_c TwFrame1 TwFrame2.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A Require Import FMss_shv FMss_TwAsan FMss_twoway_strstr_c FMss_memchr_wrap_c.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require TacDiet2.
@@ -78,7 +82,7 @@ Proof.
   release_frame FR ST (bv_unsigned sp).
   apply evt_done. unfold twoway_strstr_post, TWOWAY_STRSTR_K.
   repeat (lazymatch goal with |- ex _ => eexists end). split; [reflexivity|].
-  OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib.AndN.and_splits; assumption.
+  OSSVerify.Common.Lib.AndN.and_splits; assumption.
 Qed.
 
 Variables (c p0 : nat) (bset tbl : list word) (j16 : list byte).

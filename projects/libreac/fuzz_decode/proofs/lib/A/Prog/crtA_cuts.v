@@ -1,7 +1,7 @@
 (* crtA_cuts: the cut points of the cgif-form walk of check_round_trip (image A), as Props, so that the walk can
    be proved in four independent pieces that fit together without being re-stated.
 
-   The walk runs backwards, in cgif's own style (origin/ossv/recipes proofs/cgif/cgif_file_fuzzer/lib/A/ACey.v:270
+   The walk runs backwards, in cgif's own style (a working branch proofs/cgif/cgif_file_fuzzer/lib/A/ACey.v:270
    RFC_I_stmt .. :317 RFC_C1_stmt, composed in ACet.v:36-43): the piece that starts at a cut point takes the next
    cut point's Prop as a hypothesis, and every piece ends in the SAME post, the statement's dec_crt_post.
    crtA_pre carries, besides the contract's premises, the trace facts the cuts cannot name CTX for: the first

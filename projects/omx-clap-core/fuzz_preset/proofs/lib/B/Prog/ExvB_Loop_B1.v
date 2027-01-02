@@ -28,6 +28,8 @@
    struct ex); 1, 2, 3, 4, 8, 9, 10, 11, 18, 19, 20, 22, 23, 24, 25, 26, 27 (WORD: register numbers); 16, 32 (LENGTH:
    stack alignments); 2 ^ 40, 2 ^ 64, 4096 (LENGTH: code-offset and address bounds); 0, -1 (WORD: the callee's
    results). No ADDRESS literal. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one command that only wrote text is taken out. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -62,6 +64,8 @@ Open Scope Z_scope.
 
 #[local] Existing Instance prh_img_B.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the LR seat: the registers as atoms, no region ---- *)
 Definition EXB1_PC1 : Z := B_prog_sigma AS_ex_value - B_prog_base + 0x760.
 Definition ss_exb1_1 : sstate := mkSS EXB1_PC1 sr_atoms [] None (mkFacts [] [] []).
@@ -378,5 +382,3 @@ destruct (exb1_geom B ARx SK E ly2 S2 Hp2 W2 mem2 md2 (k + k1) pos HJ2 HPwin) as
     * exact S120.
 Qed.
 End m.
-
-Print Assumptions exvl_B1.

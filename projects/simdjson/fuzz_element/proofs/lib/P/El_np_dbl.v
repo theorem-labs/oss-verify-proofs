@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Specs Run.
@@ -10,7 +11,7 @@ From OSSVerify.Proofs.simdjson.fuzz_element.lib.Spec Require Import Prelim Monad
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.Spec Require Import SoftFloat FmtFp FmtFpDig FmtFpTail FmtFp6 FmtFpNf.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.P Require Export Layout.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.P Require Import Str_tac Startup_glue F_memcmp Pj_steps Pj_loc_defs Pj_loc_kit Pj_os_defs Pj_os_kit.
-From OSSVerify.Proofs.simdjson.fuzz_element.lib.P Require Import Printf_lib Printf_mlib F_printf_iface F_vsnprintf Printf_pieces Printf_sn F_fmt_fp_sn El_snl El_fmt_facts.
+From OSSVerify.Proofs.simdjson.fuzz_element.lib Require Import P.Printf_lib U.Printf_mlib P.F_printf_iface P.F_vsnprintf U.Printf_pieces P.Printf_sn P.F_fmt_fp_sn P.El_snl U.El_fmt_facts.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.P Require Import El_os_defs El_ins_iface El_os_xsputn El_os_pad El_np_wgi El_np_wgf.
 From OSSVerify.simdjson.fuzz_element.images Require Import Plain.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.Lib Require Import StoreFast.

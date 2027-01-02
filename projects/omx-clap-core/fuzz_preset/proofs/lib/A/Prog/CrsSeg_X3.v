@@ -4,7 +4,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/A/ACem.v, with its module paths and module names changed; 881 of its 940 lines of code are new or changed and 392 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/CrsSeg_E.v, with its module names changed; 1196 of its 1301 lines of code are new or changed and 835 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* fuzz_preset, image A' (#102 pins): segment X3 of the walk of check_reject_clean_starved (row CR-X3, h-w6u-rep's
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
+(* fuzz_preset, image A' (#102 pins): segment X3 of the walk of check_reject_clean_starved (row CR-X3, a Theorem Labs lane's
    subagent CrsX3H3). Closing lemma crs_seg_X3 : the kit's crs_from_X3 (A' 0x825a4 .. the exits to F and R), from the
    instance fact HI_head (cf_head = PresetReqAt.HEAD; witness crs_seg_X3_HI_head_preset below), the callee texts of
    fuzz_alloc_fail / _live / _ran_out, the kit's transport record (HK : CrsKeep), HB_took, the shared writer premise
@@ -17,7 +18,7 @@
    the RAN arm to F refuted, g_ran_out = 0; so crs_from_F is not entered from X3 at the kit cut) -> P5 (fuzz_alloc_live
    == s6 -> R; ABORT refuted).
    rule 24: proves function check_reject_clean_starved (reuse search: `proof-index check_reject_clean_starved 0x82160`, the internal file
-   index-crcs-Aprime.out, and an internal record of that lookup; CONFIRM by checker LookupCheckCrcsAp. At that search origin/ossv/recipes had no lib/A or lib/B,
+   index-crcs-Aprime.out, and an internal record of that lookup; CONFIRM by checker LookupCheckCrcsAp. At that search a working branch had no lib/A or lib/B,
    its released rows were lib/Prog (plain) and lib/U/Prog (ubsan) only, and no released asan Proof.v existed for check_reject_clean_starved).
    INPUTS: pin A' asan sha256 1be0f53d96cb9d6c (harness.yaml);
    listing lib/A/Listing_prog.v + lib/A/PAImg_prog.v (listings v3); the #102 texts at the walk kit preset-tree-at-2026-10-29T18-51-23Z.tsv (sha256 c6f0aa3569e3; internal record)
@@ -641,7 +642,7 @@ Qed.
 (* the symbolic state at a point of X3 with no memory access: the TE environment, no region *)
 Definition ss_x3 (off : Z) : sstate := mkSS (CRS_PC0 + off) cur_atoms [] None (mkFacts [] [] []).
 
-(* S10Env.v's te_close (:372-382) and Crt102Tail.v's ct_keep (:350-351), restated *)
+(* S10Env.v's te_close (:372-382) and Crt102Tail.v's ct_keep (:315-316), restated *)
 Local Ltac x3_te_close :=
   lazymatch goal with |- ew (TE ?r0 ?rc ?mo) ?n = _ =>
     let nn := eval vm_compute in n in
@@ -1443,7 +1444,7 @@ Qed.
 
 End f.
 End d.
-(* INSTANCE WITNESS of HI_head (the internal file PART7-ROWS.md, unit ruling 16:45Z): at the preset CfParams instance the head is the
+(* INSTANCE WITNESS of HI_head (the internal working note, not in this delivery, unit ruling 16:45Z): at the preset CfParams instance the head is the
    model's PresetReqAt.HEAD *)
 Lemma crs_seg_X3_HI_head_preset : @cf_head CfParams_preset = PresetReqAt.HEAD.
 Proof. reflexivity. Qed.

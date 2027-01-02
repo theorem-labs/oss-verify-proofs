@@ -28,5 +28,3 @@ apply (fuzz_send_aproof SK B LAWS TL LV (link_errno_not_static B TS)).
   exact (AE2q.asan_memcpy_realizes B LAWS TS).
 Qed.
 End img.
-
-Print Assumptions fuzz_send_aproof_img.

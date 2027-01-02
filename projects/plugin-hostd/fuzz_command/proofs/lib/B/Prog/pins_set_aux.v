@@ -26,6 +26,7 @@
    psb_model_refuse / psb_model_mix). Every load and store through an auipc pair goes through s1 = the A_OBJ value
    (VOBJS), none through an A_HI value, so the walk needs no cmd_val_his. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import String ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -42,8 +43,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-PaTable CmdSyms CmdList CmdAddr CmdPa CmdBase CmdChk CmdRep CmdObj CmdRo CmdZsh.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+A.Prog.PaTable B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdAddr B.Prog.CmdPa A.Prog.CmdBase B.Prog.CmdChk B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdZsh.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
@@ -301,7 +302,7 @@ End s.
 
 Section e.
 Variable B : asyms.
-(* the per-binary allocator record (a Theorem Labs lane's lib/B/YF0m.v), under its canonical name (RECB-NAMED-HYPS.md) *)
+(* the per-binary allocator record (a Theorem Labs lane's lib/B/YF0m.v), under its canonical name (a working note, not in this delivery) *)
 Hypothesis HB : CmdBSyms B.
 #[local] Notation LAWS := (AR_laws_ok SEGS B).
 (* --- the string arguments ------------------------------------------------------------------------------------ *)

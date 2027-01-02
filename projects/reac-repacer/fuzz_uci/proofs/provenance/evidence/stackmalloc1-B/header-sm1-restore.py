@@ -15,7 +15,7 @@ HUB is a git repository holding the release commit."""
 import os, re, subprocess, sys
 
 LIB, HUB = sys.argv[1], sys.argv[2]
-REL = '4f87de75d67'
+REL = 'internal'
 DONOR = {'B/Rt/YF0r.v': 'proofs/libreac/fuzz_grant/lib/B/Rt/YF0r.v',
          'B/Rt/YF0s.v': 'proofs/libreac/fuzz_grant/lib/B/Rt/YF0s.v',
          'Reusable/YF0v.v': 'proofs/libreac/fuzz_grant/lib/Reusable/YF0v.v'}

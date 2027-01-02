@@ -3,7 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD1p.v, with its module paths changed, names TfibSyms -> BoxregSyms and its addresses moved to libreac/fuzz_boxreg's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: tfib_drv_main takes the float-state invariant P (P YK11.fx0): the slot tfib_lib_contract_xP and the hypotheses the call loop uses after a call (AFREE, PF1, PFN, EXS) hold at every float state with P; the walk before the loop is at YK11.fx0. *)
-(* Modified by Theorem Labs, 2026-10: P_FRM: every float state with P has a zero rounding mode, which the call site (AD1m.v FRM0) needs for the entry's pre (freeze 4 + 5, -pa 86a3b6dc9e3). *)
+(* Modified by Theorem Labs, 2026-10: P_FRM: every float state with P has a zero rounding mode, which the call site (AD1m.v FRM0) needs for the entry's pre (freeze 4 + 5). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: changed HDIR, tfib_drv_main; its imports changed; launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef). *)
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.

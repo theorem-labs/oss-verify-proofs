@@ -8,6 +8,9 @@
    INSTANCE: Pinv m := YAkMemnorm.memnorm rsegs memc -> YAkMemnorm.memnorm rsegs m (memc fixed by the theorem's binder), so Pinv memc holds by (fun h => h) and Pinv mem' is the appended conjunct. Its laws srr_inv_laws_memnorm_from rsegs memc are YSRrMemnorm.srr_inv_laws_memnorm's three laws under the premise (YAkMemnorm.memnorm is YAjMemnorm.memnorm by conversion, YAkMemnormJ.memnorm_kit_j); msteps_keeps rsegs Pinv := YSRrMemnorm.SRr_msteps_inv rsegs img_wx Pinv (srr_inv_laws_memnorm_from rsegs memc). The proof uses no fact about where hex4 stores: YAkMemnorm.memnorm_msteps holds of every LPS run.
    ORDER: the walk proofs come before `Require YAjMemnorm YSRrMemnorm` (YAjMemnorm loads lib/Lib/LiaTwx2.v, which redefines lia), so they run under the lia hex4_x.v was proved with.
    Taken by path: lib/Reusable/YAjMemnorm.v 4372e77e66c5, YAkMemnorm.v 96c72061b4d4, YAkMemnormJ.v f6dbdc03064b, YSRrMemnorm.v 39aa827e68cb. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
+(* Modified by Theorem Labs, 2026-12: settings of lia that change no proof removed. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -147,6 +150,8 @@ Hypothesis LAWS : AR_laws_x rsegs B ARx HL.
 Hypothesis TL : PALibCore (PI := PI_hex4) B.
 Variable Pinv : (word -> option byte) -> Prop.
 Hypothesis MSI : msteps_keeps rsegs Pinv.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Let RUNP := SRr_run_tok_AJxP SK rsegs B PST ARx LAWS img_segs_low hex4_tbl hex4_tbl_ok Pinv MSI.
 Let RUNTOP := SRr_run_to_tok_AJxP SK rsegs B PST ARx LAWS img_segs_low hex4_tbl hex4_tbl_ok Pinv MSI.
 Let RET := @SRr_ret_at rsegs fx hex4_tbl hex4_tbl_ok img_wx.
@@ -869,7 +874,7 @@ intros x Hx. rewrite (Hk x Hx).
 exact (HKO x ltac:(unfold kLowShadowBeg, kHighMemBeg, ASAN_CEIL in *; lia) ltac:(unfold HEX4_STK in *; lia)).
 Qed.
 End a.
-(* ENGINE s1b (h-rw-pre-5-hex4m): srr_inv_laws, its fields sil_* and SRr_msteps_inv moved from YSRrMemnorm
+(* ENGINE s1b (a Theorem Labs lane): srr_inv_laws, its fields sil_* and SRr_msteps_inv moved from YSRrMemnorm
    to YC80x, and srr_inv_laws_memnorm (the YAjMemnorm instance) to YSRrMemnormJ, with the same statements. The names
    below are re-pointed there; no statement and no proof step changed. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YAjMemnorm YC80x YSRrMemnormJ.

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AF0w.v, with its module paths changed, names TfibSyms -> PcapSyms and its addresses moved to libreac/fuzz_pcap's ASan build. pcap_amalloc_realizes applies tfib_amalloc_realizes to lib/A/AD2l.v's PcapB in the form of lib/A/PcapClose.v's row 8 (H_ALLOC_MALLOC). *)
+(* Modified by Theorem Labs, 2026-11: the carried line above describes libreac/fuzz_pcap's file, and the addresses of this file's code, which it says were moved to libreac/fuzz_pcap's ASan build, are fuzz_link.asan's; the copy to this library also changed the trace premise of tfib_malloc_sec_spec, which here is admits (as_universe B) of the call trace at S, where fuzz_pcap's file and cgif_file_fuzzer's have In of the call trace in as_universe B; that line and the comment on pcap_amalloc_realizes named row 8 (H_ALLOC_MALLOC) of lib/A/PcapClose.v, fuzz_pcap's closer, which this library lacks; the comment now names this library's closer, lib/A/LinkClose.v, whose row 8 H_ALLOC_MALLOC is proved by pcap_amalloc_realizes, and names tfib_amalloc_realizes, which closes AMALLOC, where it gave the line of cgif_file_fuzzer's AF0w.v that holds that theorem. *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -49,7 +50,7 @@ Proof.
 intros B TS HD. exact (amalloc_realizes_sec B TS HD (tfib_malloc_sec_ok B TS tfib_unwind_ok (tfib_depot_ok B TS HD))).
 Qed.
 End a.
-(* lib/A/PcapClose.v row 8 (H_ALLOC_MALLOC) at B := PcapB (donor lib/A/AD1q.v:43 AMALLOC, closed by AF0w.v:44). *)
+(* lib/A/LinkClose.v row 8 (H_ALLOC_MALLOC) at B := PcapB (donor lib/A/AD1q.v:44 AMALLOC, closed by AF0w.v tfib_amalloc_realizes). *)
 Theorem pcap_amalloc_realizes : forall (rc : YM05.RunCeil) (fx : YK11.FPState),
   @amalloc_realizes fx rc OSSVerify.reac_pw.fuzz_link.images.Asan.M.loaded_segments PcapB.
 Proof. intros rc fx. exact (tfib_amalloc_realizes PcapB PcapB_syms (fun _ => eq_refl)). Qed.

@@ -16,9 +16,9 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require strtod_c.
 Import ListNotations.
 Local Open Scope Z_scope.
 
-Module LMem := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.
-Module LFrame := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Frame.
-Module LMS := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.MState.
+Module LMem := OSSVerify.Common.Lib.Mem.
+Module LFrame := OSSVerify.Common.Lib.Frame.
+Module LMS := OSSVerify.Common.Lib.MState.
 
 Lemma rc_uns : forall z, 0 <= z < 2 ^ 64 -> bv_unsigned (Z_to_bv 64 z) = z.
 Proof. intros z Hz. rewrite Z_to_bv_unsigned, bv_wrap_small by (unfold bv_modulus; cbn; lia). reflexivity. Qed.

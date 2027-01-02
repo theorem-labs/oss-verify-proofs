@@ -11,15 +11,17 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/Prog/CheckGlue.v, with its module paths changed; 187 of its 423 lines of code are new or changed and 255 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_wire/lib/Prog/cc_glue.v, with its module paths changed; 504 of its 621 lines of code are new or changed and 306 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the CONFIG_RSEQ flag and the auxv). *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YK0o in place of a removed file with the same code; Reusable.YK0s and 18 other modules in place of removed files that only loaded them. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require YK14.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k
+  YO0o YO09.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require Import YM05.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YL0i.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require YK14.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U Require Import Contract.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Lib Require MState Mem Frame Exec Regs6ss RegisterBridge Bytes.
 Import ListNotations.

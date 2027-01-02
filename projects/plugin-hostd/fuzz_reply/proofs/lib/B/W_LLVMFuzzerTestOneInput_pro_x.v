@@ -12,7 +12,7 @@
      / frame_flag_lawP_x; GSHV over ARx; HFP_pro, LS_pro_oa, RI_pro, LS_pro with lf_base -> lf_base_x at the entry's
      ghost list Hp (bound after cx) and LS -> LSx, the rest of their text verbatim; LS_pro at B top_x's text
      (W_LLVMFuzzerTestOneInput_top_x.v:327, the room round's: xcnt_ok and HFH0 inside its existential).
-   - KF-COUNT F2 (A, B top_x): LS_pro_oa and LS_pro take mo_le MT (c_S cx) S2 0, which the
+   - a Theorem Labs lane F2 (A, B top_x): LS_pro_oa and LS_pro take mo_le MT (c_S cx) S2 0, which the
      seat gives from MO_FR (B top_x's text, W_LLVMFuzzerTestOneInput_top_x.v:288): the seat's set_fs costs nothing.
    - OA is op_add's contract at the kit's form at the room record RP: a Theorem Labs lane's room-form lib/B/W_op_add.v:2897
      oa_spec_g_x .. RP.
@@ -352,14 +352,14 @@ Hypothesis HP0 : forall ly S Hp (W : world segs) mem md, ARx ly S Hp W mem md ->
 Hypothesis HG : gx_ok segs B G_fr.
 Variable LSx : lfcx -> Z -> lmod -> alayout -> astate -> Prop.
 Variable RINV : lfcx -> Z -> lmod -> Prop.
-(* ---- the room round (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) 0.2 / 0.4; A pro_x :98-103): the allocator rules' room
+(* ---- the room round (a working note, not in this delivery (sha256 767baa12f13c; internal record) 0.2 / 0.4; A pro_x :98-103): the allocator rules' room
    record RP (lib/B/W_journal_x.v roomp), whose room invariant is the cut's NP (the walk's RM := fun S _ => NP S; at
    top_x rp_RM RP := fun S _ => room_live_cf S = NP), and NPF: the fake frame's seat (a set_fs) keeps NP (top_x:
    room_live_set_fs) ---- *)
 Variable RP : roomp.
 Hypothesis RP_NP : forall S k, rp_RM RP S k <-> NP S.
 Hypothesis NPF : forall S f, NP S -> NP (set_fs f S).
-(* ---- KF-COUNT F2: the meter law of the same seat, a set_fs costs nothing at MT (B top_x's MO_FR verbatim,
+(* ---- a Theorem Labs lane F2: the meter law of the same seat, a set_fs costs nothing at MT (B top_x's MO_FR verbatim,
    lib/B/W_LLVMFuzzerTestOneInput_top_x.v:288): it gives LS_pro_oa's / LS_pro's premise mo_le MT (c_S cx) S2 0 ---- *)
 Hypothesis MO_FR : forall s f, mo_le MT s (set_fs f s) 0.
 
@@ -415,7 +415,7 @@ Hypothesis RI_pro : forall cx Hp q T' pj c O cap out,
    _pro.v:687): the blocks after op_add with the entry's split at its table T0 and relay_add's two cases.  The room
    round (ruling (a)): the entry's xcnt_ok and HFH0 (fr_hblks is the entry's table and g_out buffer, the three harness
    reads SEG_PRO makes) sit inside the existential.  B top_x's text (lib/B/W_LLVMFuzzerTestOneInput_top_x.v:327-340,
-   with KF-COUNT F2's `mo_le MT (c_S cx) S2 0 ->`) at this Section's names; inline, since s5-r1d's
+   with a Theorem Labs lane F2's `mo_le MT (c_S cx) S2 0 ->`) at this Section's names; inline, since s5-r1d's
    lib/B/ReplyBTxPro.v TX_LS_pro_xok has no F2 premise *)
 Hypothesis LS_pro : forall cx Hp q T' pj c O cap out (S2 : astate) pos ly S,
   lf_base_x B MT XM_LIB RLO RHI fr_live_pre LIBROOM NP G_fr ARx cx Hp ->
@@ -1819,7 +1819,7 @@ Proof.
   cbv beta. intros W2 c2 _ (-> & S2 & regs2 & mem2 & md2 & fpos & -> & HJ2 & HP2 & Ha0 & Eab & Hfrs2 & Hnin & Hnev2 & Hbb2 & Hz & Hflag & HK & HPg & Hsf).
   (* the room round: the seat is a set_fs of the entry's state, so NP holds there (NPF) *)
   assert (HNP2 : NP S2) by (destruct Hsf as (fs & ->); exact (NPF _ fs Hnp)).
-  (* KF-COUNT F2: and it costs nothing at the meter (MO_FR), LS_pro_oa's / LS_pro's premise *)
+  (* A Theorem Labs lane F2: and it costs nothing at the meter (MO_FR), LS_pro_oa's / LS_pro's premise *)
   assert (HMO2 : mo_le MT S S2 0) by (destruct Hsf as (fs & ->); exact (MO_FR S fs)).
   set (FF := frame_addr ly 1 fpos) in *. set (FL := flag_addr ly 1 fpos) in *.
   pose proof (proj1 HJ) as HARa. pose proof (proj1 HJ2) as HARb.
@@ -2045,7 +2045,7 @@ Local Notation BASEx cx Hp := (lf_base_x B MT XM_LIB RLO RHI fr_live_pre LIBROOM
 Local Notation IH := (INV_H_x B NP G_fr fr_FP PST ARx LSx RINV).
 Lemma lf_seg_pro_x_check : forall cx Hp, BASEx cx Hp -> SRr segs (c_W cx) (lf_entry cx) (IH cx Hp 0).
 Proof. exact lf_seg_pro_x. Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) section 0): the prologue at a world relation R.  Up to op_add's entry the walk is the
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) section 0): the prologue at a world relation R.  Up to op_add's entry the walk is the
    strict one (it starts the journal, takes the stack_malloc seat and the plain run, and moves no world), so
    lf_seg_pro_xR runs the strict text there, lifted by YA0nH.SRr_SRrG WLE_R, and lifts the journal at the call to R
    by ajournal_gx_xR_mono WLE_R.  From op_add's entry on, every text of Section prx that names the journal (AJ0 /
@@ -3046,7 +3046,7 @@ Proof.
   cbv beta. intros W2 c2 _ (-> & S2 & regs2 & mem2 & md2 & fpos & -> & HJ2 & HP2 & Ha0 & Eab & Hfrs2 & Hnin & Hnev2 & Hbb2 & Hz & Hflag & HK & HPg & Hsf).
   (* the room round: the seat is a set_fs of the entry's state, so NP holds there (NPF) *)
   assert (HNP2 : NP S2) by (destruct Hsf as (fs & ->); exact (NPF _ fs Hnp)).
-  (* KF-COUNT F2: and it costs nothing at the meter (MO_FR), LS_pro_oa's / LS_pro's premise *)
+  (* A Theorem Labs lane F2: and it costs nothing at the meter (MO_FR), LS_pro_oa's / LS_pro's premise *)
   assert (HMO2 : mo_le MT S S2 0) by (destruct Hsf as (fs & ->); exact (MO_FR S fs)).
   set (FF := frame_addr ly 1 fpos) in *. set (FL := flag_addr ly 1 fpos) in *.
   pose proof (proj1 HJ) as HARa. pose proof (proj1 HJ2) as HARb.

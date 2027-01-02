@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the stack-window row of knL/knTL and the window lemmas stk_ok_of_win/stk_of_win over the 6144512 bytes below sp0 that main_entry's window certifies, base_ok over the entry draw, and the channel-reader premise of the pending stdout flush at exit), as bzip2/bzip2_compress_target's main phase was. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -72,9 +74,9 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Zk Require Import AllocSpec L
 Import ListNotations. Import SX2. Import SX2S.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_fast_euclid.
+Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Common.Lib.LiaTwx2.zify_fast_euclid.
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 
@@ -84,7 +86,7 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Diet8z6.
 Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Diet8z6.dlia_nc.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-Local Ltac mem_side := cbn; first [ (let E := fresh "E" in intros E; discriminate E) | solve [ OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; first [ exact I | reflexivity ] ] | solve [ repeat first [ left; reflexivity | right ] ] | tauto ].
+Local Ltac mem_side := cbn; first [ (let E := fresh "E" in intros E; discriminate E) | solve [ OSSVerify.Common.Lib.AndN.rsplit; first [ exact I | reflexivity ] ] | solve [ repeat first [ left; reflexivity | right ] ] | tauto ].
 Local Ltac mem_hyp Hr := cbn in Hr; first [ solve [ repeat (destruct Hr as [Hr|Hr]; [discriminate Hr|]); first [ discriminate Hr | destruct Hr ] ] | intuition discriminate ].
 (* [comment removed for export] *)
 
@@ -508,7 +510,7 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Zk Require Import AllocSpec L
 Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 Import SX2. Import SX2S.
@@ -575,7 +577,7 @@ Section Tail.
   Proof.
     (intros M M' f wp rp AG H1 H2; (first [ intro dR_4; dand5 dR_4 as A B C D E | intros (A & B & C & D & E) ])). unfold file_clean.
     rewrite !(rdn_zone M M' 0x10000 0x42454) by (try (intros x Hx; apply AG; unfold dzone; lia); lia).
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption.
+    OSSVerify.Common.Lib.AndN.rsplit; assumption.
   Qed.
 
   Lemma stdout_pending_zone : forall M M' wb wp bufp bufsz rp1 can pending,
@@ -706,7 +708,7 @@ Section Tail.
       + krd_solve HK.
       + krd_solve HK.   (* [comment removed for export] *)
       + krd_solve HK.   (* [comment removed for export] *)
-      + OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; krd_solve HK.
+      + OSSVerify.Common.Lib.AndN.rsplit; krd_solve HK.
       + apply (file_clean_zone M M1); [exact DZ| lia| lia| exact ERR].
     - destruct OUT as [[-> (wp1 & rp1 & FC)] | (wb & wp & bufp & bufsz & rp1 & can & SP & Hwb & FD1 & RD1)].
       + left. split; [reflexivity|]. exists wp1, rp1. apply (file_clean_zone M M1); [exact DZ| lia| lia| exact FC].

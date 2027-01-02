@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the twenty-field process input (kernel build, exec file name, stdout reader, SIGPIPE disposition), the entry stack Linux lays (the 27/29-pair auxv, STACK_ROUND's gap, the strings above the AT_RANDOM bytes, the arch_align_stack pad), the initial model with the launch's vDSO draw and reserved pair, the zero window below sp at the depth every launch gives, and the start state's facts about the rest of the auxv (every type word, the values the launch fixes, AT_GID and AT_EGID as the group id in a new thirteenth slot of the initial valuation, the CONFIG_RSEQ pair, the whole vector readable); and launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef). *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -503,7 +505,7 @@ Section Init.
     assert (HL0 : 0 <= L0 <= 131071).
     { unfold L0. pose proof (valid_argv_str_len argv 0 Hva ltac:(destruct Hva as [Hl _]; lia)). lia. }
     unfold uE. cbn [edenot E0 ev nth vals0 V_S1 V_S2 V_ARGC V_ENVC V_L0 V_W V_BRK].
-    rewrite !u64_lit by lia. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity.
+    rewrite !u64_lit by lia. OSSVerify.Common.Lib.AndN.rsplit; reflexivity.
   Qed.
 
   Lemma L1_range : 0 <= L1 <= 131071.
@@ -692,7 +694,7 @@ Section Init.
     /\ vm_noaccess (m_vmmaps model0) = [] /\ m_vm_lazy model0 = [] /\ m_vm_materialized model0 = []
     /\ vm_limit (m_vmmaps model0) = blim /\ vm_brk (m_vmmaps model0) = brk0 /\ vm_start_brk (m_vmmaps model0) = brk0
     /\ vm_mmap_base (m_vmmaps model0) = mbase /\ eager_used model0 = 0.
-  Proof. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity. Qed.
+  Proof. OSSVerify.Common.Lib.AndN.rsplit; reflexivity. Qed.
 
   Lemma vdso_top_model0 : vdso_top (m_vmmaps model0) = VTOP.
   Proof. exact (vdso_top_init_model (segments_reserved segs) brk0 mbase sp blim inp). Qed.
@@ -1420,7 +1422,7 @@ Section Init.
     - reflexivity.
     - constructor.   (* [comment removed for export] *)
     - apply seps_nil.
-    - unfold model_ivs_wf. rewrite M5, M6, M7. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try (intros q []).
+    - unfold model_ivs_wf. rewrite M5, M6, M7. OSSVerify.Common.Lib.AndN.rsplit; try (intros q []).
       exact (init_sp_ok_init_model (segments_reserved segs) brk0 mbase sp blim inp Hsp).  (* [comment removed for export] *)
     - constructor.
     - constructor.

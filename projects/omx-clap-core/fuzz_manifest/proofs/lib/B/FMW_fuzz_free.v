@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/A/ACf1.v, with its module paths and module names changed; 688 of its 740 lines of code are new or changed and 447 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 (* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/FMW_fuzz_free.v at a working branch, relocated A->B by
    Theorem Labs tools over the unstripped twins, every image numeral re-derived by symbol / section / string
    content and checked by revcheck (reports in (internal path)). Imports: lib.Reusable kernel kept;
@@ -38,6 +40,8 @@ Local Set Warnings "-abstract-large-number".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* fuzz_free's code: 0x81cf4 .. 0x81e24 (fm-fn-measure.md section 1) *)
 Definition tbl_ff : ctable := Eval vm_compute in build_table tfibsegs A_fuzz_free 76 TEmpty.
 Lemma tbl_ff_eq : tbl_ff = build_table tfibsegs A_fuzz_free 76 TEmpty.

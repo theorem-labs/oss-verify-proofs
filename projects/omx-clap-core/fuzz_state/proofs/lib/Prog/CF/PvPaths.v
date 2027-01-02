@@ -15,11 +15,11 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog.CF Require Import PvGlue
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog.CF Require Import CFS ContractCF KindBGlueCF FrameCF ReaderResCF.
 Import ListNotations.
 Local Open Scope Z_scope.
-Module Frame := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Frame.
-Module MState := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.MState.
-Module Mem := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Mem.
-Module Cells := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Cells.
-Module Step := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Step.
+Module Frame := OSSVerify.Common.Lib.Frame.
+Module MState := OSSVerify.Common.Lib.MState.
+Module Mem := OSSVerify.Common.Lib.Mem.
+Module Cells := OSSVerify.Common.Lib.Cells.
+Module Step := OSSVerify.Common.Lib.Step.
 
 Section Paths.
 Context {fx : YK11.FPState} {rc : YM05.RunCeil}.

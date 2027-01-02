@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from projects/libreac/fuzz_grant/proofs/lib/A/AE37.v (donor image sha256 c2c7559b29bd), with its module paths changed and names GrantSyms -> TfibSyms; every image numeral re-derived for libdiginet/fuzz_codec.asan (sha256 7d470194ffdbde8b) from cgif's lib/A/AE37.v by the rule of libreac/fuzz_decode's provenance/startup-gen/A/exitdrv (a Theorem Labs tool + symtab name, a .got slot by the pointer it holds, the shadow of the unit's own globals): the walk's globals array is fuzz_codec's 40 descriptors at 0xa23c0 (all 8 fields), its shadow windows are those globals' and that array's; every odr_indicator is -1, so the exit writes no ODR byte and there is no ODR region. *)
 (* Modified by Theorem Labs, 2026-11: made from A/AE37.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: a Strategy line has named definitions unfolded first in a comparison of terms, so
+   that the other side is not computed. *)
 (* Read from: fuzz_codec.asan (libdiginet/fuzz_codec asan) sha256 7d470194ffdbde8b30a9810840f8e81d620ba1c555d510c475daeff37548a422; unstripped twin sha256 b28356da1a6547814e3a3c56e2d9e065e4f5b45715ccb5a236942cda3471fe1d *)
 (* Theorem Labs, 2026-11: cut to the declarations the usage path at 16 GiB uses. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
@@ -221,6 +223,8 @@ unfold ro_chunk. cbn [fst snd].
 eapply (chunk_ok_val tfibsegs E _ 0 (base + off) n (SLit v) v); [reflexivity | lia | lia |].
 rewrite Z.add_0_l. exact (tfib_const_lookup B TB ly S H mem (base + off) (N.to_nat n) v HM (const_chk_sound _ _ _ _ H1)).
 Qed.
+(* The names below are unfolded first when two terms are compared: without this the other side is computed. *)
+Local Strategy expand [shbyte_chk].
 Lemma shbyte_present : forall ly S (H : word -> bool) mem a,
 ARm B ly S (aview tfibsegs H mem) -> In a x2_shbytes -> exists b, mbyte tfibsegs (mrestrict H mem) a = Some b.
 Proof.

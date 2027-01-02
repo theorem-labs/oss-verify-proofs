@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: new file, from simdjson/fuzz_ondemand's AS/RomWrite.v: the premise lists of AS/CatSim.v's write lemmas restated for the system-call checks of write and openat over a larger read-only backing ([RomBase.sys_rob]), and write's check under Linux's MAX_RW_COUNT clamp. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-11 (this port's model revision): [RomBase.sys_rob] for write (64) to a channel
    and for openat (56), memory-reading system calls of this unit's ASan walks.  Copied, namespace
    aside, from the simdjson family's Common/RomWrite.v as simdjson/fuzz_utf8's LPS-port tree has it
@@ -13,7 +14,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import Prelude Fs.ReadWrite.
-From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.AS Require Import SimInv CatSim FileSim RomBase.
+From OSSVerify.Proofs.simdjson.fuzz_utf8.lib Require Import AS.SimInv AS.CatSim AS.FileSim Common.RomBase.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 

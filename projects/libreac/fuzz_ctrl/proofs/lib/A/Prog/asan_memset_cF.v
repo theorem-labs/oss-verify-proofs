@@ -3,7 +3,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Bytes.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import asan_memset_c.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Export ImgBounds.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Export B.Prog.ImgBounds.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Export rng_asan.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require ExecF.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require RngBytes.

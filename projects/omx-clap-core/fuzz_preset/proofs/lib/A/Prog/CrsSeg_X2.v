@@ -2,10 +2,13 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumC.v, with its module names changed; 1109 of its 1189 lines of code are new or changed and 848 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one command that only wrote text is taken out. *)
+(* Modified by Theorem Labs, 2026-12: settings of lia that change no proof removed. *)
 (* fuzz_preset, image A' (the #102 pins): segment X2 of the walk of check_reject_clean_starved (row CR-X2).
    rule 24: proves function check_reject_clean_starved (reuse search: `proof-index
    check_reject_clean_starved 0x82160`, the internal file index-crcs-Aprime.out, and an internal record
-   of that lookup; CONFIRM by checker LookupCheckCrcsAp. At that search origin/ossv/recipes had no lib/A
+   of that lookup; CONFIRM by checker LookupCheckCrcsAp. At that search a working branch had no lib/A
    or lib/B, its released rows were lib/Prog (plain) and lib/U/Prog (ubsan) only, and no released asan
    Proof.v existed for check_reject_clean_starved). Written new.
    INPUTS.
@@ -148,6 +151,8 @@ Hypothesis LAWS : AR_laws_x SEGS B ARx cf_head.
    journal is HJ1). Each lemma takes the byte agreement it needs (aview equal on a named set) and the state's
    ARx (from the journal from entry) for the presence facts. ---- *)
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma cx_rdword_ext : forall (r1 r2 : reader) a,
   (forall j, 0 <= j < 8 -> r1 (a + j) = r2 (a + j)) -> rdword r1 a = rdword r2 a.
 Proof.
@@ -226,7 +231,7 @@ Lemma crs_rod_kv : forall (W3 : world SEGS) mem3 (W4 : world SEGS) mem4,
   arodata_okP SEGS RLO RHI B (aview SEGS (w_H W4) mem4).
 Proof. intros W3 mem3 W4 mem4 H Hkv a Hro Ho He. rewrite (Hkv a Hro Ho He). exact (H a Hro Ho He). Qed.
 
-(* bytes agreeing in the view give the same garr8 (S10Env.v ts_garr_av, h-hpreset-7 walk-S10) *)
+(* bytes agreeing in the view give the same garr8 (S10Env.v ts_garr_av, a Theorem Labs lane walk-S10) *)
 Lemma cx_garr_av : forall (H H' : word -> bool) m m' a l,
   (forall j, (j < length l)%nat -> aview SEGS H' m' (a + Z.of_nat j) = aview SEGS H m (a + Z.of_nat j)) ->
   garr8 SEGS (mrestrict H m) a l -> garr8 SEGS (mrestrict H' m') a l.
@@ -713,7 +718,7 @@ unfold w64. rewrite m_remu by (rewrite unsigned_lit_small; lia). apply bv_eq.
 rewrite v_remu_small by (rewrite unsigned_lit_small; lia). rewrite !unsigned_lit_small by lia. reflexivity.
 Qed.
 
-(* callee-saved registers across a call (S10Env.v ts_ap, h-hpreset-7 walk-S10) *)
+(* callee-saved registers across a call (S10Env.v ts_ap, a Theorem Labs lane walk-S10) *)
 Lemma cx_ap : forall rg rg' (r : bv 5), aregs_preserved rg rg' -> acallee_saved (bv_unsigned r) -> getr rg' r = getr rg r.
 Proof. intros rg rg' r HP Hr. pose proof (HP _ Hr) as Hq. rewrite Z_to_bv_bv_unsigned in Hq. exact Hq. Qed.
 Lemma cx_ap3 : forall rg rg', aregs_preserved rg rg' -> getr rg' 3 = getr rg 3.
@@ -784,7 +789,7 @@ intros C sp2 rg r v H Hv. unfold crs_rs in H. unfold crs_regsat in *. rewrite !a
 apply Forall_app. split; [exact H | constructor; [exact Hv | constructor]].
 Qed.
 
-(* an atom's value (S10Env.v ts_U0, h-hpreset-7 walk-S10) *)
+(* an atom's value (S10Env.v ts_U0, a Theorem Labs lane walk-S10) *)
 Lemma cx_U0 : forall E n, U E (SOff n 0) = bv_unsigned (ew E n).
 Proof.
 intros E n. rewrite U_SOff, Z.add_0_r. apply YP0m.zcanon_small.
@@ -1349,4 +1354,3 @@ End d.
 Set Printing Implicit.
 About crs_seg_X2.
 Unset Printing Implicit.
-Print Assumptions crs_seg_X2.

@@ -15,6 +15,7 @@
    (the frame (1, pos) is among the caller's frames, the saved registers lie above the callee's stack pointer, g_rec
    is a program static), and the walk is seeded again with check_reply_sd.v's cr_seed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -31,9 +32,9 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import check_reply_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym PaRun PaShadow PaStep CmdSyms
-  CmdList CmdPa PaJournal CmdPaLib PaLibG PaLibH PaLibF PaDenot PaSB PaCall CmdBase CmdRep CmdObj CmdRo CmdZsh PaArt
-  PaNoChain CmdRecBase CmdRecImg.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaRun A.Prog.PaShadow A.Prog.PaStep B.Prog.CmdSyms
+  B.Prog.CmdList B.Prog.CmdPa A.Prog.PaJournal B.Prog.CmdPaLib B.Prog.PaLibG B.Prog.PaLibH B.Prog.PaLibF A.Prog.PaDenot A.Prog.PaSB B.Prog.PaCall A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdZsh B.Prog.PaArt
+  B.Prog.PaNoChain B.Prog.CmdRecBase B.Prog.CmdRecImg.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import sup_reply_code_c check_reply_answer_c
   rec_code_declared_c rec_shape_of_c syntax_reply_matches_c check_reply_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import check_reply_k check_reply_m check_reply_sd

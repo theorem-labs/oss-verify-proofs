@@ -1,9 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10: DIface's di_post_n (c-asan DGif0.v:361-366) for the event-free allocator
+(* Theorem Labs, 2026-10: DIface's di_post_n (a Theorem Labs lane DGif0.v:361-366) for the event-free allocator
    instance AT PRESET'S ASAN IMAGE (suffix _A): the NULL arm of Allocator::Deallocate keeps ARX and qtight.
-   Reusable/YGcfDIface.v states the field over c-asan's image classes with the machine half as its premise POST_N_MEM;
+   Reusable/YGcfDIface.v states the field over a Theorem Labs lane's image classes with the machine half as its premise POST_N_MEM;
    this file proves the field at image A with no such premise:
    - the segments are lib/A's (A/AB1v.v:12, Asan.M.loaded_segments);
    - dmem_n_A is DGif0.v:194-199's dmem_n at image A's DImg instance (A/ADIfaceA.v DImg_A: dg_izone := AFgn.IZONE,

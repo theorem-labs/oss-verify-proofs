@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/A/AC94.v, with its module paths and module names changed; 201 of its 223 lines of code are new or changed and 227 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_codec/lib/A/Prog/codec_amain_rd13.v, with its module paths and module names changed; 18 of its 49 lines of code are new or changed and 192 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_codec/lib/A/Prog/codec_amain_owe9.v; 690 of its 728 lines of code are new or changed and 11 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: norm_ss brings the symbolic state to normal form before the next steps read it. *)
 (* Segment OWE9 (SCRIBBLE, owe_pc 9 = 0x8230c .. CHK 0x8273c) of the image-A walk of LLVMFuzzerTestOneInput
    (lib/A/Prog/codec_amain_inv.v seg_owe 9), for the ProControl desk (chars = 8): the walk of
    codec_amain_owe9a.v with eight seven-bit checks, __asan_memcpy(pl + 2, k.bytes, 8) and
@@ -300,17 +301,17 @@ lazymatch goal with HSp : st_ok _ ?Ec _ _ |- _ =>
 pose proof (o9_add_region _ _ _ o9_rsp HS ltac:(vm_compute; reflexivity)
   ltac:(cbn [ms_mem restrict]; eapply o9_swin_ok;
         [ exact Uc2 | intros aa Haa; eapply o9_jpres; [eassumption | lia] | lia | lia | lia ])
-  ltac:(o9_dis)) as HSn. clear HS. rename HSn into HS.
+  ltac:(o9_dis)) as HSn. clear HS. rename HSn into HS. norm_ss HS.
 pose proof (o9_add_region _ _ _ o9_rpl HS ltac:(vm_compute; reflexivity)
   ltac:(cbn [ms_mem restrict]; unfold o9_rpl; eapply (o9_fwin_ok B LAWS);
         [ lazymatch goal with HJx : ajournal _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ |- _ => exact (proj1 HJx) end
         | exact Hin | rewrite EFA; exact Uc33 | lia | lia | lia | lia | lia ])
-  ltac:(o9_dis)) as HSn. clear HS. rename HSn into HS.
+  ltac:(o9_dis)) as HSn. clear HS. rename HSn into HS. norm_ss HS.
 pose proof (o9_add_region _ _ _ o9_rsh HS ltac:(vm_compute; reflexivity)
   ltac:(cbn [ms_mem restrict]; unfold o9_rsh; eapply (o9_shwin_ok B LAWS);
         [ lazymatch goal with HJx : ajournal _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ |- _ => exact (proj1 HJx) end
         | exact Hin | rewrite EFA; exact Uc34 | lia | lia | lia ])
-  ltac:(o9_dis)) as HSn. clear HS. rename HSn into HS.
+  ltac:(o9_dis)) as HSn. clear HS. rename HSn into HS. norm_ss HS.
 clear Uc2 Uc33 Uc34 Uc23.
 aj_run_to_sh tfibtbl_lib_ok HS HJ 0x51998.
 { o9_awr. }
@@ -437,7 +438,7 @@ end.
             unfold A_GOT_shadow, A_shadow_glob, ESTACK, shadow_addr, SHADOW_OFF, SB in *; appn; split; lia
           | cbn; lia ]). }
 intros regsA memA mdA HJA HPA Ha0A HeffA HfrA HpresA HSMA HSA.
-clear HS. rename HSA into HS. clear HJ. rename HJA into HJ.
+clear HS. rename HSA into HS. norm_ss HS. clear HJ. rename HJA into HJ.
 assert (KEA : forall a, 0 <= a < 2 ^ 64 -> ~ o9_zone g pos sp1 8 a ->
   aview tfibsegs (w_H W2) memA a = aview tfibsegs (w_H W2) mem2 a).
 { intros aq Hq Hz. rewrite (HfrA aq Hq ltac:(unfold o9_zone in Hz; lia)
@@ -463,11 +464,11 @@ end.
 pose proof (o9_add_region _ _ _ o9_rw HS ltac:(vm_compute; reflexivity)
   ltac:(cbn [ms_mem restrict]; unfold o9_rw; eapply (o9_fwin_ok B LAWS);
         [ exact (proj1 HJ) | exact Hin | rewrite EFA; exact Uw33 | lia | lia | lia | lia | lia ])
-  ltac:(o9_dis)) as HSn. clear HS. rename HSn into HS.
+  ltac:(o9_dis)) as HSn. clear HS. rename HSn into HS. norm_ss HS.
 pose proof (o9_add_region _ _ _ (o9_rb 8) HS ltac:(vm_compute; reflexivity)
   ltac:(cbn [ms_mem restrict]; unfold o9_rb; eapply (o9_fwin_ok B LAWS);
         [ exact (proj1 HJ) | exact Hin | rewrite EFA; exact Uw33 | lia | lia | lia | lia | lia ])
-  ltac:(o9_dis)) as HSn. clear HS. rename HSn into HS.
+  ltac:(o9_dis)) as HSn. clear HS. rename HSn into HS. norm_ss HS.
 clear SHOK.
 lazymatch goal with HSp : st_ok _ ?Ecur _ _ |- _ =>
   assert (SHOK : sh_ok tfibsegs CW_Bx o9_SH Ecur (mrestrict (w_H W2) memA)) by
@@ -601,7 +602,7 @@ end.
             unfold A_GOT_shadow, A_shadow_glob, ESTACK, shadow_addr, SHADOW_OFF, SB in *; appn; split; lia
           | cbn; lia ]). }
 intros regsB memB mdB HJB HPB Ha0B HeffB HfrB HpresB HSMB HSB.
-clear HS. rename HSB into HS. clear HJ. rename HJB into HJ.
+clear HS. rename HSB into HS. norm_ss HS. clear HJ. rename HJB into HJ.
 assert (KEB : forall a, 0 <= a < 2 ^ 64 -> ~ o9_zone g pos sp1 8 a ->
   aview tfibsegs (w_H W2) memB a = aview tfibsegs (w_H W2) mem2 a).
 { intros aq Hq Hz. rewrite (HfrB aq Hq ltac:(unfold o9_zone in Hz; lia)
@@ -663,13 +664,13 @@ lazymatch goal with HJx : ajournal _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ |- _ =>
 lazymatch goal with HSp : st_ok _ _ ?ssp _ |- _ =>
   let rsv := eval vm_compute in (firstn 2%nat (ss_mem ssp) ++ skipn 3%nat (ss_mem ssp)) in
   pose proof (o9_drop _ _ _ rsv HS ltac:(o9_submem) ltac:(vm_compute; reflexivity)) as HSn end.
-clear HS. rename HSn into HS.
+clear HS. rename HSn into HS. norm_ss HS.
 lazymatch goal with HSp : st_ok _ ?Ecur _ _ |- _ =>
   assert (Uz34 : bv_unsigned (ew Ecur 34) = shadow_addr (FA g pos)) by (o9_unf; exact U34) end.
 pose proof (o9_add_region _ _ _ o9_rsh HS ltac:(vm_compute; reflexivity)
   ltac:(cbn [ms_mem restrict]; unfold o9_rsh; eapply (o9_shwin_ok B LAWS);
         [ exact (proj1 HJ) | exact Hin | rewrite EFA; exact Uz34 | lia | lia | lia ])
-  ltac:(o9_dis)) as HSn. clear HS. rename HSn into HS.
+  ltac:(o9_dis)) as HSn. clear HS. rename HSn into HS. norm_ss HS.
 clear Uz34 Uy33 Uy34.
 aj_run_to_sh tfibtbl_lib_ok HS HJ 0x8273c.
 { o9_awr. }

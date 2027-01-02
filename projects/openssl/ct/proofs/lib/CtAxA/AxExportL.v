@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the start-up over the run's entry stack; the vDSO pair in the reserved ledger; the string bound below USTACK_TOP). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.openssl.ct.lib.CtLib Require Import ImageCtA.
 (* [comment removed for export] *)
@@ -13,8 +14,8 @@ From OSSVerify.Proofs.openssl.ct.lib.AS Require Import AsanAcct.
 
 From OSSVerify.Proofs.openssl.ct.lib.A Require Import Shadow.   (* [comment removed for export] *)
 From OSSVerify.Proofs.openssl.ct.lib.CtA Require Import Layout RT_iface RT_state RT_main_shape.
-From OSSVerify.Proofs.openssl.ct.lib.VCommon Require Import FastWord.
-From OSSVerify.Proofs.openssl.ct.lib.VCommon.Ax Require Import ExTrie AxLazy AxLin AxVal AxMem AxZZ AxState AxSys AxAcct AxMeasure AxEntryRel AxFd AxModelRel.
+From OSSVerify.Proofs.openssl.ct.lib Require Import Common.FastWord.
+From OSSVerify.Proofs.openssl.ct.lib Require Import Common.Ax.ExTrie VCommon.Ax.AxLazy VCommon.Ax.AxLin VCommon.Ax.AxVal VCommon.Ax.AxMem VCommon.Ax.AxZZ VCommon.Ax.AxState VCommon.Ax.AxSys VCommon.Ax.AxAcct VCommon.Ax.AxMeasure VCommon.Ax.AxEntryRel VCommon.Ax.AxFd VCommon.Ax.AxModelRel.
 From OSSVerify.Proofs.openssl.ct.lib.AxA Require Import AxExportM AxExportH FinMain1 FinMain2.
 From OSSVerify.Proofs.openssl.ct.lib.CtAxA Require Import AxExportS AxExportF.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

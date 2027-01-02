@@ -36,7 +36,7 @@ Definition FF_canary : Z := 0x5f45d8.
 #[export] Instance tfib_sink_head : YI16.sink_head := {| YI16.sk_ofl_head := A_ofl_head |}.
 Definition FF_mask : Z := 0x103a0.
 Definition FF_mask_val : Z := 0xafffff00000fffff.
-(* FF_mask / FF_mask_val re-measured on scene's pins: the 8 bytes at 0x103a0 are 0xafffff00000fffff in both images, an anonymous .rodata constant that scene's own code loads (h-rw-pre-6 13:55Z; h-rw-kno-3 14:27Z: 39 ld in 38 functions). *)
+(* FF_mask / FF_mask_val re-measured on scene's pins: the 8 bytes at 0x103a0 are 0xafffff00000fffff in both images, an anonymous .rodata constant that scene's own code loads (a Theorem Labs lane 13:55Z; a Theorem Labs lane 14:27Z: 39 ld in 38 functions). *)
 Definition tfib_icells : list (Z * Z) :=
 [(FF_got_fflush, FF_real_fflush); (FF_got_fwrite, FF_real_fwrite); (FF_got_strchr, FF_real_strchr); (FF_mask, FF_mask_val)].
 (* The sink's own static cells, as (address, size): __libc.threaded, __libc.need_locks, ofl_lock and __stack_chk_guard. *)

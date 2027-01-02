@@ -15,9 +15,10 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/W_drain_pro.v, with its module paths, module names and numbers changed; 1682 of its 1766 lines of code are new or changed and 1187 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/PjGetB.v, with its module paths and module names changed; 617 of its 693 lines of code are new or changed and 1690 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fuzz_preset, image B' (asan-ubsan, harness fix #102: pin sha256 d663f82d7f488d30, unstripped twin c90d4fa54d43160b):
-   the SHARED STATEMENTS of the segment walk of check_as_written (B' entry 0x81f78, 69 slots; slot 555 of h-verbs-1's
-   whole-program listing) against K0's text tcheck_as_written_specX. Lane CawB102 of h-rw-pre-5's #102 re-walk.
+   the SHARED STATEMENTS of the segment walk of check_as_written (B' entry 0x81f78, 69 slots; slot 555 of a Theorem Labs lane's
+   whole-program listing) against K0's text tcheck_as_written_specX. Lane CawB102 of a Theorem Labs lane's #102 re-walk.
    rule 24: no function proved. rule 24: proves no function (kind: segment lemma).
    THE PLAN IS THE SPEC: a Theorem Labs lane's plan, the internal file PLAN-cno-caw-102.md section 5.4. This file STATES (the text's binders, its
    premises and post, the cut predicates and their continuations); the segment files Caw102B_WB*.v PROVE; WB1 and the
@@ -93,7 +94,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require Import PRH_Base PR
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require Import CfParamsPreset.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.Prog Require Import PRW_StepKit.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YI5b.
-(* the PLAIN build's sink head must never fill SK here (YC1fP.v:24-34 does the same): every SK below is explicit *)
+(* the PLAIN build's sink head must never fill SK here (YC1fP.v:25-35 does the same): every SK below is explicit *)
 #[global] Remove Hints YI5b.src0_sink_head : typeclass_instances.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

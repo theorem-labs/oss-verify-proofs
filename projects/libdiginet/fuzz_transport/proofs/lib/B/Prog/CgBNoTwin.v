@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/boost-beast/http_request/lib/Lib/FP.v; 609 of its 651 lines of code are new or changed and 349 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_decode/lib/A/Prog/crtA_conv.v, with its module paths changed; 862 of its 968 lines of code are new or changed and 545 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_decode/lib/B/Prog/crtB_loop.v, with its module paths and module names changed; 213 of its 293 lines of code are new or changed and 888 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* CgBNoTwin: the facts the image-B walks of check_events_fields and check_refusal take that lib/B/Prog/DecodeFevt.v
    does not state: the image view of one byte, the bytes and the shadow of a live block, the footprint over a runtime
    cell and over a block, and the journal (lib/Reusable/YCbq.v ajournal) across a footprint run and across a call.
@@ -28,7 +30,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import DgnTra
 Import ListNotations.
 Open Scope Z_scope.
 Module LCK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.LeafCgKit.
-Module LMem := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Mem.
+Module LMem := OSSVerify.Common.Lib.Mem.
 Module BCells := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.AsanCells.
 
 (* ---- the image view of one byte ---- *)

@@ -17,7 +17,7 @@
    call returns 0 and writes nothing, which SPECX's leaf LL 0 fs [] covers. Measured on the pinned asan build: the
    witness W (four-call header) fills a class in the second call and exits 0 with stdout 0\n0\n0\n0\n and a 0-byte
    stderr; all 28 runs over 7 inputs and 4 builds have identical stdout per input and empty stderr (measured by
-   h-hpreset-7's lane on 2026-10-28, its note PORT-OOM-ROOM section 6).
+   a Theorem Labs lane on 2026-10-28, its note PORT-OOM-ROOM section 6).
 
    No extra argument. The halts statement grants only its 16 GiB premise on the asan run itself, and AsanTop.v uses it
    to re-limit 512 GiB to 16 GiB (Reusable/HaltsKitB.v halts_budgets_of_srealizes, Reusable/YQ05.v

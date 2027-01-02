@@ -1,12 +1,58 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/U2A/U2AShadow.v, SHA-256
+   6e3f7beffaa1c905d2febffe6f6eb5897d7f8d2cd0792228b847f0c3b1f412c4; loads name the new library's files; tactic settings
+   that came from other files are Local lines; its setting of lia for all loading files is out; they set LiaTuning's lia
+   themselves; names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState Mem Cells Step Frame Arr Bytes InitMem.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import ExecF Shadow.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import StepF.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import LiaTuning.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec.
+Import MachineSteps_MStateAndPropExec.PropExec.
+Import MachineSteps_MStateAndPropExec.MState.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require MemAnd3More Cells.
+Import MemAnd3More.Mem Cells.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineStepsAndNumberGoals.
+Import MachineStepsAndNumberGoals.ZBridge.
+Import MachineStepsAndNumberGoals.Step.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require RegsEquivAnd2More Arr
+  InitMem.
+Import RegsEquivAnd2More.Frame Arr MemAnd3More.Bytes InitMem.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require StepFAndExecF
+  Shadow.
+Import StepFAndExecF.ExecF Shadow.
+Import StepFAndExecF.StepF.
+(* the settings that this file had from the files that it loads *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require LiaTuning ZifyLit.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac PreOmega.Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
+Local Ltac Lia.lia ::= LiaTuning.lia_tuned.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac
+  MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.Step.is_concrete_map R ::= Tac.is_concrete_map_of_tac R.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_get ::= Tac.map_cbv_get_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_set ::= Tac.map_cbv_set_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store ::= Tac.mem_after_store_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store_opt ::= Tac.mem_after_store_opt_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.solve_load ::= Tac.solve_load_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.transport_chunks segs m a bs ::= Tac.transport_chunks_of_tac segs m a bs.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_FastStepsAndStepDiet MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.Step.step_core segs R F pc fc rv m ro ::=
+  MachineSteps_FastStepsAndStepDiet.StepFast.step_core_of_stepfast segs R F pc fc rv m ro.
+Local Ltac MachineStepsAndNumberGoals.Step.zstep ::= MachineSteps_FastStepsAndStepDiet.StepFast.zstep_of_stepfast.
+
+Local Ltac StepFAndExecF.StepF.step_core segs RNG R F pc fc rv m ro ::= StepFAndExecF.StepF.step_core_of_stepf segs RNG
+  R F pc fc rv m ro.
+Local Ltac StepFAndExecF.StepF.zstep ::= StepFAndExecF.StepF.zstep_of_stepf.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -61,22 +107,6 @@ Ltac sh_acc_fast :=
   | |- Z.shiftr ?X 3 + 2147450880 <= Z.shiftr ?X 3 + 2147450880 /\ _ <= Z.shiftr ?X 3 + 2147450880 + ?N =>
       apply (sh_acc_0 X N); vm_compute; reflexivity
   end.
-Ltac sh_range :=
-  first [ lazymatch goal with
-          | |- Z.shiftr ?X 3 + 2147450880 <= Z.shiftr (?X + ?k) 3 + 2147450880 < Z.shiftr ?X 3 + 2147450880 + ?N =>
-              apply (sh_in_range_off X k N); [assumption | vm_compute; reflexivity]
-          | |- Z.shiftr ?X 3 + 2147450880 <= Z.shiftr ?X 3 + 2147450880 < Z.shiftr ?X 3 + 2147450880 + ?N =>
-              apply (sh_in_range_0 X N); vm_compute; reflexivity
-          end
-        | sh_lia ].
-Ltac sh_acc :=
-  first [ lazymatch goal with
-          | |- Z.shiftr ?X 3 + 2147450880 <= Z.shiftr (?X + ?k) 3 + 2147450880 /\ _ <= Z.shiftr ?X 3 + 2147450880 + ?N =>
-              apply (sh_acc_off X k N); [assumption | vm_compute; reflexivity]
-          | |- Z.shiftr ?X 3 + 2147450880 <= Z.shiftr ?X 3 + 2147450880 /\ _ <= Z.shiftr ?X 3 + 2147450880 + ?N =>
-              apply (sh_acc_0 X N); vm_compute; reflexivity
-          end
-        | sh_lia ].
 
 Section WithSegs.
 Variable segs : list Segment.
@@ -88,14 +118,6 @@ Lemma ov_read1_sh0 : forall m s1 s2 a,
 Proof.
   intros m s1 s2 a SB H.
   exact (ov_read1_of_shadow_bytes segs m s1 s2 (fun _ => 0) (Z.shiftr a 3 + 2147450880) SB H).
-Qed.
-
-Lemma ov_read1_shv : forall m s v a,
-  m (wa s) = Some (Z_to_bv 8 v) -> 0 <= s -> s + 1 <= 2^64 ->
-  s = Z.shiftr a 3 + 2147450880 ->
-  ov_read_bytes segs m (Z_to_bv 64 (Z.shiftr a 3 + 2147450880)) 1 = Some [Z_to_bv 8 v].
-Proof.
-  intros m s v a H A B E. subst s. exact (ov_read1_of_byte segs m _ _ A B H).
 Qed.
 
 Lemma ov_read1_shc : forall m s1 s2 v s,
@@ -140,9 +162,6 @@ Qed.
 Definition c1z : cell := C1 (Z_to_bv 8 0).
 Lemma shadow8_c1s : forall m s, rw_cells segs m s [C8 (Z_to_bv 64 0)] ->
   rw_cells segs m s [c1z; c1z; c1z; c1z; c1z; c1z; c1z; c1z].
-Proof. intros m s H. eapply rw_cells_recast; [exact H| cbn; repeat split; exact I| vm_compute; reflexivity| reflexivity]. Qed.
-Lemma shadow16_c1s : forall m s, rw_cells segs m s [C8 (Z_to_bv 64 0); C8 (Z_to_bv 64 0)] ->
-  rw_cells segs m s [c1z; c1z; c1z; c1z; c1z; c1z; c1z; c1z; c1z; c1z; c1z; c1z; c1z; c1z; c1z; c1z].
 Proof. intros m s H. eapply rw_cells_recast; [exact H| cbn; repeat split; exact I| vm_compute; reflexivity| reflexivity]. Qed.
 Lemma shadow32_c1s : forall m s, rw_cells segs m s [C8 (Z_to_bv 64 0); C8 (Z_to_bv 64 0); C8 (Z_to_bv 64 0); C8 (Z_to_bv 64 0)] ->
   rw_cells segs m s [c1z; c1z; c1z; c1z; c1z; c1z; c1z; c1z; c1z; c1z; c1z; c1z; c1z; c1z; c1z; c1z;
@@ -294,63 +313,6 @@ Ltac and_elim_tac H k := let f := ltac2:(h k |- and_elim_l1 h k) in f H k.
 Tactic Notation "and_elim" hyp(H) constr(k) := and_elim_tac H k.
 
 Module LWLia.
-  Ltac2 rec arith_logic (t : constr) : bool :=
-    lazy_match! t with
-    | ?a /\ ?b => if arith_logic a then arith_logic b else false
-    | ?a \/ ?b => if arith_logic a then arith_logic b else false
-    | ?a <-> ?b => if arith_logic a then arith_logic b else false
-    | not ?a => arith_logic a
-    | ?a -> ?b => if arith_logic a then arith_logic b else false
-    | _ => zt_plain_arith t
-    end.
-  Ltac2 rec vars_of (fuel : int array) (acc : ident list) (c : constr) : ident list :=
-    if Int.le (Array.get fuel 0) 0 then acc else
-    (Array.set fuel 0 (Int.sub (Array.get fuel 0) 1);
-     match Constr.Unsafe.kind c with
-     | Constr.Unsafe.Var id => if List.exist (Ident.equal id) acc then acc else id :: acc
-     | Constr.Unsafe.App f args => Array.fold_left (vars_of fuel) (vars_of fuel acc f) args
-     | Constr.Unsafe.Prod b body => vars_of fuel (vars_of fuel acc (Constr.Binder.type b)) body
-     | Constr.Unsafe.Cast c' _ _ => vars_of fuel acc c'
-     | _ => acc
-     end).
-  Ltac2 rec meets (xs : ident list) (ys : ident list) : bool :=
-    match xs with
-    | [] => false
-    | x :: xs' => if List.exist (Ident.equal x) ys then true else meets xs' ys
-    end.
-  Ltac2 rec newest_plain (hs : (ident * constr option * constr) list) : constr option :=
-    match hs with
-    | [] => None
-    | (id, body, ty) :: r =>
-        match newest_plain r with
-        | Some t => Some t
-        | None => match body with Some _ => None | None => if zt_is_local id then (if arith_logic ty then Some ty else None) else None end
-        end
-    end.
-  Ltac2 prune_rel () : unit :=
-    let hs := Control.hyps () in
-    let g := Control.goal () in
-    let gv := vars_of (Array.make 1 4000) [] g in
-    let gv := match gv with
-              | [] => match newest_plain hs with Some t => vars_of (Array.make 1 2000) [] t | None => [] end
-              | _ => gv
-              end in
-    let ids := List.map_filter (fun (id, body, ty) =>
-                  match body with
-                  | Some _ => None
-                  | None =>
-                      if Bool.neg (zt_is_local id) then None
-                      else if zt_plain_arith ty then None
-                      else if arith_logic ty then (if meets (vars_of (Array.make 1 2000) [] ty) gv then None else Some id)
-                      else None
-                  end) hs in
-    match ids with [] => () | _ :: _ => Std.clear ids end.
 End LWLia.
-Ltac lw_prune_rel := ltac2:(Control.enter LWLia.prune_rel).
 
 Ltac lia1 := zify_prune; zify_noeuclid; Z.euclidean_division_equations_cleanup; xlia zchecker.
-
-Ltac lia ::=
-  first [ zify_prune; zify_noeuclid; Z.euclidean_division_equations_cleanup; xlia zchecker
-        | lw_prune_rel; Zify.zify; xlia zchecker
-        | Zify.zify; xlia zchecker ].

@@ -1,0 +1,51 @@
+(* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require Import DeflateResetContextA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require DefHeaderEntryA DeflateResetSlotA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import AZrunA ASegKitA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require DefHeaderScanA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ArmStmtSA.
+Import ListNotations. Local Open Scope Z_scope.
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
+Section Transition.
+Context {rc:runConstT}.
+Variables (resv:list (Z*Z)) (F:actxA)(FB:Z)(R:footprint)(d0 d:DS)(s:PStateA)(m:mem)(c:vmc)
+ (sv:list word)(hw:word)(slot:N)(hn:Z)(z:zstrm)(ds:deflate_state)(pv:Z)
+ (x8 x18 x19 x23 x24 x26:word)(fr:bvmap 5 word)(fc:bv 32).
+Let old:=B.hs13 d slot z ds hn.
+Let num:=Z.land hn (-257).
+Let fresh:=B.hs13 d slot z ds num.
+Definition point mark ra t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 pc mx :=
+ MS (mkR ra (wz(ac_s1 F)) (wz(ac_gp F)) (wz RATP_A) t0 t1 t2 x8 (wz(ac_s1 F)) a0 a1 a2 a3 a4 a5 a6 a7
+   x18 x19 (wz(V_A F)) (wz 2) (wz pv) x23 x24 (wz mark) x26 (wz SHB) t3 t4 t5 t6) fr (wz pc) fc None mx (seg_rom psegsAS).
+Definition allocated (ms:machine_state) :=
+ exists mx,(exists ra t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6,
+  ms=point 1 ra t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 DefHeaderEntryA.allocate mx) /\
+ (exists cx,B.st13c LR HP AI F FB R fresh s mx cx sv hw /\ B.src13 fresh cx slot num z ds pv (wz num)) /\
+ presFA AI (arm_ctxA F FB) (winArmSA F FB) m mx /\ B.room13 d0 21 fresh.
+Theorem clear ra t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 :
+ B.ctx13 resv F FB sv -> B.st13c LR HP AI F FB R old s m c sv hw ->
+ B.src13 old c slot hn z ds pv hw -> B.room13 d0 21 old -> (ds_status ds=INIT_STATE \/ ds_status ds=GZIP_STATE) ->
+ evtFA psegsAS R allocated (point 0 ra t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 DefHeaderEntryA.clear m).
+Proof.
+ intros ctx state src room ok.
+ pose proof (DeflateResetSlotA.update resv F FB R d0 d s m c sv hw slot hn z ds pv ctx state src room)
+  as (i & vat & wf & vsh & mi & v0 & hi & found & close).
+ pose proof (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.ASegKitA.hset_findA_some _ _ _ _ _ found) as (il & ih & stored & present).
+ pose proof state as (fp & inv & (_ & cell) & _). pose proof src as (ptr & word_value & _ & nr & _). rewrite word_value in cell.
+ pose proof (B.hn_num13 resv F FB sv ctx) as (low & high & align).
+ pose proof (B.rng_hn13 resv F FB sv R ctx fp) as range.
+ pose proof (B.land_m257_range13 _ nr) as cleared.
+ unfold point,DefHeaderEntryA.clear.
+ pose proof (B.rng_v13 F R fp) as (data & shadow).
+ do 5 zstep. rewrite ?(land_m257A hn nr). eapply (DefHeaderScanA.scan fr fc (V_A F) 16%nat _ R 0 pv num c m);
+  [exact vat|exact wf|exact v0|exact hi|exact vsh|exact data|exact shadow|lia|reflexivity|lia|lia| |].
+ - intros empty. congruence.
+ - intros j r10 r13 r17 selected. rewrite found in selected. injection selected as <-.
+   eapply (DefHeaderScanA.store fr fc (V_A F) _ R m i pv stored num c);
+   [exact vat|exact wf|exact v0|exact hi|exact mi|exact vsh|exact data|exact shadow|lia|exact present|exact cleared|].
+   intros mx mu mono valid table u10 u13.
+   destruct (close ok stored mx present mu mono valid table) as (new_state & kept & new_room & _).
+   unfold DefHeaderScanA.join_pc. zstep. apply ExecF.evtF_done.
+   exists mx. split;[unfold point,DefHeaderEntryA.allocate;do 16 eexists;reflexivity|exact (conj new_state (conj kept new_room))].
+Qed.
+End Transition.

@@ -1,11 +1,22 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 38 section lemmas. Addresses of this
+   build written as names of its symbol module, Symbols.Plain. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge SysStep Walk Arr.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac Image
+  MachineStepsAndNumberGoals SysStep Walk Arr.
+Import OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Tac Image
+  MachineStepsAndNumberGoals.ZBridge
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.SysStep Walk Arr.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import SFModel.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import PImg.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import F_malloc_free.
@@ -13,6 +24,10 @@ From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Mal
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import RMallocRep RMallocTree.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import RunDraw.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Symbols.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
@@ -22,6 +37,8 @@ Open Scope Z_scope.
 
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Section CANSEC1. Context {rc : runConstT}.
 Definition rrepfoot (st : mstate) (a : Z) : Prop :=
   (RCTX <= a < RCTX + 928) \/ (RMLOCK <= a < RMLOCK + 4) \/ (RNEED_LOCKS <= a < RNEED_LOCKS + 1) \/ (RPAGE_SIZE <= a < RPAGE_SIZE + 8)
@@ -31,30 +48,36 @@ Definition rrepfoot (st : mstate) (a : Z) : Prop :=
         /\ r_base r <= a < r_base r + round_up_pg (r_len r) /\ cell_read (get_shadow st rid) (a - r_base r) = Known v)
   \/ (RGOT_SSP <= a < RGOT_SSP + 8) \/ (RSSP_GUARD <= a < RSSP_GUARD + 8).
 
-Lemma rrepfoot_ctx st a : RCTX <= a < RCTX + 928 -> rrepfoot st a. Proof. intros; left; assumption. Qed.
-Lemma rrepfoot_mlock st a : RMLOCK <= a < RMLOCK + 4 -> rrepfoot st a. Proof. intros; right; left; assumption. Qed.
-Lemma rrepfoot_nl st a : RNEED_LOCKS <= a < RNEED_LOCKS + 1 -> rrepfoot st a. Proof. intros; do 2 right; left; assumption. Qed.
-Lemma rrepfoot_pgsz st a : RPAGE_SIZE <= a < RPAGE_SIZE + 8 -> rrepfoot st a. Proof. intros; do 3 right; left; assumption. Qed.
+Lemma rrepfoot_ctx st a : RCTX <= a < RCTX + 928 -> rrepfoot st a. Proof using . ltac2:(PinC.pin_clear []). intros;
+  left; assumption. Qed.
+Lemma rrepfoot_mlock st a : RMLOCK <= a < RMLOCK + 4 -> rrepfoot st a. Proof using . ltac2:(PinC.pin_clear []). intros;
+  right; left; assumption. Qed.
+Lemma rrepfoot_nl st a : RNEED_LOCKS <= a < RNEED_LOCKS + 1 -> rrepfoot st a. Proof using . ltac2:(PinC.pin_clear []).
+  intros; do 2 right; left; assumption. Qed.
+Lemma rrepfoot_pgsz st a : RPAGE_SIZE <= a < RPAGE_SIZE + 8 -> rrepfoot st a. Proof using . ltac2:(PinC.pin_clear []).
+  intros; do 3 right; left; assumption. Qed.
 Lemma rrepfoot_area st a ak ar : (s_areas st) !! ak = Some ar -> conc st ak <= a < conc st ak + 4096 -> rrepfoot st a.
-Proof. intros; do 4 right; left. exists ak, ar. auto. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros; do 4 right; left. exists ak, ar. auto. Qed.
 Lemma rrepfoot_group st a b gh : (s_groups st) !! b = Some gh -> conc st b <= a < conc st b + 9 -> rrepfoot st a.
-Proof. intros; do 5 right; left. exists b, gh. auto. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros; do 5 right; left. exists b, gh. auto. Qed.
 Lemma rrepfoot_known st a rid r v : (s_regions st) !! rid = Some r -> r_kind r = RKGroup ->
   r_base r <= a < r_base r + round_up_pg (r_len r) -> cell_read (get_shadow st rid) (a - r_base r) = Known v -> rrepfoot st a.
-Proof. intros; do 6 right; left. exists rid, r, v. auto. Qed.
-Lemma rrepfoot_got st a : RGOT_SSP <= a < RGOT_SSP + 8 -> rrepfoot st a. Proof. intros; do 7 right; left; assumption. Qed.
-Lemma rrepfoot_guard st a : RSSP_GUARD <= a < RSSP_GUARD + 8 -> rrepfoot st a. Proof. intros; do 8 right; assumption. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros; do 6 right; left. exists rid, r, v. auto. Qed.
+Lemma rrepfoot_got st a : RGOT_SSP <= a < RGOT_SSP + 8 -> rrepfoot st a. Proof using . ltac2:(PinC.pin_clear []).
+  intros; do 7 right; left; assumption. Qed.
+Lemma rrepfoot_guard st a : RSSP_GUARD <= a < RSSP_GUARD + 8 -> rrepfoot st a. Proof using . ltac2:(PinC.pin_clear []).
+  intros; do 8 right; assumption. Qed.
 
 Lemma rbytes_at_agree : forall m m' A bs,
   bytes_at psegs m A bs -> agree_on m m' A (Z.of_nat (length bs)) -> bytes_at psegs m' A bs.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@m; @m']).
   intros m m' A bs (H0 & H1 & HB) AG. split; [exact H0|]. split; [exact H1|].
   intros i Hi. unfold mrd. rewrite (AG (A + Z.of_nat i)) by lia. apply HB. exact Hi.
 Qed.
 
 Lemma rrw_cells_agree : forall m m' A cs,
   rw_cells psegs m A cs -> agree_on m m' A (Z.of_nat (cells_size cs)) -> wmono psegs m m' -> rw_cells psegs m' A cs.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@m; @m'; @WM]).
   intros m m' A cs [[Hwf HB] HW] AG WM. split; [split; [exact Hwf|]|].
   - eapply rbytes_at_agree; [exact HB|]. rewrite cells_bytes_length by assumption. exact AG.
   - eapply wr_at_transport; eauto.
@@ -62,18 +85,19 @@ Qed.
 
 Lemma ru64arr_agree : forall m m' A ws,
   u64arr psegs m A ws -> agree_on m m' A (8 * Z.of_nat (length ws)) -> wmono psegs m m' -> u64arr psegs m' A ws.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@m; @m'; @WM]).
   intros m m' A ws [HB HW] AG WM. split; [|eapply wr_at_transport; eauto].
   eapply rbytes_at_agree; [exact HB|]. rewrite u64s_length. replace (Z.of_nat (8 * length ws)) with (8 * Z.of_nat (length ws)) by lia. exact AG.
 Qed.
 
 Lemma ru8arr_agree : forall m m' A bs,
   u8arr psegs m A bs -> agree_on m m' A (Z.of_nat (length bs)) -> wmono psegs m m' -> u8arr psegs m' A bs.
-Proof. intros m m' A bs [HB HW] AG WM. split; [eapply rbytes_at_agree; eauto| eapply wr_at_transport; eauto]. Qed.
+Proof using . ltac2:(PinC.pin_clear [@m; @m'; @WM]). intros m m' A bs [HB HW] AG WM. split; [eapply rbytes_at_agree;
+  eauto| eapply wr_at_transport; eauto]. Qed.
 
 Lemma rmrep_transport_unowned : forall st m m' W,
   rmrep st m -> munch W m m' -> wmono psegs m m' -> ivs_avoid W (rrepfoot st) -> rmrep st m'.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m; @m'; @W; @MU; @WM]).
   intros st m m' W (WF & CX & GL & AR & GR & SH) MU WM HW.
   pose proof WF as (Hres & WR & DJ & WA & WG).
   assert (TC : forall A cs, rw_cells psegs m A cs -> (forall a, A <= a < A + Z.of_nat (cells_size cs) -> rrepfoot st a) -> rw_cells psegs m' A cs).
@@ -120,7 +144,7 @@ Lemma rmrep_put_meta_frame : forall st m m' g mr',
   munch [(conc st g, conc st g + META_SIZE)] m m' -> wmono psegs m m' ->
   rw_cells psegs m' (conc st g) (meta_cells st mr') ->
   rmrep (put_meta g mr' st) m'.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m; @m'; @MR; @MU; @WM]).
   intros st m m' g mr' MR (a & ar & k & Ha & Hk & Eg) MU WM CH.
   pose proof MR as (WF & CX & GL & AR & GR & SH).
   destruct (rarea_conc st a ar WF Ha) as (ra & Hra & Ca & Sa0 & Sa1 & SaL & NK & RB0 & RBAL & RBC). atop_facts.
@@ -209,7 +233,7 @@ Lemma rmrep_ctx_frame' : forall st st' m m',
   s_regions st' = s_regions st -> s_metas st' = s_metas st -> s_areas st' = s_areas st ->
   s_groups st' = s_groups st -> s_shadow st' = s_shadow st -> s_statics st' = s_statics st ->
   rmrep_ctx st' m' -> rmrep st' m'.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @st'; @m; @m'; @MU; @WM; @ER; @EM; @EA; @EG; @ES; @ERs]).
   intros st st' m m' (WF & CX & GL & AR & GR & SH) MU WM ER EM EA EG ES ERs CX'.
   pose proof WF as (Hres & WR & DJ & WA & WG).
   assert (Hconc : forall q, conc st' q = conc st q) by (intros q; unfold conc, get_region; rewrite ER; reflexivity).
@@ -244,7 +268,7 @@ Qed.
 
 
 Lemma rmrep_del_group : forall st m p, rmrep st m -> rmrep (del_group p st) m.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m]).
   intros st m p (WF & CX & GL & AR & GR & SH). pose proof WF as (Hres & WR & DJ & WA & WG).
   assert (Hconc : forall q, conc (del_group p st) q = conc st q) by (intros; reflexivity).
   split; [|split; [|split; [exact GL|split; [|split]]]].
@@ -258,7 +282,7 @@ Proof.
 Qed.
 
 Lemma rmrep_set_slots : forall st m v, rmrep st m -> rmrep (set_slots v st) m.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m]).
   intros st m v (WF & CX & GL & AR & GR & SH).
   assert (Hconc : forall q, conc (set_slots v st) q = conc st q) by (intros; reflexivity).
   split; [exact WF|]. split; [|split; [exact GL|split; [|split]]].
@@ -269,45 +293,45 @@ Proof.
 Qed.
 
 Lemma rmrep_del_slots : forall st m p s c, rmrep st m -> rmrep (del_slots p s c st) m.
-Proof. intros. rewrite del_slots_eq. apply rmrep_set_slots. assumption. Qed.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]). intros. rewrite del_slots_eq. apply rmrep_set_slots. assumption. Qed.
 
 Lemma rmrep_active_read : forall st m sc a, rmrep st m -> 0 <= sc < 48 -> a = wa (RCTX + 80 + 8 * sc) ->
   ov_read_bytes psegs m a 8 = Some (le8 (pw st (active st sc))).
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m]).
   intros st m sc a (_ & (_ & C2 & _) & _) Hsc ->.
   eapply u64arr_read; [exact C2 | apply actives_nth; exact Hsc | lia | reflexivity].
 Qed.
 
 Lemma rmrep_usage_read : forall st m sc a, rmrep st m -> 0 <= sc < 48 -> a = wa (RCTX + 464 + 8 * sc) ->
   ov_read_bytes psegs m a 8 = Some (le8 (wz (usage st sc))).
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m]).
   intros st m sc a (_ & (_ & _ & C3 & _) & _) Hsc ->.
   eapply u64arr_read; [exact C3 | apply usages_nth; exact Hsc | lia | reflexivity].
 Qed.
 
 Lemma rmrep_bounces_read : forall st m i a, rmrep st m -> 0 <= i < 32 -> a = wa (RCTX + 880 + i) ->
   ov_read_bytes psegs m a 1 = Some [b8 (bounces st i)].
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m]).
   intros st m i a (_ & (_ & _ & _ & _ & C5 & _) & _) Hi ->.
   eapply u8arr_read; [exact C5 | apply bouncess_nth; exact Hi | lia | reflexivity].
 Qed.
 
 Lemma rmrep_seq_read : forall st m a, rmrep st m -> a = wa (RCTX + 912) ->
   ov_read_bytes psegs m a 1 = Some [b8 (c_seq (ctx st))].
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m]).
   intros st m a (_ & (_ & _ & _ & _ & _ & C6) & _) ->.
   apply (rw_cells_read_at psegs m _ _ 0 (C1 (b8 (c_seq (ctx st)))) 1 _ C6); reflexivity.
 Qed.
 
 Lemma rmrep_fmh_read : forall st m a, rmrep st m -> a = wa (RCTX + 16) ->
   ov_read_bytes psegs m a 8 = Some (le8 (pw st (c_free_meta_head (ctx st)))).
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m]).
   intros st m a (_ & (C1 & _) & _) ->.
   apply (rw_cells_read_at psegs m _ _ 16 (C8 (pw st (c_free_meta_head (ctx st)))) 8 _ C1); reflexivity.
 Qed.
 
 Lemma rbytes_at_cons : forall m a b bs, bytes_at psegs m a (b :: bs) <-> bytes_at psegs m a [b] /\ bytes_at psegs m (a + 1) bs.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@m]).
   intros. change (b :: bs) with ([b] ++ bs). rewrite (bytes_at_app psegs m a [b] bs). cbn [length Z.of_nat Pos.of_succ_nat Pos.to_nat]. tauto.
 Qed.
 
@@ -315,7 +339,7 @@ Lemma rmrep_group_word8 : forall st m b gh,
   rmrep st m -> (s_groups st) !! b = Some gh ->
   exists bs : list byte, ov_read_bytes psegs m (wa (conc st b + 8)) 8 = Some bs /\ length bs = 8%nat
                    /\ (bv_unsigned (bv_extract 0 64 (le_bytes_to_word bs))) mod 32 = g_active_idx gh.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m; @MR]).
   intros st m b gh MR Hb. pose proof MR as (WF & CX & GL & AR & GR & SH).
   destruct (rgroup_conc st b gh WF Hb) as (r & Hr & Cb & Kr & Sb0 & Sb1 & SbA & RB0 & RBC).
   destruct (GR b gh Hb) as (w8 & R & Hw8).
@@ -345,9 +369,10 @@ Proof.
 Qed.
 
 Lemma rmeta_slot_bounds : forall st m g, rmrep st m -> meta_slot st g ->
-  0 < conc st g /\ conc st g + 40 <= ATOP /\ (conc st g + 40 <= 0x10000 \/ 0x51000 <= conc st g) /\ conc st g mod 4 = 0
+  0 < conc st g /\ conc st g + 40 <= ATOP /\ (conc st g + 40 <= 0x10000 \/ Symbols.Plain.Seg.top <= conc st g) /\ conc
+    st g mod 4 = 0
   /\ conc st g mod 4096 >= 24.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m; @MR]).
   intros st m g MR (a & ar & k & Ha & Hk & Eg). pose proof MR as (WF & _). pose proof WF as (_ & WR & _).
   destruct (rarea_conc st a ar WF Ha) as (ra & Hra & Ca & Sa0 & Sa1 & SaL & NK & RB0 & RBAL & RBC).
   destruct (WR (fst a) ra Hra) as (_ & _ & _ & _ & RF). destruct (rreserved_disjoint _ _ RF) as [D1 D2].
@@ -357,8 +382,9 @@ Proof.
 Qed.
 
 Lemma rgroup_bounds : forall st m b gh, rmrep st m -> (s_groups st) !! b = Some gh ->
-  0 <= conc st b /\ conc st b + 16 <= ATOP /\ (conc st b + 16 <= 0x10000 \/ 0x51000 <= conc st b) /\ conc st b mod 16 = 0.
-Proof.
+  0 <= conc st b /\ conc st b + 16 <= ATOP /\ (conc st b + 16 <= 0x10000 \/ Symbols.Plain.Seg.top <= conc st b) /\ conc
+    st b mod 16 = 0.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m; @MR]).
   intros st m b gh MR Hb. pose proof MR as (WF & _). pose proof WF as (_ & WR & _).
   destruct (rgroup_conc st b gh WF Hb) as (r & Hr & Cb & Kr & Sb0 & Sb1 & SbA & RB0 & RBC).
   destruct (WR (fst b) r Hr) as (_ & RAL & _ & _ & RF). destruct (rreserved_disjoint _ _ RF) as [D1 D2].
@@ -377,18 +403,18 @@ Definition rfree_fp (st : mstate) (lo sp : Z) (a : Z) : Prop :=
         /\ r_base r <= a < r_base r + round_up_pg (r_len r) /\ cell_read (get_shadow st rid) (a - r_base r) = Known v).
 
 Lemma rfree_fp_stack st lo sp a : lo <= a < sp -> rfree_fp st lo sp a.
-Proof. intros; left; left; assumption. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros; left; left; assumption. Qed.
 Lemma rfree_fp_ctx st lo sp a : RCTX <= a < RCTX + 928 -> rfree_fp st lo sp a.
-Proof. intros; left; right; left; assumption. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros; left; right; left; assumption. Qed.
 Lemma rfree_fp_region st lo sp a rid r : (s_regions st) !! rid = Some r -> r_kind r <> RKGroup ->
   lr_lo r <= a < r_base r + round_up_pg (r_len r) -> rfree_fp st lo sp a.
-Proof. intros; left; right; right. exists rid, r. auto. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros; left; right; right. exists rid, r. auto. Qed.
 Lemma rfree_fp_group st lo sp a b gh : (s_groups st) !! b = Some gh -> conc st b <= a < conc st b + 8 -> rfree_fp st lo sp a.
-Proof. intros; right; left. exists b, gh. auto. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros; right; left. exists b, gh. auto. Qed.
 
 Lemma rfree_fp_meta : forall st m lo sp q a, rmrep st m -> meta_slot st q ->
   conc st q <= a < conc st q + 40 -> rfree_fp st lo sp a.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m; @MR]).
   intros st m lo sp q a MR (ar & arr & k & Har & Hk & Eq) Ha. pose proof MR as (WF & _).
   destruct (rarea_conc st ar arr WF Har) as (ra & Hra & Ca & Sa0 & Sa1 & SaL & NK & RB0 & RBAL & RBC).
   assert (HG : conc st q = conc st ar + (AREA_HDR + META_SIZE * k)) by (rewrite Eq, conc_aadd by (rewrite Hra; eauto); reflexivity).
@@ -402,7 +428,7 @@ Lemma rfree_fp_mono : forall st st' lo sp sp' a,
   (forall b gh, (s_groups st') !! b = Some gh -> (s_groups st) !! b = Some gh) ->
   sp' <= sp ->
   rfree_fp st' lo sp' a -> rfree_fp st lo sp a.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st; @st'; @ER; @ES]).
   intros st st' lo sp sp' a ER ES HG HS H.
   assert (Hconc : forall q, conc st' q = conc st q) by (intros q; unfold conc, get_region; rewrite ER; reflexivity).
   destruct H as [H|[H|H]].
@@ -417,14 +443,15 @@ Lemma rpres_except_of_munch' : forall C W m m',
   munch W m m' -> wmono psegs m m' ->
   (forall lo hi, In (lo, hi) W -> forall x, lo <= x < hi -> C x) ->
   rpres_except C m m'.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@W; @m; @m'; @MU; @WM]).
   intros C W m m' MU WM HW. eapply rpres_except_of_munch; [exact MU | exact WM |].
   intros a _ HC. eapply outside_of_cover; eauto.
 Qed.
 
 Lemma rpres_except_of_munch_cov : forall C W m m',
   munch W m m' -> wmono psegs m m' -> ivs_covered C W -> rpres_except C m m'.
-Proof. intros. eapply rpres_except_of_munch'; eauto. apply ivs_covered_In. assumption. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. eapply rpres_except_of_munch'; eauto. apply ivs_covered_In. assumption.
+  Qed.
 
 
 
@@ -443,7 +470,7 @@ Hypothesis WIN : forall lo hi, In (lo, hi) W -> RCTX <= lo /\ hi <= RCTX + 928.
 
 Lemma rctxW_avoid : forall A n, (A + n <= RCTX \/ RCTX + 928 <= A) \/ (forall lo hi, In (lo, hi) W -> A + n <= lo \/ hi <= A) ->
   0 <= A -> A + n <= 2^64 -> agree_on m m' A n.
-Proof.
+Proof using m m' W MU WIN. ltac2:(PinC.pin_clear [@m; @m'; @W; @MU; @WIN]).
   intros A n HD HA HB a Ha. apply MU. rewrite wa_unsigned by lia.
   clear -WIN HD Ha. induction W as [|[lo hi] W' IH]; cbn; [exact I|]. split.
   - destruct HD as [HD|HD].
@@ -462,7 +489,8 @@ Lemma rmrep_ctx_frameW :
   (u8arr psegs m' (RCTX + 880) (bouncess st') \/ (bouncess st' = bouncess st /\ forall lo hi, In (lo, hi) W -> RCTX + 912 <= lo \/ hi <= RCTX + 880)) ->
   (rw_cells psegs m' (RCTX + 912) (ctx_tail_cells st') \/ (ctx_tail_cells st' = ctx_tail_cells st /\ forall lo hi, In (lo, hi) W -> RCTX + 928 <= lo \/ hi <= RCTX + 912)) ->
   rmrep st' m'.
-Proof.
+Proof using rc st st' m m' W MR MU WM ER EM EA EG ES ERs WIN. ltac2:(PinC.pin_clear [@rc; @st; @st'; @m; @m'; @W; @MR;
+  @MU; @WM; @ER; @EM; @EA; @EG; @ES; @ERs; @WIN]).
   intros H1 H2 H3 H4 H5 H6.
   pose proof MR as (WF & (C1 & C2 & C3 & C4 & C5 & C6) & GL & AR & GR & SH).
   assert (CX' : rmrep_ctx st' m').

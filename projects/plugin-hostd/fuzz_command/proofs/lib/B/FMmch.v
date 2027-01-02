@@ -14,6 +14,7 @@
    (the shared ASan runtime proofs' BzBridge.v:15-17) and BzU / SLc / SLp / MHc / MHp (wrap_kit.v:22-27) are local; proofs unchanged. *)
 (* Modified by Theorem Labs, 2026-10: relocated to omx-clap-core fuzz_manifest.asan; from proofs/plugin-hostd/fuzz_reply/lib/A/FRsl.v, module path fuzz_reply -> fuzz_manifest, renamed FRsl.v -> FMmch.v, the strlen half (sl_proof, Prog/strlen_c, Prog/strlen) dropped, no address numerals (the musl memchr walk it wraps is fm's lib/A/Prog/memchr.v, MEMCHR 0x924a8, taken by path). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* What it gives: musl memchr at 0x924a8 (fuzz_manifest.asan), the REAL(memchr) of the memchr interceptor, in the words
    of the Bz tree (I_musl.v memchr_stmt), which the interceptor walk takes as its section hypothesis MCH
    (Bz/A/I_memchrw.v) and the strnlen interceptor walk passes on (Bz/A/I_strnlen.v). *)
@@ -23,15 +24,15 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Lib Require Import PropExec 
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import Img0.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog.RtG_memchr_c.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog.RtG_memchr.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Exec.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Mem.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Exec.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Mem.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.ImageA.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_musl.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module BzE := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Exec.
-Module BzM := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Mem.
+Module BzE := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Exec.
+Module BzM := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Mem.
 Module BzI := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.ImageA.
 Module BzU := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_musl.
 Module MHc := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog.RtG_memchr_c.

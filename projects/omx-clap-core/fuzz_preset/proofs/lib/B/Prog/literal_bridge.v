@@ -8,7 +8,7 @@
    (RL := prh_room_live_a8)
    (PA := PI_prog_B). VRA 4 is what the text gives (range_addressable v 4); image B's VRA-8 leaf cannot be bridged (a v in
    the last 4 bytes of a live block of size 4 mod 8 has shadow byte 4). B's 4-byte store check of v (B 0x887d4-0x887e8,
-   slow block 0x8882c) goes through tok_branch's arm 3, h-mani-a2's generalised slow block (lib/Reusable/YCbn.v
+   slow block 0x8882c) goes through tok_branch's arm 3, a Theorem Labs lane's generalised slow block (lib/Reusable/YCbn.v
    720e5b8bc8b0, YP0c.v 9912341e8edc, YP0j.v edcf1ee3829d).
    #102: relocated from the old-pin bridge (pin f8f98a95bc52) by the
    alreloc of record c4338d099cfb8025 (moved: the three code addresses B 0x887d4 / 0x887e8 / 0x8882c in the comment above).
@@ -35,6 +35,8 @@
    (v, v + 4)], from the widened journal at entry (lit_br_init_W). Numerals: 16 (cf_head at CfParams_preset, by
    change), 8 / 4 / 24 (LENGTH: words, the cursor struct, the type cell), 4096, 2 ^ 47, 2 ^ 64 (LENGTH / DERIVED
    bounds). No address literal. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one command that only wrote text is taken out. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -68,6 +70,8 @@ Open Scope Z_scope.
 #[local] Notation CP := CfParams_preset.
 
 Section b. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg}.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Remark lit_br_sigma : @pa_sigma _ B_prog_listing PA AS_literal = @pa_val _ literal_listing PIL A_TEXT.
 Proof. vm_compute. reflexivity. Qed.
 Remark lit_br_strlen : @pa_sigma _ literal_listing PIL AS___wrap_strlen = @pa_sigma _ B_prog_listing PA AS___wrap_strlen.
@@ -389,4 +393,3 @@ unfold rest_atR. destruct HRES as [(Hpt & R0 & QH & QV) | (Hpf & R0 & KM)].
 Qed.
 End b.
 Check literal_holds.
-Print Assumptions literal_holds.

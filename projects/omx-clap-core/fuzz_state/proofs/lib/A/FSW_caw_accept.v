@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSW_pj_string.v, with its module names changed; 1107 of its 1191 lines of code are new or changed and 1517 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSW_caw_emit.v, with its numbers changed; 794 of its 888 lines of code are new or changed and 1097 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 (* The ACCEPT and the remaining REFUSAL arms of the tail of the inlined expected_body of check_as_written
    (fs.asan A_check_as_written 0x81590), machine code 0x81724 .. 0x817dc / 0x8197c, C source fuzz_state.c:96:
 
@@ -36,7 +38,7 @@
    RULE 24 (no function proved): there is no released ASan-image proof of any fuzz_state function,
    check_as_written included - second-agent check (internal path)
    (checker a Theorem Labs lane 2026-10-28 22:40-22:57Z; ossv proof index v5 built 2026-10-28T21:58:24Z,
-   ossv/recipes): all 54 functions CONFIRM.  fs's RELEASED plain proof
+   a working branch): all 54 functions CONFIRM.  fs's RELEASED plain proof
    lib/Prog/check_as_written.v is a TEXT INPUT only: the control-flow template and the pure model, never a proof
    term of this walk.
 
@@ -70,9 +72,9 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d YCbq.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YI16 YK06 YM05 YG0q.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A Require Import
-AB1v AF0l AB1w FSupoison FSupoisonU FSH_YC20 FSH_Gen FSH_Base FSH_Rt FSW_K FSW_caw_defs FSW_caw_model
-FSW_caw_tail FSW_caw_emit.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import
+A.AB1v A.AF0l A.AB1w A.FSupoison A.FSupoisonU A.FSH_YC20 A.FSH_Gen A.FSH_Base A.FSH_Rt A.FSW_K A.FSW_caw_defs B.FSW_caw_model
+A.FSW_caw_tail A.FSW_caw_emit.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require WriterSpec.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
@@ -191,7 +193,7 @@ unfold U in HU. rewrite fsw_SOff0 in HU.
 apply bv_eq. rewrite <- HU. rewrite unsigned_lit_small by lia. reflexivity.
 Qed.
 
-(* the state with the one-byte region of six[m - 1] added (YP09.v:158 mem_ok: regions_wf, Forall region_ok,
+(* the state with the one-byte region of six[m - 1] added (YP09.mem_ok: regions_wf, Forall region_ok,
    pairwise disjoint) *)
 Lemma caa_add_six : forall (W : world tfibsegs) E ms six m l txt sp0,
   st_ok tfibsegs E caa_ss0 (restrict (w_H W) ms) ->

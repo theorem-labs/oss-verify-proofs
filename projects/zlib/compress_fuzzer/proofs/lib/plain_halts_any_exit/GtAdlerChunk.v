@@ -232,10 +232,10 @@ Qed.
 
     CONTAINER, because a path is not an address and this one is not where a reader
     would assume: that field lives at
-    [LdLoopInv.v:62] — **ld-seams' FARM, not the graded
-    tree** (measured: 0 copies under a working folder, 1 under their farm).
+    [LdLoopInv.v:62] — **ld-seams' CLUSTER, not the graded
+    tree** (measured: 0 copies under a working folder, 1 under their cluster).
     So it is not [Require]-able from here and would not be even if I wanted it —
-    the same landing-unbuilt/farm-resident cost documented in [GtT0Discharge].
+    the same landing-unbuilt/cluster-resident cost documented in [GtT0Discharge].
     zlib-lead relayed the bare filename to two lanes and has since corrected it;
     my first draft of this header inherited the ambiguity by naming the owner
     ("ld-seams' loop invariant") without naming the container, which is precisely

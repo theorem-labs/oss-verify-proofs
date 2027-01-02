@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN3g.v, with its module paths and addresses changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the channel-reader premise of fdchan; node_ok's sys_rob conjunct; writev's per-descriptor copy-in entries; the run's segment list; the model's step and syscall-input changes). *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -191,11 +192,11 @@ rewrite Hch. cbn [negb].
    literal when BOTH descriptor fields read, which is Hb0' and Hl0' in context -- the outer
    match is on the length word at a+8 (Hl0'), the inner on the base at a (Hb0'). *)
 (* The model reads the length word at the BITVECTOR address `a + 8` (State.v:1715) while
-   both this tree's hypotheses and YP0n.v:1269-1271's read_iovec_entry_of spell it
+   both this tree's hypotheses and YP0n.v:1276-1280's read_iovec_entry_of spell it
    `Z_to_bv 64 (bv_unsigned a + 8)`. Equal, not syntactically equal. Bridge it with the
    SAME pair read_iovec_entry_of's own proof uses on the same two reads (YP0n.v:1275):
    read_u64_ms carries `read_u64 (ms_read_byte ms)` to `ms_read_u64 ms`, then word_add_BV
-   (YP0n.v:1016) rewrites `a + 8` to `Z_to_bv 64 (bv_unsigned a + 8)`. iovec_entry_accesses
+   (YP0n.v:1023) rewrites `a + 8` to `Z_to_bv 64 (bv_unsigned a + 8)`. iovec_entry_accesses
    has read_iovec_entry's own shape -- outer match on a+8, inner on a -- so the same two
    rewrites expose Hl0' and Hb0' and the ledger reduces to the literal [(a, 16%nat)]. *)
 unfold iovec_entry_accesses.

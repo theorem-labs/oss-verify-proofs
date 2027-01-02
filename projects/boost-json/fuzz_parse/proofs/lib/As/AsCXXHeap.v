@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: lemmas added for the revision. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -28,8 +29,8 @@ Lemma lf_remove_head : ltac2:(zQ "80!q6!t2!md!t9!m6!o8!u0!u8>1k$0>2ff$0>2fp$0>2L
 Proof. intros. cbn. rewrite Z.eqb_refl. reflexivity. Qed.
 
 (* LPS revision repair (75d69e00, checker 2c6b6db8).  UNIVERSE ANCHOR for fresh_of_RFS's
-   replay below.  TWIN of Bs/AsCXXHeap.v's, which is GREEN on the farm
-   (a farm round, `built … Bs/AsCXXHeap.vo`); the anchor names only
+   replay below.  TWIN of Bs/AsCXXHeap.v's, which is GREEN on the build cluster
+   (a build-cluster round, `built … Bs/AsCXXHeap.vo`); the anchor names only
    `List.in_map_iff`, `fframe` and `Z`, all spelled identically on the two sides, so the
    transfer carries no address, no hex-suffixed identifier and no literal.
    `KReplay.run1`/`run1z` hand the decoded term to the kernel with `Std.exact_no_check`

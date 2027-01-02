@@ -4,13 +4,14 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/boost-beast/http_request/lib/As/AllocWalkKit.v, with its module paths and module names changed; 353 of its 387 lines of code are new or changed and 128 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Tk/AW/SmLeaf.v, with its module paths, module names and numbers changed; 359 of its 393 lines of code are new or changed and 353 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Fpu Sem.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import asan_stack_malloc_c.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL Require Import Tac Image ZBridge Arr SysStep.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.AK Require Import StepFast StoreFast LiaFix.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Tk.UL.Tac B.Tk.UL.Image B.Tk.UL.ZBridge B.Tk.UL.Arr B.Tk.UL.SysStep.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Tk.AK.StepFast B.Tk.AK.StoreFast B.Tk.AK.LiaFix.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.AW Require Import SmLeaf SmLib.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ShadowRwOn.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.asan_stack_malloc_c_on.

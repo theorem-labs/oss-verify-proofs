@@ -6,6 +6,7 @@
    with the plain entry-function contract that lib/AgreeKnock.v gives it), module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_knock/lib/A/KnockAsanTop.v, with its module paths and module names changed; 13 of its 102 lines of code are new or changed and 47 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (valid_entry's fourth conjunct is the pair of entry_stack_fits and entry_launch_ok_va; ASAN_T and ASAN_UBSAN_T take both, as reac-pw/fuzz_headamp's HeadampAsanTop.v does, and the four statements pass them from valid_entry). *)
+(* Modified by Theorem Labs, 2026-12: one Remove Hints sentence added. *)
 (* fuzz_codec's four ASan statements, each from one ASan-side obligation, in the form of
    projects/libreac/fuzz_knock/proofs/lib/A/KnockAsanTop.v: ASAN_T / ASAN_UBSAN_T say that from every valid start the ASan
    (ASan + UBSan) build realizes, with no cut, the trace set SPECX at the agreement shape; the plain side is the
@@ -31,6 +32,10 @@ From OSSVerify.Proofs.libdiginet.fuzz_codec.lib Require Import
   ZImage ZTraceSpec AllocSlots AllocRoom ZComplete ZAllocator Contract FrameAPI FrameSlotG
   Agree AgreeTop AgreeZlib AgreeShape.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.A Require Import HaltsSpecC.
+(* The files above load the UBSan build's sink instances (U/Reusable/YI5b.v, YI5c.v). No ASan proof may get them. *)
+#[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable.YI5b.src0_sink_head
+  OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable.YI5c.src0_sink
+  OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable.YI5c.src0_sink_laws : typeclass_instances.
 Import ListNotations.
 Open Scope Z_scope.
 #[local] Existing Instance YK11.fx0.

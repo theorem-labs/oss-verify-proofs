@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* Does not rest on tex_word_specX; memnorm only through EXB's exv_rm keep and EXV_PRE's entry memnorm (kit). *)
 (* Theorem Labs, 2026-10: fuzz_preset, image B (asan-ubsan, rebuilt pin f8f98a95bc52, unstripped twin 3b5e1a099b53),
    ex_value's NUMBER SEGMENT, sub-piece C: EXN_C of lib/B/Prog/ExvB_NumCut.v, from the cut CS (exv_pc 0x84c,
@@ -59,6 +61,9 @@
    byte, the compare constants, ASCII '-'); register numbers (WORD) and atom numbers 32 / 33 (DERIVED: the engine's
    numbering); 0 .. 3 (DERIVED: indices of rsegs' segments). No ADDRESS: every pc is an exv_pc / B_prog_sigma term and
    the segment bounds are computed from rsegs. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia get only the facts that they need; one command that
+   only wrote text is taken out. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -98,6 +103,8 @@ Open Scope Z_scope.
 
 #[local] Existing Instance prh_img_B.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ======== the pcs of the piece (DERIVED offsets of ex_value's entry) ======== *)
 Definition EXNC_P2 : Z := exv_pc 0x86c.   (* B 0x83d98, __asan_memcpy's return site *)
 Definition EXNC_P3 : Z := exv_pc 0x8ac.   (* B 0x83dd8, a0 = scr + (j - i1) *)
@@ -345,11 +352,11 @@ Lemma exnc_mn_frame : forall E rs (m m' : word -> option byte),
   YStrtodRowX.aj_memnorm rsegs m'.
 Proof.
 intros E rs m m' (Hi & Ht) HF HW. split.
-- intros x b Ex. unfold lib.Lib.Mem.ro_addr.
+- intros x b Ex. unfold OSSVerify.Common.Lib.Mem.ro_addr.
   destruct (find_segment rsegs (bv_unsigned x) 1) as [sg|] eqn:F; [|reflexivity].
   assert (Hn : ~ in_wrange E rs (bv_unsigned x))
     by (intros Hw; destruct (HW _ Hw) as [_ Hf]; rewrite Hf in F; discriminate).
-  rewrite (HF x Hn) in Ex. pose proof (Hi x b Ex) as R. unfold lib.Lib.Mem.ro_addr in R. rewrite F in R. exact R.
+  rewrite (HF x Hn) in Ex. pose proof (Hi x b Ex) as R. unfold OSSVerify.Common.Lib.Mem.ro_addr in R. rewrite F in R. exact R.
 - intros x b Ex. destruct (Z_lt_le_dec (bv_unsigned x) TASK_SIZE) as [Hl|Hl]; [right; exact Hl|].
   assert (Hn : ~ in_wrange E rs (bv_unsigned x)) by (intros Hw; destruct (HW _ Hw) as [Hw' _]; lia).
   rewrite (HF x Hn) in Ex. exact (Ht x b Ex).
@@ -675,11 +682,13 @@ eapply SRr_bind.
       * exists bs, ms. split; [exact Hbs | lia].
     + unfold ESTACK. lia.
   - unfold amem_range in *. lia.
-  - intros x Hx. rewrite K1 by (first [tauto | unfold shadow_of_addr, SHADOW_OFF; lia]). apply Hscrra. lia.
+  - intros x Hx. rewrite K1 by (first [tauto | unfold shadow_of_addr, SHADOW_OFF;
+  (clear - Hj AC1 Ei1 Hscr0 Hscrc Hlen Hx; lia)]). apply Hscrra. lia.
   - intros _ s Hs.
     assert (Hh : shadow_hull_vis (aview rsegs (w_H Wc) memc) (e_scr E) (Z.of_nat j - exv_i1 E))
       by (apply (exv_hull_sub _ (e_scr E) (exv_len E + 1)); [exact (Hscrhv ltac:(lia)) | lia | lia]).
-    rewrite K1 by (first [tauto | unfold shadow_addr, SHADOW_OFF in *; lia]). exact (Hh s Hs).
+    rewrite K1 by (first [tauto | unfold shadow_addr, SHADOW_OFF in *; (clear - AC1 Ei1 Hscr0 Hscrc Hn Hlen Hs; lia)]).
+    exact (Hh s Hs).
   - split; [lia|]. split; [lia|]. split.
     { intros a Ha. split.
       - rewrite K1 by (first [tauto | lia]).
@@ -687,11 +696,13 @@ eapply SRr_bind.
         rewrite (exnc_garr8_aview _ _ _ _ _ Gx) by lia. discriminate.
       - rewrite Esp1. unfold ESTACK. lia. }
     split; [unfold exnc_hid in PSX; lia|]. split; [unfold amem_range in *; lia|].
-    split; [intros x Hx; rewrite K1 by (first [tauto | unfold shadow_of_addr, SHADOW_OFF; lia]); apply Hxra; lia|].
+    split; [intros x Hx; rewrite K1 by (first [tauto | unfold shadow_of_addr, SHADOW_OFF;
+    (clear - Hj AC1 Ei1 Hx4096 Hxc Hx; lia)]); apply Hxra; (clear - Hj Ei1 Hx; lia)|].
     intros _ s Hs.
     assert (Hh : shadow_hull_vis (aview rsegs (w_H Wc) memc) (e_x0 E + exv_i1 E) (Z.of_nat j - exv_i1 E))
       by (apply (exv_hull_sub _ (e_x0 E) (exv_len E)); [exact (Hxhv ltac:(lia)) | lia | lia]).
-    rewrite K1 by (first [tauto | unfold shadow_addr, SHADOW_OFF in *; lia]). exact (Hh s Hs). }
+    rewrite K1 by (first [tauto | unfold shadow_addr, SHADOW_OFF in *; (clear - Hj AC1 Ei1 Hx4096 Hxc Hs; lia)]).
+    exact (Hh s Hs). }
 cbv beta. intros W2 c2 _ (-> & regs2 & mem2 & md2 & -> & HJ2 & HP2 & Hr2 & Hcopy & Hfr2 & Hpres2 & HKM2).
 assert (HMN2 : YStrtodRowX.aj_memnorm rsegs mem2) by exact (HKM2 HMN1). clear HKM2.
 (* ======== seg 2: B 0x83d98 -> B 0x83dd8 (the ASan check of q, a0 = scr + n, three UBSan checks) ======== *)
@@ -764,7 +775,7 @@ assert (SHOK2 : sh_ok rsegs EXNC_SB exnc_SHq E2 (mrestrict (w_H Wc) mem2)).
     rewrite (U_atom E2 19 (e_q E) E2_19) by lia; reflexivity | lia | lia | intros x Hx; unfold SHADOW_OFF; lia].
   apply (exw_ra_kept rsegs (w_H Wc) memc); [|exact HQRA]. intros x Hx.
   unfold in_app, kLowShadowBeg, kHighMemBeg, ASAN_CEIL in Hbsapp.
-  apply KA2; unfold shadow_of_addr, SHADOW_OFF; lia. }
+  apply KA2; unfold shadow_of_addr, SHADOW_OFF; (clear - AC1 Gspq Gqd Gac JSHI JS47 Hx Hbs1 Hbs2 Hbsapp Hrq Hs1; lia). }
 exw_run RUN HS2 HJ2 SHOK2.
 { exnc_awr U2_9 U2_19. }
 exw_kept_of HFr (fun _ : Z => False) ltac:(fun h => idtac).
@@ -870,11 +881,12 @@ assert (SHOK3 : sh_ok rsegs EXNC_SB exnc_SH3 E3 (mrestrict (w_H Wc) (ms_mem ms3)
       (e_scr E + (Z.of_nat j - exv_i1 E)) 0 1); [| exact HBx3 |
       rewrite (U_atom E3 10 _ E3_10) by lia; reflexivity | lia | lia | intros x Hx; unfold SHADOW_OFF; lia].
     apply (exw_ra_kept rsegs (w_H Wc) memc); [|exact Hscrra]. intros x Hx.
-    apply KA3; unfold shadow_of_addr, SHADOW_OFF; lia.
+    apply KA3; unfold shadow_of_addr, SHADOW_OFF; (clear - AC1 Hbs1 Hbs4096 Hscrc Hx PLEN Hbs2 Hbsapp Hrq Gac Hs1; lia).
   - apply (shent_ok_of_range rsegs (w_H Wc) (ms_mem ms3) E3 EXNC_SB 19 (e_q E) 40 (e_q E) 0 40); [| exact HBx3 |
       rewrite (U_atom E3 19 (e_q E) E3_19) by lia; reflexivity | lia | lia | intros x Hx; unfold SHADOW_OFF; lia].
     apply (exw_ra_kept rsegs (w_H Wc) memc); [|exact HQRA]. intros x Hx.
-    apply KA3; unfold shadow_of_addr, SHADOW_OFF; lia. }
+    apply KA3; unfold shadow_of_addr, SHADOW_OFF; (clear - AC1 Gspq Gqd Gac JSHI JS47 Hx Gtop Hbs1 Hbs2 Hbsapp Hrq Hs1;
+    lia). }
 exw_run_to RUNTO HS3 HJ2 SHOK3 (B_prog_sigma AS_strtod).
 { lazymatch goal with |- awr_ok ?Ex ?rs _ _ _ _ _ _ _ => let rs' := eval vm_compute in rs in change rs with rs' end.
   apply exw_awr_cons; [|apply exw_awr_cons; [|apply awr_ok_nil]];
@@ -891,7 +903,9 @@ rename KEPT into K31. rename HG into G31.
 pose proof exnc_task as HTS.
 exnc_mn_run HF HMN23 HMN4 ltac:(fun h => cbn [ew ewset Nat.eqb] in h; rewrite ?U3_10 in h;
   first [exfalso; lia
-        | split; [lia | apply exnc_fs_none; apply (blk_img_x rsegs B ARx LAWS lyc Sc Hpc Wc memc mdc bs ms _ JAR Hbs); lia]]).
+        | split; [(clear - Hj AC1 Ei1 Hscrc Hlen HTS Ha; lia) | apply exnc_fs_none; apply
+        (blk_img_x rsegs B ARx LAWS lyc Sc Hpc Wc memc mdc bs ms _ JAR Hbs);
+        (clear - Hbs1 Hbs2 Ei1 Hrq Hn Hlen Ha; lia)]]).
 clear HF HFr.
 rename HJ2 into HJ4.
 lazymatch type of HS3 with st_ok _ ?Ex _ (restrict _ ?mx) => rename mx into ms4;
@@ -1012,19 +1026,24 @@ split; [exact (conj Hi1lt (conj Hnth (conj Hdisp Hws)))|].
 split.
 { unfold EXN_cur. unfold exnc_hid in PSQ. unfold in_app, kLowShadowBeg, kHighMemBeg, ASAN_CEIL in Fapp.
   split; [|split; [|split; [|split]]];
-    (apply (exw_val_kept rsegs (w_H Wc) memc); [intros x Hx; apply KALL; cbn in Hx; lia | assumption]). }
+    (apply (exw_val_kept rsegs (w_H Wc) memc); [intros x Hx; apply KALL; cbn in Hx;
+    (clear - AC1 Gspq Gqd Gac JSHI JS47 Hx Gs1a JSC JSLO HSTK Hscrc Fapp Eerr; lia) | assumption]). }
 split.
 { unfold EXN_fsh in *. destruct HFSH as [FS4 FS8].
   unfold in_app, kLowShadowBeg, kHighMemBeg, ASAN_CEIL in Fapp, Hbsapp.
-  split; [rewrite KALL; [exact FS4 | unfold shadow_addr, SHADOW_OFF in *; lia ..] |
-          rewrite KALL; [exact FS8 | unfold shadow_addr, SHADOW_OFF in *; lia ..]]. }
+  split; [rewrite KALL; [exact FS4 | unfold shadow_addr, SHADOW_OFF in *;
+  (clear - AC1 Ftop Fc Gac Hs1 Hbs1 Hbs2 Fapp Hbsapp Hrq Eerr; lia) ..] |
+          rewrite KALL; [exact FS8 | unfold shadow_addr, SHADOW_OFF in *;
+          (clear - AC1 Ftop Fc Gac Hs1 Hbs1 Hbs2 Fapp Hbsapp Hrq Eerr; lia) ..]]. }
 split; [unfold exnc_hid in HSPAN; exact HSPAN|].
 split; [exact Hj|].
 split; [unfold exnc_hid in Hjend; exact Hjend|].
 split.
 { apply (exw_garr8_kept rsegs (w_H Wc) (ms_mem ms4) mem5); [|exact G4].
   intros a Ha. rewrite length_app, Nat2Z.inj_add, Htl in Ha. cbn [length] in Ha.
-  unfold exnc_hid in Hsbf, Hscr_img. apply Hfr5; [lia | lia | unfold STK_RT_STRTOD, ESTACK; lia | lia]. }
+  unfold exnc_hid in Hsbf, Hscr_img. apply Hfr5; [(clear - Hj AC1 Hbs1 Ei1 Hbs4096 Hscrc Hlen Ha; lia) |
+  (clear - Hj Hbs1 Hbs2 Ei1 Hrq Hsbf Hlen Ha; lia) | unfold STK_RT_STRTOD, ESTACK;
+  (clear - Hj JSC JSLO Ei1 HSTK Hs1 Hscrc Hlen Ha; lia) | (clear - Hj Ei1 Hscr_img Hlen Eerr Ha; lia)]. }
 split; [exact SC|].
 split; [exact Hcn|].
 split; [exact VE|].
@@ -1038,5 +1057,3 @@ exact (KS Wc memc mem5 136 _ SP136 (KSP 136 ltac:(lia) ltac:(lia))).
 Qed.
 
 End p.
-
-Print Assumptions exn_C.

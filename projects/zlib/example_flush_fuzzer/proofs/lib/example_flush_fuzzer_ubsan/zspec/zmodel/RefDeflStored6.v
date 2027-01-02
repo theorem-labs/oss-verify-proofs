@@ -1,9 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: files that nothing here uses are no longer loaded. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import ZIface DeflateState Trees DeflateLz DeflateBlk
-  TreeModel FillWinModel SendModel BitsModel AdlerModel ZChkAdl SymEx2Expr RefFlushPend1 RefDeflStored2 RefDeflStored3 RefDeflStored4 RefDeflStored5.
+  TreeModel FillWinModel SendModel BitsModel AdlerModel ZChkAdl RefFlushPend1 RefDeflStored2 RefDeflStored3 RefDeflStored4 RefDeflStored5.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -35,7 +36,3 @@ Definition hwpost (s : deflate_state) : deflate_state :=
   if Z.ltb (ds_high_water s) (ds_strstart s) then set_high_water s (ds_strstart s) else s.
 
 Definition sused (ain0 : Z) (s : deflate_state) : Z := wrap32 (ain0 - cs_avail_in (ds_strm s)).
-
-
-
-

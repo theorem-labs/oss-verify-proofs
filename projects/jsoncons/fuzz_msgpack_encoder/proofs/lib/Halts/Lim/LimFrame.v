@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the frame lemma checked_table_frames_vm also covers the pwritev2, clock_getres and set_robust_list checks. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 by taking every line below these licence lines from projects/skcms/iccprofile_info/proofs/lib/Halts/Lim/LimFrame.v as the model update ports it, with its module path changed: the frame lemma checked_table_frames_vm also covers the pwritev2, clock_getres and set_robust_list checks. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase Fs State Monad Specs.

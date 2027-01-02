@@ -1,15 +1,19 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas sgood_mono, bad_answer_sg and free_meta_sg, which no proof uses, are
+   taken out; comments are brought up to date. *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs Progress.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import DispatchCompute.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Lib Require Import PropExec MState ITree Nodes Decode Image.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import Prelim Monad MSafe MPaths STree Malloc MallocCtrl KInv KStep KLink KEv Relim Prog StepB RSim EKSim ModelInv.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import Prelim Monad MSafe MPaths.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import Malloc MallocCtrl KInv KStep KLink KEv Relim Prog StepB RSim EKSim ModelInv.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Malloc Require Import ProgDeps.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.FO Require Import FOCore.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.FO Require Import FOCore.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
@@ -49,7 +53,7 @@ Proof.
     apply check_syscall_ok_iff. exact Hr2.
   - exfalso. apply (check_syscall_complete_unmodeled _ _ (eff0 (Z_to_bv 64 0))) in Hr.
     rewrite (check_syscall_mmap i) in Hr by reflexivity. cbn [in_arg in_args nth pure_input i] in Hr.
-    (* nsafe NMmap is safe_b /\ the decline guard (Lib/Nodes, #146) *)
+    (* nsafe NMmap is safe_b /\ the decline guard (Lib/Nodes) *)
     exact (mmap_safe_no_unmodeled _ _ _ _ _ _ _ _ (proj2 Hsafe) (proj1 Hsafe) Hr).
 Qed.
 
@@ -78,7 +82,7 @@ Proof.
     rewrite <- (check_syscall_mprotect i) by reflexivity. apply check_syscall_ok_iff. exact Hr2.
   - exfalso. apply (check_syscall_complete_unmodeled _ _ (eff0 (Z_to_bv 64 0))) in Hr.
     rewrite (check_syscall_mprotect i) in Hr by reflexivity. cbn [in_arg in_args nth pure_input i] in Hr.
-    (* nsafe NMprotect is safe_b /\ the vDSO region-free conjunct (LPS ) *)
+    (* nsafe NMprotect is safe_b /\ the vDSO region-free conjunct *)
     exact (mprotect_safe_no_unmodeled _ _ _ _ _ (proj1 Hsafe) (proj2 Hsafe) Hr).
 Qed.
 
@@ -127,9 +131,6 @@ Proof.
   - destruct e; cbn in Ht |- *; auto.
 Qed.
 
-Lemma sgood_mono {R} (P P' : R -> Prop) (t : stree Malloc.ev Z R) : sgood P t -> (forall r, P r -> P' r) -> sgood P' t.
-Proof. induction t as [r|e k IH]; intros Ht HP; cbn in *; [auto|]. destruct e; auto; intros z Hz; apply IH; auto. Qed.
-
 Section Walk.
 Context {R : Type}.
 Variable P : R -> Prop.
@@ -140,14 +141,8 @@ Ltac sg_leaf := first [ assumption | exact I | apply sgood_vis ].
 Lemma guard_sg tag c (k bail : Malloc.M R) : sgood k -> sgood (guard tag c k bail).
 Proof. intros Hk. unfold guard. destruct c; [exact Hk| exact I]. Qed.
 
-Lemma bad_answer_sg (bail : Malloc.M R) : sgood (bad_answer bail).
-Proof. exact I. Qed.
-
 Lemma queue_sg h m st (k : mstate -> Malloc.M R) bail : (forall st', sgood (k st')) -> sgood (queue h m st k bail).
 Proof. intros Hk. unfold queue. apply guard_sg. apply guard_sg. destruct (get_head st h); apply Hk. Qed.
-
-Lemma free_meta_sg m st (k : mstate -> Malloc.M R) bail : (forall st', sgood (k st')) -> sgood (free_meta m st k bail).
-Proof. intros Hk. unfold free_meta. apply queue_sg. exact Hk. Qed.
 
 Lemma activate_group_sg m st (k : mstate -> Z -> Malloc.M R) bail : (forall st' z, sgood (k st' z)) -> sgood (activate_group m st k bail).
 Proof. intros Hk. unfold activate_group. apply guard_sg. apply Hk. Qed.

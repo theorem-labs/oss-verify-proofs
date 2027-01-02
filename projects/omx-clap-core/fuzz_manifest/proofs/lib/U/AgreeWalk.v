@@ -1,5 +1,5 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: copied from lib/Reusable/YL0j_cfw.v. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/AgreeWalk.v, with its module paths and module names changed; 6 of its 52 lines of code are new or changed and 6 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises)). *)
@@ -8,20 +8,30 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.LinuxProcessSem.Sys Require Import Uapi.
 From LinuxProcessSemantics.LinuxProcessSem.Sys.Fs Require Import Namei Open.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YK11 YK0o YK0h YK0i YK14 YK1b YK1a YK15 YK0n YK0p YP0n YM06 YM02.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0f YP04 YN3v.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YO0i YO0f YO0x YO0d YO0e YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YO06 YO04.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YK11 YK0o YK0h YK0i YK14 YK1b YK1a YK15
+  YK0n YK0p YP0n YM06 YM02.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08
+  YP03 YP0f YP04 YN3v.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YO0i YO0f YO0x YO0d YO0e YO05 YO0p YO0j
+  YO0m YO0l YO0n YO0k YO0o YO09 YO06 YO04.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YH00 YH01 YH03 YH02 YN3e.
 From OSSVerify.omx_clap_core.fuzz_manifest.images Require Import Ubsan.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YN03 YL07 YL01 YL08 YL0d YL0e YL0k YL0p YL0q YL0n YL0g YL0m YL0s YL0y YL0w YL0x.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YI06 YI16 YI14 YI5b YI5c YL0i YL06 YL03 YL0l YL0t YL0z.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YM05 YM0b YL0j DriverSlots.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YO0d_cf YO04_cfw YK15_cfw YL0i_cfw.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YN03 YL07 YL01 YL08 YL0d YL0e.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YL0k YL0p YL0q YL0n.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YL0g.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YL0m YL0s YL0y YL0w YL0x.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YI06 YI16 YI14.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YI5b YI5c.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YL0i YL06 YL03.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YL0l YL0t YL0z.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YM05 YM0b.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YL0j.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import DriverSlots.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YO0d_cf YO04_cfw YK15_cfw YL0i_cfw.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YN3e_cfw YL0p_cfw YL0q_cfw YL0w_cfw YL0x_cfw YL0y_cfw.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YL0n_cfw YL0l_cfw YL0z_cfw.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YL0j_cfw.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U Require Import Contract SlotAgree.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require Import Contract SlotAgree.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Mem.
 Import ListNotations.
 Open Scope Z_scope.

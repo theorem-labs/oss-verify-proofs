@@ -1,8 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10-30 (lane F1 of the generic cf instance layer; integrator
-   ReallocPrimary): the RELATION half of proofs/cgif/cgif_file_fuzzer/lib/YFg4.v at c5 theorem-labs/oss-verify-proofs@6b32741d849a (Enqueue's ROOM
+(* Modified by Theorem Labs, 2026-10-30 (lane F1 of the generic cf instance layer;
+   a Theorem Labs lane): the RELATION half of proofs/cgif/cgif_file_fuzzer/lib/YFg4.v at c5 theorem-labs/oss-verify-proofs@6b32741d849a (Enqueue's ROOM
    arm), ported from cgif's AR / enq_pre to the cf instance's ARX_cf / enq_pre_cf, as A/AFf0cf.v ported YFf0.v.
    Kept, with these changes only: the Section's call premise is YGcfInstEnq.enq_pre_cf at the layer's walk relation
    YGcfInstBase.ARX_cf B IOK Hp (IOK, Hp, inst become Section Variables); M / Hk / Hst / Hnq / HSP / IMG read it
@@ -17,9 +17,10 @@
    IMAGE-SPECIFIC (cgif_file's image, TfibSyms): each unit relocates this file to its own image (preset A' / B':
    A11; reply A / B: lane W), as A/AFf0cf.v was.
    rule 24: no function proved (kind: relational transport of the allocator relation over Enqueue's room arm). *)
-(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/YFg4cf.v (CfF1 round-3 re-fit; file sha256 cd2cf2778978) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; taken by path: no numeral of it names an image address, none changed. *)
+(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/YFg4cf.v (a Theorem Labs lane round-3 re-fit; file sha256 cd2cf2778978) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; taken by path: no numeral of it names an image address, none changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/YFg4cf.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), and its fuzz_reply.asan-ubsan addresses relocated from fuzz_reply.asan (2 numerals; per-numeral report). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -27,7 +28,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 (* The cgif image instances first, as DGif1.v. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AGif2reply ImgBaseAG ImgBaseDG DGif0reply.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.AGif2reply B.ImgBaseAG A.ImgBaseDG B.DGif0reply.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0s YO0d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01 YP0i YP0j.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YN3v YI04.
@@ -41,7 +42,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YFgp YFh3 YFf
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YGcfNames YG01cf YG00cf YG0ncf YG0qcf YG0scf YGcfXs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfInstBase YGcfInstEnq YGcfInstEnqG YGcfInstF1Wreply.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require YFf1cf YFfqcf EnqGbase CLenq.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require B.YFf1cf B.YFfqcf B.EnqGbase A.CLenq.
 From Stdlib Require Import List.
 Import ListNotations.
 Local Unset Lia Cache. Local Unset Nia Cache.

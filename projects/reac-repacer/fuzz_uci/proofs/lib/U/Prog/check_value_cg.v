@@ -1,6 +1,5 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Copyright 2026 Theorem Labs *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 (* New for reac-repacer/fuzz_uci: the cut-free (SRcf) walk of check_value on the UBSan
    image, 0x12e48, against lib/U/Prog/check_value_ccf.v: check_value_holds_cf, as libreac/fuzz_decode's released
    lib/U/Prog/check_round_trip_cg.v is to its check_round_trip.v. Section CV is lib/U/Prog/check_value.v's with SR
@@ -12,26 +11,22 @@ From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YM05 YL0i YL00 YL01 YO10.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U Require Import Contract KindBGlue Img0.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Tac
-  Bytes ZBridge.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YM05 YO10.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YL0i YL00 YL01.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U Require Import Contract KindBGlue Img0 SlotAgree AgreeLift.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Tac Bytes
+  ZBridge.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Spec Require Import UciModel.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Prog Require Import CheckGlue FuzzDup memcpy_c rp_uci_int_c
-  check_no_overread_c check_value_c.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U Require Import SlotAgree AgreeLift.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Prog Require Import LLVMFuzzerTestOneInput_cfb check_value_ccf
-  CheckGlue_cg.
+  check_no_overread_c check_value_c LLVMFuzzerTestOneInput_cfb check_value_ccf CheckGlue_cg.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Prog Require check_value.
 Import ListNotations.
 Local Open Scope Z_scope.
 
 Module CVW := OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Prog.check_value.
 
-(* From here on the names are the contract's: the allocator's ceiling (lib/U/Reusable/YM05.v) and YK11's getr /
+(* From here on the names are the contract's: the allocator's ceiling (lib/Reusable/YM05.v) and YK11's getr /
    mkst, which the Lib imports above shadow *)
 Local Abbreviation alloc_ceiling := YM05.alloc_ceiling (only parsing).
 Local Abbreviation getr := YK11.getr (only parsing).

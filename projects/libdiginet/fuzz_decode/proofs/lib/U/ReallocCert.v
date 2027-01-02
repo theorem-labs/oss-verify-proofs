@@ -1,9 +1,11 @@
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import
-  YK11 YM05 YO0d YH02 YN33.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Import ZAllocator Contract AllocCut AllocForm.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YK11 YM05 YO0d.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YH02 YN33.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Import ZAllocator.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib Require Import Contract.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Import AllocCut AllocForm.
 Open Scope Z_scope.
 (* The image's realloc contracts, in the sbound form (zlib_realloc, used by the sbound FrameProof) and the pack
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/ReallocCert.v for libdiginet/fuzz_decode; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_decode.lib. *)

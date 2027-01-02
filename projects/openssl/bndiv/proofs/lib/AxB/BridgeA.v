@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (adds bsegs_nk, no segment a seg_kernel_map, for ex_mem_inv; ARTM_A's reserved clause takes the ledger's tail, apartness from mr_disj; the channel reader from mr_rdr; the entry block's rseq flag reaches argc_len; fin_core checks the stack from sp0 - STACK_WOK, the entry state's zero region, instead of from the heap ceiling LB_ACEIL); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -13,8 +14,8 @@ From OSSVerify.Proofs.openssl.bndiv.lib.Lib Require Import Mem Frame ImageA.
 From OSSVerify.Proofs.openssl.bndiv.lib.Lib Require RzCPS.
 From OSSVerify.Proofs.openssl.bndiv.lib.Spec Require Stdio.
 From OSSVerify.Proofs.openssl.bndiv.lib.B Require Import Layout. From OSSVerify.Proofs.openssl.bndiv.lib.A Require Import Shadow. From OSSVerify.Proofs.openssl.bndiv.lib.B Require Import RT_iface RT_state RT_main_shape RT_rep D_defs.
-From OSSVerify.Proofs.openssl.bndiv.lib.VCommon Require Import FastWord.
-From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import ExTrie AxLazy AxLin AxVal AxMem AxZZ AxState AxSys AxAcct AxMeasure AxLz AxEntryRel AxEntryS AxFd AxModelRel.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import Common.FastWord.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import Common.Ax.ExTrie VCommon.Ax.AxLazy VCommon.Ax.AxLin VCommon.Ax.AxVal VCommon.Ax.AxMem VCommon.Ax.AxZZ VCommon.Ax.AxState VCommon.Ax.AxSys VCommon.Ax.AxAcct VCommon.Ax.AxMeasure VCommon.Ax.AxLz VCommon.Ax.AxEntryRel VCommon.Ax.AxEntryS VCommon.Ax.AxFd VCommon.Ax.AxModelRel.
 From OSSVerify.Proofs.openssl.bndiv.lib.AxBdB Require Import BdAParams.
 From OSSVerify.Proofs.openssl.bndiv.lib.AxA Require Import AxExport AxExportM AxExportH AxExportQ AxExportV. From OSSVerify.Proofs.openssl.bndiv.lib.AxB Require Import AxExportS AxExportF AxExportR AxExportI AxExportL AxExportA AxExportT. From OSSVerify.Proofs.openssl.bndiv.lib.AxA Require Import FinMain1 FinMain2. From OSSVerify.Proofs.openssl.bndiv.lib.AxB Require Import FinMain3.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

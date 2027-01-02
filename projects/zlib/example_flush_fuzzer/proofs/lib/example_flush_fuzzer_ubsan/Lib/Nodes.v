@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: 10 lemmas that no proof uses are taken out; comments are brought up to date. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -9,7 +10,7 @@ From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import DispatchCom
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Lib Require Import PropExec MState Mem Exec ITree.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Lib Require Import ITreeFO.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.FO Require Import FOCore.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.FO Require Import FOCore.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
@@ -86,12 +87,6 @@ Proof.
   rewrite wa_succ, (IH _ _ H). reflexivity.
 Qed.
 
-Lemma readable_bytes_aux_bytes_in : forall bs mp a,
-  bytes_in mp a bs -> readable_bytes_aux mp (wa a) (length bs) = bs.
-Proof.
-  intros. apply readable_bytes_aux_full, read_bytes_aux_bytes_in. assumption.
-Qed.
-
 Lemma word_to_nat_of_nat : forall n, Z.of_nat n < 2^64 -> word_to_nat (Z_to_bv 64 (Z.of_nat n)) = n.
 Proof. intros. unfold word_to_nat. rewrite unsigned_lit by lia. lia. Qed.
 
@@ -108,21 +103,6 @@ Lemma readable_bytes_bytes_in : forall bs mp a,
   readable_bytes mp (wa a) (Z_to_bv 64 (Z.of_nat (length bs))) = bs.
 Proof.
   intros. apply readable_bytes_full, read_bytes_map_bytes_in; assumption.
-Qed.
-
-Lemma bytes_in_firstn : forall mp a bs k, bytes_in mp a bs -> bytes_in mp a (firstn k bs).
-Proof.
-  intros mp a bs k (Ha & Hl & H). pose proof (firstn_le_length k bs).
-  split; [lia|]. split; [rewrite length_firstn; lia|].
-  intros i Hi. rewrite length_firstn in Hi. rewrite (H i) by lia.
-  rewrite <- (firstn_skipn k bs) at 1. rewrite nth_error_app1 by (rewrite length_firstn; lia). reflexivity.
-Qed.
-
-Lemma read_bytes_aux_prefix_bytes_in : forall bs mp a k,
-  bytes_in mp a bs -> (k <= length bs)%nat -> read_bytes_aux mp (wa a) k = Some (firstn k bs).
-Proof.
-  intros bs mp a k H Hk. pose proof (bytes_in_firstn mp a bs k H) as H'.
-  rewrite <- (read_bytes_aux_bytes_in _ _ _ H'). f_equal. rewrite length_firstn. lia.
 Qed.
 
 Lemma read_cstr_aux_bytes_in : forall str fuel mp a,
@@ -169,7 +149,7 @@ Qed.
 
 Definition cstr_len (path : list byte) : nat := Nat.min (S (length path)) path_max.
 
-(* LPS : [cstr_access_len_aux] tests [access_okb a 1] at every byte, like
+(* [cstr_access_len_aux] tests [access_okb a 1] at every byte, like
    [read_cstr_aux]; the bytes up to the NUL lie below [TASK_SIZE]. *)
 Lemma cstr_access_len_aux_bytes_in : forall str fuel mp a,
   ~ In (Z_to_bv 8 0) str ->
@@ -199,12 +179,6 @@ Qed.
 Definition iovec_bytes (iovs : list (word * word)) : list byte :=
   flat_map (fun p => le8 (fst p) ++ le8 (snd p)) iovs.
 
-Lemma length_iovec_bytes : forall iovs, length (iovec_bytes iovs) = (16 * length iovs)%nat.
-Proof.
-  induction iovs as [|[b l] iovs IH]; [reflexivity|]. cbn [iovec_bytes flat_map fst snd].
-  rewrite !length_app, !length_le8. unfold iovec_bytes in IH. rewrite IH. cbn [length]. lia.
-Qed.
-
 Lemma read_u64_bytes_in : forall mp a v,
   bytes_in mp a (le8 v) -> read_u64 mp (wa a) = Some v.
 Proof.
@@ -226,7 +200,7 @@ Proof.
   destruct (Z.leb_spec0 (2^63) (bv_unsigned l)); [lia| reflexivity].
 Qed.
 
-(* LPS : [copy_iovecs_accesses] records [iovec_entry_accesses] per descriptor. *)
+(* [copy_iovecs_accesses] records [iovec_entry_accesses] per descriptor. *)
 Lemma iovec_entry_accesses_bytes_in : forall mp a b l,
   bytes_in mp a (le8 b ++ le8 l) -> iovec_entry_accesses mp (wa a) = [(wa a, 16%nat)].
 Proof.
@@ -454,7 +428,7 @@ Definition at_node (n : node) (ms : machine_state) : Prop :=
       path_has_slash path = false /\
       ms_rom ms = seg_rom segs /\
       bytes_at segs (ms_mem ms) (bv_unsigned (areg ms 11)) (path ++ [Z_to_bv 8 0]) /\
-      (* LPS : [read_cstr_aux] tests [access_okb] at every byte; the NUL lies below [TASK_SIZE]. *)
+      (* [read_cstr_aux] tests [access_okb] at every byte; the NUL lies below [TASK_SIZE]. *)
       (bv_unsigned (areg ms 11) + Z.of_nat (length path) < TASK_SIZE)%Z
   | NRead fd buf count =>
       ms_svc_pending ms = Some (Z_to_bv 64 63) /\
@@ -521,9 +495,6 @@ Definition rstrip (e : resp) : resp :=
 
 Lemma nret_rstrip : forall ms e, nret ms (rstrip e) = nret ms e.
 Proof. intros ms [r ws zs us cs ci]. reflexivity. Qed.
-
-Lemma rstrip_idem : forall e, rstrip (rstrip e) = rstrip e.
-Proof. intros [r ws zs us cs ci]. reflexivity. Qed.
 
 Definition eff0 (r : word) : resp := mkEffectU r [] [] [] [] [].
 Definition efferr (e : Z) : resp := eff0 (errno_ret e).
@@ -717,10 +688,10 @@ Definition mmap_safe_b (addr len prot flags fd off : word) (h : VmMaps) : bool :
   || (mmap_fixed_noaccess_b prot flags off && mmap_fixed_gate_b addr (page_round_up_Z (bv_unsigned len)) h)
   || (mmap_fixed_rw_b prot flags off && mmap_fixed_gate_b addr (page_round_up_Z (bv_unsigned len)) h).
 
-(* LPS (#146): [Mmap.place_declined_b] declines a HINTED call whose range ends
+(* [Mmap.place_declined_b] declines a HINTED call whose range ends
    inside the grown stack's guard gap, and answers unmodeled.  A NULL hint is never
    declined: [hint_address] of zero is zero, and the test's first conjunct is
-   [negb (0 =? 0)].  This is the terminus of the premise the revision added. *)
+   [negb (0 =? 0)]. *)
 Lemma place_declined_b_null : forall kb h nZ,
   place_declined_b kb h (Z_to_bv 64 0) nZ = false.
 Proof.
@@ -735,7 +706,7 @@ Definition nsafe (n : node) (mo : Model) : Prop :=
   | NMmap addr len prot flags =>
       mmap_safe_b (Z_to_bv 64 addr) (Z_to_bv 64 len) (Z_to_bv 64 prot) (Z_to_bv 64 flags)
                   (Z_to_bv 64 (-1)) (Z_to_bv 64 0) (m_vmmaps mo) = true
-      (* LPS (#146): [check_mmap] answers unmodeled for a hint the model declines
+      (* [check_mmap] answers unmodeled for a hint the model declines
          ([Mmap.place_declined_b]); [mmap_safe_b] sees only the VmMaps.  ARM-SPECIFIC: the
          model carries the guard in the modeled and noaccess arms only. *)
       /\ (mmap_modeled_b (Z_to_bv 64 prot) (Z_to_bv 64 flags) (Z_to_bv 64 0) = true \/
@@ -745,8 +716,7 @@ Definition nsafe (n : node) (mo : Model) : Prop :=
   | NMunmap addr len => munmap_safe_b (Z_to_bv 64 addr) (Z_to_bv 64 len) (m_vmmaps mo) = true
   | NMprotect addr len prot =>
       mprotect_safe_b (Z_to_bv 64 addr) (Z_to_bv 64 len) (Z_to_bv 64 prot) (m_vmmaps mo) = true
-      (* LPS : [check_mprotect] answers unmodeled for a range meeting the vDSO pair
-         (recipes/mprotect-vdso-gate.md); [mprotect_safe_b] sees only the VmMaps. *)
+      (* [check_mprotect] answers unmodeled for a range meeting the vDSO pair; [mprotect_safe_b] sees only the VmMaps. *)
       /\ region_free (vdso_reserved (m_kernel mo) (vdso_top (m_vmmaps mo)))
            (Z_to_bv 64 addr) (Z_to_bv 64 (page_round_up_Z (bv_unsigned (Z_to_bv 64 len)))) = true
   | _ => True
@@ -785,56 +755,6 @@ Proof.
   intros mo sig Hk Hh. rewrite (m_killed_of_m_halted_none _ Hh) in Hk. discriminate.
 Qed.
 
-Lemma node_kit : forall ms mo x8 (P : resp -> Model -> list event -> Prop),
-  ms_svc_pending ms = Some x8 -> m_halted mo = None ->
-  (forall eff mo' evs, check_syscall (sys_input segs ms x8) eff mo = CheckOk mo' evs -> P (rstrip eff) mo' evs) ->
-  (forall eff mo' evs, P eff mo' evs ->
-     exists effk, check_syscall (sys_input segs ms x8) effk mo = CheckOk mo' evs /\ rstrip effk = eff) ->
-  (forall eff, check_syscall (sys_input segs ms x8) eff mo <> CheckUnmodeled) ->
-  (forall eff mo' evs, P eff mo' evs -> m_halted mo' = None /\ m_vm_lazy mo' = []) ->
-  (forall evs X, sstep segs (mkCfg ms mo) evs X ->
-     exists eff mo', X = SNext (mkCfg (nret ms eff) mo') /\ P eff mo' evs)
-  /\ (forall eff mo' evs, P eff mo' evs -> sstep segs (mkCfg ms mo) evs (SNext (mkCfg (nret ms eff) mo')))
-  /\ (exists eff mo' evs, P eff mo' evs).
-Proof.
-  intros ms mo x8 P Hsvc Hh Hsnd Hcpl Hnu Hhalt. split; [|split].
-  - intros evs X Hst. destruct (sstep_svc_inv _ _ _ _ _ Hsvc Hst)
-      as [(eff & mo' & mo'' & Hs & Hh' & Hmat & ->) | [(eff & mo' & evs1 & Hs & Hh' & Hmat & -> & ->)
-         | [(eff & mo' & evs0 & code & Hs & Hh' & Hk' & -> & ->) | [(eff & mo' & evs0 & sig & Hs & Hk' & -> & ->) | (Hs & -> & ->)]]]].
-    + exists (rstrip eff), mo'. apply check_syscall_ok_iff in Hs. apply Hsnd in Hs.
-      rewrite (materialize_model_accesses_no_lazy mo' _ (proj2 (Hhalt _ _ _ Hs))) in Hmat. inversion Hmat; subst.
-      rewrite nret_rstrip. split; [reflexivity| exact Hs].
-    + exfalso. apply check_syscall_ok_iff in Hs. apply Hsnd in Hs.
-      rewrite (materialize_model_accesses_no_lazy mo' _ (proj2 (Hhalt _ _ _ Hs))) in Hmat. discriminate.
-    + exfalso. apply check_syscall_ok_iff in Hs. apply Hsnd in Hs. apply Hhalt in Hs. destruct Hs; congruence.
-    + exfalso. apply check_syscall_ok_iff in Hs. apply Hsnd in Hs. apply Hhalt in Hs. destruct Hs as [Hh2 _].
-      exact (m_killed_halted _ _ Hk' Hh2).
-    + exfalso. apply (check_syscall_complete_unmodeled _ _ (eff0 (Z_to_bv 64 0))) in Hs. exact (Hnu _ Hs).
-  - intros eff mo' evs HP. destruct (Hhalt _ _ _ HP) as [Hh' Hlz].
-    destruct (Hcpl _ _ _ HP) as (effk & Hck & Hst). rewrite <- Hst, nret_rstrip. unfold nret.
-    eapply sstep_syscall; [exact Hh|exact Hsvc| apply check_syscall_ok_iff; exact Hck |exact Hh'| apply materialize_model_accesses_no_lazy; exact Hlz].
-  - pose proof (receptive (sys_input segs ms x8) mo) as Hr.
-    destruct (syscall_spec_witness (sys_input segs ms x8) mo) as [eff mo' evs|] eqn:E.
-    + exists (rstrip eff), mo', evs. apply Hsnd. apply check_syscall_ok_iff. exact Hr.
-    + exfalso. apply (check_syscall_complete_unmodeled _ _ (eff0 (Z_to_bv 64 0))) in Hr. exact (Hnu _ Hr).
-Qed.
-
-Lemma node_kit_strict : forall ms mo x8 (P : resp -> Model -> list event -> Prop),
-  ms_svc_pending ms = Some x8 -> m_halted mo = None ->
-  (forall eff mo' evs, check_syscall (sys_input segs ms x8) eff mo = CheckOk mo' evs <-> P eff mo' evs) ->
-  (forall eff mo' evs, P eff mo' evs -> rstrip eff = eff) ->
-  (forall eff, check_syscall (sys_input segs ms x8) eff mo <> CheckUnmodeled) ->
-  (forall eff mo' evs, P eff mo' evs -> m_halted mo' = None /\ m_vm_lazy mo' = []) ->
-  (forall evs X, sstep segs (mkCfg ms mo) evs X ->
-     exists eff mo', X = SNext (mkCfg (nret ms eff) mo') /\ P eff mo' evs)
-  /\ (forall eff mo' evs, P eff mo' evs -> sstep segs (mkCfg ms mo) evs (SNext (mkCfg (nret ms eff) mo')))
-  /\ (exists eff mo' evs, P eff mo' evs).
-Proof.
-  intros ms mo x8 P Hsvc Hh Hchar Hstrip Hnu Hhalt. apply (node_kit ms mo x8 P Hsvc Hh); try assumption.
-  - intros eff mo' evs Hc. apply Hchar in Hc. rewrite (Hstrip _ _ _ Hc). exact Hc.
-  - intros eff mo' evs HP. exists eff. split; [apply Hchar; exact HP| apply (Hstrip _ _ _ HP)].
-Qed.
-
 Lemma exit_kit : forall ms mo x8 code,
   ms_svc_pending ms = Some x8 -> m_halted mo = None ->
   (forall eff mo' evs, check_syscall (sys_input segs ms x8) eff mo = CheckOk mo' evs <->
@@ -861,7 +781,7 @@ Proof.
 Qed.
 
 (* -------------------------------------------------------------------------
-   The same three kits over the filtered relation [Run.sstep_cfg] (forced-only port).  A syscall step
+   The kit of a node over the filtered relation [Run.sstep_cfg].  A syscall step
    of [sstep_cfg] is an [sstep] step whose outcome is not a spurious refusal; the soundness premise
    below is therefore only asked of non-spurious outcomes, and progress picks a non-spurious outcome by
    excluded middle ([Run.refusal_decided]).
@@ -963,7 +883,7 @@ Definition node_facts (ms : machine_state) (mo : Model) (n : node) : Prop :=
   (forall eff, check_syscall (sys_input segs ms x8) eff mo <> CheckUnmodeled) /\
   (forall eff mo' evs, nstep n mo eff mo' evs -> m_halted mo' = None /\ minv mo').
 
-(** [node_facts] over the filtered relation (forced-only port): soundness is asked of non-spurious
+(** [node_facts] over the filtered relation: soundness is asked of non-spurious
     outcomes only, completeness also returns that the outcome is not spurious, and every checked
     outcome keeps the process running (so an exit or kill arm cannot hide behind the filter). *)
 Definition node_facts_fo (ms : machine_state) (mo : Model) (n : node) : Prop :=
@@ -1780,7 +1700,7 @@ Definition vm_only (m m' : Model) : Prop :=
   m_lim m' = m_lim m /\ m_time m' = m_time m /\
   vm_init_sp (m_vmmaps m') = vm_init_sp (m_vmmaps m) /\
   (m_vm_lazy m = [] -> m_vm_materialized m = [] -> m_vm_lazy m' = [] /\ m_vm_materialized m' = [])
-  (* LPS : the vDSO pair sits under [vdso_top], read off the kernel build and [vm_mmap_base]. *)
+  (* the vDSO pair sits under [vdso_top], read off the kernel build and [vm_mmap_base]. *)
   /\ m_kernel m' = m_kernel m /\ vm_mmap_base (m_vmmaps m') = vm_mmap_base (m_vmmaps m).
 
 Lemma vm_only_refl : forall m, vm_only m m.
@@ -1806,9 +1726,6 @@ Proof.
   intros h m Hsp Hmb. unfold vm_only. do 6 (split; [reflexivity|]).
   rewrite m_vmmaps_with_vmmaps. split; [exact Hsp|]. split; [tauto|]. split; [reflexivity| exact Hmb].
 Qed.
-
-Lemma maps_subtract_nil : forall lo hi, maps_subtract [] lo hi = [].
-Proof. reflexivity. Qed.
 
 Lemma vm_only_forget : forall lo hi m, vm_only m (vm_forget_range lo hi m).
 Proof.
@@ -1938,9 +1855,8 @@ Qed.
 Lemma mmap_fixed_gate_no_unmodeled : forall addr nZ h eff m (k1 k2 k3 : check_result),
   mmap_fixed_gate_b addr nZ h = true ->
   k1 <> CheckUnmodeled -> k2 <> CheckUnmodeled -> k3 <> CheckUnmodeled ->
-  (* #105: the model SUBSTITUTED check_mmap_fixed_overflow for the old
-     `check_ret_only eff (errno_ret ENOMEM) m []` in this TRUE arm
-     (:theories/LinuxProcessSem/Checks/Sys/Mm/Mmap.v:79). No arm was added. *)
+  (* the model has check_mmap_fixed_overflow in this TRUE arm
+     (Checks/Sys/Mm/Mmap.v:79). *)
   (if two_pow_64 <=? bv_unsigned addr + nZ then check_mmap_fixed_overflow addr nZ eff m
    else if negb (bv_unsigned addr + nZ <=? alloc_top h) then CheckUnmodeled
    else if negb (bv_unsigned addr mod page_size =? 0) then check_ret_only eff (errno_ret EINVAL) m []
@@ -1960,16 +1876,16 @@ Proof.
 Qed.
 
 Lemma mmap_safe_no_unmodeled : forall addr len prot flags fd off eff m,
-  (* LPS (#146): the decline guard is ARM-SPECIFIC -- [check_mmap] carries it in the
+  (* the decline guard is ARM-SPECIFIC -- [check_mmap] carries it in the
      [mmap_modeled_b] and [mmap_noaccess_b] arms and in NO [mmap_fixed_*] arm
-     (:Sys/Mm/Mmap.v:107-138), so an unconditional premise here would be stronger
+     (Checks/Sys/Mm/Mmap.v:107-138), so an unconditional premise here would be stronger
      than the model warrants. *)
   (mmap_modeled_b prot flags off = true \/ mmap_noaccess_b prot flags off = true ->
    place_declined_b (m_kernel m) (m_vmmaps m) addr (page_round_up_Z (bv_unsigned len)) = false) ->
   mmap_safe_b addr len prot flags fd off (m_vmmaps m) = true ->
   check_mmap addr len prot flags fd off eff m <> CheckUnmodeled.
 Proof.
-  (* #105: check_mmap_fixed_overflow stays FOLDED here; mmap_fixed_gate_no_unmodeled above states
+  (* check_mmap_fixed_overflow stays FOLDED here; mmap_fixed_gate_no_unmodeled above states
      it in that form and discharges it with the model's check_mmap_fixed_overflow_no_unmodeled. *)
   intros addr len prot flags fd off eff m Hdecl. unfold mmap_safe_b, check_mmap.
   destruct (mmap_off_aligned_b off); [|discriminate].
@@ -2098,8 +2014,7 @@ Proof.
   - intros eff mo' evs. apply check_mprotect_shape.
 Qed.
 
-(** The four allocation nodes read through their checkers.  Since the forced-only port the node relation
-    also says the outcome is not a spurious refusal of the node's input. *)
+(** The four allocation nodes read through their checkers.  The node relation also says the outcome is not a spurious refusal of the node's input. *)
 Lemma nstep_brk_iff : forall req mo eff mo' evs,
   nstep (NBrk req) mo eff mo' evs <->
   (check_brk (Z_to_bv 64 req) eff mo = CheckOk mo' evs
@@ -2205,36 +2120,6 @@ Proof.
     split; [rewrite (halted_vm_only _ _ Hv); exact Hh | eapply minv_vm_only; eassumption].
 Qed.
 
-(* LPS : no node step changes the kernel build (the vDSO pair's size reads it). *)
-Lemma nstep_kernel : forall n mo eff mo' evs, nstep n mo eff mo' evs -> m_kernel mo' = m_kernel mo.
-Proof.
-  intros n mo eff mo' evs H.
-  assert (Hor : forall ent, open_result mo ent eff mo' -> m_kernel mo' = m_kernel mo).
-  { intros ent [(e & _ & _ & ->) | (_ & _ & ->)]; reflexivity. }
-  destruct n.
-  - destruct H as (k & _ & _ & -> & _); reflexivity.
-  - destruct H as [-> _]; reflexivity.
-  - destruct H as [_ H].
-    destruct (path_max <=? length path)%nat. { destruct H as [_ ->]; reflexivity. }
-    destruct path as [|c path']. { destruct H as [_ ->]; reflexivity. }
-    destruct (path_is_dirref (c :: path')). { exact (Hor FdDir H). }
-    destruct (fs_lookup (m_fs mo) (c :: path')). { exact (Hor _ H). } { destruct H as [_ ->]; reflexivity. }
-  - destruct H as [_ H].
-    destruct (fd_lookup (m_fds mo) (Z_to_bv 64 fd)) as [[ch|p off|p off|p off|p off| |sk|pid pw|rd wr| |sid sd st|ctx|fam|aid af]|]; try contradiction.
-    + destruct (fs_lookup (m_fs mo) p); [|contradiction]. destruct H as [_ ->]. reflexivity.
-    + destruct H as [_ ->]; reflexivity.
-    + destruct H as [_ ->]; reflexivity.
-  - destruct H as (_ & _ & H). destruct (fd_lookup _ _); destruct H as [_ ->]; reflexivity.
-  - destruct H as (_ & _ & ->); reflexivity.
-  - destruct H as (_ & t & _ & Ht). destruct (m_tid mo); destruct Ht as [_ ->]; reflexivity.
-  - destruct H.
-  - exact (vm_only_kernel _ _ (proj1 (nstep_mm_vm_only (NBrk req) mo eff mo' evs I H))).
-  - exact (vm_only_kernel _ _ (proj1 (nstep_mm_vm_only (NMmap addr len prot flags) mo eff mo' evs I H))).
-  - exact (vm_only_kernel _ _ (proj1 (nstep_mm_vm_only (NMunmap addr len) mo eff mo' evs I H))).
-  - exact (vm_only_kernel _ _ (proj1 (nstep_mm_vm_only (NMprotect addr len prot) mo eff mo' evs I H))).
-Qed.
-
-
 (** The non-allocation nodes' syscalls are not filtered under the forced-only configuration: none is
     an injecting arm except [openat], whose family (fs) stays may-fail. *)
 Lemma nonalloc_family_on : forall n ms x8,
@@ -2275,7 +2160,7 @@ Qed.
 
 End PerNode.
 
-(** [dispatch_pure] above is local to its section; the forced-only port's downstream files need the same
+(** [dispatch_pure] above is local to its section; the files that load this one need the same
     rewrite of a node input's checker. *)
 Ltac dispatch_pure_fo K :=
   lazymatch K with
@@ -2287,21 +2172,6 @@ Ltac dispatch_pure_fo K :=
 
 
 Definition exit_code (c : Z) : word := bv_and (Z_to_bv 64 c) (Z_to_bv 64 255).
-
-Lemma exit_node_facts : forall segs ms mo c,
-  at_node segs (NExit c) ms -> m_halted mo = None ->
-  (forall evs X, sstep segs (mkCfg ms mo) evs X ->
-     X = SNext (mkCfg ms (with_halted (exit_code c) mo)) /\ evs = [ExitEv (exit_code c) (m_fs mo)])
-  /\ sstep segs (mkCfg ms mo) [ExitEv (exit_code c) (m_fs mo)] (SNext (mkCfg ms (with_halted (exit_code c) mo))).
-Proof.
-  intros segs ms mo c Hat Hh.
-  assert (Hx : exists x8, ms_svc_pending ms = Some x8).
-  { destruct (proj1 Hat) as [H|H]; eexists; exact H. }
-  destruct Hx as [x8 Hsvc].
-  apply (exit_kit segs ms mo x8 (exit_code c) Hsvc Hh).
-  - intros eff mo' evs. rewrite (exit_check segs ms mo c x8 eff Hat Hsvc). rewrite check_ret_only_ok_iff. unfold eff0, exit_code. tauto.
-  - intros eff. rewrite (exit_check segs ms mo c x8 eff Hat Hsvc). apply check_ret_only_no_unmodeled.
-Qed.
 
 Lemma exit_node_facts_fo : forall segs ms mo c,
   at_node segs (NExit c) ms -> m_halted mo = None ->
@@ -2337,8 +2207,8 @@ Proof.
   intros eff mo' evs HP. destruct (Hpres _ _ _ HP) as [H1 H2]. auto.
 Qed.
 
-(** The node relation is sound and complete for the FILTERED step relation at the zlib re-issue's
-    configuration (memory forced-only); it replaces the unfiltered [nodes_sound] of the patch-04 tree. *)
+(** The node relation is sound and complete for the FILTERED step relation at the configuration where only
+    allocations are forced. *)
 Theorem nodes_sound_fo : forall segs,
   node_sound_cfg alloc_forced_cfg node segs (at_node segs) nstep nexit minv nsafe.
 Proof.

@@ -9,12 +9,12 @@
    rule 24: proves function check_reject_clean_starved (reuse search: `proof-index
    check_reject_clean_starved 0x82160`, the internal file index-crcs-Aprime.out, and an
    internal record of that lookup; CONFIRM by checker LookupCheckCrcsAp. At that search
-   origin/ossv/recipes had no lib/A or lib/B, its released rows were lib/Prog (plain) and
+   a working branch had no lib/A or lib/B, its released rows were lib/Prog (plain) and
    lib/U/Prog (ubsan) only, and no released asan Proof.v existed for
    check_reject_clean_starved). Written new.
    INPUTS.
    - Pin A' asan sha256 1be0f53d96cb9d6c (harness.yaml).
-   - Listing lib/A/Listing_prog.v blob 7ed1529926bd + lib/A/PAImg_prog.v blob 505a51ff7d08 (h-verbs-1 listings v3,:
+   - Listing lib/A/Listing_prog.v blob 7ed1529926bd + lib/A/PAImg_prog.v blob 505a51ff7d08 (a Theorem Labs lane listings v3,:
      the contents with a pre-evaluated slot tree). Entry
      0x82160 = slot 736 (A_entry_check_reject_clean_starved), 294 slots (736..1029).
    - The text: tcheck_reject_clean_starved_specX in lib/A/PRH_FnCheck.v:1756-1858,

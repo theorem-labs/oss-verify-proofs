@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/A/AE37.v (donor image sha256 c2c7559b29bd), with its module paths changed and names GrantSyms -> TransportSyms; every image numeral re-derived for libdiginet/fuzz_transport.asan (sha256 e89be137db17b720) from cgif's lib/A/AE37.v by the rule of libreac/fuzz_decode's exitdrv method, ae37data.py (sha256 f16b8b1d6935; internal record) (the address map + symtab name, a .got slot by the pointer it holds, the shadow of the unit's own globals): the walk's globals array is fuzz_transport's 40 descriptors at 0xa8940 (LLVMFuzzerTestOneInput.SCALE, HOST, DESK, SPEC_BCAST, SPEC_OUI, .str, .str.2, op_frame.CMD, DESK2, NOTDD, OTHER, .str.4, BROADCAST, .str, .str.1, __const.LLVMFuzzerTestOneInput.io, SPEC_C24, SPEC_PC, op_frame.SRC, op_frame.DST, op_announce.NAME, personalities, g_cfg, g_raw, g_now, g_fail_next, g_last_counter, M, g_nq, g_ncmd, g_rx, g_s, GOT, g_rx_send, g_cmd, g_q, g_rx_fail, g_rx_times, g_rx_len, OW, all 8 fields), its shadow windows are those globals' and that array's; every odr_indicator is -1, so the exit writes no ODR byte and there is no ODR region. *)
 (* Modified by Theorem Labs, 2026-11: made from A/AE37.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: a Strategy line has named definitions unfolded first in a comparison of terms, so
+   that the other side is not computed. *)
 (* Read from: fuzz_transport.asan (libdiginet/fuzz_transport asan) sha256 e89be137db17b720e0310addc2dcc601998945478a9102e6a9850b0566106350; unstripped twin sha256 86efc3a80314981197619c115e313dbde50e8b86a6c5fefad4e5cc420250c792 *)
 (* Theorem Labs, 2026-11: cut to the declarations the usage path at 16 GiB uses. *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
@@ -221,6 +223,8 @@ unfold ro_chunk. cbn [fst snd].
 eapply (chunk_ok_val tfibsegs E _ 0 (base + off) n (SLit v) v); [reflexivity | lia | lia |].
 rewrite Z.add_0_l. exact (tfib_const_lookup B TB ly S H mem (base + off) (N.to_nat n) v HM (const_chk_sound _ _ _ _ H1)).
 Qed.
+(* The names below are unfolded first when two terms are compared: without this the other side is computed. *)
+Local Strategy expand [shbyte_chk].
 Lemma shbyte_present : forall ly S (H : word -> bool) mem a,
 ARm B ly S (aview tfibsegs H mem) -> In a x2_shbytes -> exists b, mbyte tfibsegs (mrestrict H mem) a = Some b.
 Proof.

@@ -4,7 +4,7 @@
    The shared contract (FMsnprintfShared.v) states memory as `rdword` reads of whole words
    (`words_at`, the stack-protector cells gc -> gv -> cval) and as `writable_at` per byte.  The
    released GXA statement (lib/CJ/RL/GXA/VfprintfCall.v, G_vfprintf_snf.v) asks for `rw_cells`
-   (CJ/Lib/Step.v:25): a cell list whose bytes the store holds (`cells_at`) and whose span the
+   (common/CJ/Lib/Step.v): a cell list whose bytes the store holds (`cells_at`) and whose span the
    store may write (`wr_at`).  Everything here goes through one fact, `bytes_of_rdword`: the
    little-endian bytes a word read sees are the bytes of `C8 (w64 v)`.
 
@@ -12,11 +12,11 @@
    is 33 cells over the same 232 bytes (it splits words 0, 15, 17 and 18 into C4 halves).  The two
    byte strings are equal when snw is GXA's `sym K_SN_WRITE` (rw_cells_snf_file).
 
-   GXA's va_list slots (`va_area`, G_pop_arg.v:456) are the same words as the contract's
+   GXA's va_list slots (`va_area`, G_pop_arg.v:458) are the same words as the contract's
    `words_at`, in both directions (va_area_words_at_iff). *)
-(* Modified by Theorem Labs, 2026-10: c-libc-stdio's copy for fuzz_preset image A (L3-V2, the GXA seam over ARx, helper H2; parent c-libc-stdio 15:0xZ, split scratch/vfp/SEAM-SPLIT.txt) of proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamCells.v: module paths fuzz_manifest -> fuzz_preset; the image record RT_IImgA.A_img -> preset's rebuilt-pin lib/CJ/RL/I/IImgA.v N_img_asan (c-libc-str); FMsnprintfShared -> Reusable/PSnpShared (sn_file, words_at); FMgxaSeamBase -> A/PSnpSeamBase. R7 numerals (preset A, by vm_compute against N_img_asan): ssp_cells_of_view's @sym N_img_asan 0x22e18 = 0xa2758 and @sym N_img_asan 0x34288 = 0x5fd910 (fm 0x9a638 / 0x5f4db0). No AR, no U. Runtime-option cells (c-omx-hpreset 15:22Z): this file holds no walk and reads no option cell. The sentences above name fm's files. *)
+(* Modified by Theorem Labs, 2026-10: a Theorem Labs lane's copy for fuzz_preset image A (L3-V2, the GXA seam over ARx, helper H2; parent a Theorem Labs lane 15:0xZ, split scratch/vfp/SEAM-SPLIT.txt) of proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamCells.v: module paths fuzz_manifest -> fuzz_preset; the image record RT_IImgA.A_img -> preset's rebuilt-pin lib/CJ/RL/I/IImgA.v N_img_asan (a Theorem Labs lane); FMsnprintfShared -> Reusable/PSnpShared (sn_file, words_at); FMgxaSeamBase -> A/PSnpSeamBase. R7 numerals (preset A, by vm_compute against N_img_asan): ssp_cells_of_view's @sym N_img_asan 0x22e18 = 0xa2758 and @sym N_img_asan 0x34288 = 0x5fd910 (fm 0x9a638 / 0x5f4db0). No AR, no U. Runtime-option cells (a Theorem Labs lane 15:22Z): this file holds no walk and reads no option cell. The sentences above name fm's files. *)
 (* Modified by Theorem Labs, 2026-10: image B twin (fuzz_preset.asan-ubsan f8f98a95) of lib/A/PSnpSeamCells.v, by the unit's image-B convention (lib/AU/FCxA.v's rule, as lib/AU/PSnpSeamBase.v): the image record CJ.RL.I.IImgA.N_img_asan -> CJ.RL.I.IImgB.N_img_asan, the image-A core A<x> -> image B's Y<x> (lib/Reusable), the PSnp seam files lib/A -> lib/AU. Image-B literals (f8f98a95, vm_compute against IImgB.N_img_asan): ssp_cells_of_view's @sym N_img_asan 0x22e18 = 0xa2ff8 and @sym N_img_asan 0x34288 = 0x5fe1d0 (A 0xa2758 / 0x5fd910). Sentences above that name image A or fm describe the A twin. *)
-(* Modified by Theorem Labs, 2026-10: moved to the #102 pins, image B' (fuzz_preset.asan-ubsan d663f82d, unstripped c90d4fa5), from the old-pin donor: every code numeral by symbol + offset, checked equal to the B -> B' map of record (preset-F reloc102-maps bmap_b2bp.py 27b4c628bef6 over this file); B''s derived bounds from that map: the read-only top / writable start 0xa1000 -> 0xa2000, the image top 0x600000 -> 0x601000; kept as written: the IImg record keys, the instruction words and the segment sizes; audited by port_addr_check 0767e70e074a (only the record keys flag). Per-numeral table: c-libc-stdio scratch/p102/reloc/AU/PSnpSeamCells.v.reloc.tsv. Comment numerals are as written. *)
+(* Modified by Theorem Labs, 2026-10: moved to the #102 pins, image B' (fuzz_preset.asan-ubsan d663f82d, unstripped c90d4fa5), from the old-pin donor: every code numeral by symbol + offset, checked equal to the B -> B' map of record (preset-F reloc102-maps bmap_b2bp.py 27b4c628bef6 over this file); B''s derived bounds from that map: the read-only top / writable start 0xa1000 -> 0xa2000, the image top 0x600000 -> 0x601000; kept as written: the IImg record keys, the instruction words and the segment sizes; audited by port_addr_check 0767e70e074a (only the record keys flag). Per-numeral table: a Theorem Labs lane scratch/p102/reloc/AU/PSnpSeamCells.v.reloc.tsv. Comment numerals are as written. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -144,7 +144,7 @@ intros H mem p ws. revert p. induction ws as [|v ws IH]; intros p Hp Hhi Hw.
   + cbn [Cells.cbytes]. rewrite Mem.length_le8. exact IB.
 Qed.
 
-(* ---- GXA's va_area (G_pop_arg.v:456) over the same words ---- *)
+(* ---- GXA's va_area (G_pop_arg.v:458) over the same words ---- *)
 Lemma u64s_words : forall ws : list Z,
   Arr.u64s (map w64 ws) = Cells.cells_bytes (map (fun v => Cells.C8 (w64 v)) ws).
 Proof.
@@ -162,7 +162,7 @@ cbn [Arr.u64s]. destruct i as [|i]; cbn [nth].
   replace (8 * S i + k - 8)%nat with (8 * i + k)%nat by lia. cbn [length] in Hi. apply IH; lia.
 Qed.
 
-(* the pairing port-reply's snf_spill_ok and the SRr-side callers meet through: GXA's slot
+(* the pairing a Theorem Labs lane's snf_spill_ok and the SRr-side callers meet through: GXA's slot
    predicate over the plain byte model versus the shared contract's word reader.
    Instance at the vsnprintf geometry: VA = S - 40, ws = map (argZ regs) [3;4;5;6;7] ++ xs. *)
 Lemma va_area_words_at_iff : forall H mem (VA : Z) (ws : list Z),

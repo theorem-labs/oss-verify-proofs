@@ -7,6 +7,7 @@
    this lane proves ONE segment lemma of the walk, with the runtime contracts and the glue's laws as Section
    hypotheses and with S3 (one loop turn) as the hypothesis the statement names. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 
 (*   S4 = all of the whole_transfer block outside one turn:
      0x82e50 .. 0x82ea8  the guard `flags & 2` and `n' = 8904`, the malloc at 0x82e6c, its null test, and the
@@ -30,19 +31,19 @@ From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import
 YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0s.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import
 YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01 YP0i YCbn.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YN3v YI04 YI09 YI08 YI00 YI16.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YCbq YC5d.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import Reusable.YCbq AU.YC5d.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YG0s YG0q.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import PaRun PaShadow SceneSyms SceneList ScenePa.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import PaJournal ScenePaLib SceneBase SceneRo SceneFrame.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import A.Prog.PaRun A.Prog.PaShadow AU.Prog.SceneSyms AU.Prog.SceneList AU.Prog.ScenePa.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import AU.Prog.PaJournal AU.Prog.ScenePaLib AU.Prog.SceneBase A.Prog.SceneRo AU.Prog.SceneFrame.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import YC1g YC1h YC45 YC4b YC85.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YO09 YE00.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YE01 YCbp.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import Reusable.YE01 AU.YCbp.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Prog Require Import SceneBlock SceneTM.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import SceneImg.

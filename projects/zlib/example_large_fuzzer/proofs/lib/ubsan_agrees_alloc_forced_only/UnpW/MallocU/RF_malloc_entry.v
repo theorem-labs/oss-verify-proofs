@@ -13,6 +13,8 @@ From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_on
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Malloc Require Import Malloc_fp F_malloc_entry.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.MallocU Require Import RMallocRep RMallocTree.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_RF_malloc_entry () := KReplay.lz_vm "##/rC99OSSVerify6Proofs4zlibDexample_large_fuzzer3libNubsan_agrees_alloc_forced_only6M!s9$7CeilWinAceil_window_holds!t?~lWin;!t?-K47Corelib4Init5Logic2eq01I!s@19Datatypes4bool00K!sFA!sf3!t$,0C46Stdlib5Lists4List7forallb!s\,7Numbers7BinNums1Z00C;!v7q4UnpW7!v<%U?RF_m!sI%entry<WithCeiling07rclz_fnC:!tPv!wf&@!tN-frame4zseqK!v0?2!sD=8positive01!sKG!spH3".
 Open Scope Z_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Local Unset Keyed Unification.
@@ -78,7 +80,8 @@ Definition rclz_v4 (x : Z) : Z :=
 Definition rclz_pow (x : Z) : Z := Z.land (rclz_v4 x + 1) (Z.lxor (rclz_v4 x) 18446744073709551615).
 Definition rclz_fn (x : Z) : bool := (rclz_pow x =? 2 ^ Z.log2 x) && (rclz_v4 x <? 2 ^ 13).
 Lemma rclz_check_true : forallb rclz_fn (zseq 11 8181) = true.
-Proof. try (pose proof ceil_window_holds as CEIL_RANGE__). vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_RF_malloc_entry ()) [] "##%\p%1p'2g0000p,4CE__O1g001a!s4/3Lg003fS10g004FS11O2g004fQ!s8$5@g005\g006:g008<g009nS12g00:LS13Q13g00;1S14g00;VS15O1!s$%Q12Q13Q14!s+-!s%8!sX+!s$62O3Q11O3di20<CEIL_RANGE__pB2120o").
+Qed.
 Lemma rclz_pow_eq x : 11 <= x < 8192 -> rclz_pow x = 2 ^ Z.log2 x /\ 0 <= rclz_v4 x < 2 ^ 13.
 Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
   intros Hx. pose proof (forallb_zseq rclz_fn 11 8181 x rclz_check_true ltac:(lia) ltac:(lia)) as X. unfold rclz_fn in X.

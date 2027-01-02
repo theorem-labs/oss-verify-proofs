@@ -1,11 +1,19 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 4 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge SysStep Walk Arr.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac Image
+  MachineStepsAndNumberGoals SysStep Walk Arr.
+Import OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Tac Image
+  MachineStepsAndNumberGoals.ZBridge
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.SysStep Walk Arr.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import SFModel.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import MallocRep F_malloc_free F_malloc_fast MallocTree.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl.
@@ -17,6 +25,8 @@ Import ListNotations.
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Section CANSEC1. Context {rc : runConstT}.
 Definition ntf_cond (st : mstate) (g : aptr) (i : Z) : bool :=
   let mr := get_meta_rec st g in
@@ -66,13 +76,14 @@ Hypothesis LO : ATOP <= lo.
 Hypothesis LOLE : lo <= bv_unsigned sp - 80.
 
 Lemma maskw_zero : maskw = 0 <-> mask = 0.
-Proof. apply lor_sxv_zero; [apply (eh_freed _ _ _ EH) | apply (eh_avail _ _ _ EH)]. Qed.
+Proof using st g i EH. ltac2:(PinC.pin_clear [@st; @g; @i; @EH; @m1]). apply lor_sxv_zero; [apply (eh_freed _ _ _ EH) |
+  apply (eh_avail _ _ _ EH)]. Qed.
 Lemma maskw_range : 0 <= maskw < 2^64.
-Proof. apply lor_range64; apply sxv_range. Qed.
+Proof using st g. ltac2:(PinC.pin_clear [@st; @g; @m1]). apply lor_range64; apply sxv_range. Qed.
 
 Lemma ntf_cond_unfold :
   ntf_cond st g i = ((mask + bit i =? mask_upto (m_last_idx mr)) && okay_to_free st g)%bool.
-Proof. reflexivity. Qed.
+Proof using st g i. ltac2:(PinC.pin_clear [@st; @g; @i; @m1]). reflexivity. Qed.
 
 Lemma okf_unfold :
   okay_to_free st g =
@@ -82,7 +93,7 @@ Lemma okf_unfold :
     else if negb (optr_eqb (m_next mr) (Some g)) then true
     else if negb (is_bouncing sc st) then true
     else if (9 * (m_last_idx mr + 1) <=? usage st sc) && (m_last_idx mr + 1 <? 20) then true else false.
-Proof. reflexivity. Qed.
+Proof using st g. ltac2:(PinC.pin_clear [@st; @g; @m1]). reflexivity. Qed.
 
 Ltac post_common MU WM MI ST FR MR m1 junk :=
   apply evt_done; exists m1, junk; split; [| exact (conj MU (conj WM (conj MI (conj ST (conj FR MR)))))].

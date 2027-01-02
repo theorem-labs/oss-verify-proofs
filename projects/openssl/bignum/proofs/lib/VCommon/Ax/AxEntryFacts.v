@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch input ProcInput, the CONFIG_RSEQ flag and the new auxv layout). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 
 From Stdlib Require Import ZArith NArith Lia Bool List.
 From Stdlib Require Import Uint63.
@@ -9,8 +10,8 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase MemImageType St
 From OSSVerify.Proofs.openssl.bignum.lib.VCommon Require Import PropExec FastWord.
 From OSSVerify.Proofs.openssl.bignum.lib.VCommon.Ax Require Import AxLin AxVal AxSys AxEntryRel AxEntry AsanWEb.
 From OSSVerify.Proofs.openssl.bignum.lib.VCommon.Ax Require Import AxEntryS.
-(* AsanWEbLoad supplies AUX_OFF, which FL uses at :31-34.  ct and bndiv both omit this
-   Require and so cannot compile this file at any revision; their farm rounds never
+(* AsanWEbLoad supplies AUX_OFF, which FL uses at :38-41.  ct and bndiv both omit this
+   Require and so cannot compile this file at any revision; their build-cluster rounds never
    reached it (ct stops at Spec/KStep.v, bndiv at VCommon/Ax/AxGrant.v).  Fault class
    three of the same spread: a name used without the Require that provides it. *)
 From OSSVerify.Proofs.openssl.bignum.lib.VCommon.Ax Require Import AsanWEbLoad.
@@ -99,7 +100,7 @@ Theorem FL_sat : Forall (fun p => fst (snd p) <= leval ρ (fst p) <= snd (snd p)
 Proof.
   pose proof fs_facts as HF. pose proof fs_spval as Hspv. pose proof fs_brk as Hb. pose proof fs_len0 as HL0.
   (* the 17th conjunct is the v_mss RANGE; it must not shadow the section's Hmss, which is
-     the pinned-field equation line 114 rewrites with.  ct and bndiv both name it Hmss here
+     the pinned-field equation line 121 rewrites with.  ct and bndiv both name it Hmss here
      and so cannot compile this file either. *)
   pose proof HF as (Hc & He & Ha & Hv & Hta & Hte & Hpar & Hg & (Hxl & _) & Hr0 & Hr1 & Hu & Hh & Hgid & Hent & Hvd & Hmssrng & Hs1 & Hs2).
   pose proof (Ha 0 ltac:(lia)) as [HL0r _].
@@ -160,7 +161,7 @@ Proof.
   - exact Hmssr.
   - lia.
   - lia.
-  (* `unfold AUX_OFF` is required, not cosmetic: line 134 unfolds dec_top and str_off in
+  (* `unfold AUX_OFF` is required, not cosmetic: line 138 unfolds dec_top and str_off in
      Hs2, so Hs2 speaks of `24 + Z.of_nat (auxv_size r)` while these two goals still carry
      the folded `AUX_OFF r`.  lia treats the two as unrelated atoms and reports
      `Cannot find witness`.  Unfolded, both sides share Z.of_nat (auxv_size r). *)

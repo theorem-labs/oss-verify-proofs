@@ -275,7 +275,7 @@ val_mem SEGS (arm Wc memc) (spZ regs - 48) 8 (bv_unsigned (getr regs 20)) /\
 val_mem SEGS (arm Wc memc) (spZ regs - 56) 8 (bv_unsigned (getr regs 21)) /\
 val_mem SEGS (arm Wc memc) (spZ regs - 64) 8 (bv_unsigned (getr regs 22)) /\
 val_mem SEGS (arm Wc memc) (spZ regs - 72) 8 (bv_unsigned (getr regs 23)).
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): gse_inv_x at a world relation R.  The journal conjunct ajournal_gx_x becomes
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): gse_inv_x at a world relation R.  The journal conjunct ajournal_gx_x becomes
    ajournal_gx_xR R; every other conjunct is verbatim.  At R := wle it is gse_inv_x (gse_inv_x_wle below). *)
 Section wR.
 Variable R : world SEGS -> world SEGS -> Prop.
@@ -335,7 +335,7 @@ gse_inv_x W ly S Hp regs mem md SA TB e c O mx no cap out rest (length (re_keys 
   kr ->
 SRr SEGS Wc (mkCfg (mkst regsc (Z_to_bv 64 pc) memc (seg_rom SEGS)) mdc)
   (gse_post_x B PST ARx MT RP RG regs ly S Hp W mem md SA TB e c O mx no cap out rest kr).
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the two cut statements at a world relation R.  gse_inv_x -> gse_inv_xR R,
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the two cut statements at a world relation R.  gse_inv_x -> gse_inv_xR R,
    SRr SEGS -> SRrG SEGS R, gse_post_x -> W_contract_xR.gse_post_xR (R right after ARx); every other premise verbatim.
    At R := wle each is its strict twin (_wle below). *)
 Section wR.

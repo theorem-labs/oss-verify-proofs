@@ -1,0 +1,97 @@
+(* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.DUA Require AddrA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
+Import -(notations) DslBytes DslState DslRun.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface DeflateState InflateState.
+Import -(notations) ZIface DeflateState InflateState.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require DslZlib.
+Import -(notations) DslZlib.
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac Image Walk Arr RunConst Frame.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Mem.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require Import Prelim Stdio.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require AsanCtrl.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.DUA.Tr2.AsanW Require ABase AMalloc_iface.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.DUA Require Import DAImg. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.DUA.Tr2 Require Import StdioFilesA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.DUA.Tr2 Require Import RTlsA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DUA Require Import ModelA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.DUA.Tr2 Require Import ShadowA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.DUA.Tr2 Require Import StackA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.DUA.Tr2 Require Import ShadowWrA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.DUA.Tr2 Require Import LayoutA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.DUA.Tr2.Sp Require Import ShadowKitA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import VmCells VmRepA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.DUA.Tr2 Require Import ArmStmtA.    
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+
+Local Notation aptrA := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification.AsanCtrl.aptr.
+Local Notation ablk3 := (aptrA * Z * Z)%type.
+#[local] Abbreviation DS := (dstate aptrA DslZlib.zt DslZlib.zobj).
+
+Lemma disjoint_outside' : forall W a n x, disjoint_from W a n -> a <= x < a + n -> outside W x.
+Proof. intros. eapply disjoint_outside; eassumption. Qed.
+
+ 
+Lemma stk_munchA : forall W m m' lo hi,
+  stk psegs m lo hi -> munch W m m' -> wmono psegs m m' -> disjoint_from W lo (hi - lo) -> stk psegs m' lo hi.
+Proof.
+  intros W m m' lo hi (S0 & S1 & S2) MU WM D. split; [exact S0|]. split; [exact S1|].
+  intros a Ha. destruct (S2 a Ha) as (WV & b & Hb). split; [apply WM; exact WV|].
+  exists b. rewrite <- Hb. unfold Mem.mrd. rewrite (MU (Mem.wa a)); [reflexivity|].
+  rewrite Mem.wa_unsigned by lia. eapply disjoint_outside'; [exact D| lia].
+Qed.
+
+Lemma rw_cells_munchD : forall W m m' A cs,
+  rw_cells psegs m A cs -> munch W m m' -> disjoint_from W A (Z.of_nat (cells_size cs)) -> rw_cells psegs m' A cs.
+Proof.
+  intros W m m' A cs H MU D. eapply rw_cells_munch; [exact H| exact MU|]. intros x Hx. eapply disjoint_outside'; [exact D| lia].
+Qed.
+
+Lemma bytes_at_munchD : forall W m m' A bs,
+  bytes_at psegs m A bs -> munch W m m' -> disjoint_from W A (Z.of_nat (length bs)) -> bytes_at psegs m' A bs.
+Proof.
+  intros W m m' A bs H MU D. eapply bytes_at_munch; [exact H| exact MU|]. intros i Hi. eapply disjoint_outside'; [exact D| lia].
+Qed.
+
+ 
+Lemma stdout_file_munchA : forall W m m' so,
+  stdout_file m so -> munch W m m' -> disjoint_from W RSTDOUT 232 -> disjoint_from W RSTDOUT_BUF 1024 -> stdout_file m' so.
+Proof.
+  intros W m m' so (flags & mode & tail & bufbytes & F1 & F2 & F3 & F4 & F5 & F6) MU D1 D2.
+  exists flags, mode, tail, bufbytes. split; [| split; [exact F2| split; [| split; [exact F4| split; [exact F5| exact F6]]]]].
+  - eapply rw_cells_munchD; [exact F1| exact MU|]. cbn [cells_size csize file_cells Nat.add]. exact D1.
+  - eapply rw_cells_munchD; [exact F3| exact MU|]. cbn [cells_size csize Nat.add]. exact D2.
+Qed.
+
+ 
+Lemma shz0_munchA : forall W m m' P len,
+  shz0 psegs m P len -> munch W m m' -> disjoint_from W (shadow_of P) (Z.of_nat (nshz P len)) -> shz0 psegs m' P len.
+Proof.
+  intros W m m' P len H MU D. unfold shz0, u8ro in *. eapply bytes_at_munchD; [exact H| exact MU|]. rewrite repeat_length. exact D.
+Qed.
+
+ 
+Section PresLaws.
+  Context {rc : runConstT}.
+  Variable AI : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.DUA.Tr2.AsanW.AMalloc_iface.AMallocIface.
+
+  Lemma presFA_refl : forall F W m, presFA AI F W m m.
+  Proof. intros F W m a _ _. split; [reflexivity| intros X; exact X]. Qed.
+
+  Lemma presFA_trans : forall F W m1 m2 m3, presFA AI F W m1 m2 -> presFA AI F W m2 m3 -> presFA AI F W m1 m3.
+  Proof.
+    intros F W m1 m2 m3 H1 H2 a Ha HC. destruct (H1 a Ha HC) as [E1 W1]. destruct (H2 a Ha HC) as [E2 W2].
+    split; [congruence| auto].
+  Qed.
+
+   
+  Lemma presFA_weaken : forall F (W W' : Z -> Prop) m m', presFA AI F W m m' -> (forall a, W a -> W' a) -> presFA AI F W' m m'.
+  Proof.
+    intros F W W' m m' H HW a Ha HC. apply H; [exact Ha|].
+    unfold aclientA in *.
+    destruct HC as [[H1 H2]|[H3|[(b & Hb & Hr & NW)|[H4|(a' & Ha' & NW & E)]]]].
+    - left. split; [exact H1| intros X; apply H2, HW, X].
+    - right. left. exact H3.
+    - right. right. left. exists b. split; [exact Hb|]. split; [exact Hr| intros X; apply NW, HW, X].
+    - right. right. right. left. exact H4.
+    - right. right. right. right. exists a'. split; [exact Ha'|]. split; [intros X; apply NW, HW, X| exact E].
+  Qed.
+End PresLaws.

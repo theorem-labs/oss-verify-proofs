@@ -146,9 +146,9 @@ Proof.
 Qed.
 
 Lemma lb_ro_false : forall a, 0 <= a < 2 ^ 64 -> (alloc_ceiling <= a \/ ~ in_img B a) ->
-  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.ro_addr (ms_segs B) (Z_to_bv 64 a) = false.
+  OSSVerify.Common.Lib.Mem.ro_addr (ms_segs B) (Z_to_bv 64 a) = false.
 Proof.
-  intros a Ha Hc. unfold OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.ro_addr. rewrite (lb_uns a Ha).
+  intros a Ha Hc. unfold OSSVerify.Common.Lib.Mem.ro_addr. rewrite (lb_uns a Ha).
   destruct (find_segment (ms_segs B) a 1) as [seg|] eqn:F; [|reflexivity]. exfalso.
   destruct Hc as [Hc|Hc].
   - destruct (rtt_img_low B API HSEG FA) as [_ HL]. pose proof (HL a seg F). lia.

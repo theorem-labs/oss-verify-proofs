@@ -1,4 +1,4 @@
-(* The GUARD of the GXA seam at musl vfprintf: GXA's vf_ready_a (lib/CJ/RL/GXA/G_vfprintf_snf.v:219),
+(* The GUARD of the GXA seam at musl vfprintf: GXA's vf_ready_a (lib/CJ/RL/GXA/G_vfprintf_snf.v:224),
    from facts that hold where the harness calls vfprintf.
 
    vf_ready_a asks, at every store m1 that the walk reaches through the footprint
@@ -13,13 +13,13 @@
    (pf_rng_kept, musl_prefix_kept, args_pf_kept).
 
    The last two are about the readiness predicates of the interceptors, which arrive later
-   (h-rw-ide-4 gives copy_ready and set_ready, RtPrintf.GxStrn gives strn_ready).
+   (a Theorem Labs lane gives copy_ready and set_ready, RtPrintf.GxStrn gives strn_ready).
    seam_calls_ready is what those predicates must meet: readiness at each store that a munch over W
    reaches from the entry store, at each call geometry of printf_core and the snprintf sink.  Each
    nested munch of the guard is inside W when the stack window holds printf_core's depth below the
    flush call (lo + OUT_DEPTH <= q - 368), so one quantifier over `munch W` covers all of them. *)
-(* Modified by Theorem Labs, 2026-10: copied to omx-clap-core/fuzz_preset as lib/AU/PSnpSeamGuard.v (image B) from port-fm's lib/A/FMgxaSeamGuard.v under SEAM-SPLIT R1-R2: module paths fuzz_manifest -> fuzz_preset, RT_IImgA / A_img -> lib/CJ/RL/I/IImgB / N_img_asan, FMgxaSeamCall -> lib/AU/PSnpSeamCall. No AR. 0x22e18 here is GXA's sym key (G_vfprintf_snf's vf_ready_a premise), not an address of this image. This file walks no machine step and reads no runtime-option cell (relocation rule 15:22Z). *)
-(* Modified by Theorem Labs, 2026-10: moved to the #102 pins, image B' (fuzz_preset.asan-ubsan d663f82d, unstripped c90d4fa5), from the old-pin donor: every code numeral by symbol + offset, checked equal to the B -> B' map of record (preset-F reloc102-maps bmap_b2bp.py 27b4c628bef6 over this file); B''s derived bounds from that map: the read-only top / writable start 0xa1000 -> 0xa2000, the image top 0x600000 -> 0x601000; kept as written: the IImg record keys, the instruction words and the segment sizes; audited by port_addr_check 0767e70e074a (only the record keys flag). Per-numeral table: c-libc-stdio scratch/p102/reloc/AU/PSnpSeamGuard.v.reloc.tsv. Comment numerals are as written. *)
+(* Modified by Theorem Labs, 2026-10: copied to omx-clap-core/fuzz_preset as lib/AU/PSnpSeamGuard.v (image B) from a Theorem Labs lane's lib/A/FMgxaSeamGuard.v under SEAM-SPLIT R1-R2: module paths fuzz_manifest -> fuzz_preset, RT_IImgA / A_img -> lib/CJ/RL/I/IImgB / N_img_asan, FMgxaSeamCall -> lib/AU/PSnpSeamCall. No AR. 0x22e18 here is GXA's sym key (G_vfprintf_snf's vf_ready_a premise), not an address of this image. This file walks no machine step and reads no runtime-option cell (relocation rule 15:22Z). *)
+(* Modified by Theorem Labs, 2026-10: moved to the #102 pins, image B' (fuzz_preset.asan-ubsan d663f82d, unstripped c90d4fa5), from the old-pin donor: every code numeral by symbol + offset, checked equal to the B -> B' map of record (preset-F reloc102-maps bmap_b2bp.py 27b4c628bef6 over this file); B''s derived bounds from that map: the read-only top / writable start 0xa1000 -> 0xa2000, the image top 0x600000 -> 0x601000; kept as written: the IImg record keys, the instruction words and the segment sizes; audited by port_addr_check 0767e70e074a (only the record keys flag). Per-numeral table: a Theorem Labs lane scratch/p102/reloc/AU/PSnpSeamGuard.v.reloc.tsv. Comment numerals are as written. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YK11 YM05 YG0f.
@@ -52,7 +52,7 @@ Lemma all_app_vf_snf_fp : forall lo q Fp CK D dn,
 Proof. intros lo q Fp CK D dn H1 H2 H3 H4. unfold GV.vf_snf_fp. cbn [all_app]. tauto. Qed.
 
 (* the same when the FILE and the cookie lie on the stack above the window (GXA's own premises
-   q <= Fp and Fp + 232 <= CK, G_vfprintf_snf.v:211) and the stack is in high application memory *)
+   q <= Fp and Fp + 232 <= CK, G_vfprintf_snf.v:213) and the stack is in high application memory *)
 Lemma all_app_vf_snf_fp_stack : forall lo q Fp CK D dn,
   HIGHMEM_BEG <= lo -> lo <= q -> q <= Fp -> Fp + 232 <= CK -> CK + 16 <= APPMEM_END ->
   app_ivl D (D + Z.of_nat dn) ->

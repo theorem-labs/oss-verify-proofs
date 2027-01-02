@@ -8,51 +8,54 @@
 (* [comment removed for export] *)
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/R_memset.v for libdiginet/fuzz_frame; 4 image values moved to fuzz_frame's binaries by symbol and offset (provenance/evidence/k2/k2-values.tsv); module path OSSVerify.Proofs.libdiginet.fuzz_frame.lib. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib Require Import Tac Arr.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Spec Require Import StrFun.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Strw Require Import STRWaj3.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Spec Require Import StrFun.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Strw Require Import STRWaj3.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import Img0.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib Require TacDiet2.
-Local Ltac OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.Step.transport_chunks segs m a bs ::= OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.TacDiet2.diet_transport_chunks segs m a bs.
-Local Ltac OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.Tac.footprint_after_store segs m a bs ::= OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.TacDiet2.diet_footprint_after_store segs m a bs.
-Local Ltac OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.Step.mem_after_store ::= OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.TacDiet2.diet_mem_after_store.
-Local Ltac OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.Tac.transport_after_call segs m m' MU WM ::= OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.TacDiet2.diet_transport_after_call segs m m' MU WM.
-Local Ltac OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.Step.addr_eq_tac ::= OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.TacDiet2.diet_addr_eq_tac.
-Local Ltac OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.ZBridge.word_eq_tac ::= OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.TacDiet2.diet_word_eq_tac.
-Local Ltac OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.ZBridge.mlia ::= OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.DietLia2.diet_zmlia.
+Local Ltac OSSVerify.Common.Lib.Step.transport_chunks segs m a bs ::= OSSVerify.Common.Lib.TacDiet2.diet_transport_chunks segs m a bs.
+Local Ltac OSSVerify.Common.Lib.Tac.footprint_after_store segs m a bs ::= OSSVerify.Common.Lib.TacDiet2.diet_footprint_after_store segs m a bs.
+Local Ltac OSSVerify.Common.Lib.Step.mem_after_store ::= OSSVerify.Common.Lib.TacDiet2.diet_mem_after_store.
+Local Ltac OSSVerify.Common.Lib.Tac.transport_after_call segs m m' MU WM ::= OSSVerify.Common.Lib.TacDiet2.diet_transport_after_call segs m m' MU WM.
+Local Ltac OSSVerify.Common.Lib.Step.addr_eq_tac ::= OSSVerify.Common.Lib.TacDiet2.diet_addr_eq_tac.
+Local Ltac OSSVerify.Common.Lib.ZBridge.word_eq_tac ::= OSSVerify.Common.Lib.TacDiet2.diet_word_eq_tac.
+Local Ltac OSSVerify.Common.Lib.ZBridge.mlia ::= OSSVerify.Common.Lib.DietLia2.diet_zmlia.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib Require StepFast.
-#[local] Ltac2 Set OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.StepFast.sfx_on := Ltac2.Init.true.   (* [comment removed for export] *)
-Local Ltac OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.StepFast.sf_step_core segs R F pc fc rv m ro.
-Local Ltac OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.Step.zstep ::= OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.StepFast.sf_zstep.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.   (* [comment removed for export] *)
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib Require Destzna.
-Local Ltac OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.Tac.destruct_exs PO ::= OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.Destzna.dk_exs PO.
-Local Ltac OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.Tac.destruct_ands PO ::= OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.Destzna.dk_ands PO.
+Local Ltac OSSVerify.Common.Lib.Tac.destruct_exs PO ::= OSSVerify.Common.Lib.Destzna.dk_exs PO.
+Local Ltac OSSVerify.Common.Lib.Tac.destruct_ands PO ::= OSSVerify.Common.Lib.Destzna.dk_ands PO.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib Require WeqGuard TacDiet2.
-Local Ltac OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.ZBridge.word_eq_tac ::= first [ exact eq_refl | OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.WeqGuard.weq_guard; OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.TacDiet2.diet_word_eq_tac ].
+Local Ltac OSSVerify.Common.Lib.ZBridge.word_eq_tac ::= first [ exact eq_refl | OSSVerify.Common.Lib.WeqGuard.weq_guard; OSSVerify.Common.Lib.TacDiet2.diet_word_eq_tac ].
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib Require Stor0fe.
-Local Ltac OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.Step.mem_after_store ::= OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.Stor0fe.sb_mem_after_store.
+Local Ltac OSSVerify.Common.Lib.Step.mem_after_store ::= OSSVerify.Common.Lib.Stor0fe.sb_mem_after_store.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib Require Dieta54.
-Local Ltac lia ::= OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.

@@ -1,0 +1,143 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: copied from projects/openssl/bndiv/proofs/lib/Spec/MI_WEnframe.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 2 tactic proofs replaced by replay proofs (KReplay) that rebuild the same proof terms; no statement changed. *)
+
+
+
+From Stdlib Require Import ZArith NArith List Bool Lia.
+From stdpp Require Import gmap.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import STree Malloc KInv MI_Tree MI_Inv MI_Kit MI_Arith MI_Geom MI_List MI_Ext MI_Shadow
+  MI_Pres1 MI_Pres2 MI_Read MI_WFree2 MI_WGroup MI_Cnt MI_TF2.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit Require KReplay.
+Ltac2 kr_t_MI_WEnframe () := "K47Corelib4Init5Logic2eq01I47Corelib4Init9Datatypes4bool00K47Corelib4Init9Datatypes4bool01I47Corelib4Init5Logic2eq00C46Stdlib5Lists4List7forallbI47Corelib7Numbers7BinNums1Z00C99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit4Spec;MI_WEnframe6fold_fC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit4Spec6MI_Cnt6zrangeK47Corelib7Numbers7BinNums1Z01K47Corelib7Numbers7BinNums1Z02K47Corelib7Numbers7BinNums8positive02K47Corelib7Numbers7BinNums8positive03I47Corelib4Init5Logic2or00K47Corelib4Init9Datatypes4bool02K47Corelib4Init5Logic2or01K47Corelib4Init5Logic2or02C56Stdlib6ZArith6BinInt1Z3eqbI47Corelib4Init9Datatypes4prod00I99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit4Spec6Malloc6mstate00C99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit4Spec6Malloc4aptrC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit4Spec6Malloc:enframe_atK47Corelib4Init9Datatypes4prod01C99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit4Spec9MI_WGroup3wrsC:9OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit4Spec;MI_WEnframe2EF7ef_listC56Stdlib6ZArith6BinInt1Z3subC47Corelib4Init9Datatypes3sndI47Corelib7Numbers7BinNums1N00C56Stdlib6ZArith6BinInt1Z3lebK47Corelib7Numbers7BinNums8positive01C47Corelib4Init5Logic8eq_ind_rC47Corelib4Init9Datatypes4negbC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit4Spec6Malloc3wr8C99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit4Spec6Malloc4aaddC35stdpp6option;from_optionC47Corelib4Init9Datatypes2idK47Corelib7Numbers7BinNums1N01C99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit4Spec6Malloc5m_memC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit4Spec6Malloc<get_meta_recC56Stdlib6ZArith6BinInt1Z3addC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit4Spec6Malloc4UNITC56Stdlib6ZArith6BinInt1Z3mulC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit4Spec6Malloc:get_strideK47Corelib7Numbers7BinNums1Z03C99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit4Spec6Malloc4wr16C99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit4Spec6Malloc2IBC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit4Spec6Malloc4wr32C56Stdlib6ZArith6BinInt1Z3oppC56Stdlib6ZArith6BinInt1Z3divC56Stdlib6ZArith6BinInt1Z4landC56Stdlib6ZArith6BinInt1Z6shiftlC47Corelib4Init9Datatypes3appI47Corelib4Init9Datatypes4list00K47Corelib4Init9Datatypes4list02C56Stdlib6ZArith6BinInt1Z6shiftrK47Corelib4Init9Datatypes4list01C47Corelib4Init5Logic6eq_ind".
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Local Open Scope Z_scope.
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
+
+
+
+
+
+Definition fold_f (s : Z) : bool := forallb (fun off => negb (s <? off) || ((0 <=? fold_off off s) && (fold_off off s <=? s))) (zrange 0 256).
+Lemma fold_all : forallb fold_f (zrange 0 256) = true. Proof. ltac2:(KReplay.run1 (kr_t_MI_WEnframe ()) [] "p%1g0000g000JS10g000jS11O2g001JQ10g001dg002@g002^g004;g005Sg0061g006OS12Q12Q12Q12Q12Q12Q12Q12g0074O1O1O1O1O1O1O1O1O1O2O3Q11O3do").
+Qed.
+
+Lemma fold_off_le off slack : 0 <= off < 256 -> 0 <= slack -> 0 <= fold_off off slack <= slack.
+Proof.
+  intros Ho Hs. destruct (Z.ltb_spec slack off) as [LT|GE].
+  - pose proof (forallb_zrange fold_f 0 256 slack fold_all ltac:(lia) ltac:(lia)) as H. unfold fold_f in H.
+    pose proof (forallb_zrange _ 0 256 off H ltac:(lia) ltac:(lia)) as H2. cbn beta in H2.
+    replace (slack <? off) with true in H2 by (symmetry; apply Z.ltb_lt; exact LT). cbn in H2.
+    apply andb_true_iff in H2 as [A B]. apply Z.leb_le in A. apply Z.leb_le in B. lia.
+  - unfold fold_off. replace (slack <? off) with false by (symmetry; apply Z.ltb_ge; exact GE). lia.
+Qed.
+
+
+
+
+
+Lemma s_shadow_havoc p n st : 0 < n ->
+  s_shadow (havoc p n st) = <[fst p := get_shadow (havoc p n st) (fst p)]> (s_shadow st).
+Proof.
+  intros Hn. unfold havoc at 1. replace (n <=? 0) with false by (symmetry; apply Z.leb_gt; lia). unfold upd_shadow. cbn -[havoc get_shadow Z.add Z.mul Z.div Z.ltb].
+  f_equal. unfold havoc. replace (n <=? 0) with false by (symmetry; apply Z.leb_gt; lia). rewrite get_shadow_upd_shadow, N.eqb_refl. reflexivity.
+Qed.
+
+Lemma TKS_havoc p n st : snd p mod 16 = 0 -> 0 < n -> TKS st (s_tick st) -> TKS (havoc p n st) (s_tick st).
+Proof.
+  intros Al Hn TK rid sh. rewrite s_shadow_havoc by exact Hn.
+  destruct (N.eq_dec rid (fst p)) as [->|NE]; [| rewrite lookup_insert_ne by congruence; apply TK].
+  rewrite lookup_insert_eq. intros E. inversion E. subst sh. clear E.
+  pose proof (sh_ticks_of st (fst p) TK) as [T1 T2].
+  destruct (havoc_ticks p n st Hn ltac:(intros u hl Hu ch Hch; exact (T1 u hl ch Hu Hch)) (fst p)
+              ltac:(intros u hl Hu ch Hch; exact (T1 u hl ch Hu Hch)) T2) as [A B].
+  split; [| split; [intros u hl ch Hu Hch; exact (A u hl Hu ch Hch)| exact B]].
+  rewrite havoc_cells by exact Hn. unfold get_shadow. destruct (s_shadow st !! fst p) as [sh0|] eqn:E0; cbn.
+  - exact (proj1 (TK _ _ E0)).
+  - intros o w t Ho. rewrite lookup_empty in Ho. discriminate.
+Qed.
+
+Lemma DOMS_havoc st0 p n st : 0 < n -> DOMS st0 st -> (exists r, s_regions st0 !! fst p = Some r /\ r_kind r = RKGroup) -> DOMS st0 (havoc p n st).
+Proof.
+  intros Hn D Hp rid sh. rewrite s_shadow_havoc by exact Hn.
+  destruct (N.eq_dec rid (fst p)) as [->|NE]; [intros _; exact Hp|]. rewrite lookup_insert_ne by congruence. apply D.
+Qed.
+
+Lemma havoc_ctrl p n st : ctrl_eq st (havoc p n st) /\ s_tick (havoc p n st) = s_tick st.
+Proof. unfold havoc. destruct (n <=? 0); [split; [apply ctrl_eq_refl| reflexivity]|]. split; [constructor; reflexivity| reflexivity]. Qed.
+
+
+
+
+
+Section EF.
+Variables (st : mstate) (g : aptr) (idx n off : Z).
+Let mr := get_meta_rec st g.
+Let stride := get_stride mr.
+Let gm := default (0%N, 0) (m_mem mr).
+Let c : aptr := aadd gm (UNIT + stride * idx).
+Let e : aptr := aadd c (stride - IB).
+Let p0 : aptr := if off =? 0 then c else aadd c (UNIT * off).
+Let res := snd e - snd p0 - n.
+Let q := (snd p0 - (snd gm + UNIT)) / UNIT.
+
+Definition ef_list : list (aptr * Z) :=
+  (if negb (off =? 0) then [(aadd c (-2), off); (aadd (aadd c (-2)) 1, Z.shiftr off 8); (aadd c (-3), 224); (aadd p0 (-4), 0)] else [])
+  ++ [(aadd p0 (-2), q); (aadd (aadd p0 (-2)) 1, Z.shiftr q 8); (aadd p0 (-3), idx)]
+  ++ (if negb (res =? 0) then [(aadd e (- res), 0)] else [])
+  ++ (if 5 <=? res then [(aadd e (-4), res); (aadd (aadd e (-4)) 1, Z.shiftr res 8); (aadd (aadd e (-4)) 2, Z.shiftr res 16); (aadd (aadd e (-4)) 3, Z.shiftr res 24); (aadd e (-5), 0)] else [])
+  ++ [(aadd p0 (-3), Z.land idx 31 + Z.shiftl (if 5 <=? res then 5 else res) 5)].
+
+Lemma enframe_at_eq : enframe_at st g idx n off = (wrs ef_list st, p0).
+Proof.
+  
+  ltac2:(KReplay.run1 (kr_t_MI_WEnframe ()) [] "p%1p%2p%3p'2g000JS10Q10g007YS11g001JS12Q10f0g000jS13O3Q12Q10f0g0083S14O3O2S15f0g008SQ12Q10Q13Q13O3Q12Q10Q13Q14O3g0000S16Q10Q13O2O3g008mQ12Q10Q14Q13O3Q12Q10Q14Q14O3Q16Q10Q14O2O3i201bn0112000020000pB0120Q10Q15pB1120f0g009GS17p,3offg005SS18O2S19O1Q11Q12Q10Q19Q13O3S1:Q12Q10Q19Q14O3S1;O2Q11Q1:Q1;Q12g009dS1<g00:DS1=g00;^S1>O2S1?g00=4p,2stp,1gp,3idxp,1np,3offO5g00>PS1@Q1=Q1>g00?0S1Ag00@Hp,2stO2p,2p0O4O3S1Bf0Q1:f3Q17g00AiS1CQ1Cg00BFS1Dg00BcS1Eg002@S1Fp,1eO3Q1DQ1EQ1Fp,2p0O3O2p,1nO2S1GQ18O2S1HO1S1IQ11Q12Q10Q1HQ13O3S1JQ12Q10Q1HQ14O3S1KO2S1LQ11Q1JQ1KQ1Bf0Q1Jf6g00CAS1Mg0061S1Ng00C^S1Og006OS1Pg0074S1QO1O1S1RO1S1SQ1GO2S1TO1S1UQ11Q12Q10Q1TQ13O3S1VQ12Q10Q1TQ14O3S1WO2S1XQ11Q1VQ1WQ1Bf0Q1Vg00DCS1YQ10Q13Q10Q12Q1?Q1<Q1=Q1>Q1?Q10Q1?g00DaS1Zf0O1Q1@Q1=Q1>g00E?S1[g00FTS1\Q1\Q1\g00GjQ1<Q1EQ1FO2S1]Q1]g00HEQ1]O1Q1@Q1EQ1Fg00HaQ18O4g00I?g00JVp,2stp,1gO2S1^O1O5S1_g00L4S1`g00LQS1ag00MgS1bg00NDQ1^O1S1cp,3idxO2O2O2S1dQ1bQ1ap,3offO2O2S1eg00O`S1fQ1PQ1PQ1QO1O1S1gO1S1hO2S1iQ18Q1[Q1\Q1dQ1fQ1OQ1QO1O1S1jO2S1kQ1NQ1PQ1PQ1PQ1PQ1PQ1OQ1OQ1QO1O1S1lO1O1O1O1O1O1S1mg00P>S1nQ1\Q1dQ1fQ1PQ1QO1O1S1oO2S1pp,3offp,2stO3O3O3S1qQ1eO4S1rQ1@Q1=Q1>p,2stQ1dO4S1sn0100000020100Q1@Q1=Q1>Q1<Q1=Q1FQ1=Q10Q1<Q1=Q1FO2S1tQ1MQ1SQ1CQ1CQ1DQ1EQ1FQ1\Q1dQ1CQ1cg00QTO2O2S1uO3S1vQ1DQ1EQ1Ff0O3S1wO2p,1nO2S1xO2Q1@Q1=Q1FQ1[Q1\Q1uQ1fQ1RO1S1yO2S1zQ18g00RhS1{Q1\Q1uQ1hO2S1|Q1xQ10Q1=Q1ZQ17Q1xQ18O2O1Q1[Q1\Q1ug00T>S1}Q1xO1O2Q18Q1[Q1\f0Q1jO2p,3idxQ1nQ1\f0Q1oO2g00T[S1~Q1CQ1wQ1`Q1DQ1EQ1FQ1_O3Q1aO2S20O2Q1aO2f1O3O3S21O3Q21n0100000020101S22O3O3Q1SO4Q1@Q1=Q1FQ22Q1xO4n0100000020101Q1[Q1\f2Q1jO2Q1`g00U8p,3idxQ1NQ1OQ1OQ1lO1O1O1O2S23g00UVS24f0Q1SO2O2S25f1O3i211xi223st2i238reservedn2001121000120122123f0O4S26i243st1i251pn2001121000121124125Q1@Q1=Q1>Q1Ag00V6S27Q1<Q1>Q1FO2S28Q10g00VSQ28O1S29Q1Zf0O1g00W3S2:Q28Q1@Q1>Q1FQ1pp,3offO4S2;Q2:Q28Q1@Q1>Q1FQ1\Q1pQ1NQ1QO1O2S2<g00WSS2=p,3offQ1NQ1PQ1gO1S2>O1S2?O2S2@O4S2AQ2:Q28Q1@Q1>Q1FQ1kQ1mO4S2BQ2:Q28Q1@Q1>Q1FQ1\Q10Q1>f0Q1dQ1en0100000020000S2CQ1hO2Q18O4g00X3Q28O1S2DO3O3O3O3Q2Dn0100000020100Q27Q28Q2:Q28Q1@Q1>Q1FQ1\Q2CQ1oO2S2EQ1~Q1CQ1DQ1EQ1FQ2CO3S2FQ20O2Q1aO2S2GO4Q2:Q28Q1@Q1>Q1FQ1\Q2EQ1NQ1QO1O2Q2=Q2GQ2?O2O4Q2:Q28Q1@Q1>Q1FQ1\Q2CQ1jO2S2Hp,3idxO4Q2DO3O3O3Q27Q28Q10Q29Q1ZQ17Q1CQ1CQ1vQ2FO2p,1nO2S2IQ18O2S2JO1Q2:Q28Q1@Q1>Q1FQ1\Q1uQ1}Q2IO1O2Q18O4Q2DO3Q2Dn0100000020100Q27Q28Q10Q29Q1MQ1SQ2IO2S2KQ2:Q28Q1@Q1>Q1FQ1|Q2IO4Q2:Q28Q1@Q1>Q1FQ1\Q1|Q1NQ1QO1O2S2LQ2=Q2IQ2?O2O4Q2:Q28Q1@Q1>Q1FQ1\Q1|Q1NQ1PQ1QO1O1S2MO2S2NQ2=Q2IQ1NQ1PQ2>O1O1S2OO2O4Q2:Q28Q1@Q1>Q1FQ1\Q1|Q1NQ1OQ1QO1O1S2PO2S2QQ2=Q2IQ1NQ1PQ1PQ1PQ1OQ1QO1O1O1O1O1S2RO2O4Q2:Q28Q1@Q1>Q1FQ1zQ18O4Q2DO3S2SO3O3O3O3Q2Dn0100000020100Q2:Q28Q1@Q1>Q1FQ2HQ1`Q23Q24Q10Q1FQ2KQ1SQ2In0100000020001Q1SO2O2O4Q2DO3O3O3O3O3p,2stO2Q2CO4O3pB0120S2Tg00XSS2UQ10Q19Q10Q12Q10Q2JQ13O3pB0120S2Vf3Q13f6O6S2WQ12Q10Q17Q1CQ1CQ1vQ1DQ1EQ1FQ1dO3S2XO2p,1nO2S2YQ18O2S2ZQ13O3S2[Q2UQ10Q19Q10Q12Q10Q2KQ13O3pB0120S2\f1Q13f7O6S2]Q12Q10Q1MQ1SQ2YO2S2^Q13O3S2_Q1YQ10Q13Q10Q12Q1?Q1@Q1=Q1>Q1<Q1=Q1FQ1=Q10Q1tQ2^Q1@Q1=Q1FQ1[Q1zQ18Q1{Q1|Q2YQ10Q1=Q1Zf0O1Q1[Q1\Q1uQ1}Q2YO1O2S2`Q18Q1[Q1kp,3idxQ1nQ1pQ1~Q1CQ2XQ20O2Q1aO2S2ap,2stO3O3S2bO3S2cQ2bn0100000020101S2dO3O3Q1SO4Q1@Q1=Q1FQ2dQ2YO4n0100000020101Q1[Q1kQ25f1O3S2en2001121000121122123Q1dO4Q1@Q1=Q1>Q1AQ27Q28Q2DQ27Q28Q2:Q28Q1@Q1>Q1FQ1pQ2aO4Q2:Q28Q1@Q1>Q1FQ2<Q2=Q2aQ2?O2S2fO4Q2:Q28Q1@Q1>Q1FQ1kp,3idxO4Q2DO3O3O3S2gQ27Q28Q10Q29Q1Zf0O1Q2:Q28Q1@Q1>Q1FQ2`Q18O4Q2DO3S2hQ2Dn0100000020100Q27Q28Q10Q29Q2^Q2:Q28Q1@Q1>Q1FQ1|Q2YO4Q2:Q28Q1@Q1>Q1FQ2LQ2=Q2YQ2?O2S2iO4Q2:Q28Q1@Q1>Q1FQ2NQ2=Q2YQ2OO2S2jO4Q2:Q28Q1@Q1>Q1FQ2QQ2=Q2YQ2RO2S2kO4Q2SO3O3O3O3S2lQ2Dn0100000020100Q2:Q28Q1@Q1>Q1FQ1kQ1`Q23Q24Q10Q1FQ2^Q1SQ2Yn0100000020001Q1SO2O2O4Q2DO3O3S2mO3O3O3p,2stO2Q1dO4O3pB0120S2nQ1YQ10Q13Q10Q12Q1?Q1@Q1=Q1>Q1<Q1=Q1FQ1=Q10Q1tf0Q1@Q1=Q1FQ1[Q1zQ18Q1{Q1|Q2YQ10Q1=Q1ZQ13O1Q2cQ2bn0100000020101S2oO3O3S2pQ1SO4Q1@Q1=Q1FQ2oQ2YO4n0100000020101Q2en2001121000121122123Q1dO4Q1@Q1=Q1>Q1AQ27Q28Q2DQ27Q28Q2gQ27Q28Q10Q29Q1ZQ13O1Q2hQ2Dn0100000020100S2qQ27Q28Q10Q29f0Q2lQ2Dn0100000020100Q2:Q28Q1@Q1>Q1FQ1kQ1`Q23Q24Q10Q1Ff0Q1SQ2Yn0100000020001Q1SO2O2O4Q2DO3O3S2rO3O3O3p,2stO2Q1dO4O3pB0120S2sQ16Q1?Q1@Q1=Q1>Q1[Q1kQ1`Q23Q24Q1SQ1SO2O2S2tQ1[Q1zQ18Q1[Q2QQ2kQ1[Q2NQ2jQ1[Q2LQ2iQ1[Q1|Q2YQ1[Q1kp,3idxQ1[Q2<Q2fQ1[Q1pQ2ap,2stO3O3O3S2uO3O3O3O3O3O3Q1dO4O2Q12Q1?Q1@Q1=Q1>Q1[Q1kQ2tQ2pO3Q1dO4Q1@Q1=Q1>Q1AQ27Q28Q2DQ27Q28Q2gQ27Q28Q2qQ27Q28Q2lQ2:Q28Q1@Q1>Q1FQ1kQ2tO4Q2DO3O3S2vO3O3O3p,2stO2Q1dO4O3eQ2^f0O6Q2Zf1O6Q12Q1?Q1<Q1=Q1>Q1?Q10Q1?Q1ZQ13O1Q1rQ1sn0100000020100Q26n2001121000121124125Q1@Q1=Q1>Q1AQ27Q28Q10Q29Q1ZQ13O1Q2:Q28Q2;Q2:Q28Q2AQ2:Q28Q2BQ2:Q28Q1@Q1>Q1FQ1\Q1dQ1hO2Q18O4Q2DO3O3O3O3Q2Dn0100000020100Q27Q28Q2gQ27Q28Q10Q29Q1ZQ2ZO1Q2hQ2Dn0100000020100Q2mO3O3O3p,2stO2Q1dO4O3S2wei262H3pB2126i272H2pB2127Q19f6O6Q12Q1?Q1<Q1=Q1>Q1?Q10Q1?Q1ZQ19O1S2xQ1rQ1sn0100000020100Q26n2001121000121124125Q1@Q1=Q1>Q1AQ27Q28Q10Q29Q2xQ2:Q28Q1@Q1>Q1FQ1\p,1cQ1oO2S2yp,3offO4Q2:Q28Q1@Q1>Q1FQ1\Q2yQ1NQ1QO1O2Q2@O4Q2:Q28Q1@Q1>Q1FQ1\p,1cQ1jO2Q1mO4Q2:Q28Q1@Q1>Q1FQ1\p,2p0Q1hO2Q18O4Q2DO3O3O3O3Q2Dn0100000020100Q27Q28Q2:Q28Q1@Q1>Q1FQ1\p,2p0Q1oO2S2zp,1qO4Q2:Q28Q1@Q1>Q1FQ1\Q2zQ1NQ1QO1O2Q2=p,1qQ2?O2O4Q2:Q28Q1@Q1>Q1FQ1\p,2p0Q1jO2S2{p,3idxO4Q2DO3O3O3Q27Q28Q10Q29Q1ZQ17p,3resQ18O2O1Q2:Q28Q1@Q1>Q1FQ1\p,1eQ1}p,3resO1O2Q18O4Q2DO3Q2Dn0100000020000Q27Q28Q10Q29Q1MQ1Sp,3resO2S2|Q2:Q28Q1@Q1>Q1FQ1\p,1eQ1hO2S2}p,3resO4Q2:Q28Q1@Q1>Q1FQ1\Q2}Q1NQ1QO1O2Q2=p,3resQ2?O2O4Q2:Q28Q1@Q1>Q1FQ1\Q2}Q2MO2Q2=p,3resQ2OO2O4Q2:Q28Q1@Q1>Q1FQ1\Q2}Q2PO2Q2=p,3resQ2RO2O4Q2:Q28Q1@Q1>Q1FQ1\p,1eQ1yO2Q18O4Q2DO3O3O3O3O3Q2Dn0100000020100Q2:Q28Q1@Q1>Q1FQ2{Q1`Q23Q24Q10Q1FQ2|Q1Sp,3resn0100000020000Q1SO2O2O4Q2DO3O3O3O3O3p,2stO2p,2p0O4O3S2~eQ1BepB0126f0O1Q1WQ1YQ10Q13Q2TQ2WQ2[Q2UQ10Q19Q10Q12Q10Q2KQ14O3pB0120S30f1Q13f7O6S31Q12Q10Q2^Q14O3S32Q1YQ10Q13Q2nQ1YQ10Q14Q2sQ16Q1?Q1@Q1=Q1>Q1[Q1kQ1`Q23Q24Q2YQ1SO2O2S33Q2uO3Q1dO4O2Q12Q1?Q1@Q1=Q1>Q1[Q1kQ33Q2oO3Q1dO4Q1@Q1=Q1>Q1AQ27Q28Q2DQ27Q28Q2gQ27Q28Q2qQ27Q28Q2DQ2:Q28Q1@Q1>Q1FQ1kQ33O4Q2DO3O3S34O3O3O3p,2stO2Q1dO4O3eQ2^f0O6Q2Zf1O6Q2wepB2126pB2127Q19f6O6Q2~eQ1BepB0126f0O1n200100000021100011000i281opB2128pB0127f0O1Q1KQ1UQ1XQ11Q1VQ1WQ1Bf0Q1VQ1YQ10Q13Q2TQ2UQ10Q19Q10Q12Q10Q2JQ14O3pB0120S35f3Q13f6O6S36Q12Q10Q2ZQ14O3S37Q2]Q2_Q1YQ10Q14Q2nQ1YQ10Q13Q10Q12Q1?Q1@Q1=Q1>Q1<Q1=Q1FQ1=Q10Q1tf0Q1@Q1=Q1FQ1[Q1zQ18Q1{Q1|Q2YQ10Q1=Q1ZQ14O1Q2cQ2bn0100000020101S38O3O3S39Q1SO4Q1@Q1=Q1FQ38Q2YO4n0100000020101Q2en2001121000121122123Q1dO4Q1@Q1=Q1>Q1AQ27Q28Q2DQ27Q28Q2gQ27Q28Q10Q29Q1ZQ14O1Q2hQ2Dn0100000020100S3:Q2rO3O3O3p,2stO2Q1dO4O3pB0120S3;Q16Q1?Q1@Q1=Q1>Q1[Q1kQ2tQ1[Q1zQ18Q1[Q2QQ2kQ1[Q2NQ2jQ1[Q2LQ2iQ1[Q1|Q2YQ1[Q2`Q18Q2uO3S3<O3O3O3O3O3O3Q1dO4O2Q12Q1?Q1@Q1=Q1>Q1[Q1kQ2tQ39O3Q1dO4Q1@Q1=Q1>Q1AQ27Q28Q2DQ27Q28Q2gQ27Q28Q3:Q2vO3O3O3p,2stO2Q1dO4O3eQ2^f0O6Q2Zf1O6Q2wepB2126pB2127Q19f6O6Q2~eQ1BepB0126f0O1Q1WQ1YQ10Q13Q2TQ36Q37Q31Q32Q1YQ10Q14Q2nQ1YQ10Q14Q3;Q16Q1?Q1@Q1=Q1>Q1[Q1kQ33Q3<O3Q1dO4O2Q12Q1?Q1@Q1=Q1>Q1[Q1kQ33Q38O3Q1dO4Q1@Q1=Q1>Q1AQ27Q28Q2DQ27Q28Q2gQ27Q28Q3:Q34O3O3O3p,2stO2Q1dO4O3eQ2^f0O6Q2Zf1O6Q2wepB2126pB2127Q19f6O6Q2~eQ1BepB0126f0O1n200100000021100011000pB2128pB0127f0O1n200100000021100011000pB2128i292H1pB0129f0O1Q1;Q1IQ1LQ11Q1JQ1KQ1Bf0Q1JQ1UQ1XQ11Q1VQ1WQ1Bf0Q1VQ1YQ10Q14Q2TQ2UQ10Q19Q2Vf3Q14f6O6S3=Q12Q10Q17Q1CQ1CQ1vQ1DQ1EQ1FQ1eO3S3>O2p,1nO2S3?Q18O2S3@Q13O3S3AQ2UQ10Q19Q2\f1Q14f7O6S3BQ12Q10Q1MQ1SQ3?O2S3CQ13O3S3DQ1YQ10Q13Q10Q12Q1?Q1@Q1=Q1>Q1<Q1=Q1FQ1=Q10Q1tQ3CQ1@Q1=Q1FQ1[Q1zQ18Q1{Q1|Q3?Q10Q1=Q1Zf0O1Q1[Q1\Q1uQ1}Q3?O1O2S3EQ18Q1[Q1\Q1eQ1jO2S3Fp,3idxQ1nQ1\Q1eQ1oO2S3GQ1~Q1CQ3>Q20O2Q1aO2S3HQ1qO3O3S3IO3S3JQ3In0100000020101S3KO3O3Q1SO4Q1@Q1=Q1FQ3KQ3?O4n0100000020101Q1[Q3FQ25f1O3S3Ln2001121000121122123Q1eO4Q1@Q1=Q1>Q1AQ27Q28Q2:Q28Q2;Q2:Q28Q2AQ2:Q28Q2BQ2:Q28Q1@Q1>Q1FQ1iQ18O4Q2DO3O3O3O3S3MQ27Q28Q2:Q28Q1@Q1>Q1FQ3GQ3HO4Q2:Q28Q1@Q1>Q1FQ1\Q3GQ1NQ1QO1O2S3NQ2=Q3HQ2?O2S3OO4Q2:Q28Q1@Q1>Q1FQ3Fp,3idxO4Q2DO3O3O3S3PQ27Q28Q10Q29Q1Zf0O1Q2:Q28Q1@Q1>Q1FQ3EQ18O4Q2DO3S3QQ2Dn0100000020100Q27Q28Q10Q29Q3CQ2:Q28Q1@Q1>Q1FQ1|Q3?O4Q2:Q28Q1@Q1>Q1FQ2LQ2=Q3?Q2?O2S3RO4Q2:Q28Q1@Q1>Q1FQ2NQ2=Q3?Q2OO2S3SO4Q2:Q28Q1@Q1>Q1FQ2QQ2=Q3?Q2RO2S3TO4Q2SO3O3O3O3S3UQ2Dn0100000020100Q2:Q28Q1@Q1>Q1FQ3FQ1`Q23Q24Q10Q1FQ3CQ1SQ3?n0100000020001Q1SO2O2O4Q2DO3O3S3VO3O3O3p,2stO2Q1eO4O3pB0120S3WQ1YQ10Q13Q10Q12Q1?Q1@Q1=Q1>Q1<Q1=Q1FQ1=Q10Q1tf0Q1@Q1=Q1FQ1[Q1zQ18Q1{Q1|Q3?Q10Q1=Q1ZQ13O1Q3JQ3In0100000020101S3XO3O3S3YQ1SO4Q1@Q1=Q1FQ3XQ3?O4n0100000020101Q3Ln2001121000121122123Q1eO4Q1@Q1=Q1>Q1AQ27Q28Q3MQ27Q28Q3PQ27Q28Q10Q29Q1ZQ13O1Q3QQ2Dn0100000020100S3ZQ27Q28Q10Q29f0Q3UQ2Dn0100000020100Q2:Q28Q1@Q1>Q1FQ3FQ1`Q23Q24Q10Q1Ff0Q1SQ3?n0100000020001Q1SO2O2O4Q2DO3O3S3[O3O3O3p,2stO2Q1eO4O3pB0120S3\Q16Q1?Q1@Q1=Q1>Q1[Q3FQ2tQ1[Q1zQ18Q1[Q2QQ3TQ1[Q2NQ3SQ1[Q2LQ3RQ1[Q1|Q3?Q1[Q3Fp,3idxQ1[Q3NQ3OQ1[Q3GQ3HQ1[Q1iQ18Q1[Q1kQ1mQ1[Q2<Q2@Q1[Q1pp,3offp,2stO3O3O3O3O3O3O3S3]O3O3O3O3O3O3Q1eO4O2Q12Q1?Q1@Q1=Q1>Q1[Q3FQ2tQ3YO3Q1eO4Q1@Q1=Q1>Q1AQ27Q28Q3MQ27Q28Q3PQ27Q28Q3ZQ27Q28Q3UQ2:Q28Q1@Q1>Q1FQ3FQ2tO4Q2DO3O3S3^O3O3O3p,2stO2Q1eO4O3eQ3Cf0O6Q3@f1O6Q12Q1?Q1<Q1=Q1>Q1?Q10Q1?Q1ZQ14O1Q1rQ1sn0100000020100Q26n2001121000121124125Q1@Q1=Q1>Q1AQ27Q28Q10Q29Q1ZQ14O1Q3MQ2Dn0100000020100Q27Q28Q3PQ27Q28Q10Q29Q1ZQ3@O1Q3QQ2Dn0100000020100Q3VO3O3O3p,2stO2Q1eO4O3S3_epB2126pB2127Q19f6O6Q2~eQ1BepB0126f0O1Q1WQ1YQ10Q14Q2TQ3=Q3AQ2UQ10Q19Q30f1Q14f7O6S3`Q12Q10Q3CQ14O3S3aQ1YQ10Q13Q3WQ1YQ10Q14Q3\Q16Q1?Q1@Q1=Q1>Q1[Q3FQ1`Q23Q24Q3?Q1SO2O2S3bQ3]O3Q1eO4O2Q12Q1?Q1@Q1=Q1>Q1[Q3FQ3bQ3XO3Q1eO4Q1@Q1=Q1>Q1AQ27Q28Q3MQ27Q28Q3PQ27Q28Q3ZQ27Q28Q2DQ2:Q28Q1@Q1>Q1FQ3FQ3bO4Q2DO3O3S3cO3O3O3p,2stO2Q1eO4O3eQ3Cf0O6Q3@f1O6Q3_epB2126pB2127Q19f6O6Q2~eQ1BepB0126f0O1n200100000021100011000pB2128pB0127f0O1Q1KQ1UQ1XQ11Q1VQ1WQ1Bf0Q1VQ1YQ10Q14Q2TQ2UQ10Q19Q35f3Q14f6O6S3dQ12Q10Q3@Q14O3S3eQ3BQ3DQ1YQ10Q14Q3WQ1YQ10Q13Q10Q12Q1?Q1@Q1=Q1>Q1<Q1=Q1FQ1=Q10Q1tf0Q1@Q1=Q1FQ1[Q1zQ18Q1{Q1|Q3?Q10Q1=Q1ZQ14O1Q3JQ3In0100000020101S3fO3O3S3gQ1SO4Q1@Q1=Q1FQ3fQ3?O4n0100000020101Q3Ln2001121000121122123Q1eO4Q1@Q1=Q1>Q1AQ27Q28Q3MQ27Q28Q3PQ27Q28Q10Q29Q1ZQ14O1Q3QQ2Dn0100000020100S3hQ3[O3O3O3p,2stO2Q1eO4O3pB0120S3iQ16Q1?Q1@Q1=Q1>Q1[Q3FQ2tQ1[Q1zQ18Q1[Q2QQ3TQ1[Q2NQ3SQ1[Q2LQ3RQ1[Q1|Q3?Q1[Q3EQ18Q3]O3S3jO3O3O3O3O3O3Q1eO4O2Q12Q1?Q1@Q1=Q1>Q1[Q3FQ2tQ3gO3Q1eO4Q1@Q1=Q1>Q1AQ27Q28Q3MQ27Q28Q3PQ27Q28Q3hQ3^O3O3O3p,2stO2Q1eO4O3eQ3Cf0O6Q3@f1O6Q3_epB2126pB2127Q19f6O6Q2~eQ1BepB0126f0O1Q1WQ1YQ10Q14Q2TQ3dQ3eQ3`Q3aQ1YQ10Q14Q3WQ1YQ10Q14Q3iQ16Q1?Q1@Q1=Q1>Q1[Q3FQ3bQ3jO3Q1eO4O2Q12Q1?Q1@Q1=Q1>Q1[Q3FQ3bQ3fO3Q1eO4Q1@Q1=Q1>Q1AQ27Q28Q3MQ27Q28Q3PQ27Q28Q3hQ3cO3O3O3p,2stO2Q1eO4O3eQ3Cf0O6Q3@f1O6Q3_epB2126pB2127Q19f6O6Q2~eQ1BepB0126f0O1n200100000021100011000pB2128pB0127f0O1n200100000021100011000pB2128pB0129f0O1n200100000021100011000pB2128i2:2B1pB212:o").
+Qed.
+
+Lemma p0_eq : p0 = aadd c (UNIT * off).
+Proof. unfold p0. destruct (Z.eqb_spec off 0) as [->|]; [| reflexivity]. unfold c, aadd. cbn. f_equal. lia. Qed.
+End EF.
+
+
+
+
+
+Fixpoint lastw (l : list (aptr * Z)) (r : aptr) (acc : option Z) : option Z :=
+  match l with
+  | [] => acc
+  | (a, v) :: l' => lastw l' r (if aptr_eqb a r then Some v else acc)
+  end.
+
+Lemma lastw_acc l r v : lastw l r (Some v) = match lastw l r None with Some w => Some w | None => Some v end.
+Proof.
+  revert v. induction l as [|[a w] l IH]; intros v; cbn; [reflexivity|].
+  destruct (aptr_eqb a r); [| apply IH]. rewrite !(IH w). destruct (lastw l r None); reflexivity.
+Qed.
+
+Lemma wrs_lastw l : forall st r, TKS st (s_tick st) ->
+  cell_read (get_shadow (wrs l st) (fst r)) (snd r) =
+  match lastw l r None with Some w => Known (Z.land w 255) | None => cell_read (get_shadow st (fst r)) (snd r) end.
+Proof.
+  induction l as [|[a v] l IH]; intros st r TK; cbn [wrs lastw]; [reflexivity|].
+  rewrite IH by (apply TKS_wr8; [cbn; lia| exact TK]).
+  destruct (aptr_eqb_spec a r) as [<-|NE].
+  - rewrite lastw_acc. destruct (lastw l a None); [reflexivity|]. apply cell_read_wr8_same. apply sh_ticks_of. exact TK.
+  - destruct (lastw l r None); [reflexivity|]. apply cell_read_wr8_other. congruence.
+Qed.
+
+Lemma known_range X st L BL LS q v : INVL X st L BL LS -> cell_read (get_shadow st (fst q)) (snd q) = Known v -> 0 <= v < 256.
+Proof.
+  intros INV H. eapply known_byte; [| exact H]. intros sh o' v' t Hs Hc. exact (proj1 (proj1 (TKS_of _ _ _ _ _ INV _ _ Hs) o' v' t Hc)).
+Qed.
+
+Lemma havoc_0 p st : havoc p 0 st = st.
+Proof. reflexivity. Qed.
+
+Lemma land255_range a : 0 <= Z.land a 255 < 256.
+Proof.
+  split; [apply Z.land_nonneg; right; lia|].
+  change 255 with (Z.ones 8). rewrite Z.land_ones by lia. apply Z.mod_pos_bound. lia.
+Qed.

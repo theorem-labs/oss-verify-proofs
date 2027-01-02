@@ -4,6 +4,9 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFja.v (donor image sha256 7093581aab04), with its module paths changed and its addresses moved to libreac/fuzz_scene's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AFja.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_qdisc's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/AFja.v of this library by derive_y.py: module names A.Axyz -> AU.Yxyz, addresses moved from reac-pw/fuzz_qdisc's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/AFja.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in one place the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same; each goal of the long conjunction on ranges gets only the few facts that it needs. *)
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -282,6 +285,8 @@ Local Ltac lit_regionM :=
 reg_introM; split; [zlia|]; split; [zlia|]; split; [intros o Ho; zlia|];
 repeat (apply Forall_cons; [apply chunk_litM; [apply cell_litM; vm_compute; reflexivity | cbn; zlia | cbn; zlia] |]); apply Forall_nil.
 Local Ltac bare_regionM := reg_introM; rewrite ?EaT, ?EaP, ?EaPV, ?EaK, ?EaU, ?EaSK, ?EaSSLOT; unfold w64; rewrite ?unsigned_lit_small by zlia; split; [zlia|]; split; [zlia|]; split; [intros o Ho; zlia | apply Forall_nil].
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma REGM_ok : pc_chunks (cache S cl) = [] -> Forall (region_ok tfibsegs E0 m0) MKREG0.
 Proof. cleanM.
 intros Hc0. pose proof (count0 Hc0) as CV0. clear Hc0.
@@ -350,6 +355,8 @@ apply Forall_cons; [bare_regionM|].
 apply Forall_cons; [bare_regionM|].
 apply Forall_cons; [bare_regionM|apply Forall_nil].
 Qed.
+(* the lia of YM05.v again, so that the next lemma takes the same hypotheses of the section as before *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma PAIRSM_ok : pairwise_disjoint E0 MKREG0.
 Proof. cleanM.
 apply (pairwise_disjoint_ext3 E0 REG0K MKREG0 (eq_sym MKREG0_skel)).
@@ -365,7 +372,14 @@ pose proof blocks_facts as (_ & _ & _ & _ & _ & _ & _ & _ & PT). unfold zdisjoin
 pose proof RZ_num as RZN. clear - sp0 T SB S1 S3 T2 T4 T7 hf1 hf2 hf3 hf4 hf5 hf6 hf7 hf8 DR HKR SI1 SI2 SI3 CP CT PT Hcl Hcnt RZN.
 unfold TFIB_TP, TFIB_TSD, t_unwinding, ASTACK in *. cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
 unfold sp0, T, SB in *. unfold PVv, SSLOTv, Pv in *. unfold t_cache, t_stats, kThreadObjSize, kPrimResvSize in *.
-repeat split; first [clear; zlia | zlia].
+destruct DR as (D1 & D2 & _ & D4 & D5 & _ & _ & _ & D9 & D10 & D11 & D12 & D13 & D14 & _ & _ & _ & _ & _ & _ & _ & D22 &
+_).
+assert (Pb : ly_prim ly <= Kv /\ Kv + 2 ^ 16 <= ly_prim ly + 137439023104) by (clear - HKR hf4 hf5; lia).
+unfold zone3cases, TFIB_IMG_LO, TFIB_IMG_END, kLowShadowBeg, kHighMemBeg in hf1, hf7.
+(* each goal needs few facts: none (two literals), the ranges, the thread block, the cache block, or that two blocks lie
+   apart *)
+repeat split; first [ clear; lia | clear - S1 T7 D1 D4 D5; lia | clear - hf1 D4 D5 D9 D10 D11 D12 D13 D14; lia
+| clear - hf7 D4 D5; lia | clear - Pb SI1 SI2 SI3 CP CT PT D9 D10 D11 D12 D13 D14; lia | zlia ].
 Qed.
 Lemma Kv32M : Kv mod 32 = 0.
 Proof. cleanM.

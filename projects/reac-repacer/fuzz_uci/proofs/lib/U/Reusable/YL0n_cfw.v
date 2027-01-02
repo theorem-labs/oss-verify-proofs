@@ -3,20 +3,21 @@
 (* Modified by Theorem Labs, 2026-10: copied from lib/Reusable/YL0n.v. *)
 (* Modified by Theorem Labs, 2026-11: copied from proofs/libreac/fuzz_scene/lib/Reusable/YL0n_cfw.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the run's own kernel record and CONFIG_RSEQ flag; the launch premises valid_launch and entry_launch_ok_va; the channel-reader fact; the vDSO pair's reservations; the run ceiling's memory limit (rc_lim); the auxv layout of LPS 727298f3; as reac-repacer/fuzz_egress's port). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YL0e and 5 other modules in place of removed files with the same code; Reusable.YK0h and 24 other modules in place of removed files that only loaded them; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: module name: Reusable.YK0p in place of the removed U.Reusable.YK0p, which had the
+   same code without with_fds_channel_reader; 1 line number in comments corrected. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.reac_repacer.fuzz_uci.images Require Import Ubsan.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import Uaccess.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YK0p YP0n YM06 YM02.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0f YP04 YN3v.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YO0i YO0f YO0x YO0d YO05.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YH00 YH01 YH03 YH02 YN3e YN35 YN3f YN3g YN34.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YN03 YL07 YL01 YL08 YL0d YL0e YL0a YL0k YL0p.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YM05 YM0b.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YO03 YO0o YO04 YO0d_cf YO04_cfw.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YL0n YL0d2_cfw YN34b_cfw.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YP0n2_cfw SymTac_cfw YL0k_cfw YL0p_cfw.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YM06
+  YM02 YP0m YP0e YP09 YP02 YP0l YP0k YP08 YO0i YO0f YO0x YO0d YO05 YN03 YL0e YM05 YM0b YO03 YO0o YO04 YO0d_cf YO04_cfw YK0p.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YP0n YP06 YP03 YP0f YP04 YN3v YH00 YH01
+  YH03 YH02 YN3e YN35 YN3f YN3g YN34 YL07 YL01 YL08 YL0d YL0a YL0k YL0p YL0n YL0d2_cfw YN34b_cfw YP0n2_cfw SymTac_cfw
+  YL0k_cfw YL0p_cfw.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U Require Import SlotAgree.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
@@ -197,7 +198,7 @@ apply (HRE sp inp mbase brk a0 path tid rnd (E_m1 sp tid inp rnd regs' g) _ md' 
 + unfold E_m1. apply post_env_agree.
 + split; [| split; [reflexivity|]].
 * rewrite Hmd. autorewrite with model. unfold MD_dir. autorewrite with model. rewrite MD0_fds. reflexivity.
-(* Same cure as YL0n.v:219, round-confirmed at a farm round: the preceding
+(* Same cure as YL0n.v:221, round-confirmed at a build-cluster round: the preceding
    autorewrite can reduce m_channel_reader past the MD0 shape, and MD0_channel_reader holds
    by reflexivity after unfolding, so exact closes the goal either way. *)
 * rewrite Hmd. autorewrite with model. unfold MD_dir. autorewrite with model. rewrite ?MD0_channel_reader. exact Hcr.

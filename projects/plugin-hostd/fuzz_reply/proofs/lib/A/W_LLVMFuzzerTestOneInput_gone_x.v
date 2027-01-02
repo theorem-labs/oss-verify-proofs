@@ -125,7 +125,7 @@ Hypothesis GN_LITS : forall ly S Hp (W : world segs) mem md, ARx ly S Hp W mem m
   shadow_hull_vis (aview segs (w_H W) mem) (VAL (A_OBJ 21)) 14.
 (* ---- relay_instance_gone (phase 3) ---- *)
 Variable MMAX : Z.                                   (* W6's / W7's request bound *)
-(* the room round (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (c) / (d)): the room record the callees are taken at.  At the instance
+(* the room round (a working note, not in this delivery (sha256 767baa12f13c; internal record) (c) / (d)): the room record the callees are taken at.  At the instance
    RM := fun S _ => NP S, so RPNP below holds by conversion *)
 Variable RP : roomp.
 (* W6's contract over ARx: W_contract_x.v rig_spec_x at CTX_AFREE := K0's table ACk0.CTX_AFREE (the kit of record);
@@ -215,7 +215,7 @@ Proof.
   exact (GP6 cx t m mc W5 c5 HB HCSD).
 Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0; brief-lfR.md (sha256 e81dbd85a137; internal record)): ARM_gone at a world relation R, cut_x's Section wR hypothesis
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0; brief-lfR.md (sha256 e81dbd85a137; internal record)): ARM_gone at a world relation R, cut_x's Section wR hypothesis
    ARM_gone_R.  The cut journal runs from the operation's entry (INV_A_xR .. INV_K_xR), and three callees of the arm
    free (relay_instance_gone at +0x288, check_no_loss through gesture_model, check_shape_ends in its loops 2 / 3), so
    they are taken at their R contract texts: RIG_R (W_contract_xR_relay.v rig_spec_xR), CNL_R / CSHE_R
@@ -332,7 +332,7 @@ Hypothesis GN_LITS : forall ly S Hp (W : world segs) mem md, ARx ly S Hp W mem m
   shadow_hull_vis (aview segs (w_H W) mem) (VAL (A_OBJ 21)) 14.
 (* ---- relay_instance_gone (phase 3) ---- *)
 Variable MMAX : Z.                                   (* W6's / W7's request bound *)
-(* the room round (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (c) / (d)): the room record the callees are taken at.  At the instance
+(* the room round (a working note, not in this delivery (sha256 767baa12f13c; internal record) (c) / (d)): the room record the callees are taken at.  At the instance
    RM := fun S _ => NP S, so RPNP below holds by conversion *)
 Variable RP : roomp.
 (* W6's contract over ARx: W_contract_x.v rig_spec_x at CTX_AFREE := K0's table ACk0.CTX_AFREE (the kit of record);

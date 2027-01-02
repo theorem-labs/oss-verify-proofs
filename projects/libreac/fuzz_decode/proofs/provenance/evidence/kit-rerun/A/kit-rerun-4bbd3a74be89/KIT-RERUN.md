@@ -1,6 +1,6 @@
 # libreac/fuzz_decode, image A alloc-reloc: section 8 re-run on cmpkit 4bbd3a74be89 (DATE, WORKER)
 
-Why: AGENT's order of TIME DATE. The record of DATE (WORKER decode/ALLOC-PATTERN.md section 8,
+Why: AGENT's order of TIME DATE. The record of DATE (WORKER a working note, not in this delivery, section 8,
 "Re-check of every funcpair verdict with bytecmp of record") was made with bytecmp c487b3618415 and, for the ecall /
 AMO / LR / SC words, bytecmp 475ff6314d3c and 7daa0e2a03d9. All three are superseded by cmpkit 4bbd3a74be89, the
 version of record for every "same code up to pc-relative fields" verdict. This file re-runs that record's claims on

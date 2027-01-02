@@ -1,9 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: files that nothing here uses are no longer loaded. *)
 From Stdlib Require Import ZArith NArith List Bool String Lia.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import Prog ZIface
-  DeflateState DeflateLz DeflateBlk Deflate InflateState Inflate HarnessKit HarnessSmall HarnessFacts HarnessSmallStages HarnessStmt DeflInitLib.
+  DeflateState DeflateLz DeflateBlk Deflate InflateState Inflate HarnessKit HarnessSmall HarnessFacts HarnessSmallStages DeflInitLib.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -202,14 +203,3 @@ Proof. reflexivity. Qed.
 
 Definition is0 (kI : Z) : inflate_state := fst (iinit_state ivar_ref (fun _ => 0) (Z.to_N kI) (zs_set_msg MSG_NULL zstrm0)).
 Definition iz0 (kI : Z) : zstrm := snd (iinit_state ivar_ref (fun _ => 0) (Z.to_N kI) (zs_set_msg MSG_NULL zstrm0)).
-
-
-
-
-
-
-
-
-
-
-

@@ -3,7 +3,10 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD1r.v, with its module paths changed, names TfibSyms -> GrantSyms and its addresses moved to libreac/fuzz_grant's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's [entry_launch_ok_va] fact; the launch's twenty-field ProcInput; the auxv of 27 or 29 pairs by the CONFIG_RSEQ flag; the top-anchored entry stack of the revision; the channel-reader flag carried as fdchan's third conjunct (cs_ok's last field co_rdr), in reac-repacer/fuzz_uci's form); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 (* Relocated from proofs/libreac/fuzz_grant/lib/A/AD1r.v by port_core 83f5203d2a2f onto libdiginet/fuzz_transport (asan). *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -18,6 +21,7 @@ Unset Lia Cache. Unset Nia Cache.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A Require Import AD21 AD25 AD23 AD2h AD1w AD2f AD2b AD2g AD1s AD2c AD2d AD29 AD2e.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YO05 YO09 YO06 YO01.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
 Definition RA_EMITC : Z := 0x81170.
@@ -90,6 +94,8 @@ Lemma S_VPr_eq : S_VPr = mkSS RA_EMIT (sr_sets (ss_regs S_VP) ([(10%bv, SLit 2)]
 Proof. vm_compute. reflexivity. Qed.
 Lemma S_LR_eq : S_LR = mkSS RA_LLVMF (sr_sets (ss_regs S_L) ([(10%bv, SLit 0)] ++ junk_upd K_LR CLOB')) L_mem None (ss_facts S_L).
 Proof. vm_compute. reflexivity. Qed.
+(* from here on: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma rsFQ_eq : rsFQ = tl L_mem0 /\ ss_mem S_XM = WIN (-208) :: rsFQ /\ ss_mem S_FQr = WIN (-208) :: rsFQ /\ concat XM_pieces = CM_mem
 /\ tl (ss_mem S_FQ) = tl L_mem0 /\ tl (ss_mem S_VP) = tl L_mem0 /\ tl (ss_mem S_L2) = tl L_mem /\ ss_mem S_BR = ss_mem S_VP /\ ss_mem S_FQ = ss_mem S_VP
 /\ ss_mem S_LR = L_mem /\ ss_mem S_L = L_mem.
@@ -1084,7 +1090,7 @@ Theorem tfib_loop_L (B : asyms) (HB : TransportSyms B) (ARL : AR_laws tfibsegs B
 (LIB : lib_site_x B) (PF1 : printf_first_tfa B xst) (PFN : printf_next_tfa B xst)
 (FREE : free_site_tfa B) (FREEN : free_null_site_tfa B) (EXITL : exit_leaf_tfa B xst) (XFR : xst_frame_tfa xst) : loop_L_x B xst.
 Proof.
-(* [loop_L_x] here is the A lane's (AD1w.v:250): no [fx]/[P] binders, [fx] is this Section's
+(* [loop_L_x] here is the A lane's (AD1w.v:251): no [fx]/[P] binders, [fx] is this Section's
    Context, and [tfib_loop_L_at] takes the site hypotheses itself; [eapply] fills the Section
    arguments it discharged with from the binders above. *)
 intros sp brk mbase inp xw xd E W ms md ly S a0 p data pb pq cap q j r fs rnd Hsp Hargv Hva Hve Hvl Hlau Hvi Hvfs.

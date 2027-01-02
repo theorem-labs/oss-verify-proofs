@@ -1,7 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFgk.v, with its module paths changed; its address literals moved to omx-clap-core/fuzz_preset's ASan build where h-mani-a2's maps/reloc-cgif-preset.A.tsv maps them; the literals it does not map are still cgif_file_fuzzer.asan's (listed in the commit that moved them). *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFgk.v, with its module paths changed; its address literals moved to omx-clap-core/fuzz_preset's ASan build where a Theorem Labs lane's maps/reloc-cgif-preset.A.tsv maps them; the literals it does not map are still cgif_file_fuzzer.asan's (listed in the commit that moved them). *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; slow calls of lia get only the facts that they need. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -203,7 +205,8 @@ apply Forall_cons_iff in DT as [_ DT]. apply Forall_cons_iff in DT as [_ DT]. ap
 apply Forall_cons_iff in DT as [_ DT]. apply Forall_cons_iff in DT as [TSTK _].
 unfold zdisjoint in PT, PSTK, TSTK. cbn [fst snd] in *. unfold T, SB in *.
 split; [exact ZT|]. split; [clear - ZT; unfold zone3 in ZT; lia|].
-clear - IP HSP T1 T2 T3 T4 T5 T6 T7 PT PSTK TSTK SAL. unfold kHighMemBeg, kThreadObjSize, kPrimResvSize in *. repeat split; lia.
+clear - IP HSP T1 T2 T3 T4 T5 T6 T7 PT PSTK TSTK SAL. unfold kHighMemBeg, kThreadObjSize, kPrimResvSize in *.
+repeat split; (clear - IP HSP T1 T2 T4 T7 PT TSTK PSTK SAL; lia).
 Qed.
 Lemma class_facts : 32 <= SZv <= kMaxSize /\ SZv mod 32 = 0 /\ 2 <= MAXv <= 16 /\ MAXv mod 2 = 0 /\ 1 <= Nv <= 8 /\ MAXv = 2 * Nv /\
 0 <= region_off c /\ region_off c = c * 2 ^ 32 /\ region_off c + 2 ^ 32 <= 31 * 2 ^ 32.
@@ -213,8 +216,10 @@ assert (32 <= class_size c) by (apply Z.mod_divide in K2 as [q Hq]; [|lia]; nia)
 assert (D1 : 1 <= max_cached c / 2) by (apply Z.div_le_lower_bound; lia).
 assert (D2 : max_cached c / 2 <= 8) by (apply Z.div_le_upper_bound; lia).
 assert (D3 : max_cached c = 2 * (max_cached c / 2)) by (pose proof (Z.div_mod (max_cached c) 2 ltac:(lia)); lia).
-repeat split; lia.
+repeat split; (clear - H K3 K2 K4 K5 D1 D2 D3 Hc; lia).
 Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma derived_ranges :
 4096 <= T /\ T + kThreadObjSize <= ASAN_CEIL /\ kHighMemBeg <= SB /\ SB + kSpaceSize <= ASAN_CEIL /\ SB mod 65536 = 0 /\
 kHighMemBeg + KSTACK <= sp0 /\ sp0 <= kHighMemEnd /\
@@ -372,8 +377,9 @@ Proof.
 open_FH. intros E HE Hf t a Hin Hr. pose proof derived_ranges as DR. decompose [and] DR. unfold WSKR, WSK0 in Hin. cbn [In app] in Hin. unfold WINY, WINF, WRG.
 ceil; unfold kHighMemBeg, kHighMemEnd, ASAN_CEIL, kThreadObjSize, aHAVf, KSTACK, t_cache in *.
 repeat match type of Hin with _ \/ _ => destruct Hin as [<-|Hin] | False => destruct Hin end;
-cbn [fst snd base_val] in Hr; rewrite ?HE in Hr by (cbv; lia); rewrite ?E2, ?EqT, ?EqPC, ?EqSLOT, ?EqRG in Hr; unfold w64 in Hr; rewrite ?unsigned_lit_small in Hr by lia;
-unfold sp0 in *; lia.
+cbn [fst snd base_val] in Hr; rewrite ?HE in Hr by (cbv; (clear; lia)); rewrite ?E2, ?EqT, ?EqPC, ?EqSLOT, ?EqRG in Hr;
+unfold w64 in Hr; rewrite ?unsigned_lit_small in Hr by (clear - H H2 H10 H11 CR0 H13 H17 H19 H22 H23 H24; lia);
+unfold sp0 in *; (clear - Hr Hf; lia).
 Qed.
 Lemma windows_WINY : forall (E : env) SK rs a,
 sk_okY E SK -> forallb (fun t => existsb (win_sub t) SK || (snd t <=? snd (fst t))) (windows rs) = true ->

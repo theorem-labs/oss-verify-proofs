@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from projects/cgif/cgif_file_fuzzer/proofs/lib/A/AE3c.v, with its module paths changed; its 257 instruction words were re-read from libreac/fuzz_knock's asan image at musl memcpy 0x8f908 (byte-identical to cgif's 0x97294) and are unchanged; AB1v's tfibsegs is A/AWalkFw0.v's. *)
 (* Modified by Theorem Labs, 2026-10: copied from projects/libreac/fuzz_knock/proofs/lib/A/AE3c.v (donor image sha256 61768cf4739b), with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -13,6 +15,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.A Require Import AWalkFw0 AB1v A
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YN32.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YM05.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
 Open Scope Z_scope.
@@ -1227,6 +1230,8 @@ Ltac finish_ret :=
 lazymatch goal with
 | |- msteps _ _ _ => apply mst_refl
 end.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma tail_3f0 : forall regs i m,
 getr regs 11 = Z_to_bv 64 (S + Z.of_nat i) ->
 getr regs 13 = Z_to_bv 64 (D + Z.of_nat i) ->

@@ -1,9 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by a Theorem Labs lane (ReallocPrimary.TkSecLink), 2026-10-30: the `Ltac ... ::=` overrides made #[local], the DELTA (a Theorem Labs lane's fix) applied 3-way; no other text of that commit taken. *)
+(* Modified by a Theorem Labs lane, 2026-10-30: the `Ltac ... ::=` overrides made #[local], the DELTA (a Theorem Labs lane's fix) applied 3-way; no other text of that commit taken. *)
 (* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YG0ncf.v (the cf layer of record, field rounds 1 + 2), module paths changed; the preset-side hunks kept on top are listed in the round6f report. *)
 (* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YG0ncf.v (the cf layer of record, field round 3 + the hull round + pf_ial_apart_t + pf_cells_apart_t), module paths changed; the preset-side hunks kept on top are listed in the round6g report. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the reserved-region ledger). *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: the event-free second allocator instance (suffix cf), the RELATIONAL LAYER.
    ARmcf / ARcf are FRESH records, never a wrapper around cgif's ARm / AR: a wrapper would inherit am_wf : Wf,
    which is false for both units (preset's class 17 maps 3,584 MiB against cgif's 2 GiB bound).
@@ -94,7 +95,7 @@ Proof. intros S x Hx. exact Hx. Qed.
    own ly_sec slot (the last entry tagged ERRB_CAP_TAG, matching errb_e in YG00cf.v), with
    length errb_cap_cf S. 0 or 1 entries. It is the one mapped extent the ledger covers
    besides lazy_zones and sec_extents (the errbuf map, errb_map_cf, is a KMmapSec with no
-   chunk), i.e. c-asan's placement xs (SecGrantP.v:114). Its length is
+   chunk), i.e. a Theorem Labs lane's placement xs (SecGrantP.v:114). Its length is
    at most cf_nob by Wf_cf's wsc_lens, since it is an st_secs entry's sm_len. *)
 Fixpoint last_cap_idx (l : list secmap) (i : nat) (acc : option nat) : option nat :=
 match l with
@@ -375,8 +376,8 @@ Variable ly : alayout.
    abudget_grant_user_cf, YGcfAbudget.v); errb_cap_cf is our error-message buffer (YG00cf.v).
    THE HULLS are the unit's cf_hull (YGcfNames.v CfParams, Main 2026-10-30): the hulls the world's
    allowance holds for the secondaries. On wle the world can NOT refund a recycled secondary's hull
-   (wrefund, YFfn.v:148, drops only (MAP, MAP + LEN); AI_refund_gen, YFfn.v:182-199, needs an interval
-   with no lazy page; frame the internal file SHADOW-REFUND.md section 2), so preset's cf_hull is sec_hulls_cf, cgif's sec_hulls over
+   (wrefund, YFfn.v:180, drops only (MAP, MAP + LEN); AI_refund_gen, YFfn.v:182-199, needs an interval
+   with no lazy page; frame the internal working note, not in this delivery, section 2), so preset's cf_hull is sec_hulls_cf, cgif's sec_hulls over
    the user entries of st_secs (append-only, a recycle keeps the slot with its sm_len); reply's (after F1, which re-hides
    the interior) is the live hulls + 16384 per recycled secondary. By cf_hull_recycle a recycle lowers
    abudget_cf by the map + at most what the world drops beyond it. NO EV_A * st_nev term. *)
@@ -421,7 +422,7 @@ Qed.
 
 (* The eager part of the meter (the terms of alc_eager_x below): the primary's committed maps,
    the pointer-array reservation, and the eager bytes of the live secondaries AND of the errbuf
-   extent (errb_zone, at most one extent, xs_cf_length), counted by esec (YG0n.v:309), so a remap
+   extent (errb_zone, at most one extent, xs_cf_length), counted by esec (YG0n.v:313), so a remap
    of the errbuf moves the bound by exactly what eager_used_mmap_model / eager_used_munmap
    (YG0j.v:104, :125) move eager_used. The room is E_BASE + eager_cf + abudget_kit_cf + CF_HEAD
    (YGcfRoomCf.v room_rec_cf, in the kit's allowance form; CF_HEAD in YGcfAbudget.v). *)
@@ -430,7 +431,7 @@ prim_committed S + 8 * st_sec_reserved S
 + esec (vm_noaccess (m_vmmaps md)) (m_vm_lazy md) (sec_extents ly S ++ errb_zone ly S).
 
 (* The third conjunct, cls1_band_vis_cf (section 2b), is about the world like asecA: a visible
-   lazy page is an allowed one (lazy_cover, YK04.v:519), so the band is allowance paid once, at
+   lazy page is an allowed one (lazy_cover, YK04.v:521), so the band is allowance paid once, at
    the conversion (YGcfNilInit.v). *)
 Definition abudget_ok_cf (S : astate) (W : world segs) : Prop :=
 A_bytes (w_A W) <= abudget_cf S /\ asecA ly S (w_A W) /\ cls1_band_vis_cf ly (w_H W).
@@ -604,7 +605,7 @@ Qed.
 
 (* ---------------------------------------------------------------------------- *)
 (* 5. ARcf: cgif's AR (YG0n.v:490-491) with every part re-pointed at the cf one.  *)
-(*    ahs (YG0n.v:449) is cgif's UNCHANGED: the error-message buffer is an        *)
+(*    ahs (YG0n.v:469) is cgif's UNCHANGED: the error-message buffer is an        *)
 (*    anonymous map outside sec_extents that is never poisoned, so ahz's claim    *)
 (*    that every granule outside the known extents has shadow 0 stays true.       *)
 Definition ARcf (S : astate) (Hp : list Z) (W : world segs) (mem : word -> option byte) (md : Model) : Prop :=

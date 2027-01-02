@@ -1,14 +1,17 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10: fuzz_preset, image B' (asan-ubsan, #102 pin d663f82d7f48, unstripped twin c90d4fa54d43): the
    walk of check_reject_clean (CrcB.v check_reject_clean_holds_B) at the B' instance with its callee fuzz_alloc_live
-   DISCHARGED (h-pre-b1's request through h-rw-pre-5, 19:3xZ; the image-B' twin of h-hreply-s5-rf's A' file
-   lib/A/Prog/Crc102InstLive.v). Lane CrcBp of h-rw-pre-5.
+   DISCHARGED (a Theorem Labs lane's request through a Theorem Labs lane, 19:3xZ; the image-B' twin of a Theorem Labs lane's A' file
+   lib/A/Prog/Crc102InstLive.v). Lane CrcBp of a Theorem Labs lane.
    rule 24: no function proved. rule 24: proves no function (kind: merge).
    check_reject_clean_holds_B_inst_live is check_reject_clean_holds_B at
    - B := YD2l.TfibB (blob 95803a8b9493), PI := prh_img_B, PA := PI_prog_B, RL := prh_room_live_a8 at CfParams_preset;
-   - ARx := ARcf /\ xs_placed_cf at CfParams_preset over PI_prog_B's segments: THE relation of c-omx-alloc's instance
+   - ARx := ARcf /\ xs_placed_cf at CfParams_preset over PI_prog_B's segments: THE relation of a Theorem Labs lane's instance
      corollary fuzz_alloc_live_holds_B_inst (
      lib/B/Prog/FuzzAllocAccInstB102.v 3b59f132b2db, on int102), word for word (its ARcfx);
    with:
@@ -17,11 +20,11 @@
      image premise);
    - EMPTY_RO / EMPTY_ZS by CrcBRomRefute.v cr_empty_ro_B / cr_empty_zs_B (vm_compute at TfibB);
    - IMGV at ARcf /\ xs_placed_cf from the same fact at ARcf ALONE (the relation implies ARcf), so the premise left is
-     stated at h-mani-a8's own relation.
-   The two premises left: BCMP, the bcmp row with the memnorm keep (YGcallMxmn.v:265 abcmp_realizes_xm) at the
-   listing's __wrap_bcmp and this relation (owner c-libc-stdio, its bcmp row; the A' file leaves the same one), and
-   cr_img_shadow_vis_B at ARcf (CrcB.v; image B's CfImg_B bounds; owner h-mani-a8: tfib_img_shadow_vis_cf_B,
-   lib/AU/AImgShadowVisCfB.v on cold/h-mani-a8-alloc102, pending). No numeral. *)
+     stated at a Theorem Labs lane's own relation.
+   The two premises left: BCMP, the bcmp row with the memnorm keep (YGcallMxmn.v:273 abcmp_realizes_xm) at the
+   listing's __wrap_bcmp and this relation (owner a Theorem Labs lane, its bcmp row; the A' file leaves the same one), and
+   cr_img_shadow_vis_B at ARcf (CrcB.v; image B's CfImg_B bounds; owner a Theorem Labs lane: tfib_img_shadow_vis_cf_B,
+   lib/AU/AImgShadowVisCfB.v on a working branch, pending). No numeral. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import

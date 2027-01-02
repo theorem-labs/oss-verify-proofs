@@ -5,14 +5,16 @@
 (* Modified by Theorem Labs, 2026-11: made from U/Reusable/YN3e.v: its realizes lemmas (src0_start_gen, src0_start) and its tactics restated over BudgetWit.Rzb.rzb. *)
 (* Modified by Theorem Labs, 2026-11: the UBSan build's copy of lib/BudgetWit/StartB.v, over lib/U/Reusable; its module paths, image names and code addresses changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput and its premises; the top-anchored stack strings; the CONFIG_RSEQ auxv layout; the vvar/vDSO pages); launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef). *)
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YL02 and 9 other modules in place of removed files with the same code; Reusable.R.Cfg and 11 other modules in place of removed files that only loaded them. *)
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YK11 YK0h YK0i YK14 YK1a YK1b YK15 YK0n YP0n.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP08 YP04 YL02 YN3u.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1a YK1b YK15 YK0n YP0n.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP08 YP04
+  YL02 YN3u.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YH00 YH01 YN3h.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable.R Require Import Cfg.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable.R Require Import Cfg.
 From OSSVerify.libdiginet.fuzz_codec.images Require Import Ubsan.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YN3e.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.BudgetWit Require Import Rzb.

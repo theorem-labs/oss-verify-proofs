@@ -544,16 +544,11 @@ Proof.
 Qed.
 End close_all.
 
-(* AW72's segment CFG and the composition that uses it, and the axioms each rests on. *)
+(* AW72's segment CFG and the composition that uses it. *)
 About WLCFG.lc_cfg_ok.
-Print Assumptions WLCFG.lc_cfg_ok.
 About WLLVMF.transport_LLVMFuzzerTestOneInput_cg_holds.
-Print Assumptions WLLVMF.transport_LLVMFuzzerTestOneInput_cg_holds.
 
-(* Each top, its type (no premise) and the axioms it rests on. *)
+(* Each top and its type (no premise). *)
 About transport_TFIB_all.
-Print Assumptions transport_TFIB_all.
 About transport_asan_agrees_all.
-Print Assumptions transport_asan_agrees_all.
 About transport_asan_halts_all.
-Print Assumptions transport_asan_halts_all.

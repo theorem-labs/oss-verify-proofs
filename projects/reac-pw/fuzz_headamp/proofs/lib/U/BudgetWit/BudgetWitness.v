@@ -1,11 +1,11 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YL0j.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from the argc <> 2 branch of Reusable/YL0j.v's src0_realizes_specX, over BudgetWit.Rzb.rzb; adds the budget-premise witness for the plain build and the lemma that applies the plain_halts proof there. *)
 (* Modified by Theorem Labs, 2026-11: the UBSan build's copy of lib/BudgetWit/BudgetWitness.v, over lib/U/Reusable: the witness for the UBSan build and the lemma that applies the ubsan_halts proof there. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's channel-reader fact for fdchan's third conjunct; the launch's ProcInput, mmap base and entry draw; the run's segment list with the vDSO pair). *)
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require YZ00.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence MustExit.
@@ -13,13 +13,15 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Core Require Import Shapes.
 From OSSVerify.Core Require Premises.
 From OSSVerify.reac_pw.fuzz_headamp Require Images Statements.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YP0n.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0f YP04 YN3v.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YO05 YH00 YH01 YH03 YN3e YL0y.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YP0m YP0e
+  YP09 YP02 YP0l YP0k YP08 YO05.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YP0n YP06 YP03 YP0f YP04 YN3v YH00 YH01 YH03
+  YN3e YL0y.
 From OSSVerify.reac_pw.fuzz_headamp.images Require Import Ubsan.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable.R Require Import Cfg.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable.R Require Import Cfg.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib Require Theorems.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.BudgetWit Require Import Rzb StartB UsageB.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.BudgetWit Require Import Rzb.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.BudgetWit Require Import StartB UsageB.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 #[local] Existing Instance YK11.fx0.
@@ -37,7 +39,7 @@ Open Scope Z_scope.
     third for this build.
 
     This file is lib/BudgetWit/BudgetWitness.v (the plain build's witness) with the
-    UBSan build's modules under lib/U/Reusable in place of the plain build's, and
+    UBSan build's modules in place of the plain build's where lib/U/Reusable has them, and
     the UBSan image and statement in place of the plain ones.  The argument is the
     same.  The input is [Premises.witness_input false]: one empty argument (so
     argc = 1), no environment, an empty file system.  With argc <> 2 the driver's

@@ -2,6 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/pj_string_seg_ent.v, with its module names changed; 1582 of its 1646 lines of code are new or changed and 650 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; two commands that only wrote text are taken out. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 (* STATE ON THE STEP-2 DRAFT TIP (the R contract of Rtt102Cut.v at wave 0): the stretch
    concludes YA0nH.SRr' SEGS RZ_cf (the re-hiding move) and its journals re_J / re_AJ are at RZW := YA0nH.wle' SEGS
    RZ_cf (CrtFit's WLE contract). The walk runs the engine's R forms: the entry journal YCbqG.ajournal_x_initR at the
@@ -38,7 +42,7 @@
                     -> the same at ReaderRes.jr_strtod
    So at rp_sm := ReaderRes.jr_strtod - the only value E ever supplied (rtt_pre's old `rp_sm = jr_strtod`) - the cut's
    text IS the old premise with that equation discharged and DW dropped: no conjunct weaker, none stronger. Beneath the
-   unchanged words the engine moved (the internal file ENGINE-DIFF.md: prh_univ_closure's body, astk_ok's ACALL_PREFIX, AR_laws_x's
+   unchanged words the engine moved (the internal working note, not in this delivery: prh_univ_closure's body, astk_ok's ACALL_PREFIX, AR_laws_x's
    fields, ajournal_x = ajournal_xw .. [] with its 18th conjunct); this file is re-checked against them.
    THE WILD BUDGET: E's two callees (__asan_stack_malloc_1, pj_write) store no wild trace, so E's journal FROM THE
    ENTRY ITSELF (re_AJ below, the empty budget) reaches RT_PJW; Rtt102Cut.rtt_J_of_AJ gives the cut's depot-moved
@@ -129,6 +133,8 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ======================================================================================================== *)
 (* ---- THE WRITER'S PURE MODEL (image-free; H5RttS1.v rt1_*, Qed there, rebuilt here under
    this lane's names because that file is an old-pin file and is not required) ---- *)
@@ -639,13 +645,13 @@ Hypothesis pal_pst_static : forall a, Exists (in_zr a) PST ->
   ~ Exists (in_zr a) (as_owned_static B) /\ ~ (as_errno B <= a < as_errno B + 4).
 (* THE HEAD IS AT LEAST ONE SHADOW GRANULE WIDE, in the kit's one spelling (owned by the kit, PRH_Base.v:188-195, which
    says a walk takes it as a Section hypothesis `HW : prh_head_wide`; the preset instantiation discharges it
-   by the cf instance owner's preset_head_wide, lib/A/CfParamsPreset.v:95). Needed here because a harness block's head
+   by the cf instance owner's preset_head_wide, lib/A/CfParamsPreset.v:204). Needed here because a harness block's head
    WORD - the 8 bytes prh_hblock reads at a - cf_head - lies inside the block only when 8 <= kk + cf_head,
-   and YGcfNames.v:91 allows cf_head = 0 at another harness *)
+   and YGcfNames.v:92 allows cf_head = 0 at another harness *)
 Hypothesis HW : prh_head_wide.
 (* THE INSTANCE'S HEAD IS THE MODEL'S HEAD (owner: the preset instance CfParams_preset; WalkRtt102's ruling, the
    same spelling RttX and RttCmp carry, so the stretches unify at composition). The callee's run premise is
-   cf_head-sized (PRH_FnWriter.v:203, prhWriter_pjw_evs) and rtt_pre's run is HEAD-sized (Rtt102Cut.v:186, the
+   cf_head-sized (PRH_FnWriter.v:212, prhWriter_pjw_evs) and rtt_pre's run is HEAD-sized (Rtt102Cut.v:186, the
    model's w_evs); PRH_Supply.prhWriter_pjw_evs_w_evs bridges them under exactly this. Closed at the real instance
    by `hhead_preset` at the end of this file. *)
 Hypothesis HHEAD : cf_head = PresetReqAt.HEAD.
@@ -2021,7 +2027,6 @@ refine (re_at_B D _ S2 mem2 md2 rg kj pos HPRE HCH HJ HSD HSV HFO HBR _).
 intros fxc ly S Hp W regs mem md k pos' HAT.
 exact (HSEG D HPRE fxc ly S Hp W regs mem md k pos' HAT).
 Qed.
-Print Assumptions rtt_seg_e_A.
 
 End f.
 End e.
@@ -2047,10 +2052,9 @@ Check @re_at_B. Check @rtt_seg_e_A.
 Set Printing Notations. Unset Printing Implicit.
 
 (* ---- THE INSTANCE WITNESS of the Section hypothesis HHEAD, closed at the real instance (the unit's
-   instance-witness rule): CfParams_preset is a Definition, not an Instance (CfParamsPreset.v:4), so requiring it
+   instance-witness rule): CfParams_preset is a Definition, not an Instance (CfParamsPreset.v:6), so requiring it
    cannot change any inference above ---- *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require CfParamsPreset.
 Example hhead_preset : @cf_head CfParamsPreset.CfParams_preset = PresetReqAt.HEAD := eq_refl.
 
 (* the top theorem with every Section hypothesis discharged into its statement: only Rocq primitives may appear *)
-Print Assumptions rtt_seg_e_A.

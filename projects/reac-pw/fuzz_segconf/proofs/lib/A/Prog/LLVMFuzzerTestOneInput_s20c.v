@@ -9,8 +9,8 @@
    piece s20_L1 of segment S11 of the test harness's entry function LLVMFuzzerTestOneInput (0x84d34): the probe loop's
    head H i (0x85700) to the point A i (0x85720) after snprintf(probe, 18, "%sx", m->seg[i].name).
 
-   proves function LLVMFuzzerTestOneInput (reuse search: origin/main origin/ossv/recipes
-   origin/ossv/candidates origin/release/pau-projects-recipes / the stream's proof index
+   proves function LLVMFuzzerTestOneInput (reuse search: origin/main
+   working branches / the stream's proof index
    LLVMFuzzerTestOneInput + four-ref git grep; output pasted verbatim in
    the walk's shared brief; checker (fresh, read-only): CONFIRM; none: written new)
 

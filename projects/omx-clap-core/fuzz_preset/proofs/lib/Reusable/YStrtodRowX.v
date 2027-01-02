@@ -1,15 +1,18 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: the musl strtod CALL-SITE ROW over YCbqG.v's ajournal_x, GENERIC over the allocator
    invariant ARx (Section Variables segs B ARx) and over the image (strtod_img: the constants of one image's
    lib/{A,B}/Prog/strtod_c.v). No image numeral, no lib/A or lib/B import.
-   1. strtod_contract_g: lib/{A,B}/Prog/strtod_x.v strtod_contract_x (h-verbs-1, cold/h-verbs-1-preset-strtodB) with
+   1. strtod_contract_g: lib/{A,B}/Prog/strtod_x.v strtod_contract_x (a Theorem Labs lane, a working branch) with
       the entry address pc, the image constants and the model sm as parameters; the instance files prove it by
       `exact strtod_x_holds`.
    2. astrtod_realizes_x: the call-site text in FCiface.v's ecall_pre_x form, the one text agreed for the stand-ins of
-      h-rw-pre-7 (lib/B/Prog/ExvB_Stmt.v:90, origin/cold/h-rw-pre-7-b-ex_value), h-w6u-pre (lib/A/Prog/S8aNumCut.v:68,
-      origin/cold/h-hpreset-7-walk-S8a-number) and h-verbs-3 (lib/A/VrdNum.v H_strtod, origin/cold/h-verbs-3-vnum):
+      a Theorem Labs lane (lib/B/Prog/ExvB_Stmt.v:91, a working branch), a Theorem Labs lane (lib/A/Prog/S8aNumCut.v:69,
+      a working branch) and a Theorem Labs lane (lib/A/VrdNum.v H_strtod, a working branch):
       ExvB's text, its end cell stated by properties, with S8a's s + len + 1 <= 2 ^ 62 and presence growth, and the
       facts strtod_x_holds needs that no stand-in states (the caller's stack bounds of YCbq.v astk_ok and
       strtod_site_x). astrtod_realizes_x_of proves it from the callee in strtod_x_holds's form.
@@ -18,10 +21,10 @@
       byte of one of its entry frames (YCbqG.v wr_fp_frame); ajournal_x_after_write_x is YCbqG.v
       ajournal_x_after_write with those and the errno cell in the write set.
    aj_memnorm (lib.Lib.Mem.mem_inv /\ MemNorm.task_mem) is a HYPOTHESIS, not an AR_laws_x field: no ARx instance can
-   discharge it today (h-mani-a8, ARcf owner, 2026-10-29: no cf file states it). Two pieces are missing, and the WORLD
+   discharge it today (a Theorem Labs lane, ARcf owner, 2026-10-29: no cf file states it). Two pieces are missing, and the WORLD
    layer owns them, not the allocator instance: (1) a start-up fact, that the loader state satisfies aj_memnorm; (2) a
    step lemma, that each store through wview into a writable segment preserves it. With both, an instance proves it
-   and the three walks that carry it (ExValueB eh_memnorm, PValueB, h-w6u-pre's S8a) drop the hypothesis.
+   and the three walks that carry it (ExValueB eh_memnorm, PValueB, a Theorem Labs lane's S8a) drop the hypothesis.
    Both posts give aj_memnorm back, so a caller keeps it across strtod: astrtod_realizes_x's last conjunct
    (aj_memnorm mem -> aj_memnorm mem') and aj_strtod_row's last conjunct aj_memnorm mem2. The keep is proved from the
    run: strtod_contract_g's post states mem_inv /\ task_mem at the end memory, and strtod_x_holds proves it. *)
@@ -80,22 +83,22 @@ Definition strtod_post_g (regs : bvmap 5 word) (s e : Z) (txt : list Z) (mem : w
     (forall k : bv 5, bv_unsigned k <> 10 -> bv_unsigned k <> 14 -> bv_unsigned k <> 15 ->
        reg_get (@fp_regs fx') k = reg_get (@fp_regs fx) k) /\
     YO0d.regs_preserved regs regs' /\ getr regs' 1 = getr regs 1 /\
-    lib.Lib.Step.rw_cells segs mem' e [lib.Lib.Cells.C8 (Z_to_bv 64 (s + c))] /\
-    lib.Lib.Step.rw_cells segs mem' (si_errno I) [lib.Lib.Cells.C4 ev'] /\
+    OSSVerify.Common.Lib.Step.rw_cells segs mem' e [OSSVerify.Common.Lib.Cells.C8 (Z_to_bv 64 (s + c))] /\
+    OSSVerify.Common.Lib.Step.rw_cells segs mem' (si_errno I) [OSSVerify.Common.Lib.Cells.C4 ev'] /\
     (forall a, 0 <= a < 2 ^ 64 -> ~ strtod_scratch_g regs e a ->
        mbyte segs mem' a = mbyte segs mem a /\ (writable_at segs mem a <-> writable_at segs mem' a)) /\
     (forall a, YO0d.present mem a -> YO0d.present mem' a) /\
     (forall a, writable_at segs mem a -> writable_at segs mem' a) /\
-    lib.Lib.Mem.mem_inv segs mem' /\ MemNorm.task_mem segs mem' /\
-    lib.Lib.Frame.stk segs mem' (YO0d.spZ regs - si_k I) (YO0d.spZ regs).
+    OSSVerify.Common.Lib.Mem.mem_inv segs mem' /\ MemNorm.task_mem segs mem' /\
+    OSSVerify.Common.Lib.Frame.stk segs mem' (YO0d.spZ regs - si_k I) (YO0d.spZ regs).
 Definition strtod_contract_g (pc : Z) : Prop :=
   forall (W : world segs) (regs : bvmap 5 word) (mem : word -> option byte) (md : Model)
          (s e : Z) (txt : list Z) (ejunk canary ev : word),
     getr regs 10 = Z_to_bv 64 s -> getr regs 11 = Z_to_bv 64 e -> getr regs 4 = Z_to_bv 64 (si_tp I) ->
-    lib.Lib.Mem.bytes_at segs mem s (map (Z_to_bv 8) (txt ++ [0])) ->
+    OSSVerify.Common.Lib.Mem.bytes_at segs mem s (map (Z_to_bv 8) (txt ++ [0])) ->
     Forall (fun c => FmtFp_facts3.is_numch c = true) txt -> Z.of_nat (length txt) < 2^30 ->
-    lib.Lib.Step.rw_cells segs mem e [lib.Lib.Cells.C8 ejunk] ->
-    lib.Lib.Frame.stk segs mem (YO0d.spZ regs - si_k I) (YO0d.spZ regs) ->
+    OSSVerify.Common.Lib.Step.rw_cells segs mem e [OSSVerify.Common.Lib.Cells.C8 ejunk] ->
+    OSSVerify.Common.Lib.Frame.stk segs mem (YO0d.spZ regs - si_k I) (YO0d.spZ regs) ->
     si_globals_top I <= YO0d.spZ regs - si_k I -> YO0d.spZ regs < 2^62 ->
     4096 <= s -> s + Z.of_nat (length txt) + 1 <= 2^62 ->
     ((s + Z.of_nat (length txt) + 1 <= si_img_lo I \/ si_globals_top I <= s)
@@ -103,10 +106,10 @@ Definition strtod_contract_g (pc : Z) : Prop :=
      \/ YO0d.spZ regs <= s) ->
     (si_globals_top I <= e /\ e + 8 <= YO0d.spZ regs - si_k I \/ YO0d.spZ regs <= e) -> e + 8 <= 2^62 ->
     (e + 8 <= s \/ s + Z.of_nat (length txt) + 1 <= e) ->
-    lib.Lib.Step.rw_cells segs mem (si_got_guard I) [lib.Lib.Cells.C8 (Z_to_bv 64 (si_guard I))] ->
-    lib.Lib.Step.rw_cells segs mem (si_guard I) [lib.Lib.Cells.C8 canary] ->
-    lib.Lib.Step.rw_cells segs mem (si_errno I) [lib.Lib.Cells.C4 ev] ->
-    lib.Lib.Mem.mem_inv segs mem -> MemNorm.task_mem segs mem -> frm_zero (@fp_csr fx) ->
+    OSSVerify.Common.Lib.Step.rw_cells segs mem (si_got_guard I) [OSSVerify.Common.Lib.Cells.C8 (Z_to_bv 64 (si_guard I))] ->
+    OSSVerify.Common.Lib.Step.rw_cells segs mem (si_guard I) [OSSVerify.Common.Lib.Cells.C8 canary] ->
+    OSSVerify.Common.Lib.Step.rw_cells segs mem (si_errno I) [OSSVerify.Common.Lib.Cells.C4 ev] ->
+    OSSVerify.Common.Lib.Mem.mem_inv segs mem -> MemNorm.task_mem segs mem -> frm_zero (@fp_csr fx) ->
     (forall a, strtod_vis_g regs s e txt a -> w_H W (Z_to_bv 64 a) = false) ->
     ainv mem md -> (forall a, strtod_scratch_g regs e a -> ~ aown a) ->
     SRr segs W (mkCfg (@mkst fx regs (Z_to_bv 64 pc) mem (seg_rom segs)) md)
@@ -136,25 +139,25 @@ rewrite Z.mod_mod by lia. reflexivity.
 Qed.
 
 Lemma srx_le8_nth : forall v k, (k < 8)%nat ->
-  nth_error (lib.Lib.Mem.le8 (Z_to_bv 64 v)) k = Some (Z_to_bv 8 (le_byte v 8 k)).
+  nth_error (OSSVerify.Common.Lib.Mem.le8 (Z_to_bv 64 v)) k = Some (Z_to_bv 8 (le_byte v 8 k)).
 Proof.
-intros v k Hk. rewrite <- lib.Lib.Step.store_bytes_8'. rewrite srx_shiftr_nth by exact Hk.
+intros v k Hk. rewrite <- OSSVerify.Common.Lib.Step.store_bytes_8'. rewrite srx_shiftr_nth by exact Hk.
 rewrite Z_to_bv_unsigned. unfold le_byte, bv_wrap. change (bv_modulus 64) with (2 ^ 64).
 change (8 * Z.of_nat 8) with 64. rewrite <- srx_bv8_mod. reflexivity.
 Qed.
 
-Lemma srx_le8_back : forall bs : list byte, length bs = 8%nat -> lib.Lib.Mem.le8 (le_bytes_to_word bs) = bs.
+Lemma srx_le8_back : forall bs : list byte, length bs = 8%nat -> OSSVerify.Common.Lib.Mem.le8 (le_bytes_to_word bs) = bs.
 Proof.
-intros bs HL. rewrite <- lib.Lib.Step.store_bytes_8'. unfold le_bytes_to_word.
+intros bs HL. rewrite <- OSSVerify.Common.Lib.Step.store_bytes_8'. unfold le_bytes_to_word.
 pose proof (bytes_le_to_Z_nonneg bs) as H0. pose proof (bytes_le_to_Z_bound bs) as HB. rewrite HL in HB.
 change (2 ^ (8 * Z.of_nat 8)) with (2 ^ 64) in HB.
 rewrite Z_to_bv_unsigned, bv_wrap_small by (unfold bv_modulus; cbn; lia).
 rewrite <- HL. apply YA0d.Z_to_le_bytes_to_Z.
 Qed.
 
-Lemma srx_le4_back : forall bs : list byte, length bs = 4%nat -> lib.Lib.Mem.le4 (le_bytes_to_word bs) = bs.
+Lemma srx_le4_back : forall bs : list byte, length bs = 4%nat -> OSSVerify.Common.Lib.Mem.le4 (le_bytes_to_word bs) = bs.
 Proof.
-intros bs HL. unfold lib.Lib.Mem.le4, le_bytes_to_word. try unfold word_to_le_bytes.
+intros bs HL. unfold OSSVerify.Common.Lib.Mem.le4, le_bytes_to_word. try unfold word_to_le_bytes.
 pose proof (bytes_le_to_Z_nonneg bs) as H0. pose proof (bytes_le_to_Z_bound bs) as HB. rewrite HL in HB.
 change (2 ^ (8 * Z.of_nat 4)) with (2 ^ 32) in HB.
 rewrite Z_to_bv_unsigned, bv_wrap_small by (unfold bv_modulus; cbn; lia).
@@ -189,74 +192,74 @@ rewrite (srx_rom_hidden W _ E) in V. discriminate V.
 Qed.
 
 Lemma srx_bytes_of_garr8 : forall (W : world segs) mem s l, garr8 segs (mrestrict (w_H W) mem) s l ->
-  0 <= s -> s + Z.of_nat (length l) <= 2 ^ 64 -> lib.Lib.Mem.bytes_at segs mem s (map (Z_to_bv 8) l).
+  0 <= s -> s + Z.of_nat (length l) <= 2 ^ 64 -> OSSVerify.Common.Lib.Mem.bytes_at segs mem s (map (Z_to_bv 8) l).
 Proof.
 intros W mem s l G H0 H1. split; [exact H0|]. split; [rewrite length_map; exact H1|].
 intros i Hi. rewrite length_map in Hi. destruct (G i Hi) as [V R]. specialize (V 0%nat ltac:(lia)).
 rewrite Z.add_0_r in V. rewrite srx_mbyte_restrict, (srx_garr8_vis W mem s l i G Hi) in V.
 rewrite nth_error_map, (nth_error_nth' l 0 Hi). cbn [option_map].
-change (lib.Lib.Mem.mrd segs mem (lib.Lib.Mem.wa (s + Z.of_nat i))) with (mbyte segs mem (s + Z.of_nat i)).
+change (OSSVerify.Common.Lib.Mem.mrd segs mem (OSSVerify.Common.Lib.Mem.wa (s + Z.of_nat i))) with (mbyte segs mem (s + Z.of_nat i)).
 rewrite V. do 2 f_equal. match goal with |- ?F _ _ _ = _ => unfold F end.
 rewrite Z.shiftr_0_r. change (2 ^ (8 * Z.of_nat 1)) with 256. rewrite Z.mod_mod by lia. apply Z.mod_small. exact R.
 Qed.
 
 Lemma srx_stk_of_present : forall (H : word -> bool) mem lo hi,
-  (forall a, lo <= a < hi -> apresent H mem a) -> 0 <= lo -> hi <= 2 ^ 64 -> lib.Lib.Frame.stk segs mem lo hi.
+  (forall a, lo <= a < hi -> apresent H mem a) -> 0 <= lo -> hi <= 2 ^ 64 -> OSSVerify.Common.Lib.Frame.stk segs mem lo hi.
 Proof.
 intros H mem lo hi P H0 H1. split; [exact H0|]. split; [exact H1|].
-intros a Ha. destruct (P a Ha) as [_ [b Hb]]. unfold lib.Lib.Mem.wa. split.
+intros a Ha. destruct (P a Ha) as [_ [b Hb]]. unfold OSSVerify.Common.Lib.Mem.wa. split.
 - unfold wview. rewrite Hb. discriminate.
-- exists b. unfold lib.Lib.Mem.mrd. rewrite Hb. reflexivity.
+- exists b. unfold OSSVerify.Common.Lib.Mem.mrd. rewrite Hb. reflexivity.
 Qed.
 
-Lemma srx_rw_C8 : forall m A, lib.Lib.Frame.stk segs m A (A + 8) ->
-  exists w, lib.Lib.Step.rw_cells segs m A [lib.Lib.Cells.C8 w].
+Lemma srx_rw_C8 : forall m A, OSSVerify.Common.Lib.Frame.stk segs m A (A + 8) ->
+  exists w, OSSVerify.Common.Lib.Step.rw_cells segs m A [OSSVerify.Common.Lib.Cells.C8 w].
 Proof.
-intros m A ST. destruct (lib.Lib.Frame.stk_bytes segs m A (A + 8) ST ltac:(lia)) as (bs & L & Bt).
+intros m A ST. destruct (OSSVerify.Common.Lib.Frame.stk_bytes segs m A (A + 8) ST ltac:(lia)) as (bs & L & Bt).
 replace (Z.to_nat (A + 8 - A)) with 8%nat in L by lia.
 exists (le_bytes_to_word bs). split; [split|].
 - cbn. tauto.
-- cbn [lib.Lib.Cells.cells_bytes lib.Lib.Cells.cbytes]. rewrite app_nil_r, srx_le8_back by exact L. exact Bt.
-- cbn [lib.Lib.Cells.cells_size lib.Lib.Cells.csize]. destruct ST as (S1 & S2 & S3). split; [lia|]. split; [lia|].
+- cbn [OSSVerify.Common.Lib.Cells.cells_bytes OSSVerify.Common.Lib.Cells.cbytes]. rewrite app_nil_r, srx_le8_back by exact L. exact Bt.
+- cbn [OSSVerify.Common.Lib.Cells.cells_size OSSVerify.Common.Lib.Cells.csize]. destruct ST as (S1 & S2 & S3). split; [lia|]. split; [lia|].
   intros i Hi. exact (proj1 (S3 (A + i) ltac:(lia))).
 Qed.
 
-Lemma srx_rw_C4 : forall m A, lib.Lib.Frame.stk segs m A (A + 4) ->
-  exists w, lib.Lib.Step.rw_cells segs m A [lib.Lib.Cells.C4 w].
+Lemma srx_rw_C4 : forall m A, OSSVerify.Common.Lib.Frame.stk segs m A (A + 4) ->
+  exists w, OSSVerify.Common.Lib.Step.rw_cells segs m A [OSSVerify.Common.Lib.Cells.C4 w].
 Proof.
-intros m A ST. destruct (lib.Lib.Frame.stk_bytes segs m A (A + 4) ST ltac:(lia)) as (bs & L & Bt).
+intros m A ST. destruct (OSSVerify.Common.Lib.Frame.stk_bytes segs m A (A + 4) ST ltac:(lia)) as (bs & L & Bt).
 replace (Z.to_nat (A + 4 - A)) with 4%nat in L by lia.
 exists (le_bytes_to_word bs). split; [split|].
 - cbn. tauto.
-- cbn [lib.Lib.Cells.cells_bytes lib.Lib.Cells.cbytes]. rewrite app_nil_r, srx_le4_back by exact L. exact Bt.
-- cbn [lib.Lib.Cells.cells_size lib.Lib.Cells.csize]. destruct ST as (S1 & S2 & S3). split; [lia|]. split; [lia|].
+- cbn [OSSVerify.Common.Lib.Cells.cells_bytes OSSVerify.Common.Lib.Cells.cbytes]. rewrite app_nil_r, srx_le4_back by exact L. exact Bt.
+- cbn [OSSVerify.Common.Lib.Cells.cells_size OSSVerify.Common.Lib.Cells.csize]. destruct ST as (S1 & S2 & S3). split; [lia|]. split; [lia|].
   intros i Hi. exact (proj1 (S3 (A + i) ltac:(lia))).
 Qed.
 
-Lemma srx_rw_C8_val : forall m A v, lib.Lib.Frame.stk segs m A (A + 8) ->
+Lemma srx_rw_C8_val : forall m A v, OSSVerify.Common.Lib.Frame.stk segs m A (A + 8) ->
   (forall k, (k < 8)%nat -> mbyte segs m (A + Z.of_nat k) = Some (Z_to_bv 8 (le_byte v 8 k))) ->
-  lib.Lib.Step.rw_cells segs m A [lib.Lib.Cells.C8 (Z_to_bv 64 v)].
+  OSSVerify.Common.Lib.Step.rw_cells segs m A [OSSVerify.Common.Lib.Cells.C8 (Z_to_bv 64 v)].
 Proof.
 intros m A v ST V. destruct ST as (S1 & S2 & S3). split; [split|].
 - cbn. tauto.
-- cbn [lib.Lib.Cells.cells_bytes lib.Lib.Cells.cbytes]. rewrite app_nil_r. split; [exact S1|].
-  split; [rewrite lib.Lib.Mem.length_le8; lia|].
-  intros i Hi. rewrite lib.Lib.Mem.length_le8 in Hi. rewrite srx_le8_nth by exact Hi. exact (V i Hi).
-- cbn [lib.Lib.Cells.cells_size lib.Lib.Cells.csize]. split; [lia|]. split; [lia|].
+- cbn [OSSVerify.Common.Lib.Cells.cells_bytes OSSVerify.Common.Lib.Cells.cbytes]. rewrite app_nil_r. split; [exact S1|].
+  split; [rewrite OSSVerify.Common.Lib.Mem.length_le8; lia|].
+  intros i Hi. rewrite OSSVerify.Common.Lib.Mem.length_le8 in Hi. rewrite srx_le8_nth by exact Hi. exact (V i Hi).
+- cbn [OSSVerify.Common.Lib.Cells.cells_size OSSVerify.Common.Lib.Cells.csize]. split; [lia|]. split; [lia|].
   intros i Hi. exact (proj1 (S3 (A + i) ltac:(lia))).
 Qed.
 
 Lemma srx_val_mem_C8 : forall (H : word -> bool) m e v,
-  lib.Lib.Step.rw_cells segs m e [lib.Lib.Cells.C8 (Z_to_bv 64 v)] ->
+  OSSVerify.Common.Lib.Step.rw_cells segs m e [OSSVerify.Common.Lib.Cells.C8 (Z_to_bv 64 v)] ->
   (forall k, (k < 8)%nat -> H (Z_to_bv 64 (e + Z.of_nat k)) = false) ->
   val_mem segs (mrestrict H m) e 8 v.
 Proof.
 intros H m e v RW Hv. destruct RW as [[_ [_ [_ Hb]]] _]. intros k Hk.
 rewrite srx_mbyte_restrict, (Hv k Hk).
-change (mbyte segs m (e + Z.of_nat k)) with (lib.Lib.Mem.mrd segs m (lib.Lib.Mem.wa (e + Z.of_nat k))).
+change (mbyte segs m (e + Z.of_nat k)) with (OSSVerify.Common.Lib.Mem.mrd segs m (OSSVerify.Common.Lib.Mem.wa (e + Z.of_nat k))).
 rewrite Hb.
-- cbn [lib.Lib.Cells.cells_bytes lib.Lib.Cells.cbytes]. rewrite app_nil_r. exact (srx_le8_nth v k Hk).
-- cbn [lib.Lib.Cells.cells_bytes lib.Lib.Cells.cbytes]. rewrite app_nil_r, lib.Lib.Mem.length_le8. exact Hk.
+- cbn [OSSVerify.Common.Lib.Cells.cells_bytes OSSVerify.Common.Lib.Cells.cbytes]. rewrite app_nil_r. exact (srx_le8_nth v k Hk).
+- cbn [OSSVerify.Common.Lib.Cells.cells_bytes OSSVerify.Common.Lib.Cells.cbytes]. rewrite app_nil_r, OSSVerify.Common.Lib.Mem.length_le8. exact Hk.
 Qed.
 
 Lemma srx_mbyte_of_rom_view : forall (H : word -> bool) m a b,
@@ -320,11 +323,11 @@ destruct (find_segment_some_spec segs a 1 sg F) as (Hin & H1 & H2). exists sg. s
 Qed.
 
 Lemma srx_stk_of_cells : forall m lo n, srx_cells_b lo n = true -> 0 <= lo -> lo + Z.of_nat n <= 2 ^ 64 ->
-  lib.Lib.Frame.stk segs m lo (lo + Z.of_nat n).
+  OSSVerify.Common.Lib.Frame.stk segs m lo (lo + Z.of_nat n).
 Proof.
 intros m lo n H H0 H1. split; [exact H0|]. split; [exact H1|]. intros a Ha.
-pose proof (srx_cells_b_sound lo n a H Ha) as Hc. unfold lib.Lib.Mem.wa. split; [exact (srx_cell_wv m a Hc)|].
-unfold lib.Lib.Mem.mrd. destruct (m (Z_to_bv 64 a)) as [b|]; [exists b; reflexivity|].
+pose proof (srx_cells_b_sound lo n a H Ha) as Hc. unfold OSSVerify.Common.Lib.Mem.wa. split; [exact (srx_cell_wv m a Hc)|].
+unfold OSSVerify.Common.Lib.Mem.mrd. destruct (m (Z_to_bv 64 a)) as [b|]; [exists b; reflexivity|].
 pose proof (srx_cell_rom a Hc) as Hr.
 destruct (seg_rom segs (Z_to_bv 64 a)) as [b|] eqn:R; [exists b; exact R | exfalso; exact (Hr eq_refl)].
 Qed.
@@ -346,7 +349,7 @@ Variable I : strtod_img.
 #[local] Abbreviation rdW W mem := (mrestrict (w_H W) mem).
 
 Definition aj_memnorm (mem : word -> option byte) : Prop :=
-  lib.Lib.Mem.mem_inv segs mem /\ MemNorm.task_mem segs mem.
+  OSSVerify.Common.Lib.Mem.mem_inv segs mem /\ MemNorm.task_mem segs mem.
 
 Definition strtod_site_x (W : world segs) (mem : word -> option byte) (s e : Z) (txt : list Z) : Prop :=
   (s + Z.of_nat (length txt) + 1 <= si_img_lo I \/ si_globals_top I <= s) /\
@@ -456,15 +459,15 @@ assert (HF : strtod_frame_g segs (ARx ly S Hp W) aown).
     assert (Ha : 0 <= a < 2 ^ 64) by (unfold in_band_rw, kLowShadowBeg, kLowShadowEnd, kHighShadowBeg, kHighShadowEnd in Hband; lia).
     pose proof (KEEP a Ha (or_intror Hh)) as K. unfold mbyte in K. rewrite (srx_rom_hidden segs W _ Hh) in K.
     destruct (m1 (Z_to_bv 64 a)), (m0 (Z_to_bv 64 a)); congruence. }
-assert (STW : lib.Lib.Frame.stk segs mem (YO0d.spZ regs - si_k I) (YO0d.spZ regs)).
+assert (STW : OSSVerify.Common.Lib.Frame.stk segs mem (YO0d.spZ regs - si_k I) (YO0d.spZ regs)).
 { apply (srx_stk_of_present segs (w_H W)); [| unfold YO0d.spZ; unfold spZ in *; lia | unfold YO0d.spZ; unfold spZ in *; lia].
   intros a Ha. apply HWIN. unfold YO0d.spZ in Ha. unfold spZ. lia. }
-assert (STE : lib.Lib.Frame.stk segs mem e (e + 8)).
+assert (STE : OSSVerify.Common.Lib.Frame.stk segs mem e (e + 8)).
 { apply (srx_stk_of_present segs (w_H W)); [intros a Ha; exact (proj1 (HE a Ha)) | lia | lia]. }
 destruct (srx_rw_C8 segs mem e STE) as (ejunk & SLOT).
 destruct (srx_rw_C8 segs mem (si_guard I) (srx_stk_of_cells segs mem _ 8 CQ ltac:(lia) ltac:(lia))) as (canary & QQ).
 destruct (srx_rw_C4 segs mem (si_errno I) (srx_stk_of_cells segs mem _ 4 CR ltac:(lia) ltac:(lia))) as (ev & ERR).
-assert (GG : lib.Lib.Step.rw_cells segs mem (si_got_guard I) [lib.Lib.Cells.C8 (Z_to_bv 64 (si_guard I))]).
+assert (GG : OSSVerify.Common.Lib.Step.rw_cells segs mem (si_got_guard I) [OSSVerify.Common.Lib.Cells.C8 (Z_to_bv 64 (si_guard I))]).
 { apply (srx_rw_C8_val segs); [exact (srx_stk_of_cells segs mem _ 8 CG ltac:(lia) ltac:(lia))|].
   intros k Hk. pose proof (srx_cells_b_sound segs _ 8 (si_got_guard I + Z.of_nat k) CG ltac:(lia)) as Hc.
   apply (srx_mbyte_of_rom_view segs (w_H W)).

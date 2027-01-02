@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AD1v.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_rate's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/AD1v.v, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/AD1v.v was made and quote that file's image-A values; the code below carries image B's values. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (fdchan's third conjunct, the launch's channel-reader flag, carried in cs_ok (co_rdr) and threaded to the fd sites; the auxiliary vector sized by the run's CONFIG_RSEQ flag; the launch's ProcInput, mmap base and entry draw; the launch's string area with the exec file name); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -20,7 +21,7 @@ Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
 Section b. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {LS : lib_shape}.
 Variable B : asyms.
-(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:209-210): entry-draw top,
+(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:211-212): entry-draw top,
    the run's own [kb_rseq] flag, and the execfn.  Every Prop below therefore carries the draw.
    Shape copied from the in-tree ported donor YL0p.v:39-45 / YL0q.v Section b: binders
    [sp brk mbase] .. [inp] .. [a0 p] .. [rnd], premises
@@ -32,8 +33,8 @@ Variable B : asyms.
    MEASURED: no prover of these Props consumes [entry_stack_fits] as a fact -- every [Hfit]
    there is either passed straight on to another Prop of this family or handed to
    [argv_str_fits'], whose premise at this revision is [bv_unsigned top <= kHighMemEnd]
-   (YD1v.v:74-75), not [entry_stack_fits].  Firing control for that zero: the same query
-   does fire on YD2i.v:264 and YD2i.v:754, two genuine direct consumptions, in a section
+   (YD1v.v:75-76), not [entry_stack_fits].  Firing control for that zero: the same query
+   does fire on YD2i.v:265 and YD2i.v:755, two genuine direct consumptions, in a section
    that is not one of these Props. *)
 #[local] Notation ELV sp rnd a0 p inp xw xd :=
 (YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp)) [a0; p] (in_envp inp) (in_execfn inp) xw xd).

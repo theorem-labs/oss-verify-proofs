@@ -173,7 +173,7 @@ Definition tcheck_as_written_grantX (CTX0 : list (list Z)) : Prop :=
   (* The batch kit (21:3xZ, its batch): the kit excludes the scratch's refusal arm ONLY when its two
      events are CONSUMER events of the run, so the grant text takes that window at entry *)
   PRH_Base.prh_cons_from rp_sm rp_x rp_os rp_i 2 ->
-  (* THE FLAGS ARE CLEAR AT ENTRY (h-hpreset-7's ruling on the third #102 defect, 2026-10-29): g_own_ran_out = 0 and
+  (* THE FLAGS ARE CLEAR AT ENTRY (a Theorem Labs lane's ruling on the third #102 defect, 2026-10-29): g_own_ran_out = 0 and
      g_ran_out = 0, so out_of_memory() is 0 at entry and any 1 at the return comes from THIS call. Its only call is new:820, `out_of_memory () || check_as_written (..)`, so it runs only
      when out_of_memory () is 0. No request bound: it makes no ledger request (its scratch is noted (malloc ..)). *)
   ran = 0 ->

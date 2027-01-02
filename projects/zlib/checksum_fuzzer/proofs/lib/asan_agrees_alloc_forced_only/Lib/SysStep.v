@@ -1,6 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 25 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -8,11 +12,16 @@ From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac ITree Nodes.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Export Decode.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Lemma evt_ecall : forall segs (Q : machine_state -> Prop) R F pc fc rv m ro w,
   fetch_word segs (Z_to_bv 64 pc) = Some w -> is_ecall w = true ->
   Q (MSsvc R F (Z_to_bv 64 pc) (reg_get R 17) fc rv m ro) ->
@@ -80,7 +89,7 @@ Variable segs : list Segment.
 Lemma rw_cells_CB_prefix_write : forall m A n junk bs,
   rw_cells segs m A [CB n junk] -> (length bs <= n)%nat ->
   rw_cells segs (write_to_mem m (wa A) bs) A [CB (length bs) bs; CB (n - length bs) (skipn (length bs) junk)].
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @m; @n; @m'; @a; @Ha; @Hn; @Han]).
   intros m A n junk bs [[Hwf Hb] Hw] Hlen. cbn in Hwf. destruct Hwf as [Hj _].
   cbn [cells_bytes cbytes] in Hb. rewrite app_nil_r in Hb.
   split; [split|].
@@ -94,7 +103,7 @@ Qed.
 
 Lemma rw_cells_CB_store_ok : forall m A n junk k,
   rw_cells segs m A [CB n junk] -> (k <= n)%nat -> store_ok segs m (wa A) k = true.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @m; @n; @m'; @a; @Ha; @Hn; @Han]).
   intros m A n junk k [_ Hw] Hk. cbn [cells_size csize] in Hw.
   rewrite <- (Z.add_0_r A). apply (wr_at_store_ok segs m A (Z.of_nat (n + 0))); [exact Hw|lia|lia].
 Qed.
@@ -102,7 +111,7 @@ Qed.
 Lemma mem_inv_syswrite : forall m A n junk bs,
   mem_inv segs m -> rw_cells segs m A [CB n junk] -> (length bs <= n)%nat ->
   mem_inv segs (write_to_mem m (wa A) bs).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @m; @n; @m'; @a; @Ha; @Hn; @Han]).
   intros. apply mem_inv_store; [assumption|]. eapply rw_cells_CB_store_ok; eauto.
 Qed.
 
@@ -115,36 +124,37 @@ Hypothesis Han : (a + n <= 2^64)%Z.
 Let m' := apply_zeros m [(wa a, Z_to_bv 64 n)].
 
 Lemma zeros_outside : forall x, (bv_unsigned x < a \/ a + n <= bv_unsigned x)%Z -> m' x = m x.
-Proof.
+Proof using m a n Ha Hn Han. ltac2:(PinC.pin_clear [@m; @a; @n; @Ha; @Hn; @Han; @m'; @segs]).
   intros x Hx. unfold m'. rewrite apply_zeros_spec by assumption. unfold in_range.
   destruct (Z.leb_spec0 a (bv_unsigned x)); destruct (Z.ltb_spec0 (bv_unsigned x) (a + n)); cbn [andb]; try reflexivity. lia.
 Qed.
 
 Lemma zeros_inside : forall x, (a <= bv_unsigned x < a + n)%Z -> m' x = Some (Z_to_bv 8 0).
-Proof.
+Proof using m a n Ha Hn Han. ltac2:(PinC.pin_clear [@m; @a; @n; @Ha; @Hn; @Han; @m'; @segs]).
   intros x Hx. unfold m'. rewrite apply_zeros_spec by assumption. unfold in_range.
   destruct (Z.leb_spec0 a (bv_unsigned x)); destruct (Z.ltb_spec0 (bv_unsigned x) (a + n)); cbn [andb]; try reflexivity; lia.
 Qed.
 
 Lemma wview_zeros_mono : forall x, wview segs m x <> None -> wview segs m' x <> None.
-Proof.
+Proof using segs m a n Ha Hn Han. ltac2:(PinC.pin_clear [@segs; @m; @a; @n; @Ha; @Hn; @Han; @m']).
   intros x Hx. unfold wview in *. unfold m'. rewrite apply_zeros_spec by assumption.
   destruct (in_range a n x); [discriminate| exact Hx].
 Qed.
 
 Lemma bytes_at_zeros_other : forall A bs,
   bytes_at segs m A bs -> (A + Z.of_nat (length bs) <= a \/ a + n <= A)%Z -> bytes_at segs m' A bs.
-Proof.
+Proof using segs m a n Ha Hn Han. ltac2:(PinC.pin_clear [@segs; @m; @a; @n; @Ha; @Hn; @Han; @m']).
   intros A bs (H0 & H1 & H) Hd. split; [lia|]. split; [lia|]. intros i Hi.
   unfold mrd. rewrite zeros_outside. { apply H. exact Hi. } rewrite wa_unsigned by lia. lia.
 Qed.
 
 Lemma wr_at_zeros : forall A k, wr_at segs m A k -> wr_at segs m' A k.
-Proof. intros A k (H0 & H1 & H). split; [lia|]. split; [lia|]. intros i Hi. apply wview_zeros_mono, H, Hi. Qed.
+Proof using segs m a n Ha Hn Han. ltac2:(PinC.pin_clear [@segs; @m; @a; @n; @Ha; @Hn; @Han; @m']). intros A k (H0 & H1 &
+  H). split; [lia|]. split; [lia|]. intros i Hi. apply wview_zeros_mono, H, Hi. Qed.
 
 Lemma rw_cells_zeros_other : forall A cs,
   rw_cells segs m A cs -> (A + Z.of_nat (cells_size cs) <= a \/ a + n <= A)%Z -> rw_cells segs m' A cs.
-Proof.
+Proof using segs m a n Ha Hn Han. ltac2:(PinC.pin_clear [@segs; @m; @a; @n; @Ha; @Hn; @Han; @m']).
   intros A cs [[Hwf Hb] Hw] Hd. split; [split; [exact Hwf|]|].
   - apply bytes_at_zeros_other; [exact Hb|]. rewrite cells_bytes_length by assumption. exact Hd.
   - apply wr_at_zeros. exact Hw.
@@ -152,13 +162,13 @@ Qed.
 
 Lemma ro_cells_zeros_other : forall A cs,
   ro_cells segs m A cs -> (A + Z.of_nat (cells_size cs) <= a \/ a + n <= A)%Z -> ro_cells segs m' A cs.
-Proof.
+Proof using segs m a n Ha Hn Han. ltac2:(PinC.pin_clear [@segs; @m; @a; @n; @Ha; @Hn; @Han; @m']).
   intros A cs [Hwf Hb] Hd. split; [exact Hwf|].
   apply bytes_at_zeros_other; [exact Hb|]. rewrite cells_bytes_length by assumption. exact Hd.
 Qed.
 
 Lemma stk_zeros : forall lo hi, stk segs m lo hi -> stk segs m' lo hi.
-Proof.
+Proof using segs m a n Ha Hn Han. ltac2:(PinC.pin_clear [@segs; @m; @a; @n; @Ha; @Hn; @Han; @m']).
   intros lo hi (H0 & H1 & H). split; [lia|]. split; [lia|]. intros x Hx.
   destruct (H x Hx) as [Hw (b & Hb)]. split; [apply wview_zeros_mono; exact Hw|].
   unfold mrd in *. unfold m'. rewrite apply_zeros_spec by assumption.
@@ -166,7 +176,7 @@ Proof.
 Qed.
 
 Lemma munch_zeros : forall W m0, munch W m0 m -> inside W a n -> munch W m0 m'.
-Proof.
+Proof using m a n Ha Hn Han. ltac2:(PinC.pin_clear [@m; @a; @n; @Ha; @Hn; @Han; @segs; @m']).
   intros W m0 H Hin x Hx. pose proof (bv_unsigned_in_range 64 x).
   rewrite zeros_outside. { apply H. exact Hx. }
   destruct (Z.ltb_spec0 (bv_unsigned x) a); [lia|].
@@ -175,10 +185,11 @@ Proof.
 Qed.
 
 Lemma wmono_zeros : forall m0, wmono segs m0 m -> wmono segs m0 m'.
-Proof. intros m0 H x Hx. apply wview_zeros_mono, H, Hx. Qed.
+Proof using segs m a n Ha Hn Han. ltac2:(PinC.pin_clear [@segs; @m; @a; @n; @Ha; @Hn; @Han; @m']). intros m0 H x Hx.
+  apply wview_zeros_mono, H, Hx. Qed.
 
 Lemma mem_inv_zeros : mem_inv segs m -> (forall x : word, (a <= bv_unsigned x < a + n)%Z -> ro_addr segs x = false) -> mem_inv segs m'.
-Proof.
+Proof using segs m a n Ha Hn Han. ltac2:(PinC.pin_clear [@segs; @m; @a; @n; @Ha; @Hn; @Han; @m']).
   intros Hinv Hro x b Hx. unfold m' in Hx. rewrite apply_zeros_spec in Hx by assumption.
   unfold in_range in Hx.
   destruct (Z.leb_spec0 a (bv_unsigned x)); destruct (Z.ltb_spec0 (bv_unsigned x) (a + n)); cbn [andb] in Hx;
@@ -187,20 +198,20 @@ Proof.
 Qed.
 
 Lemma bytes_at_zeros_new : bytes_at segs m' a (repeat (Z_to_bv 8 0) (Z.to_nat n)).
-Proof.
+Proof using segs m a n Ha Hn Han. ltac2:(PinC.pin_clear [@segs; @m; @a; @n; @Ha; @Hn; @Han; @m']).
   split; [lia|]. rewrite repeat_length. split; [lia|]. intros i Hi.
   unfold mrd. rewrite zeros_inside. 2:{ rewrite wa_unsigned by lia. lia. }
   symmetry. apply nth_error_repeat. exact Hi.
 Qed.
 
 Lemma wr_at_zeros_new : wr_at segs m' a n.
-Proof.
+Proof using segs m a n Ha Hn Han. ltac2:(PinC.pin_clear [@segs; @m; @a; @n; @Ha; @Hn; @Han; @m']).
   split; [lia|]. split; [lia|]. intros i Hi. unfold wview. rewrite zeros_inside; [discriminate|].
   rewrite wa_unsigned by lia. lia.
 Qed.
 
 Lemma rw_cells_zeros_new : rw_cells segs m' a [CB (Z.to_nat n) (repeat (Z_to_bv 8 0) (Z.to_nat n))].
-Proof.
+Proof using segs m a n Ha Hn Han. ltac2:(PinC.pin_clear [@segs; @m; @a; @n; @Ha; @Hn; @Han; @m']).
   split; [split|].
   - cbn. split; [apply repeat_length| exact I].
   - cbn [cells_bytes cbytes]. rewrite app_nil_r. apply bytes_at_zeros_new.
@@ -218,28 +229,28 @@ Hypothesis Han : (a + n <= 2^64)%Z.
 Let m' := apply_unmaps m [(wa a, Z_to_bv 64 n)].
 
 Lemma unmaps_outside : forall x, (bv_unsigned x < a \/ a + n <= bv_unsigned x)%Z -> m' x = m x.
-Proof.
+Proof using m a n Ha Hn Han. ltac2:(PinC.pin_clear [@m; @a; @n; @Ha; @Hn; @Han; @m'; @segs]).
   intros x Hx. unfold m'. rewrite apply_unmaps_spec by assumption. unfold in_range.
   destruct (Z.leb_spec0 a (bv_unsigned x)); destruct (Z.ltb_spec0 (bv_unsigned x) (a + n)); cbn [andb]; try reflexivity. lia.
 Qed.
 
 Lemma bytes_at_unmaps_other : forall A bs,
   bytes_at segs m A bs -> (A + Z.of_nat (length bs) <= a \/ a + n <= A)%Z -> bytes_at segs m' A bs.
-Proof.
+Proof using segs m a n Ha Hn Han. ltac2:(PinC.pin_clear [@segs; @m; @a; @n; @Ha; @Hn; @Han; @m']).
   intros A bs (H0 & H1 & H) Hd. split; [lia|]. split; [lia|]. intros i Hi.
   unfold mrd. rewrite unmaps_outside. { apply H. exact Hi. } rewrite wa_unsigned by lia. lia.
 Qed.
 
 Lemma wr_at_unmaps_other : forall A k,
   wr_at segs m A k -> (A + k <= a \/ a + n <= A)%Z -> wr_at segs m' A k.
-Proof.
+Proof using segs m a n Ha Hn Han. ltac2:(PinC.pin_clear [@segs; @m; @a; @n; @Ha; @Hn; @Han; @m']).
   intros A k (H0 & H1 & H) Hd. split; [lia|]. split; [lia|]. intros i Hi.
   unfold wview. rewrite unmaps_outside. { apply H. exact Hi. } rewrite wa_unsigned by lia. lia.
 Qed.
 
 Lemma rw_cells_unmaps_other : forall A cs,
   rw_cells segs m A cs -> (A + Z.of_nat (cells_size cs) <= a \/ a + n <= A)%Z -> rw_cells segs m' A cs.
-Proof.
+Proof using segs m a n Ha Hn Han. ltac2:(PinC.pin_clear [@segs; @m; @a; @n; @Ha; @Hn; @Han; @m']).
   intros A cs [[Hwf Hb] Hw] Hd. split; [split; [exact Hwf|]|].
   - apply bytes_at_unmaps_other; [exact Hb|]. rewrite cells_bytes_length by assumption. exact Hd.
   - apply wr_at_unmaps_other; [exact Hw| exact Hd].
@@ -247,13 +258,13 @@ Qed.
 
 Lemma ro_cells_unmaps_other : forall A cs,
   ro_cells segs m A cs -> (A + Z.of_nat (cells_size cs) <= a \/ a + n <= A)%Z -> ro_cells segs m' A cs.
-Proof.
+Proof using segs m a n Ha Hn Han. ltac2:(PinC.pin_clear [@segs; @m; @a; @n; @Ha; @Hn; @Han; @m']).
   intros A cs [Hwf Hb] Hd. split; [exact Hwf|].
   apply bytes_at_unmaps_other; [exact Hb|]. rewrite cells_bytes_length by assumption. exact Hd.
 Qed.
 
 Lemma stk_unmaps_other : forall lo hi, stk segs m lo hi -> (hi <= a \/ a + n <= lo)%Z -> stk segs m' lo hi.
-Proof.
+Proof using segs m a n Ha Hn Han. ltac2:(PinC.pin_clear [@segs; @m; @a; @n; @Ha; @Hn; @Han; @m']).
   intros lo hi (H0 & H1 & H) Hd. split; [lia|]. split; [lia|]. intros x Hx.
   destruct (H x Hx) as [Hw (b & Hb)].
   assert (E : m' (wa x) = m (wa x)). { apply unmaps_outside. rewrite wa_unsigned by lia. lia. }
@@ -261,7 +272,7 @@ Proof.
 Qed.
 
 Lemma munch_unmaps : forall W m0, munch W m0 m -> inside W a n -> munch W m0 m'.
-Proof.
+Proof using m a n Ha Hn Han. ltac2:(PinC.pin_clear [@m; @a; @n; @Ha; @Hn; @Han; @segs; @m']).
   intros W m0 H Hin x Hx. pose proof (bv_unsigned_in_range 64 x).
   rewrite unmaps_outside. { apply H. exact Hx. }
   destruct (Z.ltb_spec0 (bv_unsigned x) a); [lia|].
@@ -270,7 +281,7 @@ Proof.
 Qed.
 
 Lemma mem_inv_unmaps : mem_inv segs m -> mem_inv segs m'.
-Proof.
+Proof using segs m a n Ha Hn Han. ltac2:(PinC.pin_clear [@segs; @m; @a; @n; @Ha; @Hn; @Han; @m']).
   intros Hinv x b Hx. unfold m' in Hx. rewrite apply_unmaps_spec in Hx by assumption.
   destruct (in_range a n x); [discriminate|]. exact (Hinv _ _ Hx).
 Qed.

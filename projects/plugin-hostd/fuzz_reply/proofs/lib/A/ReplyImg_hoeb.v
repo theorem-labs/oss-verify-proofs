@@ -1,4 +1,4 @@
-(* Theorem Labs, 2026-10-30 (CfInstMiss, row img-hoeb-A of a Theorem Labs lane's REPLY-IMG-ROWS.md (sha256 a33a582e3ffd; internal record), for the cf layer at
+(* Theorem Labs, 2026-10-30 (CfInstMiss, row img-hoeb-A of a Theorem Labs lane's working note, not in this delivery (sha256 a33a582e3ffd; internal record), for the cf layer at
    plugin-hostd/fuzz_reply).
    rule 24: no function proved (kind: image row; two symbol-table facts at reply's image A, fuzz_reply.asan, pin
    42c58610e125).

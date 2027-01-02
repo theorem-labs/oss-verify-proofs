@@ -15,7 +15,7 @@ P=proofs/reac-repacer/fuzz_wire
 HERE=$WT/$P/provenance/evidence/memmove-reloc
 FILES="$IMG/Rt/MemmoveDef.v $IMG/Rt/MemmoveIm.v $IMG/Rt/MemmoveK.v $IMG/Rt/MemmovePaths.v $IMG/Rt/Memmove.v"
 cd "$WT"
-python3 "$ALRELOC" --src libreac/fuzz_pcap --ref 5098883da0b --unit reac-repacer/fuzz_wire --build "$BUILD" --wt "$WT" \
+python3 "$ALRELOC" --src libreac/fuzz_pcap --ref internal --unit reac-repacer/fuzz_wire --build "$BUILD" --wt "$WT" \
   --resolve "$HERE/asan-resolve-$IMG.txt" --unit-elf "$WIRE_BIN/fuzz_wire.$BUILD.unstripped" \
   --pinned-elf "$WIRE_BIN/fuzz_wire.$BUILD" --src-elf "$PCAP_TWIN/fuzz_pcap.$BUILD" $FILES
 python3 "$HERE/adapt_memmove.py" "$IMG" "$P/lib"

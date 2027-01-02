@@ -12,6 +12,8 @@
    crtA_addressable, crtA_rng_hull, crtA_vis_hull) restated at this unit's image. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/check_value_cgW.v, with its module paths and module names changed; 1110 of its 1279 lines of code are new or changed and 1063 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* diginet_frame_parse_walk: frame_diginet_frame_parse_cg (frameb_sigma FB_diginet_frame_parse, fuzz_frame.asan-ubsan)
    from the callee contracts the statement names (__asan_memcpy, the leaf statements of rd32 and diginet_sum16).
 
@@ -56,7 +58,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require diginet_frame
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog Require diginet_frame_parse_c.
 Import ListNotations.
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module LCK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.LeafCgKit.
 Module AC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.AsanCells.
 Module BImg := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Img0.

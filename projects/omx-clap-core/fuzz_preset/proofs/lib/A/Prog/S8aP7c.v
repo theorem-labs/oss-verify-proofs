@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumE.v, with its module paths and module names changed; 2503 of its 2694 lines of code are new or changed and 1724 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aP7a.v; 543 of its 663 lines of code are new or changed and 2574 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fuzz_preset, slice S8a EX-VALUE, image A' (asan #102, pin 1be0f53d, unstripped twin bff8519b): piece 7 SEG 1 of the walk of
    ex_value (A' 0x832a4), sub-lane S8aP7c of EvItems: ev7_seg1_A, S8aItems.v's ev7_seg1_stmt at L := A_prog_listing,
    PA := PI_prog_A. From P_STEP (0x837ec, EV_STEP) to C_KID (0x83878, EV_KID), listing lines 340-374 and the
@@ -87,8 +88,8 @@ Hypothesis LAWS : AR_laws_x SEGS B ARx cf_head.
    whose only Section hypothesis is LAWS *)
 Lemma WS : ev_ws_loop_spec_FIX (fx := fx) (L := A_prog_listing) (PA := PA) B ARx SK.
 Proof. exact (S8aWs.ev_ws_loop B ARx SK LAWS). Qed.
-(* HSH is DERIVED (c-omx-hpreset 10:43Z): ev_hshadow_law is AR_laws_x's field alx_hshadow at hl := cf_head (journal
-   83da015952be, YCbqG.v:164); S8aItems.v ev_hshadow_of_laws *)
+(* HSH is DERIVED (a Theorem Labs lane 10:43Z): ev_hshadow_law is AR_laws_x's field alx_hshadow at hl := cf_head (journal
+   83da015952be, YCbqG.v:165); S8aItems.v ev_hshadow_of_laws *)
 Lemma HSH : ev_hshadow_law (L := A_prog_listing) (PA := PA) B ARx.
 Proof. exact (ev_hshadow_of_laws B ARx LAWS). Qed.
 (* STAND-IN: a Theorem Labs lane, the image binding of PrhImg: alloc.c's statics (prh_pst) are image bytes (true at prh_img_A: PRH_Img.v,

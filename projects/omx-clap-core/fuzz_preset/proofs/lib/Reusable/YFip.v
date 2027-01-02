@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YFip.v, with its module paths changed; relocated to fuzz_preset asan-ubsan (pin f8f98a95bc52), map sha256 69a6a2e91fb7, checker port_addr_check.py 39e67a7eb166. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; slow calls of lia get only the facts that they need. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YImgCellsB.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YImgTop.
@@ -275,6 +277,8 @@ apply (st_ok_pin_regU _ _ _ 19%bv (SOff aKL 0)) in HS;
 cbn [ss_pc ss_regs ss_mem ss_resv ss_facts sr_set] in HS;
 apply (YP03.st_ok_prune tfibsegs _ _ _ [] []) in HS;
 lazymatch type of HS with st_ok _ _ ?ss _ => replace ss with SS_L in HS by (vm_compute; reflexivity) end.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma segA : SRr tfibsegs W cfg0 (at_ST SS_L).
 Proof.
 pose proof Hwx_tfa as Hwx. pose proof SEED as HS.
@@ -359,11 +363,13 @@ lazymatch type of HS1 with Forall _ (?r0 :: ?tail) -> _ =>
 assert (KEPT : Forall (region_kept tfibsegs E0 (mrestrict (w_H W) (ms_mem ms)) (mrestrict (w_H W) mem1)) (r0 :: tail));
 [ constructor;
 [ eapply (kept_of_frame E0 _ _ (fun a => sp0 - ASTACK <= a < sp0 - 64) _ Hfr'' Hpr); cbn [base_val YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi];
-rewrite E2; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, sp0, ASTACK, TFIB_IMG_END, kHighMemBeg, kHighMemEnd, YImgTop.IMG_LO_B, YImgTop.IMG_TOP_B in *; intros a Ha; cbn beta; zlia
+rewrite E2; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, sp0, ASTACK, TFIB_IMG_END, kHighMemBeg, kHighMemEnd,
+YImgTop.IMG_LO_B, YImgTop.IMG_TOP_B in *; intros a Ha; cbn beta; (clear - Hlo T7 Usp Ha; zlia)
 | apply Forall_forall; intros r Hr;
 apply (in_map skel) in Hr; replace (map skel tail) with SKEL_TAIL in Hr by (vm_compute; reflexivity);
 pose proof (tail_ext_ok E0 r (fun k _ => eq_refl) Hr) as (X1 & X2 & X3 & X4 & X5 & X6);
-eapply (kept_of_frame E0 _ _ (fun a => sp0 - ASTACK <= a < sp0) _ Hfr' Hpr); intros a Ha; cbn beta; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END, YImgTop.IMG_LO_B, YImgTop.IMG_TOP_B in *; zlia ]
+eapply (kept_of_frame E0 _ _ (fun a => sp0 - ASTACK <= a < sp0) _ Hfr' Hpr); intros a Ha; cbn beta; unfold zone3,
+TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END, YImgTop.IMG_LO_B, YImgTop.IMG_TOP_B in *; (clear - X1 X2 X3 Ha X4; zlia) ]
 | specialize (HS1 KEPT); clear KEPT ]
 end.
 assert (PRES1 : forall a, sp0 - ASTACK <= a < sp0 -> apresent (w_H W) mem1 a).

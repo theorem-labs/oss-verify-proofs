@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma code_pack_range, which no proof uses, is taken out. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import
   Prog ZIface InflateState Inftrees InflateFast InflateArms Inflate InflateGarbBase InftreesCoverage ItCovLoop ItCovMain ItCovIface ItCovRep.
@@ -56,10 +57,6 @@ Proof.
         assert (P : 2 ^ (ent_op DISTS w - 16) <= 2 ^ 13) by (apply Z.pow_le_mono_r; lia). change (2 ^ 13) with 8192 in P. lia.
       * rewrite Ho. change (wrap8 64) with 64. split; [apply linkop_false_of; lia|]. rewrite BB. reflexivity.
 Qed.
-
-Lemma code_pack_range : forall op b v, 0 <= code_pack op b v < 2 ^ 32.
-Proof. intros op b v. unfold code_pack. pose proof (w8_range op). pose proof (w8_range b). pose proof (w16_range v). lia. Qed.
-
 
 Section Bridge.
   Variables (ty : codetype) (lens : arr) (lens_ofs codes : Z) (tbl : arr) (table bits : Z) (work : arr).
@@ -134,4 +131,3 @@ Proof.
     destruct RT as (_ & _ & _ & [[NL _] | (OP & BR & VR & XR & SUB)]); [rewrite NL in L; discriminate L|].
     rewrite !E in * by lia. apply (RS x Hx L i i' Hi Hi' M).
 Qed.
-

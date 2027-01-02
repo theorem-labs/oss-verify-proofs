@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the section's write steps take the channel-reader premise (m_channel_reader) the model's new write arms read. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -56,9 +58,9 @@ Import OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.PropExec OSSVerify.Proofs.v
 Import ListNotations.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_fast_euclid.
+Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Common.Lib.LiaTwx2.zify_fast_euclid.
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 
@@ -582,9 +584,9 @@ Import OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.PropExec OSSVerify.Proofs.v
 Import ListNotations.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_fast_euclid.
+Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Common.Lib.LiaTwx2.zify_fast_euclid.
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 
@@ -1155,7 +1157,7 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib Require Import BWorld.
 Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 
@@ -1547,7 +1549,7 @@ Section Loop.
   Lemma RI_but : forall regs regs', RI regs -> sw_regs_but regs regs' -> RI regs'.
   Proof.
     (intros regs regs'; (first [ intro dR_21; dand11 dR_21 as R2 R8 R9 R21 R3 R4 R23 R24 R25 R26 R27 | intros (R2 & R8 & R9 & R21 & R3 & R4 & R23 & R24 & R25 & R26 & R27) ]); (first [ intro dR_22; dand11 dR_22 as P2 P8 P9 P21 P3 P4 P23 P24 P25 P26 P27 | intros (P2 & P8 & P9 & P21 & P3 & P4 & P23 & P24 & P25 & P26 & P27) ])).
-    unfold RI. rewrite P2, P8, P9, P21, P3, P4, P23, P24, P25, P26, P27. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption.
+    unfold RI. rewrite P2, P8, P9, P21, P3, P4, P23, P24, P25, P26, P27. OSSVerify.Common.Lib.AndN.rsplit; assumption.
   Qed.
 
   Lemma LM_refl : LM mem1.
@@ -2056,7 +2058,7 @@ Proof.
     rewrite Z.sub_diag in M96.
     assert (RI1 : RI su f l (getr regs 3) (getr regs 4) (getr regs 23) (getr regs 24) (getr regs 25)
                      (getr regs 26) (getr regs 27) regs1).
-    { unfold RI. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption. }
+    { unfold RI. OSSVerify.Common.Lib.AndN.rsplit; assumption. }
     destruct extra as [|x0 extra'].
     + (* [comment removed for export] *)
       cbn [length] in HlZ. change (Z.of_nat 0) with 0%Z in HlZ. cbn [map].
@@ -2123,7 +2125,7 @@ Proof.
     eapply rz_msteps; [exact Hh | exact Hlazy | exact RUN1 |]. clear RUN1. fold mem1.
     assert (RI1 : RI su f l (getr regs 3) (getr regs 4) (getr regs 23) (getr regs 24) (getr regs 25)
                      (getr regs 26) (getr regs 27) regs1).
-    { unfold RI. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption. }
+    { unfold RI. OSSVerify.Common.Lib.AndN.rsplit; assumption. }
     eapply (rz_writev2_wall RSEGS regs1 (0x25de0 : word) mem1 model W_25de0 fd
               (Z_to_bv 64 (su - 104)) (Z_to_bv 64 wb) (Z_to_bv 64 (wp - wb)) s l pending extra K);
       [ exact F_25de0 | exact E_25de0 | exact Hh | exact Hlazy | exact Hfd | exact Hrdr | exact FD

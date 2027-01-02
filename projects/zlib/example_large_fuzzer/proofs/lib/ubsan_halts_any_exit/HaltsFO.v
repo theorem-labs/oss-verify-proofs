@@ -1,25 +1,32 @@
-(** * HaltsFO — example_large_fuzzer plain halts over the filtered run (twin of the plain half of [Halts])
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
+(* Modified by Theorem Labs, 2027-01: the lemma on the plain build, which no proof uses, is taken out; files of
+   ubsan_agrees_alloc_forced_only are loaded in place of their namesakes in ubsan_halts_any_exit; comments are brought
+   up to date. *)
+(** * HaltsFO: a build of example_large_fuzzer halts when its program tree is proved
 
-    Submission 4's [Halts.halts_plain] proved the may-fail statement over the lps patch-04 spec.  On the
-    unpatched spec that statement is out of reach: a MAP_FIXED PROT_NONE mmap over live memory may then
-    answer -ENOMEM (range kept, or range destroyed), which the tree never handles
-    ([KStep.nstep_mmap_fixed_inv]).  Since the port the node relation is the FILTERED one ([Nodes.nstep]
-    drops a refusal beside a grant, [Nodes.nodes_sound_fo]), where those refusals are spurious, and the same
-    tree facts ([ModelInv.prog_model_ok], unchanged text) give the forced-only core directly through
-    [MustExitTreeFO.tree_at_must_exit_in_cfg], with no budget premise ([FOCore.halts_core]).  The UBSan
-    build is not part of tier 0, so its cone stays out of the build. *)
+    The spec lets a MAP_FIXED PROT_NONE mmap over live memory answer -ENOMEM (range kept, or range
+    destroyed), which the tree never handles ([KStep.nstep_mmap_fixed_inv]).  The node relation is the
+    FILTERED one: [Nodes.nstep] drops a refusal beside a grant ([Nodes.nodes_sound_fo]), where those
+    refusals are spurious, and the tree facts ([ModelInv.prog_model_ok]) give the forced-only core through
+    [MustExitTreeFO.tree_at_must_exit_in_cfg], with no budget premise. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence MustExit HaltsAllowed.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import PropExec MState Frame Exec ITree Nodes RegsEquiv Image Ceiling MustExitTree.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import ITreeFO RegsEquivFO MustExitTreeFO.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit Require Import TopLevel Obligations.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Prog ModelInv ProgDet.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.World Require Import Src_zlib_example_large_fuzzer_repro.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.P Require Rnd Zlib_iface Zlib_closed Impl_closed.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.FO Require Import FOCore.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import PropExec MState
+  Frame Exec ITree Nodes RegsEquiv Image.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Ceiling.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import MustExitTree.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import ITreeFO
+  RegsEquivFO.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import MustExitTreeFO.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import TopLevel Obligations.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import Prog ModelInv
+  ProgDet.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.FO Require Import FOCore.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 
@@ -32,12 +39,11 @@ Proof.
 Qed.
 
 (** A node tree's three facts give [must_exit_in_scfg] at the forced-only configuration. *)
-(* at 727298f3
-   [must_exit_in_scfg] reads the run's list [run_segments segs inp sp mbase] = [segs ++ vdso_segments ..]
-   (MustExit.v l.1306).  The tree stays over [segs] and is carried to the run's list by TopLevel's [impl_lift]
-   (the vDSO pair is never executable: [vdso_nonexec]); the model is still [mo0] ([init_config_run_eq]).
-   NEW PREMISE: the launch's channel reader, which [mo0_minv] needs; [halts_core_of_impl] discharges it from
-   [valid_input] by Run's [valid_input_channel_reader]. *)
+(* [must_exit_in_scfg] reads the run's list [run_segments segs inp sp mbase] = [segs ++ vdso_segments ..].
+   The tree stays over [segs] and is carried to the run's list by TopLevel's [impl_lift] (the vDSO pair is
+   never executable: [vdso_nonexec]); the model is still [mo0] ([init_config_run_eq]).  The premise on the
+   launch's channel reader is what [mo0_minv] needs; [halts_core_of_impl] gets it from [valid_input] by Run's
+   [valid_input_channel_reader]. *)
 Theorem must_exit_in_scfg_of_tree : forall {R : Type} segs pc ph lim (t : itree node R)
     (Q : R -> machine_state -> Prop) en inp,
   in_channel_reader inp = true ->
@@ -75,14 +81,4 @@ Proof.
               (valid_input_either_of_valid_input _ Hi) (run_ceiling_eq _ _ _ _ _ (valid_input_va_size _ Hi) He)) as [Hl Hs].
   exact (must_exit_in_scfg_of_tree segs pc ph source_alloc_limit (the_prog segs rstage inp en) (epost the_post) en inp
            (valid_input_channel_reader _ Hi) (Himpl en inp He Hi) Hl Hs).
-Qed.
-
-(** The plain build: halting under memory forced-only, no budget premise. *)
-Theorem halts_plain_core :
-  halts_core alloc_forced_cfg source_alloc_limit AnyExit.codes
-    (mkImage Src_zlib_example_large_fuzzer_repro.M.loaded_segments Src_zlib_example_large_fuzzer_repro.M.init_pc
-             Src_zlib_example_large_fuzzer_repro.M.phdrs).
-Proof.
-  exact (halts_core_of_impl psegs pstage _ _ segs_ok_psegs
-           (P.Impl_closed.impl_P_of_zlib (fun CE => @P.Zlib_closed.zR CE) P.Zlib_closed.zlib_closed_all)).
 Qed.

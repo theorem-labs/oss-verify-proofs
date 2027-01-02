@@ -5,7 +5,7 @@
 
    The harness reads memory through `aview segs (w_H W) mem` (YG0n.v:18), a Z -> option Z reader
    over the restricted store `mrestrict (w_H W) mem`.  The CJ tree reads it through
-   `Mem.mrd segs m (Mem.wa a)` (CJ/Lib/Mem.v:58) over the same store.  The two are the same
+   `Mem.mrd segs m (Mem.wa a)` (common/CJ/Lib/Mem.v) over the same store.  The two are the same
    function (aview_mrd, by reflexivity), so every fact the shared contract states as a view
    equation becomes a CJ `bytes_at`, and every `writable_at` becomes a CJ `wr_at`.
 
@@ -31,7 +31,7 @@ Definition cjstore (H : word -> bool) (mem : word -> option byte) : word -> opti
   mrestrict H mem.
 
 (* RtScan's premise (lib/A/FMbz_str.v:289), restated here because
-   port-fm dropped it from asnprintf_realizes (design/SNPRINTF-SHARED.md section 3): the mutable
+   a Theorem Labs lane dropped it from asnprintf_realizes (design/SNPRINTF-SHARED.md section 3): the mutable
    store holds no byte at a read-only address and none above the user address limit.  The CJ engine
    asks for it under the name mem_inv at every walk. *)
 Definition store_cleanU (H : word -> bool) (mem : word -> option byte) : Prop :=

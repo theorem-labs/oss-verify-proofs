@@ -26,15 +26,15 @@
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.AZ.Spec Require Import AsanCtrl.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.AZ.Spec Require AsanCtrlProps.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ClassConsDef ClassRoomLow Contract AsanRTInv.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require YM05 YK11 YO09.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.ClassConsDef A.ClassRoomLow A.Contract A.AsanRTInv.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Reusable.YM05 B.Reusable.YK11 A.Reusable.YO09.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.W6 Require QSlot.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import SlotInv.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require Import Tac_slot.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module CCD := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ClassConsDef.
+Module CCD := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.ClassConsDef.
 Module CRL := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ClassRoomLow.
 Module QS := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.W6.QSlot.
 Module ACx := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Contract.

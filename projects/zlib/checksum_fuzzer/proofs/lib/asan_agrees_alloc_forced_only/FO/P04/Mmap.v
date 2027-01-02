@@ -1,17 +1,21 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(** * FO.P04.Mmap — the placement decision of lps patch 04, as agent-side definitions
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires). *)
+(* Modified by Theorem Labs, 2026-12: 4 comments are reworded. *)
+(** * FO.P04.Mmap — a decision for "is there a free gap?", and when an mmap arm has to refuse
 
-    The patch-04 proof trees read a handful of names that the dropped patch added to the trusted
-    [Sys/Mm/Mmap.v]: a first-fit search over finitely many candidate bases ([vm_find_base]), its
-    decision ([vm_gap_available]), and the conditions under which each allocation arm was forced to
-    fail ([mmap_*_refusable]).  None of them is part of the specification any more; they are copied
-    here verbatim (definitions and the soundness proofs, from the patch text) over the unpatched
-    names they were written against, so the trees keep reading them under the qualified names
-    [Mmap.vm_find_base] etc.  What they decide is unchanged: [vm_find_base_sound] says a found base
-    passes the fresh-grant [choose] guard of the unpatched [mmap_spec], which is how the port shows a
-    grant exists and therefore that a refusal there is avoidable. *)
+    A first-fit search over finitely many candidate bases ([vm_find_base]), its decision
+    ([vm_gap_available]), and for each allocation arm of [mmap] the condition under which the
+    model's own state leaves it no grant ([mmap_*_refusable]).  None of them is part of the
+    specification [Sys/Mm/Mmap.v] of linux-process-semantics; the node lemmas of Lib/NodesMm04.v
+    name them [Mmap.vm_find_base] etc.
+
+    [vm_find_base_sound] says that a found base passes the tests of [vm_base_ok]: page-aligned, not
+    zero, below [alloc_top], free of the ledger.  Where the other premises of NodesMm04's
+    [mmap_anon_rw_grant] or [mmap_anon_none_grant] hold too, a grant exists, and a refusal there is
+    avoidable. *)
 
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase State.
@@ -19,13 +23,14 @@ From LinuxProcessSemantics.LinuxProcessSem.Sys.Mm Require Import Mmap.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 
-(** The errno list an arm offered under the patch: the environment failures when the model's own
-    state forced a failure, nothing otherwise. *)
+(** The errnos of an arm that refuses only where it is forced to: [mmap_errnos] when the model's
+    own state forces a failure, nothing otherwise. *)
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Definition mmap_errnos_when (forced : bool) : list Z :=
   if forced then mmap_errnos else [].
 
-(** The errnos of the range-destroyed resolution of a MAP_FIXED over live memory (empty under the
-    patch). *)
+(** The errnos of the range-destroyed resolution of a MAP_FIXED over live memory: none. *)
 Definition mmap_destructive_errnos : list Z := [].
 
 (** The fresh-grant guard's own booleans (without the budget, which is not about the base). *)
@@ -84,8 +89,8 @@ Proof.
   destruct (vm_find_base h nZ) as [a|]; [now exists a | discriminate].
 Qed.
 
-(** When each arm was forced to fail under the patch: the negation of what that arm's success needs
-    from the model's own state. *)
+(** When each arm is forced to fail: the negation of what that arm's success needs from the model's
+    own state. *)
 Definition mmap_grant_refusable (flags : word) (m : Model) (nZ : Z) : bool :=
   negb (mmap_noreserve_backed_ok flags m nZ)
   || negb (vm_gap_available (m_vmmaps m) nZ).

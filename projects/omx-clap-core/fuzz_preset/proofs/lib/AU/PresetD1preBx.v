@@ -12,6 +12,7 @@
    YE2w and their closure, copied mechanically to <name>cf.v), not premises.
    Rule 24: no function is proved here (composition / driver layer of a port). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 5 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -30,7 +31,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU Require Import PresetD1pr
 Import ListNotations.
 Local Open Scope Z_scope.
 
-(* YD1k.v:273 tfib_fwrite_site. *)
+(* YD1k.v:328 tfib_fwrite_site. *)
 Definition tfib_fwrite_site_cf_B : Prop :=
 forall (fx : YK11.FPState) (rc : YM05.RunCeil) (ci : CfImg) (cp : CfParams) (B : asyms)
 (est : (word -> bool) -> (word -> option byte) -> Prop),
@@ -38,7 +39,7 @@ TfibSyms B ->
 (forall H m, YE2p.stderr_written (mrestrict H m) -> est H m) ->
 fwrite_site_tfa_cf B est.
 
-(* YD1k.v:314 tfib_refused_site. *)
+(* YD1k.v:371 tfib_refused_site. *)
 Definition tfib_refused_site_cf_B : Prop :=
 forall (fx : YK11.FPState) (rc : YM05.RunCeil) (ci : CfImg) (cp : CfParams) (B : asyms)
 (est : (word -> bool) -> (word -> option byte) -> Prop),
@@ -46,7 +47,7 @@ TfibSyms B ->
 (forall H m, YE3h.stderr_after_vfprintf (mrestrict H m) -> est H m) ->
 refused_site_tfa_cf B est.
 
-(* YD1l.v:147 tfib_fprintf_open_site. *)
+(* YD1l.v:149 tfib_fprintf_open_site. *)
 Definition tfib_fprintf_open_site_cf_B : Prop :=
 forall (fx : YK11.FPState) (rc : YM05.RunCeil) (ci : CfImg) (cp : CfParams) (B : asyms)
 (est : (word -> bool) -> (word -> option byte) -> Prop),
@@ -54,7 +55,7 @@ TfibSyms B ->
 (forall H m, YE3h.stderr_after_vfprintf (mrestrict H m) -> est H m) ->
 fprintf_s_site_tfa_cf B est YImgCellsB.B_RODATA_0XD562 (strB "cli: cannot open "%string) nlB.
 
-(* YD1l.v:152 tfib_fprintf_rderr_site. *)
+(* YD1l.v:154 tfib_fprintf_rderr_site. *)
 Definition tfib_fprintf_rderr_site_cf_B : Prop :=
 forall (fx : YK11.FPState) (rc : YM05.RunCeil) (ci : CfImg) (cp : CfParams) (B : asyms)
 (est : (word -> bool) -> (word -> option byte) -> Prop),
@@ -62,7 +63,7 @@ TfibSyms B ->
 (forall H m, YE3h.stderr_after_vfprintf (mrestrict H m) -> est H m) ->
 fprintf_s_site_tfa_cf B est YImgCellsB.B_RODATA_0XD577 (strB "cli: read error on "%string) nlB.
 
-(* YD1l.v:157 tfib_fprintf_usage_site. *)
+(* YD1l.v:159 tfib_fprintf_usage_site. *)
 Definition tfib_fprintf_usage_site_cf_B : Prop :=
 forall (fx : YK11.FPState) (rc : YM05.RunCeil) (ci : CfImg) (cp : CfParams) (B : asyms)
 (est : (word -> bool) -> (word -> option byte) -> Prop),

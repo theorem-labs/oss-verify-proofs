@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the heap interface's stack-bottom premise hiA_bot <= lo: OBL_FREE_NN and OBL_MALLOC_N6 take it after alloc_ceiling <= lo (QZsi.hiA_bot of H6 for the n6 form), and their calls discharge it). *)
+(* Modified by Theorem Labs, 2026-12: the nia that bounds one call by the remaining budget keeps only the four facts that it uses; no statement changed. *)
 
 From Stdlib Require ZArith NArith List Lia Bool FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require BvBase RiscvSemantics MemImageType State Monad Fs Specs Run.
@@ -709,7 +710,7 @@ assert (OUT1 : match i with O => STDOUT0_A mx | S _ => STDOUTW_A mx i end);
 end.
 unfold ADAPTER_FLAG.
 assert (BB1 : TGT_BB_A <= bB B /\ TGT_BD_A <= bD B).
-{ destruct HBUD as [HB1 HB2]. assert (X : 1 <= Z.of_nat (calls_of data - i)) by lia. nia. }
+{ destruct HBUD as [HB1 HB2]. assert (X : 1 <= Z.of_nat (calls_of data - i)) by lia. clear - HB1 HB2 X TGTB. nia. }
 eapply (TGT (Z_to_bv 64 TCALL_RET_A) (Z_to_bv 64 TSP) gp (Z_to_bv 64 A_TP) t0 t1 t2
 (Z_to_bv 64 pl) (Z_to_bv 64 al) (Z_to_bv 64 al) (Z_to_bv 64 pl) a2 a3 a4 a5 a6 a7
 (Z_to_bv 64 ow) s3 (Z_to_bv 64 ADAPTER_FLAG) (Z_to_bv 64 (Z.of_nat j)) (Z_to_bv 64 0) (Z_to_bv 64 (-2)) x8 x9 x10 x11 t3 t4 t5 t6
@@ -1895,7 +1896,7 @@ assert (OUT1 : match i with O => STDOUT0_A mx | S _ => STDOUTW_A mx i end);
 end.
 unfold ADAPTER_FLAG.
 assert (BB1 : TGT_BB_A <= bB B /\ TGT_BD_A <= bD B).
-{ destruct HBUD as [HB1 HB2]. assert (X : 1 <= Z.of_nat (calls_of data - i)) by lia. nia. }
+{ destruct HBUD as [HB1 HB2]. assert (X : 1 <= Z.of_nat (calls_of data - i)) by lia. clear - HB1 HB2 X TGTB. nia. }
 eapply (TGT (Z_to_bv 64 TCALL_RET_A) (Z_to_bv 64 TSP) gp (Z_to_bv 64 A_TP) t0 t1 t2
 (Z_to_bv 64 pl) (Z_to_bv 64 al) (Z_to_bv 64 al) (Z_to_bv 64 pl) a2 a3 a4 a5 a6 a7
 (Z_to_bv 64 ow) s3 (Z_to_bv 64 ADAPTER_FLAG) (Z_to_bv 64 (Z.of_nat j)) (Z_to_bv 64 0) (Z_to_bv 64 (-2)) x8 x9 x10 x11 t3 t4 t5 t6

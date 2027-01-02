@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: lemmas added for the revision. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 From Stdlib Require Import ZArith List Bool.
 From LinuxProcessSemantics.Riscv Require Import Instr.
 From OSSVerify.Proofs.boost_json.fuzz_parse.lib Require Import AxSymExec3 AsanPlanCore AsanPlan AsHSTab
@@ -13,7 +14,7 @@ Unset Lia Cache.
 (* LPS 727298f3, design 1: segment 90 and every later segment are checked under [G1], the
    root map followed by one more step read from the run: under [G0] segment 90 stops at
    [PRangeGaps 331] with a0 = 4096 * EVar 333, so from 331 every number moves by 2 more
-   (Probe 3, a farm round; no later segment needed a step).  The hand-off
+   (Probe 3, a build-cluster round; no later segment needed a step).  The hand-off
    states at 91 and 94 are collected, per CONFIG_RSEQ value, from the run of segment 90 from
    that value's state at 90. *)
 Definition G1 (v : nat) : nat := vshift 331 2 (G0 v).

@@ -3,7 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/EnqGmiss.v (B2 FINAL (im_rmax comment); file sha256 fd42537792fa) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 0 image addresses moved by code-verified function pairs (0 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py), and 1 pcs named in comments; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/EnqGmiss.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), and its fuzz_reply.asan-ubsan addresses relocated from fuzz_reply.asan (1 numerals; per-numeral report). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (lane B2; integrator ReallocPrimary).
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Theorem Labs, 2026-10-30 (lane B2; a Theorem Labs lane).
    rule 24: proves function __sanitizer::QuarantineCache<__asan::QuarantineCallback>::Enqueue (the MISS arm: a new
    batch is needed and the class-24 cache is EMPTY, so Enqueue calls the internal allocator's Refill in the middle
    of its walk), frame-generic, at cgif_file_fuzzer's asan-ubsan image (Enqueue 0x360ec).  Reuse search:
@@ -17,7 +18,7 @@
    configuration is read with [ms_mem (cfg_ms _)], so no refill pc, no stack size and no register convention
    appears in any statement.
 
-   WHY THE REFILL IS TWO FIELDS (the scout's fact table, agent ReallocPrimary.WalkB2.FactMiss).  cgif's miss arm
+   WHY THE REFILL IS TWO FIELDS (the scout's fact table, agent a Theorem Labs lane).  cgif's miss arm
    reads four things out of its own [enq_pre] that the shared cf premise does NOT carry: the budget conjunct
    (YFg6.v:356), all of [refill_reg X kBatchClass] (YFg6.v:356, :862, :876), the [rroom] half of [qloosem]
    (YFg6.v:356), and [wf_fa_room], which the cf Wf drops (YFg6.v:862, YFf2.v:143-151).  NONE of them may be a
@@ -62,7 +63,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YK04 Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG00 YG0a YG01 YG04 YG02 YG06 YG07 YG03 YG0f YG0v YG0n YG0d YG0s YG0q YG0l YG0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YFfp YFfj YFfk.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YFl1.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require CLenq.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require A.CLenq.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require MemnormT MemnormLocG.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import EnqGbase.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05.
@@ -129,7 +130,7 @@ Record EnqIfaceMiss : Prop := {
      batch_room_cf (YG00cf.v:362-363, `rg_mapped_user + kUserMapSize <= kFreeArrayOffset`) holds at the PRE-state X
      (an enq_pre_cf conjunct), and regs_only X X1 (im_apostg) says nothing about [reg X1].  The cf instance closes it
      at X1 itself: the refill leaf's relation gives Wf_cf at X1 (amc_wf), and YG01cf.mapped_bound_cf (YG01cf.v:252)
-     bounds every class's mapped-user bytes by kFreeArrayOffset (CfF1's YGcfInstEnqMisscgif.v:134-138).
+     bounds every class's mapped-user bytes by kFreeArrayOffset (a Theorem Labs lane's YGcfInstEnqMisscgif.v:134-138).
      *)
   im_rmax : forall inst ly X W regs mem md k c1 X1 W5 c5 l,
     EPRE inst ly X W regs mem md k ->

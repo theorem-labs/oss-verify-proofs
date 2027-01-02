@@ -1,19 +1,21 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2027-01: 8 lemmas that no proof uses are taken out; comments are brought up to date. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Lib Require Import PropExec MState ITree Nodes Decode.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Lib Require Import MmapComplete.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import DispatchCompute.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.FO Require Import FOCore.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.FO.P04 Require Import Mmap Mprotect.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.FO Require Import FOCore.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_agrees_alloc_forced_only.FO.P04.Mmap asan_agrees_alloc_forced_only.FO.P04.Mprotect.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
-(* 's own mmap placement, beside FO/P04's local Mmap. *)
+(* The model's own mmap placement, beside FO/P04's local Mmap. *)
 Module LMm := LinuxProcessSemantics.LinuxProcessSem.Sys.Mm.Mmap.
 Module LPl := LinuxProcessSemantics.LinuxProcessSem.Checks.Placement.
 
@@ -41,37 +43,6 @@ Proof.
   - right. unfold LMm.gap_fits. rewrite Ea. split; [exact A1|]. split; [lia|]. split; [exact A3| exact A4].
 Qed.
 
-
-Lemma errno_of_None_not_errno : forall r es, errno_of r = None -> errno_ret_in es r = true ->
-  errnos_ok es = true -> False.
-Proof.
-  intros r es Hn Hin Hok. apply errno_ret_in_true in Hin as (e & HIn & ->).
-  pose proof (errnos_ok_range es e Hok HIn) as [H1 H2].
-  rewrite errno_of_errno_ret in Hn by lia. discriminate.
-Qed.
-
-Lemma errno_ret_in_nil : forall r, errno_ret_in [] r = false.
-Proof. reflexivity. Qed.
-
-Lemma mmap_errnos_when_false : mmap_errnos_when false = [].
-Proof. reflexivity. Qed.
-
-Lemma mmap_destructive_errnos_nil : mmap_destructive_errnos = [].
-Proof. reflexivity. Qed.
-
-Lemma errno_ret_in_when : forall b r, errno_ret_in (mmap_errnos_when b) r = true -> b = true /\ r = errno_ret ENOMEM.
-Proof.
-  intros [|] r H; [|rewrite mmap_errnos_when_false, errno_ret_in_nil in H; discriminate].
-  split; [reflexivity|]. apply errno_ret_in_true in H as (e & HIn & ->). destruct HIn as [<-|[]]. reflexivity.
-Qed.
-
-Lemma errno_ret_in_mprotect_when : forall b r,
-  errno_ret_in (mprotect_errnos_when b) r = true -> b = true /\ r = errno_ret ENOMEM.
-Proof.
-  intros [|] r H; [|cbn in H; discriminate].
-  split; [reflexivity|]. apply errno_ret_in_true in H as (e & HIn & ->). destruct HIn as [<-|[]]. reflexivity.
-Qed.
-
 Lemma errno_of_below_top : forall r h nZ, 0 <= nZ -> bv_unsigned r + nZ <= alloc_top h -> errno_of r = None.
 Proof.
   intros r h nZ Hn Hb. pose proof (alloc_top_room h) as R. unfold two_pow_64, stack_max_size in R.
@@ -85,22 +56,8 @@ Proof.
   apply bv_eqb_eq in E. rewrite <- E, errno_of_errno_ret in Hn by lia. discriminate.
 Qed.
 
-Lemma page_round_up_Z_nonneg' : forall z, 0 <= z -> 0 <= page_round_up_Z z.
-Proof. intros z Hz. unfold page_round_up_Z, page_size. apply Z.mul_nonneg_nonneg; [apply Z.div_pos; lia|lia]. Qed.
-
 Lemma page_size_4096 : page_size = 4096.
 Proof. reflexivity. Qed.
-
-
-Lemma gap_available_of_free_base : forall h nZ g,
-  0 <= nZ -> g mod 4096 = 0 -> 0 < g -> g + nZ <= alloc_top h ->
-  region_free (vm_reserved h ++ vm_maps h) (Z_to_bv 64 g) (Z_to_bv 64 nZ) = true ->
-  Mmap.vm_gap_available h nZ = true.
-Proof.
-  intros h nZ g Hn Hal Hpos Htop Hfree. pose proof (alloc_top_lt h) as T. unfold two_pow_64 in T.
-  assert (Hg : bv_unsigned (Z_to_bv 64 g) = g) by (apply unsigned_lit; lia).
-  apply (MmapComplete.vm_gap_available_complete h nZ (Z_to_bv 64 g)); rewrite ?Hg; assumption.
-Qed.
 
 Lemma grant_refusable_false_intro : forall flags m nZ,
   mmap_noreserve_b flags = false ->
@@ -117,10 +74,9 @@ Lemma reserve_refusable_false_intro : forall m nZ,
 Proof. intros m nZ Hg. unfold Mmap.mmap_reserve_refusable. rewrite Hg. reflexivity. Qed.
 
 
-(** Forced-only port: a refusal outcome of an allocation node, beside a non-refusal outcome of the same
-    input, is not a node step — the node relation removes it as a spurious refusal.  This is the one fact
-    the patch-04 proofs read off the patched errno lists ([mmap_errnos_when] of a [*_refusable] test); each
-    arm below supplies the non-refusal outcome (the GRANT) when its [*_refusable] test is false. *)
+(** A refusal outcome of an allocation node, beside a non-refusal outcome of the same input, is not a node step: the
+    node relation removes it as a spurious refusal.  Each arm below supplies the non-refusal outcome (the GRANT) when
+    its [*_refusable] test is false. *)
 Lemma listNN_eqb_refl_fo : forall l, listNN_eqb l l = true.
 Proof. intros l. apply listNN_eqb_eq. reflexivity. Qed.
 
@@ -203,10 +159,10 @@ Proof.
   rewrite (bv_eqb_errno_small ENOMEM r NOERR) by (unfold ENOMEM; lia). reflexivity.
 Qed.
 
-(* at the anonymous grant is Linux's placement ([linux_place_is], Checks/Sys/Mm/
-   Mmap.v l.111) behind the hinted decline ([place_declined_b], #146). Two premises are ADDED (statement change):
-   the decline premise (the ruled hint = 0 / no-decline form; a NULL hint discharges it by place_declined_b_null)
-   and OPTION 4's window premise. The P04 refusability premise stays and gives the base. *)
+(* The model's test at the anonymous grant is Linux's placement ([linux_place_is], Checks/Sys/Mm/
+   Mmap.v l.111) behind the hinted decline ([place_declined_b]). Two premises stand for it:
+   the decline premise (hint = 0, or no decline; a NULL hint discharges it by place_declined_b_null)
+   and the window premise. The refusability premise gives the base. *)
 Lemma anon_grant_place : forall mo,
   Mmap.vm_gap_available (m_vmmaps mo) nZ = true ->
   LMm.task_unmapped_base + nZ <= mmap_top (m_vmmaps mo) ->
@@ -271,7 +227,7 @@ Proof.
   - rewrite ia_refusal_errno_in. exact HE.
 Qed.
 
-(* + OPTION 4's window premise (the grant needs it). The decline is read off the step
+(* The second premise is the window premise, which the grant needs. The decline is read off the step
    itself: an Ok answer of the modeled arm is past [place_declined_b]. The success guard is linux_place_is. *)
 Lemma nstep_mmap_rw_err_refusable : forall mo rsp mo' evs e,
   mmap_modeled_b (Z_to_bv 64 prot) (Z_to_bv 64 flags) (Z_to_bv 64 0) = true ->
@@ -451,8 +407,8 @@ Proof.
       * exfalso. destruct Hreg as [R|[R|R]]; congruence.
 Qed.
 
-(** Under patch 04 this arm offered no errno at all; on the unpatched spec its two -ENOMEM resolutions
-    are refusals beside the always-admitted replacement, so the filtered node relation has none. *)
+(** The two -ENOMEM resolutions of this arm are refusals beside the always-admitted replacement, so the filtered node
+    relation has none. *)
 Lemma nstep_mmap_fixed_none_no_err : forall mo rsp mo' evs,
   mmap_fixed_noaccess_b (Z_to_bv 64 prot) (Z_to_bv 64 flags) (Z_to_bv 64 0) = true ->
   nstep (NMmap a len prot flags) mo rsp mo' evs ->
@@ -520,7 +476,7 @@ Proof. intros mo. reflexivity. Qed.
 Lemma ipx_refusal_zero : forall mo, refusal_b ipx mo (Z_to_bv 64 0) = false.
 Proof. intros mo. reflexivity. Qed.
 
-(* 's check_mprotect answers unmodeled for a range meeting the vDSO pair
+(* The model's check_mprotect answers unmodeled for a range meeting the vDSO pair
    (Checks/Sys/Mm/Mprotect.v l.32-37), ahead of the arms below. An Ok answer is past that test. *)
 Lemma mprotect_rw_vdso : forall eff mo mo' evs,
   check_mprotect aw (Z_to_bv 64 len) (Z_to_bv 64 (PROT_READ + PROT_WRITE)) eff mo = CheckOk mo' evs ->
@@ -540,7 +496,7 @@ Proof.
 Qed.
 
 (** The guard of the exposing arm, read off the checker the same way the step lemma reads it. *)
-(* + the vDSO premise (statement change, the CHANGE-LIST row 15 mprotect pattern). *)
+(* Its premise: the range lies apart from the vDSO pair. *)
 Lemma mprotect_rw_unfold : forall eff mo,
   region_free (vdso_reserved (m_kernel mo) (vdso_top (m_vmmaps mo))) aw nw = true ->
   check_mprotect aw (Z_to_bv 64 len) (Z_to_bv 64 (PROT_READ + PROT_WRITE)) eff mo =
@@ -636,4 +592,3 @@ Proof.
   rewrite (proj2 (Z.leb_le _ _) Hb). reflexivity.
 Qed.
 End Mprotect.
-

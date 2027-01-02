@@ -1,13 +1,48 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/U2A/U2AKit.v, SHA-256
+   02c70b645327cf20e93b0bb2a4a6eededed8f58fd3fdeec5ac887ce1e959d8af; loads name the new library's files; tactic settings
+   that came from other files are Local lines; names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Arr Bytes ZBridge.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Arr MemAnd3More.
+Import Arr MemAnd3More.Bytes.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineStepsAndNumberGoals.
+Import MachineStepsAndNumberGoals.ZBridge.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import Shadow.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import StepF.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require StepFAndExecF.
+Import StepFAndExecF.StepF.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require Import U2AShadow.
+(* the settings that this file had from the files that it loads *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require LiaTuning ZifyLit.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac PreOmega.Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
+Local Ltac Lia.lia ::= LiaTuning.lia_tuned.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac
+  MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.Step.is_concrete_map R ::= Tac.is_concrete_map_of_tac R.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_get ::= Tac.map_cbv_get_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_set ::= Tac.map_cbv_set_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store ::= Tac.mem_after_store_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store_opt ::= Tac.mem_after_store_opt_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.solve_load ::= Tac.solve_load_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.transport_chunks segs m a bs ::= Tac.transport_chunks_of_tac segs m a bs.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_FastStepsAndStepDiet MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.Step.step_core segs R F pc fc rv m ro ::=
+  MachineSteps_FastStepsAndStepDiet.StepFast.step_core_of_stepfast segs R F pc fc rv m ro.
+Local Ltac MachineStepsAndNumberGoals.Step.zstep ::= MachineSteps_FastStepsAndStepDiet.StepFast.zstep_of_stepfast.
+
+Local Ltac StepFAndExecF.StepF.step_core segs RNG R F pc fc rv m ro ::= StepFAndExecF.StepF.step_core_of_stepf segs RNG
+  R F pc fc rv m ro.
+Local Ltac StepFAndExecF.StepF.zstep ::= StepFAndExecF.StepF.zstep_of_stepf.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -43,9 +78,6 @@ Proof.
   rewrite swrap32_shift. apply swrap32_small. exact H.
 Qed.
 
-Ltac show_pc := lazymatch goal with |- evtF _ _ _ (MS _ _ ?pc _ _ _ _) => idtac "pc =" pc end.
-Ltac show_reg n := let w := getreg n in idtac "x" n "=" w.
-
 Ltac show_mkR :=
   let r1 := getreg 1 in let r2 := getreg 2 in let r3 := getreg 3 in let r4 := getreg 4 in let r5 := getreg 5 in
   let r6 := getreg 6 in let r7 := getreg 7 in let r8 := getreg 8 in let r9 := getreg 9 in let r10 := getreg 10 in
@@ -57,11 +89,6 @@ Ltac show_mkR :=
   idtac "(mkR" "(" r1 ") (" r2 ") (" r3 ") (" r4 ") (" r5 ") (" r6 ") (" r7 ") (" r8 ") (" r9 ") (" r10 ") (" r11 ") (" r12 ") (" r13 ") ("
         r14 ") (" r15 ") (" r16 ") (" r17 ") (" r18 ") (" r19 ") (" r20 ") (" r21 ") (" r22 ") (" r23 ") (" r24 ") (" r25 ") ("
         r26 ") (" r27 ") (" r28 ") (" r29 ") (" r30 ") (" r31 "))".
-
-Ltac pose_word_range w :=
-  let R := fresh "RW" in
-  pose proof (bv_unsigned_in_range 64 w) as R; unfold bv_modulus in R;
-  change (2 ^ Z.of_N 64) with 18446744073709551616 in R.
 
 Ltac at_free_pc STOPS :=
   lazymatch goal with
@@ -125,10 +152,6 @@ Ltac znorm :=
   end.
 Ltac forget_reg r := let v := reg_val r in let w := fresh "fw" in remember v as w eqn:EW in |- *; clear EW.
 
-Ltac zsubs :=
-  repeat match goal with
-  | |- context [?a + Zneg ?p] => replace (a + Zneg p) with (a - Zpos p) by lia
-  end.
 Ltac zs := zstep; fix_neg_store; znorm; try pc_lit.
 
 Definition pcd_live (c : bool) : Prop := True.
@@ -159,9 +182,7 @@ Ltac zbr_tac K :=
 Tactic Notation "zbr" ident(K) := zbr_tac K.
 Tactic Notation "zbr0" ident(K) := pcd_clear; if_cases K; zify_cond K.
 
-Ltac zrun STOPS := nz_start; repeat (at_free_pc STOPS; zs); nz_stop.
 Ltac zrunb STOPS := nz_start; pcd_clear; repeat (first [ at_free_pc STOPS; zs | pc_dec ]); nz_stop.
-Ltac zrun_n N STOPS := nz_start; do N (try (at_free_pc STOPS; zs)); nz_stop.
 
 Ltac tlia ::= first [ zify_noeuclid; xlia zchecker
                     | Zify.zify; xlia zchecker

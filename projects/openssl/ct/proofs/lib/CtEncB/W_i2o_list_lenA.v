@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -14,16 +15,16 @@ From OSSVerify.Proofs.openssl.ct.lib.Lib Require Import Tac Image ZBridge SysSte
 From OSSVerify.Proofs.openssl.ct.lib.Malloc Require Import MallocRep MallocBlocks Malloc_iface.
 From OSSVerify.Proofs.openssl.ct.lib.A Require Import Shadow.
 From OSSVerify.Proofs.openssl.ct.lib.CtB Require Import Layout RT_iface RT_client_kit R_cache_defs R_prim_defs R_sec_defs D_defs D_cs.
-From OSSVerify.Proofs.openssl.ct.lib.CtRepP Require Import ApCells ApRepDefs.
-From OSSVerify.Proofs.openssl.ct.lib.BnP Require Import BnKit BnKit2.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtRepU.ApCells CtRepP.ApRepDefs.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtBnU.BnKit BnP.BnKit2.
 From OSSVerify.Proofs.openssl.ct.lib.BnW Require Import BnTac BnMem.
-From OSSVerify.Proofs.openssl.ct.lib.BnBoth Require Import AsKit AsLoop.
+From OSSVerify.Proofs.openssl.ct.lib Require Import BnAsan.AsKit BnAsan.AsLoop.
 From OSSVerify.Proofs.openssl.ct.lib.CtB Require Import R_unwind_chain.
 From OSSVerify.Proofs.openssl.ct.lib.CtKitB Require Import RT_iface2 LibKitA ARun BnHeapA BnRepDefs BnRepA ImplA AsStruct RtCallA UnwindA UnwindX UnwindRecA EdgesA W_cryptoA.
 From OSSVerify.Proofs.openssl.ct.lib.CtFrameB Require Import AFrameKit AFrameCall AFrameTac.
 From OSSVerify.Proofs.openssl.ct.lib.CtRepB Require Import ApUTacB.
 From OSSVerify.Proofs.openssl.ct.lib.CtRepB Require Import ApATac ApBImg ApWalkTac ApRepDefs ApRep ApIface ApFrame I_strcpyA W_err_newA W_err_set_debugA W_err_vsetA W_get_objectA.
-From OSSVerify.Proofs.openssl.ct.lib.CtEncP Require Import EncPure.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtEncU.EncPure.
 From OSSVerify.Proofs.openssl.ct.lib.CtSctP Require Import SctDefs.
 From OSSVerify.Proofs.openssl.ct.lib.CtSctP Require W_sct_list_free SctRep W_sk_leaves SctStmt.
 From OSSVerify.Proofs.openssl.ct.lib.CtSctB Require Import SctRepA SctStmtA.

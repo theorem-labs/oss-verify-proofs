@@ -3,13 +3,14 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from projects/cgif/cgif_file_fuzzer/proofs/lib/YD1p.v (donor image sha256 1c29845fe605), with its module paths changed and its addresses moved to libreac/fuzz_identity's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed HDIR, tfib_drv_main); the hand-off's channel reader read from cs_ok's co_rdr and passed to the arms. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.libreac.fuzz_identity.images Require Import AsanUbsan.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YK11 YK15 YK18 YK0c YK0e YG0f YG00 YG01 YG0n YP0m YP09 YP0l YP08 YP03 YN3q YK04 YA0i YA0n YA0o YA0p YD1h YG0d YG05 YG0q. From OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB Require Import YK09 YA0c YA0e YA01 YA02 YA00 YB12 YB1h YB01r YB1n YF0m YB1v YD1g YD1f YD2i YD1t YD1v YD1w YD2a YD26 YD22 YD1z YD2g YD2c YD2d YD29 YD2e YD1r YD1x YD27 YCfl YD1i YD1n.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YK11 YK15 YK18 YK0c YK0e YG0f YG00 YG01 YG0n YP0m YP09 YP0l YP08 YP03 YN3q YK04 YA0i YA0n YA0o YA0p YD1h YG0d YG05 YG0q. From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import Reusable.YK09 ReusableB.YA0c ReusableB.YA0e ReusableB.YA01 ReusableB.YA02 ReusableB.YA00 ReusableB.YB12 ReusableB.YB1h ReusableB.YB01r ReusableB.YB1n ReusableB.YF0m ReusableB.YB1v ReusableB.YD1g ReusableB.YD1f ReusableB.YD2i ReusableB.YD1t ReusableB.YD1v ReusableB.YD1w ReusableB.YD2a ReusableB.YD26 ReusableB.YD22 ReusableB.YD1z ReusableB.YD2g ReusableB.YD2c ReusableB.YD2d ReusableB.YD29 ReusableB.YD2e ReusableB.YD1r ReusableB.YD1x ReusableB.YD27 ReusableB.YCfl ReusableB.YD1i ReusableB.YD1n.
 
 
 

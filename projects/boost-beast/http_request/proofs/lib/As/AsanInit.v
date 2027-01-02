@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (among others, the launch block above sp0 present at the launch, for the start-up invariant's presence field); and launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* Ported to LPS 08b1429: the entry stack image is Linux's whole block (strings at the
    top, the AT_RANDOM bytes and the [arch_align_stack] pad below them, a 27- or 29-pair
    auxv by CONFIG_RSEQ), the launch reserves the vDSO/vvar pair, and the Section takes
@@ -492,7 +493,7 @@ Section Init.
   Proof.
     pose proof usp_lo. pose proof usp_hi. pose proof len_av. pose proof len_ev. pose proof gap_range. pose proof R_range.
     destruct uE0 as (U1 & U2 & U3 & U4 & U5 & U6 & U7 & U8 & U9). pose proof u_sp8 as US.
-    (* 08b1429: [e_atr8] scales V_R (AsanPlanCore.v:3269), so the multiply denotes
+    (* 08b1429: [e_atr8] scales V_R (AsanPlanCore.v:3303-3304), so the multiply denotes
        through [mkMd_denot] and V_R's valuation is [uE0]'s last component.  The
        rewrites are strict because the term is now known to contain the escale. *)
     unfold e_atr8, eadd, eaddz, escale, uE in *. rewrite !mkAlu_denot, !mkMd_denot, !edenot_lit.
@@ -849,7 +850,7 @@ Section Init.
       pairs' values ARE loaded but no plan expression denotes them, and the [KUnk]
       span over the block makes those loads resolve to an unknown.  Claiming less is
       never unsound, and it is why this repair adds no plan variable and leaves NX0
-      at 13.  Strictly [auxw_ok] (:754) with its second hypothesis and its second
+      at 13.  Strictly [auxw_ok] (:834) with its second hypothesis and its second
       bullet dropped; nothing else differs. *)
   Lemma auxk_ok : forall i ty,
     (0 <= i <= 25) ->
@@ -1166,7 +1167,7 @@ Section Init.
        [init_kn_with]'s list order.  The list's CONTENT is conjunctive and so
        order-indifferent, but THIS PROOF IS NOT - sorting the pairs by index broke
        it at what was then :978 ("Found no subterm matching bv_unsigned hw",
-       one farm round) and restoring the order cured it
+       one build-cluster round) and restoring the order cured it
        (the next round).  If you add an entry, APPEND it to
        [init_kn_with] and discharge it below, never interleave it above.
 
@@ -1188,14 +1189,14 @@ Section Init.
                 cbn [flat_map fst snd app nth Z.to_nat Z.mul Pos.to_nat Pos.mul Z.add Pos.add Pos.iter_op Nat.add Nat.mul];
                 rewrite edenot_lit; reflexivity ]).
     (* AT_ENTRY (pair 18) needs ONE MORE STEP than the other three literal-valued
-       pairs, and a round had to say so: `GOALDUMP` in a farm round
+       pairs, and a round had to say so: `GOALDUMP` in a build-cluster round
        printed `Forall (kentry_ok segs E0 Mr0) (auxw 18 9 (ELit (a_entry A)))` still
        open after the block above, while 12 -> 100, 16 -> 0 and 17 -> 0 closed.  The
        difference is that those three are NUMERALS and `a_entry A` is an ATABLE
        PROJECTION with `A` a Section variable, so it cannot reduce and `reflexivity`
        has nothing to do.  It is a genuine side condition, not a tactic gap, and the
-       Section already carries it: `Hapc : Z.of_N apc = a_entry A` (:102) against
-       `entryw := Z_to_bv 64 (Z.of_N apc)` (:120), so AUXW's word 37 and this claim
+       Section already carries it: `Hapc : Z.of_N apc = a_entry A` (:159) against
+       `entryw := Z_to_bv 64 (Z.of_N apc)` (:180), so AUXW's word 37 and this claim
        are the same word once `Hapc` is used.  Exactly the pattern the three phdr
        projections use through P1/P2/P3 in the block above - same shape, own name. *)
     all: try (apply auxw_ok;
@@ -1450,7 +1451,7 @@ Section Init.
     - intros a _ Hm. exact (eq_sym Hm) || discriminate Hm.
     - split; [intros; reflexivity | intros; reflexivity].
     - split; reflexivity.
-    - (* [co_rdr]: [model0] (:466) is [init_model ... inp] under [with_vdso], and [init_model]
+    - (* [co_rdr]: [model0] (:512) is [init_model ... inp] under [with_vdso], and [init_model]
          copies [in_channel_reader inp] into the process state, so this is [Hrdr] by conversion *)
       exact Hrdr.
     - (* [co_pres] (LPS 727298f3): the launch block [usp, utop) is present ([FULL0_block]), and the window

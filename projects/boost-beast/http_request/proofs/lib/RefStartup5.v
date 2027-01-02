@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 
@@ -67,11 +68,11 @@ Section P7.
     /\ (bv_unsigned (rnd_w inp sp0) + 16 < 2^64)%Z
     /\ (bv_unsigned (rnd_w inp sp0) mod 8 = 0)%Z.
   Proof.
-    (* see RefStartup4.v:133-151: the VaSize argument was [Sv48] while the only
+    (* see RefStartup4.v:134-152: the VaSize argument was [Sv48] while the only
        launch fact in scope, [Hlau], is stated for the section's [v], so
        [rnd_facts]' fourth premise was undischargeable and its first conjunct
        [valid_stack_top_va Sv48 ...] reached the split as a side goal. *)
-    (* see RefStartup4.v:152-185: a farm round answered that the
+    (* see RefStartup4.v:153-186: a build-cluster round answered that the
        POSITIONAL premise list is wrong ([Hva] met [valid_launch inp]), so the
        premises are discharged BY TYPE, in whatever order [rnd_facts] asks, and
        [cbv zeta in RF] lets the loop see past Section Layout's [Let]s. *)

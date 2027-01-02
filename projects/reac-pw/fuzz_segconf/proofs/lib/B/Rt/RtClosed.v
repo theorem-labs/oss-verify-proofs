@@ -81,14 +81,3 @@ replace SegInstB.pc_memsetA with (pc_asan_memset Tfib_code) by (vm_compute; refl
 exact H.
 Qed.
 End closed.
-
-Print Assumptions seg_set_shadow_00_closed.
-Print Assumptions seg_set_shadow_f5_closed.
-Print Assumptions seg_set_shadow_f8_closed.
-Print Assumptions seg_stack_malloc0_closed.
-Print Assumptions seg_stack_malloc1_closed.
-Print Assumptions seg_stack_malloc3_closed.
-Print Assumptions seg_stack_malloc5_closed.
-Print Assumptions seg_stack_free5_closed.
-Print Assumptions seg_asan_memcpy_closed.
-Print Assumptions seg_asan_memset_closed.

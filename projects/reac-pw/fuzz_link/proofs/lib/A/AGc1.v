@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGc1.v (a working branch, file sha256 a84ec689c6e4; written for cgif_file_fuzzer.asan-ubsan 1c29845fe605) onto libreac/fuzz_decode's asan image (pin 5973b76807d8, unstripped twin 4cb0a852e826); module paths changed, names TfibSyms -> GrantSyms; its 1 image addresses moved by code-verified function pairs (1 port_addr_check 0767e70e074a MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py), and 8 pcs named in comments; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* The can_fill = 0 arm of the frame-generic Allocate walk, g path (n in 49..64512).
    Ported from proofs/cgif/cgif_file_fuzzer/lib/AFhy.v..YFjg.v (cgif_file's released malloc walk, same image): the
    same scripts, with the caller's frame made abstract; the cf = 0 arm reuses the cf = 1 tail after 0x32b90.
@@ -179,6 +181,8 @@ unfold w64; unfold SSLOTv in *; numconst; rewrite !unsigned_lit_small by zlia; z
 change (2 ^ 3) with 8; zcanon_simp; zlia ];
 cbn [ss_pc ss_regs ss_mem ss_resv ss_facts sr_set] in HS.
 (* can_fill (atom 15) is tested at 0x32b58; this is the cf = 0 arm (AGi0.st_V0), which jumps to 0x32b90. *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma seg2cf0_even : getr regs0 15 = w64 0 -> n mod 8 = 0 -> forall z W0 c, at_S2 false SS_Se z W0 c -> SRr tfibsegs W0 c (at_RET0 false z).
 Proof.
 intros Hcf0 H8 z W0 c (-> & ms & mat & En & mem2 & -> & HEn & HS & HDP & PRD2 & EQD & M0 & PRS & SRZ & PBV). pose proof Hwx_tfa as Hwx.

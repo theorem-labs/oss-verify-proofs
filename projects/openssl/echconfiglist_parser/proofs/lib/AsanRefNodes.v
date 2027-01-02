@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the RomBase.sys_rob premise on rz_alt3; munmap cuts vm_maps with maps_subtract; brk grants as page ranges and the page-granular brk budget; place_declined_b on the noaccess mmap, whose outcome is linux_place_is; the mprotect vDSO/vvar gate; grant_ok_na_pin_of_grant_ok re-proved). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -313,7 +314,7 @@ Proof.
      and MmapSim.v:189-192's place_ok is a DIFFERENT four-conjunct definition that
      grant_ok never calls, so `unfold place_ok in H` was always a no-op.
 
-     WHAT THE PROBE SHOWED (a farm round of a probe
+     WHAT THE PROBE SHOWED (a build-cluster round of a probe
      tree that was NEVER MERGED; it printed both sides and then still ran the
      failing tactic, so the round stayed a FAIL and nothing was claimed).  After
      `rewrite !andb_true_iff in H |- *`:
@@ -391,14 +392,14 @@ Proof.
   rewrite in_arg0_si, in_arg1_si, in_arg2_si, in_arg3_sys_input, in_arg4_sys_input, in_arg5_sys_input.
   rewrite (mmap_noaccess_outcome _ _ _ _ _ _ _ model o); rewrite ?H2, ?H3, ?H5;
     [| vm_compute; reflexivity | vm_compute; reflexivity | exact E1 | vm_compute; reflexivity | vm_compute; reflexivity | exact Hdecl].
-  (* THE RHS IS THE MODEL'S OWN PREDICATE; the AllocNodes.v:206 twin carries the same note.
+  (* THE RHS IS THE MODEL'S OWN PREDICATE; the AllocNodes.v:216 twin carries the same note.
      RelSpec.v:488-490 puts exactly ONE atom on this iff's left at #38 - [linux_place_is] -
      where the released model exposed four hygiene conjuncts.  Three candidates, only the
      third both true and provable:
        grant_ok_na_pin (the four)   BACKWARD FALSE - four hygiene conditions do not single
          out the address Linux's search returns, so no tactic exists for that bullet;
        grant_ok (placement + four + budget)   FORWARD UNPROVABLE - measured,
-         a farm round reached
+         a build-cluster round reached
            Unable to unify "true" with "true && true && true && true && true &&
             (vm_backing_used model + nZ <=? vm_limit (m_vmmaps model))"
          after [linux_place_is_admissible] applied and all five rewrites fired: grant_ok has
@@ -615,7 +616,7 @@ Proof.
      there, which is why [Hlive] no longer rewrites.  Body taken verbatim from the
      MODEL's own #38 text of this very lemma, 75d69e0079f9
      theories/Common/RefNodes.v:721-747: same name, and its statement at :721-729 is
-     character-identical to :593-601 here, so this is the model donor rather than a
+     character-identical to :597-605 here, so this is the model donor rather than a
      sibling adaptation.  Exactly two tactic lines differ from the released body. *)
   unfold Mmap.brk_grow_ok, Mmap.brk_budget_ok, Mmap.brk_grow_bytes.
   fold h. fold b. rewrite Hureq.

@@ -1,8 +1,8 @@
 (* fuzz_preset, image A' (asan, #102 pin 1be0f53d96cb9d6c, unstripped twin bff8519bbe3ea0e4): check_round_trip's
    contract AT THE D2p INSTANCE. rule 24: proves no function (kind: statement text, the instance corollary of
    Crt102Top.crt102_top_TfibA).
-   THE STATEMENT of crt102_top_TfibA_inst is the body of txt_check_round_trip_A (lib/A/PresetD2pAPf.v:128-130), the
-   text of the premise H_txt_check_round_trip_A (:267-268), at the binding lib/A/Prog/Ent102DrvTopA.v gives the D2p
+   THE STATEMENT of crt102_top_TfibA_inst is the body of txt_check_round_trip_A (lib/A/PresetD2pAPf.v:129-131), the
+   text of the premise H_txt_check_round_trip_A (:279-280), at the binding lib/A/Prog/Ent102DrvTopA.v gives the D2p
    Variables: a_mod_at := Ent102InstA.ia_mod_at, a_stamp := Ent102InstA.ia_stamp. Given the carried item below, the
    premise can cite it directly: `fun rc fx => crt102_top_TfibA_inst (rc := rc) .. fx` has the type
    `txt_check_round_trip_A fx rc ia_mod_at ia_stamp` by unfolding txt_check_round_trip_A. This file does not Require
@@ -68,14 +68,14 @@
    THE SECOND ALLOCATOR'S ROWS, each at the instance and every float state, are cited BY NAME (no Section hypothesis):
      malloc's keep row (cti_amalloc) CfMallocKeepA.amalloc_realizes_cf_keep_closed_A, free's primed keep row
      (cti_afree) CfFreeKeepA.afree_realizes_cf_rh_keep_A, realloc's keep _k row (cti_areal)
-     AllocAssembleA.arealloc_realizes_cf_A (AllocAssembleA.v:60), realloc(NULL)'s keep row (cti_arealn)
-     AllocAssembleA.arealloc_null_realizes_cf_A (:93). The driver states the first three as its premises of the same
-     names (Ent102DrvTopA3.v:426-431, :443-446); D2p states malloc and free as its premises H_amalloc_realizes_cf_A /
-     H_afree_realizes_cf_A (PresetD2pAPf.v:222-225; its malloc row at the entry float state only).
+     AllocAssembleA.arealloc_realizes_cf_A (AllocAssembleA.v:61), realloc(NULL)'s keep row (cti_arealn)
+     AllocAssembleA.arealloc_null_realizes_cf_A (:94). The driver states the first three as its premises of the same
+     names (Ent102DrvTopA3.v:428-433, :445-448); D2p states malloc and free as its premises H_amalloc_realizes_cf_A /
+     H_afree_realizes_cf_A (PresetD2pAPf.v:223-226; its malloc row at the entry float state only).
    CARRIED (Section hypothesis below), at the instance, at CTX0 := iface_ctx0 and every float state:
      H_txt_tx_value_A tx_value: written as the D2p record writes its texts (owner: the tx rows' owner). On this head,
        no theorem in lib/A concludes PRH_FnTx.ttx_value_specX (the text, PRH_FnTx.v:975; elsewhere it is
-       a premise, e.g. TXVAL of Rtt102InstA.v:195, or a check); the one walk here is image B's BTxValue.tx_value_B_holds (lib/B/Prog/BTxValue.v:5888).
+       a premise, e.g. TXVAL of Rtt102InstA.v:195, or a check); the one walk here is image B's BTxValue.tx_value_B_holds (lib/B/Prog/BTxValue.v:5918).
    Image-side modules are cited FULLY QUALIFIED. The numerals in the code are the ones the restated texts carry:
    ASM3's frame class 3, ASFX's flag value 0 and address range 0 .. 2 ^ 64, SETSH's shadow value 245, the newline
    literal's length 1 (Rtt102InstA.v's LITNL); in the realloc walk's copied stand-ins the listing atoms 13 / 14
@@ -189,6 +189,8 @@ Module AAA := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.AllocAssembleA.
 Module CFK := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.CfFreeKeepA.
 Module CMK := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.CfMallocKeepA.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* the strlen trampoline of CfImg_A is the listing's __wrap_strlen (closed computation) *)
 Lemma cti_strlen_pc : A_prog_sigma AS___wrap_strlen = @cf_pc_strlen CfImg_A.
 Proof. vm_compute. reflexivity. Qed.
@@ -847,4 +849,3 @@ Check @crt102_top_TfibA_inst.
 About crt102_top_TfibA_inst.
 Set Printing Notations.
 Unset Printing Implicit.
-Print Assumptions crt102_top_TfibA_inst.

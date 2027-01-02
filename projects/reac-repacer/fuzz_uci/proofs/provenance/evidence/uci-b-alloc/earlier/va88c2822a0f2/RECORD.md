@@ -41,7 +41,7 @@ All of these are on `toolchain/allowed-axioms.txt`.
 
 ## Method
 
-This is the method of the image-B donor survey (repacer/B-DONORS.md): its "Method" section (lines 5-18) and its
+This is the method of the image-B donor survey (a working note, not in this delivery): its "Method" section (lines 5-18) and its
 fuzz_wire `__asan_memmove` section (lines 254-280). bytecmp is switched to 1480ca2faea0 the same way as in the
 UCI-B-MEMCPY record (`proofs/reac-repacer/fuzz_uci/provenance/evidence/uci-b-memcpy/RECORD.md`,
 "Donor byte compare"): only `drvcmp.py`'s bytecmp file changes, and every tool that loads drvcmp.py follows it.
@@ -176,7 +176,7 @@ The four pair maps are identical, because asan's allocator start-up pulls in the
   pc-relative (12823 + 159 = 12982), and its 8 UNMEASURED functions become EQUAL-mod-pcrel. Nothing else changes.
 - **The 14 "other" rows** are all real 0 and all EQUAL-mod-pcrel under 1480ca2faea0. Each is a function whose
   pc-relative target is a jump table or a constant pool longer than 8 bytes, which paircl cannot pair without symbols.
-  They are the same 14 names as the known-equal pcap control of the image-B donor survey (repacer/B-DONORS.md line
+  They are the same 14 names as the known-equal pcap control of the image-B donor survey (a working note, not in this delivery, line
   265) and as the identity control below.
 - **The symbolic `tcmp`** flags 3 functions: GetHandleSignalMode +0x24, SignalContext::Describe +0x1c and
   `__synccall` +0x54. All 3 are in the jtcheck set.
@@ -191,7 +191,7 @@ The four pair maps are identical, because asan's allocator start-up pulls in the
 - **The 3 "other" rows (1480ca2faea0)** are the target-differ rows GetHandleSignalMode, SignalContext::Describe and
   `__synccall`. These are the same 3 that the UCI-B-MEMCPY record found and resolved in the same image pair.
 - **7daa0e2a03d9's 11** are these 3 plus 8 UNMEASURED members. They are the 11 jump/constant-table members that
-  B-DONORS.md lists for uci against identity B (its line 14, and the table rows of lines 61-73).
+  a working note, not in this delivery lists for uci against identity B (its line 14, and the table rows of lines 61-73).
 - **Subset:** the 784 by-name members are a subset of the 825 target-paired ones. The 41 extra are address-taken
   functions that paircl follows and closure.py does not (for example `__lsan::LockAllocator`, `__asan::AsanDie`,
   `asan_atexit`).
@@ -223,7 +223,7 @@ unmeasured word.
 
 **(a) Known-equal, identity B** (`roots.tsv` U:I rows, `closure-uci-identity.out`, `ctl-pairtable-*-identity.out`, `ctl-pairs-*-identity.tsv`, `ctl-jtcheck-uci-identity.out`):
 
-- **Roots:** the uci-vs-identity-B rows reproduce B-DONORS.md exactly:
+- **Roots:** the uci-vs-identity-B rows reproduce a working note, not in this delivery exactly:
   - `__interceptor_trampoline_free` EQUAL 0 (line 40);
   - `___interceptor_free` EQUAL-mod-pcrel 3 (line 41);
   - `__interceptor_trampoline_malloc` EQUAL 0 (line 44);
@@ -233,7 +233,7 @@ unmeasured word.
   - 825 paired, 184 EQUAL, 627 EQUAL-mod-pcrel, other 14 (the same 14 names), 0 conflicts;
   - real 0, unmeasured 0 [159];
   - 825 / 825 name matches.
-- **jtcheck:** the 11 uci rows of the donor survey's jtcheck run (repacer/B-DONORS.md line 14) come back 0 / 0.
+- **jtcheck:** the 11 uci rows of the donor survey's jtcheck run (a working note, not in this delivery, line 14) come back 0 / 0.
   parseCIE shows the same `bound()` row as against grant.
 - **Conclusion:** against grant B the method gives the same result as against a donor already known to be equal.
 
@@ -315,9 +315,9 @@ pairs are covered by drvcmp's `tcmp`: the 3 `(section)` rows in the "Closure" se
 ## Limits
 
 - **Code only.** The 97 register-indirect call sites in the closure take their targets from data, and paircl skips
-  `.got` / `.data` / `.data.rel.ro` cells. Neither is covered by a code comparison (B-DONORS.md line 251).
+  `.got` / `.data` / `.data.rel.ro` cells. Neither is covered by a code comparison (a working note, not in this delivery, line 251).
 - **Not a proof of context.** "Same code" does not say that grant's released walks prove the chain in the call
-  contexts uci B needs (B-DONORS.md line 18).
+  contexts uci B needs (a working note, not in this delivery, line 18).
 
 ## Files (all in `commit/`)
 

@@ -40,6 +40,10 @@
    (lane StackDrv: the loop's invariant, carried by every prefix leaf, seeded at main by the start-up lane's
    stack_up_main_W1_B over the kit's argH0; lib/AU/PresetD1pBPfC.v H_stackup_main_B_holds). No premise remains for it. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the start-up certificate per CONFIG_RSEQ flag with states computed in the build). *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: two commands that only wrote text are taken out; other line numbers in 1 comment.
+   *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
@@ -113,7 +117,7 @@ Proof. unfold iface_room_np_tail, np_live_B. exact CfRoomLivePreset.room_live_np
       L := B_prog_listing, PA := PI_prog_B, B := TfibB, ARx := iface_ARx, the sink head and the context iface_ctx0), for
       the ten callees whose walk is not in this tree at the record's form (four of them, read_members, fuzz_alloc_ran_out,
       fuzz_alloc_ran_out_reset and fuzz_alloc_most, are proved in part A0); and check_reject_clean's two premises
-      (CrcBInstLive.v :45-46) in the walk's own words, both proved in part A0. *)
+      (CrcBInstLive.v :47-48) in the walk's own words, both proved in part A0. *)
 Definition txt_check_no_overread_B (fx : YK11.FPState) (rc : YM05.RunCeil) : Prop :=
   @PRH_FnCheck.tcheck_no_overread_specX fx rc CfImg_B CfParams_preset PresetCfnB.preset_prh_img (@PRH_Base.prh_room_live_a8 CfParams_preset) B_prog_listing (@PI_prog_B rc) TfibB
     (@PresetCfnB.iface_ARx rc B_prog_listing (@PI_prog_B rc) CfImg_B TfibB) PresetCfnB.preset_sink_head PresetCfnB.iface_ctx0.
@@ -144,7 +148,7 @@ Definition txt_fuzz_alloc_most_B (fx : YK11.FPState) (rc : YM05.RunCeil) : Prop 
 Definition txt_fuzz_alloc_ran_out_B (fx : YK11.FPState) (rc : YM05.RunCeil) : Prop :=
   @PRH_FnAlloc.tfuzz_alloc_ran_out_specX fx rc CfParams_preset PresetCfnB.preset_prh_img (@PRH_Base.prh_room_live_a8 CfParams_preset) B_prog_listing (@PI_prog_B rc) TfibB
     (@PresetCfnB.iface_ARx rc B_prog_listing (@PI_prog_B rc) CfImg_B TfibB) PresetCfnB.preset_sink_head.
-(* check_reject_clean's walk at the record's relation (CrcBInstLive.v :44-48): the bcmp wrapper's memnorm-keeping
+(* check_reject_clean's walk at the record's relation (CrcBInstLive.v :47-51): the bcmp wrapper's memnorm-keeping
    contract (BCMP B') and the image's shadow visibility *)
 Definition crc_bcmp_B (fx : YK11.FPState) (rc : YM05.RunCeil) : Prop :=
   YGcallMxmn.abcmp_realizes_xm (fx := fx) (@YC4aP.pa_segs rc B_prog_listing (@PI_prog_B rc)) TfibB
@@ -401,8 +405,6 @@ exact (TFIB_T_room_all_B_of_slot tfib_startup_T1_B_at_HS
   PresetD1sitesBIPf.tfib_exit_site_cf_B_holds univ_closure_TfibB_B
   np_live_B np_live_init_B np_live_step_B np_live_tail_B sm' XM' XN' PR' SLOT).
 Qed.
-Print Assumptions TFIB_T_closed_B_holds.
-Print Assumptions TFIB_T_room_all_B_closed_stmt_holds.
 End closed.
 
 (* the elaborated statement of the closed top: its Section names are now its binders (rule 17:10Z: printed with

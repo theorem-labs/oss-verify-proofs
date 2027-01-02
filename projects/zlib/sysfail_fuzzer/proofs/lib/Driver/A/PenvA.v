@@ -1,0 +1,239 @@
+(* Machine-generated data computed from the task's compiled program image. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Image.
+From Stdlib Require Import ZArith List.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require Import Prelim.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Mem SysStep Arr.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common Require Import F_fmt_fp_lib.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.PrintfL Require Import Printf_fmts Printf_zfmts.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require Import StdioFiles Stdio_kit.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA Require Import Shadow ExecF.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Callee6a CalleeF6a.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import DASImg.
+Import ListNotations.
+Open Scope Z_scope.
+
+Local Notation mem := (word -> option byte).
+
+Definition astr_memA (m : mem) (a : Z) (s : list Z) : Prop :=
+  bytes_at psegsAS m a (zb s ++ [Z_to_bv 8 0]) /\ Forall (fun c => 0 < c < 256) s
+  /\ 65536 <= a /\ a + zlength s + 8 <= AddrAS.f__start
+  /\ unpoisoned m a (a + zlength s + 1) /\ Callee6a.asan_win m a (zlength s + 1).
+
+Definition A_SPINE_STRS : list (Z * list Z) :=
+  [ (AddrAS.d_dsl____str__1, removelast FMT_summary); (AddrAS.d_dsl____str__2, [122; 108; 105; 98; 45; 115; 121; 115; 102; 97; 105; 108]);
+    (AddrAS.d_dsl____str__3, removelast FMT_expect_short); (AddrAS.d_dsl____str__4, removelast FMT_allocs);
+    (AddrAS.d_dsl____str__5, removelast FMT_expect_digest_short); (AddrAS.d_dsl____str__6, removelast FMT_expect_digest);
+    (AddrAS.d_dsl____str__7, [112; 97; 115; 115]); (AddrAS.d_dsl____str__8, [70; 65; 73; 76]);
+    (AddrAS.d_dsl____str__9, removelast FMT_expect_count_short); (AddrAS.d_dsl____str__10, removelast FMT_expect_count_unknown);
+    (AddrAS.d_dsl____str__11, removelast FMT_expect_count); (AddrAS.d_dsl____str__12, removelast FMT_expect_last_short);
+    (AddrAS.d_dsl____str__13, removelast FMT_expect_last_unknown); (AddrAS.d_dsl____str__14, removelast FMT_expect_last);
+    (AddrAS.d_dsl____str__15, removelast FMT_expect_live_short); (AddrAS.d_dsl____str__16, removelast FMT_expect_live_range);
+    (AddrAS.d_dsl____str__17, removelast FMT_expect_live); (AddrAS.d_dsl____str__18, removelast FMT_expect_slot_short);
+    (AddrAS.d___str__19, removelast FMT_expect_slot_range); (AddrAS.d___str__20, removelast FMT_expect_slot);
+    (AddrAS.d___str__21, removelast FMT_expect_obj_short); (AddrAS.d___str__22, removelast FMT_expect_obj_range);
+    (AddrAS.d___str__23, removelast FMT_expect_obj_dead); (AddrAS.d___str__24, removelast FMT_expect_obj_kind);
+    (AddrAS.d___str__25, removelast FMT_expect_obj_unsupported); (AddrAS.d___str__26, removelast FMT_expect_obj);
+    (AddrAS.d___str__27, [32; 116; 114; 117; 110; 99]); (AddrAS.d___str__28, []);
+    (AddrAS.d___str__29, removelast FMT_expect_alloc_short); (AddrAS.d___str__30, removelast FMT_expect_alloc);
+    (AddrAS.d___str__31, removelast FMT_expect_unknown); (AddrAS.d___str__32, removelast FMT_snap_digest);
+    (AddrAS.d___str__33, removelast FMT_snap_slot_noser); (AddrAS.d___str__34, removelast FMT_snap_slot);
+    (AddrAS.d___str__35, removelast FMT_expect_unreached);
+
+    (AddrAS.d___str__37, [105; 110; 102; 111; 32; 102; 108; 97; 103; 115; 61; 37; 48; 56; 108; 120; 32; 99; 98; 111; 117; 110; 100; 61; 37; 108; 117; 10]);
+    (AddrAS.d___str__38, removelast ZW_version);
+
+    (AddrAS.d___str__39, removelast ZF_compress_lvl);
+    (AddrAS.d___str__40, removelast ZW_out);
+    (AddrAS.d___str__41, removelast ZF_rc);
+    (AddrAS.d___str__42, removelast ZF_uncompress_two);
+    (AddrAS.d___str__43, [49; 46; 52]);
+    (AddrAS.d___str__44, removelast ZF_def_new_lvl);
+    (AddrAS.d___str__45, removelast ZF_def_params_lvl);
+    (AddrAS.d___str__46, removelast ZF_def_tune_g);
+    (AddrAS.d___str__47, removelast ZF_def_setdict_n);
+    (AddrAS.d___str__48, removelast ZF_def_getdict_rc);
+    (AddrAS.d___str__49, removelast ZW_dict);
+    (AddrAS.d___str__50, removelast ZF_def_header_wb);
+    (AddrAS.d___str__51, removelast ZF_def_prime_bits);
+    (AddrAS.d___str__52, removelast ZF_def_push_wb);
+    (AddrAS.d___str__53, removelast ZF_def_query_wb);
+    (AddrAS.d___str__54, removelast ZF_def_copy_rc);
+
+    (AddrAS.d___str__55, [100; 101; 102; 95; 114; 101; 115; 101; 116; 32; 114; 99; 61; 37; 100; 32; 97; 100; 108; 101; 114; 61; 37; 48; 56; 108; 120; 10]);
+    (AddrAS.d___str__56, removelast ZF_inf_new_wb);
+    (AddrAS.d___str__57, removelast ZF_inf_reset_which);
+    (AddrAS.d___str__58, removelast ZF_inf_setdict_n);
+    (AddrAS.d___str__59, removelast ZF_inf_getdict_rc);
+    (AddrAS.d___str__60, removelast ZF_inf_header_wb);
+    (AddrAS.d___str__61, removelast ZF_inf_prime_bits);
+    (AddrAS.d___str__63, removelast ZF_inf_push_wb);
+    (AddrAS.d___str__64, [104; 100; 114]);
+
+    (AddrAS.d___str__65, [105; 110; 102; 95; 113; 117; 101; 114; 121; 32; 109; 97; 114; 107; 61; 37; 108; 100; 10]);
+
+    (AddrAS.d___str__66, [105; 110; 102; 95; 115; 121; 110; 99; 32; 105; 110; 61; 37; 108; 117; 32; 114; 99; 61; 37; 100; 32; 108; 101; 102; 116; 61; 37; 108; 117; 32; 116; 105; 110; 61; 37; 108; 117; 10]);
+    (AddrAS.d___str__67, removelast ZF_inf_copy_rc);
+    (AddrAS.d___str__68, removelast ZF_inf_back_init_wb);
+    (AddrAS.d___str__69, removelast ZF_inf_back_wb);
+    (AddrAS.d___str__70, removelast ZF_outn);
+    (AddrAS.d___str__71, removelast ZF_end_kind);
+    (AddrAS.d___str__72, [100; 101; 102]);
+    (AddrAS.d___str__73, [105; 110; 102]);
+    (AddrAS.d___str__74, removelast ZF_checksum_n);
+    (AddrAS.d___str__75, removelast ZF_adler_z);
+    (AddrAS.d___str__76, removelast ZF_crc_z);
+    (AddrAS.d___str__77, removelast ZF_mutate_kind);
+    (AddrAS.d___str__78, [122; 98; 117; 102]);
+    (AddrAS.d___str__79, [114; 97; 119]);
+    (AddrAS.d___str__183, [37; 115; 32; 114; 99; 61; 37; 100; 32; 110; 61; 37; 108; 117; 32; 104; 61; 37; 48; 49; 54; 108; 108; 120; 10]);
+    (AddrAS.d___str__122, removelast ZW_msg);
+    (AddrAS.d___str__184, removelast ZF_msg_none);
+    (AddrAS.d___str__185, removelast ZF_want_def_lvl);
+    (AddrAS.d___str__134, [100; 101; 102; 95; 112; 117; 115; 104]);
+    (AddrAS.d___str__144, [105; 110; 102; 95; 112; 117; 115; 104]);
+    (AddrAS.d___str__186, removelast ZF_tin);
+    (AddrAS.d___str__187, removelast ZF_want_inf_wb);
+    (AddrAS.d___str__188, removelast ZF_done);
+    (AddrAS.d___str__189, removelast ZW_hdr_extra);
+    (AddrAS.d___str__190, removelast ZW_hdr_name);
+    (AddrAS.d___str__191, removelast ZW_hdr_comm);
+    (AddrAS.a_printf_core_3, [45; 43; 32; 32; 32; 48; 88; 48; 120]);
+     
+    (AddrAS.d___str__135, [100; 101; 102; 95; 113; 117; 101; 114; 121]);
+    (AddrAS.d___str__136, [100; 101; 102; 95; 99; 111; 112; 121]);
+    (AddrAS.d___str__137, [100; 101; 102; 95; 114; 101; 115; 101; 116]);
+    (AddrAS.d___str__138, [105; 110; 102; 95; 110; 101; 119]);
+    (AddrAS.d___str__139, [105; 110; 102; 95; 114; 101; 115; 101; 116]);
+    (AddrAS.d___str__140, [105; 110; 102; 95; 115; 101; 116; 100; 105; 99; 116]);
+    (AddrAS.d___str__141, [105; 110; 102; 95; 103; 101; 116; 100; 105; 99; 116]);
+    (AddrAS.d___str__142, [105; 110; 102; 95; 104; 101; 97; 100; 101; 114]);
+    (AddrAS.d___str__143, [105; 110; 102; 95; 112; 114; 105; 109; 101]);
+    (AddrAS.d___str__145, [105; 110; 102; 95; 113; 117; 101; 114; 121]);
+    (AddrAS.d___str__146, [105; 110; 102; 95; 115; 121; 110; 99]);
+    (AddrAS.d___str__147, [105; 110; 102; 95; 99; 111; 112; 121]);
+    (AddrAS.d___str__148, [105; 110; 102; 95; 98; 97; 99; 107]);
+    (AddrAS.d___str__149, [101; 110; 100]);
+    (AddrAS.d___str__150, [99; 104; 101; 99; 107; 115; 117; 109]);
+    (AddrAS.d___str__151, [109; 117; 116; 97; 116; 101]);
+    (AddrAS.d___str__80, [115; 121; 115; 95; 112; 108; 97; 110]);
+    (AddrAS.d___str__152, [102; 105; 108; 101; 95; 115; 101; 116]);
+    (AddrAS.d___str__153, [102; 105; 108; 101; 95; 103; 101; 116]);
+    (AddrAS.d___str__154, [102; 105; 108; 101; 95; 117; 110; 108; 105; 110; 107]);
+    (AddrAS.d___str__155, [115; 121; 115; 95; 115; 116; 97; 116]);
+    (AddrAS.d___str__156, [102; 100; 95; 111; 112; 101; 110]);
+    (AddrAS.d___str__157, [102; 100; 95; 99; 108; 111; 115; 101]);
+    (AddrAS.d___str__158, [103; 122; 95; 111; 112; 101; 110]);
+    (AddrAS.d___str__159, [103; 122; 95; 100; 111; 112; 101; 110]);
+    (AddrAS.d___str__160, [103; 122; 95; 98; 117; 102; 102; 101; 114]);
+    (AddrAS.d___str__161, [103; 122; 95; 115; 101; 116; 112; 97; 114; 97; 109; 115]);
+    (AddrAS.d___str__162, [103; 122; 95; 114; 101; 97; 100]);
+    (AddrAS.d___str__163, [103; 122; 95; 102; 114; 101; 97; 100]);
+    (AddrAS.d___str__164, [103; 122; 95; 103; 101; 116; 99]);
+    (AddrAS.d___str__165, [103; 122; 95; 117; 110; 103; 101; 116; 99]);
+    (AddrAS.d___str__166, [103; 122; 95; 103; 101; 116; 115]);
+    (AddrAS.d___str__167, [103; 122; 95; 119; 114; 105; 116; 101]);
+    (AddrAS.d___str__168, [103; 122; 95; 102; 119; 114; 105; 116; 101]);
+    (AddrAS.d___str__169, [103; 122; 95; 112; 117; 116; 99]);
+    (AddrAS.d___str__170, [103; 122; 95; 112; 117; 116; 115]);
+    (AddrAS.d___str__171, [103; 122; 95; 112; 114; 105; 110; 116; 102]);
+    (AddrAS.d___str__172, [103; 122; 95; 102; 108; 117; 115; 104]);
+    (AddrAS.d___str__173, [103; 122; 95; 115; 101; 101; 107]);
+    (AddrAS.d___str__174, [103; 122; 95; 114; 101; 119; 105; 110; 100]);
+    (AddrAS.d___str__175, [103; 122; 95; 116; 101; 108; 108]);
+    (AddrAS.d___str__176, [103; 122; 95; 111; 102; 102; 115; 101; 116]);
+    (AddrAS.d___str__177, [103; 122; 95; 101; 111; 102]);
+    (AddrAS.d___str__178, [103; 122; 95; 100; 105; 114; 101; 99; 116]);
+    (AddrAS.d___str__179, [103; 122; 95; 99; 108; 101; 97; 114; 101; 114; 114]);
+    (AddrAS.d___str__180, [103; 122; 95; 101; 114; 114; 111; 114]);
+    (AddrAS.d___str__181, [103; 122; 95; 99; 108; 111; 115; 101]);
+    (AddrAS.d___str__36, [102; 105; 108; 101; 95; 99; 97; 112; 32; 115; 105; 122; 101; 61; 37; 108; 108; 117; 58; 32; 37; 115; 32; 115; 107; 105; 112; 112; 101; 100; 32; 40; 112; 97; 115; 116; 32; 116; 104; 101; 32; 37; 117; 32; 98; 121; 116; 101; 115; 32; 116; 104; 101; 32; 105; 110; 45; 109; 101; 109; 111; 114; 121; 32; 102; 105; 108; 101; 32; 115; 116; 111; 114; 101; 115; 41; 10]);
+     
+    (AddrAS.d___str__81, [102; 105; 108; 101; 95; 115; 101; 116; 32; 115; 114; 99; 61; 37; 117; 32; 115; 105; 122; 101; 61; 37; 108; 117; 32; 104; 61; 37; 48; 49; 54; 108; 108; 120; 10]);
+    (AddrAS.d___str__82, [102; 105; 108; 101; 95; 103; 101; 116; 32; 112; 114; 101; 115; 101; 110; 116; 61; 37; 100; 32; 115; 105; 122; 101; 61; 37; 108; 117; 10]);
+    (AddrAS.d___str__83, [32; 32; 98; 121; 116; 101; 115]);
+    (AddrAS.d___str__84, [102; 105; 108; 101; 95; 117; 110; 108; 105; 110; 107; 32; 114; 99; 61; 37; 100; 32; 102; 100; 115; 61; 37; 100; 10]);
+    (AddrAS.d___str__85, [115; 121; 115; 95; 115; 116; 97; 116; 32; 112; 114; 101; 115; 101; 110; 116; 61; 37; 100; 32; 115; 105; 122; 101; 61; 37; 108; 117; 32; 104; 61; 37; 48; 49; 54; 108; 108; 120; 32; 102; 100; 115; 61; 37; 100; 32; 99; 97; 108; 108; 115; 61; 114; 37; 117; 47; 119; 37; 117; 47; 115; 37; 117; 47; 111; 37; 117; 47; 99; 37; 117; 47; 102; 37; 117; 10]);
+    (AddrAS.d___str__86, [102; 100; 95; 111; 112; 101; 110; 32; 97; 99; 99; 61; 37; 117; 32; 102; 108; 97; 103; 115; 61; 37; 48; 50; 120; 32; 102; 100; 61; 37; 100; 32; 101; 114; 114; 61; 37; 100; 10]);
+    (AddrAS.d___str__87, [102; 100; 95; 99; 108; 111; 115; 101; 32; 102; 100; 61; 37; 100; 32; 114; 99; 61; 37; 100; 32; 101; 114; 114; 61; 37; 100; 10]);
+    (AddrAS.d___str__89, [103; 122; 95; 100; 111; 112; 101; 110; 32; 115; 114; 99; 61; 37; 117; 32; 102; 100; 61; 37; 100; 32; 109; 111; 100; 101; 61; 37; 115; 32; 111; 107; 61; 37; 100; 10]);
+    (AddrAS.d___str__90, [103; 122; 95; 98; 117; 102; 102; 101; 114; 32; 115; 105; 122; 101; 61; 37; 117; 32; 114; 99; 61; 37; 100; 32; 101; 114; 114; 61; 37; 100; 10]);
+    (AddrAS.d___str__96, [103; 122; 95; 117; 110; 103; 101; 116; 99; 32; 99; 61; 37; 100; 32; 114; 99; 61; 37; 100; 32; 101; 114; 114; 61; 37; 100; 10]);
+    (AddrAS.d___str__99, [103; 122; 95; 119; 114; 105; 116; 101; 32; 110; 61; 37; 108; 117; 32; 115; 101; 110; 116; 61; 37; 100; 32; 114; 99; 61; 37; 100; 32; 101; 114; 114; 61; 37; 100; 10]);
+    (AddrAS.d___str__101, [103; 122; 95; 112; 117; 116; 99; 32; 99; 61; 37; 100; 32; 114; 99; 61; 37; 100; 32; 101; 114; 114; 61; 37; 100; 10]);
+    (AddrAS.d___str__102, [103; 122; 95; 112; 117; 116; 115; 32; 110; 61; 37; 108; 117; 32; 114; 99; 61; 37; 100; 32; 101; 114; 114; 61; 37; 100; 10]);
+    (AddrAS.d___str__113, [103; 122; 95; 102; 108; 117; 115; 104; 32; 102; 108; 61; 37; 100; 32; 114; 99; 61; 37; 100; 32; 101; 114; 114; 61; 37; 100; 10]);
+    (AddrAS.d___str__114, [103; 122; 95; 115; 101; 101; 107; 32; 119; 104; 101; 110; 99; 101; 61; 37; 100; 32; 111; 102; 102; 61; 37; 108; 108; 100; 32; 114; 99; 61; 37; 108; 108; 100; 32; 101; 114; 114; 61; 37; 100; 10]);
+    (AddrAS.d___str__115, [103; 122; 95; 114; 101; 119; 105; 110; 100; 32; 114; 99; 61; 37; 100; 32; 101; 114; 114; 61; 37; 100; 10]);
+    (AddrAS.d___str__116, [103; 122; 95; 116; 101; 108; 108; 32; 114; 99; 61; 37; 108; 108; 100; 10]);
+    (AddrAS.d___str__117, [103; 122; 95; 111; 102; 102; 115; 101; 116; 32; 114; 99; 61; 37; 108; 108; 100; 32; 101; 114; 114; 61; 37; 100; 10]);
+    (AddrAS.d___str__118, [103; 122; 95; 101; 111; 102; 32; 114; 99; 61; 37; 100; 10]);
+    (AddrAS.d___str__119, [103; 122; 95; 100; 105; 114; 101; 99; 116; 32; 114; 99; 61; 37; 100; 32; 101; 114; 114; 61; 37; 100; 10]);
+    (AddrAS.d___str__120, [103; 122; 95; 99; 108; 101; 97; 114; 101; 114; 114; 32; 101; 114; 114; 61; 37; 100; 32; 101; 111; 102; 61; 37; 100; 10]) ].
+
+Definition penvA_m (m : mem) : Prop :=
+  ashenv m /\ (exists canary, ssp_cells m canary) /\ rclean m RBstdout
+  /\ Forall (fun p => astr_memA m (fst p) (snd p)) A_SPINE_STRS.
+
+Definition penvA_rng (RNG : footprint) : Prop :=
+  rrng RNG RBstdout /\ Forall (fun p => CalleeF6a.win_shad_rng RNG (fst p) (zlength (snd p) + 1)) A_SPINE_STRS.
+
+Definition penvA (RNG : footprint) (m : mem) : Prop := penvA_m m /\ penvA_rng RNG.
+
+
+
+Definition spine_row_img_ok (q : Z * list Z) : bool :=
+  match OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Image.image_bytes OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.DASImg.psegsAS (fst q) (S (length (snd q))) with
+  | Some bs => Nat.eqb (length bs) (S (length (snd q)))
+               && forallb (fun p : byte * Z => Z.eqb (bv_unsigned (fst p)) (snd p)) (combine bs (snd q ++ (0%Z :: nil)))
+  | None => false
+  end.
+Definition spine_row_static_ok (q : Z * list Z) : bool :=
+  forallb (fun c : Z => Z.ltb 0 c && Z.ltb c 256) (snd q)
+  && Z.leb 65536 (fst q)
+  && Z.leb (fst q + zlength (snd q) + 8) AddrAS.f__start.
+Example A_SPINE_STRS_img_ok : forallb spine_row_img_ok A_SPINE_STRS = true.
+Proof. vm_compute. reflexivity. Qed.
+Example A_SPINE_STRS_static_ok : forallb spine_row_static_ok A_SPINE_STRS = true.
+Proof. vm_compute. reflexivity. Qed.
+Example A_SPINE_STRS_rows : length A_SPINE_STRS = 159%nat.
+Proof. vm_compute. reflexivity. Qed.
+
+
+
+Definition astr_imgA (m : mem) (a : Z) (s : list Z) : Prop :=
+  bytes_at psegsAS m a (zb s ++ [Z_to_bv 8 0]) /\ Forall (fun c => 0 < c < 256) s
+  /\ 65536 <= a /\ a + zlength s + 8 <= AddrAS.f__start.
+Lemma astr_memA_imgA : forall (m : mem) (a : Z) (s : list Z), astr_memA m a s -> astr_imgA m a s.
+Proof.
+  intros m a s H. unfold astr_memA in H. destruct H as (H1 & H2 & H3 & H4 & _).
+  unfold astr_imgA. exact (conj H1 (conj H2 (conj H3 H4))).
+Qed.
+Definition spine_row_ro_ok (q : Z * list Z) : bool :=
+  OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Image.ro_bytes_b psegsAS (fst q) (zb (snd q) ++ [Z_to_bv 8 0])
+  && Z.leb 0 (fst q)
+  && Z.leb (fst q + Z.of_nat (length (zb (snd q) ++ [Z_to_bv 8 0]))) (2^64).
+Example A_SPINE_STRS_ro_ok : forallb spine_row_ro_ok A_SPINE_STRS = true.
+Proof. vm_compute. reflexivity. Qed.
+Lemma A_SPINE_STRS_imgA : forall m : mem, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Mem.mem_inv psegsAS m ->
+  Forall (fun p => astr_imgA m (fst p) (snd p)) A_SPINE_STRS.
+Proof.
+  intros m Hinv. apply Forall_forall. intros p Hp.
+  pose proof (proj1 (forallb_forall _ _) A_SPINE_STRS_ro_ok p Hp) as H1.
+  pose proof (proj1 (forallb_forall _ _) A_SPINE_STRS_static_ok p Hp) as H2.
+  unfold spine_row_ro_ok in H1. unfold spine_row_static_ok in H2.
+  apply andb_prop in H1. destruct H1 as [H1 H1c]. apply andb_prop in H1. destruct H1 as [H1a H1b].
+  apply andb_prop in H2. destruct H2 as [H2 H2c]. apply andb_prop in H2. destruct H2 as [H2a H2b].
+  apply Z.leb_le in H1b. apply Z.leb_le in H1c. apply Z.leb_le in H2b. apply Z.leb_le in H2c.
+  unfold astr_imgA. refine (conj _ (conj _ (conj H2b H2c))).
+  - apply (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Mem.ro_bytes_at psegsAS); [exact Hinv | exact H1b | exact H1c |].
+    apply (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Image.ro_bytes_b_sound psegsAS). exact H1a.
+  - apply Forall_forall. intros c Hc. pose proof (proj1 (forallb_forall _ _) H2a c Hc) as H3.
+    apply andb_prop in H3. destruct H3 as [H3 H4]. apply Z.ltb_lt in H3. apply Z.ltb_lt in H4. split; assumption.
+Qed.
+ 
+Example spine_old_row1_fails : spine_row_img_ok (AddrAS.d_dsl____str__2, [122; 108; 105; 98]%Z) = false.
+Proof. vm_compute. reflexivity. Qed.
+Example spine_old_row1_ro_fails : spine_row_ro_ok (AddrAS.d_dsl____str__2, [122; 108; 105; 98]%Z) = false.
+Proof. vm_compute. reflexivity. Qed.

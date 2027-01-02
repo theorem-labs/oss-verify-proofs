@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10-31: from proofs/plugin-hostd/fuzz_reply/lib/B/ReplyImg_su_printf.v (file sha256 90edc3226891) onto omx-clap-core/fuzz_preset's ASan+UBSan image B' (fuzz_preset.asan-ubsan, pin d663f82d7f48, twin c90d4fa54d43); module paths changed; reply's image-instance names mapped to preset's B' instance (AGif2reply / AImg_reply -> AGif2cgif / AImg_cgif) and its row names to preset's (Reply* -> Preset*, *reply -> *preset); its 2 image numerals moved by symbol from fuzz_reply.asan-ubsan (pin 10ffb5f9202a) to B' (port_addr_check 3d2eee813cce predictions; object addresses written in decimal by the same symbol map), and 9 addresses named in comments; comment references to people and refs dropped; no other numeral changed. *)
-(* Modified by Theorem Labs, 2026-10: start-up row img-su-printf-B (the internal file CF-UNIT-HYPS.md Table 4, line 154,
+(* Modified by Theorem Labs, 2026-10: start-up row img-su-printf-B (the internal working note, not in this delivery, Table 4, line 154,
    "printf callback cell = AppendToErrorMessageBuffer"), at plugin-hostd/fuzz_reply's asan-ubsan image B: in reply B's
    start-up records, each of the 50 hand-off states (YB01.v HS_tfib_list) and the join state (YB03.v JS_tfib_band)
    holds the 8-byte printf-callback cell with the post-init value AppendToErrorMessageBuffer.  The records are the
@@ -40,7 +40,7 @@
    AppendToErrorMessageBuffer row), so the cell and the value are RAW numerals here, read from the ELF as above;
    the only YB1w.v constant on the path is the setter's entry tfib_A_SetPrintfAndReportCallback = 0x685cc.
 
-   cf name: the internal file CF-UNIT-HYPS.md Table 4 has no Definition for "printf callback cell = AppendToErrorMessageBuffer" and the
+   cf name: the internal working note, not in this delivery, Table 4 has no Definition for "printf callback cell = AppendToErrorMessageBuffer" and the
    reply tree carries none, so the statements below are the UNFOLDED text of that row at reply B. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.

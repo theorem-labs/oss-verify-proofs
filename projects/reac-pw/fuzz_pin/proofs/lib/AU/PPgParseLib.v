@@ -17,6 +17,8 @@
    aro_unowned, a constant with the same body, so those two calls take the premise by conversion. Every lemma
    is the A file's, stated over image B's segments. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* Generic lemmas the walk of reac_box_pin_parse (0x80ba4, fuzz_pin.asan-ubsan) uses:
    1. aj_stack_malloc_atS: the call of the side stack for frames (class c), with the state after it a
       set_fs of the state before it, so that the meter does not grow (pp_mo_le_set_fs).
@@ -46,7 +48,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require Import YG0s YI16 YM0
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require YImgTop.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Spec Require Import StrFun.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import AWalkFw0 YCeh YCem.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt Require Import WrapRo StrlenDef.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.Rt.WrapRo A.Rt.StrlenDef.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A Require Import PPgBase PPgWrap.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Prog Require Import pin_spec.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A Require Import PPgCSpec.
@@ -337,7 +339,7 @@ intros b m i Hb Hi _. rewrite Eab2. exact Hb.
 Qed.
 
 (* ============================== 2. the three wrappers ============================== *)
-(* The shape of lib/Reusable/YCbq.v:2262-2310 (aj_bcmp_at). *)
+(* The shape of lib/Reusable/YCbq.v:2263-2311 (aj_bcmp_at). *)
 Lemma aj_strcspn_at : forall pc, astrcspn_realizes segs B pc ->
 forall W regsT memT STK sp0 FP ly S W0 mem md own lyc Sc mdc k x y (str cs : list byte) (o : Z) raw,
 ajournal segs B STK sp0 FP ly S W0 mem md own lyc Sc W memT mdc k ->

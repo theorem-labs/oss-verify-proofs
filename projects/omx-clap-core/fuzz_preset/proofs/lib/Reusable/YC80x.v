@@ -14,12 +14,12 @@
    rule 24: no function proved. rule 24: proves no function (kind: engine lemmas).
    WHY: a walk proves an SRr goal (YA0n.v:36, CPS over srealizes), and SRr does not show the reached state, so
    SRr W c Q -> SRr W c (Q /\ P ..) has no generic proof. The runner reaches every end state through one primitive,
-   YA0n.SRr_msteps (:149), whose continuation receives mkCfg (unrestrict (w_H W) (ms_mem ms) msr') model'.
+   YA0n.SRr_msteps (:153), whose continuation receives mkCfg (unrestrict (w_H W) (ms_mem ms) msr') model'.
    WHAT:
    - Record srr_inv_laws: P survives the three memory changes of one SRr_msteps run: the restriction YK04.mrestrict
      (the ms_mem of YK04.restrict, YK04.v:28), a machine-step run YK0i.msteps, and the merge YK04.munrestrict (the
      ms_mem of YK04.unrestrict, YK04.v:36). srr_inv_laws_true: the trivial P.
-   - SRr_msteps_inv / SRr_step_inv: YA0n.SRr_msteps (:149) / SRr_step (:133, one hand step) with the premise
+   - SRr_msteps_inv / SRr_step_inv: YA0n.SRr_msteps (:153) / SRr_step (:137, one hand step) with the premise
      P (ms_mem ms) and the continuation premise P on the end memory. Each applies the original, it does not re-prove
      it; one step is an msteps run of length one (YK0i.msteps_one), and `change` checks the two memory equalities.
    - No twin of SRr_node / SRr_nodeI (YA0n.v:106-130): P on node_ok's nx i needs P kept by every silent sstep_cfg
@@ -41,6 +41,8 @@
    the step and journal lemmas they rest on. Each plain lemma is its R form at wle (wle_refl / wle_trans); its
    statement is unchanged. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 5 comments. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -66,7 +68,7 @@ Open Scope Z_scope.
 (* Numerals in this file, all as cgif YC80.v / YCbqG.v state them: 64 and 32 (WORD: bit widths), 2 ^ 40 and 2 ^ 64
    (LENGTH: code-span bound, word range), 4 (LENGTH: instruction bytes; text alignment), 0 (DERIVED: listing start offset;
    lower bound). No ADDRESS. *)
-(* Membership of an address in a list of ranges is decidable (in_zr is YG0n.v:197). *)
+(* Membership of an address in a list of ranges is decidable (in_zr is YG0n.v:198). *)
 Lemma Exists_in_zr_dec : forall (R : list (Z * Z)) (a : Z), {Exists (in_zr a) R} + {~ Exists (in_zr a) R}.
 Proof.
 intros R a. apply Exists_dec. intros r. unfold in_zr.
@@ -110,7 +112,7 @@ apply (@sil_msteps segs P PLAW (restrict (w_H W) ms) msr' Hms).
 change (P (YK04.mrestrict (w_H W) (ms_mem ms))).
 apply (@sil_mrestrict segs P PLAW). exact HPm.
 Qed.
-(* YA0n.SRr_msteps (:149) with P on the start memory and P on the end memory. *)
+(* YA0n.SRr_msteps (:153) with P on the start memory and P on the end memory. *)
 Lemma SRr_msteps_inv : forall W ms msr' model Q,
 msteps segs (restrict (w_H W) ms) msr' ->
 P (ms_mem ms) ->
@@ -140,7 +142,7 @@ apply (@sil_msteps segs P PLAW (restrict (w_H W) ms) msr').
 - change (P (YK04.mrestrict (w_H W) (ms_mem ms))).
   apply (@sil_mrestrict segs P PLAW). exact HPm.
 Qed.
-(* YA0n.SRr_step (:133), one hand step, with P on the start memory and P on the end memory. *)
+(* YA0n.SRr_step (:137), one hand step, with P on the start memory and P on the end memory. *)
 Lemma SRr_step_inv : forall W ms msr' model Q,
 ms_svc_pending ms = None ->
 RiscvSemantics.step segs (restrict (w_H W) ms) = MachineOk msr' ->
@@ -196,10 +198,10 @@ destruct (Exists_in_zr_dec PST (bv_unsigned x)) as [Hq|Hq]; [exact Hgr | exact (
 - intros x Hh. unfold memi. destruct (Exists_in_zr_dec PST (bv_unsigned x)) as [Hq|Hq]; [exact (Hhid x Hh) | reflexivity].
 - apply same_but_materialized_refl.
 Qed.
-(* YCbqG.v's ajournal_x_exec (:365) with a write set Wr that may also cover the program's own statics PST: a function's
+(* YCbqG.v's ajournal_x_exec (:1126) with a write set Wr that may also cover the program's own statics PST: a function's
    straight-line code writes its own frame and its statics between two calls. The memory change splits at an
    intermediate memory memi (memc' off PST, memc on PST): memc -> memi is ajournal_x_exec over Wr minus PST, and
-   memi -> memc' is ajournal_x_pst_write (YCbqG.v:403). No premise beyond ajournal_x_exec's and PST_ok. *)
+   memi -> memc' is ajournal_x_pst_write (YCbqG.v:1218). No premise beyond ajournal_x_exec's and PST_ok. *)
 Lemma ajournal_x_exec_mixed : forall STK sp0 FP ly S Hp W mem md own lyc Sc Hpc Wc memc mdc k memc' mdc' (Wr : Z -> Prop),
 ajournal_x segs B PST ARx STK sp0 FP ly S Hp W mem md own lyc Sc Hpc Wc memc mdc k ->
 (forall x : word, ~ Wr (bv_unsigned x) -> mrestrict (w_H Wc) memc' x = mrestrict (w_H Wc) memc x) ->
@@ -240,7 +242,7 @@ Local Notation AJ := (ajournal_x segs B PST ARx).
 Local Notation AJR R := (ajournal_xR segs B PST ARx R).
 Local Notation img_env := (img_env val A_LIM).
 Local Notation st_ok_pi := (st_ok_pi segs val).
-(* cgif YC80.v:53-69 (origin/ossv/recipes) over ajournal_x, Hp after S and Hpc after Sc. *)
+(* cgif YC80.v:53-69 (a working branch) over ajournal_x, Hp after S and Hpc after Sc. *)
 Definition run_post_pi_tok_AJx (W : world segs) (E : env) (K : nat) (Bx : sv) (SH : list shent) (ss : sstate) (st' : shst)
 (r : ptrun_status psym)
 (ms : machine_state) (STK sp0 : Z) (FP : list (Z * Z)) ly S Hp W0 mem md own lyc Sc Hpc (mdc : Model) (k : Z)
@@ -360,7 +362,7 @@ apply (Hk ws (unrestrict (w_H W) (ms_mem ms) msr') (m_vm_materialized model') Hl
 - rewrite Hmm. exact Hfr.
 - rewrite Hmm. exact Hgr.
 Qed.
-(* cgif YC80.v:70-103 (origin/ossv/recipes) over ajournal_x; the journal step is YCbqG.v's ajournal_x_exec, the run
+(* cgif YC80.v:70-103 (a working branch) over ajournal_x; the journal step is YCbqG.v's ajournal_x_exec, the run
    step SRr_msteps_inv. *)
 Lemma SRr_chain_pi_tok_AJx_inv : forall W E K Bx SH ws ss (st' : shst) (r : ptrun_status psym) ms msr' STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc mdc k Q,
 msteps segs (restrict (w_H W) ms) msr' ->
@@ -401,7 +403,7 @@ HE HS Hsh Hchk Hrun Hobl) as (ws & msr' & Hlen & Hms & HE' & HP & Hsh' & _ & Hfr
 eapply (SRr_chain_pi_tok_AJx_invR R Rr Rt); [exact Hms | exact Hlen | exact HE' | | exact Hsh' | exact Hfr | exact HJ | exact HPm | exact Hwr | exact Hk].
 destruct r; cbn [ptok_post] in HP; first [exact HP | destruct HP].
 Qed.
-(* cgif YC80.v:104-122 (origin/ossv/recipes) over ajournal_x. *)
+(* cgif YC80.v:104-122 (a working branch) over ajournal_x. *)
 Lemma SRr_run_pi_tok_AJx_inv : forall W n E K Bx Bspan SH ss st' r ms STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc mdc k Q,
 (A_LIM <= K)%nat -> img_env E ->
 st_ok_pi E ss (restrict (w_H W) ms) ->
@@ -438,7 +440,7 @@ HE HS Hsh Hchk Hrun Hobl) as (ws & msr' & Hlen & Hms & HE' & HP & Hsh' & _ & Hfr
 eapply (SRr_chain_pi_tok_AJx_invR R Rr Rt); [exact Hms | exact Hlen | exact HE' | | exact Hsh' | exact Hfr | exact HJ | exact HPm | exact Hwr | exact Hk].
 destruct r; cbn [ptok_post] in HP; first [exact HP | destruct HP].
 Qed.
-(* cgif YC80.v:123-141 (origin/ossv/recipes) over ajournal_x. *)
+(* cgif YC80.v:123-141 (a working branch) over ajournal_x. *)
 Lemma SRr_run_to_pi_tok_AJx_inv : forall W n stop E K Bx Bspan SH ss st' r ms STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc mdc k Q,
 (A_LIM <= K)%nat -> img_env E ->
 st_ok_pi E ss (restrict (w_H W) ms) ->
@@ -493,7 +495,7 @@ apply (Hk ws (unrestrict (w_H W) (ms_mem ms) msr') (m_vm_materialized model') Hl
 Qed.
 (* Mixed-write twins: the straight-line stretch may write, besides the bytes awr_byte admits (its frame, its own
    blocks), the program's own statics PST. The journal step is ajournal_x_exec_mixed above; otherwise
-   cgif YC80.v:70-141 (origin/ossv/recipes) as the three lemmas above. *)
+   cgif YC80.v:70-141 (a working branch) as the three lemmas above. *)
 Lemma SRr_chain_pi_tok_AJxm_inv : forall W E K Bx SH ws ss (st' : shst) (r : ptrun_status psym) ms msr' STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc mdc k Q,
 msteps segs (restrict (w_H W) ms) msr' ->
 length ws = sh_j st' ->

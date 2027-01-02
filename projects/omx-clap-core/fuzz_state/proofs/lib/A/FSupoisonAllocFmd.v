@@ -7,10 +7,10 @@
 (* fuzz_state: __interceptor_free's quarantine arms (no drain: lib/A/AFg2.v; with drain: lib/A/AFfz.v) under ARU for ANY set UP of user-poisoned heads outside the freed block. *)
 (* Shared any-U allocator, within-budget units (cgif's EV_MAX 11,776, < 2 GiB per class); the cf form (fuzz_preset / fuzz_reply, YG0dcf.v) bridges to this. *)
 (* Rule 24: no walk is proved from scratch; these are the released cgif_file_fuzzer walks (relocated as lib/A/AF*.v),
-   ported to the weaker memory invariant (method: ALLOC-ARU-MAP-FREE.md).
+   ported to the weaker memory invariant (method: a working note, not in this delivery).
    Port-from, text unchanged except where UP is threaded:
-     lib/A/AFg2.v:95 TAILM, :279 afree_mid_arm, :409 afree_mid -> TAILMU, afree_mid_armU, afree_midU
-     lib/A/AFfz.v:100 TAILD, :423 afree_drn_arm, :551 afree_drn -> TAILDU, afree_drn_armU, afree_drnU
+     lib/A/AFg2.v:96 TAILM, :279 afree_mid_arm, :410 afree_mid -> TAILMU, afree_mid_armU, afree_midU
+     lib/A/AFfz.v:101 TAILD, :423 afree_drn_arm, :552 afree_drn -> TAILDU, afree_drn_armU, afree_drnU
      the arms' common text up to the enqueue call (AFg2.v:279-400 = AFfz.v:423-542) -> arm_prefix.
    Reused unchanged: the AFg1 facts (FH_ok, CONST_OUT, DFP_*, ENQ_PRE, MID_AG, ...) at mu := FSupoison.unpoison UP mem;
    the run segments AFgb.segA, AFgd.segB, AFgf.segCm1 and the depot call on the REAL configuration with the record
@@ -21,6 +21,7 @@
    tr_admit_call; the depot call takes its length (tr_admit_len), as the donor AFg2.v / AFfz.v do. *)
 (* Modified by Theorem Labs, 2026-10: the enq_leafU / drain_leafU destructs take the leaves' new last conjunct (the raw
    memory frame, unused here): raw memory frame re-exported for the ARU lift of route 1. *)
+(* Modified by Theorem Labs, 2026-12: 10 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -589,7 +590,7 @@ Qed.
 (* ---------------------------------------------------------------------------------------------------------------- *)
 Section mid.
 Hypothesis NODRAIN : qc_bytes (st_qthread S) + nn + (if need_new_batch (st_qthread S) then kBatchBytes else 0) <= kQuarantineCacheMax.
-(* lib/A/AFg2.v:95 TAILM, any UP. *)
+(* lib/A/AFg2.v:96 TAILM, any UP. *)
 Lemma TAILMU : forall z msE matE E5 (W5 : world tfibsegs) regs' mem' md' (X' : astate) nb,
 let X := AFfl.S' S kk z tr in let mdE := with_vm_backing (m_vm_lazy md) matE md in
 aok s1 (KDepot tr) z ->
@@ -783,7 +784,7 @@ apply NE. split; [exact PNN|]. rewrite Hu, <- Enn in O. exact O.
 -
 intros a Ha. apply FAR.apresent_to_unpoison. apply PRESR. unfold spZ in Ha. exact Ha.
 Qed.
-(* lib/A/AFg2.v:279 afree_mid_arm, any UP. *)
+(* lib/A/AFg2.v:280 afree_mid_arm, any UP. *)
 Theorem afree_mid_armU :
 amreal tfibsegs (free p tr S) W (cfg_at tfibsegs 0x53070 regs mem md) (FSU.free_leafU tfibsegs B ly S UP W regs mem md p n).
 Proof.
@@ -807,7 +808,7 @@ End mid.
 Section drn.
 Hypothesis DRAIN : kQuarantineCacheMax < qc_bytes (st_qthread S) + nn + (if need_new_batch (st_qthread S) then kBatchBytes else 0).
 Hypothesis D0 : FK.tfib_drain_specU B.
-(* lib/A/AFfz.v:100 TAILD, any UP. *)
+(* lib/A/AFfz.v:101 TAILD, any UP. *)
 Lemma TAILDU : forall z msE matE E5 (W5 : world tfibsegs) regs' mem' md' (X' : astate) nb,
 let X := AFfl.S' S kk z tr in let mdE := with_vm_backing (m_vm_lazy md) matE md in
 aok s1 (KDepot tr) z ->
@@ -1139,7 +1140,7 @@ apply AGP; [exact Ha | exact NO | exact NS |]. intros Hb. apply NE. exact (conj 
 -
 intros a Ha. apply FAR.apresent_to_unpoison. apply PRESR. unfold spZ in Ha. exact Ha.
 Qed.
-(* lib/A/AFfz.v:423 afree_drn_arm, any UP. *)
+(* lib/A/AFfz.v:424 afree_drn_arm, any UP. *)
 Theorem afree_drn_armU :
 amreal tfibsegs (free p tr S) W (cfg_at tfibsegs 0x53070 regs mem md) (FSU.free_leafU tfibsegs B ly S UP W regs mem md p n).
 Proof.
@@ -1160,7 +1161,7 @@ End e.
 (* 8. The exported statements (contract of FSupoisonAllocF.v): AR_laws after B, UP after S, the U forms of the        *)
 (*    donor's pre, leaf and enqueue / drain specs, afree_realizesU's range premise after the block premise.           *)
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* lib/A/AFg2.v:409 afree_mid, any UP. *)
+(* lib/A/AFg2.v:410 afree_mid, any UP. *)
 Theorem afree_midU : forall B, AR_laws tfibsegs B -> TfibSyms B -> forall ly S UP W regs mem md p n ch,
 FSU.acall_preU tfibsegs B ly S UP W regs mem md ch -> In (p, n) (blocks S) ->
 (forall r, In r UP -> fst r + snd r <= sptr_addr B ly p \/ sptr_addr B ly p + req_size n <= fst r) ->
@@ -1174,7 +1175,7 @@ intros B LAWS TB ly S UP W regs mem md p n ch PREU HBLK HOUT HA0 HU ND IA1 U1 D1
 destruct PREU as (PRE & OKU & POU).
 pose proof (tr_admit_call _ _ _ _ _ _ HU) as HU'. eapply afree_mid_armU; eassumption.
 Qed.
-(* lib/A/AFfz.v:551 afree_drn, any UP. *)
+(* lib/A/AFfz.v:552 afree_drn, any UP. *)
 Theorem afree_drnU : forall B, AR_laws tfibsegs B -> TfibSyms B -> forall ly S UP W regs mem md p n ch,
 FSU.acall_preU tfibsegs B ly S UP W regs mem md ch -> In (p, n) (blocks S) ->
 (forall r, In r UP -> fst r + snd r <= sptr_addr B ly p \/ sptr_addr B ly p + req_size n <= fst r) ->

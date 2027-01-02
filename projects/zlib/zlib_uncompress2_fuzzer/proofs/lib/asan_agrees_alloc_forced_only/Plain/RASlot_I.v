@@ -1,43 +1,82 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 6 section lemmas. Addresses of this
+   build written as names of its symbol module, Symbols.Plain, with offsets. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken; 1 comment is removed. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Plain/RASlot_I.v, SHA-256
+   1214ca8d12168d041a9b5f9cc2c41818ecab81f93e6c139dbb365cedcdd95770; the target's name and the library's path; a name
+   that holds an address says this target's symbol and offset; names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge SysStep Walk ITree Nodes Decode Arr.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac RegsEquivAnd2More
+  MachineStepsAndNumberGoals SysStepAndMonadX WalkAndLiaTier0U ITree Nodes Decode Arr.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Tac RegsEquivAnd2More.Image
+  MachineStepsAndNumberGoals.ZBridge
+  SysStepAndMonadX.SysStep WalkAndLiaTier0U.Walk ITree
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Decode Arr.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import SFModel.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import PImg.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import F_malloc_free F_malloc_fast F_malloc_enframe MallocTree MallocFacts_A MallocHINV MallocKit_A.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl Monad.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require F_malloc_free
+  MallocFacts_BpresAnd13More MallocTree Malloc_ifaceAnd2More.
+Import F_malloc_free MallocFacts_BpresAnd13More.F_malloc_fast MallocFacts_BpresAnd13More.F_malloc_enframe MallocTree
+  MallocFacts_BpresAnd13More.MallocFacts_A Malloc_ifaceAnd2More.MallocHINV MallocFacts_BpresAnd13More.MallocKit_A.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require STree MallocAnd3More
+  MallocCtrl StdioAnd5More.
+Import STree MallocAnd3More.Malloc MallocCtrl StdioAnd5More.Monad.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import ProgDeps.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import Malloc_fp MallocNat MallocFacts_AS ASlot_W1 ASlot_I.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import RMallocRep RMallocTree RMalloc_fp RAllocSlot_iface.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Malloc_fp
+  HeapRepresentationAndInvariant ASlot_IAnd4More.
+Import Malloc_fp HeapRepresentationAndInvariant.MallocNat HeapRepresentationAndInvariant.MallocFacts_AS
+  MallocFacts_BpresAnd13More.ASlot_W1
+  ASlot_IAnd4More.ASlot_I.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require RMallocRepAnd2More
+  PlainHeapStateAndMalloc RMallocKit_A2And2More.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require
+  PrintfEntryAndCore_factsAndRMallocTree_facts.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require driver_c_generalAnd3More.
+Import RMallocRepAnd2More.RMallocRep
+  PrintfEntryAndCore_factsAndRMallocTree_facts.RMallocTree_facts3.RMallocTree
+  RMallocRepAnd2More.RMallocTree
+  driver_c_generalAnd3More.Malloc_fp_general.Malloc_fp PlainHeapStateAndMalloc.RMalloc_fp
+  RMallocKit_A2And2More.RAllocSlot_iface.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Symbols.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Notation RAREACH := (AREACH_from ref_reserved).
 Notation RISTF := (@ISTF_g _ ref_reserved).
 Notation RAMP_AS := (AMP_AS_g ref_reserved).
 
 
 Section CANSEC1. Context {rc : runConstT}.
-Lemma rimplT_steq {R} o (t1 t2 : Malloc.M R) s Q ms :
+Lemma rimplT_steq {R} o (t1 t2 : MallocAnd3More.Malloc.M R) s Q ms :
   steq t1 t2 -> rimplT o t1 s Q ms -> rimplT o t2 s Q ms.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   intros Hs H. unfold rimplT, mrun, prun in *. eapply rimplM_membed_steq; [|exact H]. apply eruns_steq. exact Hs.
 Qed.
 
-Lemma rimplT_nat2 {X Y R} o (P : forall R', (X -> Y -> Malloc.M R') -> Malloc.M R' -> Malloc.M R')
-      (k : X -> Y -> Malloc.M R) bail s (QS : option (X * Y) -> PState -> machine_state -> Prop) Q ms :
+Lemma rimplT_nat2 {X Y R} o (P : forall R', (X -> Y -> MallocAnd3More.Malloc.M R') -> MallocAnd3More.Malloc.M R' ->
+  MallocAnd3More.Malloc.M R')
+      (k : X -> Y -> MallocAnd3More.Malloc.M R) bail s (QS : option (X * Y) -> PState -> machine_state -> Prop) Q ms :
   steq (P R k bail) (sbind (P _ kS bS) (KF k bail)) ->
   rimplT o (P _ kS bS) s QS ms ->
   (forall x y s' ms', QS (Some (x, y)) s' ms' -> leaf_of o (P _ kS bS) (Some (x, y)) -> rimplT o (k x y) s' Q ms') ->
   (forall s' ms', QS None s' ms' -> leaf_of o (P _ kS bS) None -> rimplT o bail s' Q ms') ->
   rimplT o (P R k bail) s Q ms.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   intros NAT H HK HB. eapply rimplT_steq; [apply steq_sym; exact NAT|].
   eapply rimplT_bind; [eapply rimplT_reach; exact H|].
   intros [[x y]|] s' ms' [HQ HL]; cbn [KF]; eauto.
@@ -69,11 +108,8 @@ Definition ras_post2
                     rmalloc_fp st0 st1 lo (bv_unsigned sp) a)
               /\ (s_regions st0 = ∅ -> rdv pans_mem o st1 (fst b, snd b + (16 + get_stride (get_meta_rec st1 g) * idx) + -3) = 0))).
 
-Lemma ras_post2_post : ras_post2 = ras_post as_inv2.
-Proof. reflexivity. Qed.
-
 Definition ralloc_slot_stmt2 (fuel : nat) : Prop :=
-  forall (R : Type) (k : mstate -> Z -> Malloc.M R) (bail : Malloc.M R) (o : mem)
+  forall (R : Type) (k : mstate -> Z -> MallocAnd3More.Malloc.M R) (bail : MallocAnd3More.Malloc.M R) (o : mem)
          (s : PState) (Q : R -> PState -> machine_state -> Prop)
          (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
          (F : bvmap 5 word) (fc : bv 32) (m : mem) (st0 st : mstate) (lo sc req : Z) (errv : word),
@@ -91,11 +127,8 @@ Definition ralloc_slot_stmt2 (fuel : nat) : Prop :=
         (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
             F (Z_to_bv 64 ralloc_slot_entry) fc None m (seg_rom psegs)).
 
-Lemma ralloc_slot_stmt2_all : (forall fuel, ralloc_slot_stmt2 fuel) -> ralloc_slot_stmt ras_pre2 as_inv2.
-Proof. intros H. exact H. Qed.
-
 Lemma ralloc_slot_stmtL (fuel : nat) : ralloc_slot_stmt2 fuel ->
-  forall (R : Type) (k : mstate -> Z -> Malloc.M R) (bail : Malloc.M R) (o : mem)
+  forall (R : Type) (k : mstate -> Z -> MallocAnd3More.Malloc.M R) (bail : MallocAnd3More.Malloc.M R) (o : mem)
          (s : PState) (Q : R -> PState -> machine_state -> Prop)
          (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
          (F : bvmap 5 word) (fc : bv 32) (m : mem) (st0 st : mstate) (lo sc req : Z) (errv : word),
@@ -113,7 +146,7 @@ Lemma ralloc_slot_stmtL (fuel : nat) : ralloc_slot_stmt2 fuel ->
   rimplT o (alloc_slot full_lay fuel st sc req k bail) s Q
         (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
             F (Z_to_bv 64 ralloc_slot_entry) fc None m (seg_rom psegs)).
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   intros AS. intros until errv. intros PRE MR TK UA BL AUX ST CLO LO ER MI TP A0 A1 K.
   eapply (rimplT_nat2 o (fun R' k' b' => @alloc_slot R' full_lay fuel st sc req k' b') k bail s
             (fun r s' ms' => match r with
@@ -126,7 +159,7 @@ Proof.
 Qed.
 
 Lemma ralloc_meta_stmtL (am_pre : mstate -> Prop) : ralloc_meta_stmt am_pre ->
-  forall (R : Type) (k : mstate -> optr -> Malloc.M R) (bail : Malloc.M R) (o : mem)
+  forall (R : Type) (k : mstate -> optr -> MallocAnd3More.Malloc.M R) (bail : MallocAnd3More.Malloc.M R) (o : mem)
          (s : PState) (Q : R -> PState -> machine_state -> Prop)
          (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
          (F : bvmap 5 word) (fc : bv 32) (m : mem) (st : mstate) (lo : Z) (errv : word),
@@ -134,7 +167,7 @@ Lemma ralloc_meta_stmtL (am_pre : mstate -> Prop) : ralloc_meta_stmt am_pre ->
   rauxv_ok m (bv_unsigned sp) ->
   stk psegs m lo (bv_unsigned sp) -> ATOP <= lo -> lo <= bv_unsigned sp - RAM_STACK ->
   rw_cells psegs m (errno_addr tp) [C4 errv] -> mem_inv psegs m ->
-  tp = Z_to_bv 64 0x72f80 ->
+  tp = Z_to_bv 64 Symbols.Plain.s_builtin_tls_pc8 ->
   (forall st1 mo s' ms',
      ram_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc st s lo m st1 mo s' ms' ->
      brk_link_ps st1 s' ->
@@ -143,7 +176,7 @@ Lemma ralloc_meta_stmtL (am_pre : mstate -> Prop) : ralloc_meta_stmt am_pre ->
   rimplT o (alloc_meta st k bail) s Q
         (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
             F (Z_to_bv 64 ralloc_meta_entry) fc None m (seg_rom psegs)).
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   intros AM. intros until errv. intros PRE MR TK BL AUX ST CLO LO ER MI TP K.
   eapply (rimplT_nat2 o (fun R' k' b' => @alloc_meta R' st k' b') k bail s
             (fun r s' ms' => match r with

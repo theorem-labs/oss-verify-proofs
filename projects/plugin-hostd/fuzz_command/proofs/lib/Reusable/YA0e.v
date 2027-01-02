@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YA0e.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed CHECK, cs_ok, x_stmt, check_all_ok, check_vars, check_sound; added rz): cs_ok gains co_rdr, the model's channel reader that fdchan asks for beside the descriptor, as its last field, carried by cs_ok_frame. *)
+(* Modified by Theorem Labs, 2026-12: entails_sound reads entails' fact test through kn_incl_ok (Reusable/YK09.v); the code for it is taken from another project's file (its SHA-256 is at end of file). *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
@@ -1914,7 +1915,7 @@ match goal with Hg : list_eqb pair_eqb (a_ghost cs) _ = true |- _ => apply (list
 match goal with Hb : expr_eqb (a_brk cs) _ = true |- _ => apply expr_eqb_eq in Hb; rename Hb into Hbrk end.
 match goal with Hf : afd_eqb _ _ = true |- _ => apply afd_eqb_eq in Hf; rename Hf into Hfd end.
 match goal with Ht : Bool.eqb _ _ = true |- _ => apply eqb_prop in Ht; rename Ht into Htid end.
-match goal with Hk : forallb _ (kn ch) = true |- _ => rename Hk into Hkn end.
+match goal with Hk : kn_incl _ (kn ch) = true |- _ => apply kn_incl_ok in Hk; rename Hk into Hkn end.
 repeat match goal with Hz : Z.leb _ _ = true |- _ => apply Z.leb_le in Hz end.
 assert (HA : allowA E ch = allowA E cs) by (unfold allowA; rewrite Hallow, Hghost; reflexivity).
 assert (HH : hid E ch model = hid E cs model) by (apply hid_ext; symmetry; exact Hallow).
@@ -4600,3 +4601,4 @@ eapply (node_mmapin2_sound cs csa csb E R FULL model); [exact HC | exact Hec | e
 Qed.
 End a0.
 End APSG.
+(* SHA-256 of the other project's file named above: bffd3d8d8e16e2f4b9b6a3693c0eeed0b6c33e87b1aa73149fdfe5f77bffdbdf *)

@@ -1,5 +1,5 @@
 From Stdlib Require Import ZArith List Bool Lia.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YO0i YO0f YO0g YO0h YO0w YO0s YO11 YO15 YO12 YO0z YO14 YO0u YO0q YO0v YO0t YO0x YO03 YO0m YO0p.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import A.Reusable.YO0i A.Reusable.YO0f U.Reusable.YO0g U.Reusable.YO0h U.Reusable.YO0w U.Reusable.YO0s U.Reusable.YO11 U.Reusable.YO15 U.Reusable.YO12 U.Reusable.YO0z U.Reusable.YO14 U.Reusable.YO0u U.Reusable.YO0q U.Reusable.YO0v U.Reusable.YO0t U.Reusable.YO0x U.Reusable.YO03 U.Reusable.YO0m U.Reusable.YO0p.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YO0j YO0n YO0l YO0o YO0d YM02.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YO0d_cf YO03_cf YO0n_cf PlaceCapW.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U Require AgreeLim.

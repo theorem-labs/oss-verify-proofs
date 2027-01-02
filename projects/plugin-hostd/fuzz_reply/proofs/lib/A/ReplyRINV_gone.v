@@ -2770,7 +2770,7 @@ Qed.
 
 End rows.
 
-(* ---- the official rows (lib/A/W_LLVMFuzzerTestOneInput_gone_base.v's GN_RI_step / GN_RI_end at a Theorem Labs lane's KF-COUNT text: the binder
+(* ---- the official rows (lib/A/W_LLVMFuzzerTestOneInput_gone_base.v's GN_RI_step / GN_RI_end at a Theorem Labs lane's text: the binder
    q, the premises gn_runc / gn_cst after gn_run / mo_le, and GN_RI_step's inner check_no_loss post at cnl_cost) at
    MT := ameter_triv, RINV := fr_RINV, MMAX := fr_MMAX, LS := fr_LS3 B or fr_LS3c B.  GN_RI_step is GN_RI_step_d with
    the two new premises unused and its inner post (any cst') taken at cnl_cost.  GN_RI_end is GN_RI_end_q5 with REQ5
@@ -2832,7 +2832,7 @@ End rows9.
 
 (* ================================================================== the RINV halves of the rows as a Theorem Labs lane's
    ReplyLS3cTopxGone8.v splits them (its module G8 states G8.GN_RI_step_ri :77 and G8.GN_RI_end_ri :189 over
-   gone_base's own gn_run / gn_cnl_ok at a Theorem Labs lane's KF-COUNT text: binder q, gn_runc / gn_cst, the inner
+   gone_base's own gn_run / gn_cnl_ok at a Theorem Labs lane's text: binder q, gn_runc / gn_cst, the inner
    post at cnl_cost), for ANY LS and ANY meter; the RINV side reads neither cost premise.  The top's instance
    (LS := fr_LS3cp B /\ fr_OUT OM /\ fr_ENT B) takes them through s5-r1d's gx8_* lemmas *)
 Section rows8.

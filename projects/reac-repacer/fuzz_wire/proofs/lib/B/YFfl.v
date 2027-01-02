@@ -6,6 +6,11 @@
 (* Modified by Theorem Labs, 2026-10: grant A's file relocated to image B (fuzz_grant.asan-ubsan fde52226dc48) by port_core 53ec3af2afc9, A -> B; the numbers below were then image B's unless a comment said image A. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/AU/YFfl.v (donor image sha256 f834165f5002), with its module paths changed, B/YB1v imported for AU/AWalkFw0, names TfibSyms -> WireSyms and its addresses moved to reac-repacer/fuzz_wire's ASan+UBSan build; the statements batch_geom and ext_zone, the tactic zget, the image-bound proof steps, which do not unfold YImgTop.IMG_LO / IMG_TOP, and the kFreeArrayOffset bounds, taken from proofs/libreac/fuzz_grant/lib/B/YFfl.v; the start-up zero-shadow case checks every range of Tfib_zero_shadow by one computed forallb instead of a case split over its ranges. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -84,7 +89,7 @@ Hypothesis TB : WireSyms B.
 Variables (ly : alayout) (S : astate) (rd rd' : reader).
 Hypothesis M : ARm B ly S rd.
 (* The depot is not empty: k is an allocated chunk, so a malloc ran before this free, and every malloc stores its stack
-   trace by StackDepotPut (malloc_context_size = 30, cell 0x9f23c). With M's depot_ok, depot_ok_mapped (YG0n.v:252) then
+   trace by StackDepotPut (malloc_context_size = 30, cell 0x9f23c). With M's depot_ok, depot_ok_mapped (YG0n.v:256) then
    gives ly_NB ly <> 0 /\ ly_SB ly <> 0 (HNS below): the blocks this walk reads and writes are mapped. *)
 Hypothesis HND : st_depot S <> [].
 Variables (k : chunk) (hb1 : Z).
@@ -449,6 +454,8 @@ apply D_cases in HD as [[X Y]|[[X Y]|[[X _]|[X|[X|[X|[X|[X _]]]]]]]]; ceil; unfo
 - zd (KX 4 _ SE4 ltac:(lia)).
 - zd (KX 5 _ SE5 ltac:(lia)).
 Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma ok_other : forall x a, In x (st_chunks S) -> ck_beg x <> ck_beg k -> ck_base B ly x <= a < ck_base B ly x + ck_extent x -> ok a.
 Proof. geo'.
 intros x a Hx Hne Ha. pose proof (chunks_disjoint B ly S rd x k M Hx Hk Hne) as DJ.

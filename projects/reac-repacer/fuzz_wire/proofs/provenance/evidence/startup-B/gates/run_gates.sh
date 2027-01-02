@@ -87,7 +87,7 @@ G0() {  # snapshot of the files + their raw twins; cgif inputs; sha256 of every 
     sha256sum "$UB" "$UBs" "$CB" "$CA" "$UA" "$UAs" "$UNM" "$UNMS" "$S/syms/cgif_file_fuzzer.asan-ubsan.nm" \
       "$S/syms/cgif_file_fuzzer.asan.nm" "$CBN" "$OD" "$LT/od/fuzz_wire.asan-ubsan.debug" "$AD1G" "$IMGTOPV" \
       "$BUNDLE" "$FT/frozen-run.sh" "$WK/ctl/YB12.cgif.v"
-    echo "# donor lib: git archive 25e3d17bdb50 of proofs/cgif/cgif_file_fuzzer/lib (DLIBC)"
+    echo "# donor lib: git archive a6839bb9e433 of proofs/cgif/cgif_file_fuzzer/lib (DLIBC)"  # theorem-labs/oss-verify-proofs@a6839bb9e433
     (cd "$X/in/cgif" && sha256sum *.v A/*.v)
   } > "$X/raw/SHA256.inputs.txt"; klog < "$X/raw/SHA256.inputs.txt" > "$L/SHA256.inputs.txt"
   { (cd "$T" && find . -type f ! -name '*.pyc' ! -path '*__pycache__*' | sort | xargs sha256sum)
@@ -98,7 +98,7 @@ G0() {  # snapshot of the files + their raw twins; cgif inputs; sha256 of every 
   klog < "$X/raw/SHA256.tools.txt" > "$L/SHA256.tools.txt"
   # the two gen_ad1k versions lowbeg.py imports (G11): 43a0cf0abc67 (FT's bundle, dbb5) and 814c81b8966e
   local b tag rest bun fz name sha
-  for b in dbb5:"$BUNDLE":"$FT/frozen" 8cd7:"$T/frozen/startup-set-8cd71d3a4bb.tsv":"$T/frozen"; do
+  for b in dbb5:"$BUNDLE":"$FT/frozen" 8cd7:"$T/frozen/startup-set-internal.tsv":"$T/frozen"; do
     tag=${b%%:*}; rest=${b#*:}; bun=${rest%%:*}; fz=${rest#*:}
     rm -rf "$X/bundle-$tag"; mkdir -p "$X/bundle-$tag"
     while IFS=$'\t ' read -r name sha; do case "$name" in ''|'#'*) continue;; esac
@@ -319,9 +319,9 @@ EOF
 
 G1() {  # kimg_overlap FROZEN acfd7418176d (of record) on every file; 5db341e3cd62 on YB01 / YB03
   local K=$T/kimg_overlap-acfd7418176d.py K5=$T/kimg_overlap-5db341e3cd62.py a=() c=() n
-  echo "=== G1 CONTROL: kimg_overlap acfd7418176d on cgif's released lib/YB01.v / lib/YB03.v at 25e3d17bdb50, cgif B image ==="
-  lg G1.kimg.acfd.control.log python3 "$K" "$DON" 25e3d17bdb50 proofs/cgif/cgif_file_fuzzer/lib/YB01.v "$CB" \
-    25e3d17bdb50 proofs/cgif/cgif_file_fuzzer/lib/YB03.v "$CB"
+  echo "=== G1 CONTROL: kimg_overlap acfd7418176d on cgif's released lib/YB01.v / lib/YB03.v at theorem-labs/oss-verify-proofs@8f5f46768858, cgif B image ==="
+  lg G1.kimg.acfd.control.log python3 "$K" "$DON" 8f5f46768858 proofs/cgif/cgif_file_fuzzer/lib/YB01.v "$CB" `# theorem-labs/oss-verify-proofs@8f5f46768858` \
+    8f5f46768858 proofs/cgif/cgif_file_fuzzer/lib/YB03.v "$CB"  # theorem-labs/oss-verify-proofs@8f5f46768858
   rc "G1 kimg acfd CONTROL cgif YB01/YB03" $?; cat "$L/G1.kimg.acfd.control.log"
   for n in $ALL19; do c+=(FILE "$X/in/cgif/$n.v" "$CB"); done
   for n in $(present); do a+=(FILE "$X/in/gen/$n.v" "$UB"); done
@@ -334,8 +334,8 @@ G1() {  # kimg_overlap FROZEN acfd7418176d (of record) on every file; 5db341e3cd
     rc "G1 kimg acfd wireB" $?; sed "s#\$LT/gates/in/##" "$L/G1.kimg.acfd.wireB.log"
   else echo "  no file present"; fi
   echo "=== G1b kimg_overlap 5db341e3cd62 (decode B's version): CONTROL cgif YB01/YB03, then fuzz_wire B YB01/YB03 ==="
-  lg G1.kimg.5db3.control.log python3 "$K5" "$DON" 25e3d17bdb50 proofs/cgif/cgif_file_fuzzer/lib/YB01.v "$CB" \
-    25e3d17bdb50 proofs/cgif/cgif_file_fuzzer/lib/YB03.v "$CB"
+  lg G1.kimg.5db3.control.log python3 "$K5" "$DON" 8f5f46768858 proofs/cgif/cgif_file_fuzzer/lib/YB01.v "$CB" `# theorem-labs/oss-verify-proofs@8f5f46768858` \
+    8f5f46768858 proofs/cgif/cgif_file_fuzzer/lib/YB03.v "$CB"  # theorem-labs/oss-verify-proofs@8f5f46768858
   rc "G1b kimg 5db3 CONTROL" $?; cat "$L/G1.kimg.5db3.control.log"
   a=(); for n in YB01 YB03; do has $n && a+=(FILE "$X/in/gen/$n.v" "$UB"); done
   if [ ${#a[@]} -gt 0 ]; then
@@ -348,7 +348,7 @@ G1() {  # kimg_overlap FROZEN acfd7418176d (of record) on every file; 5db341e3cd
 #     Filled from pass 1 (logs/G2c.codeptr.pass1.log); the evidence for each: tools/decl_evidence_wire.py (G2e).
 . "$G/codeptr-decl.sh"
 
-G2() {  # codeptr 12348302dfd2 (start-up set of commit dbb5a97ad14), the full check: --stale-image + --stale-names + --stale-file
+G2() {  # codeptr 12348302dfd2 (start-up set of a commit), the full check: --stale-image + --stale-names + --stale-file
   echo "=== G2a CONTROL: codeptr-controls known answers (tools/frozen/codeptr-controls.wire.sh = 25c012a65b96, paths from env.sh), donor worktree \$DON ==="
   lg G2a.codeptr-controls.log bash "$T/frozen/codeptr-controls.wire.sh" "$BUNDLE" "$DON"
   rc "G2a codeptr-controls" $?; tail -3 "$L/G2a.codeptr-controls.log" | cut -c1-400
@@ -665,7 +665,7 @@ G8() {  # keyset.py f050b43e480e check, cgif controls first
   else echo "  none of YB12 YF0m YD2j YB1k present"; fi
 }
 
-G9() {  # ifchk f5cde600cc18 (start-up set of commit dbb5a97ad14) YF0m x YB01
+G9() {  # ifchk f5cde600cc18 (start-up set of a commit) YF0m x YB01
   local IF="$FRT ifchk.py" r cf
   echo "=== G9 CONTROL: cgif's released YF0m x YB01 on the cgif B image, --nholes 50 ==="
   lg G9.ifchk.control.log $IF --owned "$X/in/cgif/YF0m.v" --states "$X/in/cgif/YB01.v" --image "$CB" --nholes 50
@@ -867,7 +867,7 @@ EOF
     lg G13.nsW.control.log python3 "$LTOOLS/nsW.py" "$X/nsW/ctl/$f.v" "$X/nsW/ctl/$f.out.v" --grant-twin "$f"
     rc "G13 nsW PLANTED control on $f" $? 3; cat "$L/G13.nsW.control.log"
   fi
-  echo "=== G13 nsW.py <WK/gen file> <scratch> --grant-twin <same name>: Require (dir, module) set vs fuzz_grant B 4f87de75d67; the rewrite must leave the file byte-equal ==="
+  echo "=== G13 nsW.py <WK/gen file> <scratch> --grant-twin <same name>: Require (dir, module) set vs fuzz_grant B internal; the rewrite must leave the file byte-equal ==="
   : > "$X/raw/G13.nsW.wireB.log"
   for n in $(present); do
     python3 "$LTOOLS/nsW.py" "$X/in/gen/$n.v" "$X/nsW/$n.v" --grant-twin "$n" >> "$X/raw/G13.nsW.wireB.log" 2>&1; r=$?
@@ -897,7 +897,7 @@ EOF
 G14() {  # IDENTIFIER gate: idgate.py, every declared identifier vs fuzz_grant B's released lib/B/<same>.v (renamed)
   rm -rf "$X/idg"; mkdir -p "$X/idg/ctl" "$X/idg/grant"; local f n
   echo "=== G14 CONTROL 1: fuzz_grant B's own 19 files (record names renamed GrantB -> WireB ...) against themselves must be EQUAL ==="
-  for n in $ALL19; do git -C "$HUB" show "4f87de75d67:proofs/libreac/fuzz_grant/lib/B/$n.v" | python3 -c '
+  for n in $ALL19; do git -C "$HUB" show "internal:proofs/libreac/fuzz_grant/lib/B/$n.v" | python3 -c '
 import re, sys
 t = sys.stdin.read()
 for a, b in (("GrantB_syms", "WireB_syms"), ("GrantB_ok", "WireB_ok"), ("GrantSyms", "WireSyms"), ("GrantB", "WireB")):

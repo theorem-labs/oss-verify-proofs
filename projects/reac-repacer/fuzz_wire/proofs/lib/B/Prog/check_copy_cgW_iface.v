@@ -10,6 +10,7 @@
    crt_seg1_F .. crt_seg9_F, Z_to_le_bytes_to_Z, crt_le8_of_bytes, crt_c8s, crt_rw_c8s, crt_frame_words, crt_regs,
    crt_usub, crt_shift, crt_w, crt_finF, crt_memF, crt_pc) and of its lib/A/Prog/ReacDecodeLib.v rd_all. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: the carried lines above describe reac-repacer/fuzz_uci's check_value files of image A (its lib/A/Prog/UciCvIface.v and UciCvSegs.v), as this unit's lib/A/Prog/check_copy_cgW_iface.v carries them; this file states the pieces of the image-B walk of fuzz_wire's check_copy (CC_ENTRY, wire_sigma WS_check_copy) in the form of fuzz_uci's lib/B/Prog/UciCvBIface.v, with check_copy's cut points and its calls of rp_copy_untag, malloc, free, __asan_memcpy and the bcmp interceptor in place of check_value's. *)
 (* check_copy_cgW_iface: what the pieces of the image-B walk of check_copy (fuzz_wire.asan-ubsan 0x80abc =
    wire_sigma WS_check_copy) share, for the caller-journal statement lib/B/Prog/check_copy_cg.v; the image-B twin of
    lib/A/Prog/check_copy_cgW_iface.v, in the form of reac-repacer/fuzz_uci's lib/B/Prog/UciCvBIface.v and

@@ -6,6 +6,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/reac-pw/fuzz_role/lib/A/AFet.v (image sha256 614cffc0864c), with its module paths changed and its addresses moved to reac-pw/fuzz_headamp's ASan build (image sha256 f3e0669d2819) by alreloc a5c53bb2bed4; comments kept as the source has them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/reac-pw/fuzz_headamp/lib/A/AFet.v (image sha256 f3e0669d2819), with its module names changed (A.Axyz -> AU.Yxyz) and its addresses moved to reac-pw/fuzz_headamp's ASan+UBSan build (image sha256 53edda9bdeeb) by derive_y.py b7b132fb12a7; the Modified-by lines above describe how lib/A/AFet.v was made and quote its ASan-build values. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in four places one boolean check over the list of constant cells gives the value
+   of a cell, not a case split for each cell. *)
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -294,16 +296,24 @@ destruct (proj1 (Forall_forall _ _) (YFev.CONST_OUT B TB ly X W regs mem md PRE 
 unfold cell_holds in OLDc |- *. destruct c as [e w v]; cbn [c_at c_w c_val] in *. subst e w.
 pose proof (ts_const _ TB) as TC.
 assert (Hv : v = AV (ANum 0)).
-{ clear - Hc TC. rewrite TC in Hc. cbv [Tfib_const Tfib_const_sym Tfib_const_abs Tfib_const_shadow app In z8 z4 z2 z1 c8 c4 c2 c1] in Hc.
-repeat (destruct Hc as [Hc|Hc]; [first [congruence | discriminate] |]). destruct Hc. }
+{ clear - Hc TC. rewrite TC in Hc. lazymatch type of Hc with In (ACell (ANum ?A) ?W _) ?L =>
+assert (K : forallb (fun c => negb (match c_at c with ANum a => Z.eqb a A && Nat.eqb (c_w c) W | _ => false end) ||
+match c_val c with AV (ANum Z0) => true | _ => false end) L = true) by (clear; vm_compute; reflexivity) end.
+pose proof (proj1 (forallb_forall _ _) K _ Hc) as K'. cbn in K'. clear - K'.
+destruct v as [e|m z]; [destruct e; try discriminate K' | discriminate K'].
+match goal with z : Z |- _ => destruct z; [reflexivity | discriminate K' | discriminate K'] end. }
 subst v. intros k Hk. subst rd'. unfold aview. cbn [aeval]. rewrite (C152 (0xa1f4a + Z.of_nat k)) by (rewrite EAQ, (ts_inst _ TB); unfold TFIB_INST, o_quar; lia).
 cbn [option_map]. f_equal. unfold YG0f.le_byte. rewrite Z.shiftr_0_l. reflexivity.
 -
 unfold cell_holds in OLDc |- *. destruct c as [e w v]; cbn [c_at c_w c_val] in *. subst e w.
 pose proof (ts_const _ TB) as TC.
 assert (Hv : v = AV (ANum 0)).
-{ clear - Hc TC. rewrite TC in Hc. cbv [Tfib_const Tfib_const_sym Tfib_const_abs Tfib_const_shadow app In z8 z4 z2 z1 c8 c4 c2 c1] in Hc.
-repeat (destruct Hc as [Hc|Hc]; [first [congruence | discriminate] |]). destruct Hc. }
+{ clear - Hc TC. rewrite TC in Hc. lazymatch type of Hc with In (ACell (ANum ?A) ?W _) ?L =>
+assert (K : forallb (fun c => negb (match c_at c with ANum a => Z.eqb a A && Nat.eqb (c_w c) W | _ => false end) ||
+match c_val c with AV (ANum Z0) => true | _ => false end) L = true) by (clear; vm_compute; reflexivity) end.
+pose proof (proj1 (forallb_forall _ _) K _ Hc) as K'. cbn in K'. clear - K'.
+destruct v as [e|m z]; [destruct e; try discriminate K' | discriminate K'].
+match goal with z : Z |- _ => destruct z; [reflexivity | discriminate K' | discriminate K'] end. }
 subst v. intros k Hk. subst rd'.
 rewrite <- (OLDc k Hk). apply AG.
 + cbn [aeval]. lia.
@@ -483,16 +493,24 @@ destruct (proj1 (Forall_forall _ _) (YFev.CONST_OUT B TB ly X W regs mem md PRE 
 unfold cell_holds in OLDc |- *. destruct c as [e w v]; cbn [c_at c_w c_val] in *. subst e w.
 pose proof (ts_const _ TB) as TC.
 assert (Hv : v = AV (ANum 0)).
-{ clear - Hc TC. rewrite TC in Hc. cbv [Tfib_const Tfib_const_sym Tfib_const_abs Tfib_const_shadow app In z8 z4 z2 z1 c8 c4 c2 c1] in Hc.
-repeat (destruct Hc as [Hc|Hc]; [first [congruence | discriminate] |]). destruct Hc. }
+{ clear - Hc TC. rewrite TC in Hc. lazymatch type of Hc with In (ACell (ANum ?A) ?W _) ?L =>
+assert (K : forallb (fun c => negb (match c_at c with ANum a => Z.eqb a A && Nat.eqb (c_w c) W | _ => false end) ||
+match c_val c with AV (ANum Z0) => true | _ => false end) L = true) by (clear; vm_compute; reflexivity) end.
+pose proof (proj1 (forallb_forall _ _) K _ Hc) as K'. cbn in K'. clear - K'.
+destruct v as [e|m z]; [destruct e; try discriminate K' | discriminate K'].
+match goal with z : Z |- _ => destruct z; [reflexivity | discriminate K' | discriminate K'] end. }
 subst v. intros k Hk. subst rd'. unfold aview. cbn [aeval]. rewrite (C152 (0xa1f4a + Z.of_nat k)) by (rewrite EAQ, (ts_inst _ TB); unfold TFIB_INST, o_quar; lia).
 cbn [option_map]. f_equal. unfold YG0f.le_byte. rewrite Z.shiftr_0_l. reflexivity.
 -
 unfold cell_holds in OLDc |- *. destruct c as [e w v]; cbn [c_at c_w c_val] in *. subst e w.
 pose proof (ts_const _ TB) as TC.
 assert (Hv : v = AV (ANum 0)).
-{ clear - Hc TC. rewrite TC in Hc. cbv [Tfib_const Tfib_const_sym Tfib_const_abs Tfib_const_shadow app In z8 z4 z2 z1 c8 c4 c2 c1] in Hc.
-repeat (destruct Hc as [Hc|Hc]; [first [congruence | discriminate] |]). destruct Hc. }
+{ clear - Hc TC. rewrite TC in Hc. lazymatch type of Hc with In (ACell (ANum ?A) ?W _) ?L =>
+assert (K : forallb (fun c => negb (match c_at c with ANum a => Z.eqb a A && Nat.eqb (c_w c) W | _ => false end) ||
+match c_val c with AV (ANum Z0) => true | _ => false end) L = true) by (clear; vm_compute; reflexivity) end.
+pose proof (proj1 (forallb_forall _ _) K _ Hc) as K'. cbn in K'. clear - K'.
+destruct v as [e|m z]; [destruct e; try discriminate K' | discriminate K'].
+match goal with z : Z |- _ => destruct z; [reflexivity | discriminate K' | discriminate K'] end. }
 subst v. intros k Hk. subst rd'.
 rewrite <- (OLDc k Hk). apply AG.
 + cbn [aeval]. lia.

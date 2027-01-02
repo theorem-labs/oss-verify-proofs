@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
@@ -240,13 +242,13 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Local Open Scope Z_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Dieta54.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 
 (* [comment removed for export] *)
@@ -455,8 +457,8 @@ Proof. intros Ht ->. apply (ia_tail _ (proj1 (proj2 INV)) p Ht). exact NA. Qed.
   /\ c_bounces (s_ctx s') = c_bounces (s_ctx s) /\ c_unmap_seq (s_ctx s') = c_unmap_seq (s_ctx s).
 Proof.
   unfold s', carve_rest, cr_areas, cr_head, ctx. destruct (c_meta_area_tail (s_ctx s)) as [tl|] eqn:ET; cbn -[lookup insert NSLOTS AREA_HDR].
-  - rewrite lookup_insert_ne by (intros E; exact (tail_not_p tl ET (eq_sym E)) || exact (tail_not_p tl ET E)). rewrite NA. cbn. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity.
-  - rewrite NA. cbn. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity.
+  - rewrite lookup_insert_ne by (intros E; exact (tail_not_p tl ET (eq_sym E)) || exact (tail_not_p tl ET E)). rewrite NA. cbn. OSSVerify.Common.Lib.AndN.rsplit; reflexivity.
+  - rewrite NA. cbn. OSSVerify.Common.Lib.AndN.rsplit; reflexivity.
 Qed.
 
 Lemma cr_areas_lookup a : cr_areas !! a =
@@ -583,7 +585,7 @@ Let L' := KInv.set_metas (map (bump_meta a) (ld_metas L)) L.
 Proof.
   (first [ pose proof ((ir_cursor _ _ _ (proj1 INV))) as dR_12; dand3 dR_12 as C1 C2 C3 | destruct (ir_cursor _ _ _ (proj1 INV)) as (C1 & C2 & C3) ]). (first [ pose proof ((C3 _ _ Hcur)) as dR_13; dex1 dR_13 as r; dand6 dR_13 as Hr K P1 P2 P3 P4 | pose proof ((C3 _ _ Hcur)) as dR_13; dand7 dR_13 as r Hr K P1 P2 P3 P4 | destruct (C3 _ _ Hcur) as (r & Hr & K & P1 & P2 & P3 & P4) ]).
   (first [ pose proof ((ir_shape _ _ _ (proj1 INV) _ _ Hr)) as dR_14; dand6 dR_14 as S1 S2 S3 S4 S5 S6 | pose proof (ir_shape _ _ _ (proj1 INV) _ _ Hr) as (S1 & S2 & S3 & S4 & S5 & S6) ]). destruct (S6 K) as [S7 S8].
-  exists r. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto.
+  exists r. OSSVerify.Common.Lib.AndN.rsplit; auto.
   pose proof (round_up_ge (r_len r)). lia.
 Qed.
 
@@ -948,7 +950,7 @@ Proof.
                /\ c_avail_meta (s_ctx st3) = c_avail_meta (s_ctx st) /\ c_avail_meta_count (s_ctx st3) = c_avail_meta_count (s_ctx st)
                /\ c_meta_area_head (s_ctx st3) = c_meta_area_head (s_ctx st) /\ c_meta_area_tail (s_ctx st3) = c_meta_area_tail (s_ctx st)
                /\ c_free_meta_head (s_ctx st3) = c_free_meta_head (s_ctx st) /\ c_unmap_seq (s_ctx st3) = c_unmap_seq (s_ctx st)).
-  { unfold st3, adv, st2, st1, upd_region, get_region. rewrite Hr. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try reflexivity. all: intros h; destruct h; reflexivity. }
+  { unfold st3, adv, st2, st1, upd_region, get_region. rewrite Hr. OSSVerify.Common.Lib.AndN.rsplit; try reflexivity. all: intros h; destruct h; reflexivity. }
   (first [ dand23 F3 as FM FA FG FS FSH FT FN FSE FRS FH FU FB FQ FMC FI FSF FSC FAM FAC FMH FMT FFH FUS | destruct F3 as (FM & FA & FG & FS & FSH & FT & FN & FSE & FRS & FH & FU & FB & FQ & FMC & FI & FSF & FSC & FAM & FAC & FMH & FMT & FFH & FUS) ]).
   split; [| split; [reflexivity| split; [rewrite FA; exact NA| split; [rewrite FM; exact NM| split; [clear -O2; unfold PGSZ in *; lia| split; [exact OM| split; [exact FI|]]]]]]].
   2:{ constructor; rewrite ?FG, ?FS, ?FSH, ?FT, ?FB, ?FQ, ?FMC, ?FN; auto; try reflexivity; try lia.
@@ -989,7 +991,7 @@ Proof.
     + rewrite FSF. split; [exact (proj1 ir_shift)|]. destruct ir_shift as [_ [S|(q & rq & Hq & Kq & Eq)]]; [left; exact S| right].
       exists q, rq. split; [apply KEEP; [exact Hq| intros ->; rewrite Hr in Hq; inversion Hq; subst; congruence]| auto].
     + intros b l. split.
-      * intros Eb. inversion Eb. subst b l. exists rid, r'. split; [rewrite LK, N.eqb_refl; reflexivity|]. cbn. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto. lia.
+      * intros Eb. inversion Eb. subst b l. exists rid, r'. split; [rewrite LK, N.eqb_refl; reflexivity|]. cbn. OSSVerify.Common.Lib.AndN.rsplit; auto. lia.
       * ((first [ intro dR_51; dex2 dR_51 as q rq; dand4 dR_51 as Hq Kq Eb El | intro dR_51; dand6 dR_51 as q rq Hq Kq Eb El | intros (q & rq & Hq & Kq & Eb & El) ])). apply SOME in Hq as [[-> ->]|[NE Hq]]; [cbn in Eb, El; subst; f_equal; f_equal; lia|].
         exfalso. apply NE. exact (ir_brk1 q rid rq r Hq Hr Kq K).
     + intros q1 q2 r1 r2 H1 H2 K1 K2.

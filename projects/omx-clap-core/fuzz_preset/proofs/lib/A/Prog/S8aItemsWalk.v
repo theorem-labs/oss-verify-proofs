@@ -146,7 +146,7 @@ Lemma evf_cstr : forall (m m' : word -> option byte) lblk a k s,
   PRH_Reader.pj_cstrR SEGS m lblk a k s -> PRH_Reader.pj_cstrR SEGS m' lblk a k s.
 Proof.
 intros m m' lblk a k s E (Hl & Hk & Hf & Hc & Hg). split; [exact Hl|]. split; [exact Hk|]. split; [exact Hf|].
-(* the kit's pj_cbytesR (PRH_Reader.v:107) is `Forall (fun c => 0 < c < 256) s /\ garr8 segs m a (s ++ [0])` *)
+(* the kit's pj_cbytesR (PRH_Reader.v:110) is `Forall (fun c => 0 < c < 256) s /\ garr8 segs m a (s ++ [0])` *)
 split; [exact Hc|].
 apply (evf_garr8 m m'); [|exact Hg]. intros z Hz. apply E. rewrite length_app in Hz. cbn [length] in Hz. lia.
 Qed.
@@ -456,7 +456,7 @@ Qed.
 
 
 (* ======== PIECE 8 (ev_item_next, 0x83a54-0x83b18, 0x83b54-0x83b5c, report arms) ======== *)
-(* EvNext (h-walk-ctrl, sub-slice NEXT). Piece 8 (ev_item_next_A at the end of this region) walked through the
+(* EvNext (a Theorem Labs lane, sub-slice NEXT). Piece 8 (ev_item_next_A at the end of this region) walked through the
    symbolic engine (YC1fPx paj_run_x / paj_run_to_x at the piece's float state fxc) in three symbolic states over
    closed terms:
    - ev8_ssA pc a0 a1 pv ev cs: the spills at s1 (+24 the frame, +104 v', +120 n) and in's p / end at q, read-only;
@@ -526,7 +526,7 @@ intros off. unfold ev8_k, ev8_BASE. change BASE with A_prog_base.
 change (SIGMA AS_ex_value) with (A_prog_sigma AS_ex_value). lia.
 Qed.
 
-(* the byte of a little-endian value (the form of h-w6-2's S8aClose.v s8c_byte_eq,
+(* the byte of a little-endian value (the form of a Theorem Labs lane's S8aClose.v s8c_byte_eq,
     re-proved over Stdlib's bit lemmas) *)
 Lemma ev8_byte_eq : forall v (n k : nat), (k < n)%nat -> (n <= 8)%nat ->
   Z_to_bv 8 (YG0f.le_byte v n k) = byte_of_word (Z_to_bv 64 v) (Z.of_nat k).
@@ -1734,7 +1734,7 @@ Proof. intros f1 f2 f3 H12 H23 r Hr. rewrite (H23 r Hr). exact (H12 r Hr). Qed.
 
 Definition ev7_e1 (a : ev_act) : Z := ea_sp0 a + ea_d a - ea_S1 a.
 
-(* ev_mid across a caller-window call: S8aP7a's p7a_mid_call (S8aP7a.v:555), its statement plus the callee's
+(* ev_mid across a caller-window call: S8aP7a's p7a_mid_call (S8aP7a.v:872), its statement plus the callee's
    (room_live_cf S -> room_live_cf S2) and its hull use hull_used S S2 [] for ev_mid's room conjunct (the pair; the
    hull composed with ev_mid's by hull_used_app), its run-position keep
    (iface_room_pos .. S -> iface_room_pos .. S2) for ev_mid's position conjunct, and memnorm at the call's end memory

@@ -9,8 +9,8 @@
    alloc.c:75-94) from its walk's pieces: lib/B/FSW_realloc.fsr_p0 (p = 0, the tail call to fuzz_malloc),
    lib/B/FSW_realloc_pn.fsr_pn0_fail (p <> 0, failing()), lib/B/FSW_realloc_pn.fsr_segAB (entry -> the realloc call point)
    and lib/B/FSW_realloc_segCD.fsr_segCD (the realloc call point -> arm (c), through the tail call into own).
-   proves function fuzz_realloc (B 0x82bc4) (reuse search: proof-index on main / ossv/recipes
-   / ossv/candidates / release/pau-projects-recipes, by address on those four refs, and on named
+   proves function fuzz_realloc (B 0x82bc4) (reuse search: proof-index on main / working branches,
+   by address on those four refs, and on named
    lane branches / `proof-index fuzz_realloc`, `git grep -i -e <addr>`, `git grep -E '^(Theorem|Lemma)
    .*fuzz_realloc_spec'`; B 0x82bc4: 0 hits, CONFIRM).
    port-from: lib/A/FSW_realloc_pn.fsr_of_segs and lib/A/FSW_realloc_top.v (this lane, image A; B has one segment fewer:

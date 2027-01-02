@@ -1,13 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the SIGPIPE disposition as a launch variable; the new launch (process input, auxv, group id, exec file name); the CONFIG_RSEQ flag; taken in part from projects/jsoncons/fuzz_bigint/proofs/lib/AsanXAllKB0.v, lines 26-40, 46-67. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require BvWfKernel.
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Run.
 From OSSVerify.jsoncons.fuzz_ubjson_encoder.images Require Import AsanUbsan.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import PropExec ShapeAlg SpinAlg AxSymExec3K AxSymExec3SoundK AxSymRun3K AsanPlanCoreK AsanPlanK AsanPlanSoundK
-  AsanInitK Eb0DefsK Eb0PlanImagesK AsanNodesStartXK AsanNodesStartXAsanKB0 SumsAsanCloseKB0.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.PropExec S8.ShapeAlg S8.SpinAlg S8.AxSymExec3K S8.AxSymExec3SoundK S8.AxSymRun3K S8.AsanPlanCoreK S8.AsanPlanK S8.AsanPlanSoundK
+  S8.AsanInitK S9.Eb0DefsK S9.Eb0PlanImagesK S8.AsanNodesStartXK S9.AsanNodesStartXAsanKB0 S9.SumsAsanCloseKB0.
 Local Instance asanreflect_fx : PropExec.FPState := PropExec.fx0.
 From LinuxProcessSemantics.LinuxProcessSem Require Import Run.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

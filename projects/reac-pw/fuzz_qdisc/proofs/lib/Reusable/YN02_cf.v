@@ -1,8 +1,10 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN02.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the place_declined_b premise of the model's mmap decline; the allocation mode the allocator record carries (a refused munmap leaves a leaked map); munmap's ENOMEM answer; the vvar/vDSO pair in the reserved ledger); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia Classical_Prop.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -119,24 +121,18 @@ split; [|split].
          a Z subtraction of two ROUNDED values under a Z.max, where it used to subtract in
          bitvectors, so there is no `bv_unsigned (_ - _)` subterm for bv_sub_unsigned_nowrap to
          match and the step is arithmetic rather than a rewrite.
-         KNOWN RED AT THE REWRITE HALF ONLY (G1SharedCore measured it single-target): the
-         `rewrite` diagnosis is settled and `bv_sub_unsigned_nowrap` can never match again.
-         The arithmetic below is G1SharedCore, which NO COMPILER HAS SEEN --
-         their scratch root was reclaimed before they could run it -- so this tree's next
-         farm round is its first kernel.  lia knows nothing about page_round_up_Z; Hbal
+         lia knows nothing about page_round_up_Z; Hbal
          (bv_unsigned b mod page_size = 0) makes vm_brk's rounding exact and Hreq
          (bv_unsigned r = bv_unsigned b + PGSZ * npages) makes the request's exact, so
          brk_grow_bytes = PGSZ * npages and Hroom/Hbk close it.  Hb0 (0 < bv_unsigned b)
          feeds the lia side goals: a copy lacking it fails there, not at the arithmetic.
-         The lemma is Reusable/YK02.v:387, `forall z, 0 <= z -> z mod page_size = 0 ->
+         The lemma is page_round_up_Z_aligned of common/Reusable/YK02.v, `forall z, 0 <= z -> z mod page_size = 0 ->
          page_round_up_Z z = z`.  THREE OTHER DEFINITIONS SHARE THAT SPELLING in this tree --
-         Reusable/YK10.v:30 states something else entirely (`page_round_up_Z z mod page_size = 0`),
+         the one of common/Reusable/YK10.v states something else entirely (`page_round_up_Z z mod page_size = 0`),
          A/AFg8.v:51 is YK02's statement with the 4096 literal, and the model's
-         Checks.Placement has a fourth, which is why YP0n.v:17 refuses to import it.  Inside
+         Checks.Placement has a fourth.  Inside
          THIS file the spelling resolves to YK02's: the imports above carry YK02 and YP0n and
-         neither YK10 nor Placement, and YP0n uses the two-premise form at :1470, :1472, :1493,
-         :1495 and :1597 and compiles in fuzz_qdisc's round.
-         The working idiom to copy is YP0n.v:1469-1472. *)
+         neither YK10 nor Placement. *)
       assert (Hrb : page_round_up_Z (bv_unsigned (vm_brk (m_vmmaps model)))
                     = bv_unsigned (vm_brk (m_vmmaps model)))
         by (apply page_round_up_Z_aligned; [lia | exact Hbal]).

@@ -17,10 +17,10 @@
    the iteration et_iter and the loop et_loop of Section ExpectedText, assembled as crt_expected_text :1008 - the
    exact ASan proof of these bytes, in the bespoke contract a_call_pre / a_call_post, not importable here, so its
    structure is followed over the kit's symbolic engine. Reuse search (lane head 04:26Z, checker a Theorem Labs lane):
-   proof-index check_round_trip / 0x81a9c / 0x81b9c and git grep over origin/main, ossv/recipes, ossv/candidates,
-   release/pau-projects-recipes; the only exact hit is a commit. The pure arithmetic (sh62, sh60, vB, vC, vD,
+   proof-index check_round_trip / 0x81a9c / 0x81b9c and git grep over origin/main,
+   working branches; the only exact hit is a commit. The pure arithmetic (sh62, sh60, vB, vC, vD,
    lor_p, b64_enc_app3, enc_len_Z) is REUSED by Require from the released plain lib/Prog/check_round_trip_loops.v.
-   The ASan engine pattern follows cgif lib/A/ACik.v .. ACix.v on origin/ossv/recipes. A new file: no licence lines
+   The ASan engine pattern follows cgif lib/A/ACik.v .. ACix.v on a working branch. A new file: no licence lines
    (internal). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
@@ -51,6 +51,8 @@ Open Scope Z_scope.
 
 Module CRTL := check_round_trip_loops.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ================= the pure step of the encoding ================= *)
 Lemma crt5_firstn_add : forall {A} n m (l : list A), firstn (n + m) l = firstn n l ++ firstn m (skipn n l).
 Proof.

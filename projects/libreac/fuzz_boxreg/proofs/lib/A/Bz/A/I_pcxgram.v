@@ -1,8 +1,8 @@
-(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/Bz/A/I_pcxgram.v (a working branch 7e395de08f5) to libreac/fuzz_boxreg.asan: module paths changed; 0 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset). *)
+(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/Bz/A/I_pcxgram.v to libreac/fuzz_boxreg.asan: module paths changed; 0 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset). *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10: relocated onto omx-clap-core/fuzz_manifest.asan from a working branch 840c4afa7e2 proofs/omx-clap-core/fuzz_state/lib/A/Bz/A/I_pcxgram.v: module paths and 0 address numerals by alreloc 7a60a01f65f446d8, each paired by object; the decided numerals are listed in the commit body. *)
+(* Modified by Theorem Labs, 2026-10: relocated onto omx-clap-core/fuzz_manifest.asan from proofs/omx-clap-core/fuzz_state/lib/A/Bz/A/I_pcxgram.v: module paths and 0 address numerals by alreloc 7a60a01f65f446d8, each paired by object; the decided numerals are listed in the commit body. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz Require BvWfKernel.
@@ -11,11 +11,11 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
-(* parg: the printf argument kinds, from openssl/ct lib/Spec/PrintfModel.v:37 (hub 60b8c89d30), unchanged. *)
+(* parg: the printf argument kinds, from openssl/ct lib/Spec/PrintfModel.v:37 (theorem-labs/oss-verify-proofs@8f5f46768858), unchanged. *)
 Inductive parg : Type := PA_s (s : list Z) | PA_sn | PA_i (i : Z) | PA_u (u : Z) | PA_z (u : Z) | PA_g (d : Z).
 
 (* The pcx grammar of printf_common's list walk (I_pcxlist.v): from openssl/ct lib/CtB/I_vsnstmt.v:24-147
-   (hub 60b8c89d30), unchanged; the vsnprintf statements of that file and their imports are not ported. *)
+   (theorem-labs/oss-verify-proofs@8f5f46768858), unchanged; the vsnprintf statements of that file and their imports are not ported. *)
 Inductive pcx_kind : Type := PK_int | PK_long | PK_char | PK_str.
 Inductive pcx_prec : Type := PP_none | PP_num | PP_star.
 

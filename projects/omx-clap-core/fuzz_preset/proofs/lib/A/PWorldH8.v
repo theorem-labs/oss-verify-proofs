@@ -1,6 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack; the start-up certificate per CONFIG_RSEQ flag with states computed in the build); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: the image-A twin of fuzz_manifest's lib/A/FMworldH8.v,
    with module paths changed and the image hull end 0x5f7000 -> 0x600000 (A/AB12.v:13) in
    poke_H_off.  First proved on the four-field world, where
@@ -10,15 +13,15 @@
    every image fact this file uses was re-measured
    on that head, and none changed in value (img_hi, the two KRWLAZY bands, STK_P, usp_range, shadow_off).
 
-   w_H8 (YA0n.v:26, the W8-core field) for preset's entry world W1 (A/AD2i.v:768): on the two shadow
-   bands, H1 is constant on each 8-byte-aligned word.  AD2i states it as its section hypothesis H1_8 (:507), and this
+   w_H8 (YA0n.v:26, the W8-core field) for preset's entry world W1 (A/AD2i.v:1046): on the two shadow
+   bands, H1 is constant on each 8-byte-aligned word.  AD2i states it as its section hypothesis H1_8 (:735), and this
    file proves it; W1's callers pass H1_H8 in.
 
    Why it holds.  On a band byte every disjunct of vis (YA0e.v:139-145) but in_allow is decided:
    band_facts below says the byte is mapped, is not noaccess and is lazy, the image hull ends at
    0x600000, and TOP = usp - 8388608 lies above both bands.  So there H1 = negb (in_allow || sliverb).
    in_allow runs over a_vis ch (YA0e.v:126-136).  Every entry of every a_vis of HS_tfib_list
-   (AB01.v:598) has a base and a length that are multiples of 4096, except STK_P (AD1g.v:101); a
+   (AB01.v:598) has a base and a length that are multiples of 4096, except STK_P (AD1g.v:105); a
    multiple of 4096 is a multiple of 8 in app space and, after the division by 8, in shadow space, so
    every window of every other entry has ends that are multiples of 8.  STK_P's app window starts at
    usp - 8388608, above both bands, and its shadow window is [SL, SHE) with
@@ -415,11 +418,11 @@ apply (existsb_one_out _ AD1g.STK_P (a_vis ch) (fun p => Qc p a) (fun p => Qc p 
 Qed.
 
 (* ---- the companion fact: in_vis0 is constant on an 8-byte-aligned band word ----
-   ahs_pres (YG0n.v:442-444) gives presence only for a band byte that is hidden or not in_vis0, so a
+   ahs_pres (YG0n.v:462-464) gives presence only for a band byte that is hidden or not in_vis0, so a
    reader of a whole 8-byte-aligned shadow word needs to know that its eight bytes agree on in_vis0.
    They do: preset's ly_vis0 is VIS0 = map shz VZ (AD1g.v:743-745), and every zone of VZ is a vm map or
    one of ly_T, ly_C, ly_D and the region-info page, each with a base and a length that are multiples
-   of 4096 (vm_bound AD1g.v:472, uT/uC/uD :379-381, uSp :421), so each VIS0 range has both ends at a
+   of 4096 (vm_bound AD1g.v:472, uT/uC/uD :379-381, uSp :441), so each VIS0 range has both ends at a
    multiple of 8. *)
 Context {rc : YM05.RunCeil}.
 Hypothesis Hceil : YM05.ceil_of_top (bv_unsigned sp - stack_max_size).
@@ -493,12 +496,12 @@ by (apply u64_lit; rewrite M; unfold POKE, kHighShadowBeg; lia).
 specialize (H POKE HB). unfold Hpoke in H. rewrite U1, U2, M, Z.eqb_refl in H.
 symmetry in H. apply Z.eqb_eq in H. unfold POKE, kHighShadowBeg in H. lia.
 Qed.
-(* poke_no_world in fuzz_manifest's form (FMworldH8.v:474; c-libc-stdio's ruling of
+(* poke_no_world in fuzz_manifest's form (FMworldH8.v:474; a Theorem Labs lane's ruling of
    2026-10-29 15:34Z), proved through the record's field w_H8 W (YA0n.v:26).  The four-field file
    stated it with the H8 property of W as an explicit argument, and that was not a choice
-   of style: on the four-field world this form is FALSE.  h-rw-pca-3 built the counterexample there, in
+   of style: on the four-field world this form is FALSE.  A Theorem Labs lane built the counterexample there, in
    its scratch ZzW8bPokeCx.v on the four-field s1b world with image B's TSEGS (build 20261029T160343Z of
-   clone h-rw-pca-3-p102-w8-b, rc=0): `Wpoke := mkW TSEGS Hpoke [] poke_H_off (Forall_nil _)` compiles,
+   clone a working folder, rc=0): `Wpoke := mkW TSEGS Hpoke [] poke_H_off (Forall_nil _)` compiles,
    because a four-field mkW asks of its hidden set only w_Hoff, and
    `poke_no_world_false : ~ (forall W : world TSEGS, w_H W <> Hpoke)` is proved (Print Assumptions:
    PrimString.string, PrimArray.array).  This form is provable again here only because w_H8 blocks

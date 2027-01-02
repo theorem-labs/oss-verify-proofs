@@ -1,10 +1,19 @@
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/ubsan_agrees_alloc_forced_only/UnpW/I7U/i7u_code_0.v, SHA-256
+   df192d385fefe627947863c96070ecf5a0725a67956d42c0273f64b6342dd9b0; stated over the image's own segments in place of
+   one run's; names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: loads and names of other files brought up to date. *)
 
 From Stdlib Require Import NArith ZArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World Require Import TgtO_zlib_uncompress2_fuzzer_ubsan.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.IK Require Import ZStep.
+Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.TgtO_zlib_uncompress2_fuzzer_ubsan.
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK.ZStepAnd3More.
+Import ZStepAnd3More.ZStep.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require AsanMemset_code_generalAndC8_2_general2.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
@@ -12,12 +21,7 @@ Open Scope bv_scope.
 Definition R_segs : list Segment := TgtO_zlib_uncompress2_fuzzer_ubsan.M.loaded_segments.
 Global Strategy 200 [R_segs].
 
-(* [comment removed for export] *)
-Ltac vm_refl :=
-  lazymatch goal with
-  | |- ?G => apply (@bool_decide_eq_true_1 G _); vm_cast_no_check (@eq_refl bool true)
-  end.
-
+Import AsanMemset_code_generalAndC8_2_general2.AsanMemset_code_general.AsanMemset_code.
 Lemma RF_85404 : fetch_word R_segs (w64 85404) = Some 4261478675. Proof. vm_refl. Qed.
 Lemma RE_85404 : is_ecall 4261478675 = false. Proof. reflexivity. Qed.
 Lemma RD_85404 : decode_any 4261478675 = Some (OpImm ALU_ADD 2 2 4064, 4%Z). Proof. vm_refl. Qed.

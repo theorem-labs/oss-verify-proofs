@@ -1,0 +1,184 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-11: made from projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/U/Zg_defl_blocks.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and addresses changed; 118 of its 173 lines of code are new or changed and 210 lines of the source are left out. *)
+
+From Stdlib Require Import ZArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.P Require Import InitMem Z_kit Z_defl_model.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.U Require Import Z_dview Z_drep Z_dkit Z_trees_iface Z_defl_iface Z_slow_model Z_slow_kit
+  Z_defl_kit Z_flushpend Z_defl_arms Z_tr_kit Z_tr_stored Zg_defl_iface Z_ukit.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk Deflate SendModel
+  FillWinModel FlushBlockModel RefDeflStored8 DeflateSafe.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.GzDA Require Import DA_Model.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.GzUW Require Import UW_DA_Stmt UW_DA_BdTail UW_DA_BdFull.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.U Require Import Z_slow_kit.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+Local Notation wz := (Z_to_bv 64).
+
+Lemma ta_strm : forall s, ds_strm (tr_align s) = ds_strm s.
+Proof.
+  intros s. unfold tr_align, send_code.
+  rewrite (k_bi_flush _ _ _ keeps_strm eq_refl), !(k_send_bits _ _ _ keeps_strm eq_refl). reflexivity.
+Qed.
+
+Lemma keeps_lookahead : keeps ds_lookahead true true.
+Proof.
+  constructor; intros; try match goal with tt : tree_id |- _ => destruct tt end;
+  match goal with ss : deflate_state |- _ => destruct ss; reflexivity end.
+Qed.
+
+Lemma tsb_look : forall s, ds_lookahead (tr_stored_block s None 0 0) = ds_lookahead s.
+Proof. intros s. exact (k_tr_stored_block _ _ _ keeps_lookahead eq_refl s None 0 0). Qed.
+
+Section BSTATE4.
+Variables (L : dlay) (flush : Z) (inp : list Z) (rest0 : list byte) (lo : Z) (r : sregs) (F : bvmap 5 word) (fc : bv 32) (me : mem).
+Hypothesis CTX : defl_ctx L inp rest0 lo r me.
+Hypothesis HTFB : tr_flush_bits_stmt.
+Hypothesis HTAL : tr_align_stmt.
+
+Lemma defl_bstate4 : forall (Q : machine_state -> Prop) (X1 : deflate_state) (b : block_state) (w3 : word)
+    (y1 y5 y6 y7 y11 y12 y13 y14 y15 y16 y17 y28 y29 y30 y31 : word) (m : mem),
+  DINV L rest0 lo r me X1 m -> 0 <= cs_avail_out (ds_strm X1) < 2^31 -> 0 <= flush <= 5 ->
+  (b = need_more -> cs_avail_out (ds_strm X1) = 0 -> DKL3 L flush rest0 lo r F fc me w3 Q X1) ->
+  (b = need_more -> cs_avail_out (ds_strm X1) <> 0 -> DKE3 L rest0 lo r F fc me Q (wz 0) X1) ->
+  (b = finish_started -> cs_avail_out (ds_strm X1) = 0 -> DKL3 L flush rest0 lo r F fc me w3 Q (set_status X1 FINISH_STATE)) ->
+  (b = finish_started -> cs_avail_out (ds_strm X1) <> 0 -> DKE3 L rest0 lo r F fc me Q (wz 0) (set_status X1 FINISH_STATE)) ->
+  (b = finish_done -> DKS3 L flush rest0 lo r F fc me w3 Q 0x2114c (set_status X1 FINISH_STATE)) ->
+  (b = block_done ->
+     let X2 := bd_st X1 flush in
+     bd_ok X1 flush /\ fp_ok X2 /\ ds_lit_bufsize X2 = 16384
+     /\ Box (length (cs_out_rev (ds_strm (flush_pending X2))) <= length rest0)%nat
+     /\ 0 <= cs_avail_out (ds_strm (flush_pending X2)) < 2^31
+     /\ (cs_avail_out (ds_strm (flush_pending X2)) = 0 -> DKE3 L rest0 lo r F fc me Q (wz 0) (set_last_flush (flush_pending X2) (-1)))
+     /\ (cs_avail_out (ds_strm (flush_pending X2)) <> 0 -> DKS3 L flush rest0 lo r F fc me w3 Q 0x2114c (flush_pending X2))) ->
+  (b = block_done -> flush = 3 ->
+     let X2 := bd_st X1 flush in
+     (cs_avail_out (ds_strm (flush_pending X2)) = 0 -> DKE3 L rest0 lo r F fc me Q (wz 0) (set_last_flush (flush_pending X2) (-1)))
+     /\ (cs_avail_out (ds_strm (flush_pending X2)) <> 0 -> DKE3 L rest0 lo r F fc me Q (wz 0) (flush_pending X2))) ->
+  evt usegs Q (MS (deflR3 L flush r w3 y1 y5 y6 y7 (wz (bs_code b)) y11 y12 y13 y14 y15 y16 y17 y28 y29 y30 y31)
+                  F (wz 0x21028) fc None m (seg_rom usegs)).
+Proof using HTAL HTFB CTX inp.
+  intros until m. intros DI RAO HFL KNM0 KNM1 KFS0 KFS1 KFD KBD KB3.
+  pose proof CTX as CTX'. destruct CTX' as [LOsp SP16 LAY BEL IO RELRO DIN]. unfold Z_DEFLATE_IN_STACK, Z_SLOW_STACK in LOsp.
+  pose proof DI as (DR & DOUT & ROOM & (j0 & FR) & STK & MU & WM & MI).
+  destruct DR as [ZS ST]. destruct ST as [GA GB GC GD Glt Gdt Gbt Gblc Gheap Gdep Gwin Gprev Ghead Gpend LENS LAY1]. open_A GA.
+  lay_open LAY. below_open BEL. pose proof IO as I0. io_open I0.
+  pose proof (bv_unsigned_in_range 64 (r_sp r)) as RSP. unfold bv_modulus in RSP. cbn in RSP.
+  unfold deflR3. unfold defl_frame in FR. unfold defl_W in MU.
+  (* need_more / finish_started: avail_out == 0 ? last_flush = -1 : return Z_OK, at 0x207c4 *)
+  assert (C_D34 : forall (s2 : deflate_state) (z1 z5 z6 z7 z11 z12 z13 z14 z15 z16 z17 z28 z29 z30 z31 : word) (mm : mem),
+    DINV L rest0 lo r me s2 mm -> 0 <= cs_avail_out (ds_strm s2) < 2^31 ->
+    (cs_avail_out (ds_strm s2) = 0 -> DKL3 L flush rest0 lo r F fc me w3 Q s2) ->
+    (cs_avail_out (ds_strm s2) <> 0 -> DKE3 L rest0 lo r F fc me Q (wz 0) s2) ->
+    evt usegs Q (MS (deflR3 L flush r w3 z1 z5 z6 z7 (wz (dl_S L)) z11 z12 z13 z14 z15 z16 z17 z28 z29 z30 z31)
+                    F (wz 0x21074) fc None mm (seg_rom usegs))).
+  { intros s2 z1 z5 z6 z7 z11 z12 z13 z14 z15 z16 z17 z28 z29 z30 z31 mm DI2 RA2 K0 K1.
+    pose proof DI2 as DI0. destruct DI2 as (DR2 & _). destruct DR2 as [ZS2 _]. open_zs ZS2.
+    unfold deflR3. zs. zstep. if_cases KA; zify_cond KA; rewrite ?unsigned_lit in KA by lia.
+    - zs. zstep. unfold DKE3, Z_DEFL_EPI in K1. eapply (K1 ltac:(lia)). exact DI0.
+    - unfold DKL3, DK3, Z_DEFL_LF, deflR3 in K0. eapply (K0 ltac:(lia)). exact DI0. }
+  pose proof (munch_refl [(dl_As L, dl_As L + 212)] m) as MUf. pose proof (wmono_refl usegs m) as WMf.
+  destruct b; cbn [bs_code].
+  - (* need_more *)
+    do 4 zs. zstep. closed_br. zs. zstep. closed_br.
+    eapply (C_D34 X1); [exact DI| exact RAO| apply KNM0; reflexivity| apply KNM1; reflexivity].
+  - (* block_done *)
+    destruct (KBD eq_refl) as (BOK & FPOK & LBS & ROOMF & RAOF & KB0 & KB1). destruct BOK as (BO1 & BO2 & BO3).
+    assert (ESP : bv_unsigned (wz (bv_unsigned (r_sp r) + -64)) = bv_unsigned (r_sp r) + -64) by (apply unsigned_lit; lia).
+    do 4 zs. zstep. closed_br. zs. zstep. closed_br. zs. zs. zstep. closed_br. zs.
+    zstep. if_cases K5; zify_cond K5; rewrite ?unsigned_lit in K5 by lia.
+    + (* Z_BLOCK: straight to flush_pending *)
+      assert (F5 : flush = 5) by lia.
+      assert (E : bd_st X1 flush = X1) by (unfold bd_st; rewrite F5; reflexivity).
+      rewrite E in FPOK, LBS, ROOMF, RAOF, KB0, KB1.
+      pose proof (bd_tail_w L flush inp rest0 lo r F fc me w3 CTX HTFB Q X1) as T. unfold deflR3 in T.
+      eapply T; [exact DI| exact RAO| exact FPOK| exact LBS| exact ROOMF| exact RAOF| exact KB0| exact KB1].
+    + zs. zstep. if_cases K1; zify_cond K1; rewrite ?unsigned_lit in K1 by lia.
+      * (* the empty stored block: flush 0, 2, 3, 4 *)
+        destruct (BO2 ltac:(unfold Z_PARTIAL_FLUSH; lia) ltac:(unfold Z_BLOCK; lia)) as [BI2 RP2].
+        open_zs ZS. unfold dout in DOUT. pose proof (outv_length rest0 (ds_strm X1) (unbox _ ROOM)) as OL.
+        clear GA GB GC GD Glt Gdt Gbt Gblc Gheap Gdep Gwin Gprev Ghead Gpend MUf WMf.
+        zs. zs. zs. zs. zstep.
+        call (tr_stored_block_spec L X1 None 0 0 lo).
+        1:{ exact (proj2 (proj1 DI)). } 1:{ exact MI. } 1:{ rewrite ESP. exact STK. } 1:{ rewrite ESP. lia. }
+        1:{ rewrite ESP. below_close. }
+        1:{ exact BI2. } 1:{ exact RP2. } 1:{ intros C; exfalso; apply C; reflexivity. } 1:{ exact I. } 1:{ lia. } 1:{ lia. }
+        1:{ reflexivity. } 1:{ reflexivity. } 1:{ reflexivity. } 1:{ reflexivity. }
+        name_mem m1.
+        lazymatch goal with H : stk usegs m1 _ _ |- _ => rewrite ?ESP in H; rename H into STK1 end.
+        pose proof (sb_keep X1 None 0 0) as KK. cbv zeta in KK. destruct KK as (K1s & K1w & K1ws & K1hs & K1lbs & K1bs & K1str).
+        assert (DI1 : DINV L rest0 lo r me (tr_stored_block X1 None 0 0) m1).
+        { split; [split|].
+          - rewrite K1s. exists zp1, zp2, zp3, zresv. exact ZS.
+          - exact POST.
+          - split; [unfold dout; rewrite K1s; exact DOUT|]. split; [rewrite K1s; exact ROOM|].
+            split; [eexists; exact FR|]. split; [exact STK1|]. split; [exact MU|]. split; [exact WM| eassumption]. }
+        zs. zstep. if_cases K3; zify_cond K3; rewrite ?unsigned_lit in K3 by lia.
+        -- (* flush 0, 2, 4 *)
+          assert (E : bd_st X1 flush = tr_stored_block X1 None 0 0).
+          { unfold bd_st. replace (flush =? Z_PARTIAL_FLUSH) with false by (symmetry; apply Z.eqb_neq; unfold Z_PARTIAL_FLUSH; lia).
+            replace (flush =? Z_BLOCK) with false by (symmetry; apply Z.eqb_neq; unfold Z_BLOCK; lia).
+            replace (flush =? Z_FULL_FLUSH) with false by (symmetry; apply Z.eqb_neq; unfold Z_FULL_FLUSH; lia). reflexivity. }
+          rewrite E in FPOK, LBS, ROOMF, RAOF, KB0, KB1.
+          pose proof (bd_tail_w L flush inp rest0 lo r F fc me w3 CTX HTFB Q (tr_stored_block X1 None 0 0)) as T. unfold deflR3 in T.
+          eapply T; [exact DI1| rewrite K1s; exact RAO| exact FPOK| exact LBS| exact ROOMF| exact RAOF| exact KB0| exact KB1].
+        -- (* Z_FULL_FLUSH *)
+          assert (F3 : flush = 3) by lia.
+          destruct (BO3 F3) as [HS3 RLA3].
+          assert (E : bd_st X1 flush = bd_reset (clear_hash (tr_stored_block X1 None 0 0))) by (unfold bd_st; rewrite F3; reflexivity).
+          destruct (KB3 eq_refl F3) as [KC0 KC1]. cbv zeta in KC0, KC1.
+          rewrite E in FPOK, LBS, ROOMF, RAOF, KB0, KB1, KC0, KC1.
+          pose proof (bd_full L flush inp rest0 lo r F fc me CTX HTFB Q (tr_stored_block X1 None 0 0) w3) as T.
+          eapply T; [lia| lia| exact DI1| rewrite K1hs; exact HS3| rewrite tsb_look; exact RLA3| rewrite K1s; exact RAO
+                    | exact FPOK| exact LBS| exact ROOMF| exact RAOF| exact KC0| exact KC1].
+      * (* Z_PARTIAL_FLUSH: _tr_align *)
+        assert (F1 : flush = 1) by lia.
+        assert (E : bd_st X1 flush = tr_align X1) by (unfold bd_st; rewrite F1; reflexivity).
+        rewrite E in FPOK, LBS, ROOMF, RAOF, KB0, KB1.
+        destruct (BO1 F1) as [BI1 RP1].
+        open_zs ZS. unfold dout in DOUT. pose proof (outv_length rest0 (ds_strm X1) (unbox _ ROOM)) as OL.
+        clear GA GB GC GD Glt Gdt Gbt Gblc Gheap Gdep Gwin Gprev Ghead Gpend MUf WMf.
+        zs. zstep. call (HTAL L X1).
+        1:{ exact (proj2 (proj1 DI)). } 1:{ exact MI. } 1:{ exact BI1. } 1:{ exact RP1. } 1:{ reflexivity. }
+        name_mem m1.
+        pose proof (ta_strm X1) as ES.
+        assert (DI1 : DINV L rest0 lo r me (tr_align X1) m1).
+        { split; [split|].
+          - rewrite ES. exists zp1, zp2, zp3, zresv. exact ZS.
+          - exact POST.
+          - split; [unfold dout; rewrite ES; exact DOUT|]. split; [rewrite ES; exact ROOM|].
+            split; [eexists; exact FR|]. split; [exact STK|]. split; [exact MU|]. split; [exact WM| eassumption]. }
+        zstep.
+        pose proof (bd_tail_w L flush inp rest0 lo r F fc me w3 CTX HTFB Q (tr_align X1)) as T. unfold deflR3 in T.
+        eapply T; [exact DI1| rewrite ES; exact RAO| exact FPOK| exact LBS| exact ROOMF| exact RAOF| exact KB0| exact KB1].
+  - (* finish_started *)
+    do 4 zs. zstep. closed_br. zs. zs. name_mem mB.
+    tr_groups MUf WMf.
+    assert (DIB : DINV L rest0 lo r me (set_status X1 FINISH_STATE) mB).
+    { split; [split|].
+      - exact ZS.
+      - constructor; [do 5 eexists; unfold dsA_cells, FINISH_STATE; dsred; close_cells GA| exact GB| exact GC| exact GD| exact Glt| exact Gdt| exact Gbt| exact Gblc| exact Gheap| exact Gdep
+                     | exact Gwin| exact Gprev| exact Ghead| exact Gpend| close_lens LENS | exact LAY1].
+      - split; [dsred; apply (dout_munch _ m mB L rest0 _ DOUT ROOM MUf WMf); cbn [disjoint_from]; slia|].
+        split; [exact ROOM|]. split; [eexists; exact FR|]. split; [exact STK|]. split; [exact MU|]. split; [exact WM| eassumption]. }
+    zs. zstep. closed_br.
+    eapply (C_D34 (set_status X1 FINISH_STATE)); [exact DIB| exact RAO| apply KFS0; reflexivity| apply KFS1; reflexivity].
+  - (* finish_done *)
+    do 4 zs. zstep. closed_br. zs. zs. name_mem mB.
+    tr_groups MUf WMf.
+    assert (DIB : DINV L rest0 lo r me (set_status X1 FINISH_STATE) mB).
+    { split; [split|].
+      - exact ZS.
+      - constructor; [do 5 eexists; unfold dsA_cells, FINISH_STATE; dsred; close_cells GA| exact GB| exact GC| exact GD| exact Glt| exact Gdt| exact Gbt| exact Gblc| exact Gheap| exact Gdep
+                     | exact Gwin| exact Gprev| exact Ghead| exact Gpend| close_lens LENS | exact LAY1].
+      - split; [dsred; apply (dout_munch _ m mB L rest0 _ DOUT ROOM MUf WMf); cbn [disjoint_from]; slia|].
+        split; [exact ROOM|]. split; [eexists; exact FR|]. split; [exact STK|]. split; [exact MU|]. split; [exact WM| eassumption]. }
+    zs. zstep. closed_br. zs. zs. zstep. closed_br.
+    unfold DKS3, deflR3 in KFD. eapply (KFD eq_refl). exact DIB.
+Qed.
+End BSTATE4.

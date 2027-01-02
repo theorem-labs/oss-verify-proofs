@@ -2,15 +2,19 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/CrcB.v, with its module paths and module names changed; 1405 of its 1477 lines of code are new or changed and 442 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one command that only wrote text is taken out. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* fuzz_preset lib/A, the #102 re-walk of tx_put on image A' (ASan build): segment S_GROW,
    from the cut TP_PC_GROW (+172, A' 0x84d98) to the cut TP_PC_FIT (+248) on a granted
    realloc, or TP_PC_NULL (+392) on a refused one.
-   rule 24: proves function tx_put (reuse search: the internal file REWALK-102-PLAN.md section T3)
+   rule 24: proves function tx_put (reuse search: the internal working note, not in this delivery, section T3)
    PROVES tp_seg_GROW_holds : tp_seg_GROW_stmt B SK CTX0 (TxPut102A_Base.v): for the realloc wrapper's two callee
    texts at SIGMA AS___wrap_realloc (the primed keep row YGcfInstReallocKKeep.arealloc_realizes_cf_k_keep at every
    headroom k and YGcfReallocComposeKeep.arealloc_null_realizes_cf_keep, the statement's own binders) and every P with
    srr_inv_laws and srr_inv_call, tp_seg_GROW P (concluding SRr' segs RZ_cf).
-   THE CODE (listing, the internal file tx_put.asan.new.s :45-63, byte offsets from the entry):
+   THE CODE (listing, the internal file tx_put.asan.new.s :46-64, byte offsets from the entry):
      +172 add s11,s10,s6 / +176 lbu a0,0(s11) / +180 bnez -> report_load8 (REFUTED: the record's shadow is
      addressable, prhtx_place) / +184 ld a0,0(s0) (b0) / +188 slli a1,a1,1 (2 * need) / +192 jal __wrap_realloc
      (ONE engine run +172 -> +192, then the call rule) / +196 beqz a0 -> +392 / +200 .. +244 the store check of t,
@@ -100,6 +104,8 @@ Variable B : asyms.
 Variable SK : YI16.sink_head.
 Variable CTX0 : list (list Z).
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the cf instance's laws (AR_laws_ok_cf at YGcallcf's bridge) ---- *)
 Let LAWS_cf : AR_laws_cf segs B := AR_laws_ok_cf segs B.
 Let LAWS : AR_laws_x segs B (ARcfx B) cf_head := AR_laws_x_xs segs B LAWS_cf.
@@ -728,7 +734,7 @@ Proof. intros r H. unfold acallee_saved. right. right. right. right. right. exac
    arm advances the position by the grow's event, tp_pre's guarded entry premise (f0 = 0 and cap0 < need hold at
    the GROW cut), at the call's admission (the trace is wild in the kit's text) (PresetRoomPosKeep.room_pos_keep_realloc /
    _realloc0, through TxPutCall102.tp_pos_after_grow / _grow0). The kit's text states the refused arm and marks it
-   DEAD (PRH_FnTx.v:463-465; TxPut102A_Base.v:329-330): the realloc's NULL is refuted at the call (tpg_refute_null). *)
+   DEAD (PRH_FnTx.v:463-465; TxPut102A_Base.v:331-332): the realloc's NULL is refuted at the call (tpg_refute_null). *)
 Lemma tpg_pos_after_call : forall D ly Hp W regs mem md ch tr trc q S2,
   tp_pre B CTX0 D -> tp_f0 D = 0 -> tp_cap0 D < tp_need D ->
   acall_pre_x segs B (ARcfx B) (QMm_cf segs B) ly (tp_S D) Hp W regs mem md ch -> admits (as_universe B) tr (tp_S D) ->
@@ -1678,5 +1684,3 @@ destruct (Z.eq_dec (tp_cap0 D) 0) as [Hc0 | Hc0].
 Qed.
 
 End g.
-
-Print Assumptions tp_seg_GROW_holds.

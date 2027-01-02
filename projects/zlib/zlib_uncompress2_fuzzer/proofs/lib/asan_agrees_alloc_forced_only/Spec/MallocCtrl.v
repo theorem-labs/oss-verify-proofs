@@ -1,23 +1,38 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: psel, prun and follow moved to lib/asan_agrees_alloc_forced_only/Spec/Malloc.v;
+   its section ORACLE names prun by a local notation; lia's entry points first run ZArithSel's hypothesis selection
+   (Local redefinitions after its Requires); Proof using lines that clear unused section variables on 28 section
+   lemmas; its 3 Hint Rewrite commands (bases strip_in and strip_rw) are #[local]. *)
+(* Modified by Theorem Labs, 2026-12: the tactic srw rewrites only the right side of an strel goal, and only when it
+   holds strip; solve_eq first picks each rewriting lemma by the head symbol under strip (new local tactic strip_in_h)
+   and falls back to the old search; 2 comments are new. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Spec/MallocCtrl.v, SHA-256
+   914cd72b213c84fcc0b096b77d673ac1730e0822f9564c19c796e8881c956906; only the target's name and the library's path;
+   names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: one item that nothing uses left out; loads and names of other files brought up to
+   date. *)
 
 From Stdlib Require Import ZArith NArith List Bool Lia.
 From stdpp Require Import gmap.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require STree
+  MallocAnd3More.
+Import STree MallocAnd3More.Malloc.
 Unset Lia Cache.
 
 Local Open Scope Z_scope.
 Local Open Scope stree_scope.
 
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Section ORACLE.
 Context {O : Type}.
 Variable pans : O -> aptr -> Z -> Z -> Z.
 Variable pupd : O -> ev -> Z -> O.
 
-Definition psel (o : O) (e : ev) : option Z :=
-  match e with EPeek p c h => Some (pans o p c h) | _ => None end.
-Definition prun {R} (o : O) (t : M R) : M (O * R) := eruns psel pupd o t.
+Local Notation prun := (prun pans pupd).
 
 Definition KREL {X R1 R2} (RR : O * R1 -> R2 -> Prop)
   (k1 : mstate -> X -> M R1) (k2 : mstate -> X -> M R2) : Prop :=
@@ -28,8 +43,6 @@ Definition KREL0 {R1 R2} (RR : O * R1 -> R2 -> Prop)
 Definition BREL {R1 R2} (RR : O * R1 -> R2 -> Prop) (b1 : M R1) (b2 : M R2) : Prop :=
   forall o, strel RR (prun o b1) b2.
 End ORACLE.
-Arguments psel {O} pans o e.
-Arguments prun {O} pans pupd {R} o t.
 Arguments KREL {O} pans pupd {X R1 R2} RR k1 k2.
 Arguments KREL0 {O} pans pupd {R1 R2} RR k1 k2.
 Arguments BREL {O} pans pupd {R1 R2} RR b1 b2.
@@ -132,7 +145,7 @@ Proof.
   destruct (optr_eqb _ _); rewrite ?strip_set_head, ?strip_upd_meta; reflexivity.
 Qed.
 
-Hint Rewrite ctx_strip s_ctx_strip s_regions_strip s_metas_strip s_areas_strip s_groups_strip s_slots_strip
+#[local] Hint Rewrite ctx_strip s_ctx_strip s_regions_strip s_metas_strip s_areas_strip s_groups_strip s_slots_strip
   s_next_rid_strip s_secret_strip s_reserved_strip s_atop_strip active_strip usage_strip unmap_seq_strip bounces_strip
   get_meta_rec_strip get_group_strip group_active_idx_strip get_region_strip conc_strip live_ranges_strip brk_pages_ok_strip
   get_head_strip is_bouncing_strip okay_to_free_strip slot_of_strip
@@ -142,11 +155,13 @@ Hint Rewrite ctx_strip s_ctx_strip s_regions_strip s_metas_strip s_areas_strip s
   strip_decay_bounces strip_dequeue
   strip_strip strip_wr8 strip_wr16 strip_wr32 strip_havoc strip_set_tick strip_zero_hdrs strip_set_size strip_nest_layout strip_hdr_havoc
   : strip_rw.
-Hint Rewrite <- strip_upd_ctx strip_upd_meta strip_put_meta strip_set_active strip_set_head strip_set_usage strip_set_bounce
+#[local] Hint Rewrite <- strip_upd_ctx strip_upd_meta strip_put_meta strip_set_active strip_set_head strip_set_usage
+  strip_set_bounce
   strip_set_areas strip_put_group strip_set_group_active_idx strip_del_group strip_add_slots strip_del_slots
   strip_drop_region strip_upd_region strip_step_seq strip_record_seq strip_account_bounce
   strip_decay_bounces strip_dequeue : strip_in.
-Hint Rewrite strip_strip strip_wr8 strip_wr16 strip_wr32 strip_havoc strip_set_tick strip_zero_hdrs strip_set_size
+#[local] Hint Rewrite strip_strip strip_wr8 strip_wr16 strip_wr32 strip_havoc strip_set_tick strip_zero_hdrs
+  strip_set_size
   strip_nest_layout strip_enframe_at strip_hdr_havoc : strip_in.
 
 
@@ -170,7 +185,16 @@ Ltac csimp := cbn -[strip
                    Z.pow Z.even Z.testbit Z.to_nat Z.iter N.succ N.eqb lookup insert delete empty map_to_list fmap].
 
 Global Set Keyed Unification.
-Ltac srw := autorewrite with strip_rw.
+(* Only the right side of an strel goal holds strip: its left side is hidden from the rewriting. *)
+Ltac srw :=
+  lazymatch goal with
+  | |- strel ?R ?l ?r =>
+      lazymatch r with
+      | context [strip] => let L := fresh "L" in pose (L := l); change (strel R L r); autorewrite with strip_rw; subst L
+      | _ => idtac
+      end
+  | |- _ => autorewrite with strip_rw
+  end.
 
 Ltac strip_in1 :=
   first
@@ -183,7 +207,30 @@ Ltac strip_in1 :=
   | rewrite <- strip_set_group_active_idx | rewrite <- strip_put_group | rewrite <- strip_upd_region
   | rewrite <- strip_set_head | rewrite <- strip_set_active | rewrite <- strip_set_usage | rewrite <- strip_set_bounce
   | rewrite <- strip_upd_meta | rewrite <- strip_put_meta | rewrite <- strip_set_areas | rewrite <- strip_upd_ctx ].
-Ltac solve_eq := repeat strip_in1; reflexivity.
+(* The same rewriting but for strip_enframe_at, the lemma chosen by the head symbol under strip: no failing rewrite over
+   the goal.  solve_eq falls back to strip_in1 for the rest. *)
+Local Ltac strip_in_h :=
+  match goal with |- context [strip ?x] =>
+    let rec head t := lazymatch t with ?f _ => head f | _ => t end in
+    let h := head x in
+    lazymatch h with
+    | nest_layout => rewrite strip_nest_layout | hdr_havoc => rewrite strip_hdr_havoc
+    | zero_hdrs => rewrite strip_zero_hdrs | set_size => rewrite strip_set_size
+    | havoc => rewrite strip_havoc | wr32 => rewrite strip_wr32 | wr16 => rewrite strip_wr16
+    | wr8 => rewrite strip_wr8 | set_tick => rewrite strip_set_tick | strip => rewrite strip_strip
+    | dequeue => rewrite <- strip_dequeue | step_seq => rewrite <- strip_step_seq
+    | record_seq => rewrite <- strip_record_seq | account_bounce => rewrite <- strip_account_bounce
+    | decay_bounces => rewrite <- strip_decay_bounces | drop_region => rewrite <- strip_drop_region
+    | del_slots => rewrite <- strip_del_slots | add_slots => rewrite <- strip_add_slots
+    | del_group => rewrite <- strip_del_group | set_group_active_idx => rewrite <- strip_set_group_active_idx
+    | put_group => rewrite <- strip_put_group | upd_region => rewrite <- strip_upd_region
+    | set_head => rewrite <- strip_set_head | set_active => rewrite <- strip_set_active
+    | set_usage => rewrite <- strip_set_usage | set_bounce => rewrite <- strip_set_bounce
+    | upd_meta => rewrite <- strip_upd_meta | put_meta => rewrite <- strip_put_meta
+    | set_areas => rewrite <- strip_set_areas | upd_ctx => rewrite <- strip_upd_ctx
+    end
+  end.
+Ltac solve_eq := first [ solve [repeat strip_in_h; reflexivity] | repeat strip_in1; reflexivity ].
 Ltac use_hyp :=
   match goal with
   | H : _ |- strel _ _ _ =>
@@ -233,42 +280,49 @@ Local Notation prun := (prun pans pupd).
 Lemma queue_ctrl h m k1 k2 b1 b2 :
   KREL0 RR k1 k2 -> BREL RR b1 b2 ->
   forall o st cst, cst = strip st -> strel RR (prun o (queue h m st k1 b1)) (queue h m cst k2 b2).
-Proof. intros HK HB o st cst ->. unfold queue, guard. sync. Qed.
+Proof using O pans pupd R1 R2 RR. ltac2:(PinC.pin_clear [@O; @pans; @pupd; @R1; @R2; @RR]). intros HK HB o st cst ->.
+  unfold queue, guard. sync. Qed.
 
 Lemma free_meta_ctrl m k1 k2 b1 b2 :
   KREL0 RR k1 k2 -> BREL RR b1 b2 ->
   forall o st cst, cst = strip st -> strel RR (prun o (free_meta m st k1 b1)) (free_meta m cst k2 b2).
-Proof. intros HK HB o st cst ->. unfold free_meta. eapply queue_ctrl; eauto. Qed.
+Proof using O pans pupd R1 R2 RR. ltac2:(PinC.pin_clear [@O; @pans; @pupd; @R1; @R2; @RR]). intros HK HB o st cst ->.
+  unfold free_meta. eapply queue_ctrl; eauto. Qed.
 
 Lemma activate_group_ctrl m k1 k2 b1 b2 :
   KREL RR k1 k2 -> BREL RR b1 b2 ->
   forall o st cst, cst = strip st -> strel RR (prun o (activate_group m st k1 b1)) (activate_group m cst k2 b2).
-Proof. intros HK HB o st cst ->. unfold activate_group, guard. sync. Qed.
+Proof using O pans pupd R1 R2 RR. ltac2:(PinC.pin_clear [@O; @pans; @pupd; @R1; @R2; @RR]). intros HK HB o st cst ->.
+  unfold activate_group, guard. sync. Qed.
 
 Lemma am_take_ctrl k1 k2 b1 b2 :
   KREL RR k1 k2 -> BREL RR b1 b2 ->
   forall o st cst, cst = strip st -> strel RR (prun o (am_take st k1 b1)) (am_take cst k2 b2).
-Proof. intros HK HB o st cst ->. unfold am_take. sync. Qed.
+Proof using O pans pupd R1 R2 RR. ltac2:(PinC.pin_clear [@O; @pans; @pupd; @R1; @R2; @RR]). intros HK HB o st cst ->.
+  unfold am_take. sync. Qed.
 
 Lemma am_carve_ctrl p k1 k2 b1 b2 :
   KREL RR k1 k2 -> BREL RR b1 b2 ->
   forall o st cst, cst = strip st -> strel RR (prun o (am_carve st p k1 b1)) (am_carve cst p k2 b2).
-Proof. intros HK HB o st cst ->. pose proof (am_take_ctrl k1 k2 b1 b2 HK HB) as HT. unfold am_carve. sync. Qed.
+Proof using O pans pupd R1 R2 RR. ltac2:(PinC.pin_clear [@O; @pans; @pupd; @R1; @R2; @RR]). intros HK HB o st cst ->.
+  pose proof (am_take_ctrl k1 k2 b1 b2 HK HB) as HT. unfold am_carve. sync. Qed.
 
 Lemma am_finish_ctrl nu k1 k2 b1 b2 :
   KREL RR k1 k2 -> BREL RR b1 b2 ->
   forall o st cst, cst = strip st -> strel RR (prun o (am_finish st nu k1 b1)) (am_finish cst nu k2 b2).
-Proof. intros HK HB o st cst ->. pose proof (am_carve_ctrl) as HC. unfold am_finish, bad_answer. sync. Qed.
+Proof using O pans pupd R1 R2 RR. ltac2:(PinC.pin_clear [@O; @pans; @pupd; @R1; @R2; @RR]). intros HK HB o st cst ->.
+  pose proof (am_carve_ctrl) as HC. unfold am_finish, bad_answer. sync. Qed.
 
 Lemma am_after_brk_ctrl nu k1 k2 b1 b2 :
   KREL RR k1 k2 -> BREL RR b1 b2 ->
   forall o st cst, cst = strip st -> strel RR (prun o (am_after_brk st nu k1 b1)) (am_after_brk cst nu k2 b2).
-Proof. intros HK HB o st cst ->. pose proof (am_finish_ctrl) as HF. unfold am_after_brk, bad_answer. sync. Qed.
+Proof using O pans pupd R1 R2 RR. ltac2:(PinC.pin_clear [@O; @pans; @pupd; @R1; @R2; @RR]). intros HK HB o st cst ->.
+  pose proof (am_finish_ctrl) as HF. unfold am_after_brk, bad_answer. sync. Qed.
 
 Lemma alloc_meta_ctrl k1 k2 b1 b2 :
   KREL RR k1 k2 -> BREL RR b1 b2 ->
   forall o st cst, cst = strip st -> strel RR (prun o (alloc_meta st k1 b1)) (alloc_meta cst k2 b2).
-Proof.
+Proof using O pans pupd R1 R2 RR. ltac2:(PinC.pin_clear [@O; @pans; @pupd; @R1; @R2; @RR]).
   intros HK HB o st cst ->. pose proof (am_after_brk_ctrl) as HA. pose proof (am_take_ctrl k1 k2 b1 b2 HK HB) as HT.
   unfold alloc_meta, bad_answer. sync.
 Qed.
@@ -276,12 +330,13 @@ Qed.
 Lemma ta_fin_ctrl m mask k1 k2 :
   KREL RR k1 k2 ->
   forall o st cst, cst = strip st -> strel RR (prun o (ta_fin st m mask k1)) (ta_fin cst m mask k2).
-Proof. intros HK o st cst ->. unfold ta_fin. sync. Qed.
+Proof using O pans pupd R1 R2 RR. ltac2:(PinC.pin_clear [@O; @pans; @pupd; @R1; @R2; @RR]). intros HK o st cst ->.
+  unfold ta_fin. sync. Qed.
 
 Lemma try_avail_ctrl sc k1 k2 b1 b2 :
   KREL RR k1 k2 -> BREL RR b1 b2 ->
   forall o st cst, cst = strip st -> strel RR (prun o (try_avail sc st k1 b1)) (try_avail sc cst k2 b2).
-Proof.
+Proof using O pans pupd R1 R2 RR. ltac2:(PinC.pin_clear [@O; @pans; @pupd; @R1; @R2; @RR]).
   intros HK HB o st cst ->. pose proof (ta_fin_ctrl) as HF. pose proof (activate_group_ctrl) as HA.
   unfold try_avail, guard. sync.
 Qed.
@@ -289,7 +344,8 @@ Qed.
 Lemma ag_tail_ctrl sc m p cnt ai k1 k2 :
   KREL RR k1 k2 ->
   forall o st cst, cst = strip st -> strel RR (prun o (ag_tail full_lay st sc m p cnt ai k1)) (ag_tail lay_none cst sc m p cnt ai k2).
-Proof. intros HK o st cst ->. unfold ag_tail. cbn [lh_hdr full_lay lay_none]. rewrite <- (strip_hdr_havoc p st). sync.
+Proof using O pans pupd R1 R2 RR. ltac2:(PinC.pin_clear [@O; @pans; @pupd; @R1; @R2; @RR]). intros HK o st cst ->.
+  unfold ag_tail. cbn [lh_hdr full_lay lay_none]. rewrite <- (strip_hdr_havoc p st). sync.
 Qed.
 
 Lemma alloc_group_ctrl rec1 rec2 sc req k1 k2 b1 b2 :
@@ -298,7 +354,7 @@ Lemma alloc_group_ctrl rec1 rec2 sc req k1 k2 b1 b2 :
   KREL RR k1 k2 -> BREL RR b1 b2 ->
   forall o st cst, cst = strip st ->
   strel RR (prun o (alloc_group R1 full_lay rec1 st sc req k1 b1)) (alloc_group R2 lay_none rec2 cst sc req k2 b2).
-Proof.
+Proof using O pans pupd R1 R2 RR. ltac2:(PinC.pin_clear [@O; @pans; @pupd; @R1; @R2; @RR]).
   intros HR HK HB o st cst ->. pose proof (ag_tail_ctrl) as HT. pose proof (free_meta_ctrl) as HF. pose proof (alloc_meta_ctrl) as HA.
   unfold alloc_group, bad_answer. cbn [lh_nest full_lay lay_none]. sync.
 Qed.
@@ -307,7 +363,7 @@ Lemma alloc_slot_ctrl fuel : forall sc req k1 k2 b1 b2,
   KREL RR k1 k2 -> BREL RR b1 b2 ->
   forall o st cst, cst = strip st ->
   strel RR (prun o (alloc_slot full_lay fuel st sc req k1 b1)) (alloc_slot lay_none fuel cst sc req k2 b2).
-Proof.
+Proof using O pans pupd R1 R2 RR. ltac2:(PinC.pin_clear [@O; @pans; @pupd; @R1; @R2; @RR]).
   induction fuel as [|f IH]; intros sc req k1 k2 b1 b2 HK HB o st cst ->.
   { cbn [alloc_slot]. sync. }
   pose proof (try_avail_ctrl) as HTA. pose proof (queue_ctrl) as HQ.
@@ -323,7 +379,7 @@ Definition DREL {X1 X2} (XX : O * X1 -> X2 -> Prop) (dec1 : decoder X1) (dec2 : 
     forall o st cst, cst = strip st -> strel XX (prun o (dec1 st p k1 b1)) (dec2 cst p k2 b2).
 
 Lemma dec_slots_drel : DREL RR (@dec_slots R1) (@dec_slots R2).
-Proof.
+Proof using O pans pupd R1 R2 RR. ltac2:(PinC.pin_clear [@O; @pans; @pupd; @R1; @R2; @RR]).
   intros p k1 k2 b1 b2 HK HB o st cst ->. unfold dec_slots. srw.
   destruct (s_slots st !! p) as [[m idx]|]; [apply HK | sync].
 Qed.
@@ -335,7 +391,7 @@ Lemma free_group_ctrl (dec1 : decoder R1) (dec2 : decoder R2) rec1 rec2 g k1 k2 
   KREL RR k1 k2 -> BREL RR b1 b2 ->
   forall o st cst, cst = strip st ->
   strel RR (prun o (free_group R1 dec1 rec1 st g k1 b1)) (free_group R2 dec2 rec2 cst g k2 b2).
-Proof.
+Proof using O pans pupd R1 R2 RR. ltac2:(PinC.pin_clear [@O; @pans; @pupd; @R1; @R2; @RR]).
   intros HD HR HK HB o st cst ->. pose proof (free_meta_ctrl) as HF.
   unfold free_group. sync.
   all: try (eapply HD; [ intros ? ? ? | assumption | solve_eq ]; sync).
@@ -346,7 +402,7 @@ Lemma nontrivial_free_ctrl (dec1 : decoder R1) (dec2 : decoder R2) (HD : DREL RR
   KREL RR k1 k2 -> BREL RR b1 b2 ->
   forall o st cst, cst = strip st ->
   strel RR (prun o (nontrivial_free dec1 fuel st g i k1 b1)) (nontrivial_free dec2 fuel cst g i k2 b2).
-Proof.
+Proof using O pans pupd R1 R2 RR. ltac2:(PinC.pin_clear [@O; @pans; @pupd; @R1; @R2; @RR]).
   induction fuel as [|f IH]; intros g i k1 k2 b1 b2 HK HB o st cst ->.
   { cbn [nontrivial_free]. sync. }
   pose proof (free_group_ctrl dec1 dec2 (nontrivial_free dec1 f) (nontrivial_free dec2 f) g) as HG.
@@ -368,14 +424,14 @@ Lemma malloc_small_ctrl_ctrl {R1 R2} (RR : O * R1 -> R2 -> Prop) n k1 k2 b1 b2 :
   KREL RR k1 k2 -> BREL RR b1 b2 ->
   forall o st cst, cst = strip st ->
   strel RR ((prun pans pupd) o (malloc_small_ctrl full_lay st n k1 b1)) (malloc_small_ctrl lay_none cst n k2 b2).
-Proof.
+Proof using O pans pupd. ltac2:(PinC.pin_clear [@O; @pans; @pupd; @RR]).
   intros HK HB o st cst ->. pose proof (alloc_slot_ctrl pans pupd RR FUEL) as HS.
   unfold malloc_small_ctrl. sync.
 Qed.
 
 Lemma malloc_core_ctrl n : forall o st cst, cst = strip st ->
   strel CREL ((prun pans pupd) o (malloc_core full_lay st n)) (malloc_core lay_none cst n).
-Proof.
+Proof using O pans pupd. ltac2:(PinC.pin_clear [@O; @pans; @pupd]).
   intros o st cst ->.
   pose proof (@malloc_small_ctrl_ctrl _ _ CREL) as HS. pose proof (@alloc_meta_ctrl O pans pupd _ _ CREL) as HA.
   unfold malloc_core, bad_answer, ret. sync.
@@ -387,7 +443,7 @@ Hypothesis Hpans : forall o p c h, 0 <= pans o p c h < 256.
 
 Lemma rd8_prun {R} st p (k : Z -> M R) o :
   exists o' v, (prun pans pupd) o (rd8 st p k) = (prun pans pupd) o' (k v).
-Proof.
+Proof using O pans pupd Hpans. ltac2:(PinC.pin_clear [@O; @pans; @pupd; @Hpans]).
   unfold rd8. destruct (cell_read _ _) as [v|hint].
   - exists o, v; reflexivity.
   - unfold prun. cbn [eruns psel].
@@ -399,14 +455,14 @@ Qed.
 
 Lemma rd16_prun {R} st p (k : Z -> M R) o :
   exists o' v, (prun pans pupd) o (rd16 st p k) = (prun pans pupd) o' (k v).
-Proof.
+Proof using O pans pupd Hpans. ltac2:(PinC.pin_clear [@O; @pans; @pupd; @Hpans]).
   unfold rd16. destruct (rd8_prun st p (fun b0 => rd8 st (aadd p 1) (fun b1 => k (b0 + 256 * b1))) o) as (o1 & v1 & ->).
   destruct (rd8_prun st (aadd p 1) (fun b1 => k (v1 + 256 * b1)) o1) as (o2 & v2 & ->). eauto.
 Qed.
 
 Lemma enframe_read_off_prun {R} st g idx n ctr (k : Z -> M R) o :
   exists o' off, (prun pans pupd) o (enframe_read_off st g idx n ctr k) = (prun pans pupd) o' (k off).
-Proof.
+Proof using O pans pupd Hpans. ltac2:(PinC.pin_clear [@O; @pans; @pupd; @Hpans]).
   unfold enframe_read_off.
   match goal with |- exists o' off, (prun pans pupd) o (rd8 ?s ?q ?kk) = _ => destruct (rd8_prun s q kk o) as (o1 & b3 & ->) end.
   destruct (negb (b3 =? 0)).
@@ -416,7 +472,7 @@ Qed.
 
 Lemma enframe_at_ptr st g idx n off :
   snd (enframe_at st g idx n off) = slot_of st g idx \/ snd (enframe_at st g idx n off) = aadd (slot_of st g idx) (UNIT * off).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   unfold enframe_at, slot_of, slot_start'. destruct (negb (off =? 0)); cbn -[Z.add Z.mul Z.sub get_stride]; auto.
 Qed.
 
@@ -431,17 +487,17 @@ Definition MREL (x : O * (mstate * optr)) (y : mstate * option cptr) : Prop :=
 Lemma strel_smap_r {E A R1 R2 R3} (RR : R1 -> R2 -> Prop) (SS : R1 -> R3 -> Prop) (f : R2 -> R3)
   (t1 : stree E A R1) (t2 : stree E A R2) :
   strel RR t1 t2 -> (forall a b, RR a b -> SS a (f b)) -> strel SS t1 (smap f t2).
-Proof. induction 1; intros; cbn; constructor; auto. Qed.
+Proof using . ltac2:(PinC.pin_clear []). induction 1; intros; cbn; constructor; auto. Qed.
 
 Lemma strel_steq_l {E A R1 R2} (RR : R1 -> R2 -> Prop) (t1 t1' : stree E A R1) (t2 : stree E A R2) :
   steq t1 t1' -> strel RR t1' t2 -> strel RR t1 t2.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros H; revert t2; induction H; intros t2 Ht; inversion Ht; subst; constructor; eauto.
 Qed.
 
 Theorem malloc_control st n o :
   strel MREL ((prun pans pupd) o (malloc st n)) (cmalloc (strip st) n).
-Proof.
+Proof using O pans pupd Hpans. ltac2:(PinC.pin_clear [@O; @pans; @pupd; @Hpans]).
   unfold malloc, cmalloc.
   eapply strel_steq_l. { unfold prun. apply eruns_sbind. }
   eapply strel_sbind.
@@ -467,7 +523,7 @@ Theorem free_tail_control (dec1 dec2 : decoder mstate) :
   DREL pans pupd (fun x y => strip (snd x) = strip y) dec1 dec2 ->
   forall st g idx o cst, cst = strip st ->
   strel (fun x y => strip (snd x) = strip y) ((prun pans pupd) o (free_tail dec1 st g idx)) (free_tail dec2 cst g idx).
-Proof.
+Proof using O pans pupd. ltac2:(PinC.pin_clear [@O; @pans; @pupd]).
   intros HD st g idx o cst ->.
   pose proof (nontrivial_free_ctrl pans pupd (fun x y => strip (snd x) = strip y) dec1 dec2 HD FUEL) as HN.
   unfold free_tail, guard, bad_answer, ret. sync.
@@ -486,7 +542,7 @@ Definition hdr_ok (st : mstate) (p : aptr) (c : cptr) : Prop :=
 Theorem free_control st p c o :
   hdr_ok st p c ->
   strel FREL ((prun pans pupd) o (free st (Some p))) (cfree (strip st) (Some c)).
-Proof.
+Proof using O pans pupd. ltac2:(PinC.pin_clear [@O; @pans; @pupd]).
   intros (st1 & g & idx & Hh & Hs & Hc & Ht).
   unfold free, cfree. rewrite s_slots_strip, Hc.
   eapply strel_steq_l. { unfold prun. apply eruns_sbind. }
@@ -499,39 +555,8 @@ Qed.
 Lemma free_tail_slots_control st g idx o :
   strel (fun x y => strip (snd x) = strip y)
         ((prun pans pupd) o (free_tail dec_slots st g idx)) (free_tail dec_slots (strip st) g idx).
-Proof. apply free_tail_control; [apply dec_slots_drel | reflexivity]. Qed.
-
-
-Fixpoint follow {R} (t : M R) (ans : list Z) : option R :=
-  match t, ans with
-  | SRet r, _ => Some r
-  | SVis (EUndef _) _, _ => None
-  | SVis _ k, a :: ans' => follow (k a) ans'
-  | SVis _ _, [] => None
-  end.
-
-Inductive reach : mstate -> list aptr -> list cptr -> Prop :=
-| reach_init secret res atop : reach (minit secret res atop) [] []
-| reach_malloc st L C n o ans o' st' p cst c :
-    reach st L C ->
-    follow ((prun pans pupd) o (malloc st n)) ans = Some (o', (st', Some p)) ->
-    follow (cmalloc (strip st) n) ans = Some (cst, Some c) ->
-    reach st' (p :: L) (c :: C)
-| reach_malloc_null st L C n o ans o' st' cst :
-    reach st L C ->
-    follow ((prun pans pupd) o (malloc st n)) ans = Some (o', (st', None)) ->
-    follow (cmalloc (strip st) n) ans = Some (cst, None) ->
-    reach st' L C
-| reach_free st L C i p c o ans o' st' :
-    reach st L C ->
-    nth_error L i = Some p -> nth_error C i = Some c ->
-    follow ((prun pans pupd) o (free st (Some p))) ans = Some (o', st') ->
-    reach st' (delete i L) (delete i C)
-| reach_free_null st L C o ans o' st' :
-    reach st L C ->
-    follow ((prun pans pupd) o (free st None)) ans = Some (o', st') ->
-    reach st' L C.
-
+Proof using O pans pupd. ltac2:(PinC.pin_clear [@O; @pans; @pupd]). apply free_tail_control; [apply dec_slots_drel |
+  reflexivity]. Qed.
 
 End TOP.
 

@@ -18,6 +18,7 @@
    Both take the FP state fx: the body applies the tail's statement SC_T_stmt at the FP state fx1 that arg_i
    returns, with sc_pre at fx1 (the same entry facts, rounding mode 0 at fx1 by PaFx.v's fxrel_frm0). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/sup_call_s3.v, with its module paths, module names and numbers changed; 91 of its 154 lines of code are new or changed and 106 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* sup_call's walk on the ASan+UBSan build of plugin-hostd/fuzz_command (fuzz_command.asan-ubsan, entry 0x8af34,
    125 instructions), part 3: the statement's pre and post, the states where the parts of the walk meet, and the
    statement of each part (the B twin of the A walk, an earlier version of lib/A/Prog/sup_call_s3.v, with
@@ -46,8 +47,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YM05
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtFormat.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable CmdSyms CmdList CmdPa CmdBase CmdRep.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdObj CmdRo PaSB PaFx.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa A.Prog.CmdBase B.Prog.CmdRep.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdObj B.Prog.CmdRo A.Prog.PaSB B.Prog.PaFx.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import record_c arg_s_c arg_line_c answer_c sup_call_c.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

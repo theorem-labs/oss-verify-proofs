@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma tpath_nstep_of_nstepB, which no proof uses, is taken out. *)
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Lib Require Import ITree Nodes Decode.
@@ -39,13 +40,3 @@ Fixpoint tnf {R} (t : itree node R) (mo : Model) : Prop :=
   | Ret _ => True
   | Vis n k => NF n mo /\ forall rsp mo' evs, nstep n mo rsp mo' evs -> tnf (k rsp) mo'
   end.
-
-
-
-
-Lemma tpath_nstep_of_nstepB : forall {R} B (t : itree node R) mo tr r mo',
-  tpath (nstepB B) t mo tr r mo' -> tpath nstep t mo tr r mo'.
-Proof.
-  intros R B t. induction t as [x|n k IH]; intros mo tr r mo' Hp; cbn [tpath] in *; [exact Hp|].
-  destruct Hp as (rsp & mo1 & evs & tr' & [Hst _] & Hp & ->). exists rsp, mo1, evs, tr'. split; [exact Hst|]. split; [apply IH; exact Hp| reflexivity].
-Qed.

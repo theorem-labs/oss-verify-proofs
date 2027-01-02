@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumA.v, with its module names changed; 389 of its 426 lines of code are new or changed and 741 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fuzz_preset, image A' (asan, sha256 1be0f53d96cb9d6c, unstripped twin bff8519bbe3ea0e4): STRETCH F of
    round_trip_text's walk (lane RttFR1 of WalkRtt102, the text owner), RTT_SEG_F of Rtt102Cut.v at the batch kit's cut (the cut
    merged into the lane; the shared layer re-fitted):
@@ -104,7 +105,7 @@ Variables (CTX0 : list (list Z)).
 (* ---- Section hypotheses ---- *)
 (* (a) the allocator laws at the cf instance's head (engine fold, YCbqG.v AR_laws_x; S10TxString.v:163) *)
 Hypothesis LAWS : AR_laws_x SEGS B ARx cf_head.
-(* (a) PRH_Base.v:202 prh_head_wide (`8 <= cf_head`; ONE spelling a walk takes; the preset instance has cf_head = 16):
+(* (a) PRH_Base.v:249 prh_head_wide (`8 <= cf_head`; ONE spelling a walk takes; the preset instance has cf_head = 16):
    the ledger's head word (8 bytes below each harness pointer) lies inside its block, so the seven stores keep it *)
 Hypothesis HW : prh_head_wide.
 (* (b) the callee's kit text, fuzz_alloc_ran_out (PRH_FnAlloc.v at walkkit-next), at any float state:

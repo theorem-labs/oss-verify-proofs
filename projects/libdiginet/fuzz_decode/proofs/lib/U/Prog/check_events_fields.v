@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Copyright 2026 Theorem Labs *)
+(* Modified by Theorem Labs, 2026-12: module names: Spec.StrFun in place of a removed file with the same code. *)
 (* The walk of check_events_fields (fuzz/fuzz_decode.c:187-263) in fuzz_decode.ubsan, at 0x13868 (168 words,
    48-byte frame), against lib/U/Prog/check_events_fields_c.v. 160 of the 168 instructions are walked: every one but
    the `j` to the abort at 0x13924, 0x1395c, 0x13a30, 0x13a60 and 0x13ab8, the `j` to the unimp at 0x139f8, the
@@ -32,7 +33,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame Tac ZBridge.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Import Img0.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Spec Require Import DgnSpec DgnDecHarness.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Spec Require Import StrFun.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Spec Require Import StrFun.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Prog Require Import DgnChkLib.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Prog Require Import DgnLayout bcmp_c bcmp check_events_fields_c.
 Import ListNotations.

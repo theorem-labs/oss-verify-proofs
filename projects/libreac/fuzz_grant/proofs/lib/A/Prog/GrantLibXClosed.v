@@ -242,5 +242,5 @@ Qed.
 
 End a.
 
-(* Every axiom printed here is on origin/ossv/recipes:toolchain/allowed-axioms.txt. *)
+(* Every axiom printed here is on a working branch toolchain/allowed-axioms.txt. *)
 Print Assumptions grant_lib_x_all.

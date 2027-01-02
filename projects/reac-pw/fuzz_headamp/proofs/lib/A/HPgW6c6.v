@@ -315,6 +315,8 @@ intros a Ha X1 X2 X3. apply K1; [exact Ha | unfold w6c6_win; unfold ESTACK in *;
 Qed.
 
 (* ===================================== r = []: 0x81dc8 -> 0x51d0c ===================================== *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma w6c6_nil : forall STK sp0 FP ly S W0 mem0 md0 own k lyc Sc W memc mdc regs R F pos cur sa ed cur' nl',
 w6c_ctx B STK sp0 FP ly S W0 mem0 md0 own k lyc Sc W memc mdc R F pos ->
 w6c_in_D B W memc regs R F cur sa [] ->

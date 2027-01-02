@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -8,8 +9,8 @@ From OSSVerify.Proofs.pupnp.FuzzHttp.lib.Lib Require Import Tac Arr Bytes ZBridg
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.Http Require Import HttpRep HttpTac.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.Top Require Import AllocIF.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.B0.ZAW Require Import Segs Shadow Contracts AllocA0.
-From OSSVerify.Proofs.pupnp.FuzzHttp.lib.B0.ZAA Require Import AEnv ADepot ALayout APrim PEnv APrimSpec2 APrimLem APrimPop APrimRefill ASec ASecD AQuar AQuarM AQuarR AHeap ALedger ALinkPg ALinkVm ALink ALinkPrim ALinkSec
-                        F_quar_E F_quar_P ALinkFree ALinkFreeIn AHeap2 AHeapB AMallocP AVaOf AVaOfM AUsedStatic APureInv.
+From OSSVerify.Proofs.pupnp.FuzzHttp.lib Require Import B0.ZAA.AEnv B0.ZAA.ADepot B0.ZAA.ALayout B0.ZAA.APrim B0.ZAA.PEnv B0.ZAA.APrimSpec2 B0.ZAA.APrimLem B0.ZAA.APrimPop B0.ZAA.APrimRefill B0.ZAA.ASec B0.ZAA.ASecD B0.ZAA.AQuar B0.ZAA.AQuarM B0.ZAA.AQuarR B0.ZAA.AHeap B0.ZAA.ALedger A0.ZAA.ALinkPg B0.ZAA.ALinkVm B0.ZAA.ALink B0.ZAA.ALinkPrim B0.ZAA.ALinkSec
+                        B0.ZAA.F_quar_E B0.ZAA.F_quar_P B0.ZAA.ALinkFree B0.ZAA.ALinkFreeIn B0.ZAA.AHeap2 B0.ZAA.AHeapB B0.ZAA.AMallocP B0.ZAA.AVaOf B0.ZAA.AVaOfM B0.ZAA.AUsedStatic B0.ZAA.APureInv.
 Import ListNotations.
 Open Scope Z_scope.
 

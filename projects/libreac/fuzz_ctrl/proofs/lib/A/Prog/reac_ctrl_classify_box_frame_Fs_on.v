@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/C_reac_ctrl_classify_box_frameLib.v, with its module paths, module names, addresses and numbers changed; 234 of its 914 lines of code are new or changed and 309 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/Prog/reac_ctrl_classify_box_frame_Fs_on.v -- ROUTE (C) twin of lib/A/Prog/reac_ctrl_classify_box_frame_Fs.v (not in this delivery)
    (a Theorem Labs lane 16:2xZ, the frozen-file twin pattern; writer: a Theorem Labs lane).  rule 24: no function proved (the same two
    stretches of reac_ctrl_classify_box_frame's proved v1.9 run as Fs.v (not in this delivery), see Fs.v's (not in this delivery) header for the run of record, the
@@ -40,7 +41,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Sem.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes ZBridge
   RngBytes.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Spec Require Import StrFun.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Spec.StrFun.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog Require Import RcModel RcLib RcBoxLib RcParse RcClassify
   RcClassifyLib RcAsan RcAsanLib reac_ctrl_classify_box_frame_c.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import RcAsanRT asan_stack_malloc_c RcAsanFP RcAsanFPLib
@@ -71,7 +72,7 @@ Ltac cls_accF :=
               | context [Z.div _ _] =>
                   apply (rng_acc_varZ RNG lo len x nn nz H (@eq_refl Z nz));
                   try (match goal with Hf : _ = ASAN_K |- _ => rewrite Hf end);
-                  cbv [wa]; rewrite ?A.Bz.Lib.MState.unsigned_lit_wrap;
+                  cbv [wa]; rewrite ?B.Bz.Lib.MState.unsigned_lit_wrap;
                   unfold shadow_addr, ASAN_K; Z.div_mod_to_equations; lia
               end
           end

@@ -6,7 +6,7 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require Import DgnSpec DgnLib.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require Import TWorld TWorldLemmas TImg TNeed TSess0 TCb TSess.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Spec Require StrFun.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require StrFun.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Prog Require codec_cells.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Prog.T Require Import TImgU.
 Import ListNotations.
@@ -188,7 +188,7 @@ Proof.
   - left. split; reflexivity.
 Qed.
 
-(* ---- bcmp's answer (U/Spec/StrFun.v memcmp_model) against the model's memeq (TSess0.v) ---- *)
+(* ---- bcmp's answer (Spec/StrFun.v memcmp_model) against the model's memeq (TSess0.v) ---- *)
 
 Lemma oa_forallb_map : forall {A C} (f : C -> bool) (g : A -> C) l, forallb f (map g l) = forallb (fun x => f (g x)) l.
 Proof. intros A C f g l. induction l as [|a l IH]; cbn; [reflexivity|]. rewrite IH. reflexivity. Qed.

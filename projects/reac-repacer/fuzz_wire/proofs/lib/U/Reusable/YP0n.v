@@ -3,7 +3,13 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YP0n.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the place_declined_b premise of the model's mmap decline; the vvar/vDSO pair in the initial model and its reservations; Linux's mmap placement for the NULL hint; the run_segments robustness facts of the syscall nodes; fdchan's third conjunct, the channel-reader flag, carried in cs_ok (co_rdr) and threaded to the fd sites; the model's mmap grant test; the allocator ledger's new fields; the mprotect gate over the reservations; binary addresses). *)
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YM00 in place of a removed file with the same code; Reusable.R.Cfg and 12 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+(* Modified by Theorem Labs, 2026-12: a Strategy line has named definitions unfolded first in a comparison of terms, so
+   that the other side is not computed. *)
+(* Modified by Theorem Labs, 2026-12: module name: Reusable.YK0p in place of the removed U.Reusable.YK0p, which had the
+   same code without with_fds_channel_reader. *)
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -11,11 +17,11 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import DispatchCompute.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YK16 YK0n YK11 YK0i YK0h YK14 YK0v YK0p YK02 YK15.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YM00.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable.Z Require Import Placement.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable.R Require Import Place Cfg.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import RomBase RomWritev.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YK16 YK0n YK11 YK0i YK0h YK14 YK0v YK02 YK15
+  YM00 RomBase RomWritev.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YK0p.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.Z Require Import Placement.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.R Require Import Place Cfg.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 (* Not imported: its page_round_up_Z_aligned would shadow the one this file uses. *)
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Placement.
@@ -123,6 +129,8 @@ Lemma pend_cstr_ext : forall regs pc mem rom rom' a, rom_ext rom rom' ->
 read_cstr (ms_read_byte (pend_at regs pc mem rom)) a <> CstrFault ->
 read_cstr (ms_read_byte (pend_at regs pc mem rom')) a = read_cstr (ms_read_byte (pend_at regs pc mem rom)) a.
 Proof. intros regs pc mem rom rom' a Hr Hnf. apply read_cstr_ext; [apply pend_mem_ext; exact Hr | exact Hnf]. Qed.
+(* The names below are unfolded first when two terms are compared: without this the other side is computed. *)
+Local Strategy expand [read_cstr].
 Lemma pend_oci_ext : forall regs pc mem rom rom', rom_ext rom rom' ->
 read_cstr (ms_read_byte (pend_at regs pc mem rom)) (getr regs 11) <> CstrFault ->
 open_copyins (pend_at regs pc mem rom') = open_copyins (pend_at regs pc mem rom).

@@ -4,16 +4,15 @@
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN2x.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/Reusable/YN2x.v for libdiginet/fuzz_transport; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_transport.lib. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YN03 and 7 other modules in place of removed files with the same code; Reusable.YK0i and 18 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YK11 YK0s YK0i YK15 YM06 YM02 YP09.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import
-YO0i YO0f YO0g YO0w YO0s YO0u YO15 YO10 YO12 YO0d.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YN03 YN2b YN25 YN26 YN2a
-YN2t YN2u YN2o YN2w.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YM05.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK11 YK0s YK0i YK15 YM06 YM02 YP09 YO0i YO0f
+  YO0g YO0w YO0s YO0u YO15 YO10 YO12 YO0d YN03 YN2b YN25 YN26 YN2a YN2t YN2u YN2o YM05.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YN2w.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Open Scope Z_scope.

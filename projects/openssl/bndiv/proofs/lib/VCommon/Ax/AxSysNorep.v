@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (unfolds mmap's MAP_FIXED 64-bit overflow arm, check_mmap_fixed_overflow; adds the no-kernel-map premise Hnk; norep_free reads mr_res's append form, the vDSO pair above its new end bound; a syscall return clears the reservation; adds rob_sys_222). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith Lia Bool List.
@@ -10,9 +11,9 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.LinuxProcessSem.Sys Require Import Uapi.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Sem.
-From OSSVerify.Proofs.openssl.bndiv.lib.VCommon Require Import PropExec FastWord FastWordSem ShapeAlg ShapeAlgCfg.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import VCommon.PropExec Common.FastWord Common.FastWordSem VCommon.ShapeAlg VCommon.ShapeAlgCfg.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.BootWitness Require Import BootDefs BootStep.
-From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import ExTrie.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import Common.Ax.ExTrie.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import AxLazy AxLin AxVal AxBytes AxMem AxZZ AxState AxEntryRel AxSys AxOcc AxAcct AxMeasure AxSysMmap AxGrant AsanWAcc AsanWLazy AxSysNode.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import AxModelRel AxSysSound AxSysMmapS.
 Import ListNotations.

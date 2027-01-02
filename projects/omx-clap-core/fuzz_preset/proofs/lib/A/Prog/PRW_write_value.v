@@ -4,6 +4,9 @@
    proofs/cgif/cgif_file_fuzzer/lib/A/AC8h.v (call sites) and lib/A/ACbk.v (entry and return). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/W_op_add.v, with its module paths and module names changed; 6719 of its 6853 lines of code are new or changed and 2614 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3; internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia get only the facts that they need; a member of a short
+   list is found by steps along the list, not by intuition or tauto. *)
 (* rule 24: proves function write_value (CONFIRM R24Writer 2026-10-30): write_value_holds, at the end of Section cl.
    fuzz_preset image A, slice S7b (S7bWriteValue of the S7b walk's lane): the program walk of write_value (A 0x86c8c, 258
    instructions, self-recursive) over the ONE image-A program listing (lib/A/Listing_prog.v, a Theorem Labs lane), generic in
@@ -33,7 +36,7 @@
    .rodata address the code forms is read out of the generated listing itself (wv_addhi_off below reads the addend of
    the PAddHi at a named slot), so a re-pin is a regeneration, not a rewrite.
    #102 RE-FIT (2026-10-29; the kit texts by path: PRH_FnWriter
-   2b497bc72172, PRH_Base fdb45545469b; the internal file REFIT-WRITER.md A-D, F, H and its float-threading design): the ledger's #102
+   2b497bc72172, PRH_Base fdb45545469b; the internal working note, not in this delivery A-D, F, H and its float-threading design): the ledger's #102
    cells most / own after the rp_* binders (each lemma that states a ledger binds them implicitly); put's refused arm
    `f' = 1`; fpre's FRM0-ENTRY conjunct; the float posts of put_string / write_value (fpostWFm). FLOAT THREADING:
    the walk's lemmas are proved in Sections with `Context {fx}` that are CLOSED before a later lemma uses them at
@@ -96,6 +99,8 @@ Local Set Warnings "-abstract-large-number".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the function's place in the generated listing, and the .rodata addends the generated listing carries ----
    (no typed image value: both read a generated source) *)
 Definition WV_SLOT : nat := A_prog_slot AS_write_value.
@@ -283,7 +288,7 @@ Hypothesis Hobj : forall i, 0 <= i < 8 -> in_img SEGS (VAL (A_OBJ 0) + i) /\ in_
 (* the memory invariant the m-form posts keep (the kit's fQmn over YAkMemnorm, PRH_Base.v blob ef7c8ca98529 at the cut): each walk
    lemma instantiates the runner's invariant ONCE as `fun m => memnorm mem0 -> memnorm m` (srr_inv_laws_imp at
    srr_inv_laws_memnorm_k); each callee keep comes from that callee's own m-form post. *)
-(* ---- THE FLOAT STATE (the internal file REFIT-WRITER.md's float-threading design, the #102 kit's float posts): fregs_kept_x is
+(* ---- THE FLOAT STATE (the internal working note's float-threading design, not in this delivery, the #102 kit's float posts): fregs_kept_x is
    reflexive and transitive (YCbqG.v:26 defines it pointwise; no copy of these two in the kit); fpre's one float
    conjunct (FRM0-ENTRY) moves to any float state whose rounding mode is 0; a caller-window post that keeps the
    float state is the float form at an earlier state when the rounding mode is 0 and fs0-fs11 are kept ---- *)
@@ -1901,7 +1906,7 @@ End h2.
 
 Section cl.
 Variable CTX0 : list (list Z).
-(* the callee texts, each QUANTIFIED OVER THE FLOAT STATE (the internal file REFIT-WRITER.md, the float-threading design, point 4):
+(* the callee texts, each QUANTIFIED OVER THE FLOAT STATE (the internal working note, not in this delivery, the float-threading design, point 4):
    a call made after a float-changing call (put_string, the self call) runs at that call's fx'.
    THE RUN HAS AT MOST 4 CALLS: each callee text, and write_value's own, takes `(length rp_os <= 4)%nat`. write_value
    makes no allocator call of its own (its fuzz_realloc calls are put's), and every call it makes passes its entry
@@ -2852,44 +2857,49 @@ let run tg kn slot bs := idtac;
   destruct HNODE as (HND & HAPt & num & str & kids & keys & nn & cap & Hhdr & Hbody);
   destruct Hhdr as ((Hv8 & Hrwr) & (Rtg & Vtg) & (Rnum & Vnum) & (Rstr & Vstr) & (Rkids & Vkids) &
     (Rkeys & Vkeys) & (Rnn & Vnn) & (Rcap & Vcap));
-  destruct (HJT kn ltac:(lia)) as (HTv & HTr & HTlo & HThi & HTg & HTc & HTro);
+  destruct (HJT kn ltac:((clear; lia))) as (HTv & HTr & HTlo & HThi & HTg & HTc & HTro);
   change (4 * Z.of_nat kn) with (4 * tg) in HTv, HTr, HTlo, HThi, HTg, HTc, HTro;
   assert (HTvm : val_mem SEGS (mrestrict (w_H W) mem) (VAL (A_OBJ 2) + WV_JT + 4 * tg) 4 (WV_JTW (Z.to_nat tg)))
     by (apply (wv_ro_val W mem _ 4%nat); [exact HRO | | exact HTv];
-        intros i Hi; destruct (HTro i ltac:(lia)) as (_ & R1 & R2 & R3);
+        intros i Hi; destruct (HTro i ltac:((clear - Hi; lia))) as (_ & R1 & R2 & R3);
         split; [exact R1 | split; [exact R2 | exact R3]]);
   assert (HTn : VAL (A_OBJ 2) + WV_JT + 4 * tg + 4 <= v \/ v + 56 <= VAL (A_OBJ 2) + WV_JT + 4 * tg)
-    by (destruct (wv_disj_img_n (VAL (A_OBJ 2) + WV_JT + 4 * tg) 4 v 56 ltac:(lia) ltac:(lia)
-          ltac:(intros i Hi; exact (proj1 (HTro i Hi))) Hvimg) as [HL | HR]; [right; lia | left; lia]);
+    by (destruct (wv_disj_img_n (VAL (A_OBJ 2) + WV_JT + 4 * tg) 4 v 56 ltac:((clear; lia)) ltac:((clear; lia))
+          ltac:(intros i Hi; exact (proj1 (HTro i Hi))) Hvimg) as [HL | HR]; [right; (clear - HL; lia) | left;
+          (clear - HR; lia)]);
   (* the seated entry state at tag tg *)
-  destruct (wv_seat ly S Hp W regs mem md ch STKv o v pretty dep tg str kids keys nn ltac:(lia) HPREx H10 H11 H12 H13
+  destruct (wv_seat ly S Hp W regs mem md ch STKv o v pretty dep tg str kids keys nn ltac:((clear - HSTK; lia)) HPREx
+  H10 H11 H12 H13
     Hv8 Hv4096 Hv47 Hvst Hband ltac:(intros a Ha; split; [exact (Hvimg a Ha) | exact (Hrwr a Ha)])
-    Vtg ltac:(lia) Vstr Rstr Vkids Rkids Vkeys Rkeys Vnn Rnn HRA
-    HTvm HTr ltac:(split; lia) ltac:(left; lia) HTg HTc HTn ltac:(vm_compute; reflexivity)) as [HS SHOK];
+    Vtg ltac:((clear; lia)) Vstr Rstr Vkids Rkids Vkeys Rkeys Vnn Rnn HRA
+    HTvm HTr ltac:(split; (clear - HTlo C5 HThi; lia)) ltac:(left; (clear - HSTK Hceil Hslo C5 HCV HThi; lia)) HTg HTc
+    HTn ltac:(vm_compute; reflexivity)) as [HS SHOK];
   set (E := wv_E regs v str kids keys nn (WV_JTW (Z.to_nat tg))) in *;
   assert (HEI : img_env VAL A_LIM E) by (subst E; unfold wv_E; apply Eimg_env);
   assert (EL : forall k, (k < A_TEXT)%nat -> ew E k = ew (Ereg regs (wv_extra v str kids keys nn (WV_JTW (Z.to_nat tg)))) k)
     by (intros k Hk; subst E; unfold wv_E; apply Eimg_low; exact Hk);
-  assert (E1 : ew E 1 = getr regs 1) by (rewrite EL by (unfold A_TEXT; lia); exact (ew_Ereg_nat regs _ 1 1%bv eq_refl));
+  assert (E1 : ew E 1 = getr regs 1) by (rewrite EL by (unfold A_TEXT; (clear; lia)); exact
+  (ew_Ereg_nat regs _ 1 1%bv eq_refl));
   assert (Usp : bv_unsigned (ew E 2) = spZ regs)
-    by (rewrite EL by (unfold A_TEXT; lia); rewrite (ew_Ereg_nat regs _ 2 2%bv eq_refl); reflexivity);
-  assert (E10 : ew E 10 = getr regs 10) by (rewrite EL by (unfold A_TEXT; lia); exact (ew_Ereg_nat regs _ 10 10%bv eq_refl));
+    by (rewrite EL by (unfold A_TEXT; (clear; lia)); rewrite (ew_Ereg_nat regs _ 2 2%bv eq_refl); reflexivity);
+  assert (E10 : ew E 10 = getr regs 10) by (rewrite EL by (unfold A_TEXT; (clear; lia)); exact
+  (ew_Ereg_nat regs _ 10 10%bv eq_refl));
   assert (HAE : env_agree 32 (Ereg regs (wv_extra v str kids keys nn (WV_JTW (Z.to_nat tg)))) E)
-    by (split; [intros k Hk; apply EL; unfold A_TEXT; lia | reflexivity]);
+    by (split; [intros k Hk; apply EL; unfold A_TEXT; (clear - Hk; lia) | reflexivity]);
   assert (K00 : forall a, 0 <= a < 2 ^ 64 -> ~ wv_wr (spZ regs) a -> aview SEGS (w_H W) mem a = aview SEGS (w_H W) mem a)
     by (intros; reflexivity);
   unfold cfg_at; rewrite Hent; change (w64 (BASE + AF_write_value)) with (Z_to_bv 64 (BASE + AF_write_value));
   (* entry -> the switch's jr *)
   paj_run_tok_x_inv (@paj_run_x_inv fx rc SK A_prog_listing PL_prog_A PA B (@prh_pst prh_img_A) ARx _ LAWS
     (fun m => YAkMemnorm.memnorm SEGS mem -> YAkMemnorm.memnorm SEGS m) PLAWI) HS HJ SHOK HPM WV_Bspan;
-  [ eapply (wv_awr E tg _ _ _ _ _ _ _ (spZ regs)); [exact Usp | lia | lia] | ];
+  [ eapply (wv_awr E tg _ _ _ _ _ _ _ (spZ regs)); [exact Usp | (clear - HSTK; lia) | (clear - Hd0; lia)] | ];
   wv_keep_run HFr K00 K1 mem (wv_wr (spZ regs)) Usp; clear HF HFr HG;
   (* the switch's indirect jump, and the reseat at the case offset *)
   prreg HS (11%bv : bv 5) R11;
   assert (E38 : ew E 38 = Z_to_bv 64 (WV_JTW (Z.to_nat tg)))
-    by (rewrite EL by (unfold A_TEXT; lia); exact (ew_Ereg_extra regs _ 6));
+    by (rewrite EL by (unfold A_TEXT; (clear; lia)); exact (ew_Ereg_extra regs _ 6));
   assert (EJ : ew E (A_OBJ 2) = Z_to_bv 64 (VAL (A_OBJ 2)))
-    by (subst E; unfold wv_E; apply Eimg_img; unfold A_OBJ, A_TEXT, A_LIM; lia);
+    by (subst E; unfold wv_E; apply Eimg_img; unfold A_OBJ, A_TEXT, A_LIM; (clear; lia));
   destruct (wv_jr_target E (Z.to_nat tg) E38 EJ HTr) as (Ht & Hr & He);
   eapply (wv_jr_step E _ _ W _ _ (BASE + AF_wv_case kn) HS);
   [ vm_compute; reflexivity | reflexivity | rewrite R11; exact Ht | exact Hr | exact He | ];
@@ -2921,7 +2931,7 @@ let run tg kn slot bs := idtac;
     assert (H10c : getr (ms_regs msx) 10 = w64 o) by (rewrite Ra0, E10; exact H10);
     assert (HAT : wv_addhi_atom slot = A_OBJ 2) by (vm_compute; reflexivity);
     assert (H11c : getr (ms_regs msx) 11 = w64 (WV_STR slot))
-      by (rewrite Ra1; unfold WV_STR; rewrite HAT; rewrite HEI by (unfold A_OBJ, A_TEXT, A_LIM; lia);
+      by (rewrite Ra1; unfold WV_STR; rewrite HAT; rewrite HEI by (unfold A_OBJ, A_TEXT, A_LIM; (clear; lia));
           let off := eval vm_compute in (wv_addhi_off slot) in change (wv_addhi_off slot) with off; reflexivity);
     assert (H12c : getr (ms_regs msx) 12 = w64 (Z.of_nat (length bs))) by (rewrite Ra2; reflexivity);
     pose proof (ajx_ar HJ2) as HARc;
@@ -2932,12 +2942,14 @@ let run tg kn slot bs := idtac;
       as (Hsrc & Hkept & Himg);
     pose proof (wv_lit_home ly S Hp W mem md Lam peak (WriterApp.w_cnt st) (WriterApp.w_fail st) ran buf
       (WriterApp.w_cap st) (WV_STR slot) (Z.of_nat (length bs)) HAR HLED Hbufin (proj1 Hcap0) ltac:(vm_compute; reflexivity)
-      Hkept ltac:(intros a Ha; replace a with (WV_STR slot + (a - WV_STR slot)) by lia; apply Himg; lia)) as Hhome;
+      Hkept ltac:(intros a Ha; replace a with (WV_STR slot + (a - WV_STR slot)) by (clear; lia); apply Himg;
+      (clear - Ha; lia))) as Hhome;
     assert (Hch0c : spZ regs + 16 <= o ->
         exists ra, rdword (aview SEGS (w_H W) (ms_mem msx)) (o - 8) = Some ra /\
           exists nfp, rdword (aview SEGS (w_H W) (ms_mem msx)) (o - 16) = Some nfp /\ nfp < YM05.alloc_ceiling)
       by (intros Hge; apply (wv_reca_keep (aview SEGS (w_H W) mem)); [| exact (Hch0 Hge)];
-          intros a Ha; apply K3; [lia | unfold wv_wr; lia]);
+          intros a Ha; apply K3; [(clear - HSTK Ho2 Hceil Hslo H47 Htop2 Hdtop HCV Hge Ha; lia) | unfold wv_wr;
+          (clear - Hge Ha; lia)]);
     pmkst HS2; apply SRr_ret;
     exact (wv_put_close rp_sm rp_x rp_os rp_i rp_H0 rp_hist ly S Hp W regs mem md ch STKv d o v _ D Lam peak ran buf
       st (WV_STR slot) bs (ms_mem msx) _ (ms_regs msx) HSTK HSTKp HPRE Hroom Hrp Hos4 Hcl HWIN Ho1 Ho2 HLED HOUT HNODE0
@@ -3254,10 +3266,12 @@ assert (HTvm : val_mem SEGS (mrestrict (w_H W) mem) (VAL (A_OBJ 2) + WV_JT + 4 *
 assert (HTn : VAL (A_OBJ 2) + WV_JT + 4 * 4 + 4 <= v \/ v + 56 <= VAL (A_OBJ 2) + WV_JT + 4 * 4)
   by (destruct (wv_disj_img_n (VAL (A_OBJ 2) + WV_JT + 4 * 4) 4 v 56 ltac:(lia) ltac:(lia)
         ltac:(intros i Hi; exact (proj1 (HTro i Hi))) Hvimg) as [HL | HR]; [right; lia | left; lia]).
-destruct (wv_seat ly S Hp W regs mem md ch STKv o v pretty dep 4 str kids keys nn ltac:(lia) HPREx H10 H11 H12 H13
+destruct (wv_seat ly S Hp W regs mem md ch STKv o v pretty dep 4 str kids keys nn ltac:((clear - HSTK; lia)) HPREx H10
+H11 H12 H13
   Hv8 Hv4096 Hv47 Hvst Hband ltac:(intros a Ha; split; [exact (Hvimg a Ha) | exact (Hrwr a Ha)])
-  Vtg ltac:(lia) Vstr Rstr Vkids Rkids Vkeys Rkeys Vnn Rnn HRA
-  HTvm HTr ltac:(split; lia) ltac:(left; lia) HTg HTc HTn ltac:(vm_compute; reflexivity)) as [HS SHOK].
+  Vtg ltac:((clear; lia)) Vstr Rstr Vkids Rkids Vkeys Rkeys Vnn Rnn HRA
+  HTvm HTr ltac:(split; (clear - HTlo C5 HThi; lia)) ltac:(left; (clear - HSTK Hceil Hslo C5 HCV HThi; lia)) HTg HTc HTn
+  ltac:(vm_compute; reflexivity)) as [HS SHOK].
 set (E := wv_E regs v str kids keys nn (WV_JTW (Z.to_nat 4))) in *.
 assert (HEI : img_env VAL A_LIM E) by (subst E; unfold wv_E; apply Eimg_env).
 assert (EL : forall k, (k < A_TEXT)%nat -> ew E k = ew (Ereg regs (wv_extra v str kids keys nn (WV_JTW (Z.to_nat 4)))) k)
@@ -3328,18 +3342,21 @@ lazymatch type of HS2 with st_ok _ _ _ (restrict _ ?msx) =>
   destruct (HTVc str k (or_introl eq_refl)) as (T1 & T2 & T3 & T4 & T5 & T6 & T7);
   assert (Hgsc : garr8 SEGS (mrestrict (w_H W) (ms_mem msx)) str (s ++ [0]))
     by (apply (wv_garr8_keep (w_H W) (w_H W) mem (ms_mem msx) str (s ++ [0])); [|exact Hgs];
-        intros j Hj; rewrite length_app in Hj; cbn [length] in Hj; apply K4; [lia | unfold wv_wr; lia]);
+        intros j Hj; rewrite length_app in Hj; cbn [length] in Hj; apply K4;
+        [(clear - HCV Hlen Hsk T1 Hj; lia) | unfold wv_wr; (clear - HSTK Hceil Hslo Hlen Hsk Hj; lia)]);
   pose proof (wv_cstr_blk ly S Hp W mem md Lam peak (WriterApp.w_cnt st) (WriterApp.w_fail st) ran W (ms_mem msx)
     str k s HAR HLED Hlam Hlen Hlen32 Hrng Hgsc Hgap1 T5 T6 T7) as Hcstr;
-  assert (Hkept : kept_at B Lam str (Z.of_nat (length s) + 1)) by (left; exists str, k; split; [exact Hlam | lia]);
+  assert (Hkept : kept_at B Lam str (Z.of_nat (length s) + 1)) by
+  (left; exists str, k; split; [exact Hlam | (clear - Hlen; lia)]);
   pose proof (wv_blk_apart ly S Hp W mem md Lam peak (WriterApp.w_cnt st) (WriterApp.w_fail st) ran str k buf
     (WriterApp.w_cap st) (Z.of_nat (length s) + 1) HAR HLED Hlam (proj2 (HD str k (or_introl eq_refl))) Hbufin
-    ltac:(lia) Hlen) as Hapart; rewrite Z.add_assoc in Hapart;
+    ltac:((clear; lia)) Hlen) as Hapart; rewrite Z.add_assoc in Hapart;
   assert (Hch0c : spZ regs + 16 <= o ->
       exists ra, rdword (aview SEGS (w_H W) (ms_mem msx)) (o - 8) = Some ra /\
         exists nfp, rdword (aview SEGS (w_H W) (ms_mem msx)) (o - 16) = Some nfp /\ nfp < YM05.alloc_ceiling)
     by (intros Hge; apply (wv_reca_keep (aview SEGS (w_H W) mem)); [| exact (Hch0 Hge)];
-        intros a Ha; apply K4; [lia | unfold wv_wr; lia]);
+        intros a Ha; apply K4; [(clear - HSTK Ho2 Hceil Hslo H47 Htop2 Hdtop HCV Hge Ha; lia) | unfold wv_wr;
+        (clear - Hge Ha; lia)]);
   pmkst HS2; apply SRr_ret;
   exact (wv_put_string_close rp_sm rp_x rp_os rp_i rp_H0 rp_hist ly S Hp W regs mem md ch STKv d o v _ _ Lam peak
     ran buf st str s (ms_mem msx) _ (ms_regs msx) HSTK HSTKp HPRE Hroom Hrp Hos4 Hcl HWIN Ho1 Ho2 HLED HOUT HNODE0
@@ -3607,10 +3624,12 @@ assert (HTvm : val_mem SEGS (mrestrict (w_H W) mem) (VAL (A_OBJ 2) + WV_JT + 4 *
 assert (HTn : VAL (A_OBJ 2) + WV_JT + 4 * 3 + 4 <= v \/ v + 56 <= VAL (A_OBJ 2) + WV_JT + 4 * 3)
   by (destruct (wv_disj_img_n (VAL (A_OBJ 2) + WV_JT + 4 * 3) 4 v 56 ltac:(lia) ltac:(lia)
         ltac:(intros i Hi; exact (proj1 (HTro i Hi))) Hvimg) as [HL | HR]; [right; lia | left; lia]).
-destruct (wv_seat ly S Hp W regs mem md ch STKv o v pretty dep 3 str kids keys nn ltac:(lia) HPREx H10 H11 H12 H13
+destruct (wv_seat ly S Hp W regs mem md ch STKv o v pretty dep 3 str kids keys nn ltac:((clear - HSTK Hes HSTR; lia))
+HPREx H10 H11 H12 H13
   Hv8 Hv4096 Hv47 Hvst Hband ltac:(intros a Ha; split; [exact (Hvimg a Ha) | exact (Hrwr a Ha)])
-  Vtg ltac:(lia) Vstr Rstr Vkids Rkids Vkeys Rkeys Vnn Rnn HRA
-  HTvm HTr ltac:(split; lia) ltac:(left; lia) HTg HTc HTn ltac:(vm_compute; reflexivity)) as [HS SHOK].
+  Vtg ltac:((clear; lia)) Vstr Rstr Vkids Rkids Vkeys Rkeys Vnn Rnn HRA
+  HTvm HTr ltac:(split; (clear - HTlo C5 HThi; lia)) ltac:(left; (clear - HSTK Hes HSTR Hceil Hslo C5 HCV HThi; lia))
+  HTg HTc HTn ltac:(vm_compute; reflexivity)) as [HS SHOK].
 set (E := wv_E regs v str kids keys nn (WV_JTW (Z.to_nat 3))) in *.
 assert (HEI : img_env VAL A_LIM E) by (subst E; unfold wv_E; apply Eimg_env).
 assert (EL : forall k, (k < A_TEXT)%nat -> ew E k = ew (Ereg regs (wv_extra v str kids keys nn (WV_JTW (Z.to_nat 3)))) k)
@@ -3669,14 +3688,16 @@ prreg HS2 (10%bv : bv 5) Ra0. prreg HS2 (2%bv : bv 5) Rsp1. prreg HS2 (1%bv : bv
 prreg HS2 (3%bv : bv 5) Rgp1. prreg HS2 (4%bv : bv 5) Rtp1.
 lazymatch goal with |- SRr _ _ (mkCfg (mkst ?rT _ ?mT _) _) _ =>
   assert (HspT : spZ rT = spZ regs - 176)
-    by (unfold spZ at 1; rewrite Rsp1, Usp; rewrite unsigned_lit_small by lia; lia);
+    by (unfold spZ at 1; rewrite Rsp1, Usp; rewrite unsigned_lit_small by
+    (clear - HSTK Hes HSTR HTOP Hceil Hslo H47 HCV; lia); (clear; lia));
   (* the text at the call memory: the tree's block (str, k), kept below alloc_ceiling *)
   assert (HTVT : prhWriter_tree_vis W mT [(str, k)])
     by (exact (wv_tree_vis_keep W W mem mT [(str, k)] (wv_wr (spZ regs)) HTV K3 HLOW));
   destruct (HTVT str k (or_introl eq_refl)) as (T1 & T2 & T3 & T4 & T5 & T6 & T7);
   assert (HgsT : garr8 SEGS (mrestrict (w_H W) mT) str (txt ++ [0]))
     by (apply (wv_garr8_keep (w_H W) (w_H W) mem mT str (txt ++ [0])); [|exact Hgs];
-        intros j Hj; rewrite length_app in Hj; cbn [length] in Hj; apply K3; [lia | unfold wv_wr; lia]);
+        intros j Hj; rewrite length_app in Hj; cbn [length] in Hj; apply K3;
+        [(clear - HCV Hlen Hsk T1 Hj; lia) | unfold wv_wr; (clear - HSTK Hes HSTR Hceil Hslo Hlen Hsk Hj; lia)]);
   pose proof (wv_cstr_blk ly S Hp W mem md Lam peak (WriterApp.w_cnt st) (WriterApp.w_fail st) ran W mT
     str k txt HAR HLED Hlam Hlen Hlen32 Hrng HgsT Hgap1 T5 T6 T7) as HcsT;
   assert (HROT : arodata_okP SEGS pa_relro_lo pa_relro_hi B (aview SEGS (w_H W) mT))
@@ -3706,8 +3727,9 @@ eapply SRr_bind.
   - replace (Z.of_nat (length txt) + 1) with (Z.of_nat (length (txt ++ [0])))
       by (rewrite length_app; cbn [length]; lia).
     apply (wv_src_ok W _ _ str (txt ++ [0]) (proj1 HcT)).
-    intros a Ha. rewrite length_app in Ha. cbn [length] in Ha. rewrite HspT. lia.
-  - intros a Ha. lia.
+    intros a Ha. rewrite length_app in Ha. cbn [length] in Ha. rewrite HspT.
+    clear - HSTK HSTR Hceil Hslo Hlen Hsk Ha; lia.
+  - intros a Ha. clear - HSTK HSTR Hceil Hslo Hlen Hsk Ha; lia.
   - exact HamT.
   - exact HraT.
   - exact HhT.
@@ -3719,7 +3741,7 @@ jafter_call_keep_pi HS2 39%nat regs2 (mrestrict (w_H W) mem2) HP2 [1]%nat HSX.
 lazymatch type of HSX with ?T -> _ => assert (HRKX : T) end.
 { constructor; [|apply Forall_nil]. split.
   - intros a Ha. cbn [YP09.r_base YP09.r_lo YP09.r_hi base_val] in Ha. rewrite Usp in Ha.
-    apply (mbyte_of_aview SEGS). apply Hfr2; lia.
+    apply (mbyte_of_aview SEGS). apply Hfr2; (clear - HSTK Hes HSTR HTOP Hceil Hslo H47 HCV Ha; lia).
   - intros a Ha _. cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Ha. rewrite Usp in Ha.
     apply (apresent_writable SEGS). apply Hpres3. lia. }
 specialize (HSX HRKX). clear HRKX. rewrite <- restrict_mkst_fx in HSX.
@@ -3752,9 +3774,9 @@ prreg HSX (1%bv : bv 5) Rbra.
 lazymatch type of HSX with st_ok _ _ _ (restrict _ ?msx) =>
   assert (HAP : aregs_preserved regs (ms_regs msx))
     by (eapply (aregs_preserved_of_st_ok SEGS (w_H W) E1' _ _ regs _); [exact HSX | exact HAE1 | vm_compute; reflexivity]);
-  assert (Rrac : getr (ms_regs msx) 1 = getr regs 1) by (rewrite Rbra, OLD1, E1 by (cbv; lia); reflexivity);
-  assert (H10c : getr (ms_regs msx) 10 = w64 o) by (rewrite Rb0, OLD1, E10 by (cbv; lia); exact H10);
-  assert (H11c : getr (ms_regs msx) 11 = w64 str) by (rewrite Rb1, OLD1, E34 by (cbv; lia); reflexivity);
+  assert (Rrac : getr (ms_regs msx) 1 = getr regs 1) by (rewrite Rbra, OLD1, E1 by (cbv; (clear; lia)); reflexivity);
+  assert (H10c : getr (ms_regs msx) 10 = w64 o) by (rewrite Rb0, OLD1, E10 by (cbv; (clear; lia)); exact H10);
+  assert (H11c : getr (ms_regs msx) 11 = w64 str) by (rewrite Rb1, OLD1, E34 by (cbv; (clear; lia)); reflexivity);
   assert (H12c : getr (ms_regs msx) 12 = w64 (Z.of_nat (length txt))) by (rewrite Rb2; exact E1a0);
   (* the text at the put's memory *)
   assert (HTVc : prhWriter_tree_vis W (ms_mem msx) [(str, k)])
@@ -3762,25 +3784,28 @@ lazymatch type of HSX with st_ok _ _ _ (restrict _ ?msx) =>
   destruct (HTVc str k (or_introl eq_refl)) as (U1 & U2 & U3 & U4 & U5 & U6 & U7);
   assert (Hgsc : garr8 SEGS (mrestrict (w_H W) (ms_mem msx)) str (txt ++ [0]))
     by (apply (wv_garr8_keep (w_H W) (w_H W) mem (ms_mem msx) str (txt ++ [0])); [|exact Hgs];
-        intros j Hj; rewrite length_app in Hj; cbn [length] in Hj; apply K5; [lia | unfold wv_wrS; lia]);
+        intros j Hj; rewrite length_app in Hj; cbn [length] in Hj; apply K5;
+        [(clear - HCV Hlen Hsk U1 Hj; lia) | unfold wv_wrS; (clear - HSTK Hceil Hslo Hlen Hsk Hj; lia)]);
   pose proof (wv_src_of_cstr W (ms_mem msx) str txt
     (wv_cstr_blk ly S Hp W mem md Lam peak (WriterApp.w_cnt st) (WriterApp.w_fail st) ran W (ms_mem msx)
        str k txt HAR HLED Hlam Hlen Hlen32 Hrng Hgsc Hgap1 U5 U6 U7)) as Hsrc;
   assert (Hhome : prhWriter_src_home B ly S Lam buf (WriterApp.w_cap st) str (Z.of_nat (length txt)))
-    by (split; [left; left; exists str, k; split; [exact Hlam | lia]
+    by (split; [left; left; exists str, k; split; [exact Hlam | (clear - Hlen; lia)]
                | exact (wv_blk_apart ly S Hp W mem md Lam peak (WriterApp.w_cnt st) (WriterApp.w_fail st) ran str k
                    buf (WriterApp.w_cap st) (Z.of_nat (length txt)) HAR HLED Hlam
-                   (proj2 (HD str k (or_introl eq_refl))) Hbufin ltac:(lia) ltac:(lia))]);
+                   (proj2 (HD str k (or_introl eq_refl))) Hbufin ltac:((clear; lia)) ltac:((clear - Hlen; lia)))]);
   assert (Hwmax' : Z.of_nat (length (WriterApp.w_text st)) + Z.of_nat (length txt) + 1 <= prhWriter_WMAX)
     by (cbn [WriterValue.wvpieces concat] in Hwmax; rewrite app_nil_r in Hwmax; exact Hwmax);
   assert (Hch0c : spZ regs + 16 <= o ->
       exists ra, rdword (aview SEGS (w_H W) (ms_mem msx)) (o - 8) = Some ra /\
         exists nfp, rdword (aview SEGS (w_H W) (ms_mem msx)) (o - 16) = Some nfp /\ nfp < YM05.alloc_ceiling)
     by (intros Hge; apply (wv_reca_keep (aview SEGS (w_H W) mem)); [| exact (Hch0 Hge)];
-        intros a Ha; apply K5; [lia | unfold wv_wrS; lia]);
+        intros a Ha; apply K5; [(clear - HSTK Ho2 Hes HSTR Hceil Hslo H47 Htop2 Hdtop HCV Hge Ha; lia) | unfold wv_wrS;
+        (clear - Hge Ha; lia)]);
   pmkst HSX; apply SRr_ret;
   exact (wv_put_close_x (spZ regs - 176 - STK_RT_STR) rp_sm rp_x rp_os rp_i rp_H0 rp_hist ly S Hp W regs mem md ch
-    STKv d o v _ _ Lam peak ran buf st str txt (ms_mem msx) _ (ms_regs msx) ltac:(lia) HSTKp ltac:(lia) HPRE Hroom
+    STKv d o v _ _ Lam peak ran buf st str txt (ms_mem msx) _ (ms_regs msx) ltac:((clear - HSTK Hes HSTR; lia)) HSTKp
+    ltac:((clear - HSTK Hceil Hslo; lia)) HPRE Hroom
     Hrp Hos4 Hcl HWIN Ho1 Ho2 HLED HOUT HNODE0 HLOC HD Hoff HJ3 K5 HAP Rrac H10c H11c H12c Hcut Hch0c Hev Hsrc Hhome Hwmax'
     Hhead Hcons Hlive HPM1)
 end.
@@ -3808,7 +3833,7 @@ Definition twrite_value_specI (n : nat) : Prop :=
 End tx.
 
 (* the container's entry data: the kit's arguments, named; y_fx the ENTRY float state (the final post is the text's float
-   form at it, the internal file REFIT-WRITER.md's float-threading design point 1), y_most / y_own the ledger's #102 cells *)
+   form at it, the internal working note's float-threading design point 1, not in this delivery), y_most / y_own the ledger's #102 cells *)
 Record wvx := mkWVX {
   y_d : Z; y_STK : Z; y_ly : alayout; y_S : astate; y_Hp : list Z; y_W : world SEGS; y_regs : bvmap 5 word;
   y_mem : word -> option byte; y_md : Model; y_o : Z; y_v : Z; y_pretty : Z; y_dep : Z; y_buf : Z;
@@ -4321,11 +4346,12 @@ let head ssep bso :=
       y_rpsm y_rpx y_rpos y_rpi y_rpH0 y_rphist y_fx y_most y_own wv_nitems];
     pose proof (ajxR_ar HJc) as HARH;
     assert (Hdep1 : dep + 1 < 2 ^ 31)
-      by (first [cbn [PjTree.depth] in Hdep2; lia | simpl in Hdep2; lia]);
+      by (first [cbn [PjTree.depth] in Hdep2; (clear - Hdep2; lia) | simpl in Hdep2; lia]);
     split;
     [ split; [exact HJc |];
-      split; [ intros a Ha Hf; rewrite (K5 a ltac:(lia) ltac:(unfold wv_wr; lia)), (HXT a ltac:(lia) Hf);
-               apply K2; [lia | unfold wv_wr; lia] |];
+      split; [ intros a Ha Hf; rewrite (K5 a ltac:((clear - HSTK Hceil Hslo H47 Htop2 Hdtop HCV Ha; lia))
+      ltac:(unfold wv_wr; (clear - Ha; lia))), (HXT a ltac:((clear - Ha; lia)) Hf);
+               apply K2; [(clear - HSTK Hceil Hslo H47 Htop2 Hdtop HCV Ha; lia) | unfold wv_wr; (clear - Ha; lia)] |];
       split; [exact HPM2 |];
       split;
       [ exists ok1, ran1, buf1, Lam1, peak1; split; [exact HOKS1 |]; split; [exact G1 |]; split;
@@ -4339,52 +4365,62 @@ let head ssep bso :=
       split; [exact (wv_arodata_j _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HJc Hclosed HRO) |];
       split; [exact HFRM | exact (wv_fk_refl fx)]
     | ];
-    split; [lia |];
+    split; [(clear - Hnn Hc; lia) |];
     split; [reflexivity |];
     (* the registers *)
     split; [ wvp_reg HS3 (2%bv : bv 5);
              rewrite (wvp_den_off EH 2 (-176) (spZ regs));
-             [unfold w64; f_equal; lia | rewrite OLD3 by (cbv; lia); exact E2 | lia | lia] |];
-    split; [ wvp_reg HS3 (3%bv : bv 5); cbn [sv_denot]; rewrite OLD3 by (cbv; lia); rewrite E3, Hgp;
+             [unfold w64; f_equal; lia | rewrite OLD3 by (cbv; (clear; lia)); exact E2 |
+             (clear - HSTK HTOP1 Hceil Hslo H47 HCV; lia) | (clear - HSTK HTOP1 Hceil Hslo H47 HCV; lia)] |];
+    split; [ wvp_reg HS3 (3%bv : bv 5); cbn [sv_denot]; rewrite OLD3 by (cbv; (clear; lia)); rewrite E3, Hgp;
              rewrite Z.add_0_r, Z_to_bv_bv_unsigned; reflexivity |];
-    split; [ wvp_reg HS3 (4%bv : bv 5); cbn [sv_denot]; rewrite OLD3 by (cbv; lia); rewrite E4, Htp;
+    split; [ wvp_reg HS3 (4%bv : bv 5); cbn [sv_denot]; rewrite OLD3 by (cbv; (clear; lia)); rewrite E4, Htp;
              rewrite Z.add_0_r, Z_to_bv_bv_unsigned; reflexivity |];
-    split; [ wvp_reg HS3 (8%bv : bv 5); cbn [sv_denot]; rewrite OLD3 by (cbv; lia); rewrite E10, H10;
+    split; [ wvp_reg HS3 (8%bv : bv 5); cbn [sv_denot]; rewrite OLD3 by (cbv; (clear; lia)); rewrite E10, H10;
              rewrite Z.add_0_r, Z_to_bv_bv_unsigned; reflexivity |];
     split; [ wvp_reg HS3 (9%bv : bv 5); rewrite (wvp_den_off EH 11 0 v);
-             [rewrite Z.add_0_r; reflexivity | rewrite OLD3 by (cbv; lia); exact E11 | lia | lia] |];
+             [rewrite Z.add_0_r; reflexivity | rewrite OLD3 by (cbv; (clear; lia)); exact E11 |
+             (clear - Hv4096 Hv47; lia) | (clear - Hv4096 Hv47; lia)] |];
     split; [ wvp_reg HS3 (18%bv : bv 5);
-             exact (wvp_den_sh EH 11 40 v ltac:(rewrite OLD3 by (cbv; lia); exact E11)
-                      ltac:(rewrite OLD3 by (cbv; lia); exact E32) ltac:(lia) ltac:(lia)) |];
+             exact (wvp_den_sh EH 11 40 v ltac:(rewrite OLD3 by (cbv; (clear; lia)); exact E11)
+                      ltac:(rewrite OLD3 by (cbv; (clear; lia)); exact E32) ltac:((clear - Hv4096 Hv47; lia))
+                      ltac:((clear - Hv4096 Hv47; lia))) |];
     split; [ wvp_reg HS3 (19%bv : bv 5); rewrite (wvp_den_off EH 12 0 pretty);
-             [rewrite Z.add_0_r; reflexivity | exact E3_12 | lia | lia] |];
+             [rewrite Z.add_0_r; reflexivity | exact E3_12 | (clear - Hpr; lia) | (clear - Hpr; lia)] |];
     split; [ wvp_reg HS3 (20%bv : bv 5); rewrite (wvp_den_off EH 11 40 v);
-             [reflexivity | rewrite OLD3 by (cbv; lia); exact E11 | lia | lia] |];
+             [reflexivity | rewrite OLD3 by (cbv; (clear; lia)); exact E11 | (clear - Hv4096 Hv47; lia) |
+             (clear - Hv4096 Hv47; lia)] |];
     split; [ wvp_reg HS3 (21%bv : bv 5); reflexivity |];
     split; [ wvp_reg HS3 (22%bv : bv 5); reflexivity |];
     split; [ wvp_reg HS3 (23%bv : bv 5); rewrite (wvp_den_off EH 11 24 v);
-             [reflexivity | rewrite OLD3 by (cbv; lia); exact E11 | lia | lia] |];
+             [reflexivity | rewrite OLD3 by (cbv; (clear; lia)); exact E11 | (clear - Hv4096 Hv47; lia) |
+             (clear - Hv4096 Hv47; lia)] |];
     split; [ wvp_reg HS3 (24%bv : bv 5);
-             exact (wvp_den_addw EH dep ltac:(rewrite OLD3 by (cbv; lia); exact E13) ltac:(lia) ltac:(lia)) |];
+             exact (wvp_den_addw EH dep ltac:(rewrite OLD3 by (cbv; (clear; lia)); exact E13) ltac:((clear - Hdep; lia))
+             ltac:((clear - Hdep1; lia))) |];
     split; [ wvp_reg HS3 (25%bv : bv 5); reflexivity |];
     split; [ wvp_reg HS3 (26%bv : bv 5);
-             exact (wvp_den_sh EH 11 24 v ltac:(rewrite OLD3 by (cbv; lia); exact E11)
-                      ltac:(rewrite OLD3 by (cbv; lia); exact E32) ltac:(lia) ltac:(lia)) |];
+             exact (wvp_den_sh EH 11 24 v ltac:(rewrite OLD3 by (cbv; (clear; lia)); exact E11)
+                      ltac:(rewrite OLD3 by (cbv; (clear; lia)); exact E32) ltac:((clear - Hv4096 Hv47; lia))
+                      ltac:((clear - Hv4096 Hv47; lia))) |];
     split; [ wvp_reg HS3 (27%bv : bv 5);
-             rewrite (wvp_den_sh EH 11 0 v ltac:(rewrite OLD3 by (cbv; lia); exact E11)
-                      ltac:(rewrite OLD3 by (cbv; lia); exact E32) ltac:(lia) ltac:(lia));
+             rewrite (wvp_den_sh EH 11 0 v ltac:(rewrite OLD3 by (cbv; (clear; lia)); exact E11)
+                      ltac:(rewrite OLD3 by (cbv; (clear; lia)); exact E32) ltac:((clear - Hv4096 Hv47; lia))
+                      ltac:((clear - Hv4096 Hv47; lia)));
              rewrite Z.add_0_r; reflexivity |];
     (* the own frame's words *)
-    split; [ wvp_rd HS3 Usp3 (-168); [reflexivity | lia] |];
+    split; [ wvp_rd HS3 Usp3 (-168); [reflexivity | (clear; lia)] |];
     split; [ wvp_rd HS3 Usp3 (-160);
-             [ cbn [sv_denot]; rewrite OLD3 by (cbv; lia); rewrite E13, Z.add_0_r, unsigned_lit_small by lia; reflexivity
-             | lia ] |];
+             [ cbn [sv_denot]; rewrite OLD3 by (cbv; (clear; lia)); rewrite E13, Z.add_0_r, unsigned_lit_small by
+             (clear - Hdep; lia); reflexivity
+             | (clear - Hdep; lia) ] |];
     split; [ wvp_rd HS3 Usp3 (-152);
-             [ exact (wvp_den_sh EH 11 32 v ltac:(rewrite OLD3 by (cbv; lia); exact E11)
-                        ltac:(rewrite OLD3 by (cbv; lia); exact E32) ltac:(lia) ltac:(lia))
-             | pose proof (wv_shadow_low (v + 32) ltac:(lia)); lia ] |];
+             [ exact (wvp_den_sh EH 11 32 v ltac:(rewrite OLD3 by (cbv; (clear; lia)); exact E11)
+                        ltac:(rewrite OLD3 by (cbv; (clear; lia)); exact E32) ltac:((clear - Hv4096 Hv47; lia))
+                        ltac:((clear - Hv4096 Hv47; lia)))
+             | pose proof (wv_shadow_low (v + 32) ltac:((clear - Hv4096 Hv47; lia))); (clear - HCV H; lia) ] |];
     split; [ wvp_rd HS3 Usp3 (-144);
-             [ exact (wvp_den_pr EH pretty E3_12 Hpr) | destruct (pretty =? 0); lia ] |];
+             [ exact (wvp_den_pr EH pretty E3_12 Hpr) | destruct (pretty =? 0); (clear; lia) ] |];
     split; [ let Hss := fresh "Hss" in
              assert (Hss : (if pretty =? 0 then 130%nat else 59%nat) = ssep)
                by (first [ rewrite (proj2 (Z.eqb_eq pretty 0) Hc0); reflexivity
@@ -4393,26 +4429,28 @@ let head ssep bso :=
              wvp_rd HS3 Usp3 (-136);
              [ unfold WV_STR;
                let HAT := fresh "HAT" in assert (HAT : wv_addhi_atom ssep = A_OBJ 2) by (vm_compute; reflexivity);
-               rewrite HAT; cbn [sv_denot]; rewrite HEI3 by (unfold A_OBJ, A_TEXT, A_LIM; lia);
+               rewrite HAT; cbn [sv_denot]; rewrite HEI3 by (unfold A_OBJ, A_TEXT, A_LIM; (clear; lia));
                let off := eval vm_compute in (wv_addhi_off ssep) in change (wv_addhi_off ssep) with off; reflexivity
              | pose proof (HIMG ssep _ ltac:(unfold wv_lits; cbn [In]; repeat (first [left; reflexivity | right]))
-                 ltac:(cbn; lia)); lia ] |];
+                 ltac:(cbn; (clear; lia))); (clear - C5 H; lia) ] |];
     split; [ wvp_rd HS3 Usp3 (-128);
-             [ exact (wvp_den_off EH 11 32 v ltac:(rewrite OLD3 by (cbv; lia); exact E11) ltac:(lia) ltac:(lia)) | lia ] |];
+             [ exact (wvp_den_off EH 11 32 v ltac:(rewrite OLD3 by (cbv; (clear; lia)); exact E11)
+             ltac:((clear - Hv4096 Hv47; lia)) ltac:((clear - Hv4096 Hv47; lia))) | (clear - Hv4096 Hv47; lia) ] |];
     split; [ wvp_rd HS3 Usp3 (-120);
              [ unfold WV_STR;
                let HAT := fresh "HAT" in assert (HAT : wv_addhi_atom 151 = A_OBJ 2) by (vm_compute; reflexivity);
-               rewrite HAT; cbn [sv_denot]; rewrite HEI3 by (unfold A_OBJ, A_TEXT, A_LIM; lia);
+               rewrite HAT; cbn [sv_denot]; rewrite HEI3 by (unfold A_OBJ, A_TEXT, A_LIM; (clear; lia));
                let off := eval vm_compute in (wv_addhi_off 151) in change (wv_addhi_off 151) with off; reflexivity
              | pose proof (HIMG 151%nat [44] ltac:(unfold wv_lits; cbn [In]; repeat (first [left; reflexivity | right]))
-                 ltac:(cbn; lia)); lia ] |];
+                 ltac:(cbn; (clear; lia))); (clear - C5 H; lia) ] |];
     split; [ wvp_rd HS3 Usp3 (-112);
-             [ cbn [sv_denot]; rewrite OLD3 by (cbv; lia); rewrite E32, unsigned_lit_small by (unfold SHADOW_OFF; lia);
+             [ cbn [sv_denot]; rewrite OLD3 by (cbv; (clear; lia)); rewrite E32, unsigned_lit_small by
+             (unfold SHADOW_OFF; (clear; lia));
                rewrite Z.add_0_r; reflexivity
-             | unfold SHADOW_OFF; lia ] |];
+             | unfold SHADOW_OFF; (clear; lia) ] |];
     let sreg off rn rb :=
       wvp_rd HS3 Usp3 off;
-      [ cbn [sv_denot]; rewrite OLD3 by (cbv; lia); rewrite EL by (unfold A_TEXT; lia);
+      [ cbn [sv_denot]; rewrite OLD3 by (cbv; (clear; lia)); rewrite EL by (unfold A_TEXT; (clear; lia));
         rewrite (ew_Ereg_nat regs _ rn rb eq_refl), Z.add_0_r; reflexivity
       | exact (bv_unsigned_in_range 64 _) ] in
     split; [ sreg (-104) 27%nat (27%bv : bv 5) |];
@@ -4434,54 +4472,63 @@ let run tg kn slo bso slc bsc tt :=
   idtac;
   destruct Hhdr as ((Hv8 & Hrwr) & (Rtg & Vtg) & (Rnum & Vnum) & (Rstr & Vstr) & (Rkids & Vkids) &
     (Rkeys & Vkeys) & (Rnn & Vnn) & (Rcap & Vcap));
-  destruct (HJT kn ltac:(lia)) as (HTv & HTr & HTlo & HThi & HTg & HTc & HTro);
+  destruct (HJT kn ltac:((clear; lia))) as (HTv & HTr & HTlo & HThi & HTg & HTc & HTro);
   change (4 * Z.of_nat kn) with (4 * tg) in HTv, HTr, HTlo, HThi, HTg, HTc, HTro;
   assert (HTvm : val_mem SEGS (mrestrict (w_H W) mem) (VAL (A_OBJ 2) + WV_JT + 4 * tg) 4 (WV_JTW (Z.to_nat tg)))
     by (apply (wv_ro_val W mem _ 4%nat); [exact HRO | | exact HTv];
-        intros i Hi; destruct (HTro i ltac:(lia)) as (_ & R1 & R2 & R3);
+        intros i Hi; destruct (HTro i ltac:((clear - Hi; lia))) as (_ & R1 & R2 & R3);
         split; [exact R1 | split; [exact R2 | exact R3]]);
   assert (HTn : VAL (A_OBJ 2) + WV_JT + 4 * tg + 4 <= v \/ v + 56 <= VAL (A_OBJ 2) + WV_JT + 4 * tg)
-    by (destruct (wv_disj_img_n (VAL (A_OBJ 2) + WV_JT + 4 * tg) 4 v 56 ltac:(lia) ltac:(lia)
-          ltac:(intros i Hi; exact (proj1 (HTro i Hi))) Hvimg) as [HL | HR]; [right; lia | left; lia]);
-  destruct (wv_seat ly S Hp W regs mem md ch STKv o v pretty dep tg str kids keys nn ltac:(lia) HPREx H10 H11 H12 H13
+    by (destruct (wv_disj_img_n (VAL (A_OBJ 2) + WV_JT + 4 * tg) 4 v 56 ltac:((clear; lia)) ltac:((clear; lia))
+          ltac:(intros i Hi; exact (proj1 (HTro i Hi))) Hvimg) as [HL | HR]; [right; (clear - HL; lia) | left;
+          (clear - HR; lia)]);
+  destruct (wv_seat ly S Hp W regs mem md ch STKv o v pretty dep tg str kids keys nn ltac:((clear - HSTK; lia)) HPREx
+  H10 H11 H12 H13
     Hv8 Hv4096 Hv47 Hvst Hband ltac:(intros a Ha; split; [exact (Hvimg a Ha) | exact (Hrwr a Ha)])
-    Vtg ltac:(lia) Vstr Rstr Vkids Rkids Vkeys Rkeys Vnn Rnn HRA
-    HTvm HTr ltac:(split; lia) ltac:(left; lia) HTg HTc HTn ltac:(vm_compute; reflexivity)) as [HS SHOK];
+    Vtg ltac:((clear; lia)) Vstr Rstr Vkids Rkids Vkeys Rkeys Vnn Rnn HRA
+    HTvm HTr ltac:(split; (clear - HTlo C5 HThi; lia)) ltac:(left; (clear - HSTK Hceil Hslo C5 HCV HThi; lia)) HTg HTc
+    HTn ltac:(vm_compute; reflexivity)) as [HS SHOK];
   set (E := wv_E regs v str kids keys nn (WV_JTW (Z.to_nat tg))) in *;
   assert (HEI : img_env VAL A_LIM E) by (subst E; unfold wv_E; apply Eimg_env);
   assert (EL : forall k, (k < A_TEXT)%nat -> ew E k = ew (Ereg regs (wv_extra v str kids keys nn (WV_JTW (Z.to_nat tg)))) k)
     by (intros k0 Hk; subst E; unfold wv_E; apply Eimg_low; exact Hk);
-  assert (E1 : ew E 1 = getr regs 1) by (rewrite EL by (unfold A_TEXT; lia); exact (ew_Ereg_nat regs _ 1 1%bv eq_refl));
+  assert (E1 : ew E 1 = getr regs 1) by (rewrite EL by (unfold A_TEXT; (clear; lia)); exact
+  (ew_Ereg_nat regs _ 1 1%bv eq_refl));
   assert (Usp : bv_unsigned (ew E 2) = spZ regs)
-    by (rewrite EL by (unfold A_TEXT; lia); rewrite (ew_Ereg_nat regs _ 2 2%bv eq_refl); reflexivity);
+    by (rewrite EL by (unfold A_TEXT; (clear; lia)); rewrite (ew_Ereg_nat regs _ 2 2%bv eq_refl); reflexivity);
   assert (E2 : ew E 2 = Z_to_bv 64 (spZ regs))
-    by (rewrite EL by (unfold A_TEXT; lia); rewrite (ew_Ereg_nat regs _ 2 2%bv eq_refl); unfold spZ;
+    by (rewrite EL by (unfold A_TEXT; (clear; lia)); rewrite (ew_Ereg_nat regs _ 2 2%bv eq_refl); unfold spZ;
         symmetry; apply Z_to_bv_bv_unsigned);
-  assert (E3 : ew E 3 = getr regs 3) by (rewrite EL by (unfold A_TEXT; lia); exact (ew_Ereg_nat regs _ 3 3%bv eq_refl));
-  assert (E4 : ew E 4 = getr regs 4) by (rewrite EL by (unfold A_TEXT; lia); exact (ew_Ereg_nat regs _ 4 4%bv eq_refl));
-  assert (E10 : ew E 10 = getr regs 10) by (rewrite EL by (unfold A_TEXT; lia); exact (ew_Ereg_nat regs _ 10 10%bv eq_refl));
+  assert (E3 : ew E 3 = getr regs 3) by (rewrite EL by (unfold A_TEXT; (clear; lia)); exact
+  (ew_Ereg_nat regs _ 3 3%bv eq_refl));
+  assert (E4 : ew E 4 = getr regs 4) by (rewrite EL by (unfold A_TEXT; (clear; lia)); exact
+  (ew_Ereg_nat regs _ 4 4%bv eq_refl));
+  assert (E10 : ew E 10 = getr regs 10) by (rewrite EL by (unfold A_TEXT; (clear; lia)); exact
+  (ew_Ereg_nat regs _ 10 10%bv eq_refl));
   assert (E11 : ew E 11 = Z_to_bv 64 v)
-    by (rewrite EL by (unfold A_TEXT; lia); rewrite (ew_Ereg_nat regs _ 11 11%bv eq_refl); exact H11);
+    by (rewrite EL by (unfold A_TEXT; (clear; lia)); rewrite (ew_Ereg_nat regs _ 11 11%bv eq_refl); exact H11);
   assert (E12 : ew E 12 = Z_to_bv 64 pretty)
-    by (rewrite EL by (unfold A_TEXT; lia); rewrite (ew_Ereg_nat regs _ 12 12%bv eq_refl); exact H12);
+    by (rewrite EL by (unfold A_TEXT; (clear; lia)); rewrite (ew_Ereg_nat regs _ 12 12%bv eq_refl); exact H12);
   assert (E13 : ew E 13 = Z_to_bv 64 dep)
-    by (rewrite EL by (unfold A_TEXT; lia); rewrite (ew_Ereg_nat regs _ 13 13%bv eq_refl); exact H13);
-  assert (E32 : ew E 32 = Z_to_bv 64 SHADOW_OFF) by (rewrite EL by (unfold A_TEXT; lia); exact (ew_Ereg_extra regs _ 0));
-  assert (E37 : ew E 37 = Z_to_bv 64 nn) by (rewrite EL by (unfold A_TEXT; lia); exact (ew_Ereg_extra regs _ 5));
+    by (rewrite EL by (unfold A_TEXT; (clear; lia)); rewrite (ew_Ereg_nat regs _ 13 13%bv eq_refl); exact H13);
+  assert (E32 : ew E 32 = Z_to_bv 64 SHADOW_OFF) by (rewrite EL by (unfold A_TEXT; (clear; lia)); exact
+  (ew_Ereg_extra regs _ 0));
+  assert (E37 : ew E 37 = Z_to_bv 64 nn) by (rewrite EL by (unfold A_TEXT; (clear; lia)); exact
+  (ew_Ereg_extra regs _ 5));
   assert (HAE : env_agree 32 (Ereg regs (wv_extra v str kids keys nn (WV_JTW (Z.to_nat tg)))) E)
-    by (split; [intros k0 Hk; apply EL; unfold A_TEXT; lia | reflexivity]);
+    by (split; [intros k0 Hk; apply EL; unfold A_TEXT; (clear - Hk; lia) | reflexivity]);
   assert (K00 : forall a, 0 <= a < 2 ^ 64 -> ~ wv_wr (spZ regs) a -> aview SEGS (w_H W) mem a = aview SEGS (w_H W) mem a)
     by (intros; reflexivity);
   unfold cfg_at; rewrite Hent; change (w64 (BASE + AF_write_value)) with (Z_to_bv 64 (BASE + AF_write_value));
   (* entry -> the switch's jr *)
   paj_run_tok_x_inv RUNI HS HJ SHOK HPm WV_Bspan;
-  [ eapply (wv_awr E tg _ _ _ _ _ _ _ (spZ regs)); [exact Usp | lia | lia] | ];
+  [ eapply (wv_awr E tg _ _ _ _ _ _ _ (spZ regs)); [exact Usp | (clear - HSTK; lia) | (clear - Hd0; lia)] | ];
   wv_keep_run HFr K00 K1 mem (wv_wr (spZ regs)) Usp; clear HF HFr HG;
   prreg HS (11%bv : bv 5) R11;
   assert (E38 : ew E 38 = Z_to_bv 64 (WV_JTW (Z.to_nat tg)))
-    by (rewrite EL by (unfold A_TEXT; lia); exact (ew_Ereg_extra regs _ 6));
+    by (rewrite EL by (unfold A_TEXT; (clear; lia)); exact (ew_Ereg_extra regs _ 6));
   assert (EJ : ew E (A_OBJ 2) = Z_to_bv 64 (VAL (A_OBJ 2)))
-    by (subst E; unfold wv_E; apply Eimg_img; unfold A_OBJ, A_TEXT, A_LIM; lia);
+    by (subst E; unfold wv_E; apply Eimg_img; unfold A_OBJ, A_TEXT, A_LIM; (clear; lia));
   destruct (wv_jr_target E (Z.to_nat tg) E38 EJ HTr) as (Ht & Hr & He);
   eapply (wv_jr_step E _ _ W _ _ (BASE + AF_wv_case kn) HS);
   [ vm_compute; reflexivity | reflexivity | rewrite R11; exact Ht | exact Hr | exact He | ];
@@ -4501,7 +4548,8 @@ let run tg kn slo bso slc bsc tt :=
   prreg HS2 (4%bv : bv 5) Rtp1; prreg HS2 (8%bv : bv 5) Rs01;
   lazymatch goal with |- SRr _ _ (mkCfg (mkst ?rT _ ?mT _) ?dT) _ =>
     assert (HspT : spZ rT = spZ regs - 176)
-      by (unfold spZ at 1; rewrite Rsp1, Usp; rewrite unsigned_lit_small by lia; lia);
+      by (unfold spZ at 1; rewrite Rsp1, Usp; rewrite unsigned_lit_small by
+      (clear - HSTK HTOP1 Hceil Hslo H47 HCV; lia); (clear; lia));
     pose proof (ajx_ar HJ2) as HARc;
     assert (HOUTc : prhWriter_out W mT Lam o buf st)
       by (eapply (wv_out_keep ly S Hp W W mem mT md Lam peak (WriterApp.w_cnt st) (WriterApp.w_fail st) ran o buf st
@@ -4516,22 +4564,25 @@ let run tg kn slo bso slc bsc tt :=
       as (Hsrc & Hkept & Himg);
     pose proof (wv_lit_home ly S Hp W mem md Lam peak (WriterApp.w_cnt st) (WriterApp.w_fail st) ran buf
       (WriterApp.w_cap st) (WV_STR slo) (Z.of_nat (length bso)) HAR HLED Hbufin (proj1 Hcap0) ltac:(vm_compute; reflexivity)
-      Hkept ltac:(intros a Ha; replace a with (WV_STR slo + (a - WV_STR slo)) by lia; apply Himg; lia)) as Hhome;
+      Hkept ltac:(intros a Ha; replace a with (WV_STR slo + (a - WV_STR slo)) by (clear; lia); apply Himg;
+      (clear - Ha; lia))) as Hhome;
     (* The kit's case-1 words (form (a)) at the call memory *)
     assert (HWD : exists ra1 nfp1, rdword (aview SEGS (w_H W) mT) (o - 8) = Some ra1 /\
         rdword (aview SEGS (w_H W) mT) (o - 16) = Some nfp1 /\ nfp1 < YM05.alloc_ceiling);
     [ destruct Hcut as [Hc1 | Hc2];
       [ destruct (wv_reca_keep (aview SEGS (w_H W) mem) (aview SEGS (w_H W) mT) o
-          ltac:(intros a Ha; apply K2; [lia | unfold wv_wr; lia]) (Hrecs Hc1)) as (ra1 & Hr1 & nfp1 & Hn1 & Hnl);
+          ltac:(intros a Ha; apply K2; [(clear - Hc1 Ho2 HSTK Hceil Hslo H47 Htop2 Hdtop HCV Ha; lia) | unfold wv_wr;
+          (clear - Hc1 Ha; lia)]) (Hrecs Hc1)) as (ra1 & Hr1 & nfp1 & Hn1 & Hnl);
         exists ra1, nfp1; split; [exact Hr1 | split; [exact Hn1 | exact Hnl]]
       | destruct (wvp_rdword_some (aview SEGS (w_H W) mT) (spZ regs)) as (w & Hw);
-        [ intros j Hj; rewrite (K2 (spZ regs + j)) by (unfold wv_wr; lia);
-          apply (aview_some_of_apresent SEGS); apply Hdpres; lia |];
+        [ intros j Hj; rewrite (K2 (spZ regs + j)) by (unfold wv_wr; (clear - HSTK HTOP1 Hceil Hslo H47 HCV Hj; lia));
+          apply (aview_some_of_apresent SEGS); apply Hdpres; (clear - Hc2 Ho2 Hj; lia) |];
         exists w, (bv_unsigned (getr regs 1));
-        split; [replace (o - 8) with (spZ regs) by lia; exact Hw |];
+        split; [replace (o - 8) with (spZ regs) by (clear - Hc2; lia); exact Hw |];
         split; [| unfold raZ in HTOP2; exact HTOP2];
         eapply (wvp_chunk_rdb _ _ _ _ 1%nat 2%nat _ _ _ _ _ (-8));
-        [ exact HS2 | reflexivity | exact Usp | lia | cbn [In]; repeat (first [left; reflexivity | right])
+        [ exact HS2 | reflexivity | exact Usp | (clear - Hc2; lia) | cbn [In]; repeat
+        (first [left; reflexivity | right])
         | cbn [sv_denot]; rewrite E1, Z.add_0_r; reflexivity
         | apply bv_unsigned_in_range ] ]
     | ];
@@ -4550,33 +4601,35 @@ let run tg kn slo bso slc bsc tt :=
     [ eapply (wv_call_put rpsm rpx rpos rpi rpH0 rphist (STKv + d) (spZ regs + d) (prhWriter_cfp o buf (WriterApp.w_cap st))
         ly S Hp W mem md [] ly S Hp W mT dT 0 rT _ ra1 nfp1 o (WV_STR slo) 1 buf st bso Lam peak ran (- (176 + d))
         (wv_jlift _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HJ2));
-      [ rewrite HspT; lia
+      [ rewrite HspT; (clear; lia)
       | apply wv_neg_mod16; rewrite Zplus_mod, Hd16; reflexivity
-      | lia
-      | lia
+      | (clear - Hd0; lia)
+      | (clear - HSTKp; lia)
       | rewrite Rgp1, E3; exact Hgp
       | rewrite Rtp1, E4; exact Htp
       | exact Rra1
-      | apply (ret_ok_codeptr_v (PI := PA)); [lia | reflexivity]
-      | rewrite unsigned_lit_small by (pose proof (@pa_B_ok _ A_prog_listing PA) as (HB0 & HB1 & _); lia);
-        pose proof (@pa_B_ok _ A_prog_listing PA); lia
+      | apply (ret_ok_codeptr_v (PI := PA)); [(clear; lia) | reflexivity]
+      | rewrite unsigned_lit_small by (pose proof (@pa_B_ok _ A_prog_listing PA) as (HB0 & HB1 & _);
+      (clear - HB0 HB1; lia));
+        pose proof (@pa_B_ok _ A_prog_listing PA); (clear - H; lia)
       | lazymatch goal with |- bv_unsigned (Z_to_bv 64 (BASE + ?k)) < _ =>
           replace k with (AF_write_value + 4 * 46) by (vm_compute; reflexivity) end;
         exact wvp_ret46_ceil
       | exact HFRM
-      | unfold s0Z; rewrite Rs01, E10, H10; apply unsigned_lit_small; lia
+      | unfold s0Z; rewrite Rs01, E10, H10; apply unsigned_lit_small;
+      (clear - Ho1 Ho2 HSTK Hceil Hslo H47 Htop2 Hdtop HCV; lia)
       | exact Hwd8 | exact Hwd16 | exact Hwdc
       | exact HROc
-      | lia
+      | (clear - HTOP1; lia)
       | exact Hroom | exact Hrp | exact Hos4 | exact Hcl
       | rewrite Ra0, E10; exact H10
       | rewrite Ra1; unfold WV_STR;
         let HAT := fresh "HAT" in
         assert (HAT : wv_addhi_atom slo = A_OBJ 2) by (vm_compute; reflexivity);
-        rewrite HAT; rewrite HEI by (unfold A_OBJ, A_TEXT, A_LIM; lia);
+        rewrite HAT; rewrite HEI by (unfold A_OBJ, A_TEXT, A_LIM; (clear; lia));
         let off := eval vm_compute in (wv_addhi_off slo) in change (wv_addhi_off slo) with off; reflexivity
       | rewrite Ra2; reflexivity
-      | lia | lia
+      | (clear - Ho1; lia) | (clear - Ho2; lia)
       | exact HOUTc | exact HLEDc | exact Hsrc | reflexivity | exact Hhome
       | exact (wv_ev_first rpsm rpx rpos rpi st bso (tl (WriterValue.wvpieces tt (negb (pretty =? 0)) dep)) Hev)
       | exact Hw1 | exact Hhead | exact HcoA | exact Hl1
@@ -4594,54 +4647,57 @@ let run tg kn slo bso slc bsc tt :=
       destruct (prhWriter_blk_of_ret_ok B ok1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HRET1 G1)
         as (ran1 & buf1 & Lam1 & peak1 & HOKS1 & HOUT1 & HLED1 & HBLK1);
       pose proof (ajxR_ar HJc) as HAR2; pose proof (ajxR_ly HJc) as Hly2; pose proof (ajxR_pres HJc) as Hpres2;
-      replace (spZ regs + d + - (176 + d) + - - (176 + d)) with (spZ regs + d) in HJ1 by lia;
+      replace (spZ regs + d + - (176 + d) + - - (176 + d)) with (spZ regs + d) in HJ1 by (clear; lia);
       assert (HFK : forall x, pj_footR v D x -> aview SEGS (w_H W2) mem2 x = aview SEGS (w_H W) mT x)
         by (intros x Hx; exact (proj2 (wv_foot_keep ly S Hp W regs mT dT STKv (STK_put + - - (176 + d)) d o buf
               (WriterApp.w_cap st) Lam peak (WriterApp.w_cnt st) (WriterApp.w_fail st) ran v D ly2 S2 Hp2 W2 mem2 md2 k1
-              ltac:(lia) Hd0 HARc Hstk HLEDc HLOC HD Hoff (proj1 Hcap0) Hbufin HJ1
-              ltac:(intros a Ha Hf; apply HXT; [lia | exact Hf]) x Hx)));
+              ltac:((clear - HSTK; lia)) Hd0 HARc Hstk HLEDc HLOC HD Hoff (proj1 Hcap0) Hbufin HJ1
+              ltac:(intros a Ha Hf; apply HXT; [(clear - Ha; lia) | exact Hf]) x Hx)));
       jafter_call_keep_pi HS2 39%nat regs2 (mrestrict (w_H W2) mem2) HP2 [1; 4]%nat HS3;
       lazymatch type of HS3 with ?T -> _ => assert (HRK : T) end;
       [ cbn [ms_mem restrict]; apply Forall_cons; [|apply Forall_cons; [|apply Forall_nil]];
         [ split; cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rewrite Usp;
           intros a Ha;
           [ apply (mbyte_of_aview SEGS); apply HXT;
-            [lia | apply (wvp_nfp ly S Hp W mT dT o buf (WriterApp.w_cap st) a HARc Hbufb); lia]
-          | intros _; apply (apresent_writable SEGS); apply Hpres2; lia ]
+            [(clear - Ho1 Ho2 Ha; lia) | apply (wvp_nfp ly S Hp W mT dT o buf (WriterApp.w_cap st) a HARc Hbufb);
+            (clear - HSTK Hceil Hslo Ha Ho1; lia)]
+          | intros _; apply (apresent_writable SEGS); apply Hpres2; (clear - Ho1 Ho2 HSTK Ha; lia) ]
         | split; cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val];
-          rewrite E11, unsigned_lit_small by lia; intros a Ha;
-          [ apply (mbyte_of_aview SEGS); apply HFK; left; lia
-          | exfalso; lia ] ]
+          rewrite E11, unsigned_lit_small by (clear - Hv4096 Hv47; lia); intros a Ha;
+          [ apply (mbyte_of_aview SEGS); apply HFK; left; (clear - Ha; lia)
+          | exfalso; (clear - Ha; lia) ] ]
       | ];
       specialize (HS3 HRK); clear HRK; rewrite <- restrict_mkst_fx in HS3;
       remember (havoc E 39 (map (getr regs2) CLOB)) as EH eqn:HE3 in HS3;
-      assert (HEI3 : img_env VAL A_LIM EH) by (rewrite HE3; apply img_env_havoc; [exact HEI | cbv; lia]);
+      assert (HEI3 : img_env VAL A_LIM EH) by (rewrite HE3; apply img_env_havoc; [exact HEI | cbv; (clear; lia)]);
       assert (OLD3 : forall n, (n < 39)%nat -> ew EH n = ew E n)
         by (intros n0 Hn; rewrite HE3; apply ew_havoc_old; exact Hn);
       assert (HAE3 : env_agree 32 (Ereg regs (wv_extra v str kids keys nn (WV_JTW (Z.to_nat tg)))) EH)
-        by (rewrite HE3; apply env_agree_havoc_ge; [cbv; lia | exact HAE]);
+        by (rewrite HE3; apply env_agree_havoc_ge; [cbv; (clear; lia) | exact HAE]);
       clear HE3;
-      assert (Usp3 : bv_unsigned (ew EH 2) = spZ regs) by (rewrite OLD3 by (cbv; lia); exact Usp);
+      assert (Usp3 : bv_unsigned (ew EH 2) = spZ regs) by (rewrite OLD3 by (cbv; (clear; lia)); exact Usp);
       assert (HLK1 : forall a k, In (a, k) Lam -> a <> buf -> In (a, k) Lam1)
         by (intros a k0 Ha Hab; exact (proj1 (wv_lam_keep ly S Lam peak buf st ly2 S2 Lam1 peak1 buf1 _
               (wv_led_nodup _ _ _ _ _ _ _ _ _ _ HLED1) HBLK1 a k0 Ha Hab)));
       assert (RA2 : range_addressable (aview SEGS (w_H W2) mem2) SHADOW_OFF v 56)
         by (exact (wv_ra_cur ly S Hp W mem md Lam buf v regs STKv d o (WriterApp.w_cap st) ly2 S2 Hp2 W2 mem2 md2
-              (0 + k1) Lam1 peak1 _ _ ran1 HAR Hstk HRA HLOC HJc HLED1 HLK1 ltac:(lia) Hbufb));
+              (0 + k1) Lam1 peak1 _ _ ran1 HAR Hstk HRA HLOC HJc HLED1 HLK1 ltac:((clear - Ho1 HSTK Hceil Hslo; lia))
+              Hbufb));
       assert (SHOK3 : sh_ok SEGS WV_Bx wv_SH EH (mrestrict (w_H W2) mem2))
         by (apply (wvp_shok (w_H W2) mem2 EH v RA2);
-            [rewrite OLD3 by (cbv; lia); exact E32 | rewrite OLD3 by (cbv; lia); exact E11 | lia | lia | exact Hband]);
+            [rewrite OLD3 by (cbv; (clear; lia)); exact E32 | rewrite OLD3 by (cbv; (clear; lia)); exact E11 |
+            (clear - Hv4096; lia) | (clear - Hv47; lia) | exact Hband]);
       assert (K20 : forall a, 0 <= a < 2 ^ 64 -> ~ wv_wr (spZ regs) a ->
           aview SEGS (w_H W2) mem2 a = aview SEGS (w_H W2) mem2 a) by (intros; reflexivity);
       paj_run_tok_x_inv RUNIR HS3 HJc SHOK3 HPM2 WV_Bspan; [ wv_awr_tac Usp3 d | ];
       wv_keep_run HFr K20 K3 mem2 (wv_wr (spZ regs)) Usp3; clear HF HFr HG;
-      assert (E3_37 : ew EH 37 = Z_to_bv 64 nn) by (rewrite OLD3 by (cbv; lia); exact E37);
-      assert (E3_12 : ew EH 12 = Z_to_bv 64 pretty) by (rewrite OLD3 by (cbv; lia); exact E12);
+      assert (E3_37 : ew EH 37 = Z_to_bv 64 nn) by (rewrite OLD3 by (cbv; (clear; lia)); exact E37);
+      assert (E3_12 : ew EH 12 = Z_to_bv 64 pretty) by (rewrite OLD3 by (cbv; (clear; lia)); exact E12);
       psrr_branch_tok RUNIR BRR HS3 SHOK3 WV_Bspan;
       [ (* n = 0: the empty container's closing bracket *)
-        rewrite branch_eq_U, (U_atom EH 37 nn E3_37 Rnn), U_SLit, (zcanon_id 0) in Hc by (unfold M64; lia);
+        rewrite branch_eq_U, (U_atom EH 37 nn E3_37 Rnn), U_SLit, (zcanon_id 0) in Hc by (unfold M64; (clear; lia));
         apply Z.eqb_eq in Hc;
-        destruct l as [|x0 l0]; [| exfalso; cbn [length] in Hnn; lia];
+        destruct l as [|x0 l0]; [| exfalso; cbn [length] in Hnn; (clear - Hnn Hc; lia)];
         paj_run_to_tok_x_inv RUNTOIR HS3 HJc SHOK3 HPM2 WV_Bspan (AF_write_value + 4 * 236); [ wv_awr_tac Usp3 d | ];
         wv_keep_run HFr K3 K4 mem2 (wv_wr (spZ regs)) Usp3; clear HF HFr HG;
         paj_run_tok_x_inv RUNIR HS3 HJc SHOK3 HPM2 WV_Bspan; [ wv_awr_tac Usp3 d | ];
@@ -4654,25 +4710,26 @@ let run tg kn slo bso slc bsc tt :=
             by (eapply (aregs_preserved_of_st_ok SEGS (w_H W2) EH _ _ regs _);
                 [exact HS3 | exact HAE3 | vm_compute; reflexivity]);
           assert (Hspc : spZ (ms_regs msx) = spZ regs)
-            by (unfold spZ; f_equal; exact (HAPc 2 ltac:(unfold acallee_saved; lia)));
+            by (unfold spZ; f_equal; exact (HAPc 2 ltac:(unfold acallee_saved; (clear; lia))));
           assert (Hgpc : getr (ms_regs msx) 3 = w64 (as_gp B))
-            by (rewrite <- Hgp; exact (HAPc 3 ltac:(unfold acallee_saved; lia)));
+            by (rewrite <- Hgp; exact (HAPc 3 ltac:(unfold acallee_saved; (clear; lia))));
           assert (Htpc : getr (ms_regs msx) 4 = w64 (as_tp B))
-            by (rewrite <- Htp; exact (HAPc 4 ltac:(unfold acallee_saved; lia)));
+            by (rewrite <- Htp; exact (HAPc 4 ltac:(unfold acallee_saved; (clear; lia))));
           assert (Hs0c : s0Z (ms_regs msx) = s0Z regs)
-            by (unfold s0Z; f_equal; exact (HAPc 8 ltac:(unfold acallee_saved; lia)));
-          assert (Hrac : getr (ms_regs msx) 1 = getr regs 1) by (rewrite Rcra, OLD3 by (cbv; lia); exact E1);
-          assert (H10c : getr (ms_regs msx) 10 = w64 o) by (rewrite Rc0, OLD3, E10 by (cbv; lia); exact H10);
+            by (unfold s0Z; f_equal; exact (HAPc 8 ltac:(unfold acallee_saved; (clear; lia))));
+          assert (Hrac : getr (ms_regs msx) 1 = getr regs 1) by (rewrite Rcra, OLD3 by (cbv; (clear; lia)); exact E1);
+          assert (H10c : getr (ms_regs msx) 10 = w64 o) by (rewrite Rc0, OLD3, E10 by (cbv; (clear; lia)); exact H10);
           assert (H11c : getr (ms_regs msx) 11 = w64 (WV_STR slc))
             by (rewrite Rc1; unfold WV_STR;
                 let HAT := fresh "HAT" in assert (HAT : wv_addhi_atom slc = A_OBJ 2) by (vm_compute; reflexivity);
-                rewrite HAT; rewrite HEI3 by (unfold A_OBJ, A_TEXT, A_LIM; lia);
+                rewrite HAT; rewrite HEI3 by (unfold A_OBJ, A_TEXT, A_LIM; (clear; lia));
                 let off := eval vm_compute in (wv_addhi_off slc) in change (wv_addhi_off slc) with off; reflexivity);
           assert (H12c : getr (ms_regs msx) 12 = w64 (Z.of_nat (length bsc))) by (rewrite Rc2; reflexivity);
           assert (HKW2 : forall a, spZ regs <= a < spZ regs + d -> ~ inFP (prhWriter_cfp o buf (WriterApp.w_cap st)) a ->
               aview SEGS (w_H W2) (ms_mem msx) a = aview SEGS (w_H W) mem a)
-            by (intros a Ha Hf; rewrite (K5 a ltac:(lia) ltac:(unfold wv_wr; lia)), (HXT a ltac:(lia) Hf);
-                apply K2; [lia | unfold wv_wr; lia]);
+            by (intros a Ha Hf; rewrite (K5 a ltac:((clear - HSTK Hceil Hslo H47 Htop2 Hdtop HCV Ha; lia))
+            ltac:(unfold wv_wr; (clear - Ha; lia))), (HXT a ltac:((clear - Ha; lia)) Hf);
+                apply K2; [(clear - HSTK Hceil Hslo H47 Htop2 Hdtop HCV Ha; lia) | unfold wv_wr; (clear - Ha; lia)]);
           pose proof (ajxR_ar HJc) as HARc2;
           assert (HOUT1c : prhWriter_out W2 (ms_mem msx) Lam1 o buf1 (prhWriter_putN ok1 st [bso]))
             by (eapply (wv_out_keep ly2 S2 Hp2 W2 W2 mem2 (ms_mem msx) md2 Lam1 peak1 _ _ ran1 o buf1 _
@@ -4689,20 +4746,23 @@ let run tg kn slo bso slc bsc tt :=
           assert (Hbuf1in : WriterApp.w_cap (prhWriter_putN ok1 st [bso]) <> 0 ->
               In (buf1, WriterApp.w_cap (prhWriter_putN ok1 st [bso])) Lam1)
             by (intros Hc1; destruct HOUT1 as (_ & _ & _ & _ & _ & _ & _ & _ & _ & [(Hz & _) | (_ & Hin1 & _)]);
-                [lia | exact Hin1]);
+                [(clear - Hz Hc1; lia) | exact Hin1]);
           pose proof HOUT1 as (_ & _ & Hcap1 & _);
           pose proof (wv_lit_home ly2 S2 Hp2 W2 (ms_mem msx) _ Lam1 peak1 _ _ ran1 buf1
             (WriterApp.w_cap (prhWriter_putN ok1 st [bso])) (WV_STR slc) (Z.of_nat (length bsc)) HARc2 HLED1c Hbuf1in
             (proj1 Hcap1) ltac:(vm_compute; reflexivity) Hkept2
-            ltac:(intros a Ha; replace a with (WV_STR slc + (a - WV_STR slc)) by lia; apply Himg2; lia)) as Hhome2;
+            ltac:(intros a Ha; replace a with (WV_STR slc + (a - WV_STR slc)) by (clear; lia); apply Himg2;
+            (clear - Ha; lia))) as Hhome2;
           pose proof Hly2 as (_ & _ & _ & _ & _ & _ & _ & _ & Etop2 & _);
           assert (Hchc : achain ly2 (aview SEGS (w_H W2) (ms_mem msx)) (spZ regs) (s0Z (ms_regs msx)) ch);
           [ rewrite Hs0c;
             apply (wvp_achain_keep16 ly ly2 (aview SEGS (w_H W) mem) _ (spZ regs) (s0Z regs) ch Hchain
-              ltac:(first [exact Etop2 | exact (eq_sym Etop2)]) ltac:(lia));
-            [ intros Hge a Ha; destruct Hs0 as [Hso | Hsl]; [| lia];
-              apply HKW2; [lia | apply (wvp_nfp ly S Hp W mem md o buf (WriterApp.w_cap st) a HAR Hbufb); lia]
-            | intros Hge nfp Hn; destruct Hs0 as [Hso | Hsl]; [| lia];
+              ltac:(first [exact Etop2 | exact (eq_sym Etop2)]) ltac:((clear - HSTK Hceil Hslo; lia)));
+            [ intros Hge a Ha; destruct Hs0 as [Hso | Hsl]; [| (clear - Hsl HSTK Hceil Hslo Hge; lia)];
+              apply HKW2; [(clear - Ho2 Hso Hge Ha; lia) | apply
+              (wvp_nfp ly S Hp W mem md o buf (WriterApp.w_cap st) a HAR Hbufb);
+              (clear - HSTK Hceil Hslo Hge Ha Hso; lia)]
+            | intros Hge nfp Hn; destruct Hs0 as [Hso | Hsl]; [| (clear - Hsl HSTK Hceil Hslo Hge; lia)];
               rewrite Hso in Hn, Hge; destruct (Hrecs Hge) as (ra0 & _ & nfp0 & Hn0 & Hl0);
               rewrite Hn in Hn0; injection Hn0 as ->; exact Hl0 ]
           | ];
@@ -4710,7 +4770,9 @@ let run tg kn slo bso slc bsc tt :=
               exists ra, rdword (aview SEGS (w_H W2) (ms_mem msx)) (o - 8) = Some ra /\
                 exists nfp, rdword (aview SEGS (w_H W2) (ms_mem msx)) (o - 16) = Some nfp /\ nfp < YM05.alloc_ceiling)
             by (intros Hc1; apply (wv_reca_keep (aview SEGS (w_H W) mem) _ o);
-                [ intros a Ha; apply HKW2; [lia | apply (wvp_nfp ly S Hp W mem md o buf (WriterApp.w_cap st) a HAR Hbufb); lia]
+                [ intros a Ha; apply HKW2; [(clear - Ho2 Hc1 Ha; lia) | apply
+                (wvp_nfp ly S Hp W mem md o buf (WriterApp.w_cap st) a HAR Hbufb);
+                (clear - HSTK Hceil Hslo Hc1 Ha; lia)]
                 | exact (Hrecs Hc1) ]);
           assert (Hw2 : Z.of_nat (length (WriterApp.w_text (prhWriter_putN ok1 st [bso]))) + Z.of_nat (length bsc) + 1
               <= prhWriter_WMAX)
@@ -4725,7 +4787,8 @@ let run tg kn slo bso slc bsc tt :=
               (wv_tail_gen rpsm rpx rpos rpi rpH0 ly S Hp W regs mem md ch STKv d o v tc D Lam peak ran buf st [bso]
                  (WV_STR slc) bsc ly2 S2 Hp2 W2 (ms_mem msx) _ (0 + k1) (ms_regs msx) ok1 ran1 buf1 Lam1 peak1
                  (rpi + length (prhWriter_evs ok1 st [bso]))%nat rphist1
-                 ltac:(lia) ltac:(lia) HPRE Hcl HWIN Ho1 Ho2 HLED HOUT HNODE0 HLOC HD Hoff HJc HKW2 Hroom2 eq_refl Hrp1 Hos4
+                 ltac:((clear - HSTK; lia)) ltac:((clear - HSTKp; lia)) HPRE Hcl HWIN Ho1 Ho2 HLED HOUT HNODE0 HLOC HD
+                 Hoff HJc HKW2 Hroom2 eq_refl Hrp1 Hos4
                  HOKS1 G1 HOUT1c HLED1c HBLK1 HAPc Hspc Hrac Hgpc Htpc Hchc HROc2 H10c H11c H12c Hcut Hch0c Hev Hsrc2
                  Hhome2 Hw2 Hhead HcoB Hl2)
               HPM2)
@@ -4733,17 +4796,19 @@ let run tg kn slo bso slc bsc tt :=
             intros W' c' _ HQ; exact HQ ]
         end end
       | (* n <> 0: the separator by pretty, then the loop head *)
-        rewrite branch_eq_U, (U_atom EH 37 nn E3_37 Rnn), U_SLit, (zcanon_id 0) in Hc by (unfold M64; lia);
+        rewrite branch_eq_U, (U_atom EH 37 nn E3_37 Rnn), U_SLit, (zcanon_id 0) in Hc by (unfold M64; (clear; lia));
         apply Z.eqb_neq in Hc;
         paj_run_to_tok_x_inv RUNTOIR HS3 HJc SHOK3 HPM2 WV_Bspan (AF_write_value + 4 * 153); [ wv_awr_tac Usp3 d | ];
         wv_keep_run HFr K3 K4 mem2 (wv_wr (spZ regs)) Usp3; clear HF HFr HG;
         psrr_branch_tok RUNIR BRR HS3 SHOK3 WV_Bspan;
-        [ rewrite branch_eq_U, (U_atom EH 12 pretty E3_12 Hpr), U_SLit, (zcanon_id 0) in Hc0 by (unfold M64; lia);
+        [ rewrite branch_eq_U, (U_atom EH 12 pretty E3_12 Hpr), U_SLit, (zcanon_id 0) in Hc0 by
+        (unfold M64; (clear; lia));
           apply Z.eqb_eq in Hc0;
           paj_run_to_tok_x_inv RUNTOIR HS3 HJc SHOK3 HPM2 WV_Bspan (AF_write_value + 4 * 153); [ wv_awr_tac Usp3 d | ];
           wv_keep_run HFr K4 K5 mem2 (wv_wr (spZ regs)) Usp3; clear HF HFr HG;
           head 130%nat bso
-        | rewrite branch_eq_U, (U_atom EH 12 pretty E3_12 Hpr), U_SLit, (zcanon_id 0) in Hc0 by (unfold M64; lia);
+        | rewrite branch_eq_U, (U_atom EH 12 pretty E3_12 Hpr), U_SLit, (zcanon_id 0) in Hc0 by
+        (unfold M64; (clear; lia));
           apply Z.eqb_neq in Hc0;
           paj_run_to_tok_x_inv RUNTOIR HS3 HJc SHOK3 HPM2 WV_Bspan (AF_write_value + 4 * 153); [ wv_awr_tac Usp3 d | ];
           wv_keep_run HFr K4 K5 mem2 (wv_wr (spZ regs)) Usp3; clear HF HFr HG;
@@ -4986,14 +5051,14 @@ assert (Hregs : regs_ok E wvh_regs regsc).
         let w := eval vm_compute in (sr_get sr r0) in change (sr_get sr r0) with w end;
       first
       [ rewrite getr_zero; reflexivity
-      | cbn [sv_denot]; rewrite Z.add_0_r, EL by (unfold A_TEXT; lia);
-        rewrite ew_Ereg_lt by zl;
+      | cbn [sv_denot]; rewrite Z.add_0_r, EL by (unfold A_TEXT; (clear; lia));
+        rewrite ew_Ereg_lt by (clear; zl);
         match goal with |- _ = Z_to_bv 64 (bv_unsigned (getr regsc ?x)) =>
           let y := eval vm_compute in x in change x with y end;
         rewrite Z_to_bv_bv_unsigned; reflexivity
-      | rewrite (wvl_sh_denot E 9 40 v E9' E32) by zl; exact G18
-      | rewrite (wvl_sh_denot E 9 24 v E9' E32) by zl; exact G26
-      | rewrite (wvl_sh_denot E 9 0 v E9' E32) by zl; rewrite Z.add_0_r; exact G27
+      | rewrite (wvl_sh_denot E 9 40 v E9' E32) by (clear - Hv4096 Hv47; zl); exact G18
+      | rewrite (wvl_sh_denot E 9 24 v E9' E32) by (clear - Hv4096 Hv47; zl); exact G26
+      | rewrite (wvl_sh_denot E 9 0 v E9' E32) by (clear - Hv4096 Hv47; zl); rewrite Z.add_0_r; exact G27
       | cbn [sv_denot]; rewrite Uv; first [exact G20 | exact G23] ]
     | ]).
   destruct Hr. }
@@ -6442,9 +6507,12 @@ assert (Hkeysb : 0 <= keys /\ keys + 8 * cap <= YM05.alloc_ceiling).
   - rewrite (Hk5 H5). lia.
   - destruct (wvl_blk_facts X ch keys (8 * cap) HSTK Hpre (Hk6 H6)) as (_ & _ & _ & ? & _). lia. }
 apply (wvl_seat X i Wc regs memc pc (wv_tagc (y_t X)) kr kids keys nn kp Htg Hrf Hpr Hdep Hsp16
-  ltac:(unfold y_sp in *; lia) Hv8 Hv4096 Hv47 ltac:(unfold y_sp in *; exact Hvsp) Hband HRAc Vtg Vkids
-  ltac:(lia) ltac:(change (2 ^ 64) with 18446744073709551616; lia) Vkeys ltac:(lia)
-  ltac:(change (2 ^ 64) with 18446744073709551616; lia) Vnn ltac:(rewrite Hnn; change (2 ^ 64) with 18446744073709551616; lia)
+  ltac:(unfold y_sp in *; (clear - Hsp1 Hsp2; lia)) Hv8 Hv4096 Hv47 ltac:(unfold y_sp in *; exact Hvsp) Hband HRAc Vtg
+  Vkids
+  ltac:((clear - Rkids; lia)) ltac:(change (2 ^ 64) with 18446744073709551616; (clear - C1 Hkc Hi56; lia)) Vkeys
+  ltac:((clear - Rkeys; lia))
+  ltac:(change (2 ^ 64) with 18446744073709551616; (clear - C1 Hi56 Hkeysb; lia)) Vnn
+  ltac:(rewrite Hnn; change (2 ^ 64) with 18446744073709551616; (clear - Hn0 C1 Hk4096 Hkc Hn; lia))
   (HSTR _ _ (wvl_sep_lit X)) (HSTR 151%nat [44] ltac:(cbn; auto 20))).
 intros Hkt. destruct (Hkr Hkt) as (Hin & Ht6 & (Rkp & Vkp)).
 pose proof (Hk6 Ht6) as HkbK.
@@ -6780,7 +6848,8 @@ all: lazymatch type of HS with st_ok _ ?E2 ?ss2 (restrict _ ?ms2) =>
   assert (HA : env_agree 55 E E2) by wvl_agree;
   assert (HEI2 : img_env VAL A_LIM E2) by assumption;
   assert (KM : forall a, aview SEGS (w_H Wc) (ms_mem ms2) a = aview SEGS (w_H Wc) memc a) by (intros a; rewrite K2; apply K1);
-  pose proof (wvl_common_run X _ lyc Sc Hpc Wc memc mdc kc (ms_mem ms2) _ Hcom ltac:(zl) ltac:(zl) HJ HPM KM) as Hcom2;
+  pose proof (wvl_common_run X _ lyc Sc Hpc Wc memc mdc kc (ms_mem ms2) _ Hcom ltac:((clear - Hsp1 Hcut C1; zl))
+  ltac:((clear - Hdtop Htop2 H47 Ho2; zl)) HJ HPM KM) as Hcom2;
   pose proof (conj Hcom2 (wvl_rf_keep X _ Wc Wc regs regs memc (ms_mem ms2) Hrf (fun r _ => eq_refl) (fun a _ => KM a)))
     as Hst2;
   destruct Hcom2 as (HJ2 & HKW2 & HPM2 & (ok & ranc & bufc & Lamc & peakc & Hoks & HG & HOUT & HLED & HBLK & (rph & Hrp)) &
@@ -6791,21 +6860,21 @@ all: lazymatch type of HS with st_ok _ ?E2 ?ss2 (restrict _ ?ms2) =>
       WriterValue.wind (y_p X) (y_dep X))) <> 0 -> In (bufc, WriterApp.w_cap (prhWriter_putN ok (y_st X)
       (wv_done X (wv_nitems (y_t X)) ++ WriterValue.wind (y_p X) (y_dep X)))) Lamc)
     by (intros Hc; destruct HOUT as (_ & _ & _ & _ & _ & _ & _ & _ & _ & [(Hc0 & _) | (_ & Hin & _)]);
-        [lia | exact Hin]);
+        [(clear - Hc0 Hc; lia) | exact Hin]);
   assert (H10 : getr (ms_regs ms2) 10 = w64 (y_o X))
     by (rewrite (wvl_reg_mv E E2 (ss_regs ss2) regs (ms_regs ms2) 10%bv 8%bv HRG Hregs HA
           ltac:(vm_compute; reflexivity)); exact G8);
   assert (H11 : getr (ms_regs ms2) 11 = w64 (WV_STR slot))
     by (apply (wvl_reg_str E2 (ss_regs ss2) (ms_regs ms2) 11%bv slot HRG HEI2);
-        [vm_compute; reflexivity | split; vm_compute; lia]);
+        [vm_compute; reflexivity | split; vm_compute; (clear; lia)]);
   assert (H12 : getr (ms_regs ms2) 12 = w64 (Z.of_nat (length [cbyte])))
     by (exact (wvl_reg_lit E2 (ss_regs ss2) (ms_regs ms2) 12%bv 1 HRG ltac:(vm_compute; reflexivity)));
   assert (Hra : getr (ms_regs ms2) 1 = getr (y_regs X) 1)
     by (rewrite (wvl_reg_sv E E2 (ss_regs ss2) (ms_regs ms2) 1%bv 54%nat _ HRG HA ltac:(vm_compute; reflexivity)
-          ltac:(lia) E54); apply Z_to_bv_bv_unsigned);
+          ltac:((clear; lia)) E54); apply Z_to_bv_bv_unsigned);
   assert (R2 : getr (ms_regs ms2) 2 = getr (y_regs X) 2)
     by (apply (wvl_reg_sp X E E2 (ss_regs ss2) regs (ms_regs ms2) HRG Hregs HA ltac:(vm_compute; reflexivity) G2);
-        unfold y_sp in *; zl);
+        unfold y_sp in *; (clear - Hsp1 Hsp2 C1; zl));
   assert (R3 : getr (ms_regs ms2) 3 = getr (y_regs X) 3)
     by (rewrite (wvl_reg_mv E E2 (ss_regs ss2) regs (ms_regs ms2) 3%bv 3%bv HRG Hregs HA
           ltac:(vm_compute; reflexivity)), G3, Hgp; reflexivity);
@@ -6814,18 +6883,18 @@ all: lazymatch type of HS with st_ok _ ?E2 ?ss2 (restrict _ ?ms2) =>
           ltac:(vm_compute; reflexivity)), G4, Htp; reflexivity);
   assert (HAP : aregs_preserved (y_regs X) (ms_regs ms2))
     by (apply (wvl_tail_aregs X (ms_regs ms2) R2 R3 R4);
-        [ exact (wvl_reg_sv E E2 _ _ 8%bv 42%nat _ HRG HA ltac:(vm_compute; reflexivity) ltac:(lia) E42)
-        | exact (wvl_reg_sv E E2 _ _ 9%bv 43%nat _ HRG HA ltac:(vm_compute; reflexivity) ltac:(lia) E43)
-        | exact (wvl_reg_sv E E2 _ _ 18%bv 44%nat _ HRG HA ltac:(vm_compute; reflexivity) ltac:(lia) E44)
-        | exact (wvl_reg_sv E E2 _ _ 19%bv 45%nat _ HRG HA ltac:(vm_compute; reflexivity) ltac:(lia) E45)
-        | exact (wvl_reg_sv E E2 _ _ 20%bv 46%nat _ HRG HA ltac:(vm_compute; reflexivity) ltac:(lia) E46)
-        | exact (wvl_reg_sv E E2 _ _ 21%bv 47%nat _ HRG HA ltac:(vm_compute; reflexivity) ltac:(lia) E47)
-        | exact (wvl_reg_sv E E2 _ _ 22%bv 48%nat _ HRG HA ltac:(vm_compute; reflexivity) ltac:(lia) E48)
-        | exact (wvl_reg_sv E E2 _ _ 23%bv 49%nat _ HRG HA ltac:(vm_compute; reflexivity) ltac:(lia) E49)
-        | exact (wvl_reg_sv E E2 _ _ 24%bv 50%nat _ HRG HA ltac:(vm_compute; reflexivity) ltac:(lia) E50)
-        | exact (wvl_reg_sv E E2 _ _ 25%bv 51%nat _ HRG HA ltac:(vm_compute; reflexivity) ltac:(lia) E51)
-        | exact (wvl_reg_sv E E2 _ _ 26%bv 52%nat _ HRG HA ltac:(vm_compute; reflexivity) ltac:(lia) E52)
-        | exact (wvl_reg_sv E E2 _ _ 27%bv 53%nat _ HRG HA ltac:(vm_compute; reflexivity) ltac:(lia) E53) ]);
+        [ exact (wvl_reg_sv E E2 _ _ 8%bv 42%nat _ HRG HA ltac:(vm_compute; reflexivity) ltac:((clear; lia)) E42)
+        | exact (wvl_reg_sv E E2 _ _ 9%bv 43%nat _ HRG HA ltac:(vm_compute; reflexivity) ltac:((clear; lia)) E43)
+        | exact (wvl_reg_sv E E2 _ _ 18%bv 44%nat _ HRG HA ltac:(vm_compute; reflexivity) ltac:((clear; lia)) E44)
+        | exact (wvl_reg_sv E E2 _ _ 19%bv 45%nat _ HRG HA ltac:(vm_compute; reflexivity) ltac:((clear; lia)) E45)
+        | exact (wvl_reg_sv E E2 _ _ 20%bv 46%nat _ HRG HA ltac:(vm_compute; reflexivity) ltac:((clear; lia)) E46)
+        | exact (wvl_reg_sv E E2 _ _ 21%bv 47%nat _ HRG HA ltac:(vm_compute; reflexivity) ltac:((clear; lia)) E47)
+        | exact (wvl_reg_sv E E2 _ _ 22%bv 48%nat _ HRG HA ltac:(vm_compute; reflexivity) ltac:((clear; lia)) E48)
+        | exact (wvl_reg_sv E E2 _ _ 23%bv 49%nat _ HRG HA ltac:(vm_compute; reflexivity) ltac:((clear; lia)) E49)
+        | exact (wvl_reg_sv E E2 _ _ 24%bv 50%nat _ HRG HA ltac:(vm_compute; reflexivity) ltac:((clear; lia)) E50)
+        | exact (wvl_reg_sv E E2 _ _ 25%bv 51%nat _ HRG HA ltac:(vm_compute; reflexivity) ltac:((clear; lia)) E51)
+        | exact (wvl_reg_sv E E2 _ _ 26%bv 52%nat _ HRG HA ltac:(vm_compute; reflexivity) ltac:((clear; lia)) E52)
+        | exact (wvl_reg_sv E E2 _ _ 27%bv 53%nat _ HRG HA ltac:(vm_compute; reflexivity) ltac:((clear; lia)) E53) ]);
   assert (Hspc : spZ (ms_regs ms2) = spZ (y_regs X)) by (unfold spZ; rewrite R2; reflexivity);
   assert (Hgpc : getr (ms_regs ms2) 3 = w64 (as_gp B)) by (rewrite R3; exact Hgp);
   assert (Htpc : getr (ms_regs ms2) 4 = w64 (as_tp B)) by (rewrite R4; exact Htp);
@@ -6834,13 +6903,15 @@ all: lazymatch type of HS with st_ok _ ?E2 ?ss2 (restrict _ ?ms2) =>
         pose proof (ajxR_ly HJ2) as Hly;
         destruct Hly as (_ & _ & _ & _ & _ & _ & _ & _ & Etop & _);
         apply (achain_kept lyc (aview SEGS (w_H Wc) memc) _ (y_sp X) (s0Z (y_regs X)) ch' (y_sp X) Hch');
-        [lia | rewrite Etop; zl | intros a _; apply KM]);
-  destruct (HLIT slot [cbyte] lyc Sc Hpc Wc (ms_mem ms2) _ ltac:(cbn; auto 20) HARc2 HRO2) as (Hsrc & Hkept & Himg);
+        [(clear; lia) | rewrite Etop; (clear - Htop2 H47; zl) | intros a _; apply KM]);
+  destruct (HLIT slot [cbyte] lyc Sc Hpc Wc (ms_mem ms2) _ ltac:(cbn; repeat (first [left; reflexivity | right])) HARc2
+  HRO2) as (Hsrc & Hkept & Himg);
   assert (Hhome : prhWriter_src_home B lyc Sc Lamc bufc (WriterApp.w_cap (prhWriter_putN ok (y_st X)
       (wv_done X (wv_nitems (y_t X)) ++ WriterValue.wind (y_p X) (y_dep X)))) (WV_STR slot) (Z.of_nat (length [cbyte])))
     by (eapply (wv_lit_home lyc Sc Hpc Wc (ms_mem ms2) _ Lamc peakc _ _ ranc bufc _ (WV_STR slot) 1 HARc2 HLED Hbufinc
-          ltac:(lia) ltac:(lia) Hkept);
-        intros a Ha; replace a with (WV_STR slot + (a - WV_STR slot)) by lia; apply Himg; cbn; lia);
+          ltac:((clear - Hcapc0; lia)) ltac:((clear; lia)) Hkept);
+        intros a Ha; replace a with (WV_STR slot + (a - WV_STR slot)) by (clear; lia); apply Himg; cbn;
+        (clear - Ha; lia));
   assert (Hpcs : WriterValue.wvpieces (y_t X) (y_p X) (y_dep X) =
       (wv_done X (wv_nitems (y_t X)) ++ WriterValue.wind (y_p X) (y_dep X)) ++ [[cbyte]] ++ [])
     by (rewrite (wvl_pcs_end X Hn), Ht, app_nil_r, <- app_assoc; reflexivity);
@@ -6858,7 +6929,8 @@ all: lazymatch type of HS with st_ok _ ?E2 ?ss2 (restrict _ ?ms2) =>
   exact (wv_tail_gen (y_rpsm X) (y_rpx X) (y_rpos X) (y_rpi X) (y_rpH0 X) (y_ly X) (y_S X) (y_Hp X) (y_W X) (y_regs X)
     (y_mem X) (y_md X) ch' (y_STK X) (y_d X) (y_o X) (y_v X) (y_t X) (y_D X) (y_Lam X) (y_peak X) (y_ran X) (y_buf X)
     (y_st X) (wv_done X (wv_nitems (y_t X)) ++ WriterValue.wind (y_p X) (y_dep X)) (WV_STR slot) [cbyte] lyc Sc Hpc
-    Wc (ms_mem ms2) _ kc (ms_regs ms2) ok ranc bufc Lamc peakc _ rph HSTK ltac:(lia) HPRE' Hcl HWIN Ho1 Ho2 HLED0
+    Wc (ms_mem ms2) _ kc (ms_regs ms2) ok ranc bufc Lamc peakc _ rph HSTK ltac:((clear - HSTKn S1; lia)) HPRE' Hcl HWIN
+    Ho1 Ho2 HLED0
     HOUT0 HNODE0 HLOC HD Hoff HJ2 HKW2 Hroom eq_refl Hrp (wv_pre_os4 X ch Hpre) Hoks HG HOUT HLED HBLK HAP Hspc Hra
     Hgpc Htpc Hch2 HRO2 H10 H11
     H12 Hcut (fun _ => wvl_owords X ch _ _ lyc Sc Hpc Wc regs (ms_mem ms2) _ kc HSTK Hpre Hst2)
@@ -7011,12 +7083,12 @@ all: lazymatch type of Hc with
      | _ = true =>
          apply Z.ltb_lt in Hc;
          paj_run_to_tok_x_inv RUNTOI HS HJ SHOK HPM WV_Bspan (WVL_PC 153);
-         [ cbn [ss_mem add_cond]; repeat first [apply awr_ok_nil | apply awr_ok_cons_ro; [cbn; lia|]] | ]
+         [ cbn [ss_mem add_cond]; repeat first [apply awr_ok_nil | apply awr_ok_cons_ro; [cbn; (clear; lia)|]] | ]
      | _ = false =>
          apply Z.ltb_ge in Hc;
          paj_run_tok_x_inv RUNI
            HS HJ SHOK HPM WV_Bspan;
-         [ cbn [ss_mem add_cond]; repeat first [apply awr_ok_nil | apply awr_ok_cons_ro; [cbn; lia|]] | ]
+         [ cbn [ss_mem add_cond]; repeat first [apply awr_ok_nil | apply awr_ok_cons_ro; [cbn; (clear; lia)|]] | ]
      end.
 all: lazymatch goal with HFr : frame_of ?E0 ?rs (mrestrict ?H ?m0) (mrestrict _ ?m1) |- _ =>
        pose proof (wvl_nowin_gen E0 rs m0 m1 H ltac:(vm_compute; reflexivity) HFr) as K2 end.
@@ -7468,7 +7540,7 @@ all: psrr_branch_tok RUNI BR HS SHOK WV_Bspan.
 all: rewrite branch_eq_U in Hc; try rewrite (U_agree 55 E _ (SOff 21 0) HA1 eq_refl) in Hc;
   rewrite (U_atom E 21 (Z.of_nat i) E21 Hi64), U_SLit, (zcanon_id 0) in Hc by (unfold M64; zl).
 (* item 0: on to slot 158 *)
-1, 3: apply Z.eqb_eq in Hc; assert (Hi0 : i = 0%nat) by lia; subst i;
+1, 3: apply Z.eqb_eq in Hc; assert (Hi0 : i = 0%nat) by (clear - Hc; lia); subst i;
   paj_run_to_tok_x_inv RUNTOI HS HJ SHOK HPM WV_Bspan (WVL_PC 158); [wvl_awr | ];
   wvl_kept K2 HF HFr HG;
   pmkst HS;
@@ -7479,7 +7551,8 @@ all: rewrite branch_eq_U in Hc; try rewrite (U_agree 55 E _ (SOff 21 0) HA1 eq_r
     assert (KM : forall a, aview SEGS (w_H Wc) (ms_mem ms2) a = aview SEGS (w_H Wc) memc a)
       by (intros a; rewrite K2; apply K1);
     pose proof (wvl_st_run X 0 _ lyc Sc Hpc Wc regs memc mdc kc E E2 (ss_regs ss2) (ms_regs ms2) (ms_mem ms2) _
-      Hst ltac:(zl) ltac:(zl) Hregs HA HRG ltac:(vm_compute; reflexivity) HJ HPM KM) as Hst2;
+      Hst ltac:((clear - Hsp1 Ho1 HCV; zl)) ltac:((clear - Hdtop Htop2 H47 Ho2; zl)) Hregs HA HRG
+      ltac:(vm_compute; reflexivity) HJ HPM KM) as Hst2;
     rewrite <- (wvl_PA_0 X) in Hst2;
     exact (wvl_seg_158 n' X ch 0 lyc Sc Hpc Wc (ms_regs ms2) (ms_mem ms2) _ kc IH HSTKn Hdn Hpre Hi Hst2 HNEXT)
   end.
@@ -7508,7 +7581,8 @@ all: lazymatch type of HS with st_ok _ ?E2 ?ss2 (restrict _ ?ms2) =>
     by exact (wvl_reg_ret E2 (ss_regs ss2) (ms_regs ms2) 158 HRG HEI2 ltac:(vm_compute; reflexivity));
   apply (wvl_site_put n' X ch i (wv_done X i)
     (WriterValue.wind (y_p X) (y_dep X + 1) ++ wvl_itail X i ++ wvl_rest X (S i)) 151%nat [44] (WVL_PC 158)
-    lyc Sc Hpc Wc (ms_regs ms2) (ms_mem ms2) _ kc HSTKn Hpre Hst2 ltac:(cbn; auto 20) (wvl_pcs_comma X i Hi Hi0)
+    lyc Sc Hpc Wc (ms_regs ms2) (ms_mem ms2) _ kc HSTKn Hpre Hst2 ltac:(cbn; repeat (first [left; reflexivity | right]))
+    (wvl_pcs_comma X i Hi Hi0)
     H10 H11 H12 Hra (proj2 (wvl_ret_ok 158 ltac:(lia))) (proj1 (wvl_ret_ok 158 ltac:(lia))) wvl_ceil_158);
   intros ly2 S2' Hp2 W2 regs2 mem2 md2 k2 Hst3;
   rewrite (wvl_PA_comma X i Hi0) in Hst3;
@@ -7519,7 +7593,7 @@ End s153.
 
 (* ---- THE ITEM LOOP: from the head at item i, at ANY current float state fxc (the head's wv_common carries its
    frm_zero and fs0-fs11 relation to the entry's), to the container's final post, by induction on the items left
-   (the internal file REFIT-WRITER.md's float-threading design point 6) ---- *)
+   (the internal working note's float-threading design point 6, not in this delivery) ---- *)
 Lemma wv_loop : forall (n' : nat) (X : wvx) ch, (forall fx0 : YK11.FPState, twrite_value_specI (fx := fx0) n') ->
   STK_write_value (S n') <= y_STK X ->
   (PjTree.depth (y_t X) <= S n')%nat -> wv_pre (fx := y_fx X) X ch ->

@@ -7,6 +7,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/DGg1.v, with its module paths and module names changed; 149 of its 197 lines of code are new or changed and 1048 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10-29: relocated from proofs/plugin-hostd/fuzz_reply/lib/A/RGthinS.v (blob b1bf9eac9ece) to omx-clap-core/fuzz_preset's asan image A by a Theorem Labs lane's internal file alreloc.py (frozen-c4338d099cfb8025), module paths and every image numeral moved by symbol + offset; RTlaws.rl_blk's size bound widened from MALLOC_MAX to 2 ^ 30 (the cf instance's live blocks are below cf_malloc_max < 2 ^ 30); RTlaws.rl_stack's lower bound ASAN_CEIL + 16 <= a weakened to ASAN_CEIL <= a (layout_ok gives only ASAN_CEIL <= ly_stk_lo); record, the internal file A5.md. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fuzz_preset.asan image A: the invariants of the thin realloc segments, the allocator relation's laws they use, and
    generic memory lemmas.  The segments (RGthinS2a.v, RGthinS2b.v, RGthinS3.v, RGthinS4.v, RGthinS6.v) prove RGtop's seg_mid_a,
    seg_mid_b, seg_ret, seg_nret and seg_npost on this image with
@@ -97,7 +99,7 @@ Proof.
 intros H m a Ha Hv. unfold aview in Hv. destruct (mbyte tfibsegs (mrestrict H m) a) as [b|] eqn:E; [|exfalso; exact (Hv eq_refl)].
 exact (mbyte_high_apresent H m a b Ha E).
 Qed.
-(* The word at an 8-byte present address (copied from lib/A/AFfu.v:33-63). *)
+(* The word at an 8-byte present address (copied from lib/A/AFfu.v:37-69). *)
 Lemma aview_vis_byte : forall H mem a, aview tfibsegs H mem a <> None ->
 exists b, aview tfibsegs H mem a = Some b /\ 0 <= b < 256 /\ mbyte tfibsegs (mrestrict H mem) a = Some (Z_to_bv 8 b).
 Proof.

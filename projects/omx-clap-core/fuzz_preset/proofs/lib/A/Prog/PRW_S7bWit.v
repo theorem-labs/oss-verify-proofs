@@ -275,7 +275,7 @@ split; [|split; [|split; [|split; [|split; [|split]]]]].
                                  then existsb (s7bw_pin_c ASEGS x) (as_const TA ly) else true)
                 (as_owned_static TA) = true).
   { unfold PRW_put_string_e.ps_snp_cr. cbn [pa_segs PI_prog_A as_const as_owned_static AD2l.TfibB].
-    vm_compute. reflexivity. }
+    vm_cast_no_check (eq_refl true). }
   pose proof (s7bw_allb _ _ a C Hown) as H. cbv beta in H. rewrite (s7bw_in_b_of _ a Hcr) in H.
   exact (s7bw_pin_sound ASEGS a _ H).
 - (* the image's last segment ends in IMG_TOP's page *)

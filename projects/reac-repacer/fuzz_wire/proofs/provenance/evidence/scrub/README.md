@@ -2,7 +2,7 @@
 
 ## The run
 
-`scrub-comments` at the scrub head of record, (the units' CI/CD lead named it at 2026-10-31 14:55Z),
+`scrub-comments` at the scrub head of record, (a Theorem agent session named it at 2026-10-31 14:55Z),
 ran ONCE on the pre-scrub bytes of this branch's head, from 16:28Z to 16:45Z, as
 `scrub-comments --commit --formats-dir <comment formats 892a91f0aeb6> --machine-names <the unit's
 names file, sha256 9613a711985e> --lane-names <the unit's lane-names file, sha256 4df44bfec534> ... reac-repacer/fuzz_wire`.
@@ -12,7 +12,7 @@ change (`git diff --numstat` adds as many lines as it deletes in every file, so 
 
 The tool's own check of that commit ended with exit 1 and 2 problems, both `a stoplist word replaced by a lane`, at
 `lib/A/AD3j.v:7` and `lib/B/YD3k.v:5`. Each rewrites a lane's name whose first word is on the scrub's stoplist to `the
-Theorem Labs lane's`. The name is a lane's, so the rewrite is right; the CI/CD lead ruled (16:51Z) that these two lines
+Theorem Labs lane's`. The name is a lane's, so the rewrite is right; a Theorem agent session ruled (16:51Z) that these two lines
 stand and that the successor scrub head fixes the check.
 
 The run's own outputs are internal records, not shipped, because its stderr names host paths and its report's kind
@@ -36,7 +36,7 @@ doubled lane label the scrub writes when it runs over its own output.
 `residual-rows.tsv` holds 33 rows, one comment line each. `apply_residual.py` applies them after the scrub commit: it
 checks every row first (the line's sha256 as the scrub wrote it, or the row's new text already in place) and writes
 nothing unless all pass. A reader who did not write the rows checked all 33 against both commits and the rulings below
-(VERDICT: PASS rows 33). Each class is a ruling of the CI/CD lead (16:51Z) or a class on the units' lead's residual list:
+(VERDICT: PASS rows 33). Each class is a ruling of a Theorem agent session (16:51Z) or a class on the units' lead's residual list:
 
 - A, 25 rows: the scrub deleted the label `rule 24:` from 25 lines and kept the sentence. The scanner of record does not
   flag the label, so it is restored byte-equal, with the next word's own case.
@@ -191,7 +191,7 @@ lead ruled that such a line is fixed here when it is false of this unit's file o
 46 lines were of that kind. 27 copy notes cited the old-layout cgif path with no commit and now name,
 which holds it; 15 line 4s of `lib/B/YFk*` and `YFl*` said the donor moved its addresses to fuzz_grant's ASan build,
 where every numeral in fuzz_grant's `lib/B` is its ASan+UBSan one (measured in both of fuzz_grant's pinned images);
-the four `lib/B/Rt/*` headers and `lib/B/WireBClose.v:5` cited `origin/cold/...` branches and a version no published
+the four `lib/B/Rt/*` headers and `lib/B/WireBClose.v:5` cited working branches and a version no published
 commit holds, and now cite the published commit whose bytes the relocation read, with this unit's own values; and
 `lib/B/WireBClose.v:7` gives each of its three donor files a commit. A non-writer then read all 48 of those lines and
 found two more faults, the `GrantSyms -> WireSyms` rename left out of two `Rt` headers, which are fixed here too.
@@ -237,7 +237,7 @@ which name no commit, are left: that is the series' older form, and changing it 
 
 ## A citation names a commit, never a branch
 
-The branch `ossv/recipes` is being deleted, and 69 lines of the files this unit ships named it. 56 of them name a
+A working branch is being deleted, and 69 lines of the files this unit ships named it. 56 of them name a
 commit as well, and each of those nine commits is an ancestor of `origin/main`, so they resolve after the deletion
 and their branch word is stale, not broken. Thirteen named the branch with no commit beside it. Eleven are fixed
 here, each by naming the commit that holds the file the sentence cites, opened and checked first:

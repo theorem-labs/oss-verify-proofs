@@ -2,6 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/CrcB.v, with its module names changed; 989 of its 1047 lines of code are new or changed and 456 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* On the Step-1 contract texts (the re-hiding move): row T6 at the re-hiding contract.
    crtB_T6's text is unchanged (CRT_B_SEG_T6 now means CRT_B_AT_C -> CRT_B_AT_L3 at the step
    relation YA0nH.SRr' SEGS YGcfRehidePost.RZ_cf); the stretches ct6_at_M / _R / _K and the notations ATC / ATL3 are
@@ -211,9 +214,9 @@ Hypothesis HMN : YAkMemnorm.memnorm SEGS mem.
 Hypothesis HREAD : ck_read x = Some t.
 (* THE CALLEE TEXTS, each at ANY float state.
    NAMED HYPOTHESIS ASTRCMP (owner: the libc strcmp row): the __wrap_strcmp row in its read-only-premise form WITH the memnorm
-   keep (YGcallMxmn.v:898 astrcmp_realizes_xrom). The _xro form (:849) is not enough here: crt_live's last field
+   keep (YGcallMxmn.v:1148 astrcmp_realizes_xrom). The _xro form (:851) is not enough here: crt_live's last field
    (Crt102Glue.v crt_live_memnorm, `memnorm mem -> memnorm memc`) must hold again after the call, and astrcmp_realizes_xro's post
-   (YGcallMxmn.v:866-873) keeps no memnorm.
+   (YGcallMxmn.v:868-875) keeps no memnorm.
    SAME: the contract text of same (PRH_FnEx.v:362 tsame_specX) at nesting DOC_D (owner: the contract kit). *)
 Hypothesis ASTRCMP : forall fxk : YK11.FPState,
   astrcmp_realizes_xrom (fx := fxk) SEGS B ARx RLO RHI (SIGMA AS___wrap_strcmp).

@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD1m.v (theorem-labs/oss-verify-proofs@6b32741d849a), with its module paths changed, names TfibSyms -> PcapSyms. ADAPTED to pcap's program contract (porter a Theorem Labs lane ruling 1): the donor's LIBC (tfib_lib_contract_x of cgif's lib/A/ACfn.v) is lib/A/Prog/PcapEntry.v's tfib_lib_contract_x (a working branch) at fuzz_pcap's ASan segments, read-only window PCAP_RLO / PCAP_RHI (PcapRelro.v), A_LLVMF / RA_LLVMF / A_EMPTY / LLVMF_STK, the harness globals G_HARNESS, and the source record pcap_KS (lib/A/Stdio/PSourceK.v); the sink head SK is passed explicitly and pcap_head (lib/A/AD1u.v) ties it to pcap's measured ofl_head. The donor's proof is kept: lib_site_x's pre (FINV over the source, lib/A/AD1u.v) gives the contract's pre (asource_none pcap_KS = FINV's last two conjuncts; the head law from pcap_head; the inert fd-names conjunct from lib_site_x's own premise, as cgif's asink_none gives it, ACfn.v:42), and the contract's post gives lib_site_x's continuation (ajournal_gx unchanged; the fd-names conjunct PcapEntry.v post, cgif ACfn.v:55; FINV' from asrc_meta_inv / asource_none). RO_IN is or_intror: in_ro_tfa (lib/A/ACeg.v:46) already names PCAP_RLO / PCAP_RHI. The output shape is AgreePcap.ag_out_shape, the one PcapEntry states LIBK at. rule 24: no function proved anew. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: the carried line above describes libreac/fuzz_pcap's file and names files and declarations of fuzz_pcap that this library lacks, among them lib/A/Prog/PcapEntry.v, lib/A/Stdio/PSourceK.v with its source record pcap_KS, and AgreePcap with its ag_out_shape, and its line reference for in_ro_tfa in lib/A/ACeg.v names a line of another declaration, in this library's file and in fuzz_pcap's. In this file LIBC is lib/A/Prog/LinkEntry.v's tfib_lib_contract_xP at link_amf and LA_NUL, with no source record, tfib_lib_site_x states lib_site_x at the output shape ZTraceSpec.checksum_shape, and pcap_head ties SK to this image's head, 0x652308; the comment on LIBC now names LinkEntry.v's contract where it named pcap's. *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -30,7 +31,7 @@ Hypothesis ARL : AR_laws tfibsegs B.
 Variable MT : ameter_ops.
 Variables XM_LIB XN_LIB : Z -> Z.
 Hypothesis MT_FREE : forall S m, mo_ok MT S m.
-(* donor AD1m.v:32 LIBC, at pcap's program contract (PcapEntry.v tfib_lib_contract_x, SK explicit). *)
+(* donor AD1m.v:31 LIBC, at link's program contract (lib/A/Prog/LinkEntry.v tfib_lib_contract_xP, SK explicit). *)
 Variable P : YK11.FPState -> Prop.
 Hypothesis LIBC : tfib_lib_contract_xP SK tfibsegs PCAP_RLO PCAP_RHI A_LLVMF RA_LLVMF A_EMPTY LLVMF_STK G_HARNESS B MT XM_LIB XN_LIB link_amf LA_NUL P.
 Lemma layout_of_AR' : forall ly S W mem md, AR tfibsegs B ly S W mem md -> layout_ok ly.

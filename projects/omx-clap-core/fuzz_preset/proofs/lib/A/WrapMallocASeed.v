@@ -1,11 +1,13 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: copied from proofs/omx-clap-core/fuzz_preset/lib/A/WrapMallocASeed.v, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10: omx-clap-core/fuzz_preset image A (asan, pin 1be0f53d96cb, unstripped twin bff8519bbe3e;
-   relocated from d83eb25d by symbol + offset, the internal file RELOC102-A1.md), the
+   relocated from d83eb25d by symbol + offset, the internal working note, not in this delivery), the
    SEED of the malloc interceptor walk over ARcf: the symbolic state at __wrap_malloc's first instruction
    (A 0x53738 = pc_wrap_malloc Tfib_code, AF0l.v:10; AB1w.v:299 tfib_A___wrap_malloc) from acall_pre_cf
-   (YG0dcf.v:48-71) and TfibSyms B. The image-A twin of a Theorem Labs lane's lib/AU/WrapMallocBSeed.v.
+   (YG0dcf.v:50-73) and TfibSyms B. The image-A twin of a Theorem Labs lane's lib/AU/WrapMallocBSeed.v.
    Ported BY STATEMENT from AFg3.v:140-249 (cgif's free-NULL site relocated to image A, its seed of AFgn.SS0 from
    acall_pre over ARm):
    - the region list and the facts are AFgn.REG0 / AFgn.FFN (AFgn.v:60-85) unchanged: the stack window, the flag

@@ -1,19 +1,24 @@
+(* This file states or restates instruction words of the task's compiled program (third-party object code: the upstream library at its pinned commit, the C library, the sanitizer runtime and the task authors' wrapper) for use in the proofs - see NOTICE. No Anthropic licence header is applied to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments; its first line is now the comment for
+   instruction words. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 5 line numbers in comments corrected. *)
 (* libreac/fuzz_decode image A (fuzz_decode.asan): proofs of three premise rows of the closing composition
    lib/A/DecodeClose.v, the three small runtime entries the calloc interceptor calls before the allocator.  Each
    lemma has the type of the DecodeClose.v hypothesis it names:
 
-     dec_a_rt_try   : H_CALLOC_RT_TRY   (DecodeClose.v:250)  decode_try_init_spec_A  (DecodeCallocRt.v:332)
-     dec_a_rt_mcs   : H_CALLOC_RT_MCS   (DecodeClose.v:251)  decode_mcs_spec_A       (DecodeCallocRt.v:333)
-     dec_a_rt_getpc : H_CALLOC_RT_GETPC (DecodeClose.v:252)  decode_getpc_spec_A     (DecodeCallocRt.v:334)
+     dec_a_rt_try   : H_CALLOC_RT_TRY   (DecodeClose.v:250)  decode_try_init_spec_A  (DecodeCallocRt.v:140)
+     dec_a_rt_mcs   : H_CALLOC_RT_MCS   (DecodeClose.v:251)  decode_mcs_spec_A       (DecodeCallocRt.v:141)
+     dec_a_rt_getpc : H_CALLOC_RT_GETPC (DecodeClose.v:252)  decode_getpc_spec_A     (DecodeCallocRt.v:142)
 
    Each proof runs the function's own words through the symbolic executor (lib/Reusable/YP0l.v sym_step, by the
-   lib/Reusable/YA0o.v walk tactics srr_run_with / SRr_ret_at, as lib/A/AFl4.v:355-411 exit_ok uses them) from a
+   lib/Reusable/YA0o.v walk tactics srr_run_with / SRr_ret_at, as lib/A/AFl4.v:363-419 exit_ok uses them) from a
    seed state built from the contract's premises, up to the function's `ret`.  The words are read out of the image
    ([tbl_rt_A], DecodeCallocTbl.v build_ranges over tfibsegs).  The window and frame lemmas are
    lib/A/DecodeCallocWrap.v's (st_ok_window_apresent_high, lit1) and lib/A/DecodeCallocSeed.v's (decode_wx).
 
    The code, from fuzz_decode.objdump.txt (image A, the pinned
-   fuzz_decode.asan; the symbol table's sizes are DecodeCallocRt.v:35-37):
+   fuzz_decode.asan; the symbol table's sizes are DecodeCallocRt.v:39-41):
 
      __asan::TryAsanInitFromRtl, 0x5b214 (160 bytes, 40 instructions; the run takes the first 13):
        590ac: ff010113  addi sp,sp,-16          590b0: 00113423  sd ra,8(sp)        590b4: 00813023  sd s0,0(sp)
@@ -56,7 +61,7 @@ Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
 (* The three functions' words, read out of image A.  The instruction counts are the symbol table's sizes / 4
-   (DecodeCallocRt.v:35-37: 160, 16 and 8 bytes). *)
+   (DecodeCallocRt.v:39-41: 160, 16 and 8 bytes). *)
 Definition rt_ranges_A : list (Z * nat) :=
 [ (DEC_A_TryAsanInitFromRtl, 40%nat); (DEC_A_GetMallocContextSize, 4%nat); (DEC_A_GetCurrentPc, 2%nat) ].
 Definition tbl_rt_A : ctable := Eval vm_compute in build_ranges tfibsegs rt_ranges_A TEmpty.

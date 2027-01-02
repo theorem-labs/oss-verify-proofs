@@ -27,6 +27,10 @@
    (a build-only input). *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/AU/YD3a.v (donor image sha256 f834165f5002), with its module paths changed, B/YB1v imported for AU/AWalkFw0, names TfibSyms -> WireSyms, its addresses moved to reac-repacer/fuzz_wire's ASan+UBSan build, YImgTop taken from lib/B instead of lib/Reusable and its proofs' unfolds of YImgTop.IMG_TOP (in 2 of the donor's unfold steps) removed (this unit's lib/B/YImgTop.v states the image bounds as notations, fuzz_knock's lib/Reusable/YImgTop.v as definitions). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 6 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -66,7 +70,7 @@ Local Open Scope Z_scope.
 Section g. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 
 Section kd.
-(* The layout step, as S3 states it (YD3c.v:99-103, amendment 8): the first Put's growth is the placeholder relation
+(* The layout step, as S3 states it (YD3c.v:103-107, amendment 8): the first Put's growth is the placeholder relation
    layout_grow_kd, swapped by name when the owner fixes the signature. Satisfiable: fun _ _ => True. *)
 Variable layout_grow_kd : alayout -> alayout -> Prop.
 Variable B : asyms.
@@ -152,14 +156,14 @@ Definition store_post (W : world tfibsegs) (ly : alayout) (S : astate) (regs : b
    present, in_app, off the stack extent and off the store cells (amendment 2); the pack cell, targ and buf in the stack
    and off Store's band; Store's band of 64 + 16 + BIC_STK bytes in high memory.
    Discharge at Put's call site (today's at-main kernel facts; Put calls Store with the state it took at its entry):
-   - F + n + 1 <= 2 ^ 20 (the run stays in block 0): a Theorem Labs lane's depot_store_one_block (lib/B/YD3i.v:274, a Theorem Labs lane's twin
-     of lib/A/AD3i.v:266), from WireSyms B, Wf (as_universe B) S, In tr (as_universe B) and
+   - F + n + 1 <= 2 ^ 20 (the run stays in block 0): a Theorem Labs lane's depot_store_one_block (lib/B/YD3i.v:315, a
+     Theorem Labs lane's twin of lib/A/AD3i.v:307), from WireSyms B, Wf (as_universe B) S, In tr (as_universe B) and
      F <= 32 + depot_frames S, with n := length tr.
    - 0 <= ly_SB ly < 2 ^ 64 (amendment 3): 0 while the store block is unmapped (a Theorem Labs lane's encoding); once mapped,
      knock-branch lo_app (YG0f.v:437) gives in_app (ly_SB ly) kStoreBlockSize, so 4096 <= ly_SB ly < ASAN_CEIL.
    - md_takes md (SS, 32), kHighMemBeg <= ly_stk_lo ly, md_takes's 0 < snd e (amendment 1): as cited in AD3c.v's
-     header: asyms_areas (YG0f.v:256-259) / aso_cover (YG0f.v:263) / am_static_img (YG0n.v:399) /
-     al_imgcov (YG0n.v:615-616) / al_reserved (YG0n.v:597); lo_top (YG0f.v:440-442).
+     header: asyms_areas (YG0f.v:256-259) / aso_cover (YG0f.v:263) / am_static_img (YG0n.v:405) /
+     al_imgcov (YG0n.v:640-641) / al_reserved (YG0n.v:621); lo_top (YG0f.v:440-442).
    - ivs_wf, ceil_of_top and the mnr_cell_extents takes (amendment 8): as cited in AD3c.v's header;
      ly_stk_hi ly <= kHighMemEnd, which amendment 8 adds to Create's pre, was already a premise here.
    - the later-call slot (amendment 2): layout_ok's lo_app (YG0f.v:437: in_app (ly_SB ly) kStoreBlockSize, the SB entry

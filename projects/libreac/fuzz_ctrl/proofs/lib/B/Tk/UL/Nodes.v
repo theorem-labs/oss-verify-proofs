@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/simdjson/fuzz_minifyimpl/lib/Lib/Nodes.v, with its module paths changed; 46 of its 1008 lines of code are new or changed and 1028 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed read_cstr_aux_bytes_in, read_cstr_aux_toolong_bytes_in, cstr_len, cstr_access_len_aux_bytes_in, copy_iovecs_accesses_bytes_in, import_iovecs_bytes_in and 12 more; added iovec_entry_accesses_bytes_in). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 
@@ -1142,7 +1143,7 @@ Lemma mmap_fixed_gate_no_unmodeled : forall addr nZ h eff m (k1 k2 k3 : check_re
   mmap_fixed_gate_b addr nZ h = true ->
   k1 <> CheckUnmodeled -> k2 <> CheckUnmodeled -> k3 <> CheckUnmodeled ->
   (* #105 (75d69e00): the overflow arm's ANSWER moved from an ENOMEM check_ret_only to
-     check_mmap_fixed_overflow (Checks/Sys/Mm/Mmap.v:152); fix as G2's farm-verified fuzz_utf8
+     check_mmap_fixed_overflow (Checks/Sys/Mm/Mmap.v:152); fix as G2's build-cluster-verified fuzz_utf8
      Lib/Nodes.v: substitute the handler, close with the model's lemma. *)
   (if two_pow_64 <=? bv_unsigned addr + nZ then check_mmap_fixed_overflow addr nZ eff m
    else if negb (bv_unsigned addr + nZ <=? alloc_top h) then CheckUnmodeled

@@ -3,6 +3,7 @@
 (* Copyright 2026 Theorem Labs *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/W_rr_m_dcnt.v, with its module paths changed; 4 of its 421 lines of code are new or changed and 2 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Image B's twin of lib/A/W_rr_m_dcnt.v (a Theorem Labs lane), over lib/B's kit: the text below is A's with
    the lib/A imports read from lib/B (W_rep, W_contract, W_tr_peak, ReplyCnt, ReplyTrPeakW are mkbkit twins with the
    same names).  The W_tr_cnt.v items this file uses (tr_netP, tr_peakP_app, cphi, tc_chain, tc_send, ...) are the B
@@ -39,7 +40,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Prog Require
   RelayRunT RelayRunF ListTr send_line_b_c gesture_end_b_c gestures_end_b_c RelayModel RelayKeys drain_b_c relay_instance_gone_b_lem.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import W_contract.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require W_tr_peak.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require ReplyCnt ReplyTrPeakW.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require B.ReplyCnt A.ReplyTrPeakW.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Export W_tr_cnt.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

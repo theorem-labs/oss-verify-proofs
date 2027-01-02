@@ -8,8 +8,8 @@
 (* reac-pw/fuzz_segconf, image A (fuzz_segconf.asan): the JOIN LOOP of segment A11b of reac_segconf_parse_file's
    walk (0x87a78), part of segment A11b's proof, by the G3 walk owner, 2026-10-30.
 
-   proves function reac_segconf_parse_file (reuse search: origin/main, origin/ossv/recipes, origin/ossv/candidates,
-   origin/release/pau-projects-recipes, the unreleased proof delivery, cold/* heads, image-A address 0x87a78 /
+   proves function reac_segconf_parse_file (reuse search: origin/main,
+   working branches, the unreleased proof delivery, working-branch heads, image-A address 0x87a78 /
    the released-proof index's query for reac_segconf_parse_file): this file proves one internal cut of
    that walk; the lookup is CONFIRMed (the rule-24 check 2026-10-30T15:42:08Z, the unit's internal record,
     path records/segp/g3-lookup.md), reuse

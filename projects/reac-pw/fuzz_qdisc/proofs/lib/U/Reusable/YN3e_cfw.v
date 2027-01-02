@@ -4,17 +4,20 @@
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN3e.v, with its module paths and addresses changed. *)
 (* Modified by Theorem Labs, 2026-10: made from proofs/reac-pw/fuzz_qdisc/lib/U/Reusable/YN3e.v; 35 of its 222 lines of code are new or changed and 311 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput and its entry-launch facts; the vDSO step cases and the launch's vDSO state; the CONFIG_RSEQ-symbolic auxiliary vector); launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef). *)
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YP0n and 9 other modules in place of removed files with the
+   same code. *)
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From LinuxProcessSemantics.LinuxProcessSem Require Vdso.
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YK11 YK0h YK0i YK14 YK1a YK1b YK15 YK0n YP0n.
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP08 YP04 YL02 YN3u.
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1a YK1b YK15 YK0n YP0n.
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP08 YP04 YL02 YN3u.
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YH00 YH01 YN3h.
 From OSSVerify.reac_pw.fuzz_qdisc.images Require Import Ubsan.
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YO0d YH02 YN3e YK15_cfw YP03_cfw YP0n2_cfw SymTac_cfw.
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U Require Import SlotAgree AgreeLift.
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YO0d. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YH02 YN3e. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YK15_cfw YP03_cfw YP0n2_cfw. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import SymTac_cfw.
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib Require Import SlotAgree AgreeLift.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 #[local] Existing Instance YK11.fx0.

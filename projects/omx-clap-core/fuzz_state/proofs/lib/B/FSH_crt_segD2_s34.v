@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSH_crt_segC.v, with its module names and addresses changed; 1881 of its 1980 lines of code are new or changed and 485 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSH_crt_segB2.v, with its module paths and module names changed; 298 of its 424 lines of code are new or changed and 1854 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* check_round_trip (fs.asan-ubsan 0x81b9c, build B), WALK LANE D2, SEGMENT 34: from the boundary crt_INV_822ac (B 0x82408,
    the return of fuzz_free (file)) over `ld a0, 0x20(s1)` and `jal pj_free` (B 0x8240c, a0 = the s1 slot 0x20 =
    F + 0x140 = &back) to the boundary crtD2_INV_35 (B 0x82410, the return of pj_free (&back)).
@@ -157,8 +158,8 @@ Qed.
 (* ================= a freeing call's footprint against crt's frame and the live blocks =================
    The footprint of a call that frees the blocks Dh is FR ++ ablocks_fp Dh ++ FS_PSTAT_FP, FR inside crt's class-3
    frame. A byte of another live block, a frame byte outside FR, and every shadow byte are off it. PORTED from a Theorem Labs lane's
-   lib/A/FSH_crt_segB2.v:645-706 on a working branch (crtB2_pstat_range, crtB2_off_fp, crtB2_frm_off_fp,
-   crtB2_fp_noshadow), renamed; the keeps below are its :742-814 in explicit-argument form. ---- *)
+   lib/A/FSH_crt_segB2.v:646-707 on a working branch (crtB2_pstat_range, crtB2_off_fp, crtB2_frm_off_fp,
+   crtB2_fp_noshadow), renamed; the keeps below are its :743-815 in explicit-argument form. ---- *)
 Section kp. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable SK : YI16.sink_head.
 Variable B : asyms.

@@ -1,4 +1,5 @@
 (* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Generated from fuzz_scene.asan-ubsan (sha256 e98b1ed286c1aa5c3d558cb2069011d2413d58b2122f741531364382a528833f) by mklisting.py, sha256 b39bde09dd82c7145e8d7f6d64672434e9e1bae7a8bd14a241d13a4ed7d7d950 (with the --pin aliasing fix, a Theorem Labs lane 20:43Z), run with fuzz_grant's own flags and no --pin, and by emit_rocq_au.py, sha256 1085eb2ae647583d23a0f6aafe23c1e7a6d719568d4be1cf0fbf73d66675df1a, the copy of emit_rocq.py (sha256 349555509064; internal record) that writes the files of this build under lib/AU/Prog. *)
 (* The addresses fuzz_scene.asan-ubsan (sha256 e98b1ed286c1aa5c3d558cb2069011d2413d58b2122f741531364382a528833f) gives the listing's
    names, objects and auipc values. SceneImg.v checks them against the image.
@@ -9,7 +10,7 @@
    Object 17 is built by no slot: it is __asan_option_detect_stack_use_after_return,
    at 0xa3b00, which a GOT word of the image holds and the walks read.
    *)
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import PaTable SceneSyms.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import A.Prog.PaTable AU.Prog.SceneSyms.
 From Stdlib Require Import ZArith List.
 Import ListNotations.
 Open Scope Z_scope.

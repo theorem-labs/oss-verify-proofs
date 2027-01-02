@@ -5,13 +5,14 @@
    asan-ubsan build: the text of lib/A/P_LLVMFuzzerTestOneInput.v (the asan build) over this image's names and
    numbers, in the released form of proofs/cgif/cgif_file_fuzzer: the entry contract is scene's own
    `scene_tfib_lib_contract_x` (lib/AU/P_LLVMFuzzerTestOneInput_ctx.v, the text of lib/A's: A/ACfn.v:59-69 with the
-   changes a Theorem Labs lane's ENTRY-REVIEW.md required), and the Section hypotheses follow A/ACfj.v:94-127 (the donor's
+   changes a Theorem Labs lane's working note, not in this delivery required), and the Section hypotheses follow A/ACfj.v:94-127 (the donor's
    harness walk) and A/ACk1.v:62-110 (its position-abstract walks), module paths changed.  STATEMENTS ONLY (rule 24):
    the walk `scene_llvmf : scene_llvmf_stmt`, proved in Section h under its hypotheses, is not in this file; its
    SEGMENT CUTS are lib/AU/P_LLVMFuzzerTestOneInput_seg.v.  Module layout (gate 6o, a Theorem Labs lane): every module of the
    trunk's lib/Reusable and every shared contract from lib.Reusable; the A twins, the listing lib.AU.Prog and the
    modules outside the trunk's lib/Reusable whose closure reaches YCbq (YCbq, YC5d, YE01, YCbp) from lib.AU. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 
 (*   Image: fuzz_scene.asan-ubsan, sha256 e98b1ed286c1aa5c3d558cb2069011d2413d58b2122f741531364382a528833f
    (pau-pipeline/libreac/bin/fuzz_scene/), symbols from the unstripped twin
@@ -23,8 +24,8 @@
      - RA_LLVMF = 0x827a0 = target_run (0x826d4) + 0xcc, after `jal` 0x8279c -> 0x828a4.
      - A_EMPTY = 0x5d6160 = oft_aligned_copy.empty (32 bytes).  target_run passes it when n = 0: s4 = 0x5d6150
        (target_run.initialized; `auipc` 0x82708, `addi` 0x8270c), s1 = s4 + 0x10 (0x82780), a0 = s1 (0x82794).
-       cgif's A/ACfn.v:20 value falls inside builtin_tls (at +0x1c90) in this image (ENTRY-REVIEW.md RC2).
-     - the closed sink's cells (ENTRY-REVIEW.md RC1), from the twin's .symtab: __libc = 0x5f6d28 (104 bytes), so its
+       cgif's A/ACfn.v:20 value falls inside builtin_tls (at +0x1c90) in this image (a working note, not in this delivery, RC2).
+     - the closed sink's cells (a working note, not in this delivery, RC1), from the twin's .symtab: __libc = 0x5f6d28 (104 bytes), so its
        `threaded` byte is 0x5f6d29; ofl_lock = 0x5f7188 (4 bytes); ofl_head = 0x5f7190 (8 bytes), which is also the
        sink head scene_sink_head.
      - reac_ctrl_build_scene_step.TAIL_TRAILER = 0x20e20 (STT_OBJECT, 32 bytes), registered in the asan_globals
@@ -58,8 +59,8 @@
      - this build's 23 UBSan trap branches (to `unimp` 0x83234) and the `unimp` 0x83240 after `jal abort` add no
        hypothesis: each guard tests an address in the input block, in a block from the three mallocs or in the fake
        frame for wrap-around, and the facts that keep it untaken come from the entry contract's pre, the allocator
-       and stack-malloc posts and AR (each one: the review sheet STMT-REVIEW-1-AU.md, section 3.6).
-   THE UAR FLAG IS NOT A HYPOTHESIS (ENTRY-REVIEW.md item 5, R4).  The walk reads the flag through `al_const`
+       and stack-malloc posts and AR (each one: the review sheet working note, not in this delivery, section 3.6).
+   THE UAR FLAG IS NOT A HYPOTHESIS (a working note, not in this delivery, item 5, R4).  The walk reads the flag through `al_const`
    (AR_const_law, YG0d.v:460-466) on the entry state's AR, as cgif A/ACf5.v:198 does; AR carries `asyms_ok B`
    (YG0n.v:208), whose `aso_const_law` second conjunct (YG0f.v:188-189) is the fact.  Measured chain for the value:
    the cell's only writer is `sw a0,0(a1)` 0x5b888 in __asan::AsanInitInternal (0x5b74c), storing
@@ -68,7 +69,7 @@
    that writer runs once, from .preinit_array's __asan_init (0x9b4d8 -> 0x5bc6c, which calls AsanInitInternal at
    0x5bcdc), before __asan::asan_inited (0xa47d8) is set to 1 at 0x5b924, and every later entry returns at
    0x5b76c/0x5b778.
-   LAWS AND SMP ARE NOT HYPOTHESES EITHER (ENTRY-REVIEW.md R4): `AR_laws SEGS B` is the theorem
+   LAWS AND SMP ARE NOT HYPOTHESES EITHER (a working note, not in this delivery, R4): `AR_laws SEGS B` is the theorem
    `AR_laws_ok SEGS B` (Reusable/YG0q.v:803) and `stack_malloc_progressP B` is `ml_stack_malloc_progress` of ML
    (YG0d.v:520-521).
    Owners of the hypotheses below (each marked at its line), all Theorem Labs lanes: the glue (the sink's laws
@@ -86,19 +87,19 @@ BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0s.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01 YP0i YCbn.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YN3v YI04 YI09 YI08 YI00 YI16.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YCbq YC5d.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import Reusable.YCbq AU.YC5d.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YG0s.
 (* A Theorem Labs lane's glue stages these from cgif_file_fuzzer: lib_shape (YO09), the image laws (YE00, YE01), ameter_triv
    (YCbp). *)
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YO09 YE00.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YE01 YCbp.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import PaRun PaShadow SceneSyms SceneList SceneAddr ScenePa SceneImg.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import PaJournal ScenePaLib SceneBase SceneRo SceneFrame.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import Reusable.YE01 AU.YCbp.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import A.Prog.PaRun A.Prog.PaShadow AU.Prog.SceneSyms AU.Prog.SceneList AU.Prog.SceneAddr AU.Prog.ScenePa AU.Prog.SceneImg.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import AU.Prog.PaJournal AU.Prog.ScenePaLib AU.Prog.SceneBase A.Prog.SceneRo AU.Prog.SceneFrame.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YM05.
 (* A Theorem Labs lane (landed) and a Theorem Labs lane: the three shared runtime contract types, one copy each -- no file of mine
    defines any of them.  astack_malloc_sz_realizes <- lib/Reusable/AsStackSz.v, astack_free_realizes <-
@@ -196,7 +197,7 @@ Hypothesis HRA_LLVMF : RA_LLVMF = 0x827a0.
 (* n = 0: target_run passes oft_aligned_copy.empty: s4 = 0x5d6150 (0x82708-0x8270c), s1 = s4 + 0x10 (0x82780),
    a0 = s1 (0x82794). *)
 Hypothesis HA_EMPTY : A_EMPTY = 0x5d6160.
-(* Budgets the glue's constants must meet (HAND1-PLAN.md section 2.4): six allocator events, two live blocks of at
+(* Budgets the glue's constants must meet (a working note, not in this delivery, section 2.4): six allocator events, two live blocks of at
    most 65535 bytes, and the deepest callee window below the realigned sp (the allocators' ASTACK, YG0d.v:18; and
    check_step's window TCHECK_STEP_STK = 8496, a Theorem Labs lane).  Every other callee window (ESTACK, 2 * ESTACK for bcmp,
    48 / 16 / 32 + ESTACK for build_scene_step / set_mac / scene_build) is below ASTACK, so HSTK is the binding one:
@@ -230,7 +231,7 @@ Hypothesis HRO_PLGOT : forall i, 0 <= i < 8 ->
 
 (* -- framework laws: relocation (a Theorem Labs lane) and the glue's instances (cgif A/ACfj.v:97-105, A/ACk1.v:64-74, :82).
    AR_laws and stack_malloc_progressP are NOT hypotheses: they are AR_laws_ok (YG0q.v:803) and a field of ML
-   (YG0d.v:520-521), per ENTRY-REVIEW.md R4. -- *)
+   (YG0d.v:520-521), per a working note, not in this delivery, R4. -- *)
 Hypothesis TL : PALib (L := scene_listing) (PI := PI_scene) B.
 Hypothesis TLF : PALibF (L := scene_listing) (PI := PI_scene) B.
 Hypothesis ML : model_laws (as_universe B).
@@ -242,7 +243,7 @@ Hypothesis FFL : frame_flag_lawP SEGS B.
    and is not inside the context block, so the walk's writes never touch it and the post's clause is kept. -- *)
 Hypothesis AIL : sink_img_laws SEGS B SCENE_SINK_OWNED.
 
-(* -- the static shadow the walk and its callees read.  Two rulings shape this: a Theorem Labs lane's CHECKSTEP-REVIEW.md
+(* -- the static shadow the walk and its callees read.  Two rulings shape this: a Theorem Labs lane's working note, not in this delivery
    item 7 (a BLANKET globs_marked / img_shadow_vis over every AR state is not implied by AR, so neither is taken)
    and an internal review's item R2, through a Theorem Labs lane's CUTS.md:605-609 (a PER-STATE block_shadow of a global is lost at the first
    runtime call, because a global's shadow byte lies in the shadow of lm_zone, YG0n.v:227, hence is `aowned`, and

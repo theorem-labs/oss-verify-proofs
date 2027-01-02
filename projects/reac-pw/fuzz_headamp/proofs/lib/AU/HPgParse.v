@@ -1,5 +1,6 @@
 (* Modified by Theorem Labs, 2026-10: the composition step of proofs/reac-pw/fuzz_role/lib/A/RPgParse.v
    (rl_parse_A: the walk's segment theorems applied to the composition lemma) for reac-pw/fuzz_headamp's image B. *)
+(* Modified by Theorem Labs, 2026-12: the four Print Assumptions sentences are taken out. *)
 (* reac-pw/fuzz_headamp image B (fuzz_headamp.asan-ubsan, pinned sha256
    53edda9bdeeba1803865babfecb1af6732babe47ab83c64d38cc59a90d717a94): the two tops of the parse.
    - hd_parse_result_B: lib/A/HPgCSpec.v's hd_parse_result_specX at reac_headamp_prop_parse_result 0x849ac with image
@@ -77,9 +78,5 @@ hd_parse_specX rsegs B MT PB_WRAP 0 0 (hi_akey headamp_himg_B) (hi_aph headamp_h
 Proof. exact (hd_parse_B 0 0). Qed.
 End f.
 
-Print Assumptions hd_parse_result_B.
-Print Assumptions hd_parse_B.
-Print Assumptions hd_parse_result_B00.
-Print Assumptions hd_parse_B00.
 Check hd_parse_result_B00.
 Check hd_parse_B00.

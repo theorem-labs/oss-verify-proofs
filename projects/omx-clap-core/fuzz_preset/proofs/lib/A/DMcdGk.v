@@ -2,6 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: from proofs/plugin-hostd/fuzz_reply/lib/A/DMcdGk.v (blob 6694472d0231) onto omx-clap-core/fuzz_preset's asan image (unstripped fuzz_preset.asan, sha256 bff8519bbe3e; pin 1be0f53d96cb); module paths changed; 7 image numerals moved by port_addr_check 3d2eee813cce MAPS predictions and the twins' symbol + offset map (0 model labels and sizes kept); no other numeral changed; comments removed (the source file keeps them). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; the tactic off_by tries off_T, the lemma that mostly fits, first and
+   with only the facts that it needs; slow calls of lia get only the facts that they need. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -25,6 +28,8 @@ Set Printing Depth 100. Set Printing Width 200.
 Ltac numconst := ceil; unfold zone3, zone3cases, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, kHighMemEnd, ASAN_CEIL, kThreadObjSize, kSpaceSize, kPrimResvSize, kNodesBlockSize, kStoreBlockSize,
 t_qc, t_cache, t_cache_stats, t_unwinding, t_stats, ASTACK, QSTACK, RSTACK, DSTACK, KSTACK, TFIB_IMG_END, kBatchBytes, kBatchSlots, SHADOW_OFF, TFIB_TP, TFIB_TSD,
 A_QUAR, A_ALLOCATOR, o_quar, kRegionInfoOff, kFreeArrayOffset, kFreeArrayMax, kMaxSize in *.
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition kT : nat := 32.
 Definition kSB : nat := 33.
 Definition kP : nat := 34.
@@ -202,7 +207,8 @@ apply Forall_cons_iff in DT as [_ DT]. apply Forall_cons_iff in DT as [_ DT]. ap
 apply Forall_cons_iff in DT as [_ DT]. apply Forall_cons_iff in DT as [TSTK _].
 unfold zdisjoint in PT, PSTK, TSTK. cbn [fst snd] in *. unfold T, SB in *.
 split; [exact ZT|]. split; [clear - ZT; unfold zone3 in ZT; lia|].
-clear - IP HSP T1 T2 T3 T4 T5 T6 T7 PT PSTK TSTK SAL. unfold kHighMemBeg, kThreadObjSize, kPrimResvSize in *. repeat split; lia.
+clear - IP HSP T1 T2 T3 T4 T5 T6 T7 PT PSTK TSTK SAL. unfold kHighMemBeg, kThreadObjSize, kPrimResvSize in *.
+repeat split; (clear - IP HSP T1 T2 T4 T7 PT TSTK PSTK SAL; lia).
 Qed.
 Lemma class_facts : 32 <= SZv <= kMaxSize /\ SZv mod 32 = 0 /\ 2 <= MAXv <= 16 /\ MAXv mod 2 = 0 /\ 1 <= Nv <= 8 /\ MAXv = 2 * Nv /\
 0 <= region_off c /\ region_off c = c * 2 ^ 32 /\ region_off c + 2 ^ 32 <= 31 * 2 ^ 32.
@@ -299,7 +305,9 @@ Proof. intros a Ha Hw. destruct (WIN_zone a Hw) as (_ & B & _). exact (B Ha). Qe
 Lemma off_T : forall a, T <= a < T + kThreadObjSize -> off_img a.
 Proof. intros a Ha. exact (zone3_off_img _ _ a (proj1 LYB) Ha). Qed.
 Ltac off_by tac :=
-first [ apply off_img_high; tac
+first [ apply off_T; match goal with H : _ <= _ < _, D : _ /\ _ + 2 ^ 16 <= _ /\ _ mod 16 = 0 /\ _ |- _ => clear - D H
+end; unfold kThreadObjSize; lia
+| apply off_img_high; tac
 | apply off_T; unfold kThreadObjSize, t_qc, t_cache, t_cache_stats; tac
 | unfold off_img; unfold TFIB_IMG_LO; unfold TFIB_IMG_END; tac ].
 Definition MEQ (m : word -> option byte) : Prop := forall x : word, ~ WIN (bv_unsigned x) -> m x = mem0 x.
@@ -371,8 +379,9 @@ Proof.
 open_FH. intros E HE Hf t a Hin Hr. pose proof derived_ranges as DR. decompose [and] DR. unfold WSKR, WSK0 in Hin. cbn [In app] in Hin. unfold WINY, WINF, WRG.
 ceil; unfold kHighMemBeg, kHighMemEnd, ASAN_CEIL, kThreadObjSize, aHAVf, KSTACK, t_cache in *.
 repeat match type of Hin with _ \/ _ => destruct Hin as [<-|Hin] | False => destruct Hin end;
-cbn [fst snd base_val] in Hr; rewrite ?HE in Hr by (cbv; lia); rewrite ?E2, ?EqT, ?EqPC, ?EqSLOT, ?EqRG in Hr; unfold w64 in Hr; rewrite ?unsigned_lit_small in Hr by lia;
-unfold sp0 in *; lia.
+cbn [fst snd base_val] in Hr; rewrite ?HE in Hr by (cbv; (clear; lia)); rewrite ?E2, ?EqT, ?EqPC, ?EqSLOT, ?EqRG in Hr;
+unfold w64 in Hr; rewrite ?unsigned_lit_small in Hr by (clear - H H2 H10 H11 CR0 H13 H17 H19 H22 H23 H24; lia);
+unfold sp0 in *; (clear - Hr Hf; lia).
 Qed.
 Lemma windows_WINY : forall (E : env) SK rs a,
 sk_okY E SK -> forallb (fun t => existsb (win_sub t) SK || (snd t <=? snd (fst t))) (windows rs) = true ->

@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its first line is now the comment for machine-generated data. *)
 (* ___errno_location (0x90a7c) on fuzz_link.asan: the SRr contract of lib/A/Rt/RtErrnoLoc.v, read off the released
    walk of the same 12 bytes (lib/A/Prog/__errno_location.v __errno_location_holds, plugin-hostd/fuzz_command's
    lib/A/Prog walk at link's address; its contract lib/A/Prog/__errno_location_c.v is stated with lib/Lib `evt` over
@@ -25,7 +28,7 @@ Import ListNotations.
 Local Unset Lia Cache. Local Unset Nia Cache.
 Open Scope Z_scope.
 
-Module ElRg := OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib.Regs6ss.
+Module ElRg := OSSVerify.Common.Lib.Regs6ss.
 Module ElC := OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.Prog.__errno_location_c.
 Module ElP := OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.Prog.__errno_location.
 

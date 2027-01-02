@@ -22,7 +22,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import MemNormP.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import RngBytes.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTFacts BzBridge ShadowRwOn.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ShadowRwOnT.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Spec Require Import StrFun.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Spec.StrFun.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import memcmp_c bcmp_wrap_c wrap_kit bcmp_wrap_Fk sh_word_on sh_word_on_bz asan_memcpy_on bcmp_wrap_c_on.
 Import ListNotations.
 Open Scope Z_scope.

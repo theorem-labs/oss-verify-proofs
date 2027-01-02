@@ -1,10 +1,11 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: files that nothing here uses are no longer loaded. *)
 From Stdlib Require Import ZArith NArith List Bool String Lia.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import Prog ZIface
-  DeflateState DeflateLz DeflateBlk Deflate InflateState Inflate InflateSync HarnessKit HarnessFlush HarnessFacts
-  HarnessSmallStages HarnessStmt DeflInitLib HarnessSmallFacts.
+  DeflateState DeflateLz DeflateBlk Deflate InflateState Inflate InflateSync HarnessKit HarnessFacts
+  HarnessSmallStages DeflInitLib HarnessSmallFacts.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -112,6 +113,3 @@ Definition tsync_p (o : horacle) (n : Z) (compr : arr) (comprLen : Z) (uncompr :
 
 
 Ltac close_run := unfold sret; cbn [mbind fst snd]; repeat (rewrite <- app_assoc); cbn [app]; repeat (rewrite <- app_assoc); rewrite ?orb_assoc; reflexivity.
-
-
-

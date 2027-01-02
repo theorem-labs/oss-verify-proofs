@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the run's vDSO pair). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -176,8 +177,8 @@ Variable segs : list Segment.
   end.
 Proof.
   intros t t' H. induction H; intros m; cbn [interp_eff_accesses access_value accessed_ranges fst snd]; auto.
-  (* same vvar leaf as Lib/RegsEquiv.v:165, this tree's other copy; both named
-     by a farm round.  Shape from cjson lib/Lib/RegsEquiv.v:182-183. *)
+  (* same vvar leaf as Lib/RegsEquiv.v:167-168, this tree's other copy; both named
+     by a build-cluster round.  Shape from cjson lib/Lib/RegsEquiv.v:182-183. *)
   - destruct (ov_read_bytes segs m a (width_bytes n)) as [bs|];
       [| destruct (range_meets_vvar segs a (width_bytes n)); exact I].
     specialize (H0 (bv_extract 0 n (le_bytes_to_word bs)) m).

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: statements written out as text, the launch's channel reader. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -206,12 +207,12 @@ Section TargetRun.
 
   (* [comment removed for export] *)
   (* LPS 75d69e00, the launch's channel reader.  Written out as explicit text (rule 11g)
-     from its own [Print] (probe As/PrbStmt.v, a farm round), plus one
+     from its own [Print] (probe As/PrbStmt.v, a build-cluster round), plus one
      premise: [m_channel_reader mo = true], after [ATRpre].  It cannot be a field of
      [ATRpre] -- [as_target_run_ok]'s 49 KB KReplay decomposes [PRE] positionally and
      records each field's type, so a new field gives "Anomaly decompose_lambda_n_decls"
-     (a farm round) and a widened one an Illegal application
-     (a farm round).  As a premise here it is discharged at the only
+     (a build-cluster round) and a widened one an Illegal application
+     (a build-cluster round).  As a premise here it is discharged at the only
      caller, As/AsMainTop, from [AMpre] and ultimately from the published [valid_input]
      premise through [Run.valid_input_channel_reader] (75d69e00 Run.v:4951). *)
   Definition as_target_run_stmt : Prop :=

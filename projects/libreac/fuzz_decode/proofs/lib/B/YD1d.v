@@ -4,13 +4,14 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YD1d.v (donor image sha256 1c29845fe605), with its module paths changed and its addresses moved to libreac/fuzz_decode's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: fuzz_decode.asan-ubsan's hand-off states hold a fourth head map, the ODR-registration page epg 551 (YD1g.TFIB_HEAD3), which is also in every state's a_vis, so AVIS13 lists it and musl_maps starts at index 4 of ALLMAPS, not 3. The fake stack's shadow length in kz_chk / kz_facts is 1446400 = 11571200 / 8 again, as in cgif_file_fuzzer's lib/YD1d.v: the port's address move had changed it to 1426112 as if it were an image address, and YD1f's tfib_ahs_pres_hid needs 11571200 / 8. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed AVIS13, kz_chk, tfib_holes_chkB, hw, argH, LIM and 4 more; removed SINV). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr.
 From OSSVerify.libreac.fuzz_decode.images Require Import AsanUbsan.
-From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YK11 YP09 YK00 YK04 YA0i YA0n YK0g YK0c YK0d YK0e YK0f YG00 YG01 YG0f YG0v YG0n YG0r YM05 YD1h. From OSSVerify.Proofs.libreac.fuzz_decode.lib.B Require Import YK09 YA01 YA0c YA0e YA0d YA02 YA0j YB12 YB1h YB13 YB01r YG0b YG0g YF0m YD1g YD2i.
+From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YK11 YP09 YK00 YK04 YA0i YA0n YK0g YK0c YK0d YK0e YK0f YG00 YG01 YG0f YG0v YG0n YG0r YM05 YD1h. From OSSVerify.Proofs.libreac.fuzz_decode.lib Require Import Reusable.YK09 B.YA01 B.YA0c B.YA0e B.YA0d B.YA02 B.YA0j B.YB12 B.YB1h B.YB13 B.YB01r B.YG0b B.YG0g B.YF0m B.YD1g B.YD2i.
 
 
 

@@ -2,6 +2,11 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YFfu.v, with its module paths changed; relocated to fuzz_preset asan-ubsan (pin f8f98a95bc52), map sha256 69a6a2e91fb7, checker port_addr_check.py 39e67a7eb166. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in one long conjunction every goal gets only the facts that it needs; slow calls
+   of lia get only the facts that they need; lia is not tried on goals of one form that it never proves here. *)
+(* Modified by Theorem Labs, 2026-12: in one long conjunction each goal tries a few sets of facts in turn, no list with
+   one entry for each goal. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YImgCellsB.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -37,6 +42,10 @@ intros H mem a Hv. destruct (aview tfibsegs H mem a) as [b|] eqn:E; [|exfalso; e
 exists b. split; [reflexivity|]. pose proof E as E'. apply aview_some in E as (b8 & Hb & <-).
 pose proof (bv_unsigned_in_range 8 b8) as R. change (bv_modulus 8) with 256 in R. split; [lia|]. exact (aview_byte _ _ _ _ E').
 Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= lazymatch goal with (* goals that it never proves here *)
+  | |- off_img _ => fail
+  | |- _ => YM05.lf_lia_fast end.
 Lemma vis_word : forall H mem a, (forall i, 0 <= i < 8 -> aview tfibsegs H mem (a + i) <> None) ->
 exists w, 0 <= w < 2 ^ 64 /\ val_mem tfibsegs (mrestrict H mem) a 8 w /\ rdword (aview tfibsegs H mem) a = Some w.
 Proof.
@@ -53,7 +62,8 @@ set (w := b0 + 256 * (b1 + 256 * (b2 + 256 * (b3 + 256 * (b4 + 256 * (b5 + 256 *
 exists w. split; [subst w; lia|]. split.
 - assert (LB : forall k, (k < 8)%nat -> YO0f.le_byte w 8 k = nth k [b0; b1; b2; b3; b4; b5; b6; b7] 0).
 { intros k Hk. unfold YO0f.le_byte. rewrite Z.shiftr_div_pow2 by lia. change (2 ^ (8 * Z.of_nat 8)) with (2 ^ 64). rewrite (Z.mod_small w (2 ^ 64)) by (subst w; lia).
-destruct k as [|[|[|[|[|[|[|[|k]]]]]]]]; [| | | | | | | |lia]; cbn [nth Z.of_nat Pos.of_succ_nat Pos.succ];
+destruct k as [|[|[|[|[|[|[|[|k]]]]]]]]; [| | | | | | | |(clear - Hk; lia)]; cbn
+[nth Z.of_nat Pos.of_succ_nat Pos.succ];
 [ change (2 ^ (8 * 0)) with 1 | change (2 ^ (8 * 1)) with 256 | change (2 ^ (8 * 2)) with 65536 | change (2 ^ (8 * 3)) with 16777216
 | change (2 ^ (8 * 4)) with 4294967296 | change (2 ^ (8 * 5)) with 1099511627776 | change (2 ^ (8 * 6)) with 281474976710656
 | change (2 ^ (8 * 7)) with 72057594037927936 ]; subst w; Z.div_mod_to_equations; nia. }
@@ -404,7 +414,9 @@ unfold shadow_addr in S2. replace (pa + (nn + 7) / 8 * 8 - 8) with (pa + ((nn + 
 assert (D32 : 0 <= pa / 2 ^ 32 <= 32767).
 { change (2 ^ 32) with 4294967296. split; [apply Z.div_pos; lia|].
 pose proof (Z.div_le_mono pa 140737479966720 4294967296 ltac:(lia) ltac:(ceil; unfold ASAN_CEIL in *; lia)) as X. change (140737479966720 / 4294967296) with 32767 in X. exact X. }
-assert (IM8 : (B_INTERNAL_ALLOC_PLACEHOLDER_CELL + 8 * (pa / 2 ^ 32)) mod 8 = 0). { apply Z.mod_divide; [lia|]. exists (B_INTERNAL_ALLOC_PLACEHOLDER_CELL / 8 + pa / 2 ^ 32). unfold B_INTERNAL_ALLOC_PLACEHOLDER_CELL. lia. }
+assert (IM8 : (B_INTERNAL_ALLOC_PLACEHOLDER_CELL + 8 * (pa / 2 ^ 32)) mod 8 = 0).
+{ apply Z.mod_divide; [lia|]. exists (B_INTERNAL_ALLOC_PLACEHOLDER_CELL / 8 + pa / 2 ^ 32). unfold
+B_INTERNAL_ALLOC_PLACEHOLDER_CELL. clear; lia. }
 assert (SP2 : (SHADOW_OFF + pa / 8) mod 2 = 0).
 { rewrite Hc. replace (c * 16) with (c * 2 * 8) by lia. rewrite Z_div_mult by lia. unfold SHADOW_OFF. apply Z.mod_divide; [lia|]. exists (1073725440 + c). lia. }
 assert (P8 : pa mod 8 = 0). { rewrite Hc. replace (c * 16) with (c * 2 * 8) by lia. apply Z_mod_mult. }
@@ -542,7 +554,9 @@ apply Forall_cons; [|apply Forall_nil].
 apply (chunk_atom _ _ 8 53%nat 0 j3); [rewrite Z.sub_0_r; reflexivity | lia | rewrite Z.add_0_r; exact J3 | r8 | cbn; lia]. }
 apply Forall_cons. {   reg_intro. rewrite EaB. unfold w64. rewrite unsigned_lit_small by lia.
 split; [lia|]. split; [lia|]. split.
-{ intros o Ho. destruct (Z_lt_le_dec o 16); [apply (val_mem_writable _ _ _ _ V5) | apply (val_mem_writable _ _ _ _ V6)]; cbn [Z.of_nat Pos.of_succ_nat Pos.succ]; unfold TFIB_IMG_END; unfold YImgTop.IMG_TOP_B in *; offw. }
+{ intros o Ho. destruct (Z_lt_le_dec o 16); [apply (val_mem_writable _ _ _ _ V5) | apply (val_mem_writable _ _ _ _ V6)];
+cbn [Z.of_nat Pos.of_succ_nat Pos.succ]; unfold TFIB_IMG_END; unfold YImgTop.IMG_TOP_B in *;
+(clear - Ho l hB1 hB2; offw). }
 apply Forall_cons; [|apply Forall_cons; [|apply Forall_nil]].
 - apply (chunk_atom _ _ 8 45%nat 0 BBv); [rewrite Z.sub_0_r; reflexivity | lia | exact V5 | r8 | cbn; lia].
 - apply (chunk_atom _ _ 8 46%nat 0 BCv); [rewrite Z.sub_0_r; reflexivity | lia | exact V6 | r8 | cbn; lia]. }
@@ -573,25 +587,16 @@ cbn [map YP09.r_base YP09.r_lo YP09.r_hi base_val length Z.of_nat Pos.of_succ_na
 unfold aSB, aSHB, aC, aT, aTOP, aJ1, aJ2, aJ3, aQS, aQF, aQB, aB, aBB, aBC, aSLOT, aHW, aN.
 rewrite E2, E10, EaT, EaC, EaB, EaSLOT. unfold w64.
 ceil; unfold kHighMemBeg, kHighMemEnd, ASAN_CEIL, kThreadObjSize, kSpaceSize, kPrimResvSize, kBatchBytes, kBatchSlots, kNodesBlockSize, kStoreBlockSize, ASTACK, YFgi.SLOTv, YFgi.BCv, YFgi.Bv in *.
-fold sp0. rewrite !unsigned_lit_small by lia.
+fold sp0. rewrite !unsigned_lit_small by (clear - hC1 CR0 hT1 P1 P2 P6 NN1 hB1 hB2 Q7; lia).
 clear - S1 S2 hT1 hT2 hC1 hC2 hS1 hS2 hSP1 hSP2 hK1 hK2 hK3 hB1 hB2 hB3 hB4 hP1 hP2 hNB1 hSB1 P1 P2 P5 Q7 EP ER NN1 Usp DCT DCS DTS DCB DTB DSB DCP DTP DSP DPB CR CR0.
 unfold TFIB_TP, TFIB_TSD, t_qc, t_unwinding, t_stats in *. cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
 unfold zone3cases, TFIB_IMG_LO, TFIB_IMG_END, kLowShadowBeg, kHighMemBeg, ASAN_CEIL in hT1, hC1, hK1; unfold YImgTop.IMG_LO_B, YImgTop.IMG_TOP_B in *.
-repeat split;
-first [ clear DCT DCS DTS DCB DTB DSB DCP DTP DSP DPB hT1 hC1 hK1; lia
-| clear - hT1 CR0; lia
-| clear - hC1 CR0; lia
-| clear - hK1 hK3 EP ER NN1 P5 CR0; lia
-| clear - hC1 hC2 hT1 hT2 DCT; lia
-| clear - hC1 hC2 S1 S2 hS1 hS2 Usp DCS; lia
-| clear - hT1 hT2 S1 S2 hS1 hS2 Usp DTS; lia
-| clear - hC1 hC2 hK1 hK2 hK3 EP ER NN1 P5 DCP; lia
-| clear - hT1 hT2 hK1 hK2 hK3 EP ER NN1 P5 DTP; lia
-| clear - S1 S2 hS1 hS2 Usp hK1 hK2 hK3 EP ER NN1 P5 DSP; lia
-| clear - hC1 hC2 hB1 hB2 hB3 hB4 hSP1 hSP2 hP1 hP2 Q7 DCB; lia
-| clear - hT1 hT2 hB1 hB2 hB3 hB4 hSP1 hSP2 hP1 hP2 Q7 DTB; lia
-| clear - S1 S2 hS1 hS2 Usp hB1 hB2 hB3 hB4 hSP1 hSP2 hP1 hP2 Q7 DSB; lia
-| clear - hK1 hK2 hK3 EP ER NN1 P5 hB1 hB2 Q7 DPB; lia ].
+(* each goal needs few of the facts: it tries these sets in turn. lf_lia_nodiv is one run of lia, so that a set that is
+   too small fails soon; the last set is for goals that need the equations of quotients and remainders *)
+repeat split; first [ clear; YM05.lf_lia_nodiv | clear - hB1 hC1 hT1; YM05.lf_lia_nodiv |
+  clear - EP ER NN1 S1 hK1 hK3 hS1; YM05.lf_lia_nodiv | clear - DCB DCT DTB Q7 hB3 hB4 hSP2; YM05.lf_lia_nodiv |
+  clear - DCS DTS S1 S2; YM05.lf_lia_nodiv | clear - DPB EP ER NN1 Q7 hK3; YM05.lf_lia_nodiv |
+  clear - DSB Q7 S1 S2 hB3 hB4 hSP2; YM05.lf_lia_nodiv | clear - DCP DSP DTP EP ER NN1 S1 S2 hK3; lia ].
 Qed.
 Lemma FACTS_ok : atoms_ok E0 (f_atoms FF).
 Proof.

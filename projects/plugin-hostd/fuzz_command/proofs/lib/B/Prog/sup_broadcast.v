@@ -10,13 +10,14 @@
      sup_broadcast_s6.v  0x8b518 .. `j answer`, the tail call of answer (PaFx.v cl_callS_pgF) and the post.
    The stage interfaces are sup_broadcast_s3.v's; the recorder after each call is record_c.v's post and RecBridge.v's
    rec_bridge_slot / rec_bridge_add / rec_slot_entry; the block bookkeeping is sup_broadcast_s2.v's. The frame chains
-   at the calls (PASS4-REFIT.md section B): s0 = the line, a heap block below alloc_ceiling, at record and arg_line
+   at the calls (a working note, not in this delivery, section B): s0 = the line, a heap block below alloc_ceiling, at record and arg_line
    (achain_low); at the tail jump s0 is the entry's and answer's chain is afn_pre's (achain_kept, achain_ly_top).
-   The per-binary facts are Section hypotheses under the names of a Theorem Labs lane's RULING-STMT.md section 1: HB, LAWS, MTL,
+   The per-binary facts are Section hypotheses under the names of a Theorem Labs lane's working note, not in this delivery, section 1: HB, LAWS, MTL,
    SIGP, IMG (cmd_img_facts: cif_prog_img, cif_prog_not_ro, cif_relro_img, cif_ro_unowned, CmdRecRo's
    cmd_ro_in_img, cmd_ro_obj_bytes, cmd_ro_ok_of_aro, CmdRecImg's cmd_prog_unowned); TRECORD, TARG_LINE, TANSWER and
    VOBJS are the statement's own. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -30,7 +31,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable CmdSyms CmdList CmdPa CmdBase CmdRep.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa A.Prog.CmdBase B.Prog.CmdRep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdObj CmdRo CmdRecFacts.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
 record_c arg_line_c answer_c sup_broadcast_c.
@@ -54,7 +55,7 @@ Hypothesis TRECORD : forall fx0 : YK11.FPState, @trecord_spec fx0 rc SK PI B MT.
 Hypothesis TARG_LINE : forall fx0 : YK11.FPState, @targ_line_spec fx0 rc SK PI B MT.
 Hypothesis TANSWER : forall fx0 : YK11.FPState, @tanswer_spec fx0 rc SK PI B MT.
 Hypothesis VOBJS : cmd_val_objs.
-(* the walk hypotheses (a Theorem Labs lane's RULING-STMT.md section 1) *)
+(* the walk hypotheses (a Theorem Labs lane's working note, not in this delivery, section 1) *)
 Hypothesis HB : CmdBSyms B.
 Hypothesis LAWS : AR_laws SEGS B.
 Hypothesis MTL : ameter_laws MT.

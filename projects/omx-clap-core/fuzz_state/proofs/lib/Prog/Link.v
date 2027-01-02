@@ -70,7 +70,6 @@ Proof.
   apply (plain_halts_of_frame FR), LLVMFuzzerTestOneInput_holds, slot_callees_plain_of, CRT.
 Qed.
 
-Print Assumptions plain_halts_link.
 
 (* The frame's own statement is proved (FrameProof.v); check_round_trip's contract is the one open premise. *)
 Theorem plain_halts_closed : check_round_trip_plain -> Statements.plain_halts.
@@ -110,5 +109,3 @@ Qed.
 
 Theorem plain_halts_proved : Statements.plain_halts.
 Proof. exact (plain_halts_final parse_items_step_plain_holds). Qed.
-
-Print Assumptions plain_halts_proved.

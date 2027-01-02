@@ -1,21 +1,36 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* reloc14 *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires). Addresses of this build written as names of its symbol module, Symbols.Plain; its Require lines
+   now load Link/W_Plain_P11a.v (module W_Plain_P11a.F_fwritex_gen) in the place of the file that held that text
+   before. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment is removed. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac ITree Nodes Decode SysStep.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim Monad Stdio.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import F_fmt_fp_lib.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import F_syscalls F_printf_iface F_stdio_write F_fwritex_gen StdioFiles Stdio_kit.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import F_syscalls
+  F_printf_iface F_stdio_write.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.Link Require W_Plain_P11a. Import W_Plain_P11a.F_fwritex_gen.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import StdioFiles Stdio_kit.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import Stdio_kit.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import PImg.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Symbols.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Lemma zb_app : forall a b, zb (a ++ b) = zb a ++ zb b.
 Proof. intros. unfold zb. apply map_app. Qed.
 Lemma zb_length : forall a, length (zb a) = length a.
@@ -116,9 +131,9 @@ Proof.
     split. { reflexivity. }
     split. { eapply munch_weaken; [| exact MU2]. unfold sub_fp; cbn [outside]; intros; lia. }
     split; [exact WM2|]. split; [exact MI2|]. split; [exact ST2|].
-    assert (GOT2 : rw_cells psegs m2 124800 [C8 (Z_to_bv 64 327024)]).
+    assert (GOT2 : rw_cells psegs m2 124800 [C8 (Z_to_bv 64 Symbols.Plain.s___stack_chk_guard)]).
     { eapply (rw_cells_transport psegs _ m m2); [exact GOT | exact MU2 | exact WM2 | cbn; lia]. }
-    assert (GUARD2 : rw_cells psegs m2 327024 [C8 canary]).
+    assert (GUARD2 : rw_cells psegs m2 Symbols.Plain.s___stack_chk_guard [C8 canary]).
     { eapply (rw_cells_transport psegs _ m m2); [exact GUARD | exact MU2 | exact WM2 | cbn; lia]. }
     assert (BUFa2 : rw_cells psegs m2 B [CB (length buf) (zb buf)]).
     { eapply (rw_cells_transport psegs _ m m2); [exact BUFa | exact MU2 | exact WM2 | cbn; lia]. }

@@ -1,5 +1,5 @@
 (* Cut invariants of fuzz_ctrl LLVMFuzzerTestOneInput, asan-ubsan build of libreac v1.9.0 (binary sha256 ee07e2c3...),
-   entry function [0x81018, 0x83114) (slot-plan-asan.md section 3). The image-B twin of lib/A/Prog/SlotInv.v:
+   entry function [0x81018, 0x83114) (a working note, not in this delivery, section 3). The image-B twin of lib/A/Prog/SlotInv.v:
    frame_facts (the non-obligation conjuncts of FrameAPI.frame_asan), the ghost values fixed at ENTRY, the
    frame-and-shadow invariant FRA (the 3136-byte side-stack frame, s3 = S(fr), the 392 shadow bytes of FP.4), the
    per-cut invariants Inv_B<addr> of plan section 3, Hcut/Hat/Hat2, and the slot goal. Addresses in this file are

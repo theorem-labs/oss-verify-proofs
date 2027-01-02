@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the 50 hand-off states (and the pass-1 join state) are fuzz_headamp.asan-ubsan's own, collected by the start-up collector of the start-up tool set (coq/ColA.v) running the donor checker of proofs/cgif/cgif_file_fuzzer on this image with the plan probed for it (tail XMemset*44); header and Requires from proofs/libreac/fuzz_knock/lib/AU with module paths changed *)
 (* Modified by Theorem Labs, 2026-11: made for LPS 727298f3 in place of the recorded hand-off states of YB01.v and the recorded join state of YB03.v: both computed in the build from the start-up run, per CONFIG_RSEQ flag, with Reusable/PlanRegen.v (the shape of libreac/fuzz_boxreg's A/AB01r.v), the plan's fresh variables renumbered by values read from a probe of fuzz_headamp.asan_ubsan's run. Split per CONFIG_RSEQ flag as plugin-hostd/fuzz_command's A/AB01rb.v, AB01r0.v and AB01r1.v (via reac-pw/fuzz_role's): the hand-off states are collected arm by arm of the continuation's first case split, in YB01r0.v and YB01r1.v compiled in parallel; the hand-off states collected in one run of the check. *)
+(* Modified by Theorem Labs, 2026-12: the start-up run is computed by the fast checker of common/Reusable/PlanEq.v, over
+   the table of the instructions that the run visits ([startup_visited] in YB01rv.v) in place of the whole text. *)
 (* The start-up run's hand-off states and its band join state, per value [r] of the run's
    CONFIG_RSEQ flag (0 or 1), computed from the run rather than recorded.  The recorded
    plan [YB05.startup_plan_tfib] is checked with its fresh variables renumbered ([vsh]) and
@@ -16,19 +18,24 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.reac_pw.fuzz_headamp.images Require Import AsanUbsan.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import
 YK11 YK0c YK09 YA01 YA0c YA02 YA0h PlanRegen.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU Require Import YB12 YB1h YB1l YB05.
+From OSSVerify.Common.Reusable Require PlanEq.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU Require Import YB12 YB1h YB1l YB05 YB01rv.
 Import ListNotations.
 Import AX2. Import APG.
 Open Scope Z_scope.
 
-(* the certificate's own check, at flag [r], from state [cs] under loop context [lc] *)
+(* The table of the instructions that [startup_visited] (YB01rv.v) lists.  It is a constant because the
+   virtual machine computes a constant once for all uses. *)
+Definition ITS : itab := mk_itab_ranges TSEGS startup_visited.
+(* the certificate's own check in its fast form (PlanEq.v of common/Reusable), at flag [r], from
+   state [cs] under loop context [lc] *)
 Definition chk_from (r : Z) (HS : nat -> option acs) (lc : option loopctx) (cs : acs) (p : plan) : cres :=
-check TSEGS (mk_itab_ranges TSEGS startup_plan_tfib_ranges) TFIB NX0G YA02.LIMIT r (XNG TSEGS tfib_XN1) XE0 XB0 HS
+PlanEq.checkF TSEGS ITS TFIB NX0G YA02.LIMIT r (XNG TSEGS tfib_XN1) XE0 XB0 HS
 (fun _ _ => true) 0%nat 400000%nat 3000%nat lc cs p.
-(* the same check run once by [check_coll] (Reusable/YA0c.v), giving each hand-off it reaches
+(* the same check run once by [check_collF] (PlanEq.v), giving each hand-off it reaches
    to PlanRegen's [hvisit], from [bm] (the collector's fuel left and its hand-off map) *)
 Definition coll_from (r : Z) (lc : option loopctx) (cs : acs) (p : plan) (bm : nat * list (nat * acs)) : cres * (nat * list (nat * acs)) :=
-check_coll TSEGS (mk_itab_ranges TSEGS startup_plan_tfib_ranges) TFIB NX0G YA02.LIMIT r (XNG TSEGS tfib_XN1) XE0 XB0
+PlanEq.check_collF TSEGS ITS TFIB NX0G YA02.LIMIT r (XNG TSEGS tfib_XN1) XE0 XB0
 (fun _ _ => true) 0%nat 400000%nat _ hvisit 3000%nat lc cs p bm.
 Definition chk (r : Z) (HS : nat -> option acs) (p : plan) : cres :=
 chk_from r HS None (init_acs_of_g r TFIB) p.

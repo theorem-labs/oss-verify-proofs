@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr.
@@ -12,8 +13,8 @@ From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require FxBacking FxChDen Fx
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require FxChain.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require FxWvC FxChEntM FxChSubst FxChMain FxChFam.
 Import OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxBacking OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChDen OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChNull OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChain OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChain.FxChSys OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxWvC OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChEntM OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChSubst OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChMain OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChFam.
-From OSSVerify.Proofs.fast_float.from_chars.lib.FXGB Require Import AsanLit.
-From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require Import AcAst AcFam AcSubst AcCache.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require Import FXG.AsanLit.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require Import AAC.AcAst AACB.AcFam AACB.AcSubst AACB.AcCache.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require FxMchr AsanBNodes AsanBodyCh AsanBodyG.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require AsanBodyT.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require AsanPrefixG AsanPrefixLg AsanPrefixGL AsanBodyT.

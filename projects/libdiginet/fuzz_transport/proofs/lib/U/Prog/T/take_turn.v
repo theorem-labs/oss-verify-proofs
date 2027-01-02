@@ -12,6 +12,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require Import TWorld
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Prog Require Import memcpy_c diginet_body_check_c.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Prog.T Require Import WMem TContract TSessC take_tail.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Open Scope Z_scope.
 
 Ltac solve_load ::= first [ tk_solve_load_world | wk_solve_load_world | solve_load_base | solve_load_image ].
@@ -54,6 +55,8 @@ Local Abbreviation BOTTOM := (tku_bottom sp gp tp F fc m0 lo bp blp hdp allow JL
   rs0 rs1 rs2 rs3 rs4 rs5 rs6 rs7 rs8 rs9 rs10 rs11 rra
   HAL BP0 BP1 BP2 BP3 BL0 BL1 BL2 BL3 BH0 BH1 BH2 BH3 S1 S2 S3 LO WO Rsp Hlo SPm HA4 HA8 Ew Ew0 Ew1).
 
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 (* 0x17b00 .. 0x17b2c: the command does not fit (:372-376), s->queue[kept++] = *c unless kept = i. *)
 Lemma tku_notfit : memcpy_contract -> forall (Q : machine_state -> Prop) (n : nat) (j0 j32 : list byte)
     (ra t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 : word)

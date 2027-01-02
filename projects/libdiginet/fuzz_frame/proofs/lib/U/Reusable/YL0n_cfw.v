@@ -4,21 +4,25 @@
 (* Modified by Theorem Labs, 2026-11: copied from proofs/libreac/fuzz_scene/lib/Reusable/YL0n_cfw.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/Reusable/YL0n_cfw.v for libdiginet/fuzz_frame; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_frame.lib. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the auxv memory facts (26 common pairs, the rseq pairs, AT_NULL) derived from the entry runs before the start-up cut; the channel-reader premise and the YL0z environment; the place_declined_b premise of the mmap decline threaded to its callers; MD0, MD_file and MD_dir over the entry draw); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
+(* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YP0n2_cfw in place of a removed file with the same code. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.libdiginet.fuzz_frame.images Require Import Ubsan.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import Uaccess.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YK0p YP0n YM06 YM02.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0f YP04 YN3v.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YO0i YO0f YO0x YO0d YO05.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YK0p YP0n YM06 YM02.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0f YP04 YN3v.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YO0i YO0f YO0x YO0d YO05.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YH00 YH01 YH03 YH02 YN3e YN35 YN3f YN3g YN34.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YN03 YL07 YL01 YL08 YL0d YL0e YL0a YL0k YL0p.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YM05 YM0b.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YO03 YO0o YO04 YO0d_cf YO04_cfw.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YL0n YL0d2_cfw YN34b_cfw.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YP0n2_cfw SymTac_cfw YL0k_cfw YL0p_cfw.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import SlotAgree.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YN03 YL07 YL01 YL08 YL0d YL0e YL0a. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YL0k YL0p.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YM05 YM0b.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YO03 YO0o YO04 YO0d_cf YO04_cfw.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YL0n. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YL0d2_cfw. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YN34b_cfw.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YP0n2_cfw.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import SymTac_cfw YL0k_cfw YL0p_cfw.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib Require Import SlotAgree.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
@@ -198,7 +202,7 @@ apply (HRE sp inp mbase brk a0 path tid rnd (E_m1 sp tid inp rnd regs' g) _ md' 
 + unfold E_m1. apply post_env_agree.
 + split; [| split; [reflexivity|]].
 * rewrite Hmd. autorewrite with model. unfold MD_dir. autorewrite with model. rewrite MD0_fds. reflexivity.
-(* Same cure as YL0n.v:219, round-confirmed at a farm round: the preceding
+(* The preceding
    autorewrite can reduce m_channel_reader past the MD0 shape, and MD0_channel_reader holds
    by reflexivity after unfolding, so exact closes the goal either way. *)
 * rewrite Hmd. autorewrite with model. unfold MD_dir. autorewrite with model. rewrite ?MD0_channel_reader. exact Hcr.

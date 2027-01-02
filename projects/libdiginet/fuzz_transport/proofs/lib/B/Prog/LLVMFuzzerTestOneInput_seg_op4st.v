@@ -3,6 +3,10 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/A/ACep.v, with its module paths and module names changed; 1031 of its 1086 lines of code are new or changed and 171 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/B/Prog/LLVMFuzzerTestOneInput_seg_op4find.v, with its module paths and module names changed; 1761 of its 1872 lines of code are new or changed and 975 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* LLVMFuzzerTestOneInput_seg_op4st: segment OP4ST of the image-B walk of fuzz_transport.asan-ubsan's
    LLVMFuzzerTestOneInput (lib/B/Prog/LLVMFuzzerTestOneInput_segs.v lc_op4st_stmt): from the cut CMDW (+0x14cc, op 4
    after the calls of diginet_session_submit, check_refusal_submit and check_latest_submit) to the cut S4 (+0x1654,
@@ -77,7 +81,7 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.TransportGB.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TWL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorldLemmas.
@@ -87,7 +91,7 @@ Module TS0 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TSess0.
 Module TOP := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TOps.
 Module AG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TSim.Agree.
 Module QF := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TSim.QueueFacts.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
 Module FCells := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.AsanCells.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink
@@ -814,7 +818,7 @@ Ltac o4_reg HS r v H tac :=
       let e := eval vm_compute in (sr_get (ss_regs ssx) r) in
       assert (H : YK11.getr (ms_regs msx) r = v) by
         (refine (eq_trans (st_ok_pi_restrict_reg Hh Ex ssx msx r HS) _); change (sv_denot Ex e = v); tac)
-  | OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh ?msx) =>
+  | OSSVerify.Common.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh ?msx) =>
       let e := eval vm_compute in (sr_get (ss_regs ssx) r) in
       assert (H : YK11.getr (ms_regs msx) r = v) by
         (refine (eq_trans (st_ok_restrict_reg segsx Hh Ex ssx msx r HS) _); change (sv_denot Ex e = v); tac)
@@ -827,7 +831,7 @@ Ltac o4_low HS E0 HEX :=
       assert (HEX : forall n, (n < 1024)%nat -> ew Ex n = ew E0 n)
         by (let n := fresh "n" in let Hn := fresh "Hn" in intros n Hn;
             repeat rewrite ew_ewset_other by lia; repeat rewrite ew_havoc_old by lia; reflexivity)
-  | OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok _ ?Ex _ _ =>
+  | OSSVerify.Common.Reusable.YP0l.st_ok _ ?Ex _ _ =>
       assert (HEX : forall n, (n < 1024)%nat -> ew Ex n = ew E0 n)
         by (let n := fresh "n" in let Hn := fresh "Hn" in intros n Hn;
             repeat rewrite ew_ewset_other by lia; repeat rewrite ew_havoc_old by lia; reflexivity)
@@ -1876,7 +1880,7 @@ psrr_branch_tok RUN BR HS SHOK YC4b.Bspan.
       [|exact Ha | intros [Hx|Hx]; [exact (Hn1 Hx) | exact (Hn2 Hx)]].
     intros b wlo whi x Hin Hx.
     o4_win Hin Hx ltac:(cbv beta; rewrite ?U9, ?U20, ?U32 in Hx; first [lia | left; lia | right; lia]). }
-  lazymatch type of HS with OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok _ ?Ex _ _ =>
+  lazymatch type of HS with OSSVerify.Common.Reusable.YP0l.st_ok _ ?Ex _ _ =>
     set (Eb := Ex) in * end.
   assert (U32b : bv_unsigned (ew Eb 32) = TB_g_cmd + 40 * tg_serial tv) by (try (rewrite HEX by lia); exact U32).
   assert (U20b : bv_unsigned (ew Eb 20) = lc_F cx + 32) by (try (rewrite HEX by lia); exact U20).

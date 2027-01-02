@@ -1,6 +1,8 @@
 From Stdlib Require Import ZArith List.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YK11 YM05 YO0d YH02.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Contract SlotAgree ZAllocator.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK11 YM05 YO0d.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YH02.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import Contract SlotAgree.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import ZAllocator.
 Local Open Scope Z_scope.
 
 Section A. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.

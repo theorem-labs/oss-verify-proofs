@@ -1,3 +1,9 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: the licence lines above are added from the deleted file
+   projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/P/Z_iinit_kit.v,
+   SHA-256 2e6b1e1887174b50d9402f42368d157ab9819db3980711d2cd0620fa12d6e7e5, with the same code but for folder names. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith List Lia Bool.

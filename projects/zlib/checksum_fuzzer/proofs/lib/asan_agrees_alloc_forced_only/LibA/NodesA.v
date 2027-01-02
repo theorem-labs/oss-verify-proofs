@@ -1,28 +1,49 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 71 section lemmas; a duplicate tactic
+   deleted (one copy is kept in asan_agrees_alloc_forced_only/Lib/Nodes.v); 5 references to a deleted copy re-pointed
+   (dispatch_pure to dispatch_pure_fo); the one copy of in_ranges (from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AsanW/ABase.v) moved here; its other copies
+   are deleted. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   comments that gave a merged file's path give its new place; lines that got too long are broken; 16 comments are
+   reworded. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs Progress.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import DispatchCompute.
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState Mem Exec ITree Nodes.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import AcctCore ExecF ITreeA ModelX MmXfer.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec Mem Exec ITree Nodes.
+Import MachineSteps_MStateAndPropExec.PropExec MachineSteps_MStateAndPropExec.MState Mem Exec ITree
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require AcctCore ExecF ITreeA
+  AsanMachineSteps_MmapAnswers.
+Import AcctCore ExecF ITreeA AsanMachineSteps_MmapAnswers.ModelX AsanMachineSteps_MmapAnswers.MmXfer.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.FO Require Import FOCore.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
 Open Scope Z_scope.
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Section Defs.
 Variable NMAX : nat.
 
 Definition minvA (mo : Model) : Prop := minv (strip mo) /\ m_vm_materialized mo = [].
 
 Lemma minvA_minv : forall mo, minvA mo -> minv (strip mo).
-Proof. intros mo [H _]; exact H. Qed.
+Proof using . ltac2:(PinC.pin_clear [@mo]). intros mo [H _]; exact H. Qed.
 
 
 Definition mmap_fixed_repl (flags addr n : word) (mo : Model) : Model :=
@@ -34,7 +55,7 @@ Definition nslack (n : node) (mo : Model) : Prop :=
   match n with
   | NBrk req =>
       (* brk charges whole pages (brk_grow_bytes), as
-         LibA/MmXfer check_brk_X and Spec/Relim *)
+         LibA/AsanMachineSteps_MmapAnswers.MmXfer check_brk_X and Spec/Relim *)
       robust NMAX (nonlazy_bytes mo + brk_grow_bytes (m_vmmaps mo) (Z_to_bv 64 req)) (vm_limit (m_vmmaps mo))
   | NMmap addr len prot flags =>
       let nZ := page_round_up_Z (bv_unsigned (Z_to_bv 64 len)) in
@@ -57,9 +78,9 @@ Definition nsafeA0 (n : node) (mo : Model) : Prop :=
   | NMmap addr len prot flags =>
       mmap_safeA_b (Z_to_bv 64 addr) (Z_to_bv 64 len) (Z_to_bv 64 prot) (Z_to_bv 64 flags)
                    (Z_to_bv 64 (-1)) (Z_to_bv 64 0) (m_vmmaps mo) = true
-      (* the decline guard, exactly as Lib/Nodes nsafe NMmap carries
-         it ( #146: check_mmap answers unmodeled for a hint the model declines, in the modeled and noaccess
-         arms only). A NULL hint discharges it by place_declined_b_null; a MAP_FIXED call by the arm test. *)
+      (* the decline guard, exactly as Lib/Nodes nsafe NMmap carries it (check_mmap answers unmodeled for a
+         hint the model declines, in the modeled and noaccess arms only). A NULL hint discharges it by
+         place_declined_b_null; a MAP_FIXED call by the arm test. *)
       /\ (mmap_modeled_b (Z_to_bv 64 prot) (Z_to_bv 64 flags) (Z_to_bv 64 0) = true \/
           mmap_noaccess_b (Z_to_bv 64 prot) (Z_to_bv 64 flags) (Z_to_bv 64 0) = true ->
           place_declined_b (m_kernel mo) (m_vmmaps mo) (Z_to_bv 64 addr)
@@ -69,13 +90,14 @@ Definition nsafeA0 (n : node) (mo : Model) : Prop :=
 
 Definition nsafeA (n : node) (mo : Model) : Prop := nsafeA0 n mo /\ nslack n mo.
 
-(* + the decline premise, as Lib/Nodes mmap_safe_no_unmodeled *)
+(* The decline premise is that of mmap_safe_no_unmodeled in Lib/Nodes. *)
 Lemma mmap_safeA_no_unmodeled : forall addr len prot flags fd off eff m,
   (mmap_modeled_b prot flags off = true \/ mmap_noaccess_b prot flags off = true ->
    place_declined_b (m_kernel m) (m_vmmaps m) addr (page_round_up_Z (bv_unsigned len)) = false) ->
   mmap_safeA_b addr len prot flags fd off (m_vmmaps m) = true ->
   check_mmap addr len prot flags fd off eff m <> CheckUnmodeled.
-Proof. intros addr len prot flags fd off eff m Hd H. apply mmap_safe_no_unmodeled; [exact Hd| exact H]. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros addr len prot flags fd off eff m Hd H. apply mmap_safe_no_unmodeled;
+  [exact Hd| exact H]. Qed.
 
 Lemma nsafeA0_mmap_fixed_rw : forall addr len flags mo,
   mmap_fixed_rw_b (Z_to_bv 64 (PROT_READ + PROT_WRITE)) (Z_to_bv 64 flags) (Z_to_bv 64 0) = true ->
@@ -86,7 +108,7 @@ Lemma nsafeA0_mmap_fixed_rw : forall addr len flags mo,
    map_contains (vm_maps (m_vmmaps mo)) (Z_to_bv 64 addr) (Z_to_bv 64 nZ) = true)
   \/ region_free (vm_reserved (m_vmmaps mo) ++ vm_maps (m_vmmaps mo)) (Z_to_bv 64 addr) (Z_to_bv 64 nZ) = true ->
   nsafeA0 (NMmap addr len (PROT_READ + PROT_WRITE) flags) mo.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@mo]).
   intros addr len flags mo FRW NZ nZ A0 AL ACE RG. cbn [nsafeA0].
   (* the decline guard is vacuous for a MAP_FIXED call: its flags core is
      MAP_PRIVATE + MAP_ANONYMOUS + MAP_FIXED, which neither the modeled nor the noaccess arm accepts. *)
@@ -217,7 +239,7 @@ Definition at_nodeA (n : node) (RNG : footprint) (ms : machine_state) : Prop :=
 Lemma at_nodeA_at_node : forall n RNG ms,
   match n with NMmap _ _ _ _ => False | _ => True end ->
   at_nodeA n RNG ms -> at_node segs n ms.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @RNG; @ms]).
   intros n RNG ms Hn H. destruct n; try destruct Hn; try exact (proj1 H).
   cbn in H |- *. destruct H as (H1 & H2 & H3 & H4 & H5 & H6 & H7 & H8 & _ & iovs & Hi & HF).
   repeat (split; [assumption|]). exists iovs. split; [exact Hi|].
@@ -225,7 +247,7 @@ Proof.
 Qed.
 
 Lemma at_nodeA_pending : forall n RNG ms, at_nodeA n RNG ms -> ms_svc_pending ms <> None.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @RNG; @ms]).
   intros n RNG ms H.
   assert (Hx : exists x8, ms_svc_pending ms = Some x8).
   { destruct n; cbn [at_nodeA at_node] in H;
@@ -261,7 +283,7 @@ Lemma kit_complete : forall A n ms mo mo_ x8,
   (forall eff mo' evs, nstepA n mo eff mo' evs -> m_halted mo' = None) ->
   forall evs X, sstep segs (mkCfg ms mo_) evs X ->
     exists rsp mo' mo_', X = SNext (mkCfg (nret ms rsp) mo_') /\ nstepA n mo rsp mo' evs /\ mrel A mo' mo_'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @A; @ms; @mo; @mo_; @Hh; @MR]).
   intros A n ms mo mo_ x8 Hsvc Hh Hok Hnu Hhalt evs X Hss.
   destruct (sstep_svc_inv segs _ _ _ _ _ Hsvc Hss)
     as [(eff & moX & mo_'' & Hs & Hh' & Hmat & ->) | [(eff & moX & evs1 & Hs & Hh' & Hmat & -> & ->)
@@ -292,7 +314,7 @@ Lemma kit_sound : forall A n ms mo mo_ x8,
   (forall eff mo1 mo2 evs1 evs2, nstepA n mo eff mo1 evs1 -> nstepA n mo eff mo2 evs2 -> mo1 = mo2) ->
   forall eff mo' evs, nstepA n mo eff mo' evs ->
     exists mo_', sstep segs (mkCfg ms mo_) evs (SNext (mkCfg (nret ms eff) mo_')) /\ mrel A mo' mo_'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @A; @ms; @mo; @mo_; @Hh; @MR]).
   intros A n ms mo mo_ x8 Hsvc Hh Hok Hcpl Hhalt Hdet eff mo' evs Hn.
   destruct (Hcpl _ _ _ Hn) as (effk & moX & Hck & Hst).
   destruct (Hok _ _ _ Hck) as (mo1 & moY & Hn1 & HmatY & MR). rewrite Hst in Hn1.
@@ -311,7 +333,7 @@ Lemma kit_progress : forall A n ms mo mo_ x8,
   (forall eff moX evs, check_syscall (sys_input segs ms x8) eff mo_ = CheckOk moX evs -> succ_ok A n mo mo_ eff moX evs) ->
   (forall eff, check_syscall (sys_input segs ms x8) eff mo_ <> CheckUnmodeled) ->
   exists rsp mo' evs, nstepA n mo rsp mo' evs.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @A; @ms; @mo; @mo_]).
   intros A n ms mo mo_ x8 Hsvc Hok Hnu.
   pose proof (receptive (sys_input segs ms x8) mo_) as Hr.
   destruct (syscall_spec_witness (sys_input segs ms x8) mo_) as [eff moX evs|] eqn:E.
@@ -324,7 +346,7 @@ Lemma succ_ok_nil : forall A n mo mo_ eff moX mo' evs,
   syscall_effect_accesses eff = [] ->
   mrel A mo' moX ->
   succ_ok A n mo mo_ eff moX evs.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@A; @mo; @mo_; @MR]).
   intros A n mo mo_ eff moX mo' evs Hn Hacc MR. exists mo', moX. split; [exact Hn|]. split; [|exact MR].
   rewrite Hacc. apply materialize_nil.
 Qed.
@@ -336,7 +358,7 @@ Lemma succ_ok_acct : forall A RNG n mo mo_ eff moX mo' evs,
   ainv (m_vm_lazy mo_) A NMAX mo_ ->
   footprint_ok (m_vm_lazy mo_) A RNG -> Forall (acc_in RNG) (syscall_effect_accesses eff) ->
   succ_ok A n mo mo_ eff moX evs.
-Proof.
+Proof using NMAX. ltac2:(PinC.pin_clear [@NMAX; @A; @RNG; @mo; @mo_; @INV; @FOK]).
   intros A RNG n mo mo_ eff moX mo' evs Hn CAN SB VM LZ MT INV FOK FA.
   assert (INVX : ainv (m_vm_lazy mo_) A NMAX moX).
   { destruct INV as [L1 L2 L3 L4 L5]. constructor; rewrite ?LZ, ?MT, ?VM; auto.
@@ -348,11 +370,11 @@ Proof.
   destruct INVY as [_ ND AL _ _]. auto.
 Qed.
 
-(* forced-only port: the kit over the filtered step. *)
+(* the kit over the filtered step. *)
 Lemma succ_ok_halted : forall A n mo mo_ eff moX evs,
   succ_ok A n mo mo_ eff moX evs ->
   (forall eff' mo' evs', nstepA n mo eff' mo' evs' -> m_halted mo' = None) -> m_halted moX = None.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@A; @mo; @mo_; @MR; @Hh]).
   intros A n mo mo_ eff moX evs (mo' & moY & Hn & HmatY & MR) Hh.
   destruct MR as (SB & _). pose proof (Hh _ _ _ Hn) as Hh'.
   pose proof (materialize_model_accesses_frame _ _ _ HmatY) as (_ & _ & _ & _ & _ & PR & _).
@@ -367,7 +389,7 @@ Lemma kit_complete_cfg : forall A n ms mo mo_ x8,
   (forall eff moX evs, check_syscall (sys_input segs ms x8) eff mo_ = CheckOk moX evs -> m_halted moX = None) ->
   forall evs X, sstep_cfg segs alloc_forced_cfg (mkCfg ms mo_) evs X ->
     exists rsp mo' mo_', X = SNext (mkCfg (nret ms rsp) mo_') /\ nstepA n mo rsp mo' evs /\ mrel A mo' mo_'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @A; @ms; @mo; @mo_; @Hh; @MR]).
   intros A n ms mo mo_ x8 Hsvc Hh Hok Hnu Hhalt0 evs X Hss.
   destruct (sstep_cfg_svc_inv segs alloc_forced_cfg ms mo_ x8 evs X Hsvc Hss)
     as [(eff & moX & mo_'' & Hs & Hns & Hh' & Hmat & ->) | [(eff & moX & evs1 & Hs & Hns & Hh' & Hmat & -> & ->)
@@ -392,7 +414,7 @@ Lemma kit_sound_cfg : forall A n ms mo mo_ x8,
   (forall eff mo1 mo2 evs1 evs2, nstepA n mo eff mo1 evs1 -> nstepA n mo eff mo2 evs2 -> mo1 = mo2) ->
   forall eff mo' evs, nstepA n mo eff mo' evs ->
     exists mo_', sstep_cfg segs alloc_forced_cfg (mkCfg ms mo_) evs (SNext (mkCfg (nret ms eff) mo_')) /\ mrel A mo' mo_'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @A; @ms; @mo; @mo_; @Hh; @MR]).
   intros A n ms mo mo_ x8 Hsvc Hh Hok Hcpl Hhalt Hdet eff mo' evs Hn.
   destruct (Hcpl _ _ _ Hn) as (effk & moX & Hck & Hst & Hns).
   destruct (Hok _ _ _ Hck Hns) as (mo1 & moY & Hn1 & HmatY & MR). rewrite Hst in Hn1.
@@ -412,7 +434,7 @@ Lemma kit_progress_cfg : forall A n ms mo mo_ x8,
      ~ spurious_refusal_cfg alloc_forced_cfg (sys_input segs ms x8) mo_ eff -> succ_ok A n mo mo_ eff moX evs) ->
   (forall eff, check_syscall (sys_input segs ms x8) eff mo_ <> CheckUnmodeled) ->
   exists rsp mo' evs, nstepA n mo rsp mo' evs.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @A; @ms; @mo; @mo_]).
   intros A n ms mo mo_ x8 Hsvc Hok Hnu.
   pose proof (receptive (sys_input segs ms x8) mo_) as Hr.
   destruct (syscall_spec_witness (sys_input segs ms x8) mo_) as [eff moX evs|] eqn:E.
@@ -425,7 +447,7 @@ End Kit.
 
 (** The filter reads an input through its number, its first argument (brk's request), the model's VM ledger
     (brk's old break) and which effects the spec admits: two inputs at two models that agree on those
-    filter alike (forced-only port). *)
+    filter alike. *)
 Lemma spurious_iff_X : forall cfg i1 i2 m1 m2 eff,
   in_sysno i1 = in_sysno i2 -> in_arg i1 0 = in_arg i2 0 -> m_vmmaps m1 = m_vmmaps m2 ->
   (forall e, (exists m' evs, check_syscall i1 e m1 = CheckOk m' evs) <->
@@ -470,14 +492,6 @@ Ltac dispatch K :=
   end;
   rewrite ?in_a0_si, ?in_a1_si, ?in_a2_si, ?in_a3_si, ?in_a4_si, ?in_a5_si.
 
-Ltac dispatch_pure K :=
-  lazymatch K with
-  | 214 => rewrite check_syscall_brk by reflexivity
-  | 222 => rewrite check_syscall_mmap by reflexivity
-  | 215 => rewrite check_syscall_munmap by reflexivity
-  | 226 => rewrite check_syscall_mprotect by reflexivity
-  end; cbn [in_arg in_args nth pure_input].
-
 Lemma cov_one_lit : forall RNG (a : Z) (k : nat) len,
   rng RNG a len -> 0 <= a < 2^64 -> Z.of_nat k <= len -> Forall (acc_in RNG) [(Z_to_bv 64 a, k)].
 Proof.
@@ -498,7 +512,7 @@ Definition node_factsA (A : alw) (RNG : footprint) (ms : machine_state) (mo mo_ 
   (forall eff mo' evs, nstepA n mo eff mo' evs -> m_halted mo' = None /\ minvA mo') /\
   (forall eff mo1 mo2 evs1 evs2, nstepA n mo eff mo1 evs1 -> nstepA n mo eff mo2 evs2 -> mo1 = mo2).
 
-(** [node_factsA] over the filtered relation (forced-only port). *)
+(** [node_factsA] over the filtered relation. *)
 Definition node_factsA_fo (A : alw) (RNG : footprint) (ms : machine_state) (mo mo_ : Model) (n : node) : Prop :=
   exists x8, ms_svc_pending ms = Some x8 /\
   (forall eff moX evs, check_syscall (sys_input segs ms x8) eff mo_ = CheckOk moX evs ->
@@ -514,7 +528,7 @@ Definition node_factsA_fo (A : alw) (RNG : footprint) (ms : machine_state) (mo m
 Lemma node_factsA_fo_of_node_factsA : forall A RNG ms mo mo_ n,
   (forall x8, ms_svc_pending ms = Some x8 -> injected_family_off alloc_forced_cfg (sys_input segs ms x8) = false) ->
   node_factsA A RNG ms mo mo_ n -> node_factsA_fo A RNG ms mo mo_ n.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @A; @RNG; @ms; @mo; @mo_]).
   intros A RNG ms mo mo_ n Hon (x8 & Hsvc & Hok & Hcpl & Hnu & Hpres & Hdet).
   pose proof (Hon x8 Hsvc) as Hoff.
   exists x8. split; [exact Hsvc|]. split; [|split; [|split; [|split; [|split]]]].
@@ -538,22 +552,24 @@ Section Common.
 
   Let matl := m_vm_materialized mo_.
   Lemma mo__MX : mo_ = MX mo matl.
-  Proof. exact (proj1 MR). Qed.
+  Proof using A mo mo_ MR. ltac2:(PinC.pin_clear [@A; @mo; @mo_; @MR]). exact (proj1 MR). Qed.
   Lemma CAN : m_vm_materialized mo = [].
-  Proof. exact (proj1 (proj2 MR)). Qed.
+  Proof using A mo mo_ MR. ltac2:(PinC.pin_clear [@A; @mo; @mo_; @MR]). exact (proj1 (proj2 MR)). Qed.
   Lemma MINV_ : minv (strip mo_).
-  Proof. rewrite mo__MX, strip_MX. exact (proj1 Hminv). Qed.
+  Proof using A mo mo_ Hminv MR. ltac2:(PinC.pin_clear [@A; @mo; @mo_; @Hminv; @MR]). rewrite mo__MX, strip_MX. exact
+    (proj1 Hminv). Qed.
   Lemma MINV : minv (strip mo).
-  Proof. exact (proj1 Hminv). Qed.
+  Proof using mo Hminv. ltac2:(PinC.pin_clear [@mo; @Hminv]). exact (proj1 Hminv). Qed.
   Lemma Hh_ : m_halted mo_ = None.
-  Proof. rewrite mo__MX, m_halted_MX. exact Hh. Qed.
+  Proof using A mo mo_ Hh MR. ltac2:(PinC.pin_clear [@A; @mo; @mo_; @Hh; @MR]). rewrite mo__MX, m_halted_MX. exact Hh.
+    Qed.
 
   Lemma succ_ok_neutral : forall n eff mo' evs,
     nstepA n mo (rstrip eff) mo' evs ->
     m_vm_materialized mo' = [] -> m_vmmaps mo' = m_vmmaps mo -> m_vm_lazy mo' = m_vm_lazy mo ->
     Forall (acc_in RNG) (syscall_effect_accesses eff) ->
     succ_ok A n mo mo_ eff (MX mo' matl) evs.
-  Proof.
+  Proof using NMAX A RNG mo mo_ MR INV FOK. ltac2:(PinC.pin_clear [@NMAX; @A; @RNG; @mo; @mo_; @MR; @INV; @FOK]).
     intros n eff mo' evs Hn CAN' VM LZ FA.
     eapply (succ_ok_acct NMAX A RNG); [exact Hn| exact CAN'| apply same_but_mat_MX| | | | | |].
     - rewrite m_vmmaps_MX, VM, mo__MX, m_vmmaps_MX. reflexivity.
@@ -567,21 +583,21 @@ Section Common.
 
   Lemma std_chanA : forall m fd, minv (strip m) -> (fd = 1 \/ fd = 2) ->
     fd_lookup (m_fds m) (fd32 (Z_to_bv 64 fd)) = Some (FdChannel (Z_to_bv 64 fd)) /\ w_is0 (Z_to_bv 64 fd) = false.
-  Proof. intros m fd Hm Hfd. exact (std_chan (strip m) fd Hm Hfd). Qed.
+  Proof using . ltac2:(PinC.pin_clear []). intros m fd Hm Hfd. exact (std_chan (strip m) fd Hm Hfd). Qed.
 
-  (* c2 (NEW): at check_write / check_writev gate the channel arm on
-     m_channel_reader; Lib/Nodes minv carries it (minv_reader), and strip keeps it. *)
+  (* check_write and check_writev gate the channel arm on m_channel_reader; Lib/Nodes
+     minv carries it (minv_reader), and strip keeps it. *)
   Lemma minv_reader_stripA : forall m, minv (strip m) -> m_channel_reader m = true.
-  Proof. intros m Hm. exact (minv_reader (strip m) Hm). Qed.
+  Proof using . ltac2:(PinC.pin_clear []). intros m Hm. exact (minv_reader (strip m) Hm). Qed.
 
   Lemma write_check_specA : forall m fd bs eff,
     at_node segs (NWrite fd bs) ms -> minv (strip m) ->
     check_syscall (sys_input segs ms (Z_to_bv 64 64)) eff m = write_check fd (areg ms 11) bs eff m.
-  Proof.
+  Proof using segs ms. ltac2:(PinC.pin_clear [@segs; @ms]).
     intros m fd bs eff (Hsvc & Hfd & Ha0 & Ha2 & Hlen & Htop & Hrom & Hbs) Hm.
     pose proof max_write_lt as (W1 & W2 & W3 & W4).
     dispatch 64. unfold check_write. rewrite Ha0, Ha2, in_mem_si.
-    (* c2: + the channel-reader gate, as Lib/Nodes write_check_spec *)
+    (* the channel-reader gate, as Lib/Nodes write_check_spec *)
     destruct (std_chanA m fd Hm Hfd) as [Hlk Hw]. rewrite Hlk, Hw, (minv_reader_stripA m Hm).
     unfold modeled_rw_range. rewrite (access_okb_below (areg ms 11)) by (rewrite ?unsigned_lit by lia; lia).
     rewrite orb_true_r. cbn [negb].
@@ -595,7 +611,8 @@ Section Common.
 
   Lemma write_factsA : forall fd bs,
     at_nodeA segs (NWrite fd bs) RNG ms -> node_factsA A RNG ms mo mo_ (NWrite fd bs).
-  Proof.
+  Proof using segs NMAX A RNG ms mo mo_ Hh Hminv MR INV FOK. ltac2:(PinC.pin_clear [@segs; @NMAX; @A; @RNG; @ms; @mo;
+    @mo_; @Hh; @Hminv; @MR; @INV; @FOK]).
     intros fd bs [Hat Hcov]. exists (Z_to_bv 64 64). split; [exact (proj1 Hat)|].
     pose proof max_write_lt as (W1 & W2 & W3 & W4). pose proof Hat as (_ & _ & _ & _ & Hlen & _). cbn [ncov] in Hcov.
     split; [|split; [|split; [|split]]].
@@ -622,7 +639,7 @@ Section Common.
   Lemma read_check_specA : forall m fd buf count eff,
     at_node segs (NRead fd buf count) ms -> minv (strip m) ->
     check_syscall (sys_input segs ms (Z_to_bv 64 63)) eff m = read_check fd buf count eff m.
-  Proof.
+  Proof using segs ms. ltac2:(PinC.pin_clear [@segs; @ms]).
     intros m fd buf count eff (Hsvc & Hfd & Ha0 & Ha1 & Ha2 & Hc & Hb & Hwr) Hm.
     pose proof Hm as (M0 & M1 & M2 & MC & MF & MK & MT & ML & MM & MS). pose proof max_write_lt as (W1 & W2 & W3 & W4).
     pose proof Hwr as (Hb0 & Hbn & _).
@@ -653,7 +670,7 @@ Section Common.
   Lemma read_check_ok_iffA : forall m fd buf count eff mo' evs,
     minv (strip m) ->
     read_check fd buf count eff m = CheckOk mo' evs <-> nstep (NRead fd buf count) m eff mo' evs.
-  Proof.
+  Proof using . ltac2:(PinC.pin_clear []).
     intros m fd buf count eff mo' evs (_ & _ & _ & _ & MF & MK & _). unfold read_check. cbn [nstep].
     destruct (fd_lookup (m_fds m) (Z_to_bv 64 fd)) as [e|] eqn:Hlk.
     2:{ rewrite check_ret_only_ok_iff. unfold efferr, eff0. tauto. }
@@ -677,7 +694,7 @@ Section Common.
   Lemma nstep_read_MX : forall fd buf count m mat eff moX evs,
     nstep (NRead fd buf count) (MX m mat) eff moX evs ->
     exists mo', nstep (NRead fd buf count) m eff mo' evs /\ moX = MX mo' mat.
-  Proof.
+  Proof using . ltac2:(PinC.pin_clear []).
     intros fd buf count m mat eff moX evs Hn. cbn [nstep] in Hn. rewrite m_fds_MX, m_fs_MX in Hn. destruct Hn as [Hevs H]. cbn [nstep].
     destruct (fd_lookup (m_fds m) (Z_to_bv 64 fd)) as [[ch|p off|p off|p off|p off| |sk|pid pw|dnr dnw| |sid sd st|ctx|fam|aid af]|]; try contradiction;
       try (destruct H as [He ->]; exists m; repeat split; assumption).
@@ -687,7 +704,7 @@ Section Common.
 
   Lemma nstep_read_MX' : forall fd buf count m mat eff mo' evs,
     nstep (NRead fd buf count) m eff mo' evs -> nstep (NRead fd buf count) (MX m mat) eff (MX mo' mat) evs.
-  Proof.
+  Proof using . ltac2:(PinC.pin_clear []).
     intros fd buf count m mat eff mo' evs Hn. cbn [nstep] in Hn. destruct Hn as [Hevs H]. cbn [nstep]. rewrite m_fds_MX, m_fs_MX.
     split; [exact Hevs|].
     destruct (fd_lookup (m_fds m) (Z_to_bv 64 fd)) as [[ch|p off|p off|p off|p off| |sk|pid pw|dnr dnw| |sid sd st|ctx|fam|aid af]|]; try contradiction;
@@ -698,7 +715,7 @@ Section Common.
 
   Lemma nstep_read_strip : forall fd buf count m eff mo' evs,
     nstep (NRead fd buf count) m eff mo' evs -> nstep (NRead fd buf count) (strip m) eff (strip mo') evs.
-  Proof.
+  Proof using . ltac2:(PinC.pin_clear []).
     intros fd buf count m eff mo' evs Hn. cbn [nstep] in Hn. destruct Hn as [Hevs H]. cbn [nstep]. rewrite m_fds_strip, m_fs_strip.
     split; [exact Hevs|].
     destruct (fd_lookup (m_fds m) (Z_to_bv 64 fd)) as [[ch|p off|p off|p off|p off| |sk|pid pw|dnr dnw| |sid sd st|ctx|fam|aid af]|]; try contradiction;
@@ -711,7 +728,7 @@ Section Common.
     nstep (NRead fd buf count) m eff mo' evs ->
     m_vm_materialized mo' = m_vm_materialized m /\ m_vmmaps mo' = m_vmmaps m /\ m_vm_lazy mo' = m_vm_lazy m /\
     m_halted mo' = m_halted m /\ strip mo' = strip m \/ exists x, mo' = with_fds x m.
-  Proof.
+  Proof using . ltac2:(PinC.pin_clear []).
     intros fd buf count m eff mo' evs Hn. cbn [nstep] in Hn. destruct Hn as [_ H].
     destruct (fd_lookup (m_fds m) (Z_to_bv 64 fd)) as [[ch|p off|p off|p off|p off| |sk|pid pw|dnr dnw| |sid sd st|ctx|fam|aid af]|]; try contradiction;
       try (destruct H as [_ ->]; left; repeat split; reflexivity).
@@ -720,7 +737,8 @@ Section Common.
 
   Lemma read_factsA : forall fd buf count,
     at_nodeA segs (NRead fd buf count) RNG ms -> node_factsA A RNG ms mo mo_ (NRead fd buf count).
-  Proof.
+  Proof using segs NMAX A RNG ms mo mo_ Hh Hminv MR INV FOK. ltac2:(PinC.pin_clear [@segs; @NMAX; @A; @RNG; @ms; @mo;
+    @mo_; @Hh; @Hminv; @MR; @INV; @FOK; @matl]).
     intros fd buf count [Hat Hcov]. exists (Z_to_bv 64 63). split; [exact (proj1 Hat)|].
     pose proof Hat as (_ & Hfd & _ & _ & _ & Hc & Hb & _). cbn [ncov] in Hcov. pose proof max_write_lt as (T1 & T2 & T3 & T4); pose proof TASK_SIZE_val as T5.
     split; [|split; [|split; [|split]]].
@@ -761,7 +779,7 @@ Section Common.
 
   Lemma open_result_MX : forall m mat ent eff moX,
     open_result (MX m mat) ent eff moX <-> exists mo', open_result m ent eff mo' /\ moX = MX mo' mat.
-  Proof.
+  Proof using . ltac2:(PinC.pin_clear []).
     intros m mat ent eff moX. unfold open_result. rewrite m_fds_MX, with_fds_MX. split.
     - intros [(e & He & Heff & ->) | (Hl & Heff & ->)].
       + exists m. split; [left; eauto| reflexivity].
@@ -771,14 +789,14 @@ Section Common.
 
   Lemma open_result_strip : forall m ent eff mo',
     open_result m ent eff mo' -> open_result (strip m) ent eff (strip mo').
-  Proof.
+  Proof using . ltac2:(PinC.pin_clear []).
     intros m ent eff mo' [(e & He & Heff & ->) | (Hl & Heff & ->)]; unfold open_result; rewrite m_fds_strip; [left; eauto|].
     right. rewrite strip_with_fds. auto.
   Qed.
 
   Lemma nstep_open_MX : forall path m mat eff moX evs,
     nstep (NOpen path) (MX m mat) eff moX evs <-> exists mo', nstep (NOpen path) m eff mo' evs /\ moX = MX mo' mat.
-  Proof.
+  Proof using . ltac2:(PinC.pin_clear []).
     intros path m mat eff moX evs. cbn [nstep]. rewrite m_fs_MX.
     destruct (path_max <=? length path)%nat.
     { split; [intros [He [Hf ->]]; exists m; auto | intros (mo' & [He [Hf ->]] & ->); auto]. }
@@ -793,7 +811,7 @@ Section Common.
 
   Lemma nstep_open_strip : forall path m eff mo' evs,
     nstep (NOpen path) m eff mo' evs -> nstep (NOpen path) (strip m) eff (strip mo') evs.
-  Proof.
+  Proof using . ltac2:(PinC.pin_clear []).
     intros path m eff mo' evs. cbn [nstep]. rewrite m_fs_strip. intros [He H]. split; [exact He|].
     destruct (path_max <=? length path)%nat. { destruct H as [Hf ->]; auto. }
     destruct path as [|c path']. { destruct H as [Hf ->]; auto. }
@@ -803,7 +821,7 @@ Section Common.
 
   Lemma nstep_open_shape : forall path m eff mo' evs,
     nstep (NOpen path) m eff mo' evs -> mo' = m \/ exists x, mo' = with_fds x m.
-  Proof.
+  Proof using . ltac2:(PinC.pin_clear []).
     intros path m eff mo' evs [_ H].
     assert (Hor : forall ent, open_result m ent eff mo' -> mo' = m \/ exists x, mo' = with_fds x m).
     { intros ent [(e & _ & _ & ->) | (_ & _ & ->)]; [left; reflexivity| right; eexists; reflexivity]. }
@@ -815,11 +833,13 @@ Section Common.
 
   Lemma det_of_checker : forall (r : check_result) (P : Model -> list event -> Prop) mo1 mo2 evs1 evs2,
     (forall mo' evs, r = CheckOk mo' evs <-> P mo' evs) -> P mo1 evs1 -> P mo2 evs2 -> mo1 = mo2.
-  Proof. intros r P mo1 mo2 evs1 evs2 H H1 H2. apply H in H1. apply H in H2. rewrite H1 in H2. congruence. Qed.
+  Proof using . ltac2:(PinC.pin_clear []). intros r P mo1 mo2 evs1 evs2 H H1 H2. apply H in H1. apply H in H2. rewrite
+    H1 in H2. congruence. Qed.
 
   Lemma open_factsA : forall path,
     at_nodeA segs (NOpen path) RNG ms -> node_factsA A RNG ms mo mo_ (NOpen path).
-  Proof.
+  Proof using segs NMAX A RNG ms mo mo_ Hh Hminv MR INV FOK. ltac2:(PinC.pin_clear [@segs; @NMAX; @A; @RNG; @ms; @mo;
+    @mo_; @Hh; @Hminv; @MR; @INV; @FOK; @matl]).
     intros path [Hat Hcov]. exists (Z_to_bv 64 56). split; [exact (proj1 Hat)|]. cbn [ncov] in Hcov.
     split; [|split; [|split; [|split]]].
     - intros eff moX evs HC. rewrite (open_check_spec segs ms mo_ path eff Hat) in HC.
@@ -859,13 +879,14 @@ Section Common.
 
   Lemma check_ret_only_accesses : forall eff r m evs m' evs',
     check_ret_only eff r m evs = CheckOk m' evs' -> syscall_effect_accesses eff = [].
-  Proof.
+  Proof using . ltac2:(PinC.pin_clear []).
     intros eff r m evs m' evs' H. apply check_ret_only_ok_iff in H as (-> & _). reflexivity.
   Qed.
 
   Lemma close_factsA : forall fd,
     at_nodeA segs (NClose fd) RNG ms -> node_factsA A RNG ms mo mo_ (NClose fd).
-  Proof.
+  Proof using segs NMAX A RNG ms mo mo_ Hh Hminv MR INV. ltac2:(PinC.pin_clear [@segs; @NMAX; @A; @RNG; @ms; @mo; @mo_;
+    @Hh; @Hminv; @MR; @INV; @matl]).
     intros fd [[Hsvc [Hfd Ha0]] _]. exists (Z_to_bv 64 57). split; [exact Hsvc|].
     assert (Hchk : forall m eff, check_syscall (sys_input segs ms (Z_to_bv 64 57)) eff m =
               match fd_lookup (m_fds m) (Z_to_bv 64 fd) with
@@ -904,7 +925,8 @@ Section Common.
 
   Lemma ioctl_factsA : forall fd req,
     at_nodeA segs (NIoctl fd req) RNG ms -> node_factsA A RNG ms mo mo_ (NIoctl fd req).
-  Proof.
+  Proof using segs A RNG ms mo mo_ Hh Hminv MR. ltac2:(PinC.pin_clear [@segs; @A; @RNG; @ms; @mo; @mo_; @Hh; @Hminv;
+    @MR]).
     intros fd req [(Hsvc & Hfd & Hreq & Ha0 & Ha1) _]. exists (Z_to_bv 64 29). split; [exact Hsvc|].
     assert (Hchk : forall m eff, minv (strip m) ->
               check_syscall (sys_input segs ms (Z_to_bv 64 29)) eff m = check_ret_only eff (errno_ret ENOTTY) m []).
@@ -927,7 +949,8 @@ Section Common.
 
   Lemma set_tid_factsA :
     at_nodeA segs NSetTid RNG ms -> node_factsA A RNG ms mo mo_ NSetTid.
-  Proof.
+  Proof using segs NMAX A RNG ms mo mo_ Hh Hminv MR INV. ltac2:(PinC.pin_clear [@segs; @NMAX; @A; @RNG; @ms; @mo; @mo_;
+    @Hh; @Hminv; @MR; @INV; @matl]).
     intros [Hsvc _]. exists (Z_to_bv 64 96). split; [exact Hsvc|].
     assert (Hchk : forall m eff, check_syscall (sys_input segs ms (Z_to_bv 64 96)) eff m = check_set_tid_address eff m).
     { intros m eff. dispatch 96. reflexivity. }
@@ -977,7 +1000,7 @@ Section Common.
 
   Lemma iov_array_cov : forall a k,
     rng RNG a (16 * Z.of_nat k) -> Forall (acc_in RNG) (iov_array_accesses a k).
-  Proof.
+  Proof using RNG. ltac2:(PinC.pin_clear [@RNG]).
     intros a k. revert a. induction k as [|k IH]; intros a HR; cbn [iov_array_accesses]; [constructor|].
     constructor.
     - unfold acc_in, wa. cbn [fst snd]. pose proof (rng_bounds _ _ _ HR).
@@ -993,7 +1016,7 @@ Section Common.
                rng RNG (bv_unsigned (fst iov)) (Z.of_nat (length bs))) iovs bufs ->
     Z.of_nat (length (concat bufs)) < 2^64 ->
     forall k, Forall (acc_in RNG) (iov_prefix_accesses iovs k).
-  Proof.
+  Proof using segs RNG ms. ltac2:(PinC.pin_clear [@segs; @RNG; @ms]).
     intros iovs bufs HF. induction HF as [| [base len] bs iovs bufs (Hl & Hts & Hb & HR) HF IH]; intros Htot k.
     - destruct k; constructor.
     - cbn [concat] in Htot. rewrite length_app in Htot. cbn [fst snd] in *.
@@ -1011,14 +1034,14 @@ Section Common.
                            bv_unsigned (fst iov) + Z.of_nat (length bs) <= TASK_SIZE /\
                            bytes_at segs (ms_mem ms) (bv_unsigned (fst iov)) bs) iovs bufs ->
     check_syscall (sys_input segs ms (Z_to_bv 64 66)) eff m = writev_check fd (areg ms 11) iovs bufs eff m.
-  Proof.
+  Proof using segs ms. ltac2:(PinC.pin_clear [@segs; @ms]).
     intros m fd iovs bufs eff (Hsvc & Hfd & Ha0 & Ha2 & Hcnt & Htot & Harr & Hrom & _) Hm Hiov Hbufs.
     pose proof max_write_lt as (W1 & W2 & W3 & W4). pose proof MAX_RW_COUNT_val. pose proof IOV_MAX_val.
     destruct (iovs_ok_of_at segs _ _ _ Hrom Hbufs) as [Hok HL].
     pose proof (Forall2_length Hbufs) as Hleq.
     pose proof (iovs_total_ok _ _ _ Hok) as Htotal.
     dispatch 66. unfold check_writev. rewrite Ha0, Ha2, in_mem_si.
-    (* c2: + the channel-reader gate, as Lib/Nodes writev_check_spec *)
+    (* the channel-reader gate, as Lib/Nodes writev_check_spec *)
     destruct (std_chanA m fd Hm Hfd) as [Hlk Hw]. rewrite Hlk, Hw, (minv_reader_stripA m Hm).
     unfold iovcnt32. rewrite abi_low32_small by lia. rewrite <- Hleq.
     rewrite <- (wa_unsigned_id (areg ms 11)).
@@ -1040,7 +1063,7 @@ Section Common.
     writev_check fd iov iovs bufs eff m = CheckOk mo' evs ->
     eff_writes eff = [] /\
     exists k, eff_copyins eff = iov_array_accesses (bv_unsigned iov) (length iovs) ++ iov_prefix_accesses iovs k.
-  Proof.
+  Proof using . ltac2:(PinC.pin_clear []).
     intros fd iov iovs bufs eff m mo' evs H. unfold writev_check in H. cbv zeta in H.
     destruct (length (concat bufs) =? 0)%nat.
     - apply check_ret_only_copyins_ok_iff in H as (-> & _ & _). cbn. split; [reflexivity|].
@@ -1054,7 +1077,8 @@ Section Common.
 
   Lemma writev_factsA : forall fd bufs,
     at_nodeA segs (NWritev fd bufs) RNG ms -> node_factsA A RNG ms mo mo_ (NWritev fd bufs).
-  Proof.
+  Proof using segs NMAX A RNG ms mo mo_ Hh Hminv MR INV FOK. ltac2:(PinC.pin_clear [@segs; @NMAX; @A; @RNG; @ms; @mo;
+    @mo_; @Hh; @Hminv; @MR; @INV; @FOK]).
     intros fd bufs HatA. pose proof (at_nodeA_at_node segs (NWritev fd bufs) RNG ms I HatA) as Hat.
     destruct HatA as (Hsvc & Hfd & Ha0 & Ha2 & Hcnt & Htot & Harr & Hrom & Hcov & iovs & Hiov & HF).
     assert (Hbufs : Forall2 (fun iov bs => snd iov = Z_to_bv 64 (Z.of_nat (length bs)) /\
@@ -1100,37 +1124,44 @@ Section Common.
     syscall_effect_accesses eff = [] /\ rstrip eff = eff /\ evs = [].
 
   Lemma check_brk_quiet : forall req eff m m' evs, check_brk req eff m = CheckOk m' evs -> eff_quiet eff evs.
-  Proof. intros req [r ws zs us cs ci] m m' evs H. unfold check_brk in H. crush_ok H; repeat split; reflexivity. Qed.
+  Proof using . ltac2:(PinC.pin_clear []). intros req [r ws zs us cs ci] m m' evs H. unfold check_brk in H. crush_ok H;
+    repeat split; reflexivity. Qed.
 
   Lemma check_munmap_quiet : forall a l eff m m' evs, check_munmap a l eff m = CheckOk m' evs -> eff_quiet eff evs.
-  Proof. intros a l [r ws zs us cs ci] m m' evs H. unfold check_munmap in H. crush_ok H; repeat split; reflexivity. Qed.
+  Proof using . ltac2:(PinC.pin_clear []). intros a l [r ws zs us cs ci] m m' evs H. unfold check_munmap in H. crush_ok
+    H; repeat split; reflexivity. Qed.
 
   Lemma check_mprotect_quiet : forall a l pr eff m m' evs, check_mprotect a l pr eff m = CheckOk m' evs -> eff_quiet eff evs.
-  Proof. intros a l pr [r ws zs us cs ci] m m' evs H. unfold check_mprotect in H. crush_ok H; repeat split; reflexivity. Qed.
+  Proof using . ltac2:(PinC.pin_clear []). intros a l pr [r ws zs us cs ci] m m' evs H. unfold check_mprotect in H.
+    crush_ok H; repeat split; reflexivity. Qed.
 
   Lemma check_mmap_quiet : forall a l pr fl fd off eff m m' evs,
     check_mmap a l pr fl fd off eff m = CheckOk m' evs -> eff_quiet eff evs.
-  (* c2: + check_mmap_fixed_overflow, as Lib/Nodes check_mmap_shape *)
-  Proof. intros a l pr fl fd off [r ws zs us cs ci] m m' evs H. unfold check_mmap, check_mmap_fixed_overflow in H. crush_ok H; repeat split; reflexivity. Qed.
+  (* check_mmap_fixed_overflow, as Lib/Nodes check_mmap_shape *)
+  Proof using . ltac2:(PinC.pin_clear []). intros a l pr fl fd off [r ws zs us cs ci] m m' evs H. unfold check_mmap,
+    check_mmap_fixed_overflow in H. crush_ok H; repeat split; reflexivity. Qed.
 
   Lemma m_vmmaps_with_mmap_destroyedA : forall a n h m, m_vmmaps (with_mmap_destroyed a n h m) = h.
-  Proof. reflexivity. Qed.
+  Proof using . ltac2:(PinC.pin_clear []). reflexivity. Qed.
   Ltac init_sp_solve :=
     rewrite ?vmmaps_with_mmap_replacement, ?vmmaps_with_mmap_backing, ?m_vmmaps_with_mmap_destroyedA,
             ?m_vmmaps_with_vmmaps; try reflexivity.
   Lemma check_brk_init_sp : forall req eff m m' evs,
     check_brk req eff m = CheckOk m' evs -> vm_init_sp (m_vmmaps m') = vm_init_sp (m_vmmaps m).
-  Proof. intros req eff m m' evs H. pose proof (check_brk_shape _ _ _ _ _ H) as [(_ & _ & _ & _ & _ & _ & E & _) _]. exact E. Qed.
+  Proof using . ltac2:(PinC.pin_clear []). intros req eff m m' evs H. pose proof (check_brk_shape _ _ _ _ _ H) as [(_ &
+    _ & _ & _ & _ & _ & E & _) _]. exact E. Qed.
   Lemma check_munmap_init_sp : forall a l eff m m' evs,
     check_munmap a l eff m = CheckOk m' evs -> vm_init_sp (m_vmmaps m') = vm_init_sp (m_vmmaps m).
-  Proof. intros a l eff m m' evs H. pose proof (check_munmap_shape _ _ _ _ _ _ H) as [(_ & _ & _ & _ & _ & _ & E & _) _]. exact E. Qed.
+  Proof using . ltac2:(PinC.pin_clear []). intros a l eff m m' evs H. pose proof (check_munmap_shape _ _ _ _ _ _ H) as
+    [(_ & _ & _ & _ & _ & _ & E & _) _]. exact E. Qed.
   Lemma check_mprotect_init_sp : forall a l pr eff m m' evs,
     check_mprotect a l pr eff m = CheckOk m' evs -> vm_init_sp (m_vmmaps m') = vm_init_sp (m_vmmaps m).
-  Proof. intros a l pr eff m m' evs H. pose proof (check_mprotect_shape _ _ _ _ _ _ _ H) as [(_ & _ & _ & _ & _ & _ & E & _) _]. exact E. Qed.
+  Proof using . ltac2:(PinC.pin_clear []). intros a l pr eff m m' evs H. pose proof (check_mprotect_shape _ _ _ _ _ _ _
+    H) as [(_ & _ & _ & _ & _ & _ & E & _) _]. exact E. Qed.
   Lemma check_mmap_init_sp : forall a l pr fl fd off eff m m' evs,
     check_mmap a l pr fl fd off eff m = CheckOk m' evs -> vm_init_sp (m_vmmaps m') = vm_init_sp (m_vmmaps m).
-  Proof.
-    (* c2: + check_mmap_fixed_overflow, as Lib/Nodes check_mmap_shape *)
+  Proof using . ltac2:(PinC.pin_clear []).
+    (* check_mmap_fixed_overflow, as Lib/Nodes check_mmap_shape *)
     intros a l pr fl fd off [r ws zs us cs ci] m m' evs H. unfold check_mmap, check_mmap_fixed_overflow in H. crush_ok H; init_sp_solve.
   Qed.
 
@@ -1139,18 +1170,18 @@ Section Common.
     syscall_effect_accesses eff = [] ->
     m_vm_materialized m = List.filter f (m_vm_materialized mo) ->
     succ_ok A n mo mo_ eff (MX m (List.filter f matl)) evs.
-  Proof.
+  Proof using NMAX A mo mo_ MR INV. ltac2:(PinC.pin_clear [@NMAX; @A; @mo; @mo_; @MR; @INV; @matl]).
     intros n eff m f evs Hn Hacc Hm. eapply succ_ok_nil; [exact Hn| exact Hacc|].
     split; [apply same_but_mat_MX|]. split; [rewrite Hm, CAN; reflexivity|].
     rewrite m_vm_materialized_MX. destruct INV as [_ ND AL _ _]. split; [apply NoDup_filter; exact ND|].
     intros p Hp. apply AL. apply (incl_filter f matl p Hp).
   Qed.
 
-  (* c2 (NEW): at Lib/Nodes vm_only also pins m_kernel and
-     vm_mmap_base, so vm_only_with_vmmaps takes the mmap base too. minv reads neither: this is minv_vm_only proof
-     for a with_vmmaps update that keeps vm_init_sp. *)
+  (* Lib/Nodes vm_only also pins m_kernel and
+     vm_mmap_base, so vm_only_with_vmmaps takes the mmap base too. minv reads neither: this is the proof of
+     minv_vm_only for a with_vmmaps update that keeps vm_init_sp. *)
   Lemma minv_with_vmmapsA : forall h m, vm_init_sp h = vm_init_sp (m_vmmaps m) -> minv m -> minv (with_vmmaps h m).
-  Proof.
+  Proof using . ltac2:(PinC.pin_clear []).
     intros h m Hsp Hm.
     assert (Hf : m_fd (with_vmmaps h m) = m_fd m) by reflexivity.
     assert (Hs : m_fsys (with_vmmaps h m) = m_fsys m) by reflexivity.
@@ -1168,16 +1199,17 @@ Section Common.
     m_vm_materialized m = List.filter f (m_vm_materialized mo) ->
     vm_init_sp (m_vmmaps m) = vm_init_sp (m_vmmaps mo) ->
     m_halted m = None /\ minvA m.
-  Proof.
+  Proof using A mo mo_ Hh Hminv MR. ltac2:(PinC.pin_clear [@A; @mo; @mo_; @Hh; @Hminv; @MR]).
     intros m f S Hm Hsp. split; [| split].
     - rewrite <- (m_halted_strip m), S. cbn. exact Hh.
-    - (* c2: minv_with_vmmapsA in place of minv_vm_only + vm_only_with_vmmaps *)
+    - (* minv_with_vmmapsA, as vm_only_with_vmmaps would ask for the mmap base, too *)
       rewrite S. apply minv_with_vmmapsA; [rewrite Hsp; reflexivity| exact MINV].
     - rewrite Hm, CAN. reflexivity.
   Qed.
 
   Lemma LEN : (length matl <= NMAX)%nat.
-  Proof. pose proof (ainv_len _ _ _ _ INV) as L. exact L. Qed.
+  Proof using NMAX A mo mo_ INV. ltac2:(PinC.pin_clear [@NMAX; @A; @mo; @mo_; @INV]). pose proof (ainv_len _ _ _ _ INV)
+    as L. exact L. Qed.
 
   Lemma mm_factsA : forall n x8 (chk : resp -> Model -> check_result),
     ms_svc_pending ms = Some x8 ->
@@ -1188,7 +1220,8 @@ Section Common.
     (forall eff m m' evs, chk eff m = CheckOk m' evs -> vm_init_sp (m_vmmaps m') = vm_init_sp (m_vmmaps m)) ->
     (forall eff, chk eff mo_ <> CheckUnmodeled) ->
     node_factsA A RNG ms mo mo_ n.
-  Proof.
+  Proof using segs NMAX A RNG ms mo mo_ Hh Hminv MR INV. ltac2:(PinC.pin_clear [@segs; @NMAX; @A; @RNG; @ms; @mo; @mo_;
+    @Hh; @Hminv; @MR; @INV; @matl]).
     intros n x8 chk Hsvc Hchk Hiff Hx Hq Hsp Hnu. exists x8. split; [exact Hsvc|].
     split; [|split; [|split; [|split]]].
     - intros eff moX evs HC. rewrite Hchk, mo__MX in HC.
@@ -1205,7 +1238,7 @@ Section Common.
     - intros eff mo1 mo2 evs1 evs2 H1 H2. apply Hiff in H1. apply Hiff in H2. rewrite H1 in H2. congruence.
   Qed.
 
-  (* forced-only port: the allocation nodes over the filtered relation. *)
+  (* the allocation nodes over the filtered relation. *)
   Lemma spurious_mm_iff : forall x8 (chk : resp -> Model -> check_result) (i : SyscallInput),
     (forall eff m, check_syscall (sys_input segs ms x8) eff m = chk eff m) ->
     (forall eff m, check_syscall i eff m = chk eff m) ->
@@ -1213,7 +1246,7 @@ Section Common.
     (forall eff, relX mo matl (chk eff (MX mo matl)) (chk eff mo)) ->
     forall eff, spurious_refusal_cfg alloc_forced_cfg (sys_input segs ms x8) mo_ eff <->
                 spurious_refusal_cfg alloc_forced_cfg i mo eff.
-  Proof.
+  Proof using segs A ms mo mo_ MR. ltac2:(PinC.pin_clear [@segs; @A; @ms; @mo; @mo_; @MR; @matl]).
     intros x8 chk i Hchk Hchki Hno Ha0 Hx eff.
     apply spurious_iff_X; [exact Hno| exact Ha0| rewrite mo__MX, m_vmmaps_MX; reflexivity|].
     intros e. rewrite Hchk, Hchki, mo__MX. split; intros (m' & evs & H).
@@ -1235,7 +1268,8 @@ Section Common.
     (forall eff m m' evs, chk eff m = CheckOk m' evs -> vm_init_sp (m_vmmaps m') = vm_init_sp (m_vmmaps m)) ->
     (forall eff, chk eff mo_ <> CheckUnmodeled) ->
     node_factsA_fo A RNG ms mo mo_ n.
-  Proof.
+  Proof using segs NMAX A RNG ms mo mo_ Hh Hminv MR INV. ltac2:(PinC.pin_clear [@segs; @NMAX; @A; @RNG; @ms; @mo; @mo_;
+    @Hh; @Hminv; @MR; @INV; @matl]).
     intros n x8 chk i Hsvc Hchk Hiff Hspi Hx Hq Hsp Hnu.
     assert (Hpres : forall eff m' evs, nstepA n mo eff m' evs -> m_halted m' = None /\ minvA m').
     { intros eff m' evs Hn. apply Hiff in Hn as [Hn _].
@@ -1262,7 +1296,8 @@ Section Common.
 
   Lemma brk_factsA : forall req,
     at_nodeA segs (NBrk req) RNG ms -> nsafeA NMAX (NBrk req) mo -> node_factsA_fo A RNG ms mo mo_ (NBrk req).
-  Proof.
+  Proof using segs NMAX A RNG ms mo mo_ Hh Hminv MR INV. ltac2:(PinC.pin_clear [@segs; @NMAX; @A; @RNG; @ms; @mo; @mo_;
+    @Hh; @Hminv; @MR; @INV; @matl]).
     intros req [[Hsvc Ha0] _] [_ Hsl]. cbn [nslack] in Hsl.
     assert (Hchk : forall eff m, check_syscall (sys_input segs ms (Z_to_bv 64 214)) eff m = check_brk (Z_to_bv 64 req) eff m).
     { intros eff m. dispatch 214. rewrite Ha0. reflexivity. }
@@ -1272,7 +1307,7 @@ Section Common.
              (pure_input 214 [Z_to_bv 64 req]) Hsvc Hchk).
     - intros eff m' evs. cbn [nstepA]. rewrite nstep_brk_iff. tauto.
     - apply (spurious_mm_iff (Z_to_bv 64 214) (fun eff m => check_brk (Z_to_bv 64 req) eff m)); [exact Hchk| | reflexivity| | exact Hx].
-      + intros eff m. dispatch_pure 214. reflexivity.
+      + intros eff m. dispatch_pure_fo 214. reflexivity.
       + rewrite in_a0_si, Ha0. reflexivity.
     - exact Hx.
     - intros eff m m' evs. apply check_brk_quiet.
@@ -1287,8 +1322,8 @@ Section Common.
     /\ ~ spurious_refusal_cfg alloc_forced_cfg
            (pure_input 222 [Z_to_bv 64 addr; Z_to_bv 64 len; Z_to_bv 64 prot; Z_to_bv 64 flags;
                             Z_to_bv 64 (-1); Z_to_bv 64 0]) m eff.
-  Proof.
-    intros. cbn [nstepA node_input]. rewrite <- check_syscall_ok_iff. dispatch_pure 222.
+  Proof using . ltac2:(PinC.pin_clear []).
+    intros. cbn [nstepA node_input]. rewrite <- check_syscall_ok_iff. dispatch_pure_fo 222.
     split; [tauto|]. intros [H Hns]. split; [| split; [exact H| exact Hns]].
     destruct (check_mmap_quiet _ _ _ _ _ _ _ _ _ _ H) as (_ & _ & ->). reflexivity.
   Qed.
@@ -1296,7 +1331,8 @@ Section Common.
   Lemma mmap_factsA : forall addr len prot flags,
     at_nodeA segs (NMmap addr len prot flags) RNG ms -> nsafeA NMAX (NMmap addr len prot flags) mo ->
     node_factsA_fo A RNG ms mo mo_ (NMmap addr len prot flags).
-  Proof.
+  Proof using segs NMAX A RNG ms mo mo_ Hh Hminv MR INV. ltac2:(PinC.pin_clear [@segs; @NMAX; @A; @RNG; @ms; @mo; @mo_;
+    @Hh; @Hminv; @MR; @INV; @matl]).
     intros addr len prot flags (Hsvc & Ha0 & Ha1 & Ha2 & Ha3 & Ha4 & Ha5) [Hsafe Hsl]. cbn [nslack] in Hsl. cbv zeta in Hsl. cbn [nsafeA0] in Hsafe.
     destruct Hsl as (Hsl1 & Hsl2 & Hsl3).
     set (chk := fun eff m => check_mmap (Z_to_bv 64 addr) (Z_to_bv 64 len) (Z_to_bv 64 prot) (Z_to_bv 64 flags)
@@ -1310,12 +1346,12 @@ Section Common.
                               Z_to_bv 64 (-1); Z_to_bv 64 0]) Hsvc Hchk).
     - intros eff m' evs. apply nstepA_mmap_iff.
     - apply (spurious_mm_iff (Z_to_bv 64 222) chk); [exact Hchk| | reflexivity| | exact Hx].
-      + intros eff m. subst chk. dispatch_pure 222. reflexivity.
+      + intros eff m. subst chk. dispatch_pure_fo 222. reflexivity.
       + rewrite in_a0_si, Ha0. reflexivity.
     - exact Hx.
     - intros eff m m' evs. apply check_mmap_quiet.
     - intros eff m m' evs. apply check_mmap_init_sp.
-    - (* nsafeA0 NMmap is safe_b /\ the decline guard; MX keeps kernel and maps *)
+    - (* nsafeA0 at NMmap: mmap_safeA_b and the decline guard; MX keeps kernel and maps *)
       intros eff. apply mmap_safeA_no_unmodeled; rewrite mo__MX.
       + rewrite m_kernel_MX, m_vmmaps_MX. exact (proj2 Hsafe).
       + rewrite m_vmmaps_MX. exact (proj1 Hsafe).
@@ -1324,7 +1360,8 @@ Section Common.
   Lemma munmap_factsA : forall addr len,
     at_nodeA segs (NMunmap addr len) RNG ms -> nsafeA NMAX (NMunmap addr len) mo ->
     node_factsA_fo A RNG ms mo mo_ (NMunmap addr len).
-  Proof.
+  Proof using segs NMAX A RNG ms mo mo_ Hh Hminv MR INV. ltac2:(PinC.pin_clear [@segs; @NMAX; @A; @RNG; @ms; @mo; @mo_;
+    @Hh; @Hminv; @MR; @INV; @matl]).
     intros addr len [(Hsvc & Ha0 & Ha1) _] [Hsafe _].
     assert (Hchk : forall eff m, check_syscall (sys_input segs ms (Z_to_bv 64 215)) eff m
                                  = check_munmap (Z_to_bv 64 addr) (Z_to_bv 64 len) eff m).
@@ -1337,7 +1374,7 @@ Section Common.
     - intros eff m' evs. cbn [nstepA]. apply nstep_munmap_iff.
     - apply (spurious_mm_iff (Z_to_bv 64 215) (fun eff m => check_munmap (Z_to_bv 64 addr) (Z_to_bv 64 len) eff m));
         [exact Hchk| | reflexivity| | exact Hx].
-      + intros eff m. dispatch_pure 215. reflexivity.
+      + intros eff m. dispatch_pure_fo 215. reflexivity.
       + rewrite in_a0_si, Ha0. reflexivity.
     - exact Hx.
     - intros eff m m' evs. apply check_munmap_quiet.
@@ -1348,7 +1385,8 @@ Section Common.
   Lemma mprotect_factsA : forall addr len prot,
     at_nodeA segs (NMprotect addr len prot) RNG ms -> nsafeA NMAX (NMprotect addr len prot) mo ->
     node_factsA_fo A RNG ms mo mo_ (NMprotect addr len prot).
-  Proof.
+  Proof using segs NMAX A RNG ms mo mo_ Hh Hminv MR INV. ltac2:(PinC.pin_clear [@segs; @NMAX; @A; @RNG; @ms; @mo; @mo_;
+    @Hh; @Hminv; @MR; @INV; @matl]).
     intros addr len prot [(Hsvc & Ha0 & Ha1 & Ha2) _] [Hsafe Hsl]. cbn [nslack] in Hsl.
     assert (Hchk : forall eff m, check_syscall (sys_input segs ms (Z_to_bv 64 226)) eff m
                                  = check_mprotect (Z_to_bv 64 addr) (Z_to_bv 64 len) (Z_to_bv 64 prot) eff m).
@@ -1363,13 +1401,13 @@ Section Common.
     - apply (spurious_mm_iff (Z_to_bv 64 226)
                (fun eff m => check_mprotect (Z_to_bv 64 addr) (Z_to_bv 64 len) (Z_to_bv 64 prot) eff m));
         [exact Hchk| | reflexivity| | exact Hx].
-      + intros eff m. dispatch_pure 226. reflexivity.
+      + intros eff m. dispatch_pure_fo 226. reflexivity.
       + rewrite in_a0_si, Ha0. reflexivity.
     - exact Hx.
     - intros eff m m' evs. apply check_mprotect_quiet.
     - intros eff m m' evs. apply check_mprotect_init_sp.
-    - (* Lib/Nodes nsafe NMprotect is safe_b /\ the vDSO
-         conjunct, and mprotect_safe_no_unmodeled takes both; MX keeps kernel and maps *)
+    - (* nsafe of Lib/Nodes at NMprotect: mprotect_safe_b and the vDSO conjunct, and
+         mprotect_safe_no_unmodeled takes both; MX keeps kernel and maps *)
       cbn [nsafeA0 nsafe] in Hsafe.
       intros eff. apply mprotect_safe_no_unmodeled; rewrite mo__MX.
       + rewrite m_vmmaps_MX. exact (proj1 Hsafe).
@@ -1380,7 +1418,7 @@ Section Common.
   Lemma nonalloc_factsA_fo : forall n,
     match n with NBrk _ | NMmap _ _ _ _ | NMunmap _ _ | NMprotect _ _ _ | NExit _ => False | _ => True end ->
     at_nodeA segs n RNG ms -> node_factsA A RNG ms mo mo_ n -> node_factsA_fo A RNG ms mo mo_ n.
-  Proof.
+  Proof using segs A RNG ms mo mo_. ltac2:(PinC.pin_clear [@segs; @A; @RNG; @ms; @mo; @mo_]).
     intros n Hn Hat Hf. apply node_factsA_fo_of_node_factsA; [| exact Hf].
     intros x8 Hsvc. apply (nonalloc_family_on segs n ms x8 Hn); [| exact Hsvc].
     apply (at_nodeA_at_node segs n RNG ms); [destruct n; first [exact I | destruct Hn] | exact Hat].
@@ -1389,7 +1427,8 @@ Section Common.
   Lemma all_factsA : forall n,
     match n with NExit _ => False | _ => True end ->
     at_nodeA segs n RNG ms -> nsafeA NMAX n mo -> node_factsA_fo A RNG ms mo mo_ n.
-  Proof.
+  Proof using segs NMAX A RNG ms mo mo_ Hh Hminv MR INV FOK. ltac2:(PinC.pin_clear [@segs; @NMAX; @A; @RNG; @ms; @mo;
+    @mo_; @Hh; @Hminv; @MR; @INV; @FOK]).
     intros n Hne Hat Hsafe. destruct n; try contradiction.
     - refine (nonalloc_factsA_fo _ _ Hat _); [exact I | apply write_factsA; assumption].
     - refine (nonalloc_factsA_fo _ _ Hat _); [exact I | apply writev_factsA; assumption].
@@ -1453,8 +1492,8 @@ Lemma minvA_std_fds : forall mo,
   m_fds mo = [(Z_to_bv 64 0, FdChannel (Z_to_bv 64 0)); (Z_to_bv 64 1, FdChannel (Z_to_bv 64 1)); (Z_to_bv 64 2, FdChannel (Z_to_bv 64 2))] ->
   m_vm_materialized mo = [] ->
   sp_window_lo <= bv_unsigned (vm_init_sp (m_vmmaps mo)) <= sp_window_hi ->
-  (* c2 (statement change, APPENDED): Lib/Nodes minv ends with
-     m_channel_reader mo = true (minv_init takes it from in_channel_reader inp). *)
+  (* Lib/Nodes minv ends with m_channel_reader mo = true (minv_init takes it from
+     in_channel_reader inp). *)
   m_channel_reader mo = true ->
   minvA mo.
 Proof.
@@ -1493,3 +1532,5 @@ Proof.
   change (with_vm_backing (m_vm_lazy mo) (m_vm_materialized mo) (MX mo [])) with (MX (MX mo []) (m_vm_materialized mo)).
   rewrite MX_MX, MX_mat. reflexivity.
 Qed.
+
+Definition in_ranges (l : list (Z * Z)) (a : Z) : Prop := exists iv, In iv l /\ fst iv <= a < snd iv.

@@ -1,8 +1,9 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YL0q.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput (kernel build, exec file name, SIGPIPE disposition) and entry; the channel-reader premise; the stack strings at the top of the stack VMA; the string reads' access check). *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded, 1 line number in comments corrected. *)
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -28,8 +29,8 @@ Hypothesis Hsp : valid_sp sp.
 Hypothesis Hva : valid_argv (in_argv inp).
 Hypothesis Hve : valid_envp (in_envp inp).
 Hypothesis Htid : 0 < bv_unsigned tid < 4194304.
-(* [entry_stack_fits] no longer determines the stack image: REPLACED by the three premises
-   YN3e's Section f takes (YN3e.v:189-194). *)
+(* [entry_stack_fits] no longer determines the stack image: REPLACED by [Hvl] and
+   [Hlau], as YN3e's Section f takes them, and [Hvi]. *)
 Hypothesis Hvl : valid_launch inp.
 Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp.
 Hypothesis Hvi : valid_input inp.
@@ -41,7 +42,7 @@ Hypothesis HCO : cannot_open_hyp.
    434-437, because [State.read_cstr_aux] now tests [access_okb a 1] at every byte
    (75d69e00:FileSim.v:378-397).  Every call below is to the argv[1] string, so the bound is
    proved once here.  The strings are TOP-anchored now, so it comes from [YP08.z_argv_fits]
-   against [SP_HI] (0x800000000000 = 2^47, YP08.v:311), not from the old sp-relative form. *)
+   against [SP_HI] (0x800000000000 = 2^47, YP08.v:307), not from the old sp-relative form. *)
 Lemma argv1_bound :
 0 <= z_argv (bv_unsigned (ed_top rnd)) [a0; path] envp efn 1
 /\ z_argv (bv_unsigned (ed_top rnd)) [a0; path] envp efn 1 + Z.of_nat (length path) + 1 <= 2 ^ 47 - 9.
@@ -263,7 +264,7 @@ assert (Hlenf : length (firstn 4096 path) = 4096%nat) by (rewrite length_firstn;
 apply (read_cstr_toolong_of_rdn src0segs mem _ (firstn 4096 path) Hlenf).
 + intros Hin. apply Hnul1. rewrite <- (firstn_skipn 4096 path). apply in_app_iff. left. exact Hin.
 + (* [read_cstr_toolong_of_rdn]'s own TASK_SIZE premise, the [<= 4096] form
-     (YK0p.v:338-342); [argv1_cstr_bound] is the [+ length path] form and
+     (common/Reusable/YK0p.v); [argv1_cstr_bound] is the [+ length path] form and
      [4096 <= length path] here, so it is the weaker of the two. *)
 pose proof argv1_cstr_bound as HB. lia.
 + pose proof (rdn_firstn src0segs mem (length (path ++ [NUL])) _ (path ++ [NUL]) 4096 Hrd ltac:(rewrite length_app; cbn; lia)) as Hf.

@@ -17,7 +17,7 @@
    ARE in its caller-context form (arealloc_cf_rule_c_x at CTX; the realloc call hands the rule the chain [], so its
    trace is the singleton [list_push + 0xac], HCTX_lp_realloc) and TAIL as W_list_push_tail.lp_tail_stmt_x.
    pb_list_push and pb_list_push_g (Sections cAR / gAR) are their corollaries at ARx := ARi0, PST := [].
-   The room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record) and C3: the Sections take the room record RP; lp_spec_x's live bytes
+   The room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record) and C3: the Sections take the room record RP; lp_spec_x's live bytes
    are C3's peak over list_push's trace (lp_peak_grow / lp_peak_nogrow give each call's own premise), its room budget
    3 (grow) or 1 (lp_rk_eq) is spent as realloc's 2 and the tail's 1, and its peak-form counts give each call's count
    premise (lp_cnt_at at S; at the tail after realloc, S's counts plus the new vector, the old one gone). *)
@@ -61,7 +61,7 @@ Context {PI : PAImg fr_prog_listing}.
 #[local] Notation BASE := (@pa_val _ fr_prog_listing PI A_TEXT).
 Definition A_list_push : Z := AF_fr_list_push.
 Definition A_list_pushP : Z := BASE + A_list_push.
-(* ---- the room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record) and C3's peak premise: list_push's room budget, live bytes, counts ---- *)
+(* ---- the room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record) and C3's peak premise: list_push's room budget, live bytes, counts ---- *)
 (* lp_spec_x's room budget Z.to_nat (lp_cost MT_rk ..): 3 when the vector grows (realloc, then malloc), else 1 *)
 Lemma lp_rk_eq : forall l n, Z.to_nat (lp_cost MT_rk l n) = ((if lp_grow l then 2 else 0) + 1)%nat.
 Proof. intros l n. unfold lp_cost. destruct (lp_grow l); reflexivity. Qed.
@@ -102,7 +102,7 @@ Hypothesis LAWS : AR_laws_x SEGS B ARx hl.
 Hypothesis HP0 : forall ly S Hp W mem md, ARx ly S Hp W mem md -> Hp = [].
 Hypothesis TL : PALib B.
 Variable MT : ameter_ops.
-(* the room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record): the room invariant and the live counts, as W_contract_x.v Section w2 *)
+(* the room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record): the room invariant and the live counts, as W_contract_x.v Section w2 *)
 Variable RP : roomp.
 Hypothesis MLAW : ameter_laws MT.
 Variable MMAX : Z.
@@ -722,7 +722,7 @@ eapply (TAIL W ly S Hp regs mem md LA SRC l lines x q k W2 ly2 S2 Hp2 (ms_regs m
   + destruct Hvec as [[_ Hv] | (_ & Hin & _)]; [exact (Hv0 Hv)|].
     exact (blk_img_x SEGS B ARx LAWS ly S Hp W memc mdc _ _ a HARc Hin Hb Hi).
 Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0, 3, 4): the walk at a world relation R, stated as W_contract_xR.lp_spec_xR
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0, 3, 4): the walk at a world relation R, stated as W_contract_xR.lp_spec_xR
    (journal ajournal_gx_xR R, step relation SRrG SEGS R, post lp_post_xR R).  The runs are the G runs
    (W_journal_x.paj_run_x_xG / paj_run_to_x_xG), the branches W_kit.paj_branch_xR.  The realloc call goes through the
    realloc rule at R (arealloc_cf_rule_c_xR at CTX): its call-boundary premise RO at the call memory comes from the call
@@ -1610,7 +1610,7 @@ Variable CTX_M : list (list Z).
 Hypothesis AMA : amalloc_cf_rule_c_x SEGS B PST ARx MT MMAX RP CTX_M.
 Hypothesis AMEMCPY : aintrin_realizes_x SEGS B ARx OCpy (SIGMA WS_asan_memcpy).
 Hypothesis HCTX_lp_malloc : In [BASE + AF_fr_list_push + 0xd0] CTX_M.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0, 4): list_push's G-generic form at a world relation R (W_contract_xR.lp_spec_g_xR):
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0, 4): list_push's G-generic form at a world relation R (W_contract_xR.lp_spec_g_xR):
    pb_list_push_xR with TAIL_R discharged by W_lp_tail.pb_lp_tail_xR; the realloc rule at R at CTX_R, the malloc rule at
    R at CTX_M, their call-boundary premise from RO_ARx and realloc's hull admission from HA_call;
    __asan_memcpy stays the strict AMEMCPY.  pb_list_push_g_x keeps its strict proof. *)

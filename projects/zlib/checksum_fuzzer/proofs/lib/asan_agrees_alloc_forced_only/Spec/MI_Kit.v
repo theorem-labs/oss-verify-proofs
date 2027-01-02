@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 33 section lemmas. *)
 From Stdlib Require Import ZArith NArith List Bool Lia.
 From stdpp Require Import gmap.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl.
@@ -10,6 +12,8 @@ Import ListNotations.
 Local Open Scope Z_scope.
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Lemma aptr_eqb_refl (a : aptr) : aptr_eqb a a = true.
 Proof. unfold aptr_eqb. rewrite N.eqb_refl, Z.eqb_refl. reflexivity. Qed.
 
@@ -900,45 +904,77 @@ Ltac by_strip H :=
 Section LAYOUT_FIELDS.
   Ltac lay lem := intros; pose proof lem as H; cbn [strip] in H;
     match goal with |- ?F _ = _ => apply (f_equal F) in H; cbn in H; exact H end.
-  Lemma s_ctx_zero_hdrs p size i cnt st : s_ctx (zero_hdrs p size i cnt st) = s_ctx st. Proof. lay (strip_zero_hdrs p size i cnt st). Qed.
-  Lemma s_regions_zero_hdrs p size i cnt st : s_regions (zero_hdrs p size i cnt st) = s_regions st. Proof. lay (strip_zero_hdrs p size i cnt st). Qed.
-  Lemma s_next_rid_zero_hdrs p size i cnt st : s_next_rid (zero_hdrs p size i cnt st) = s_next_rid st. Proof. lay (strip_zero_hdrs p size i cnt st). Qed.
-  Lemma s_metas_zero_hdrs p size i cnt st : s_metas (zero_hdrs p size i cnt st) = s_metas st. Proof. lay (strip_zero_hdrs p size i cnt st). Qed.
-  Lemma s_areas_zero_hdrs p size i cnt st : s_areas (zero_hdrs p size i cnt st) = s_areas st. Proof. lay (strip_zero_hdrs p size i cnt st). Qed.
-  Lemma s_groups_zero_hdrs p size i cnt st : s_groups (zero_hdrs p size i cnt st) = s_groups st. Proof. lay (strip_zero_hdrs p size i cnt st). Qed.
-  Lemma s_slots_zero_hdrs p size i cnt st : s_slots (zero_hdrs p size i cnt st) = s_slots st. Proof. lay (strip_zero_hdrs p size i cnt st). Qed.
-  Lemma s_secret_zero_hdrs p size i cnt st : s_secret (zero_hdrs p size i cnt st) = s_secret st. Proof. lay (strip_zero_hdrs p size i cnt st). Qed.
-  Lemma s_reserved_zero_hdrs p size i cnt st : s_reserved (zero_hdrs p size i cnt st) = s_reserved st. Proof. lay (strip_zero_hdrs p size i cnt st). Qed.
-  Lemma s_atop_zero_hdrs p size i cnt st : s_atop (zero_hdrs p size i cnt st) = s_atop st. Proof. lay (strip_zero_hdrs p size i cnt st). Qed.
+  Lemma s_ctx_zero_hdrs p size i cnt st : s_ctx (zero_hdrs p size i cnt st) = s_ctx st. Proof using .
+    ltac2:(PinC.pin_clear []). lay (strip_zero_hdrs p size i cnt st). Qed.
+  Lemma s_regions_zero_hdrs p size i cnt st : s_regions (zero_hdrs p size i cnt st) = s_regions st. Proof using .
+    ltac2:(PinC.pin_clear []). lay (strip_zero_hdrs p size i cnt st). Qed.
+  Lemma s_next_rid_zero_hdrs p size i cnt st : s_next_rid (zero_hdrs p size i cnt st) = s_next_rid st. Proof using .
+    ltac2:(PinC.pin_clear []). lay (strip_zero_hdrs p size i cnt st). Qed.
+  Lemma s_metas_zero_hdrs p size i cnt st : s_metas (zero_hdrs p size i cnt st) = s_metas st. Proof using .
+    ltac2:(PinC.pin_clear []). lay (strip_zero_hdrs p size i cnt st). Qed.
+  Lemma s_areas_zero_hdrs p size i cnt st : s_areas (zero_hdrs p size i cnt st) = s_areas st. Proof using .
+    ltac2:(PinC.pin_clear []). lay (strip_zero_hdrs p size i cnt st). Qed.
+  Lemma s_groups_zero_hdrs p size i cnt st : s_groups (zero_hdrs p size i cnt st) = s_groups st. Proof using .
+    ltac2:(PinC.pin_clear []). lay (strip_zero_hdrs p size i cnt st). Qed.
+  Lemma s_slots_zero_hdrs p size i cnt st : s_slots (zero_hdrs p size i cnt st) = s_slots st. Proof using .
+    ltac2:(PinC.pin_clear []). lay (strip_zero_hdrs p size i cnt st). Qed.
+  Lemma s_secret_zero_hdrs p size i cnt st : s_secret (zero_hdrs p size i cnt st) = s_secret st. Proof using .
+    ltac2:(PinC.pin_clear []). lay (strip_zero_hdrs p size i cnt st). Qed.
+  Lemma s_reserved_zero_hdrs p size i cnt st : s_reserved (zero_hdrs p size i cnt st) = s_reserved st. Proof using .
+    ltac2:(PinC.pin_clear []). lay (strip_zero_hdrs p size i cnt st). Qed.
+  Lemma s_atop_zero_hdrs p size i cnt st : s_atop (zero_hdrs p size i cnt st) = s_atop st. Proof using .
+    ltac2:(PinC.pin_clear []). lay (strip_zero_hdrs p size i cnt st). Qed.
   Lemma s_tick_zero_hdrs p size i cnt st : s_tick (zero_hdrs p size i cnt st) = s_tick st.
-  Proof. revert i st; induction cnt; intros; cbn [zero_hdrs]; [reflexivity|]. rewrite IHcnt. reflexivity. Qed.
+  Proof using . ltac2:(PinC.pin_clear []). revert i st; induction cnt; intros; cbn [zero_hdrs]; [reflexivity|]. rewrite
+    IHcnt. reflexivity. Qed.
 
-  Lemma s_ctx_enframe_at st g idx n off : s_ctx (fst (enframe_at st g idx n off)) = s_ctx st. Proof. lay (strip_enframe_at st g idx n off). Qed.
-  Lemma s_regions_enframe_at st g idx n off : s_regions (fst (enframe_at st g idx n off)) = s_regions st. Proof. lay (strip_enframe_at st g idx n off). Qed.
-  Lemma s_next_rid_enframe_at st g idx n off : s_next_rid (fst (enframe_at st g idx n off)) = s_next_rid st. Proof. lay (strip_enframe_at st g idx n off). Qed.
-  Lemma s_metas_enframe_at st g idx n off : s_metas (fst (enframe_at st g idx n off)) = s_metas st. Proof. lay (strip_enframe_at st g idx n off). Qed.
-  Lemma s_areas_enframe_at st g idx n off : s_areas (fst (enframe_at st g idx n off)) = s_areas st. Proof. lay (strip_enframe_at st g idx n off). Qed.
-  Lemma s_groups_enframe_at st g idx n off : s_groups (fst (enframe_at st g idx n off)) = s_groups st. Proof. lay (strip_enframe_at st g idx n off). Qed.
-  Lemma s_slots_enframe_at st g idx n off : s_slots (fst (enframe_at st g idx n off)) = s_slots st. Proof. lay (strip_enframe_at st g idx n off). Qed.
-  Lemma s_secret_enframe_at st g idx n off : s_secret (fst (enframe_at st g idx n off)) = s_secret st. Proof. lay (strip_enframe_at st g idx n off). Qed.
-  Lemma s_reserved_enframe_at st g idx n off : s_reserved (fst (enframe_at st g idx n off)) = s_reserved st. Proof. lay (strip_enframe_at st g idx n off). Qed.
-  Lemma s_atop_enframe_at st g idx n off : s_atop (fst (enframe_at st g idx n off)) = s_atop st. Proof. lay (strip_enframe_at st g idx n off). Qed.
+  Lemma s_ctx_enframe_at st g idx n off : s_ctx (fst (enframe_at st g idx n off)) = s_ctx st. Proof using .
+    ltac2:(PinC.pin_clear []). lay (strip_enframe_at st g idx n off). Qed.
+  Lemma s_regions_enframe_at st g idx n off : s_regions (fst (enframe_at st g idx n off)) = s_regions st. Proof using .
+    ltac2:(PinC.pin_clear []). lay (strip_enframe_at st g idx n off). Qed.
+  Lemma s_next_rid_enframe_at st g idx n off : s_next_rid (fst (enframe_at st g idx n off)) = s_next_rid st. Proof using
+    . ltac2:(PinC.pin_clear []). lay (strip_enframe_at st g idx n off). Qed.
+  Lemma s_metas_enframe_at st g idx n off : s_metas (fst (enframe_at st g idx n off)) = s_metas st. Proof using .
+    ltac2:(PinC.pin_clear []). lay (strip_enframe_at st g idx n off). Qed.
+  Lemma s_areas_enframe_at st g idx n off : s_areas (fst (enframe_at st g idx n off)) = s_areas st. Proof using .
+    ltac2:(PinC.pin_clear []). lay (strip_enframe_at st g idx n off). Qed.
+  Lemma s_groups_enframe_at st g idx n off : s_groups (fst (enframe_at st g idx n off)) = s_groups st. Proof using .
+    ltac2:(PinC.pin_clear []). lay (strip_enframe_at st g idx n off). Qed.
+  Lemma s_slots_enframe_at st g idx n off : s_slots (fst (enframe_at st g idx n off)) = s_slots st. Proof using .
+    ltac2:(PinC.pin_clear []). lay (strip_enframe_at st g idx n off). Qed.
+  Lemma s_secret_enframe_at st g idx n off : s_secret (fst (enframe_at st g idx n off)) = s_secret st. Proof using .
+    ltac2:(PinC.pin_clear []). lay (strip_enframe_at st g idx n off). Qed.
+  Lemma s_reserved_enframe_at st g idx n off : s_reserved (fst (enframe_at st g idx n off)) = s_reserved st. Proof using
+    . ltac2:(PinC.pin_clear []). lay (strip_enframe_at st g idx n off). Qed.
+  Lemma s_atop_enframe_at st g idx n off : s_atop (fst (enframe_at st g idx n off)) = s_atop st. Proof using .
+    ltac2:(PinC.pin_clear []). lay (strip_enframe_at st g idx n off). Qed.
   Lemma s_tick_enframe_at st g idx n off : s_tick (fst (enframe_at st g idx n off)) = s_tick st.
-  Proof. unfold enframe_at. destruct (negb (off =? 0)); cbn -[set_size wr8 wr16 Z.add Z.sub Z.mul Z.div get_stride];
+  Proof using . ltac2:(PinC.pin_clear []). unfold enframe_at. destruct (negb (off =? 0)); cbn -[set_size wr8 wr16 Z.add
+    Z.sub Z.mul Z.div get_stride];
     unfold set_size; destruct (5 <=? _); destruct (negb _); reflexivity. Qed.
 
-  Lemma s_ctx_nest_layout st g idx j size cnt : s_ctx (nest_layout st g idx j size cnt) = s_ctx st. Proof. lay (strip_nest_layout st g idx j size cnt). Qed.
-  Lemma s_regions_nest_layout st g idx j size cnt : s_regions (nest_layout st g idx j size cnt) = s_regions st. Proof. lay (strip_nest_layout st g idx j size cnt). Qed.
-  Lemma s_next_rid_nest_layout st g idx j size cnt : s_next_rid (nest_layout st g idx j size cnt) = s_next_rid st. Proof. lay (strip_nest_layout st g idx j size cnt). Qed.
-  Lemma s_metas_nest_layout st g idx j size cnt : s_metas (nest_layout st g idx j size cnt) = s_metas st. Proof. lay (strip_nest_layout st g idx j size cnt). Qed.
-  Lemma s_areas_nest_layout st g idx j size cnt : s_areas (nest_layout st g idx j size cnt) = s_areas st. Proof. lay (strip_nest_layout st g idx j size cnt). Qed.
-  Lemma s_groups_nest_layout st g idx j size cnt : s_groups (nest_layout st g idx j size cnt) = s_groups st. Proof. lay (strip_nest_layout st g idx j size cnt). Qed.
-  Lemma s_slots_nest_layout st g idx j size cnt : s_slots (nest_layout st g idx j size cnt) = s_slots st. Proof. lay (strip_nest_layout st g idx j size cnt). Qed.
-  Lemma s_secret_nest_layout st g idx j size cnt : s_secret (nest_layout st g idx j size cnt) = s_secret st. Proof. lay (strip_nest_layout st g idx j size cnt). Qed.
-  Lemma s_reserved_nest_layout st g idx j size cnt : s_reserved (nest_layout st g idx j size cnt) = s_reserved st. Proof. lay (strip_nest_layout st g idx j size cnt). Qed.
-  Lemma s_atop_nest_layout st g idx j size cnt : s_atop (nest_layout st g idx j size cnt) = s_atop st. Proof. lay (strip_nest_layout st g idx j size cnt). Qed.
+  Lemma s_ctx_nest_layout st g idx j size cnt : s_ctx (nest_layout st g idx j size cnt) = s_ctx st. Proof using .
+    ltac2:(PinC.pin_clear []). lay (strip_nest_layout st g idx j size cnt). Qed.
+  Lemma s_regions_nest_layout st g idx j size cnt : s_regions (nest_layout st g idx j size cnt) = s_regions st.
+    Proof using . ltac2:(PinC.pin_clear []). lay (strip_nest_layout st g idx j size cnt). Qed.
+  Lemma s_next_rid_nest_layout st g idx j size cnt : s_next_rid (nest_layout st g idx j size cnt) = s_next_rid st.
+    Proof using . ltac2:(PinC.pin_clear []). lay (strip_nest_layout st g idx j size cnt). Qed.
+  Lemma s_metas_nest_layout st g idx j size cnt : s_metas (nest_layout st g idx j size cnt) = s_metas st. Proof using .
+    ltac2:(PinC.pin_clear []). lay (strip_nest_layout st g idx j size cnt). Qed.
+  Lemma s_areas_nest_layout st g idx j size cnt : s_areas (nest_layout st g idx j size cnt) = s_areas st. Proof using .
+    ltac2:(PinC.pin_clear []). lay (strip_nest_layout st g idx j size cnt). Qed.
+  Lemma s_groups_nest_layout st g idx j size cnt : s_groups (nest_layout st g idx j size cnt) = s_groups st. Proof using
+    . ltac2:(PinC.pin_clear []). lay (strip_nest_layout st g idx j size cnt). Qed.
+  Lemma s_slots_nest_layout st g idx j size cnt : s_slots (nest_layout st g idx j size cnt) = s_slots st. Proof using .
+    ltac2:(PinC.pin_clear []). lay (strip_nest_layout st g idx j size cnt). Qed.
+  Lemma s_secret_nest_layout st g idx j size cnt : s_secret (nest_layout st g idx j size cnt) = s_secret st. Proof using
+    . ltac2:(PinC.pin_clear []). lay (strip_nest_layout st g idx j size cnt). Qed.
+  Lemma s_reserved_nest_layout st g idx j size cnt : s_reserved (nest_layout st g idx j size cnt) = s_reserved st.
+    Proof using . ltac2:(PinC.pin_clear []). lay (strip_nest_layout st g idx j size cnt). Qed.
+  Lemma s_atop_nest_layout st g idx j size cnt : s_atop (nest_layout st g idx j size cnt) = s_atop st. Proof using .
+    ltac2:(PinC.pin_clear []). lay (strip_nest_layout st g idx j size cnt). Qed.
   Lemma s_tick_nest_layout st g idx j size cnt : s_tick (nest_layout st g idx j size cnt) = s_tick st.
-  Proof. unfold nest_layout. destruct (enframe_at st g idx _ 0) as [st1 p] eqn:E.
+  Proof using . ltac2:(PinC.pin_clear []). unfold nest_layout. destruct (enframe_at st g idx _ 0) as [st1 p] eqn:E.
     rewrite s_tick_zero_hdrs. cbn. pose proof (s_tick_enframe_at st g idx (UNIT * size_class j - IB) 0) as H. rewrite E in H. exact H. Qed.
 End LAYOUT_FIELDS.
 #[export] Hint Rewrite s_ctx_zero_hdrs s_regions_zero_hdrs s_next_rid_zero_hdrs s_metas_zero_hdrs s_areas_zero_hdrs s_groups_zero_hdrs s_slots_zero_hdrs s_secret_zero_hdrs s_reserved_zero_hdrs s_atop_zero_hdrs s_tick_zero_hdrs

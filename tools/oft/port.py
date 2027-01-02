@@ -339,10 +339,16 @@ def _not_resumable(root, worktree, tip):
     return None
 
 
+def _generated(rel):
+    """Whether a merge settles a conflict in rel by taking the other side: a generated file (paths.is_gen), or an opam
+    file of an older tree (nsrename.opam_file), which port-branch drops and the generator no longer writes."""
+    return paths.is_gen(rel) or nsrename.opam_file(rel)
+
+
 def _merge(worktree, rev, what, branch, again, out):
-    """Merge rev into worktree's HEAD and commit the merge; True when it is committed.  A conflict in a file
-    paths.is_gen calls generated takes rev's side, since step 4 renders it again; any other conflict, or a merge git
-    does not start, is left to the branch's owner, printed with `again`, the command that carries on: then False."""
+    """Merge rev into worktree's HEAD and commit the merge; True when it is committed.  A conflict in a generated
+    file (_generated) takes rev's side, since step 4 renders it again; any other conflict, or a merge git does not
+    start, is left to the branch's owner, printed with `again`, the command that carries on: then False."""
     r = _git(worktree, "merge", "--no-edit", "-q", rev, ok=range(256))
     if r.returncode == 0:
         return True
@@ -351,7 +357,7 @@ def _merge(worktree, rev, what, branch, again, out):
         if rec:
             meta, rel = rec.split("\t", 1)
             stages.setdefault(rel, set()).add(meta.split()[2])
-    hand = sorted(rel for rel in stages if not paths.is_gen(rel))
+    hand = sorted(rel for rel in stages if not _generated(rel))
     for rel in sorted(set(stages) - set(hand)):
         if "3" in stages[rel]:
             _git(worktree, "checkout", "--theirs", "--", rel)
@@ -407,8 +413,8 @@ def _own_python(root, args, input=None):
 
 
 def offers_skip_shared(root):
-    """True when root's own tools take `oft generate --skip-shared` (the shared generated files are rendered
-    after each merge, never in a pull request): their `generate --help` lists it as an option (SKIP_SHARED_OPTION).
+    """True when root's own tools take `oft generate --skip-shared` (no pull request carries the shared generated
+    files): their `generate --help` lists it as an option (SKIP_SHARED_OPTION).
     port-branch's step 4 and `oft revisions --write-revisions` (revisions.render_command) read the flag this one way."""
     usage = _own_python(root, ["-m", "oft", "--root", os.path.abspath(root), "generate", "--help"]).stdout
     return SKIP_SHARED_OPTION.search(usage.decode("utf-8", "replace")) is not None
@@ -426,9 +432,9 @@ def _render(worktree, skip_shared, out):
 
 def _restore_shared(worktree, onto):
     """Give each shared generated file that differs from onto's (paths.is_shared of the worktree's own tools, which
-    take --skip-shared) onto's version, and remove those onto lacks: the line renders them after each merge and lint's
-    paths rule refuses a pull request that changes one, while an old-layout branch committed its own
-    renders of them.  None when done, else what the tools printed when they could not name the shared files."""
+    take --skip-shared) onto's version, and remove those onto lacks: lint's paths rule refuses a pull request that
+    adds or changes one, while an old-layout branch committed its own renders of them.  None when done, else what the
+    tools printed when they could not name the shared files."""
     rec = _git(worktree, "diff", "--no-renames", "--name-status", "-z", onto, "--").stdout.split(b"\0")
     status = dict(zip(rec[1::2], rec[0::2]))            # path: its status against onto (A: onto lacks it)
     if not status:
@@ -463,10 +469,6 @@ class _Namespace(object):
             got["release.yaml"] = nsrename.set_release_names(got["release.yaml"].decode("utf-8"), self.new,
                                                              self.new_stem).encode("utf-8")
         return got
-
-    def generated_away(self, rel):
-        """Whether rel is an opam file of the old stem: NC removed them all, and the render writes the new ones."""
-        return nsrename._old_opam(rel, self.old_stem)
 
 
 def _blob_id(data):
@@ -510,15 +512,16 @@ def _tree_with(repo, commit, files, removed):
 
 
 def _namespace_problems(repo, ns, b1, pc, changed, fresh):
-    """Step Q4: (path, why) of each path outside the generated files where the port commit pc is not NC's tree with the
-    branch's change renamed (fresh: Q2's {path: B1's blob renamed}), or where NC changes a path the branch changed by
-    more than the rename (the port takes the branch's version of such a path, so the rest of NC's change to it would be
-    lost).  A file the rename leaves alone (nsrename.EXEMPT) renames to itself, so NC must leave it as NC's parent has
-    it, and the port must hold the branch's."""
+    """Step Q4: (path, why) of each path outside the generated files and the opam files (nsrename.opam_file, which the
+    port drops) where the port commit pc is not NC's tree with the branch's change renamed (fresh: Q2's {path: B1's
+    blob renamed}), or where NC changes a path the branch changed by more than the rename (the port takes the branch's
+    version of such a path, so the rest of NC's change to it would be lost).  A file the rename leaves alone
+    (nsrename.EXEMPT) renames to itself, so NC must leave it as NC's parent has it, and the port must hold the
+    branch's."""
     np_files, b1_files = _ls_tree(repo, ns.np), _ls_tree(repo, b1)
     nc_files, pc_files = _ls_tree(repo, ns.nc), _ls_tree(repo, pc)
     touched = set(changed)
-    hand = sorted(rel for rel in touched if not paths.is_gen(rel))
+    hand = sorted(rel for rel in touched if not paths.is_gen(rel) and not nsrename.opam_file(rel))
     try:
         np_fresh = ns.rename(repo, ns.np, [rel for rel in hand if rel in np_files])
     except nsrename.Error as e:
@@ -557,13 +560,14 @@ def _port_namespace(worktree, name, ns, again, out):
 
     start = _out(worktree, "rev-parse", "HEAD")
     if _is_ancestor(worktree, ns.nc, start):
-        # Q0: the branch is past the rename; the files it changed since may still name the old namespace
+        # Q0: the branch is past the rename; the files it changed since may still name the old namespace, and an opam
+        # file among them has no place in the renamed tree
         since = _out(worktree, "merge-base", ns.nc, start)
         now = _ls_tree(worktree, start)
-        rels = [rel for rel in _changed(worktree, since, start) if rel in now]
-        away = [rel for rel in rels if ns.generated_away(rel)]
+        changed = [rel for rel in _changed(worktree, since, start) if rel in now]
+        opam = [rel for rel in changed if nsrename.opam_file(rel)]
         try:
-            fresh = ns.rename(worktree, start, [rel for rel in rels if rel not in away])
+            fresh = ns.rename(worktree, start, [rel for rel in changed if rel not in opam])
         except nsrename.Error as e:
             return refused(e)
         for rel, data in fresh.items():
@@ -571,15 +575,17 @@ def _port_namespace(worktree, name, ns, again, out):
                 with open(os.path.join(worktree, rel), "wb") as fh:
                     fh.write(data)
                 _git(worktree, "add", "--", rel)
-        if away:
-            _git(worktree, "rm", "-q", "-f", "--pathspec-from-file=-", "--pathspec-file-nul",
-                 input=b"\0".join(rel.encode("utf-8", "surrogateescape") for rel in away))
         if _git(worktree, "diff", "--cached", "--quiet", ok=(0, 1)).returncode == 1:
             _git(worktree, "commit", "-q", "-m", "oft port-branch: the old namespace in files added after the rename")
             say("oft port-branch: %s already holds %s; renamed the old namespace in the files it changed since"
                 % (name, ns.nc))
         else:
             say("oft port-branch: %s already holds %s" % (name, ns.nc))
+        if opam:
+            _git(worktree, "rm", "-q", "-f", "--", *opam)
+            _git(worktree, "commit", "-q", "-m", "oft port-branch: the opam files added after the rename (a release "
+                                                 "ships none)")
+            say("oft port-branch: dropped %d opam file(s) the branch changed since" % len(opam))
         return 0
     # Q1: the base the rename was made from
     if not _is_ancestor(worktree, ns.np, start) and not _merge(worktree, ns.np, "%s^1 (%s)" % (ns.nc, ns.np), name,
@@ -589,7 +595,7 @@ def _port_namespace(worktree, name, ns, again, out):
     # Q2: NC's tree with each path the branch changed taken from the branch, renamed
     changed = _changed(worktree, ns.np, b1)
     b1_files = _ls_tree(worktree, b1)
-    kept = [rel for rel in changed if rel in b1_files and not ns.generated_away(rel)]
+    kept = [rel for rel in changed if rel in b1_files and not nsrename.opam_file(rel)]
     try:
         fresh = ns.rename(worktree, b1, kept)
     except nsrename.Error as e:
@@ -625,15 +631,15 @@ def port_branch(root, branch, worktree, layout_commit=None, namespace_commit=Non
       3. LC..C must be LC^1..B1 with every path through layout.canonical (status, modes and object ids), else 4;
       Q0. a branch that already holds NC: the files it changed since its merge base with NC renamed (rename_paths of
          nsrename) and committed as "oft port-branch: the old namespace in files added after the rename" when anything
-         changed; then step 4;
+         changed, and each opam file (nsrename.opam_file) among them removed, not renamed; then step 4;
       Q1. unless NC's parent is in the branch, merge it (conflicts as in 1);
       Q2. the port tree: NC's tree with each path the merged commit B1 changes against NC's parent taken from B1 and
-         renamed (rename_paths; release.yaml also gets NC's names; an opam file of the old stem, or a path B1
-         deleted, is removed); no whole-tree rename runs; a file the rename refuses stops with 3, each printed;
+         renamed (rename_paths; release.yaml also gets NC's names; a path B1 deleted is removed, and so is an opam
+         file: a release ships none); no whole-tree rename runs; a file the rename refuses stops with 3, each printed;
       Q3. the port commit PC, with parents B1 and NC;
-      Q4. outside the generated files, PC holds NC's blob of every path the branch did not change, and the rename of
-         B1's blob of every path it did; and NC changes no path the branch changed by more than the rename (the port
-         would drop the rest of that change); else 4, naming each path;
+      Q4. outside the generated files and the opam files, PC holds NC's blob of every path the branch did not change,
+         and the rename of B1's blob of every path it did; and NC changes no path the branch changed by more than the
+         rename (the port would drop the rest of that change); else 4, naming each path;
       4. the port checked out, onto merged (conflicts as in 1), the generated files rendered again by the worktree's
          own tools (`./oft generate`, with --skip-shared when those tools take it, and then each shared generated file
          set to onto's version, or removed where onto has none) and committed as "oft generate after port-branch" when

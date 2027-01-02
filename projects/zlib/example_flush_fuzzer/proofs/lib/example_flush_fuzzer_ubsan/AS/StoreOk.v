@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK1b.v at , lines 6-8, 11-90, 99-101, 108-110, 112-312, 319-338. *)
+(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK1b.v at theorem-labs/oss-verify-proofs@c5665593c2d8, lines 6-8, 11-90, 99-101, 108-110, 112-312, 319-338. *)
+(* Modified by Theorem Labs, 2027-01: 9 lemmas that no proof uses are taken out; files that nothing here uses are no
+   longer loaded; comments are brought up to date. *)
 (** * StoreOk — discharging the machine-store bound
 
     [RiscvSemantics.store_ok segs m a n] is the premise every machine
@@ -11,7 +13,7 @@
     why an unbounded store made [strong_universal] falsifiable).
 
     Proofs never unfold it.  Every store site in the examples is one of
-    three shapes, and this file turns each into a one-line side
+    three shapes, and this file turns the first two into a one-line side
     condition:
 
     - the STACK: an address in the RLIMIT_STACK window
@@ -23,9 +25,7 @@
       single-grant spelling the examples actually carry;
     - .data/.bss: an address in a WRITABLE segment, where [wview] falls
       through to the segment image whatever the overlay holds.  The
-      per-byte condition is decidable, and is exactly [StreamSim.wseg_ok],
-      so an image settles its whole rw- window once by [vm_compute] and
-      every store inside it costs two [lia]s — [store_ok_window].
+      per-byte condition is decidable, and is exactly [StreamSim.wseg_ok].
 
     On top of that: anywhere the proof has ALREADY stored, or that a
     syscall wrote, the overlay only grows, so an earlier [store_ok]
@@ -48,10 +48,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 (* [StreamSim] for [wseg_ok], the decidable "this concrete range is in a
    writable segment and its bytes are present" check the images already use
    for read buffers — reused here for .data/.bss store targets. *)
-(* [Footprint] for the [region]/[covers] vocabulary the buffer lemmas at
-   the bottom re-use, so a binary's arena is named ONCE and both its
-   stores and its read buffers are discharged against the same region. *)
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.AS Require Import PropExec CatExec StepTac StreamSim AllocSim Footprint.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.AS Require Import PropExec CatExec StepTac StreamSim AllocSim.
 Import ListNotations.
 Local Open Scope Z_scope.
 
@@ -203,8 +200,8 @@ Qed.
 
 (** How low the window reaches for ANY admissible launch, counted from
     [sp].  Linux counts RLIMIT_STACK from the stack VMA's end
-    [StackLayout.ed_top] (mm/vma.c, [expand_downwards], Linux v6.18.46,
-    commit ), so what is left below [sp] is the 8 MiB less
+    [StackLayout.ed_top] (mm/vma.c, [expand_downwards], Linux v6.18.46),
+    so what is left below [sp] is the 8 MiB less
     the block between [sp] and that end.  [stack_window_reach] is an
     upper bound on that block plus the head room the other floor -- the
     guard gap above the mmap base -- costs; [stack_window_lo_valid]
@@ -214,9 +211,6 @@ Definition stack_window_reach : Z := 2244095.
 (** What is left of the 8 MiB below [sp] for every admissible launch:
     [stack_max_size - stack_window_reach] = 6144513 bytes. *)
 Definition stack_window_depth : Z := stack_max_size - stack_window_reach.
-
-Lemma stack_window_depth_val : stack_window_depth = 6144513.
-Proof. vm_compute. reflexivity. Qed.
 
 (** [mmap_base] page-aligns what it returns, and every number it
     subtracts from [STACK_TOP] is already a multiple of the page size,
@@ -239,8 +233,7 @@ Qed.
     ([State.stack_guard_gap_bytes_bounds]) and [STACK_TOP / 6 * 5] is
     117281240296105.  What is left is the kernel's own
     [gap = RLIMIT_STACK + stack_guard_gap (+ STACK_RND_MASK << PAGE_SHIFT)],
-    floored at MIN_GAP (mm/util.c, [mmap_base], Linux v6.18.46, commit
-    ). *)
+    floored at MIN_GAP (mm/util.c, [mmap_base], Linux v6.18.46). *)
 Lemma mmap_gap_sv48 : forall kb,
   mmap_gap Sv48 kb
   = (let g := (stack_max_size + (stack_guard_gap_bytes kb
@@ -298,23 +291,8 @@ Proof.
     apply H4096.
 Qed.
 
-(** The window never reaches below [sp - stack_max_size], the
-    image-independent line [MemSplit.win_lo] splits the overlay at:
-    RLIMIT_STACK is counted from [ed_top], which is at or above [sp]. *)
-Lemma stack_window_lo_ge_sp : forall inp (sp brk0 mbase : word) draw,
-  entry_launch_ok_va Sv48 (mkEntry sp brk0 mbase draw) inp ->
-  (bv_unsigned sp - stack_max_size
-   <= stack_window_lo (in_kernel inp) mbase draw)%Z.
-Proof.
-  intros inp sp brk0 mbase draw (_ & Hsp & _).
-  pose proof (launch_sp_le_top inp (ed_top draw) sp Hsp).
-  unfold stack_window_lo.
-  apply Z.le_trans with (bv_unsigned (ed_top draw) - stack_max_size)%Z;
-    [lia | apply Z.le_max_l].
-Qed.
-
 (** The other floor of the window: the guard gap above the mmap base.
-    [mmap_base] (mm/util.c, Linux v6.18.46, commit ) puts
+    [mmap_base] (mm/util.c, Linux v6.18.46) puts
     the base at [STACK_TOP - gap - rnd] with [gap] at least
     [RLIMIT_STACK + stack_guard_gap] -- and, under PF_RANDOMIZE, at
     least [STACK_RND_MASK << PAGE_SHIFT] more -- so the base PLUS its
@@ -452,132 +430,11 @@ Proof.
   intros segs m b l Hnw a n Hlo Hhi. apply store_ok_zmem; lia.
 Qed.
 
-(** A page-rounded physical grant is also a writable grant for any logical
-    prefix at the same base.  [brk] accounts for the prefix in its live-byte
-    budget while the kernel maps the enclosing pages. *)
-Lemma store_grant_zmem_prefix : forall segs m b logical physical,
-  (bv_unsigned logical <= bv_unsigned physical)%Z ->
-  (bv_unsigned b + bv_unsigned physical <= 2 ^ 64)%Z ->
-  store_grant_ok segs (zmem m b physical) b logical.
-Proof.
-  intros segs m b logical physical Hle Hnw a n Hlo Hhi.
-  apply store_ok_zmem; lia.
-Qed.
-
 Lemma store_grant_mono : forall segs m m' b l,
   mem_grows m m' -> store_grant_ok segs m b l -> store_grant_ok segs m' b l.
 Proof.
   intros segs m m' b l Hg H a n Hlo Hhi.
   eapply store_ok_mono; [exact Hg|]. apply H; assumption.
-Qed.
-
-(** ** Writable segments
-
-    A store into .data/.bss needs no overlay entry at all: [wview]
-    falls through to the segment.  Stated per byte so the caller can
-    reuse whatever segment-bound facts it already [vm_compute]d. *)
-Lemma store_ok_seg_writable : forall segs m a n,
-  bv_unsigned a + Z.of_nat n <= 2 ^ 64 ->
-  (forall x : word,
-      bv_unsigned a <= bv_unsigned x < bv_unsigned a + Z.of_nat n ->
-      exists seg,
-        find_segment segs (bv_unsigned x) 1 = Some seg /\
-        seg_writable seg = true /\
-        segment_byte_at (seg_bytes seg)
-                    (Z.to_N (bv_unsigned x - Z.of_N (seg_base seg))) <> None) ->
-  store_ok segs m a n = true.
-Proof.
-  intros segs m a n Hnw Hall.
-  apply store_ok_of_all; [exact Hnw|].
-  intros x Hx. unfold wview.
-  destruct (m x) as [b|]; [discriminate|].
-  destruct (Hall x Hx) as [seg [Hfind [Hw Hb]]].
-  rewrite Hfind, Hw. exact Hb.
-Qed.
-
-(** *** …decided once per image, for a whole window
-
-    [store_ok_seg_writable] is stated per byte, which is awkward for a
-    SYMBOLIC target such as [buf + i]: [find_segment] cannot be
-    computed on an open address.  [StreamSim.wseg_ok] decides exactly
-    the same per-byte condition on a CONCRETE range, so an image proves
-    its writable window good once by [vm_compute] and every store site
-    inside it becomes two [lia]s.  Nothing here mentions the overlay:
-    the segment fallback is what carries the window, so the fact holds
-    for every memory the proof ever reaches. *)
-Lemma store_ok_wseg : forall segs m a n,
-  wseg_ok segs a n = true -> store_ok segs m a n = true.
-Proof.
-  intros segs m a n; revert a m; induction n as [|n IH]; intros a m H; [reflexivity|].
-  cbn [wseg_ok] in H.
-  destruct (find_segment segs (bv_unsigned a) 1) as [seg|] eqn:Hseg; [|discriminate].
-  apply andb_true_iff in H as [H Hrec].
-  apply andb_true_iff in H as [Hwr Hbyte].
-  destruct (segment_byte_at (seg_bytes seg)
-              (Z.to_N (bv_unsigned a - Z.of_N (seg_base seg)))) as [b|] eqn:Hb;
-    [|discriminate].
-  cbn [store_ok]. unfold wview at 1.
-  destruct (m a) as [b0|]; [apply IH, Hrec|].
-  rewrite Hseg, Hwr, Hb. apply IH, Hrec.
-Qed.
-
-(** The converse of [store_ok_of_all]: a good range is good byte by
-    byte.  Only used to cut a window down to one of its sub-ranges
-    ([store_ok_sub]), which is what a store site actually needs. *)
-Lemma store_ok_all : forall segs m n a,
-  bv_unsigned a + Z.of_nat n <= 2 ^ 64 ->
-  store_ok segs m a n = true ->
-  forall x : word,
-    bv_unsigned a <= bv_unsigned x < bv_unsigned a + Z.of_nat n ->
-    wview segs m x <> None.
-Proof.
-  intros segs m n; induction n as [|n IH]; intros a Hnw H x Hx;
-    [cbn in Hx; lia|].
-  cbn [store_ok] in H.
-  destruct (wview segs m a) as [b|] eqn:Hv; [|discriminate].
-  rewrite Nat2Z.inj_succ in Hnw, Hx.
-  destruct (Z.eq_dec (bv_unsigned x) (bv_unsigned a)) as [Heq|Hne].
-  { assert (x = a) by (apply bv_eq; exact Heq). subst x.
-    rewrite Hv. discriminate. }
-  (* [x] is past [a], so at least one byte remains and [a + 1] cannot
-     wrap — the only address at which it could is the last one. *)
-  assert (Hn : (1 <= Z.of_nat n)%Z) by lia.
-  assert (Hu1 : bv_unsigned (a + 1) = bv_unsigned a + 1) by (apply u_add1; lia).
-  (* [exact H] is what picks the successor address for the IH; the two
-     arithmetic goals are then closed against [Hu1]. *)
-  eapply IH; [ | exact H | ]; lia.
-Qed.
-
-Lemma store_ok_sub : forall segs m (lo a : word) (N n : nat),
-  bv_unsigned lo + Z.of_nat N <= 2 ^ 64 ->
-  store_ok segs m lo N = true ->
-  bv_unsigned lo <= bv_unsigned a ->
-  bv_unsigned a + Z.of_nat n <= bv_unsigned lo + Z.of_nat N ->
-  store_ok segs m a n = true.
-Proof.
-  intros segs m lo a N n Hnw Hok Hl Hh.
-  apply store_ok_of_all; [lia|].
-  intros x Hx. apply (store_ok_all segs m N lo Hnw Hok). lia.
-Qed.
-
-(** The per-image workhorse.  [base]/[hi] are the window's bounds as [Z]
-    NUMERALS, tied to the [word] base and the [nat] length by two
-    conversions: [lia] is no good at [Z.of_nat] of a large decimal
-    literal (it stays an [of_num_uint] atom), and every call site would
-    otherwise have to work around that.  So the shape is: two
-    [vm_compute]s for the numerals, the [vm_compute]d window fact, and
-    the caller's two [Z] bounds. *)
-Lemma store_ok_window : forall segs m (lo a : word) (N n : nat) (base hi : Z),
-  bv_unsigned lo = base ->
-  base + Z.of_nat N = hi ->
-  hi <= 2 ^ 64 ->
-  wseg_ok segs lo N = true ->
-  base <= bv_unsigned a ->
-  bv_unsigned a + Z.of_nat n <= hi ->
-  store_ok segs m a n = true.
-Proof.
-  intros segs m lo a N n base hi Hbase Htop Hnw Hw Hl Hh.
-  eapply store_ok_sub; [ | apply store_ok_wseg, Hw | | ]; lia.
 Qed.
 
 (* ######################################################################### *)
@@ -604,8 +461,8 @@ Qed.
     range is defined in [wview]", and both recurse on [a + 1] in
     lockstep.  So the bridge below is an eight-line induction, and it
     hands the buffer obligation the ENTIRE store-side toolbox above:
-    [store_ok_zmem] / [store_grant_ok] for a grant, [store_ok_window]
-    for .data/.bss, [store_ok_wrap_window] for the stack, and
+    [store_ok_zmem] / [store_grant_ok] for a grant,
+    [store_ok_wrap_window] for the stack, and
     [store_ok_mono] / [store_ok_peel] to lift any of them through the
     stores the loop has already performed.  In particular a per-binary
     proof discharges a read buffer with the very tactic it already uses
@@ -644,7 +501,7 @@ Proof.
   intro w. unfold word_to_nat. pose proof (u64_range w). lia.
 Qed.
 
-(** ** The grant case, which is the one that was missing
+(** ** The grant case
 
     A buffer inside an [mmap]/[brk] grant, stated against the
     [store_grant_ok] invariant a loop already carries: the whole grant
@@ -659,22 +516,6 @@ Lemma store_grant_wbuf : forall segs ms (b l buf cnt : word),
 Proof.
   intros segs ms b l buf cnt Hg Hlo Hhi.
   apply store_ok_wbuf, Hg; rewrite ?of_nat_word_to_nat; lia.
-Qed.
-
-(** The same in [Common/Footprint]'s vocabulary, so a binary that has
-    already named its arena [heap_rg base cur] discharges a read buffer
-    by exhibiting [covers] — the identical obligation its stores raise,
-    and monotone in the bump pointer through [heap_rg_bump]. *)
-Lemma heap_rg_wbuf : forall segs ms (b l buf cnt : word) (cur : Z),
-  store_grant_ok segs (ms_mem ms) b l ->
-  cur <= bv_unsigned b + bv_unsigned l - bv_unsigned b ->
-  covers (heap_rg b cur) buf (word_to_nat cnt) ->
-  exists w, read_bytes_map (ms_writable_byte segs ms) buf cnt = Some w.
-Proof.
-  intros segs ms b l buf cnt cur Hg Hcur Hc.
-  destruct Hc as [Hlo Hhi]. cbn [heap_rg rg_lo rg_hi] in Hlo, Hhi.
-  rewrite of_nat_word_to_nat in Hhi.
-  eapply store_grant_wbuf; [exact Hg | lia | lia].
 Qed.
 
 (** A grant straight out of the [mmap]/[brk] step, before any store has

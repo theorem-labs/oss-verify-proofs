@@ -7,6 +7,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/ACtlW4b.v, with its module paths and module names changed; 782 of its 845 lines of code are new or changed and 4089 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/ACtlG/F12.v; 222 of its 251 lines of code are new or changed and 816 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/F27.v -- GLUE for stage seg_F27 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput (lib/A/ACtl.v:826-827),
    written in the route (C) form of a working branch shell (a working branch: ctl_from carries
    A.ACtlRtC.ctl_rt_C B ly3 S3 mem3).  Written by a Theorem Labs lane; single writer.  proves no function (kind:
@@ -70,7 +71,7 @@ From Coq Require Import ZArith List Lia Permutation Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK11 OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK1b.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YM05 OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YO09.
-Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Reusable.YA0n Reusable.YA0nR Reusable.YG0f Reusable.YG01.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Reusable.YG00 Reusable.YG0n Reusable.YG0d Reusable.YC5d.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Reusable.YCbq.
@@ -259,7 +260,7 @@ Proof.
     eapply (Reusable.YA0nR.SRr_fevt segs A.ACtlG.Kit.kit_wx W3 _ md3 RNG _ (POST cx)).
     { apply A.ProgBridge.fevt_of_evtF.
       exact (@A.Prog.Seg.F27F.f27_r0_run_F
-               (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.mkFP CK11.fp_regs CK11.fp_csr)
+               (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.mkFP CK11.fp_regs CK11.fp_csr)
                regs3 mem3 A fr phi (A.Prog.SlotModel.t_unk (ACtlCut.c_in cx) j) RNG
                Hs25 Hs20 Ha10 R9 H22 ltac:(lia) RD136 (Hwin (A + 136) 8 ltac:(lia) ltac:(lia))). }
     { apply A.ProgBridge.fp_avoids_RNG_W. }
@@ -308,7 +309,7 @@ Proof.
     eapply (Reusable.YA0nR.SRr_fevt segs A.ACtlG.Kit.kit_wx W3 _ md3 RNG _ (POST cx)).
     { apply A.ProgBridge.fevt_of_evtF.
       exact (@A.Prog.Seg.F27F.f27_rm_run_F
-               (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.mkFP CK11.fp_regs CK11.fp_csr)
+               (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.mkFP CK11.fp_regs CK11.fp_csr)
                regs3 mem3 A fr RNG Hs25 Hs20 Ha10 R9 RD136 RD176 RD0 RD4 RD8
                (Hwin (A + 136) 8 ltac:(lia) ltac:(lia)) (Hwin (A + 176) 8 ltac:(lia) ltac:(lia))
                (Hfrm (fr + 128) 4 ltac:(lia) ltac:(lia)) (Hfrm (fr + 132) 4 ltac:(lia) ltac:(lia))

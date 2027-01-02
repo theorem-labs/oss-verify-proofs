@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.openssl.ct.lib.CtLib Require Import ImageCtA.
@@ -15,7 +16,7 @@ From OSSVerify.Proofs.openssl.ct.lib.A Require Import Shadow.
 From OSSVerify.Proofs.openssl.ct.lib.CtA Require Import Layout RT_iface D_defs.
 From OSSVerify.Proofs.openssl.ct.lib.CtKitA Require Import RT_iface2.
 From OSSVerify.Proofs.openssl.ct.lib.BnW Require Import BnTac BnMem BnTacX.
-From OSSVerify.Proofs.openssl.ct.lib.BnP Require Import BnKit BnKit2.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtBnU.BnKit BnP.BnKit2.
 From OSSVerify.Proofs.openssl.ct.lib.BnAsan Require Import AsKit.
 From OSSVerify.Proofs.openssl.ct.lib.CtKitA Require Import LibKitA ARun BnHeapA ImplA.
 From OSSVerify.Proofs.openssl.ct.lib.CtBgRepA Require ApBnRepA.

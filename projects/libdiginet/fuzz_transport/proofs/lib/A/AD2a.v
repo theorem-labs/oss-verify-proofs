@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD2a.v, with its module paths changed, names TfibSyms -> GrantSyms. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's [entry_launch_ok_va] fact; the launch's twenty-field ProcInput; the auxv of 27 or 29 pairs by the CONFIG_RSEQ flag; the top-anchored entry stack of the revision; the channel-reader flag carried as fdchan's third conjunct (cs_ok's last field co_rdr), in reac-repacer/fuzz_uci's form); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 2 comments reworded; other line numbers in 1 comment. *)
 (* Relocated from proofs/libreac/fuzz_grant/lib/A/AD2a.v by port_core 83f5203d2a2f onto libdiginet/fuzz_transport (asan). *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -28,11 +29,11 @@ Hypothesis HDIR : dir_arm_tfa B.
 Variables (sp brk mbase : word) (inp : ProcInput) (rnd : EntryDraw)
 (xw : nat -> word) (xd : nat -> list byte) (a0 p : list byte).
 (* The entry stack is TOP-anchored at 75d69e00: [YP08.z_strs] counts DOWN from
-   [bv_unsigned (ed_top rnd)], not up from [bv_unsigned sp] (YP08.v:200-203 against
-   YP08.v:494-505, where [zsp] and [ztop] are two different abbreviations and
-   [layout_facts]'s fourth and seventh conjuncts separate them, YP08.v:756-761).  So this
+   [bv_unsigned (ed_top rnd)], not up from [bv_unsigned sp] (YP08.v,
+   where [zsp] and [ztop] are two different abbreviations and
+   [layout_facts]'s fourth and seventh conjuncts separate them, YP08.v).  So this
    section carries the entry draw, and with it the launch premises YP08's own section header
-   now takes (YP08.v:477-493).  Premise order and names copied from the ported donor
+   now takes (YP08.v).  Premise order and names copied from the ported donor
    YL0q Section b / YL0p.v:39-45: [Hsp Hargv Hva Hve Hvl Hlau Hvi], with
    [entry_stack_fits] DROPPED -- [entry_launch_ok_va] implies it
    ([entry_launch_ok_va_fits], 75d69e00 Run.v:3718-3722) and nothing here consumed it as a
@@ -376,7 +377,7 @@ replace (length p + 1)%nat with (length (p ++ [NUL])) by (rewrite length_app; cb
 apply (success_branch W regs mem md' md'' ly (FdFile p (Z_to_bv 64 0)) _ Hregs Hmem HG HR HAR HFI HTOP0 Hfs Hfds Hcr HAI'' Hs).
 intros ms1 md1 HS1 HR1 HAI1 HAR1 HTOP1 HFI1 Hfs1 Hfds1 Hcr1.
 (* [eapply] + [eassumption]: [file_arm_tfa] gained the entry draw and the launch premises
-   (AD1v.v:140-155), so no call hard-codes its order (rule 25j). *)
+   (AD1v.v:141-156), so no call hard-codes its order (rule 25j). *)
 eapply HFILE; eassumption.
 Qed.
 Theorem tfib_open_dir :
@@ -435,7 +436,7 @@ eapply (srz_openat_toolong_lazy tfibsegs (w_H W) (w_A W) regs _ mem (seg_rom tfi
 assert (Hlenf : length (firstn 4096 p) = 4096%nat) by (rewrite length_firstn; lia).
 apply (read_cstr_toolong_of_rdn tfibsegs mem _ (firstn 4096 p) Hlenf).
 + intros Hin. apply Hnul1. rewrite <- (firstn_skipn 4096 p). apply in_app_iff. left. exact Hin.
-+ (* 75d69e00's TASK_SIZE premise on [read_cstr_toolong_of_rdn] (YK0p.v:340); this branch
++ (* 75d69e00's TASK_SIZE premise on [read_cstr_toolong_of_rdn] (YK0p.v); this branch
      has [4096 <= length p], so [Hts] gives it. *)
 lia.
 + pose proof (rdn_firstn tfibsegs mem (length (p ++ [NUL])) _ (p ++ [NUL]) 4096 Hrd ltac:(rewrite length_app; cbn; lia)) as Hf.

@@ -1,5 +1,5 @@
 (* libreac/fuzz_boxreg, build asan: a Theorem Labs lane's proved snprintf (lib/A/Rt/FMsnprintfFmI.v fm_snprintf_gxa_AR, the GXA
-   route, relocated from a working branch 3e35620c52e) at boxreg's names: segments box_segs, the
+   route, relocated from a commit) at boxreg's names: segments box_segs, the
    canary cells BOX_SNP_GC -> BOX_SNP_GV, the window 2 * ESTACK, the trampoline pa_sigma BS___interceptor_trampoline_snprintf
    and the writable-globals range (IMG_LO, BOX_GLOBALS_TOP) (lib/A/Rt/SnprintfBridge.v). Rule 24: no function is proved
    here; this file is an instance.

@@ -3,7 +3,13 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFem.v, with its module paths changed, names TfibSyms -> GrantSyms and its addresses moved to libreac/fuzz_grant's ASan build; the decimal TFIB_DEPOT / 4 re-derived as fuzz_grant.asan's 0x186a18 / 4 = 400006 (cgif_file_fuzzer.asan: 401334). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one lemma names its hypotheses in Proof using and clear, so that its
+   arguments stay the same; two members of the list of constant cells are found by steps along the list, not by tauto
+   over all of it. *)
 (* Relocated from proofs/libreac/fuzz_grant/lib/A/AFem.v by port_core 83f5203d2a2f onto libdiginet/fuzz_transport (asan). *)
+(* Modified by Theorem Labs, 2026-12: the comments on the lemmas that keep section hypotheses say why: callers pass
+   them, and the faster lia would drop some. *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -20,6 +26,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A Require Import AB1v AB1q A
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YL02 YL09.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM05.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Ltac ceil := try (let H := fresh "CR" in let H2 := fresh "CR" in pose proof (proj1 (@YG0f.ASAN_CEIL_range _)) as H; pose proof H as H2; unfold YG0f.ASAN_CEIL in H2).
 Local Set Warnings "-abstract-large-number".
@@ -145,6 +152,8 @@ Lemma hashes_u64 : forall id, 0 <= hashes id < 2 ^ 64.
 Proof. intros id. unfold hashes. rewrite HDH. apply tfib_dhash_u64. Qed.
 Lemma hashes_mod : forall id, hashes id mod 2 ^ 64 = hashes id.
 Proof. intros id. apply Z.mod_small. apply hashes_u64. Qed.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma blocks_facts :
 4096 <= NB /\ NB + kNodesBlockSize <= 140737479966720 /\ 4096 <= SB /\ SB + kStoreBlockSize <= 140737479966720 /\
 NB mod 4096 = 0 /\ SB mod 4096 = 0 /\
@@ -1050,10 +1059,14 @@ Proof. intros m a [IF _] Hw. apply (aview_same Hd). apply IF. rewrite Z_to_bv_un
 Lemma le_byte_mod64 : forall v k, YG0f.le_byte v 8 k = YG0f.le_byte (v mod 2 ^ 64) 8 k.
 Proof. intros v k. unfold YG0f.le_byte. change (2 ^ (8 * Z.of_nat 8)) with (2 ^ 64). rewrite Z.mod_mod by lia. reflexivity. Qed.
 Lemma tsd_val : ly_tsd ly mod 2 ^ 64 = TFIB_TSD.
-Proof.
+(* callers pass each of these section hypotheses, and without the list the faster lia would drop some *)
+Proof using HB HCONST Hbuf_sp. clear - HB HCONST Hbuf_sp.
 pose proof HCONST as HC. rewrite (ts_const B HB) in HC.
-pose proof (proj1 (Forall_forall _ _) HC (c8 (ATp (-88)) (ATsd 0)) ltac:(unfold Tfib_const, Tfib_const_sym; cbn; tauto)) as A.
-pose proof (proj1 (Forall_forall _ _) HC (z8 (ANum 0x5f3a98) 0x614e98) ltac:(apply in_app_iff; right; apply in_app_iff; left; unfold Tfib_const_abs; cbn; tauto)) as Bc.
+pose proof (proj1 (Forall_forall _ _) HC (c8 (ATp (-88)) (ATsd 0))
+ltac:(apply in_or_app; left; unfold Tfib_const_sym; repeat first [left; reflexivity | right])) as A.
+pose proof (proj1 (Forall_forall _ _) HC (z8 (ANum 0x5f3a98) 0x614e98)
+ltac:(apply in_app_iff; right; apply in_app_iff; left; unfold Tfib_const_abs; repeat first [left; reflexivity | right]))
+as Bc.
 cbn [cell_holds c_at c_w c_val c8 z8 aeval] in A, Bc. rewrite (ts_tp B HB) in A. change (TFIB_TP + -88) with 6240920 in A. rewrite Z.add_0_r in A.
 assert (E8 : forall k, (k < 8)%nat -> YG0f.le_byte (ly_tsd ly mod 2 ^ 64) 8 k = YG0f.le_byte 6377112 8 k).
 { intros k Hk. rewrite <- le_byte_mod64. specialize (A k Hk). specialize (Bc k Hk). rewrite A in Bc. injection Bc as E. exact E. }

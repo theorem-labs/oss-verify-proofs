@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: made from proofs/cgif/cgif_file_fuzzer/lib/A/ACfj.v (tfib_lib_x_body, tfib_lib_x) and lib/A/ACfi.v (XL0, tfib_lib_x_closed, tfib_lib_x_all) for plugin-hostd/fuzz_command: the program interface lib/A/ACfn.v (tfib_lib_contract_x at the library shape cmd_shape) is derived from the contract of the program's entry function, lib/A/Prog/LLVMFuzzerTestOneInput_c.v's tLLVMFuzzerTestOneInput_spec at the pinned image PB_cmd, instead of from cgif's segment walk; the entry's journal over the program's statics is widened to the interface's footprint (the statics and the sink token), and the sink, the meta cell, the file descriptors and the file system are kept by that journal (YE01.v's asink_none_kept and ameta_inv_kept, YCbq.v's aos_step_closed); the event bound of one call is lib/A/Prog/HarnessArgsEv.v's ev_ltoi_lib. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_command/lib/A/Prog/CmdLibX.v for reac-pw/fuzz_segconf's image B (fuzz_segconf.asan-ubsan) as lib/B/Prog/SegLibX.v, in the form of image A's lib/A/Prog/SegLibX.v: module paths (lib.A to lib.B, the kit modules as lib/B's kit copies); SegInstA -> SegInstB, SegHimgA -> SegHimgB, AE2k / AD1u / AD2l -> YE2k / YD1u / YD2l; the harness contract's image premise at the call's state is lib/B/Prog/SegHimgB.v's seg_himg_at; the plain build's sink hints (YI5b, YI5c) are removed, as lib/B/SegTFIBBLib.v removes them. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -22,8 +23,8 @@ From OSSVerify.reac_pw.fuzz_segconf.images Require Import AsanUbsan.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YB1v YF0m YE2k YCfn.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require YD1u YD2l.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A Require SegShape.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaTable SegSyms SegList SegAddr SegPa SegImg
-  SegPgBase SegABase SegBase SegGlob SegObj SegRo.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaTable B.Prog.SegSyms B.Prog.SegList B.Prog.SegAddr B.Prog.SegPa B.Prog.SegImg
+  B.Prog.SegPgBase B.Prog.SegABase B.Prog.SegBase B.Prog.SegGlob B.Prog.SegObj B.Prog.SegRo.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require SegHarnessEv SegInstB SegHimgB.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import LLVMFuzzerTestOneInput_c.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YI5b YI5c.

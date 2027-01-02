@@ -1,9 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: fuzz_preset's bcmp / memcmp rows (c-libc-stdio, lane RowsCmp), image A (ASan build,
+(* Modified by Theorem Labs, 2026-10: fuzz_preset's bcmp / memcmp rows (a Theorem Labs lane, lane RowsCmp), image A (ASan build,
    #102 A' pin 1be0f53d96cb, unstripped twin bff8519bbe3e; donor pin d83eb25d).
    A/AE70.v's Section f (MemcmpInterceptorCommon's shadow check of its second range, RC_ENTRY 0x43bac .. RC_END 0x43bfc) restated over the engine's generic ARx
-   (YCbqG.v) with the ghost list hps fixed, plus the memnorm keep: the kind of restatement as c-libc-stdio's snprintf
+   (YCbqG.v) with the ghost list hps fixed, plus the memnorm keep: the kind of restatement as a Theorem Labs lane's snprintf
    chain (route (a)). AE70.v's symbolic runs (its Section e outside f) are reused by Import, unchanged. The Section
    below is AE70.v's Section f verbatim except:
    (1) it takes ARx and the four AR_laws_x fields it reads (alx_frame, alx_stack, alx_layout_ok, alx_const_cells) where
@@ -20,7 +20,7 @@
    
    rule 24: proves no row by itself (kind: restatement over ARx + memnorm keep of preset's A/AE70.v walk, a part of
    the memcmp and bcmp rows; CONFIRM the internal file bcmpcpy-CONFIRM.md). Image numerals: AE70.v's (image A').
-   #102 A' (c-libc-stdio rows102-cmp): this file is a commit's
+   #102 A' (a Theorem Labs lane rows102-cmp): this file is a commit's
    lib/A/PRowCmpChkY.v (blob 3e320238987b), relocated A (asan d83eb25d, twin f0d2e8d4) -> A' (asan 1be0f53d96cb, twin
    bff8519bbe3e) by the frozen alreloc c4338d099cfb8025, --assume-source: 18 numerals
    moved by symbol + offset, each the same symbol + offset on both twins: the return address

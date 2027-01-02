@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFju.v, with its module paths changed and its addresses moved to libreac/fuzz_knock's ASan build; AB1v's tfibsegs is A/AWalkFw0.v's; the image top bounds of CZI and abs_cell_okS cite YImgTop.IMG_TOP; for knock's depot kernel (no stack trace before main), Hmap_apart and CZ_untouched state the NB / SB facts with KnBlockExt.nb_ext / sb_ext, depot_mem_ok_ext reads the knock depot text by case on st_depot, and depot_mem_ok_agree / depot_at0 take st_depot <> [] (approved section-lemma premises, a Theorem Labs lane); DPOST, DPOSTS and D1W_ok are the approved DPOST text v4.1 with finish-firstput-text T1 (the Put through a Theorem Labs lane's AD3j.tfib_depot_put_any_spec, framed by the depot zone at the post-Put layout). *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFju.v, with its module paths changed and its addresses moved to libreac/fuzz_knock's ASan build; AB1v's tfibsegs is A/AWalkFw0.v's; the image top bounds of CZI and abs_cell_okS cite YImgTop.IMG_TOP; for knock's depot kernel (no stack trace before main), Hmap_apart and CZ_untouched state the NB / SB facts with KnBlockExt.nb_ext / sb_ext, depot_mem_ok_ext reads the knock depot text by case on st_depot, and depot_mem_ok_agree / depot_at0 take st_depot <> [] (approved section-lemma premises, a Theorem Labs lane); DPOST, DPOSTS and D1W_ok are the approved DPOST text v4.1 with finish-firstput-text (the Put through a Theorem Labs lane's AD3j.tfib_depot_put_any_spec, framed by the depot zone at the post-Put layout). *)
 From OSSVerify.Proofs.libreac.fuzz_knock.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.libreac.fuzz_knock.lib.Reusable Require YImgTop.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -736,7 +736,7 @@ destruct Hr as [<-|[<-|[<-|[<-|[<-|[]]]]]].
 all: apply (proj1 (Forall_forall _ _) (am_areas B ly S rd0 HARm)); unfold aareas; destruct (st_depot S) as [|t0 ts] eqn:ES0; [congruence|];
 do 3 (apply in_or_app; right); cbn; tauto.
 Qed.
-(* INTERIM (porter ruling 2026-10-29; a Theorem Labs lane's AD3j names): as_const without its allocated_ row (as_store B +
+(* INTERIM (since 2026-10-29; in AD3j's names): as_const without its allocated_ row (as_store B +
    ss_alloc), which the first Put makes kStoreBlockSize. The row has width 0 already (AF0m.v:127); not swapped to as_const by name. Satisfiable: the
    filter of as_const B ly by c_at c <> that address. *)
 Variable as_const_g2 : asyms -> alayout -> list acell.
@@ -766,7 +766,7 @@ bv_unsigned (getr regs 2) = sp0 - 2272 ->
 PBUFW Wy mem -> (forall a, sp0 - ASTACK <= a < sp0 -> apresent (w_H Wy) mem a) ->
 (forall x : word, ~ X (bv_unsigned x) -> mem x = mem0 x) ->
 (forall k, 1 <= k < 4 -> aview tfibsegs (w_H Wy) mem (TFIB_INST + o_sec_mutex + k) = Some 0) ->
-(* INTERIM (ruling): AFix.first_put_pre_of_AR_at (AFix.v:708) gives it from AR; it does not
+(* INTERIM: AFix.first_put_pre_of_AR_at (AFix.v:708) gives it from AR; it does not
    reach AF0w's final statement. Amendment 9 changes depot_first_put_pre's body only, not this text. *)
 (st_depot S = [] -> depot_first_put_pre depot_ok B Wy ly S mem md tr) ->
 SRr tfibsegs Wy (mkCfg (mkst regs (Z_to_bv 64 A_StackDepotPut) mem (seg_rom tfibsegs)) md)

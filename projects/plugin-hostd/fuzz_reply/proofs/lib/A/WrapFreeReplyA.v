@@ -4,7 +4,7 @@
 (* Theorem Labs, 2026-10-30 (a Theorem Labs lane WFree): AFREE_CF premise #13 at plugin-hostd/fuzz_reply image A (asan, pin
    42c58610e125, unstripped twin d751b179ea49): the free interceptor's call segment and its PRIMED return segment.
    rule 24: no released proof (RULE24-wrapfree.md sha256 a048293a91fe; internal record); the walk is A2's fuzz_preset family relocated
-    by alreloc a5c53bb2bed4 (WrapFreeA*.v; hand check a Theorem Labs lane's RELOC-CHECK.md (sha256 6283be15fb26; internal record)).
+    by alreloc a5c53bb2bed4 (WrapFreeA*.v; hand check a Theorem Labs lane's working note, not in this delivery (sha256 6283be15fb26; internal record)).
 
    The instances (agreed with a Theorem Labs lane 18:21Z): segs := im_segs (AImg_reply, = tfibsegs), B := TfibB (AD2l.v),
    atpD := atp_cf (= 1, asan_free's FROM_MALLOC), ARX := YGcfInstBase.ARXq_cf TfibB (fun i => i = as_inst TfibB),

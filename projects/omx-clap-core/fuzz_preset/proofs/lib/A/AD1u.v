@@ -1,8 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD1u.v, with its module paths changed; its address literals moved to omx-clap-core/fuzz_preset's ASan build where h-mani-a2's maps/reloc-cgif-preset.A.tsv maps them; the literals it does not map are still cgif_file_fuzzer.asan's (listed in the commit that moved them). The sink's path, mode, "rwa" and trailer strings are removed from tfib_AIL, FINV_IVS and finv_img_ivs, tfib_AIL's icell cases are the four rows tfib_icells keeps, and tfib_AIL, finv_img_ivs, finv_frame and finv_acall_post read the sink's cells through tfib_K's ak_owned (tfib_owned_iff, tfib_core_owned): the text of libreac/fuzz_grant's lib/A/AD1u.v at port-grant's release, with preset's names and image bounds. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD1u.v, with its module paths changed; its address literals moved to omx-clap-core/fuzz_preset's ASan build where a Theorem Labs lane's maps/reloc-cgif-preset.A.tsv maps them; the literals it does not map are still cgif_file_fuzzer.asan's (listed in the commit that moved them). The sink's path, mode, "rwa" and trailer strings are removed from tfib_AIL, FINV_IVS and finv_img_ivs, tfib_AIL's icell cases are the four rows tfib_icells keeps, and tfib_AIL, finv_img_ivs, finv_frame and finv_acall_post read the sink's cells through tfib_K's ak_owned (tfib_owned_iff, tfib_core_owned): the text of libreac/fuzz_grant's lib/A/AD1u.v at port-grant's release, with preset's names and image bounds. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: tfib_AIL takes its const cells from their fixed positions in Tfib_const_abs (A/AF0m.v), in place of a search that carries the rest of the table through each step. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -30,7 +31,6 @@ Lemma owned_off : forall lo hi a, forallb (ext_avoids lo hi) Tfib_owned_static =
 Proof. intros lo hi a Hc Ha. rewrite (ts_owned B HB). exact (ext_avoids_sound lo hi _ a Hc Ha). Qed.
 Lemma const_abs_in : forall ly c, In c Tfib_const_abs -> In c (as_const B ly).
 Proof. intros ly c Hc. rewrite (ts_const B HB). unfold Tfib_const. apply in_app_iff. right. apply in_app_iff. left. exact Hc. Qed.
-Ltac in_list := cbn; repeat (first [left; reflexivity | right]).
 Ltac kcst := unfold A_threaded, A_need_locks, A_ofl_lock, A_ofl_head, FF_canary, FF_got_canary,
 FF_meta_ptr, FF_meta_mem, A_stdio_read, A_stdio_write, A_stdio_seek, A_stdio_close in *.
 Lemma tfib_owned_iff : forall a, Exists (in_zr a) (ak_owned tfib_K) <->
@@ -57,13 +57,15 @@ destruct Ha as [[Ha|[Ha|[Ha|Ha]]]|Ha].
 - intros a _. lia.
 - intros a Ha. rewrite tfib_owned_iff in Ha. cbn -[Z.add Z.lt Z.le]. kcst. lia.
 - intros a Ha. exact (tfib_core_owned a Ha).
-- intros ly. apply const_abs_in. in_list.
+- intros ly. apply const_abs_in. apply (nth_error_In _ 169%nat); reflexivity.
 - intros a Ha. unfold ak_ofl_head in *. cbn -[Z.add Z.lt Z.le] in Ha. cbn -[Z.add Z.lt Z.le]. kcst.
 split; [apply in_img_hull; lia|]. split; [apply (owned_off FF_meta_mem (FF_meta_mem + 8)); [vm_compute; reflexivity | kcst; lia]|]. rewrite EE. lia.
-- intros ly. apply const_abs_in. in_list.
+- intros ly. apply const_abs_in. apply (nth_error_In _ 176%nat); reflexivity.
 - intros a Ha. rewrite EE in Ha. apply in_img_hull. lia.
 - intros ly c Hc. cbn in Hc.
-repeat (destruct Hc as [<-|Hc]; [apply const_abs_in; in_list|]); destruct Hc.
+destruct Hc as [<-|[<-|[<-|[<-|[]]]]]; apply const_abs_in;
+[ apply (nth_error_In _ 178%nat); reflexivity | apply (nth_error_In _ 73%nat); reflexivity
+| apply (nth_error_In _ 179%nat); reflexivity | apply (nth_error_In _ 109%nat); reflexivity ].
 Qed.
 Definition FINV (ly : alayout) (H : word -> bool) (mem : word -> option byte) : Prop :=
 (exists M, ameta_inv segs tfib_K ly (mrestrict H mem) M) /\

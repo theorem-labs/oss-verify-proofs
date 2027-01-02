@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma wr_at_app, which no proof uses, is taken out. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import base decidable list.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Run.
@@ -161,14 +162,6 @@ Proof.
       rewrite (HB (Z.to_nat k + i)%nat) by lia. rewrite nth_error_skipn. reflexivity.
     + cbn [cells_size csize]. rewrite Nat.add_0_r. split; [lia|]. split; [lia|]. intros i Hi.
       replace (A + k + i) with (A + (k + i)) by lia. apply HW. lia.
-Qed.
-
-Lemma wr_at_app : forall (M : word -> option byte) A n1 n2,
-  wr_at psegs M A n1 -> wr_at psegs M (A + n1) n2 -> 0 <= n1 -> 0 <= n2 -> wr_at psegs M A (n1 + n2).
-Proof.
-  intros M A n1 n2 (A0 & A1 & W1) (B0 & B1 & W2) H1 H2. split; [lia|]. split; [lia|].
-  intros i Hi. destruct (Z.lt_ge_cases i n1); [apply W1; lia|].
-  replace (A + i) with (A + n1 + (i - n1)) by lia. apply W2. lia.
 Qed.
 
 Definition fl_cb (n : Z) : Z := n + n / 4096 + n / 16384 + n / 33554432 + 13.

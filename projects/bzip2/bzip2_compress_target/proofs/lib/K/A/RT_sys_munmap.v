@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (munmap over maps_subtract). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 From Stdlib Require ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -208,7 +209,7 @@ Proof.
   cbn [maps_subtract List.filter length]. rewrite List.filter_app, !length_app.
   pose proof (IH lo hi Hlh) as H2.
   destruct (vpos (a, sz)) eqn:Ev; pose proof (zcount_iv_subtract a sz lo hi Hlh) as H1; rewrite Ev in H1;
-    (* [rewrite !length_app] on line 207 unified [length (iv_subtract a sz lo hi)]
+    (* [rewrite !length_app] on line 209 unified [length (iv_subtract a sz lo hi)]
        with [length (?l ++ ?l')] THROUGH the definition, so the goal carries the two
        conditional singletons while [H1] still says [length (iv_subtract a sz lo hi)].
        lia sees two unrelated atoms and closes nothing.  Split H1 the same way. *)
@@ -217,7 +218,7 @@ Proof.
 Qed.
 
 (* The model invariant [maps_zbound] is "+ 1", not "+ 2": at most ONE non-positive
-   entry in vm_maps.  Stated at + 2 this lemma does not apply to it -- the farm's
+   entry in vm_maps.  Stated at + 2 this lemma does not apply to it -- the build cluster's
    unify failure was literally "+ 2" against "+ 1".  + 1 is what [zcount_maps_subtract]
    gives: from C : L_ms + F_l <= L_l + F_ms and H : L_l <= F_l + 1,
    L_ms <= L_l + F_ms - F_l <= F_ms + 1.  Same one-line proof. *)
@@ -565,7 +566,7 @@ Proof.
   cbn [maps_subtract List.filter length]. rewrite List.filter_app, !length_app.
   pose proof (IH lo hi Hlh) as H2.
   destruct (vpos (a, sz)) eqn:Ev; pose proof (zcount_iv_subtract a sz lo hi Hlh) as H1; rewrite Ev in H1;
-    (* see the A twin: H1 must be split by [length_app] exactly as line 554 split
+    (* see the A twin: H1 must be split by [length_app] exactly as line 566 split
        the goal, or lia sees [length (iv_subtract ..)] and the two conditional
        singletons as unrelated atoms. *)
     rewrite !length_app in H1;

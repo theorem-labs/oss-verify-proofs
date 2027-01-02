@@ -1,3 +1,8 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: 1 more comment reworded. *)
 (* libreac/fuzz_decode's ASan calloc runtime contract: the unit-generic kit of lib/Reusable/YGCalloc.v at the
    addresses measured in this unit's two ASan images.  fuzz_decode is the only unit of the 14 whose ASYMS has
    as_calloc = Some 0x51f68: check_round_trip calls calloc, so its TFIB_T walk needs this contract where
@@ -26,7 +31,7 @@
 
    The contract is stated here over an [asyms] record [B] of the image, as the unit's TFIB_T walk will take it:
    the kit's predicates are the allocator model's (lib/Reusable/YG0d.v), the image's segments are
-   lib/A/DecodeTFIB.v's [decodesegs0] / [decodesegsB0], and the Allocate contract the walk consumes is c-asan's
+   lib/A/DecodeTFIB.v's [decodesegs0] / [decodesegsB0], and the Allocate contract the walk consumes is a Theorem Labs lane's
    M1 (lib/Reusable/YGAlloc.v, the by-path copy of AllocG.v) at this image's Allocate pc, allocator instance and
    out-of-memory byte, with the call site's a2 = 8, a4 = 1 and a5 = 0.  The call
    rule is instantiated at this unit's own walk layer: YCbq.v:349 ajournal and YCbq.v:823 acall_kept, with the
@@ -42,7 +47,7 @@
    (The two calls just before it, 0x80c28 and 0x80c34, go to the malloc trampoline 0x51f64.)  In image B the one
    call site is 0x80de4, inside check_round_trip 0x80d54.
 
-   The seven runtime addresses of the table above were checked pair by pair with c-asan's port_addr_check.py
+   The seven runtime addresses of the table above were checked pair by pair with a Theorem Labs lane's port_addr_check.py
    (A against B): 8 SAME-SYMBOL, and one DIFFERENT-SYMBOL on the call site
    alone (check_round_trip + 0x84 against + 0x90), which is the harness-code difference just named, not a port
    error.
@@ -75,13 +80,11 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Rt Require RtLCallocR.
 Import ListNotations.
 Open Scope Z_scope.
 
-(* The ASan images' own sink heads: musl's open-file list head `ofl_head` (8 bytes, .bss), by symbol in the
-   ORIGINAL unstripped twins - fuzz_decode.asan 0x5f4450, fuzz_decode.asan-ubsan 0x5f49d0 (the plain build's is
-   0x4eb00).  The type is written by its full path: this unit carries two modules named YI16 (lib/Reusable,
-   which YCbq.v uses, and lib/U/Reusable), and the short name resolves to the ubsan one in lib/A. *)
+(* The ASan images' own sink heads: musl's open-file list head `ofl_head` (8 bytes, .bss), at the
+   address of A_ofl_head in A/AE2k.v.  The type is written by its full path (lib/Reusable's YI16, which YCbq.v uses). *)
 Definition DEC_A_ofl_head : Z := 0x5ff730.
-Definition dec_A_sink_head : OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable.YI16.sink_head :=
-{| OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable.YI16.sk_ofl_head := DEC_A_ofl_head |}.
+Definition dec_A_sink_head : OSSVerify.Common.Reusable.YI16.sink_head :=
+{| OSSVerify.Common.Reusable.YI16.sk_ofl_head := DEC_A_ofl_head |}.
 
 (* Image A (fuzz_decode.asan). *)
 Definition DEC_A_wrap_calloc : Z := 0x56c38.

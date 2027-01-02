@@ -8,6 +8,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/omx-clap-core/fuzz_state/lib/A/AGtop.v (donor image sha256 64b53ff86172), with its module paths changed and its addresses moved to reac-pw/fuzz_segconf's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/AGtop.v, derived mechanically (derive_y.py b7b132fb12a7; every changed numeral checked against alreloc.py a5c53bb2bed4 and against image B), with its module paths changed (lib/A to lib/B) and its addresses moved to reac-pw/fuzz_segconf's ASan+UBSan build. The comments are the A file's. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* The top of the frame-generic primary-size Allocate walk: the dispatch of YFij.v (hit / miss, k path n <= 48 /
    g path 49 <= n) ending in AllocG.aalloc_prim_realizes.  The cgif_file corollary is AGtopcgif.v.
 
@@ -40,7 +41,7 @@ Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
 Section a. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 
-(* YFij.v:38 prim_fp, generic in n. *)
+(* YFij.v:46 prim_fp, generic in n. *)
 Lemma prim_fp_g : forall n, 0 <= n <= 64512 -> from_primary n = true.
 Proof.
 intros n Nrange. unfold from_primary, needed_primary, rounded_size, round_up, rz_size, rz_log, kMaxSize. apply Z.leb_le.
@@ -99,7 +100,7 @@ Hypothesis ARM_MISSK : forall inst so bp ly S W regs mem md n tr, cf = 0 \/ cf =
   pc_chunks (cache S (chunk_class n)) = [] ->
   GOAL inst ly S W regs mem md n tr.
 
-(* YFij.v:69 malloc_prim, generic. *)
+(* YFij.v:77 malloc_prim, generic. *)
 Theorem aalloc_prim_realizes_of_arms :
   aalloc_prim_realizes tfibsegs B U mt ARX AOX rpre nmax lmax lpost 0x331a4 oomb 8 1 cf.
 Proof.

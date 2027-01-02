@@ -1,6 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* fs program part, READER lane (a Theorem Labs lane): the ASan walk of parse_items (A 0x84a04) against
    lib/A/FSH_Fn_reader.v's parse_items_spec k - the ENTRY stage and the writer-text model facts. The whole walk is
    FSW_parse_items_holds.v's parse_items_holds (ms = []: FSW_pitems_dev.v; ms <> []: FSW_parse_items_entry.v, then the
@@ -56,7 +60,7 @@
      free lemmas (pia_lsz_ev_eq, pia_lszf_eq, pia_zl_perm, pia_lsum_zl, pia_lsum_lsz, cg_list_ext, pfx_alive_perm)
      are over ALedger's zl / lsum / lsz / held / nlive, which S0 does not have either: it accounts with
      FSH_Fn_reader.v's rd_live / rd_ev / rd_sum and PjGrammar.held, so each would be a restatement, not a port.
-     a Theorem Labs lane's file also ASSUMES parse_value's contract (PVC, line 195), parse_string's (PSC, 197) and PSFREE (329).
+     a Theorem Labs lane's file also ASSUMES parse_value's contract (PVC, line 196), parse_string's (PSC, 197) and PSFREE (329).
    - a working branch carries the same bespoke family for parse_items (lib/A/Prog/
      parse_items*.v, 0.9 MB). Ruling (a Theorem Labs lane 04:18Z, re-stated by a Theorem Labs lane 04:5xZ): bump is a TEMPLATE
      ONLY, never bridged - a Theorem Labs lane's probe proved the bespoke statements strictly weaker on the refusal paths.
@@ -66,7 +70,7 @@
    bespoke files avoid by working over the READER model (jr_items / rest_at) instead of the writer's wvpieces that
    S0's parse_items_spec names.
    RULE 24, independently CONFIRMED: (internal path) (05:0xZ) - no
-   released ASan proof of parse_items on origin/main, ossv/recipes, ossv/candidates or release/pau-projects-recipes,
+   released ASan proof of parse_items on origin/main, working branches,
    and none in the delivered package; the only hits are the plain 0x14ffc (6 files) and UBSan 0x155c8 (8 files) walks,
    which are templates, not donors. The index's own address search is NOT RUN for this unit (no symbol table), so
    the address and cross-branch clauses were done by hand and by a second lane.
@@ -87,12 +91,12 @@
    poison lane); the interim named hypothesis this file carried for it is gone.
    COPIED donor proofs: A/ACex.v:322,:330 stack_cells8 / RA_stack (as pi_stack_cells8 / pi_RA_stack), unchanged but
    for their names, to keep ACex (and with it AE2k's instance) out of the load closure - the implicit-instance guard
-   of FSH_Gen.v:29. The object-vs-image and object-vs-shadow-band steps are NOT copied: FSW_rd.v
+   of FSH_Gen.v:34. The object-vs-image and object-vs-shadow-band steps are NOT copied: FSW_rd.v
    (a working branch) proves them as fsw_pobj_off_img / fsw_pobj_off_shadow.
    BASE, PER LEMMA (soundness label, a Theorem Labs lane 00:2xZ / 00:4xZ / 01:0xZ). Every lemma of this file is built over
    RELOC's FP-keyed core as carried by the kit head a working branch (S0 +
    reloc-wip + hv5 + ret: ajournal's image clause WITH the ~ inFP FP exemption,
-   awr_byte = awr_byte0 \/ static arm \/ caller-frame arm over fr0, YCbq.v:460-467), plus lib/A/FSupoisonStack.v
+   awr_byte = awr_byte0 \/ static arm \/ caller-frame arm over fr0, YCbq.v:462-469), plus lib/A/FSupoisonStack.v
    taken BY PATH from a working branch (whose YCbq.v is the same FP-keyed core). No lemma
    takes a callee spec - no allocator, nothing that writes fuzz/alloc.c's statics:
      measured (vm_compute only, no core clause involved): pi_K_val, pi_frame_val, pi_regions_wf, pi_static_ok,
@@ -201,7 +205,7 @@ Proof. vm_compute. split; reflexivity. Qed.
    exactly ONE token (a6 := the shadow byte at p + 1, signed) and ONE obligation, range_addressable at (p + 1) of 1
    byte - which rd_text's block discharges (YCbq.range_addressable_of_block). The byte itself is a load at a
    SYMBOLIC cursor: stage 2 supplies a region based at the cursor atom whose chunk is CData over the text bytes
-   (YP09.v:104 / YP05.v:219), and re-seats the cursor on a fresh atom at the loop head (FSW_K.fsw_reseat_atom), so
+   (YP09.cval / YP05.v:219), and re-seats the cursor on a fresh atom at the loop head (FSW_K.fsw_reseat_atom), so
    that one iteration lemma serves every pass and all four white-space loops. *)
 Definition pi_st_84ad0 : shst := fst (sym_run_toN_tok tfibsegs pitems_tbl pi_K fs_Bx fs_Bspan pi_SH FUEL 0x84ad0 pi_ss0).
 Definition pi_ss_ws0 : sstate := add_cond (sh_ss pi_st_84ad0) (mkAC BC_LTU (SOff (xatom 0) 1) (SOff (xatom 1) 0)).
@@ -486,7 +490,7 @@ eapply range_addressable_sub; [apply zero_shadow_range; [exact Hm1 | exact Hm2 |
 Qed.
 
 (* ---- the write window of the entry state: what the engine's runs are allowed to touch ----
-   Over RELOC's core (YCbq.v:460-467 as in S0: awr_byte = awr_byte0 \/ static arm \/ caller-frame arm
+   Over RELOC's core (YCbq.v:462-469 as in S0: awr_byte = awr_byte0 \/ static arm \/ caller-frame arm
    with fr0 := frames S, passed after own). The regions of pi_ss0 with a window: the frame [sp - 144, sp) and struct
    pj_in [q, q + 24) are inside the journal's window [ot - STK', ot), STK' = STK + (ot - sp) (awr_byte0's first
    disjunct); the two shadow-base cells are read-only; the object [v, v + 56) is the caller's FP and lies either in

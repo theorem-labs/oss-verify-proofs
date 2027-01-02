@@ -2,8 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/YO0y.v; 234 of its 324 lines of code are new or changed and 87 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith List Bool Lia.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YO0i YO0f YO0g YO0h YO0w YO0s YO11 YO15 YO12 YO0z YO14 YO0u YO0q YO0v YO0y YO03 YO0m YO0p.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import A.Reusable.YO0i A.Reusable.YO0f U.Reusable.YO0g U.Reusable.YO0h U.Reusable.YO0w U.Reusable.YO0s U.Reusable.YO11 U.Reusable.YO15 U.Reusable.YO12 U.Reusable.YO0z U.Reusable.YO14 U.Reusable.YO0u U.Reusable.YO0q U.Reusable.YO0v U.Reusable.YO0y U.Reusable.YO03 U.Reusable.YO0m U.Reusable.YO0p.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U Require Import AllocSI AllocGS AllocMalloc AllocCount AllocPack AllocPackUPB AllocPackMallocN AllocPackMallocW AllocPackMallocC AllocPackMallocA.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

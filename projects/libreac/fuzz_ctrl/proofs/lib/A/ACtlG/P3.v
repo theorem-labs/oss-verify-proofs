@@ -84,7 +84,7 @@ Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ProgBridge.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ProgWorldVisWin.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ProgWorldVisFrame.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.MemNorm.
-Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.ImgBounds.
+Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog.ImgBounds.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.rng_asan.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.asan_memset_c.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.asan_memset_cF.
@@ -171,7 +171,7 @@ Local Ltac glp3_unf :=
     lib.Reusable.YG0n.in_zr, lib.A.AsanRT.RT_HI, lib.A.AsanRT.RT_LO, lib.A.AsanRT.HIGHMEM_BEG,
     lib.A.AsanRT.APPMEM_END, lib.A.AsanRT.LOWMEM_END, lib.A.AsanRT.LOWSHADOW_END, lib.A.AsanRT.HIGHSHADOW_BEG,
     lib.A.AsanRT.ASAN_K, lib.A.Prog.reac_identity_init_c.REAC_IDENTITY_INIT_K, lib.A.Prog.asan_memset_c.ASAN_MEMSET_K,
-    lib.A.Prog.ImgBounds.IMG_LO, lib.A.Prog.ImgBounds.IMG_HI, lib.A.ACfn.LLVMF_STK, lib.A.ACfn.A_EMPTY,
+    lib.B.Prog.ImgBounds.IMG_LO, lib.B.Prog.ImgBounds.IMG_HI, lib.A.ACfn.LLVMF_STK, lib.A.ACfn.A_EMPTY,
     lib.Reusable.YG0f.SHADOW_OFF, lib.A.ACtlCutP.FRAME_SHADOW, lib.A.ACtlCutP.FRAME_BYTES in *.
 Local Ltac glp3_num := glp3_unf; cbn [fst snd]; lia.
 

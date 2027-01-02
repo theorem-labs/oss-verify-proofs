@@ -4,6 +4,10 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFfy.v at theorem-labs/oss-verify-proofs@6b32741d849a into libreac/fuzz_knock, with its module paths changed, A/AWalkFw0 imported for A/AB1v and its addresses moved to libreac/fuzz_knock's ASan build; the image bounds cited from lib/Reusable/YImgTop.v; its proofs changed for fuzz_knock's depot model, whose StackDepot blocks are mapped at the first Put: st_depot S <> [] premises and case splits on st_depot, the layout lemma layout_grow_refl and depot_ok_mapped; fuzz_knock derived its lib/AU/YFfy.v from that file, with A -> AU module names and its addresses moved to its ASan+UBSan build. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/AU/YFfy.v (donor image sha256 f834165f5002), with its module paths changed, B/YB1v imported for AU/AWalkFw0, names TfibSyms -> WireSyms and its addresses moved to reac-repacer/fuzz_wire's ASan+UBSan build; the image-bound proof steps, which write the image bounds as numbers instead of YImgTop's, taken from proofs/libreac/fuzz_grant/lib/B/YFfy.v. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -54,7 +58,8 @@ intros k Hk. apply AG. revert Hc. unfold depot_cells. unfold depot_footprint, d_
 destruct (st_depot S) as [|t0 ts]; intros Hc; cbn [In] in Hc; repeat destruct Hc as [<-|Hc]; try destruct Hc; cbn in Hk |- *;
 unfold d_mu, d_map1, s_alloc, s_stored0, s_mtx0 in *; lia.
 - revert DO NB. unfold depot_ok, depot_ids, depot_traces. rewrite HD. destruct (st_depot S) as [|t0 ts]; intros DO NB.
-(* depot_ok's pre-Put branch (YG0n.v:210-212) also states that a live chunk implies a stored trace (am_alloc_depot, :212): S' has S's chunks. *)
+(* depot_ok's pre-Put branch (YG0n.v:215-217) also states that a live chunk implies a stored trace (am_alloc_depot,
+   :217): S' has S's chunks. *)
 + destruct DO as (DE0 & D1 & D2 & D3). split; [exact DE0|]. split; [|split; [exact D2 | rewrite HCK; exact D3]].
 intros b Hb k Hk. rewrite AG; [exact (D1 b Hb k Hk)|]. unfold depot_footprint, d_tab_words, d_map1 in *. left. lia.
 + destruct DO as (HNB0 & HSB0 & heads & links & D1 & D2 & D3). split; [exact HNB0|]. split; [exact HSB0|].

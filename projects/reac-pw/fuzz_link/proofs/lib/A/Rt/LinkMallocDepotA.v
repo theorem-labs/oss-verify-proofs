@@ -21,8 +21,5 @@ Definition PcapB_AFREE_NULL4_D : afree_null04_rule_d (SK := SK) tfibsegs PcapB a
 End b.
 
 About PcapB_AMALLOC4_D.
-Print Assumptions PcapB_AMALLOC4_D.
 About PcapB_AFREE4_D.
-Print Assumptions PcapB_AFREE4_D.
 About PcapB_AFREE_NULL4_D.
-Print Assumptions PcapB_AFREE_NULL4_D.

@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -72,7 +74,7 @@ Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.ZBridge.mlia ::= OS
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require LiaSec.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaSec.lia_sec.
+Local Ltac lia ::= OSSVerify.Common.Lib.LiaSec.lia_sec.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Destzna.
@@ -81,16 +83,16 @@ Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Tac.destruct_ands P
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Diet8ul.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Diet8ul.dlia_sec.
+Local Ltac lia ::= OSSVerify.Common.Lib.Diet8ul.dlia_sec.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require DietDL3.
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietDL3.DL.sec_local := Ltac2.Init.true.
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietDL3.DL.sep_idents := OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietDL3.DL.sep_idents_hide.
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietDL3.DL.sec_local := Ltac2.Init.true.
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietDL3.DL.sep_idents := OSSVerify.Common.Lib.DietDL3.DL.sep_idents_hide.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Import Dest4xs.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietDL3.DL.projn := Ltac2.Init.true.   (* [comment removed for export] *)
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietDL3.DL.projn := Ltac2.Init.true.   (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.   (* [comment removed for export] *)
 Import ListNotations.
 Open Scope bv_scope.
@@ -139,16 +141,16 @@ Ltac transport_keep_t segs m m' MU WM cut :=
   let W := lazymatch type of MU with munch ?W _ _ => W end in
   repeat match goal with
   | H : bytes_at segs m ?A2 ?bs2 |- _ =>
-      apply (bytes_at_transport segs W m m' A2 bs2) in H; [ | exact MU | cut; cbn [disjoint_from]; simpl_sizes; first [ solve [ OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietLia2.rlia_loc_tiers ] | slia ] ]
+      apply (bytes_at_transport segs W m m' A2 bs2) in H; [ | exact MU | cut; cbn [disjoint_from]; simpl_sizes; first [ solve [ OSSVerify.Common.Lib.DietLia2.rlia_loc_tiers ] | slia ] ]
   | H : wr_at segs m ?A2 ?n2 |- _ => apply (wr_at_transport segs m m' A2 n2) in H; [ | exact WM ]
   | H : rw_cells segs m ?A2 ?cs2 |- _ =>
-      apply (rw_cells_transport segs W m m' A2 cs2) in H; [ | exact MU | exact WM | cut; cbn [disjoint_from]; simpl_sizes; first [ solve [ OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietLia2.rlia_loc_tiers ] | slia ] ]
+      apply (rw_cells_transport segs W m m' A2 cs2) in H; [ | exact MU | exact WM | cut; cbn [disjoint_from]; simpl_sizes; first [ solve [ OSSVerify.Common.Lib.DietLia2.rlia_loc_tiers ] | slia ] ]
   | H : ro_cells segs m ?A2 ?cs2 |- _ =>
-      apply (ro_cells_transport segs W m m' A2 cs2) in H; [ | exact MU | cut; cbn [disjoint_from]; simpl_sizes; first [ solve [ OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietLia2.rlia_loc_tiers ] | slia ] ]
+      apply (ro_cells_transport segs W m m' A2 cs2) in H; [ | exact MU | cut; cbn [disjoint_from]; simpl_sizes; first [ solve [ OSSVerify.Common.Lib.DietLia2.rlia_loc_tiers ] | slia ] ]
   | H : u8arr segs m ?A2 ?xs |- _ =>
-      apply (u8arr_transport segs W m m' A2 xs) in H; [ | exact MU | exact WM | cut; cbn [disjoint_from]; simpl_sizes; simpl_arr_sizes; first [ solve [ OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietLia2.rlia_loc_tiers ] | slia ] ]
+      apply (u8arr_transport segs W m m' A2 xs) in H; [ | exact MU | exact WM | cut; cbn [disjoint_from]; simpl_sizes; simpl_arr_sizes; first [ solve [ OSSVerify.Common.Lib.DietLia2.rlia_loc_tiers ] | slia ] ]
   | H : stk segs m ?loq ?hiq |- _ =>
-      apply (stk_transport_disjoint segs W m m' loq hiq) in H; [ | exact MU | exact WM | cut; cbn [disjoint_from]; first [ solve [ OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietLia2.rlia_loc_tiers ] | slia ] ]
+      apply (stk_transport_disjoint segs W m m' loq hiq) in H; [ | exact MU | exact WM | cut; cbn [disjoint_from]; first [ solve [ OSSVerify.Common.Lib.DietLia2.rlia_loc_tiers ] | slia ] ]
   end.
 
 (* [comment removed for export] *)
@@ -631,7 +633,7 @@ Context {Clg : Ceiling}.
       { intros a Ha. apply MUd. unfold depot_foot in Ha. cbn [al_stackStore al_depot_nodes_map1 AL_pasan] in Ha. unfold kDepotNodesL1, kDepotNodesBlock, kStackStoreBlockBytes in Ha.
         rewrite unsigned_lit by (clear - Ha GL Gn0 Gf0; lia). unfold sec_fin_W2. cbn [outside]. kung_all.
         pose proof (conj GL (conj Gm (conj Gn0 (conj Gf0 (conj Dm7 (conj Dm8 (conj Sn0t (conj Sf0t (conj QSH (conj RUB (conj DCE Gt))))))))))) as KEEP2.
-        (* [comment removed for export] *) clear - Ha KEEP2; repeat match goal with H : _ /\ _ |- _ => destruct H end; destruct Ha as [Ha|[Ha|Ha]]; repeat match goal with H : _ /\ _ |- _ => destruct H end; split_all; try exact I; first [ OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietLia2.rlia_loc_tiers | Zify.zify; xlia zchecker ]. }
+        (* [comment removed for export] *) clear - Ha KEEP2; repeat match goal with H : _ /\ _ |- _ => destruct H end; destruct Ha as [Ha|[Ha|Ha]]; repeat match goal with H : _ /\ _ |- _ => destruct H end; split_all; try exact I; first [ OSSVerify.Common.Lib.DietLia2.rlia_loc_tiers | Zify.zify; xlia zchecker ]. }
       pose proof (sec_arepr A m md n mbw key lo sa m6 pahi AI NR30 CLO MBA MB0 MBC RF PAHI MU06 NN6 md0 _ _
                     P_reg P_mtx P_shdr P_cidx P_slot P_pamap P_mapall B1R B1M IDR P_hdr P_lch P_sh512 P_shl P_shz P_she P_sht P_dr P_mu2) as AREPR.
       (* [comment removed for export] *)
@@ -766,7 +768,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 Local Open Scope Z_scope.

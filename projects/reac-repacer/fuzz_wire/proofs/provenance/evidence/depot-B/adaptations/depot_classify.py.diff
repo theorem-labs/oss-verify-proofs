@@ -1,4 +1,4 @@
---- 4483a8de6e6f:proofs/reac-repacer/fuzz_wire/provenance/evidence/depot/depot_classify.py
+--- theorem-labs/oss-verify-proofs@6d15d8457aee:projects/reac-repacer/fuzz_wire/proofs/provenance/evidence/depot/depot_classify.py
 +++ depot-B/depot_classify.py
 @@ -1,5 +1,5 @@
  #!/usr/bin/env python3
@@ -6,7 +6,7 @@
 +"""depot_classify.py [--consumer GREPO KREPO [--sub B]] GRANT_LIB KNOCK_LIB CGIF_LIB FILE... -- every difference between fuzz_grant's released kernel text and
  libreac/fuzz_knock's released text of each FILE, classed depot / layout-grow / other.
  
- GRANT_LIB: fuzz_grant's released lib at origin/ossv/recipes 4f87de75d67 with lib/Reusable/* at its root (module text
+ GRANT_LIB: fuzz_grant's released lib with lib/Reusable/* at its root (module text
 @@ -54,7 +54,7 @@
                         # added by measurement (a build break whose knock fix uses the name): AD3j, knock's depot module
                         # (A/AFis.v:231, A/AFj6.v:232 `The reference AD3j.tfib_dzone_lo was not found`; knock's fix is

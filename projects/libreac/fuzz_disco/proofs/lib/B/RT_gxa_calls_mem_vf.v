@@ -1,11 +1,11 @@
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib Require Import Tac ImageA SysStep.
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Spec Require Import StrFun.
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib Require Import StoreFast.
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.P Require Import Str_tac Startup_glue.
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A Require Import Shadow R_small R_m2s R_thread I_consts I_qck X_atexit D_kit I_memcpyw I_memcpyw2 I_amemcpy I_memcpy I_memsetw F_memset I_imemset.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require Import A.Bz.Lib.Tac B.Bz.Lib.ImageA A.Bz.Lib.SysStep.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require Import A.Bz.Spec.StrFun.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require Import A.Bz.Lib.StoreFast.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require Import A.Bz.P.Str_tac A.Bz.P.Startup_glue.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require Import A.Bz.A.Shadow B.Bz.A.R_small B.Bz.A.R_m2s B.Bz.A.R_thread B.Bz.A.I_consts B.Bz.A.I_qck B.Bz.A.X_atexit B.Bz.A.D_kit B.Bz.A.I_memcpyw B.Bz.A.I_memcpyw2 B.Bz.A.I_amemcpy B.Bz.A.I_memcpy B.Bz.A.I_memsetw B.Bz.A.F_memset B.Bz.A.I_imemset.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.CJ.RL.Reloc.RStep.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.CJ.RL.GXA.CopyCall.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.CJ.RL.GXA.SetCall.

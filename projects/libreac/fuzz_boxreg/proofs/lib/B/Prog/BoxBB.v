@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: the build-B (asan-ubsan) copy of lib/A/Prog/BoxB.v, which has no
    BoxBFrameImg.v to build on, so the image part of PALibF (lib/A/Prog/BoxFrameImg.v's box_palf) is proved here too.
-   boxb_code is proofs/libreac/fuzz_grant/lib/A/AF0l.v's Tfib_code (a working branch ac3f475adac) for
+   boxb_code is proofs/libreac/fuzz_grant/lib/A/AF0l.v's Tfib_code for
    fuzz_boxreg.asan-ubsan (image 7620eb05..., ET_EXEC, no PT_DYNAMIC). Each entry is the same runtime symbol, at the
    same offset into it, as in fuzz_grant.asan; the entries were read from the symbol table of the unstripped
    fuzz_boxreg.asan-ubsan, and the bytes at each address are the same in the stripped image. Each function that

@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from lib/Reusable/YL0n.v. *)
 (* Modified by Theorem Labs, 2026-11: copied from proofs/libreac/fuzz_scene/lib/Reusable/YL0n_cfw.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the run's own kernel record and CONFIG_RSEQ flag; the launch premises valid_launch and entry_launch_ok_va; the channel-reader fact; the vDSO pair's reservations; the run ceiling's memory limit (rc_lim); the auxv layout of LPS 727298f3; as reac-repacer/fuzz_egress's port). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -197,7 +198,7 @@ apply (HRE sp inp mbase brk a0 path tid rnd (E_m1 sp tid inp rnd regs' g) _ md' 
 + unfold E_m1. apply post_env_agree.
 + split; [| split; [reflexivity|]].
 * rewrite Hmd. autorewrite with model. unfold MD_dir. autorewrite with model. rewrite MD0_fds. reflexivity.
-(* Same cure as YL0n.v:219, round-confirmed at a farm round: the preceding
+(* Same cure as YL0n.v:219, round-confirmed at a build-cluster round: the preceding
    autorewrite can reduce m_channel_reader past the MD0 shape, and MD0_channel_reader holds
    by reflexivity after unfolding, so exact closes the goal either way. *)
 * rewrite Hmd. autorewrite with model. unfold MD_dir. autorewrite with model. rewrite ?MD0_channel_reader. exact Hcr.

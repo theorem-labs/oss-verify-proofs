@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/MnRefillSeamcf.v (cf refill round 3; file sha256 8c00fdba16cf) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; taken by path: no numeral of it names an image address, none changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (lane W, ReallocPrimary.CfW; a Theorem Labs lane cf layer).  rule 24: no function proved (kind: interface,
+(* Theorem Labs, 2026-10-30 (lane W, a Theorem Labs lane; a Theorem Labs lane cf layer).  rule 24: no function proved (kind: interface,
    the SEAM between the two halves of the cf refill walk).
 
    The cf layer's refill walk target YGcfInstRefill.refill_spec_core_cf is proved by re-basing c5's memnorm refill
@@ -15,7 +15,7 @@
      [refill_uninit_entry_cf] (the uninited cache: c5 MnRefillR.refill_uninitR, whose B3 case calls
      [refill_B3_inner_cf] at the post-init state, as c5 MnRefillR.v:285 calls MnRefillB3.refill_B3).
    [refill_spec_core_cf_of_cases] assembles the layer's walk target refill_spec_core_cf from the three
-   entry cases; the Allocate-site corollary refill_walk_cf is TkSecLink's.
+   entry cases; the Allocate-site corollary refill_walk_cf is a Theorem Labs lane's.
    Every statement here is over cgif's image (YFk5 / YFk8's names, TfibSyms), the cf model and the layer's
    [refill_leaf_core_cf]; both halves relocate to each cf unit (reply lane W; preset A11) by the agreloc route.
    EVENT-FREE: st_nev appears only in the tick `set_nev (st_nev S0 + 1) S0`. *)

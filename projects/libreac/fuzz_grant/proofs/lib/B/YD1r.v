@@ -5,13 +5,14 @@
 (* Modified by Theorem Labs, 2026-10: the call loop takes the float-state invariant P of lib/A/AD1w.v lib_site_x: each call of LLVMFuzzerTestOneInput may return at another float state fx' with P fx', and the loop goes on at fx'. calls_loop is split at the call into lib_call and after_call (the driver walk between two calls, stated at an arbitrary float state) and proved by induction over the calls left at every float state with P (ms_at, st_ok_ms_at). *)
 (* Modified by Theorem Labs, 2026-10: grant A's file relocated to image B (fuzz_grant.asan-ubsan fde52226dc48) by port_core 53ec3af2afc9, A -> B; the numbers below are image B's unless a comment says image A. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3, with libreac/fuzz_boxreg's port of its copy of this file (changed refines_XM_CM, EL, EL6, after_call, tfib_loop_L); the channel reader that fdchan asks for at LPS 727298f3 carried beside the descriptor fact, from cs_ok's co_rdr. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Sem.
 From OSSVerify.libreac.fuzz_grant.images Require Import AsanUbsan.
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YO0d YO0f.
-From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YK11 YK00 YK0h YK14 YK1b YK15 YK0k YK18 YK0p YP0n YK0s YM02 YP0m YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0g YP0e YN3q YN3v YI04 YL0a YL09 YL02 YL04 YK04 YA0i YA0n YA0o YA0p YA0m. From OSSVerify.Proofs.libreac.fuzz_grant.lib.B Require Import YK09 YA0e. From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YG00 YG01 YG0k YG0f YG0v YG0n YG0d. From OSSVerify.Proofs.libreac.fuzz_grant.lib.B Require Import YCe5.
+From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YK11 YK00 YK0h YK14 YK1b YK15 YK0k YK18 YK0p YP0n YK0s YM02 YP0m YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0g YP0e YN3q YN3v YI04 YL0a YL09 YL02 YL04 YK04 YA0i YA0n YA0o YA0p YA0m. From OSSVerify.Proofs.libreac.fuzz_grant.lib Require Import Reusable.YK09 B.YA0e. From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YG00 YG01 YG0k YG0f YG0v YG0n YG0d. From OSSVerify.Proofs.libreac.fuzz_grant.lib.B Require Import YCe5.
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.B Require Import YB1v YB12 YF0l YB1h YB13 YF0m YD2j YD2i YD1t YD20 YD1v YD1y YD26 YD24 YE22 YCeg.
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YM05.
 Import ListNotations.

@@ -9,14 +9,15 @@
    code: a 96-byte frame realigned by `andi sp,sp,-32`; a class-0 side-stack frame from __asan_stack_malloc_0
    (0x8c5d0, the use-after-return flag read through the record's const cell) with its header and shadow; record(18)
    at 0x8c668; snprintf(b, 16, "%d", id) at 0x8c68c into the frame's buffer b = F + 32, in pass 4b's art form
-   (PASS4-REFIT.md E, the `+ 8` destination band of E.0 from the frame's room); arg_s(slot, b) at 0x8c698;
+   (a working note, not in this delivery E, the `+ 8` destination band of E.0 from the frame's room); arg_s(slot, b) at 0x8c698;
    rec_shape_of("chain_clear", 11) at 0x8c6b0; answer(slot, shape, 1) at 0x8c6c0 by PaFx.callS_wideF; the frame's
    release (magic, shadow f5, the flag byte through F + 56) and the epilogue. No __asan_report call and no UBSan trap
    site lies in [0x8c570, 0x8c758). Every call's frame chain is afn_pre's chain pushed at the frame pointer
    (achain_push, scc_chain_call). After the snprintf and answer, whose posts are at a new FP state, the walk goes on
-   at that state (scc_st_ok_fx, PASS4-REFIT.md A.5's second way). *)
+   at that state (scc_st_ok_fx, a working note, not in this delivery, A.5's second way). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/B/Prog/sup_chain_clear.v, with its module paths and module names changed; 100 of its 144 lines of code are new or changed and 1728 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* sup_host_setting's ASan+UBSan walk (plugin-hostd/fuzz_command, fuzz_command.asan-ubsan, entry 0x8b53c = BASE +
    AF_sup_host_setting, 956 bytes, 239 instructions): a Theorem Labs lane's tsup_host_setting_spec (lib/B/Prog/sup_host_setting_c.v
    on a working branch, B BASE 2) at Qed, the B re-walk of the ASan walk lib/A/Prog/sup_host_setting.v
@@ -73,11 +74,11 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d YCbq YG0q YC5d YM05 YI16.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtString RtFormat RtAPI.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-PaTable PaSym PaStep PaRun PaShadow PaJournal CmdSyms CmdList CmdPa CmdPaLib PaCall PaCallRun PaDenot.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaLibF PaLibG PaLibH PaSB PaArt PaNoChain.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdPaLib B.Prog.PaCall B.Prog.PaCallRun A.Prog.PaDenot.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.PaLibF B.Prog.PaLibG B.Prog.PaLibH A.Prog.PaSB B.Prog.PaArt B.Prog.PaNoChain.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdRep CmdObj CmdRo CmdZsh.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdZsh.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdRecFacts.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
 rec_calls_free_c rec_canonical_c record_c arg_line_c arg_s_c xmalloc_c mix_call_c sup_host_setting_c.

@@ -18,7 +18,7 @@
    (a working branch): the count call, the home / shadow transport and h3_home_ceil, at the kit's
    _B names; every B' number recomputed on the B' listing / PAImg (STK_fuzz_pick = 16, x3_stk / h3_stk).
    rule 24: proves function check_reject_clean_starved on image B' (reuse search: `proof-index check_reject_clean_starved 0x82160`, the internal file
-   index-crcs-Aprime.out, and an internal record of that lookup; CONFIRM by checker LookupCheckCrcsAp. At that search origin/ossv/recipes had no lib/A or lib/B, its
+   index-crcs-Aprime.out, and an internal record of that lookup; CONFIRM by checker LookupCheckCrcsAp. At that search a working branch had no lib/A or lib/B, its
    released rows were lib/Prog (plain) and lib/U/Prog (ubsan) only, and no released asan Proof.v existed for check_reject_clean_starved).
    INPUTS: pin B' asan-ubsan sha256 d663f82d7f488d30 (harness.yaml);
    listing lib/B/Listing_prog.v blob c97cc46b3e13 + lib/B/PAImg_prog.v blob 15fab93fe702; image record

@@ -17,9 +17,9 @@
 
    Rule 24 (proof-index v5 built 2026-10-28T21:58:24Z, exit 0, read from a file; re-checked by a Theorem Labs lane
    2026-10-28T22:23Z): put has RELEASED proofs for fs's PLAIN and UBSAN builds only (lib/Prog/put.v,
-   lib/A/Prog/put_blocks.v, lib/U/Prog/..., ossv/recipes), none for an ASan build; the eight named
+   lib/A/Prog/put_blocks.v, lib/U/Prog/..., a working branch), none for an ASan build; the eight named
    fuzz_state rows are all under lib/Prog or lib/U/Prog, none under lib/A or lib/B. The plain `put_failed`
-   (proofs/omx-clap-core/fuzz_state/lib/A/Prog/put_blocks.v:49-84) has the same control flow over the
+   (proofs/omx-clap-core/fuzz_state/lib/A/Prog/put_blocks.v:55-90) has the same control flow over the
    same bytes and was read as the step reference; it is not a drop-in (different state form, no journal, no ARU). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
@@ -45,6 +45,8 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the walk's entry state: FSW_K's fss0T_args at A_put with put's own frame and ONE extra region, the
    caller's out-object o (a0, atom 10): 32 bytes, not writable by this arm, with the only field the arm reads -
    o->failed at offset 24, 4 bytes - as a chunk holding 1 (wout_ok's `failed = 0 \/ failed = 1` and the arm's
@@ -62,14 +64,14 @@ Definition fsw_put_SH : list shent := [mkSHE 10 0 32].
 
 (* `wview` reads the memory only at the address asked (LPS's definition; the same step is taken in A/AB13.v:27-29
    and A/ACep.v:68), so a byte that keeps its value keeps its writability. The core's `writable_iff_of`
-   (Reusable/YI04.v:545) says this, but inside the malloc section, where `segs` is `ms_segs B` of a
+   (Reusable/YI04.v:546) says this, but inside the malloc section, where `segs` is `ms_segs B` of a
    `malloc_syms`, so it does not apply at tfibsegs; this is the one-line form for the image's own segments.
    Rule 24, by the final lookup rule's parts (a Theorem Labs lane 02:12Z): `git grep -n -w -E 'fsw_put_writable_eq|writable_eq'
    <ref> -- 'proofs/*'`, one ref per run, exit code from the command and output to a file, returned exit=1 (no
    match, empty hit file) on part (1)'s four released refs and on nine part (2) working branches.
    NOT searched: five other working branches
    (the sweep hit its 3000 s cap),
-   the SHARED-WALKS.md registry, part (3)'s working-branch heads with the stem `state` or a hand
+   the working note, not in this delivery registry, part (3)'s working-branch heads with the stem `state` or a hand
    prefix, and part (4)'s blob scan (waits on a Theorem Labs lane's lift). So: no donor found in the
    thirteen refs searched, NOT `no donor`. *)
 Lemma fsw_put_writable_eq : forall (m m' : word -> option byte) a,
@@ -125,7 +127,7 @@ Definition fsw_pf_SH : list shent := [mkSHE 10 0 32].
 Definition fsw_pf_SH2 : list shent := [mkSHE 8 0 32; mkSHE 36 0 1].
 
 (* ---- the FAST arm's helpers. Rule 24, in the final lookup rule's parts (a Theorem Labs lane 02:12Z): part (1), the four
-   released refs origin/main, origin/ossv/recipes, origin/ossv/candidates, origin/release/pau-projects-recipes,
+   released refs origin/main, working branches,
    AND PART OF part (2), the live heads of fourteen working
    branches,
    each searched as `git grep -n -w <name> <ref> -- 'proofs/*'`
@@ -360,7 +362,8 @@ assert (HS : st_ok tfibsegs E fsw_put_ss0
     cbn [map app YP09.r_base YP09.r_lo YP09.r_hi base_val]. rewrite E2, E10u.
     unfold tfib_D_GOT_asan_shadow_memory_dynamic_address, tfib_D_asan_shadow_memory_dynamic_address, FRAME_put.
     cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
-    repeat match goal with |- _ /\ _ => split end; try exact I; first [right; lia | left; lia].
+    repeat match goal with |- _ /\ _ => split end; try exact I; first
+    [right; lia | left; (clear - Hspo C1 Hoceil; lia)].
   - fold E. unfold fsw_put_gf. cbn [atoms_ok]. split; [|exact I].
     unfold afact_ok. cbn [af_lo af_hi af_al2]. rewrite E10u.
     change (2 ^ 3) with 8. split; [lia | split; [exact Ho8 | lia]]. }
@@ -710,7 +713,8 @@ assert (HS : st_ok tfibsegs E fsw_pf_ss0
     cbn [map app YP09.r_base YP09.r_lo YP09.r_hi base_val]. rewrite E2, E10u.
     unfold tfib_D_GOT_asan_shadow_memory_dynamic_address, tfib_D_asan_shadow_memory_dynamic_address, FRAME_put.
     cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
-    repeat match goal with |- _ /\ _ => split end; try exact I; first [right; lia | left; lia].
+    repeat match goal with |- _ /\ _ => split end; try exact I; first
+    [right; lia | left; (clear - Hspo C1 HSTK Hoc; lia)].
   - fold E. unfold fsw_pf_gf. cbn [atoms_ok]. unfold afact_ok. cbn [af_lo af_hi af_al2].
     rewrite E10u, E33u, E34u, E35u, E12u. unfold fsw_pf_CEIL.
     change (2 ^ 3) with 8. change (2 ^ 4) with 16. rewrite !Z.pow_0_r, !Z.mod_1_r.
@@ -894,7 +898,8 @@ assert (MAIN : SRr tfibsegs W (cfg_at tfibsegs A_put regs mem md)
           exfalso. apply (SDISJ (Z.max s d)); unfold d, HEAD in *; lia. }
         split; [exact SAMR|]. split.
         { eapply range_addressable_agree; [|exact SRA]. intros x Hx. apply AVT. unfold shadow_of_addr, SHADOW_OFF. lia. }
-        intros Hn1 t Ht. rewrite AVT; [exact (SHULL Hn1 t Ht)|]. unfold shadow_addr, SHADOW_OFF in Ht. lia. }
+        intros Hn1 t Ht. rewrite AVT; [exact (SHULL Hn1 t Ht)|]. unfold shadow_addr, SHADOW_OFF in Ht.
+        clear - Hs0 Hsn C1 Ht; lia. }
       (* the call: __asan_memcpy (d, s, n) by the runtime contract, the journal put back on the memory after it *)
       rewrite Ems.
       eapply SRr_bind.
@@ -1022,7 +1027,9 @@ assert (MAIN : SRr tfibsegs W (cfg_at tfibsegs A_put regs mem md)
           as (_ & _ & _ & _ & Hbp & _).
         destruct (Hbp (d + n) ltac:(rewrite RQB; unfold HEAD, d in *; lia)) as ((Hh & b & Hb) & _).
         split; [exact Hh|]. exists b.
-        rewrite <- (fsw_pf_unp B ly S U W mem2 md2 (d + n) HARU2); [exact Hb | unfold d in *; lia | unfold d, SHADOW_OFF in *; lia]. }
+        rewrite <- (fsw_pf_unp B ly S U W mem2 md2 (d + n) HARU2);
+        [exact Hb | unfold d in *; (clear - Hlen HFAST C1 Hbapp; lia) | unfold d, SHADOW_OFF in *;
+        (clear - Hlen HFAST Hbapp; lia)]. }
       pose proof HJ2 as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & Hpres2 & _).
       assert (HSR0 : st_ok tfibsegs Er
           (mkSS 541364 sr_atoms (fsT_ret_regions 112 fsw_pf_cs [fsw_pf_o2; fsw_pf_z2]) None
@@ -1038,7 +1045,8 @@ assert (MAIN : SRr tfibsegs W (cfg_at tfibsegs A_put regs mem md)
             unfold region_ok, fstk_ret. cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi YP09.r_chunks base_val].
             rewrite F2. split; [lia|]. split; [lia|]. split.
             * intros q Hq. apply (apresent_writable tfibsegs).
-              apply (fsw_apresent_unpoison B ly S U W mem2 md2 _ HARU2); [lia|]. apply Hpres2. lia.
+              apply (fsw_apresent_unpoison B ly S U W mem2 md2 _ HARU2); [lia|]. apply Hpres2.
+              clear - Hspo Hoot HSTK Hq; lia.
             * unfold fsw_pf_cs.
               repeat constructor.
               all: lazymatch goal with |- YP09.chunk_ok _ _ _ _ (YP09.mkChunk ?o2 (CVal 8 (SOff ?j 0))) =>
@@ -1073,7 +1081,8 @@ assert (MAIN : SRr tfibsegs W (cfg_at tfibsegs A_put regs mem md)
             { intros q Hq. apply (apresent_writable tfibsegs). apply PR2. apply HPRESENT. lia. }
             assert (VH2 : forall a k v, spZ regs <= a -> a + Z.of_nat k <= 2 ^ 64 ->
               val_mem tfibsegs (mrestrict (w_H W) mem) a k v -> val_mem tfibsegs (mrestrict (w_H W) mem2) a k v)
-              by (intros a k v Ha Hk Hv i Hi; rewrite (KH2 (a + Z.of_nat i) ltac:(lia)); exact (Hv i Hi)).
+              by (intros a k v Ha Hk Hv i Hi; rewrite (KH2 (a + Z.of_nat i) ltac:((clear - Ha Hk Hi; lia))); exact
+              (Hv i Hi)).
             constructor; [|constructor; [|constructor; [|constructor; [|constructor]]]].
             * apply (chunk_ok_val tfibsegs Er _ o 0 8 (SOff 33 0) buf);
                 [rewrite fsw_SOff0; exact F33 | cbn [Z.of_N]; lia | cbn [Z.of_N]; lia
@@ -1097,7 +1106,8 @@ assert (MAIN : SRr tfibsegs W (cfg_at tfibsegs A_put regs mem md)
           cbn [map app YP09.r_base YP09.r_lo YP09.r_hi base_val]. rewrite F2, F8u, F36u.
           cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
           unfold tfib_D_GOT_asan_shadow_memory_dynamic_address, tfib_D_asan_shadow_memory_dynamic_address in *.
-          unfold d in *. repeat match goal with |- _ /\ _ => split end; try exact I; lia.
+          unfold d in *. repeat match goal with |- _ /\ _ => split end; try exact I;
+          (clear - C1 HSTK Hspc Hspo HFAST Hbapp Hoc ZG ZC; lia).
         - split; [|split; [exact I|]].
           + cbn [f_atoms atoms_ok fsw_pf_gf2]. unfold afact_ok. cbn [af_lo af_hi af_al2].
             rewrite F2, F32u, F8u, F33u, F34u, F35u, F9u, F36u. unfold fsw_pf_CEIL.
@@ -1105,7 +1115,7 @@ assert (MAIN : SRr tfibsegs W (cfg_at tfibsegs A_put regs mem md)
             unfold d in *. repeat split; lia.
           + cbn [f_alias alias_ok fsw_pf_al2]. split; [|exact I].
             apply U_inj. rewrite !U_SAlu, (U_atom Er 9 n F9), (U_atom Er 33 buf F33), (U_atom Er 34 len F34),
-              (U_atom Er 36 (d + n) F36) by (unfold d in *; lia).
+              (U_atom Er 36 (d + n) F36) by (unfold d in *; (clear - HCAP HFAST Hn0 Hbuf64 Hlen HWM C1 Hbapp; lia)).
             cbn [zalu_raw]. rewrite (zcanon_id (n + buf)) by (unfold M64; lia).
             rewrite zcanon_id by (unfold M64; lia). unfold d. lia. }
       assert (HSR : st_ok tfibsegs Er fsw_pf_ssr (restrict (w_H W) (mkst regs2 (Z_to_bv 64 541364) mem2 (seg_rom tfibsegs)))).
@@ -1125,8 +1135,9 @@ assert (MAIN : SRr tfibsegs W (cfg_at tfibsegs A_put regs mem md)
           + intros x Hx. unfold SHADOW_OFF. lia.
         - assert (HRAz : range_addressable (aview tfibsegs (w_H W) mem2) SHADOW_OFF (d + n) 1).
           { apply (fsw_pf_ra_raw (w_H W) U mem2 (d + n) 1); [unfold d in *; lia | unfold d in *; lia | |].
-            - intros x Hx. apply (fsw_pf_ush_out B ly S U x HUOK); [unfold d in *; lia|].
-              exact (fsw_pf_heads_out B ly S U W (unpoison U mem) md buf cap x HAR FH Hin Hcap0 ltac:(unfold d in *; lia)).
+            - intros x Hx. apply (fsw_pf_ush_out B ly S U x HUOK); [unfold d in *; (clear - Hlen Hbapp Hx; lia)|].
+              exact (fsw_pf_heads_out B ly S U W (unpoison U mem) md buf cap x HAR FH Hin Hcap0
+              ltac:(unfold d in *; (clear - Hlen HFAST Hx; lia))).
             - apply (range_addressable_of_block tfibsegs B LAWS ly S W (unpoison U mem2) md2 (buf - HEAD) (cap + HEAD)
                 (d + n) 1 (proj1 HARU2) Hin); rewrite ?RQB; unfold HEAD, d in *; lia. }
           apply (shent_ok_of_range tfibsegs (w_H W) mem2 Er fs_Bx 36%nat (d + n) 1 (d + n) 0 1 HRAz).
@@ -1134,7 +1145,7 @@ assert (MAIN : SRr tfibsegs W (cfg_at tfibsegs A_put regs mem md)
           + apply (U_atom Er 36 (d + n) F36). unfold d in *; lia.
           + lia.
           + lia.
-          + intros x Hx. unfold SHADOW_OFF, d in *. lia. }
+          + intros x Hx. unfold SHADOW_OFF, d in *. clear - Hlen HFAST C3 Hbapp Hx; lia. }
       (* run 3: the length store o + 8, the 0 after the new text, the epilogue, to the ret 0x84314 *)
       fsw_aj_run_tokU fsw_wr_tbl_ok HSR HJ2 HARU2 SHOK2 fs_Bspan.
       * cbv [fsw_pf_ssr fsT_ret_regions ss_mem app].
@@ -1148,7 +1159,7 @@ assert (MAIN : SRr tfibsegs W (cfg_at tfibsegs A_put regs mem md)
         intros a Ha. cbv [fsw_pf_z2 YP09.r_wlo YP09.r_whi] in Ha. left. right. left. split.
         -- exists (buf - HEAD, buf + cap). split.
            ++ apply in_or_app. right. unfold wbuf_fp. rewrite (proj2 (Z.eqb_neq cap 0)) by lia. left. reflexivity.
-           ++ cbn [fst snd]. unfold d, HEAD in *. lia.
+           ++ cbn [fst snd]. unfold d, HEAD in *. clear - Hlen HFAST Ha; lia.
         -- exists (buf - HEAD), (cap + HEAD). split; [exact Hin|]. rewrite RQB. unfold d, HEAD in *. lia.
       * (* the run wrote only the frame, o's length field and the 0 after the new text *)
         assert (MF : forall a, 0 <= a < 2 ^ 64 -> ~ (spZ regs - 112 <= a < spZ regs) -> ~ (o + 8 <= a < o + 16) ->
@@ -1176,7 +1187,8 @@ assert (MAIN : SRr tfibsegs W (cfg_at tfibsegs A_put regs mem md)
         assert (VLEN : val_mem tfibsegs (mrestrict (w_H W) (ms_mem ms1)) (o + 8) 8 (len + n)).
         { apply (val_of_chunk_ok tfibsegs _ _ o 8 8 _ (len + n) HCO).
           - lazymatch goal with |- context [sv_denot ?Ef ?e] => lazymatch Ef with Er => fail | _ => rewrite (sv_denot_agree 50 Er Ef e HAG eq_refl) end end. rewrite denot_lit_U. f_equal.
-            rewrite U_SAlu, (U_atom Er 9 n F9), (U_atom Er 34 len F34) by lia. cbn [zalu_raw].
+            rewrite U_SAlu, (U_atom Er 9 n F9), (U_atom Er 34 len F34) by (clear - HCAP HFAST Hn0 Hlen; lia).
+            cbn [zalu_raw].
             rewrite zcanon_id by (unfold M64; lia). lia.
           - cbn [Z.of_N]. lia.
           - cbn [Z.of_N]. lia. }
@@ -1188,7 +1200,8 @@ assert (MAIN : SRr tfibsegs W (cfg_at tfibsegs A_put regs mem md)
           by (intros a H0 H1 H2 H3; unfold mbyte, mrestrict; rewrite (MF a H0 H1 H2 H3); reflexivity).
         assert (KH : forall a, spZ regs <= a < 2 ^ 64 -> ~ (o + 8 <= a < o + 16) ->
           mbyte tfibsegs (mrestrict (w_H W) (ms_mem ms1)) a = mbyte tfibsegs (mrestrict (w_H W) mem) a)
-          by (intros a Ha Ho; rewrite (KF a) by (unfold d in *; lia); apply KH2; lia).
+          by (intros a Ha Ho; rewrite (KF a) by (unfold d in *; (clear - C1 HSTK Hspc Ha Ho HFAST Hbapp; lia)); apply
+          KH2; (clear - Ha; lia)).
         assert (KL : forall a, 0 <= a < alloc_ceiling -> ~ (d <= a < d + n + 1) ->
           mbyte tfibsegs (mrestrict (w_H W) (ms_mem ms1)) a = mbyte tfibsegs (mrestrict (w_H W) mem) a).
         { intros a Ha Hd. rewrite (KF a) by (unfold d in *; lia). rewrite (KC a) by (unfold ESTACK, d in *; lia).
@@ -1223,8 +1236,8 @@ assert (MAIN : SRr tfibsegs W (cfg_at tfibsegs A_put regs mem md)
            end;
            lazymatch goal with |- context [sv_denot ?Ef ?e] => lazymatch Ef with Er => fail | _ => rewrite (sv_denot_agree 50 Er Ef e HAG eq_refl) end end;
            first
-           [ rewrite denot_lit_U, U_SOff, F2, zcanon_id by (unfold M64; lia);
-             replace (spZ regs - 112 + 112) with (spZ regs) by lia; unfold spZ; apply Z_to_bv_bv_unsigned
+           [ rewrite denot_lit_U, U_SOff, F2, zcanon_id by (unfold M64; (clear - C1 HSTK Hspc Hsp47; lia));
+             replace (spZ regs - 112 + 112) with (spZ regs) by (clear; lia); unfold spZ; apply Z_to_bv_bv_unsigned
            | rewrite fsw_SOff0; unfold Er; rewrite (ew_Ereg_nat regs2 _ 3 3%bv eq_refl), S3; exact RT3
            | rewrite fsw_SOff0; unfold Er; rewrite (ew_Ereg_nat regs2 _ 4 4%bv eq_refl), S4; exact RT4
            | lazymatch goal with |- sv_denot _ (SOff ?j 0) = _ =>
@@ -1263,9 +1276,12 @@ assert (MAIN : SRr tfibsegs W (cfg_at tfibsegs A_put regs mem md)
                    intros k Hk. assert (k = 0%nat) by lia. subst k. specialize (Hv 0%nat Hk). rewrite <- Hv.
                    replace (buf + Z.of_nat j + Z.of_nat 0) with (d + Z.of_nat (j - length text)) by (unfold d, len; lia).
                    replace (s + Z.of_nat (j - length text) + Z.of_nat 0) with (s + Z.of_nat (j - length text)) by lia.
-                   rewrite (KF (d + Z.of_nat (j - length text))) by (unfold d, len in *; lia).
-                   rewrite (fsw_pf_mbyte_aview2 (w_H W) (ms_mem ms0) mem2 _ _ (HCP (Z.of_nat (j - length text)) ltac:(lia))).
-                   unfold mbyte, mrestrict. rewrite (LOWT (s + Z.of_nat (j - length text))) by lia. reflexivity.
+                   rewrite (KF (d + Z.of_nat (j - length text))) by
+                   (unfold d, len in *; (clear - Hlen HFAST C1 Hbapp Hj2 HSTK Hspc Hoc Hj1; lia)).
+                   rewrite (fsw_pf_mbyte_aview2 (w_H W) (ms_mem ms0) mem2 _ _
+                   (HCP (Z.of_nat (j - length text)) ltac:((clear - Hlen Hj1 Hj2; lia)))).
+                   unfold mbyte, mrestrict. rewrite (LOWT (s + Z.of_nat (j - length text))) by
+                   (clear - Hlen Hs0 Hsn Hj1 Hj2; lia). reflexivity.
                  * assert (Ej : j = (length text + length bs)%nat) by lia. subst j.
                    rewrite <- app_assoc, app_nth2 by lia. rewrite app_nth2 by lia.
                    replace (length text + length bs - length text - length bs)%nat with 0%nat by lia. cbn [nth].
@@ -1274,7 +1290,7 @@ assert (MAIN : SRr tfibsegs W (cfg_at tfibsegs A_put regs mem md)
            split; [unfold wbudget_kept, WMAX; split; [lia|]; split; lia|].
            split; [left; split; [reflexivity | split; reflexivity]|].
            split.
-           { intros a Ha Hno. split; [apply KH; lia|].
+           { intros a Ha Hno. split; [apply KH; (clear - Hottop C4 LTOP Ha Hno; lia)|].
              split; intros _.
              - apply (apresent_writable tfibsegs). apply PRF. apply HPRESENT. lia.
              - apply (apresent_writable tfibsegs). apply HPRESENT. lia. }
@@ -1284,14 +1300,16 @@ assert (MAIN : SRr tfibsegs W (cfg_at tfibsegs A_put regs mem md)
              assert (GI : forall g v, 0x10000 <= g -> g + 8 <= 0x5fd000 ->
                val_mem tfibsegs (mrestrict (w_H W) mem) g 8 v -> val_mem tfibsegs (mrestrict (w_H W) (ms_mem ms1)) g 8 v).
              { intros g v Hg1 Hg2 Hv. apply VL; [lia | lia | | exact Hv].
-               intros i Hi Hx. apply (BNI (g + i)); [unfold d in *; lia|]. apply fsw_pf_in_img. lia. }
+               intros i Hi Hx. apply (BNI (g + i)); [unfold d in *; (clear - HFAST Hx; lia)|]. apply fsw_pf_in_img. lia.
+               }
              unfold fs_glob, fs_glob_at in HGLOB |- *. destruct HGLOB as (GL1 & GL2 & GL3 & GL4 & GR).
              split; [apply GI; [unfold G_LIVE; lia | unfold G_LIVE; lia | exact GL1]|].
              split; [apply GI; [unfold G_PEAK; lia | unfold G_PEAK; lia | exact GL2]|].
              split; [apply GI; [unfold G_COUNT; lia | unfold G_COUNT; lia | exact GL3]|].
              split; [apply GI; [unfold G_FAIL; lia | unfold G_FAIL; lia | exact GL4]|].
              exact GR. }
-           intros i Hi. apply KL; [lia|]. intros Hx. apply (SDISJ (s + i)); [lia | unfold d, HEAD in *; lia]. }
+           intros i Hi. apply KL; [(clear - Hs0 Hsn Hi; lia)|]. intros Hx.
+           apply (SDISJ (s + i)); [(clear - Hi; lia) | unfold d, HEAD in *; (clear - HFAST Hx; lia)]. }
 (* ---- the spec's post: on this arm put1 appends bs; U and the buffer do not move; the count is 0 ---- *)
 eapply SRr_mono; [exact MAIN|].
 cbv beta. intros W2 c2 Hle HP.

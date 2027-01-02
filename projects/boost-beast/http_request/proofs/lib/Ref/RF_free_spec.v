@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -39,7 +40,7 @@ Lemma rauxv_ok_pres_B : forall C m m' B,
 Proof. try hcb. try hsb.
   (* 26i retable: [rauxv_ok] lost the [x16] existential and its auxv claim is
      now [auxv_keys], not a [bytes_at ... (u64s ...)] block, so the positional
-     destructure was one binder too long (measured on the farm:
+     destructure was one binder too long (measured on the build cluster:
      "Not the right number of missing arguments") and the second bullet must go
      through [auxv_keys_map], as [rauxv_ok_frame] does. *)
   intros C m m' B (av & x3 & x4 & x5 & x6 & x11 & x12 & x23 & rnd & C1 & A1 & A2 & H) HP HB HC.

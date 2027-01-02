@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12. Use the common fast path and table result. *)
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.Contracts.Stream Require Decode.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only.IK Require IConj.
 Import OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only.IK.IConj.
@@ -1855,7 +1857,10 @@ Proof.
        | |- forall R' M', _ => idtac
        | |- _ => cbv [FRA STATE_SIZE WIN_SIZE FR_IF FR_INF]; first [assumption | lia]
        end | match goal with |- ?G => idtac "IFAIL" G end ].
-  intros R' M' cin' cout' hold' bits' mode' fo' Hci1 Hci2 Hco1 Hco2 Hb1 Hb2 Hho1 Hho2 Hb3 HWlt HIle Hm' HP E8 E16 E32 E40 P80 P88 P8 HOB' Rfo' KE.
+  intros R' M' cin' cout' hold' bits' mode' fo'.
+  apply Decode.resume.
+  intros ([Hci1 Hci2] & [Hco1 Hco2] & [Hb1 Hb2] & [Hho1 Hho2] & Hb3 & HWlt & HIle & Hm' & _)
+    HP E8 E16 E32 E40 P80 P88 P8 HOB' Rfo' KE.
   unfold kept_eq in KE. zkeys. destr_conj KE. zimps.
   clear Hmode HOB Hwin C60 C72 C7144 S64u HtL HtD.
   repeat match goal with

@@ -7,7 +7,7 @@
    (YGcfReallocComposeKeep.wrap_realloc_walk_keep_cf): the memnorm keep right after RGtop.rwin, proved by
    RGcfSegs2a.memnorm_pw (m3 leaves memory unchanged). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10: fuzz_preset.asan image A, row A5 of the internal file FREE-PIECES-102.md: the segment S3, Deallocate's return
+(* Theorem Labs, 2026-10: fuzz_preset.asan image A, row A5 of the internal working note, not in this delivery: the segment S3, Deallocate's return
    into Reallocate -> realloc's return with a0 = the new block: YGcfReallocComposeKeep.wrap_realloc_walk_keep_cf's field
    rwk_ret at segs := tfibsegs, ci := CfImg_A, atpD := 1, ARX := RGcfLaws.ARXqA B, K3 := K3A B (A/RGcfSegs2a.v),
    with Deallocate's post at ANY ghost set Hp', under the allocator law LAWSa (A/RGcfLaws.v rt_laws_aowned, at Hp for

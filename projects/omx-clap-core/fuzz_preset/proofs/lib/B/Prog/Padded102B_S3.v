@@ -3,19 +3,22 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/A/AE2y.v, with its module paths and module names changed; 366 of its 406 lines of code are new or changed and 664 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/Padded102B.v; 261 of its 322 lines of code are new or changed and 345 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 (* fuzz_preset, image B' (#102 pins: asan-ubsan sha256 d663f82d7f488d30): padded's segment S3 (row PDB-S3 of
-   the internal file FREE-PIECES-102.md), B' 0x830dc -> 0x830f0: the size test and the call
+   the internal working note, not in this delivery), B' 0x830dc -> 0x830f0: the size test and the call
    __asan_memcpy (b, data, size), from the cut PD_OK to the cut PD_SET, where S4 (pd_s4_stmt, row PDB-S4) takes
    over: pd_s3_of_s4 : pd_s4_stmt -> pd_s3_stmt.
-   rule 24: proves function padded (reuse search: the internal file REWALK-102-PLAN.md section D3: none exists; proof-index
+   rule 24: proves function padded (reuse search: the internal working note, not in this delivery, section D3: none exists; proof-index
    padded / 0x830dc / 0x830f0: no released proof) - this file proves one segment lemma of it (kind: segment lemma).
    INPUTS: the frozen interface lib/B/Prog/Padded102B.v (Padded102B.v (sha256 c84199f45390; internal record); its
-   Section d's Context lines, local notations and the runtime row AI_cpy (:173) are copied below; its shared seat
+   Section d's Context lines, local notations and the runtime row AI_cpy (:174) are copied below; its shared seat
    pd_seat and its closed listing tables PL_pd_B are cited); the listing lib/B/Listing_prog.v (sha256 416d90f8ab75; internal record)
    :1683-1687 (slots 1668-1672 of the whole-program listing = B' 0x830dc-0x830ec: `beqz s2, +20`; `mv a0, s0`;
    `mv a1, s3`; `mv a2, s2`; PCall AS___asan_memcpy, whose return site is PD_SET).
    THE WALK: the shared seat pd_seat at PD_OK; the branch on s2 = size (atom 18). Taken (size = 0): the runner to
-   PD_SET, where x = [] and every fact of the cut holds unchanged. Not taken: the runner to the call; YGcallMxmn.v :269
+   PD_SET, where x = [] and every fact of the cut holds unchanged. Not taken: the runner to the call; YGcallMxmn.v :445
    aj_intrin_at_xm OCpy with the row AI_cpy, its source premises from the cut's src_rd and pd_src_apart, its
    destination from pd_okblk; at the return pd_at_set is rebuilt (pd3_keep: the copy writes [b, b + size) and the
    callee's ESTACK window only, and puts x at b), then the S4 premise is applied.
@@ -116,7 +119,7 @@ Context {PA : PAImg B_prog_listing}.
 Variable B : asyms.
 #[local] Notation ARc := (fun ly S Hp W mem md => ARcf (cp := CP) SEGS B ly S Hp W mem md /\ xs_placed_cf ly S).
 #[local] Notation AJ := (ajournal_x (SK := SK) SEGS B PST ARc).
-(* the interface's two runtime rows (Padded102B.v :173-174), restated in the same Section; S3 cites AI_cpy only *)
+(* the interface's two runtime rows (Padded102B.v :174-175), restated in the same Section; S3 cites AI_cpy only *)
 Hypothesis AI_cpy : aintrin_realizes_xm SEGS B ARc OCpy (SIGMA AS___asan_memcpy).
 Hypothesis AI_set : aintrin_realizes_xm SEGS B ARc OSet (SIGMA AS___asan_memset).
 (* the allocator's laws at ARcf (AR_laws_ok_cf, YG0lawscf.v) and AR_laws_x from them (YGcallcf.v), as
@@ -327,7 +330,7 @@ psrr_branch_tok RUN BR HS SHOK PD_Bspan.
   prreg HS (2%bv : bv 5) Q2. prreg HS (3%bv : bv 5) Q3. prreg HS (4%bv : bv 5) Q4.
   assert (HspT : spZ (ms_regs ms) = pd_sp0 D + -48).
   { unfold spZ at 1. rewrite Q2, (EW 2%nat 2%bv eq_refl ltac:(lia)), R2. unfold w64. rewrite unsigned_lit_small by lia. lia. }
-  (* the call: YGcallMxmn.v :269 aj_intrin_at_xm OCpy, d = b, x = data, n = size, the row AI_cpy *)
+  (* the call: YGcallMxmn.v :445 aj_intrin_at_xm OCpy, d = b, x = data, n = size, the row AI_cpy *)
   eapply SRr_bind.
   { eapply (aj_intrin_at_xm SEGS B PST ARc LAWS Hsegs OCpy (SIGMA AS___asan_memcpy) AI_cpy W (ms_regs ms) (ms_mem ms)
       STK_padded (pd_sp0 D) [] (din_ly D) (din_S D) (din_Hp D) (din_W D) (din_mem D) (din_md D) [] ly S Hp _ k

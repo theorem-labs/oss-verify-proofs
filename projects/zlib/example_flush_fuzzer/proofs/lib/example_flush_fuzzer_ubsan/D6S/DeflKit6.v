@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: 19 lemmas that no proof uses are taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -282,27 +283,6 @@ Proof.
   apply (BR_st_other s6_segs 168672 168704 168736 Fd mem S p PBL BRH_d m X b bs HB Hb0 Hb1); [unfold ds6_SIZE, dsl_SIZE; exact DS | exact DP | exact HF].
 Qed.
 
-
-Lemma RZ_st_prev : forall m1 m w pv hd st i v v',
-  RZ m1 m w pv hd st -> 0 <= i < ws -> v' mod 2 ^ 16 = v mod 2 ^ 16 ->
-  RZ m1 (wbytes m (zw (PV + 2 * i)) (Z_to_le_bytes 2 v)) w (arr_set pv i v') hd st.
-Proof.
-  intros m1 m w pv hd st i v v' HR Hi Ev.
-  pose proof HR as (Cw & Cp & Ch & Zs & Zi & Zo & HM & HC).
-  pose proof region_facts as (Hsp & HS & HW & HPV & HHD & HPB & Hstrm & HOUT & HIN).
-  pose proof HC as (Lw & Lp & Lh & Ein & Eout & Hao & Hol).
-  mappedF 3%nat M3. pose proof HM as (_ & _ & _ & _ & HGR).
-  unfold RZ. rewrite arr_len_set.
-  split; [apartF 2%nat 3%nat Ap2; apply cells_write_other; rewrite ?length_Z_to_le_bytes; try lia; exact Cw|].
-  split; [rewrite <- (arr_len_set pv i v'); apply cells16_set; try lia; try exact Cp; try exact Ev|].
-  split; [apartF 3%nat 4%nat Ap4; apply cells_write_other; rewrite ?length_Z_to_le_bytes; try lia; exact Ch|].
-  split; [apartF 3%nat 6%nat Ap5; apply zsl_scalars_frame; rewrite ?length_Z_to_le_bytes; unfold zsl_SIZE; try lia; exact Zs|].
-  split; [apartF 3%nat 8%nat Ap8; unfold zsl_input in *; rewrite Ein in *; apply cells_write_other; rewrite ?length_Z_to_le_bytes; try lia; exact Zi|].
-  split; [apartF 3%nat 7%nat Ap6; unfold zsl_outA in *; apply cells_write_other; rewrite ?length_Z_to_le_bytes; try lia; exact Zo|].
-  split; [| unfold CST in *; rewrite arr_len_set; exact HC].
-  apply RZmisc_st; rewrite ?length_Z_to_le_bytes; [exact HM | lia | lia | intros x Hx; apply in_GDo; lia | lia | intros x Hx; apply HGR; apply M3; lia].
-Qed.
-
 Lemma RZ_st_head : forall m1 m w pv hd st i v v',
   RZ m1 m w pv hd st -> 0 <= i < hs -> v' mod 2 ^ 16 = v mod 2 ^ 16 ->
   RZ m1 (wbytes m (zw (HD + 2 * i)) (Z_to_le_bytes 2 v)) w pv (arr_set hd i v') st.
@@ -357,14 +337,6 @@ Proof.
   apply BR_st_far; rewrite ?length_Z_to_le_bytes; [exact HB | lia | lia | apartF 1%nat 6%nat A; lia | apartF 5%nat 6%nat A; lia | intros x Hx; apply in_Fd; lia].
 Qed.
 
-Lemma BR_st_prev : forall m X i v,
-  BRm m X -> 0 <= i < ws -> BRm (wbytes m (zw (PV + 2 * i)) (Z_to_le_bytes 2 v)) X.
-Proof.
-  intros m X i v HB Hi.
-  pose proof region_facts as (Hsp & HS & HW & HPV & HHD & HPB & Hstrm & HOUT & HIN).
-  apply BR_st_far; rewrite ?length_Z_to_le_bytes; [exact HB | lia | lia | apartF 1%nat 3%nat A; lia | apartF 3%nat 5%nat A; lia | intros x Hx; apply in_Fd; lia].
-Qed.
-
 Lemma BR_st_head : forall m X i v,
   BRm m X -> 0 <= i < hs -> BRm (wbytes m (zw (HD + 2 * i)) (Z_to_le_bytes 2 v)) X.
 Proof.
@@ -398,26 +370,12 @@ Local Ltac scalar_head UPD :=
   split; [apply mapped_wbytes; exact H|]; split; [apply mapped_wbytes; exact I|];
   intros x Hx; apply wbytes_grows; exact (J x Hx).
 
-Lemma BR_st_ins_h : forall m s v, BRm m s -> BRm (wbytes m (zw (S + 128)) (Z_to_le_bytes 4 v)) (set_ins_h s v).
-Proof. scalar_head (dsl_upd_ins_h s6_segs 168672 168704 168736). Qed.
 Lemma BR_st_block_start : forall m s v, BRm m s -> BRm (wbytes m (zw (S + 152)) (Z_to_le_bytes 8 v)) (set_block_start s v).
 Proof. scalar_head (dsl_upd_block_start s6_segs 168672 168704 168736). Qed.
-Lemma BR_st_match_length : forall m s v, BRm m s -> BRm (wbytes m (zw (S + 160)) (Z_to_le_bytes 4 v)) (set_match_length s v).
-Proof. scalar_head (dsl_upd_match_length s6_segs 168672 168704 168736). Qed.
 Lemma BR_st_strstart : forall m s v, BRm m s -> BRm (wbytes m (zw (S + 172)) (Z_to_le_bytes 4 v)) (set_strstart s v).
 Proof. scalar_head (dsl_upd_strstart s6_segs 168672 168704 168736). Qed.
-Lemma BR_st_lookahead : forall m s v, BRm m s -> BRm (wbytes m (zw (S + 180)) (Z_to_le_bytes 4 v)) (set_lookahead s v).
-Proof. scalar_head (dsl_upd_lookahead s6_segs 168672 168704 168736). Qed.
 Lemma BR_st_insert : forall m s v, BRm m s -> BRm (wbytes m (zw (S + 5932)) (Z_to_le_bytes 4 v)) (set_insert s v).
 Proof. scalar_head (dsl_upd_insert s6_segs 168672 168704 168736). Qed.
-Lemma BR_st_prev_length : forall m s v, BRm m s -> BRm (wbytes m (zw (S + 184)) (Z_to_le_bytes 4 v)) (set_prev_length s v).
-Proof. scalar_head (dsl_upd_prev_length s6_segs 168672 168704 168736). Qed.
-Lemma BR_st_prev_match : forall m s v, BRm m s -> BRm (wbytes m (zw (S + 164)) (Z_to_le_bytes 4 v)) (set_prev_match s v).
-Proof. scalar_head (dsl_upd_prev_match s6_segs 168672 168704 168736). Qed.
-Lemma BR_st_match_available : forall m s v, BRm m s -> BRm (wbytes m (zw (S + 168)) (Z_to_le_bytes 4 v)) (set_match_available s v).
-Proof. scalar_head (dsl_upd_match_available s6_segs 168672 168704 168736). Qed.
-Lemma BR_st_sym_next' : forall m s v, BRm m s -> BRm (wbytes m (zw (S + 5900)) (Z_to_le_bytes 4 v)) (set_sym_next s v).
-Proof. intros m s v HB. apply (BR_st_sym_next s6_segs 168672 168704 168736 Fd mem S p PBL BRH_d HFS_d). exact HB. Qed.
 Lemma BR_st_pending' : forall m s v, BRm m s -> BRm (wbytes m (zw (S + 40)) (Z_to_le_bytes 8 v)) (set_pending s v).
 Proof. intros m s v HB. apply (BR_st_pending s6_segs 168672 168704 168736 Fd mem S p PBL BRH_d). exact HB. Qed.
 
@@ -435,11 +393,6 @@ Qed.
 Lemma BR_st_pending_out : forall m s v, BRm m s -> BRm (wbytes m (zw (S + 32)) (Z_to_le_bytes 8 (PB + v))) (set_pending_out s v).
 Proof. scalar_head dsR_upd_pending_out. Qed.
 
-Lemma BR_st_fc' : forall m s t i v,
-  BRm m s -> 0 <= i < tsize t ->
-  BRm (wbytes m (zw (S + toff t + 4 * i)) (Z_to_le_bytes 2 v)) (set_tree_fc s t (arr_set (tree_fc s t) i (wrap16 v))).
-Proof. intros m s t i v HB Hi. apply (BR_st_fc s6_segs 168672 168704 168736 Fd mem S p PBL BRH_d HFS_d); assumption. Qed.
-
 Lemma BR_st_pb' : forall m s (a i c : Z),
   BRm m s -> a = PB + i -> 0 <= i < PBL ->
   BRm (wbytes m (zw a) (Z_to_le_bytes 1 c)) (set_pending_buf s (arr_set (ds_pending_buf s) i (wrap8 c))).
@@ -452,26 +405,12 @@ Local Ltac di_scalar BRL :=
   [ apply BRL; exact HB
   | split; [ dsred; eapply RZ_st_S; [exact HR | exact HB | lia | rewrite length_Z_to_le_bytes; lia] | dsred; exact HS3 ] ].
 
-Lemma DI_st_ins_h : forall m1 m X v a, DI m1 m X -> a = S + 128 -> DI m1 (wbytes m (zw a) (Z_to_le_bytes 4 v)) (set_ins_h X v).
-Proof. di_scalar BR_st_ins_h. Qed.
 Lemma DI_st_block_start : forall m1 m X v a, DI m1 m X -> a = S + 152 -> DI m1 (wbytes m (zw a) (Z_to_le_bytes 8 v)) (set_block_start X v).
 Proof. di_scalar BR_st_block_start. Qed.
-Lemma DI_st_match_length : forall m1 m X v a, DI m1 m X -> a = S + 160 -> DI m1 (wbytes m (zw a) (Z_to_le_bytes 4 v)) (set_match_length X v).
-Proof. di_scalar BR_st_match_length. Qed.
 Lemma DI_st_strstart : forall m1 m X v a, DI m1 m X -> a = S + 172 -> DI m1 (wbytes m (zw a) (Z_to_le_bytes 4 v)) (set_strstart X v).
 Proof. di_scalar BR_st_strstart. Qed.
-Lemma DI_st_lookahead : forall m1 m X v a, DI m1 m X -> a = S + 180 -> DI m1 (wbytes m (zw a) (Z_to_le_bytes 4 v)) (set_lookahead X v).
-Proof. di_scalar BR_st_lookahead. Qed.
 Lemma DI_st_insert : forall m1 m X v a, DI m1 m X -> a = S + 5932 -> DI m1 (wbytes m (zw a) (Z_to_le_bytes 4 v)) (set_insert X v).
 Proof. di_scalar BR_st_insert. Qed.
-Lemma DI_st_prev_length : forall m1 m X v a, DI m1 m X -> a = S + 184 -> DI m1 (wbytes m (zw a) (Z_to_le_bytes 4 v)) (set_prev_length X v).
-Proof. di_scalar BR_st_prev_length. Qed.
-Lemma DI_st_prev_match : forall m1 m X v a, DI m1 m X -> a = S + 164 -> DI m1 (wbytes m (zw a) (Z_to_le_bytes 4 v)) (set_prev_match X v).
-Proof. di_scalar BR_st_prev_match. Qed.
-Lemma DI_st_match_available : forall m1 m X v a, DI m1 m X -> a = S + 168 -> DI m1 (wbytes m (zw a) (Z_to_le_bytes 4 v)) (set_match_available X v).
-Proof. di_scalar BR_st_match_available. Qed.
-Lemma DI_st_sym_next : forall m1 m X v a, DI m1 m X -> a = S + 5900 -> DI m1 (wbytes m (zw a) (Z_to_le_bytes 4 v)) (set_sym_next X v).
-Proof. di_scalar BR_st_sym_next'. Qed.
 Lemma DI_st_pending : forall m1 m X v a, DI m1 m X -> a = S + 40 -> DI m1 (wbytes m (zw a) (Z_to_le_bytes 8 v)) (set_pending X v).
 Proof. di_scalar BR_st_pending'. Qed.
 Lemma DI_st_pending_out' : forall m1 m X v a, DI m1 m X -> a = S + 32 -> DI m1 (wbytes m (zw a) (Z_to_le_bytes 8 (PB + v))) (set_pending_out X v).
@@ -487,29 +426,6 @@ Proof.
   rewrite (Z_to_le_bytes_mod_eq 1 c c') by (change (2 ^ (8 * Z.of_nat 1)) with (2 ^ 8); symmetry; exact Ec).
   split; [apply BR_st_pb'; assumption|].
   split; [dsred; subst a; eapply RZ_st_PB; [exact HR | exact HB | lia | rewrite length_Z_to_le_bytes; lia] | dsred; exact HS3].
-Qed.
-
-Lemma DI_st_fc : forall m1 m X a t i v v', DI m1 m X -> a = S + toff t + 4 * i -> 0 <= i < tsize t -> v' mod 2 ^ 16 = v mod 2 ^ 16 ->
-  DI m1 (wbytes m (zw a) (Z_to_le_bytes 2 v)) (set_tree_fc X t (arr_set (tree_fc X t) i (wrap16 v'))).
-Proof.
-  intros m1 m X a t i v v' (HB & HR & HS3) Ha Hi Ev.
-  rewrite (Z_to_le_bytes_mod_eq 2 v v') by (change (2 ^ (8 * Z.of_nat 2)) with (2 ^ 16); symmetry; exact Ev).
-  subst a. pose proof (toff_tsize t) as Ht.
-  split; [apply BR_st_fc'; assumption|].
-  split; [| destruct t; dsred; exact HS3].
-  replace (ds_window (set_tree_fc X t (arr_set (tree_fc X t) i (wrap16 v')))) with (ds_window X) by (destruct t; reflexivity).
-  replace (ds_prev (set_tree_fc X t (arr_set (tree_fc X t) i (wrap16 v')))) with (ds_prev X) by (destruct t; reflexivity).
-  replace (ds_head (set_tree_fc X t (arr_set (tree_fc X t) i (wrap16 v')))) with (ds_head X) by (destruct t; reflexivity).
-  replace (ds_strm (set_tree_fc X t (arr_set (tree_fc X t) i (wrap16 v')))) with (ds_strm X) by (destruct t; reflexivity).
-  eapply RZ_st_S; [exact HR | exact HB | lia | rewrite length_Z_to_le_bytes; lia].
-Qed.
-
-Lemma DI_st_prev : forall m1 m X a i v v', DI m1 m X -> a = PV + 2 * i -> 0 <= i < ws -> v' mod 2 ^ 16 = v mod 2 ^ 16 ->
-  DI m1 (wbytes m (zw a) (Z_to_le_bytes 2 v)) (set_prev X (arr_set (ds_prev X) i v')).
-Proof.
-  intros m1 m X a i v v' (HB & HR & HS3) -> Hi Ev.
-  split; [apply BR_st_prev; assumption|].
-  split; [dsred; apply RZ_st_prev; assumption | dsred; exact HS3].
 Qed.
 
 Lemma DI_st_head : forall m1 m X a i v v', DI m1 m X -> a = HD + 2 * i -> 0 <= i < hs -> v' mod 2 ^ 16 = v mod 2 ^ 16 ->

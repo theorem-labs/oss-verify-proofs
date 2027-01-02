@@ -2,8 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10-31: from proofs/cgif/cgif_file_fuzzer/lib/YFg4cf.v (file sha256 cd2cf2778978) onto omx-clap-core/fuzz_preset's ASan+UBSan image B' (fuzz_preset.asan-ubsan, pin d663f82d7f48, twin c90d4fa54d43); module paths changed; cgif's image-instance names kept where preset's B' instance carries them (AGif2cgif, AImg_cgif), CfImg_cgif -> CfImg_B, cgif's image rows mapped to preset's (YGcfImgcgif.* -> CfImgB / PresetImgRefillB / PresetImgRowsB, *cgif -> *preset); its 2 image numerals moved by symbol from cgif_file_fuzzer.asan-ubsan (pin 1c29845fe605, unstripped twin of the same build) to B' (port_addr_check 3d2eee813cce predictions; object addresses written in decimal, jump-table offsets, derived counts and list indices by the same stage map), 0 list indices re-picked, and 0 addresses named in comments; facts preset already states are cited, not restated; comment references to people and refs dropped; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10-30 (lane F1 of the generic cf instance layer; integrator
-   ReallocPrimary): the RELATION half of proofs/cgif/cgif_file_fuzzer/lib/YFg4.v at c5 theorem-labs/oss-verify-proofs@6b32741d849a (Enqueue's ROOM
+(* Modified by Theorem Labs, 2026-10-30 (lane F1 of the generic cf instance layer;
+   a Theorem Labs lane): the RELATION half of proofs/cgif/cgif_file_fuzzer/lib/YFg4.v at c5 theorem-labs/oss-verify-proofs@6b32741d849a (Enqueue's ROOM
    arm), ported from cgif's AR / enq_pre to the cf instance's ARX_cf / enq_pre_cf, as A/AFf0cf.v ported AFf0.v.
    Kept, with these changes only: the Section's call premise is YGcfInstEnq.enq_pre_cf at the layer's walk relation
    YGcfInstBase.ARX_cf B IOK Hp (IOK, Hp, inst become Section Variables); M / Hk / Hst / Hnq / HSP / IMG read it

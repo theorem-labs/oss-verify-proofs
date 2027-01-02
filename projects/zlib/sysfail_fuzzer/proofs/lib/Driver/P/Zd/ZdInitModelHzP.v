@@ -1,0 +1,74 @@
+(* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
+Import -(notations) DslBytes DslState DslRun.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface DeflateState Deflate.
+Import -(notations) ZIface DeflateState Deflate.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require DslZlibS.
+Import -(notations) DslZlibS.
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import ZHooksD.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zd Require ZdEndWalkP ZdInitModelP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.D17b.DU.Zd Require ZdEndWalkU.    
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+
+Section R.
+  Variable req : Z -> Z -> Z.
+
+   
+  Definition zev_of_r (bit : bool) (i items size : Z) : zev := if bit then ZD i else ZA (Z.to_N i) (req items size).
+
+   
+  Definition di_log_r (bit : Z -> bool) (n ws hs lbs : Z) : list zev :=
+    if bit n then [ZD n]
+    else [ZA (Z.to_N n) (req 1 5968); zev_of_r (bit (ZdInitModelP.tk1 n)) (ZdInitModelP.tk1 n) ws 2;
+          zev_of_r (bit (ZdInitModelP.tk2 n)) (ZdInitModelP.tk2 n) ws 2;
+          zev_of_r (bit (ZdInitModelP.tk3 n)) (ZdInitModelP.tk3 n) hs 2;
+          zev_of_r (bit (ZdInitModelP.tk4 n)) (ZdInitModelP.tk4 n) lbs 4]
+         ++ (if ZdInitModelP.anyd bit n
+             then ZdEndWalkU.oZF (ZdInitModelP.ob (bit (ZdInitModelP.tk4 n)) (ZdInitModelP.tk4 n))
+                  ++ ZdEndWalkU.oZF (ZdInitModelP.ob (bit (ZdInitModelP.tk3 n)) (ZdInitModelP.tk3 n))
+                  ++ ZdEndWalkU.oZF (ZdInitModelP.ob (bit (ZdInitModelP.tk2 n)) (ZdInitModelP.tk2 n))
+                  ++ ZdEndWalkU.oZF (ZdInitModelP.ob (bit (ZdInitModelP.tk1 n)) (ZdInitModelP.tk1 n)) ++ [ZF (Z.to_N n)]
+             else []).
+
+   
+  Definition di_rest_r (bit : Z -> bool) (n ws hs lbs : Z) : list zev :=
+    [zev_of_r (bit (ZdInitModelP.tk1 n)) (ZdInitModelP.tk1 n) ws 2;
+     zev_of_r (bit (ZdInitModelP.tk2 n)) (ZdInitModelP.tk2 n) ws 2;
+     zev_of_r (bit (ZdInitModelP.tk3 n)) (ZdInitModelP.tk3 n) hs 2;
+     zev_of_r (bit (ZdInitModelP.tk4 n)) (ZdInitModelP.tk4 n) lbs 4]
+    ++ (if ZdInitModelP.anyd bit n
+        then ZdEndWalkU.oZF (ZdInitModelP.ob (bit (ZdInitModelP.tk4 n)) (ZdInitModelP.tk4 n))
+             ++ ZdEndWalkU.oZF (ZdInitModelP.ob (bit (ZdInitModelP.tk3 n)) (ZdInitModelP.tk3 n))
+             ++ ZdEndWalkU.oZF (ZdInitModelP.ob (bit (ZdInitModelP.tk2 n)) (ZdInitModelP.tk2 n))
+             ++ ZdEndWalkU.oZF (ZdInitModelP.ob (bit (ZdInitModelP.tk1 n)) (ZdInitModelP.tk1 n)) ++ [ZF (Z.to_N n)]
+        else []).
+
+  Lemma di_log_cons_r : forall bit n ws hs lbs,
+    di_log_r bit n ws hs lbs = zev_of_r (bit n) n 1 5968 :: (if bit n then [] else di_rest_r bit n ws hs lbs).
+  Proof. intros bit n ws hs lbs. unfold di_log_r, di_rest_r. destruct (bit n); reflexivity. Qed.
+
+  Lemma dinit_run_r : forall (garb : Z -> Z -> Z) (zc : ZCall) level wb ml st0 n sch cfg,
+    di_bad level Z_DEFLATED wb ml st0 = false ->
+    deflateInit2_m (hooksD req garb) zc level Z_DEFLATED wb ml st0 (mkG n sch cfg [])
+    = Prog.MRet (ZdInitModelP.di_res garb (aef_bit sch (sched_ext cfg)) (cs_init zc) n (di_wrap wb) (di_wb9 wb) ml
+                   (di_level level) st0,
+                 mkG (if aef_bit sch (sched_ext cfg) n then ZdInitModelP.tk1 n else ZdInitModelP.tk5 n) sch cfg
+                   (rev (di_log_r (aef_bit sch (sched_ext cfg)) n (Z.shiftl 1 (di_wb9 wb)) (Z.shiftl 1 (ml + 7))
+                           (Z.shiftl 1 (ml + 6))))).
+  Proof.
+    intros garb zc level wb ml st0 n sch cfg DB.
+    unfold deflateInit2_m. rewrite DB.
+    unfold dinit_body, dinit_k1, dinit_k2, dinit_k3, dinit_k4, dinit_k5, ZdInitModelP.di_res, di_log_r, ZdInitModelP.di_s5,
+      ZdInitModelP.anyd, ZdInitModelP.gr, ZdInitModelP.ob, zev_of_r.
+    unfold ZdInitModelP.tk5, ZdInitModelP.tk4, ZdInitModelP.tk3, ZdInitModelP.tk2, ZdInitModelP.tk1.
+    repeat (cbn [sbind sret zalloc zfree hooksD zg_tick zg_sched32 zg_cfg zg_log Prog.mbind fst snd];
+            lazymatch goal with |- context [aef_bit sch (sched_ext cfg) ?t] => destruct (aef_bit sch (sched_ext cfg) t) end).
+     
+    all: cbn [sbind sret zalloc zfree hooksD zg_tick zg_sched32 zg_cfg zg_log Prog.mbind fst snd];
+         cbv beta iota delta [orb];
+         try (match goal with |- context [deflateReset ?x] => destruct (deflateReset x) end); reflexivity.
+  Qed.
+End R.

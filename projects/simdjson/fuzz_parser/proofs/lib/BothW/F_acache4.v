@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -10,7 +11,7 @@ From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Lib Require Import ITree Nodes De
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Spec Require Import STree AsanCtrl.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.BothW Require Import BImg AProto ABase.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.LibA Require Import StepF.
-From OSSVerify.Proofs.simdjson.fuzz_parser.lib.BothW Require Import AKit AModelFacts APrimFacts F_acache F_acache2 F_acache3.
+From OSSVerify.Proofs.simdjson.fuzz_parser.lib Require Import BothW.AKit AsanW.AModelFacts AsanW.APrimFacts BothW.F_acache BothW.F_acache2 BothW.F_acache3.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Common Require Import RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

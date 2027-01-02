@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: made from parts of lib/A/DGif0.v (DMspec's drain leaf / contract as DIface takes it, DMiface.di_rchunk_t), lib/A/DIfaceR.v (drain_leaf_g / drain_spec_g, dr_rchunk_t, DIfaceR, drain_spec_b, dealloc_leaf_b) and lib/A/MnRecycle.v (de_rchunk_m_t, MnDrain.de_drain_m_t, DIfaceREm), each restated over YG0dH.amreal' at YGcfRehidePost.RZ_cf with YGcfRehidePost's re-hide posts (acall_post_x_rh, dealloc_post_rh); every other conjunct is unchanged, and each twin has its [_rh_of] weakening from the released statement. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* F1 priming row R3 (re-hide at a secondary recycle): the re-hide twins of the drain / Recycle / Deallocate
    contracts.  QuarantineCallback::Recycle's secondary arm hides the dead shadow hull's interior at its return
    (YA0nR.SRr'_rehide_ret), so Recycle and every contract that binds across it (the drain, Deallocate's drain arm)
@@ -27,10 +28,10 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YN3v Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YK04 YA0i YA0n YA0o YA0p YA0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG00 YG0a YG01 YG04 YG03 YG0f YG0v YG0n YG0d YG0s YG0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YA0nH YG0dH.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import DMspec DMiface.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.DMspec A.DMiface.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import DeallocG.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ImgBaseDG DGif0 DIfaceR.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.ImgBaseDG B.DGif0 B.DIfaceR.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require ErrnoG MemnormT.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import MnEnq MnDrain MnRecycle.
@@ -279,7 +280,7 @@ Record DIface_rh : Prop := {
     ARX inst ly X' W' mem' md' ->
     kQuarantineCacheMax < qc_bytes (st_qthread X') ->
     apath (dbody X' X') trc r -> gflag trc = true -> lpost (snd r);
-  (* the real-merge drain's reads of the machine (DMiface; h-verbs-5's DMdrain consumes them) *)
+  (* the real-merge drain's reads of the machine (DMiface; a Theorem Labs lane's DMdrain consumes them) *)
   dih_qview : di_qview_t B ARX L24 QB;
   dih_qowned : di_qowned_t ARX AOX L24 QB;
   dih_requar_x : di_requar_x_t B ARX AOX L24 QB;

@@ -116,7 +116,7 @@ Hypothesis SFREE : forall s cid pos, WFx s -> In (cid, pos) (frames s) ->
 Variable MMAX : Z.
 Hypothesis HG_SL : forall a, inG (G_SL B fr_RG) a -> inG G_fr a.
 Hypothesis AZS_s : azs B (rg_s fr_RG) (4 * ASRC).
-(* ---- the room round (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) 0.2): the allocator rules' room record RP, whose room invariant is the
+(* ---- the room round (a working note, not in this delivery (sha256 767baa12f13c; internal record) 0.2): the allocator rules' room record RP, whose room invariant is the
    cut's NP (the walk's RM := fun S _ => NP S; at top_x rp_RM RP := fun S _ => room_live_cf S = NP) ---- *)
 Variable RP : roomp.
 Hypothesis RP_NP : forall S k, rp_RM RP S k <-> NP S.
@@ -175,7 +175,7 @@ Hypothesis RI_exit_ends : forall cx t m, RINV cx t m -> (0 < length (lm_es m))%n
   lx_ends_run (lm_gn m) (lx_rf_O m) (lx_norder m) (lx_ord m) (lm_hs m) 0 = Some (Z.of_nat (length (lx_rf_O m))).
 (* the AR file's LS_exit_end (FLAGGED G7 there), in cut_x's post shape: cut_x's fr_surv names the memories (the entry's
    c_W / c_mem and the return's W' / mem', given by the journal from the entry); the other premises and conclusions are
-   the AR text's.  The post's NP is NOT concluded here (the room round, ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (d)): the walk threads
+   the AR text's.  The post's NP is NOT concluded here (the room round, a working note, not in this delivery (sha256 767baa12f13c; internal record) (d)): the walk threads
    it through the cuts (lcut_x's NP) and every allocator call's post to the return.  Its four premises before the last
    are a Theorem Labs lane's LS_exit_end3e's (lib/A/ReplyLS3e.v:420): relay_finish's final capacity
    (lx_rf_post_site_x's last conjunct), lregs_X's t bound, the return's held blocks (HFH) and their NoDup (HND), all
@@ -5279,7 +5279,7 @@ Lemma lf_seg_exit_x_check : forall cx Hp W c, BASEx cx Hp -> IX cx Hp W c -> SRr
 Proof. exact lf_seg_exit_x. Qed.
 
 (* ==================================================================================================================
-   ROUTE R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): SEG_EXIT at a world relation R.  A free inside a call re-hides the dead shadow, so
+   ROUTE R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): SEG_EXIT at a world relation R.  A free inside a call re-hides the dead shadow, so
    at R := wle' pa_segs RZ_cf a call step gives only `R W W'`.  lf_seg_exit_xR below concludes cut_x Section wR's
    SEG_EXIT_R text (INV_X_xR, lf_post_xR, SRrG segs R).  Layout (a Theorem Labs lane's one layout for the segment twins: this
    nested Section at the end of the strict one): lf_seg_exit_xR takes the strict lemma's arguments without CSD / SR /

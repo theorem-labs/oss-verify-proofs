@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
 
+(* Modified by Theorem Labs, 2026-12. Share the frame and its composition proof. *)
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.Contracts.Framework Require Protected Regions.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -79,10 +81,10 @@ Definition wb_stable2 (Fr : mem -> Prop) (lo1 hi1 lo2 hi2 : Z) : Prop :=
     framed Fr (wbytes M (w64 a) bs).
 
 Definition magree (M0 M : mem) (lo1 hi1 lo2 hi2 : Z) : Prop :=
-  forall x : word, ~ (lo1 <= bv_unsigned x < hi1) -> ~ (lo2 <= bv_unsigned x < hi2) -> M x = M0 x.
+  Regions.two M0 M lo1 hi1 lo2 hi2.
 
 Lemma magree_refl : forall M lo1 hi1 lo2 hi2, magree M M lo1 hi1 lo2 hi2.
-Proof. intros M lo1 hi1 lo2 hi2 x _ _. reflexivity. Qed.
+Proof. exact Regions.same. Qed.
 
 Lemma wbytes_out : forall bs m a (x : word),
   0 <= a -> a + Z.of_nat (length bs) <= two64 ->
@@ -128,7 +130,7 @@ Proof.
 Qed.
 
 Definition mpost (segs : list Segment) (M X : mem) (lo1 hi1 lo2 hi2 : Z) : Prop :=
-  magree M X lo1 hi1 lo2 hi2 /\ (forall a n, mem_wr segs M a n -> mem_wr segs X a n).
+  Regions.retained (mem_wr segs) M X (magree M X lo1 hi1 lo2 hi2).
 
 Lemma mpost_refl : forall segs M lo1 hi1 lo2 hi2, mpost segs M M lo1 hi1 lo2 hi2.
 Proof. intros. split; [apply magree_refl | auto]. Qed.
@@ -144,11 +146,7 @@ Qed.
 
 Lemma mpost_trans : forall segs M1 M2 M3 lo1 hi1 lo2 hi2,
   mpost segs M1 M2 lo1 hi1 lo2 hi2 -> mpost segs M2 M3 lo1 hi1 lo2 hi2 -> mpost segs M1 M3 lo1 hi1 lo2 hi2.
-Proof.
-  intros segs M1 M2 M3 lo1 hi1 lo2 hi2 [A1 W1] [A2 W2]. split.
-  - intros x X1 X2. rewrite (A2 x X1 X2). apply A1; assumption.
-  - auto.
-Qed.
+Proof. intros segs. exact (Regions.trans_pair (mem_wr segs)). Qed.
 
 Ltac zmem_transport M a bs ::=
   repeat match goal with

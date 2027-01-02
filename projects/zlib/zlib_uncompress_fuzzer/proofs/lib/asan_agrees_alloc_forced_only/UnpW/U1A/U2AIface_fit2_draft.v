@@ -1,7 +1,11 @@
 (* reloc-zl14c *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-(* [comment removed for export] *)
+(* Modified by Theorem Labs, 2026-12. Use the common fast path and table result. *)
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.Contracts.Stream Require Decode.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -49,7 +53,7 @@ Definition itable_post (L : alayout) (RNG : footprint)
     /\ f16arr asegs m' (S + 168) 320 lf
     /\ f16arr asegs m' (S + 808) 288 (arr_get (it_work r))
     /\ f32arr asegs m' (S + 1384) 1444 (arr_get (it_tbl r))
-    /\ (it_ret r = 0 \/ it_ret r = 1 \/ it_ret r = -1).
+    /\ Decode.table_status (it_ret r).
 
 (* [comment removed for export] *)
 Definition itabs_client : Prop := exists iv, In iv CI /\ fst iv <= 149216 /\ 149568 <= snd iv.
@@ -72,7 +76,7 @@ Definition inflate_table_stmtA (rng_fs : alayout -> footprint -> Prop) : Prop :=
   f16arr asegs m (S + 168) 320 lf -> f16arr asegs m (S + 808) 288 wf -> f32arr asegs m (S + 1384) 1444 cf ->
   itc ty lf lens_ofs codes nx bits cf wf ->
   a0 = Z_to_bv 64 (cty ty) -> a1 = Z_to_bv 64 (S + 168 + 2 * lens_ofs) -> a2 = Z_to_bv 64 codes ->
-  a3 = Z_to_bv 64 (S + 160) -> a4 = Z_to_bv 64 (if isd then S + 140 else S + 136) (* [U14] a worker 2026-11-11 (proposed to a worker): distbits is S+140 at 1.4 (1.3.1: 124; lenbits 120 was moved, distbits was not) *) -> a5 = Z_to_bv 64 (S + 808) ->
+  a3 = Z_to_bv 64 (S + 160) -> a4 = Z_to_bv 64 (if isd then S + 140 else S + 136) (* [U14] 2026-11-11 (proposed to): distbits is S+140 at 1.4 (1.3.1: 124; lenbits 120 was moved, distbits was not) *) -> a5 = Z_to_bv 64 (S + 808) ->
   stk asegs m lo (bv_unsigned sp) -> ATOP + 4096 <= lo -> lo <= bv_unsigned sp - ITABLE_STACK ->
   bv_unsigned sp mod 16 = 0 -> bv_unsigned sp + 16 < al_top L ->
   mem_inv asegs m ->
@@ -111,17 +115,14 @@ Definition ifast_post (RNG : footprint)
     ms' = MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
              FR (ret_pc ra) fc None m' (seg_rom asegs)
     /\ munch (ifast_W (bv_unsigned sp) Zs S OB osz) m m' /\ wmono asegs m m' /\ mem_inv asegs m' /\ stk asegs m' lo (bv_unsigned sp)
-    /\ 0 <= cin' <= n /\ cout <= cout' <= osz
-    /\ 0 <= bits' <= 7 /\ 0 <= hold' < 2 ^ bits' /\ bits' <= 8 * cin'
-    /\ 8 * (n - cin') + bits' + (osz - cout') < 8 * (n - cin) + bits + (osz - cout)
-    /\ 8 * (n - cin') + bits' <= 8 * (n - cin) + bits
-    /\ (mode' = LEN \/ mode' = TYPE \/ mode' = BAD)
-    /\ rw_cells asegs m' Zs (strm_cells (Z_to_bv 64 (D + cin')) (Z_to_bv 64 (n - cin')) zti (Z_to_bv 64 (OB + cout'))
+    /\ Decode.progress n osz cin cout bits cin' cout' hold' bits'
+       (mode' = LEN \/ mode' = TYPE \/ mode' = BAD) Decode.Returned
+       (rw_cells asegs m' Zs (strm_cells (Z_to_bv 64 (D + cin')) (Z_to_bv 64 (n - cin')) zti (Z_to_bv 64 (OB + cout'))
                                         (Z_to_bv 64 (osz - cout')) zto zmsg' (Z_to_bv 64 S) zalloc zfree zopq zdt zadl zres zp1 zp2 zp3)
     /\ rw_cells asegs m' S (istate_cells strm (Z_to_bv 64 mode') last wrap havedict flags dmax check total head wbits wsize whave wnext
                                          window (Z_to_bv 64 hold') (Z_to_bv 64 bits') length_ offset extra lencode distcode lenbits distbits
                                          ncode nlen ndist have next)
-    /\ f8arr asegs m' OB (Z.to_nat osz) fo' /\ (forall i, 0 <= i < osz -> 0 <= fo' i < 256).
+    /\ f8arr asegs m' OB (Z.to_nat osz) fo' /\ (forall i, 0 <= i < osz -> 0 <= fo' i < 256)).
 
 Definition inflate_fast_stmtA : Prop :=
   forall (RNG : footprint)

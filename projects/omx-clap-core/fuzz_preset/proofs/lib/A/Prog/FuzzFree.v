@@ -1,16 +1,16 @@
 (* fuzz_preset, S1 ALLOC-HEAP, image A (asan, f0d2e8d4): the walk of fuzz_free (alloc.c :118-127; A 0x85754, 71 slots
-   of h-verbs-1's whole-program listing lib/A/Listing_prog.v, PI_prog_A) against K0's text tfuzz_free_specX
+   of a Theorem Labs lane's whole-program listing lib/A/Listing_prog.v, PI_prog_A) against K0's text tfuzz_free_specX
    (lib/A/PRH_FnAlloc.v, room invariant room_live_cf at RL := prh_room_live_a8, with the named live-set bound on ccnt24),
-   at the allocator relation ARcf pa_segs B /\ xs_placed_cf (h-mani-a8's
+   at the allocator relation ARcf pa_segs B /\ xs_placed_cf (a Theorem Labs lane's
    YG0ncf.v, S1KitAlloc's YGcallcf.v), preset's CfParams_preset and CfImg_A, in cgif's per-function form (fuzz_grant's
-   CtrlIdentityPollBlock.v on origin/cold/pg-prog): YC80x / YC1fPx's mixed runner over YCbqG's ajournal_x (the frame and
+   CtrlIdentityPollBlock.v on a working branch): YC80x / YC1fPx's mixed runner over YCbqG's ajournal_x (the frame and
    the static g_live), __asan_unpoison_memory_region by YGcallPx's aj_unpoison_x, the tail jump to the free wrapper by
    YGcallx's aj_free_x_ct at o = 0, the ledger by S1Ledger's prh_ledger_disown.
-   KIT (K0's old-pin text fix): the m-form post (fpostm) is paid by h-hpreset-7's carrier
+   KIT (K0's old-pin text fix): the m-form post (fpostm) is paid by a Theorem Labs lane's carrier
    m |-> (memnorm mem -> memnorm m) through the runner segments (YC1fPx's paj_run_x_m_inv) and across the two calls by
-   the texts' own keeps (YGcallMxmn's aj_unpoison_x_m, aj_free_x_ct_m); the run position by h-pre-b1's
+   the texts' own keeps (YGcallMxmn's aj_unpoison_x_m, aj_free_x_ct_m); the run position by a Theorem Labs lane's
    PresetRoomPosKeep (room_pos_keep_free / room_pos_keep_bulk_free at the tail call, room_pos_keep_eq on p = 0); the
-   ccnt24 arms by S1Ccnt24.v's prh_ccnt24_free (the free's block equation; the internal file CCNT24-FREE.md).
+   ccnt24 arms by S1Ccnt24.v's prh_ccnt24_free (the free's block equation; the internal working note, not in this delivery).
    #102 (this line, A' images, the kit of record walkkit-next): the ledger carries g_most / g_own_ran_out
    (prh_ledger .. most own); the walk keeps both cells off its writes (KSV) and passes them through
    prh_glob_final_le and prh_ledger_disown (the S1Ledger.v 8cf15eeb6311).
@@ -74,6 +74,8 @@ Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the head read (A 0x857b0-0x8580c): eight lbu of the head bytes recombined by slli / or are the head word.
    Same shape and proof as S1ReallocA's (lib/A/Prog/FuzzRealloc.v ra_hdr_sv), restated so this file depends on no
    other walk. ---- *)
@@ -175,7 +177,9 @@ assert (HH : U E (ff_hhalf (ff_hb x 56) (ff_hb x 48) (ff_hb x 40) (ff_hb x 32)) 
     + apply ff_U_hsll; [apply ff_U_hb; lia | lia | lia | lia].
     + apply ff_U_hb; lia. }
 unfold ff_hdr_sv. rewrite (ff_U_hor E _ _ ((b56 * 2 ^ 8 + b48) * 2 ^ 16 + (b40 * 2 ^ 8 + b32)) 32
-  ((b24 * 2 ^ 8 + b16) * 2 ^ 16 + (b8 * 2 ^ 8 + b0))); [| apply ff_U_hsll; [exact HH | lia | lia | lia] | exact HL | lia | lia | lia | lia].
+  ((b24 * 2 ^ 8 + b16) * 2 ^ 16 + (b8 * 2 ^ 8 + b0))); [| apply ff_U_hsll;
+  [exact HH | (clear - Hw; lia) | (clear; lia) | (clear - R32 R40 R48 R56; lia)] | exact HL | (clear - Hw; lia) |
+  (clear; lia) | (clear - R0 R8 R16 R24; lia) | (clear - R0 R8 R16 R24 R32 R40 R48 R56; lia)].
 pose proof (ff_dm w 0 8 ltac:(lia) ltac:(lia) eq_refl) as D0. pose proof (ff_dm w 8 16 ltac:(lia) ltac:(lia) eq_refl) as D8.
 pose proof (ff_dm w 16 24 ltac:(lia) ltac:(lia) eq_refl) as D16. pose proof (ff_dm w 24 32 ltac:(lia) ltac:(lia) eq_refl) as D24.
 pose proof (ff_dm w 32 40 ltac:(lia) ltac:(lia) eq_refl) as D32. pose proof (ff_dm w 40 48 ltac:(lia) ltac:(lia) eq_refl) as D40.
@@ -198,7 +202,7 @@ Proof. intros E x. apply bv_eq. exact (ff_hdr_U E x). Qed.
    cell, A_OBJ 12 the cell it points to, A_OBJ 9 g_live).
    p <> 0 (ss_ff): atoms 2 = entry sp, 10 = p, 32 = the shadow offset, 33 = g_live, 34 = the block's head word k;
    regions: the 32-byte frame, the GOT slot and the cell (read only), g_live (written), the head word (read only);
-   the g_live store's alias row is h-verbs-1's generated A_alias_hints.
+   the g_live store's alias row is a Theorem Labs lane's generated A_alias_hints.
    p = 0 (ss_ff0): the frame only. ---- *)
 Definition FF_PC : Z := 4 * Z.of_nat (A_prog_slot AS_fuzz_free).
 Definition FF_Bx : sv := SOff 32 0.
@@ -406,7 +410,7 @@ Variable B : asyms.
 (* callee text: the free wrapper, primed (a free re-hides shadow, so the run ends at wle' segs RZ_cf), with the memnorm
    keep at the leaf (YGcfMallocComposeKeep.v) *)
 Hypothesis AFREE : YGcfMallocComposeKeep.afree_realizes_cf_rh_keep SEGS B.
-(* callee text: __asan_unpoison_memory_region at the second allocator (h-rw-man-5, YGcfHp.v) *)
+(* callee text: __asan_unpoison_memory_region at the second allocator (a Theorem Labs lane, YGcfHp.v) *)
 Hypothesis AUNPOISON : aunpoison_realizes_cf SEGS B.
 (* STAND-IN for the unit's image binding of B (TfibSyms analogue; owner a Theorem Labs lane), proved once by the final instance *)
 Hypothesis PAL : PALib (rc := rc) (L := A_prog_listing) (PI := PA) B.
@@ -417,7 +421,7 @@ Hypothesis pal_pst_ok : forall a, Exists (in_zr a) PST ->
    place, apart from the read-only ranges of the call memory's arodata_ok_cf (CfAroPresetA.errno_relro_preset_A) *)
 Hypothesis TB : AF0m.TfibSyms B.
 
-(* the allocator's laws: h-mani-a8's AR_laws_ok_cf (YG0lawscf.v), at YGcallcf's bridge *)
+(* the allocator's laws: a Theorem Labs lane's AR_laws_ok_cf (YG0lawscf.v), at YGcallcf's bridge *)
 Let LAWS_cf : AR_laws_cf SEGS B := AR_laws_ok_cf SEGS B.
 Let LAWS : AR_laws_x SEGS B ARcfx cf_head := AR_laws_x_xs SEGS B LAWS_cf.
 Let OWNLOW := ARx_owned_low_law_xs SEGS B LAWS_cf.
@@ -440,7 +444,7 @@ intros a Ha Hx. apply (pst_not_ro_A a Hx). destruct Ha as [Ha | Ha].
   destruct (RONW r Hr) as (_ & sg & Hin & NW & L & R). exists sg. split; [exact Hin|]. split; [exact NW | lia].
 Qed.
 Let RUN := paj_run_x_m (SK := SK) (L := A_prog_listing) (PL := PL) (PI := PA) B PST ARcfx LAWS ff_pst_ok.
-(* the same runner carrying the memnorm keep from a fixed memory m0 (h-hpreset-7's carrier, YSRrMemnorm.v:40) *)
+(* the same runner carrying the memnorm keep from a fixed memory m0 (a Theorem Labs lane's carrier, YSRrMemnorm.v:40) *)
 Let RUNM (m0 : word -> option byte) := paj_run_x_m_inv (SK := SK) (L := A_prog_listing) (PL := PL) (PI := PA) B PST
   ARcfx LAWS ff_pst_ok (fun m => YAkMemnorm.memnorm SEGS m0 -> YAkMemnorm.memnorm SEGS m)
   (YSRrMemnorm.srr_inv_laws_imp SEGS (YAkMemnorm.memnorm SEGS) m0 (YSRrMemnorm.srr_inv_laws_memnorm_k SEGS)).
@@ -520,17 +524,19 @@ split.
     * cbn [base_val]. rewrite Usp. split; [lia|]. split; [lia|]. split; [|constructor].
       intros q Hq. apply (apresent_writable SEGS). apply Hpres. lia.
     * pose proof (pa_val_range (A_OBJ 0)). pose proof (pa_val_range (A_OBJ 12)).
-      split; [lia|]. split; [rewrite ?ff_val; ff_lits; lia|]. split; [intros q Hq; lia|]. constructor; [|constructor].
+      split; [lia|]. split; [rewrite ?ff_val; ff_lits; (clear; lia)|]. split; [intros q Hq; lia|].
+      constructor; [|constructor].
       apply (chunk_ok_val SEGS E _ _ 0 8 (SOff (A_OBJ 12) 0) (VAL (A_OBJ 12)));
       [apply Di; unfold A_OBJ, A_TEXT, A_LIM; lia | lia | lia |].
       rewrite Z.add_0_r. exact (val_mem_of_rdword SEGS (w_H W) mem _ _ Kgot).
     * pose proof (pa_val_range (A_OBJ 12)).
-      split; [lia|]. split; [rewrite ?ff_val; ff_lits; lia|]. split; [intros q Hq; lia|]. constructor; [|constructor].
+      split; [lia|]. split; [rewrite ?ff_val; ff_lits; (clear; lia)|]. split; [intros q Hq; lia|].
+      constructor; [|constructor].
       apply (chunk_ok_val SEGS E _ _ 0 8 (SOff 32 0) SHADOW_OFF);
       [apply Dv; [exact E32 | unfold SHADOW_OFF; lia] | unfold SHADOW_OFF; lia | lia |].
       rewrite Z.add_0_r. exact (val_mem_of_rdword SEGS (w_H W) mem _ _ Kcell).
     * pose proof (pa_val_range (A_OBJ 9)).
-      split; [lia|]. split; [rewrite ?ff_val; ff_lits; lia|].
+      split; [lia|]. split; [rewrite ?ff_val; ff_lits; (clear; lia)|].
       split; [intros q Hq; apply pst_writable_A; apply ff_live_pst; rewrite ff_live_val; rewrite <- ff_val; lia|].
       constructor; [|constructor].
       apply (chunk_ok_val SEGS E _ _ 0 8 (SOff 33 0) live); [apply Dv; [exact E33 | lia] | lia | lia |].
@@ -547,14 +553,14 @@ split.
     pose proof (Hobj 9%nat ltac:(lia)) as I9.
     rewrite !ff_val in I0, I12, I9. rewrite ?ff_val in HgcD |- *.
     ff_lits.
-    repeat match goal with |- _ /\ _ => split end; try exact I; lia.
+    repeat match goal with |- _ /\ _ => split end; try exact I; (clear - Rsp Hk Hceil Hslo WS Hbceil Hoff; lia).
   + split; [|split; [exact I | exact (A_alias_hints_ok E HEI)]].
     unfold ff_facts. cbn [f_atoms atoms_ok]. unfold afact_ok. cbn [af_lo af_hi af_al2].
     rewrite Usp, Up, E32, unsigned_lit_small by (unfold SHADOW_OFF; lia).
     rewrite !Uimg by (unfold A_OBJ, A_TEXT, A_LIM; lia). cbn [pa_val PI_prog_A].
     change (2 ^ 4) with 16. rewrite !Z.pow_0_r, !Z.mod_1_r.
     assert (Hp16 : p mod 16 = 0) by (replace p with ((p - 16) + 1 * 16) by lia; rewrite Z.mod_add by lia; exact Hb16).
-    repeat match goal with |- _ /\ _ => split end; try exact I; try lia.
+    repeat match goal with |- _ /\ _ => split end; try exact I; try (clear - Rsp Hal16 Hb4096 Hk C1 Hbceil Hp16; lia).
 - unfold sh_ok. apply Forall_nil.
 Qed.
 
@@ -787,11 +793,11 @@ match type of HS2 with ?tq -> _ => assert (HRK : tq); [|specialize (HS2 HRK); cl
     + intros a Ha. apply prh_mbyte_of_aview. apply Hkeep; lia.
     + intros a Ha. apply (apresent_writable SEGS). apply HJpres2. lia.
   - apply (ff_kept_gen E _ _ (A_OBJ 0) (VAL (A_OBJ 0))); [apply HEI; unfold A_OBJ, A_TEXT, A_LIM; lia | | intros a Ha; lia].
-    intros a Ha. apply prh_mbyte_of_aview. apply Hkeep; ff_lits; lia.
+    intros a Ha. apply prh_mbyte_of_aview. apply Hkeep; ff_lits; (clear - Ha Hes Rsp Hshb; lia).
   - apply (ff_kept_gen E _ _ (A_OBJ 12) (VAL (A_OBJ 12))); [apply HEI; unfold A_OBJ, A_TEXT, A_LIM; lia | | intros a Ha; lia].
-    intros a Ha. apply prh_mbyte_of_aview. apply Hkeep; ff_lits; lia.
+    intros a Ha. apply prh_mbyte_of_aview. apply Hkeep; ff_lits; (clear - Ha Hes Rsp Hshb; lia).
   - apply (ff_kept_gen E _ _ (A_OBJ 9) (VAL (A_OBJ 9))); [apply HEI; unfold A_OBJ, A_TEXT, A_LIM; lia | |].
-    + intros a Ha. apply prh_mbyte_of_aview. apply Hkeep; ff_lits; lia.
+    + intros a Ha. apply prh_mbyte_of_aview. apply Hkeep; ff_lits; (clear - Ha Hes Rsp Hshb; lia).
     + intros a Ha. apply pst_writable_A. apply ff_live_pst. rewrite ff_live_val. rewrite <- ff_val. lia.
   - apply (ff_kept_gen E _ _ 10 p); [exact Up | | intros a Ha; lia].
     intros a Ha. apply prh_mbyte_of_aview. apply Hkeep; lia. }
@@ -885,7 +891,7 @@ eapply (SRrG_bind SEGS (wle' SEGS YGcfRehidePost.RZ_cf) (wle'_trans SEGS YGcfReh
   - apply (achain_chain_pre ly _ (spZ regs) (s0Z regs) ch).
     + apply (achain_kept ly (aview SEGS (w_H W) mem) _ (spZ regs) (s0Z regs) ch (spZ regs) Hch); [lia | lia |].
       intros a Ha. apply KT; [lia | lia | | ].
-      * rewrite ff_live_val. ff_lits. lia.
+      * rewrite ff_live_val. ff_lits. clear - Rsp Ha; lia.
       * unfold SHADOW_OFF in *. lia.
     + rewrite HspT. lia.
     + unfold s0Z. rewrite Hs0T. reflexivity.
@@ -906,7 +912,7 @@ split; [unfold YCbqGwild.wbudget; rewrite ECT; rewrite YCbqGwild.wfresh_one_in b
 split; [exact HJ5|].
 split; [eapply ff_apres_trans; [eapply (aregs_preserved_of_st_ok SEGS _ E' _ _ regs _ HS); [exact HAE' | vm_compute; reflexivity] | exact HP5]|].
 split.
-{ (* the room after the free: h-mani-a8's RL_free_step at L24 + DRV + 1, its batch-class bound from the named
+{ (* the room after the free: a Theorem Labs lane's RL_free_step at L24 + DRV + 1, its batch-class bound from the named
      live-set premise (CfRoomLivePreset.preset_rl_b24_ok) *)
   exact (YGcfRoomLive.RL_free_step SEGS B ly S (remove Z.eq_dec (p - 16) Hp) W (ms_regs msT) (ms_mem msT) _ ch
     (PresetLiveBounds.L24 + PresetLiveBounds.DRV + 1) q _ trc (tt, S2)
@@ -915,13 +921,13 @@ split; [reflexivity|].
 split; [exists b1, b2; split; [exact Eb1 | exact Eb2]|].
 assert (Hqn : q <> PNull) by (intros Eq; subst q; cbn in Hqa; lia).
 split.
-{ (* the run position, HFr: h-pre-b1's room_pos_keep_free at the tail call (the call's acall_pre_cf, trace, block
+{ (* the run position, HFr: a Theorem Labs lane's room_pos_keep_free at the tail call (the call's acall_pre_cf, trace, block
      and model path from aj_free_x_ct's post) *)
   intros sm x os i H0 hist Hpos He. rewrite Hcf in He. eexists.
   exact (PresetRoomPosKeep.room_pos_keep_free SEGS B ly S (remove Z.eq_dec (p - 16) Hp) W (ms_regs msT) (ms_mem msT) _ ch
     sm x os i H0 hist q (n + 16) _ trc S2 (acall_pre_x_xs_cf SEGS B _ _ _ _ _ _ _ _ HPREc) HTRT Hqin Hqn Hpath Hpos He). }
 split.
-{ (* the run position, HBulk: h-pre-b1's room_pos_keep_bulk_free at the tail call *)
+{ (* the run position, HBulk: a Theorem Labs lane's room_pos_keep_bulk_free at the tail call *)
   intros sm x os i L k H0 hb He Hk Hpos. rewrite Hcf in Hk. eexists.
   exact (PresetRoomPosKeep.room_pos_keep_bulk_free SEGS B ly S (remove Z.eq_dec (p - 16) Hp) W (ms_regs msT) (ms_mem msT) _ ch
     sm x os i L k H0 hb q (n + 16) _ trc S2 (acall_pre_x_xs_cf SEGS B _ _ _ _ _ _ _ _ HPREc) HTRT Hqin Hqn Hpath He Hk Hpos). }
@@ -953,8 +959,9 @@ assert (KSV : forall a w v, (a = pi_g_peak /\ w = 8%nat \/ a = pi_g_count /\ w =
         | do 4 apply Exists_cons_tl; apply Exists_cons_hd
         | do 5 apply Exists_cons_tl; apply Exists_cons_hd
         | do 6 apply Exists_cons_tl; apply Exists_cons_hd ];
-        unfold in_zr; cbn [fst snd]; ff_lits; lia).
-  apply HKS; [exact Hx|]. destruct Haw as [[-> ->]|[[-> ->]|[[-> ->]|[[-> ->]|[[-> ->]|[-> ->]]]]]]; ff_lits; lia. }
+        unfold in_zr; cbn [fst snd]; ff_lits; (clear - Hk; lia)).
+  apply HKS; [exact Hx|]. destruct Haw as [[-> ->]|[[-> ->]|[[-> ->]|[[-> ->]|[[-> ->]|[-> ->]]]]]]; ff_lits;
+  (clear - Hk; lia). }
 assert (HG5 : prh_glob (PA := PA) W5 mem5 (Ledger.lsum (l1 ++ l2)) peak cnt fail ran most own).
 { apply (prh_glob_final_le (L := A_prog_listing) (PA := PA) W mem W5 mem5 live peak cnt fail ran
     (Ledger.lsum (l1 ++ l2)) cnt fail ran most own HGL).

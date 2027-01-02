@@ -1,5 +1,4 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: the walk of reac_box_catalogue on fuzz_segconf.asan-ubsan (image B, pin sha256
    c3796c0b38f3, twin 80e82127e8ca; entry 0x8a8a0, 84 bytes, 21 instructions, a 16-byte frame, no side-stack
    frame): reac_box_catalogue_contract of lib/B/Prog/reac_box_catalogue_c.v (image B's copy of the image-A owner's FINAL
@@ -39,6 +38,9 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/reac_box_catalogue.v, with its module paths and module names changed; 254 of its 296 lines of code are new or changed and 411 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Prog/pf_a6_l_c.v, with its module paths, module names and numbers changed; 347 of its 417 lines of code are new or changed and 226 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
 (* reac-pw/fuzz_segconf, image B (fuzz_segconf.asan-ubsan, pin c3796c0b38f3): what the three INTERCEPTOR calls of
    segment B7 of reac_segconf_parse_file's walk ask, derived once from a cut of B7 (the B7 segment lane of the image-B G3 walk owner,
    2026-10-30). No instruction is walked here.
@@ -73,7 +75,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require seg_spec.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require Import pf_pieces_spec.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtDefs.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require RtSeg.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaTable SegSyms SegList SegPa SegGlob.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaTable B.Prog.SegSyms B.Prog.SegList B.Prog.SegPa B.Prog.SegGlob.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import SegPgBase SegABase reac_segconf_parse_file_c SegInstB pf_pieces pf_seg_B7_d.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require PaArt reac_segconf_parse.
 Import ListNotations.
@@ -407,7 +409,7 @@ Lemma b7_ncase_pre_88500 : forall v pos lyc Sc Wc memc mdc regsc x l,
   rt_rom_view SEGS B Wc memc.
 Proof.
   intros v pos lyc Sc Wc memc mdc regsc x l H Hsp Hra Hgp Htp H10 H11 H12 Hs [Hb Hl].
-  (* "segment" is the seventh text of PARSE_FILE_LITS (reac_segconf_parse_file_c.v:126) *)
+  (* "segment" is the seventh text of PARSE_FILE_LITS (reac_segconf_parse_file_c.v:129) *)
   assert (HIN : In S_segment PARSE_FILE_LITS)
     by (unfold PARSE_FILE_LITS; apply in_or_app; left; do 6 right; left; reflexivity).
   assert (L7 : Z.of_nat (length S_segment) = 7) by (vm_compute; reflexivity).

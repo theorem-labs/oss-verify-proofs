@@ -8,13 +8,13 @@ image-tables/program.asan-ubsan.tsv tsv a820a0b8d5acdb6a10308a7ae5afd3476e3c660f
 image-tables/program.asan.tsv tsv ffd66223d752e971854442bc7947d5d6326a47369d16cf41bb263710917ef982 per-function facts of fuzz_segconf.asan (address, size, frame, calls)
 interceptors-image-b/README.md file 86bb213c7a5a5a434aabb8be3a27b8dd97ab2ae3b2f9fa6cf1b8c4991cfb8913 in no slice
 interceptors/INTERFACE-A-interceptors.md md 15ade4d38dd680a1cfa53d3738d5f48b5e43cb83ae888eb0c8930884e7e64ec7 the interceptor interface record
-interceptors/PATHMAP.tsv tsv fb67d5b0b8fa6bfc346f2267392ebd96ea6595220e1a64954afa8b604ab2fbb3 the interceptor layer's map of copied files (donor path per file)
-interceptors/README.md md 54f0bd418c3e33ef8fc1843e877c24e2bb19b69e02c128b56a44974ef3cc6e86 what the interceptor layer delivered and where each of its run records is kept (internal record citations)
+interceptors/PATHMAP.tsv tsv 4baef73ea91484e26b0615cce04a9da38a2b264a6489e11deee54d78a8372e82 the interceptor layer's map of copied files (donor path per file)
+interceptors/README.md md 98b6ce28d5e3ff1f18d8bc39bb2d5a52256ed5b9c4d8b907506649ea862a2ea1 what the interceptor layer delivered and where each of its run records is kept (internal record citations)
 relocation/README.md md 081424ac21a86d209da36cf69febadcaed3cd75b8bc14ad9fa3be8f81134db94 what the relocation directory holds and the sha256 of the run inputs kept beside the release
 relocation/REGEN-STARTUP.txt txt 4ceba61af81c9246e4fd9d2304ba91bf6cc07c3b4ab9800f2738283f94f43f6a the generated start-up files regenerated in core commit 8: changed inputs and controls, citing the scripts in the internal record
 relocation/atom-ranges-AFek-c8.tsv tsv e7810c32a9bc462caa90e3409489dbdf06a66a72e2d1afb64d3e272bd5144bf7 lib/A/AFek.v's DF_fixed atom ranges checked at core commit 8 (the core lane's check)
 relocation/atom-ranges-AFek.tsv tsv f3aa4449d698516d17baf2f2e7ba0a557e83d63cd468f87e18b654ddc4593ae9 lib/A/AFek.v's DF_fixed atom ranges checked against the unit's own stated ranges (the core lane's check)
-relocation/donor-table.tsv tsv b6608a412567e394e633f4855df0b2c185924dc11c9e1638b1eec9268117b438 the core lane's record: the donor of each relocated lib/A file and why
+relocation/donor-table.tsv tsv dd37922165b4dc164419f1fdcbff8d14a7d1e97cba9e561f0042b266a927db8b the core lane's record: the donor of each relocated lib/A file and why
 relocation/files-C3.txt txt a3c08f9c0d1c675fe67c8a747fdae6bf9ce0dfe012dd27662f6d7d7a43814dc8 a relocation run's --files list
 relocation/files-C4.txt txt 8bb1679cda0de6e0c5996e0ad6a8549c8da660dd8255de70cd1e0b3392f9c46e a relocation run's --files list
 relocation/files-C5.txt txt 4943e960f1c736eb9d46929f416648e9296bcaf76e1703407927274f9ddbf927 a relocation run's --files list

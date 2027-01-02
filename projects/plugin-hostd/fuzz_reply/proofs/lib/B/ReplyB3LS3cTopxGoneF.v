@@ -46,7 +46,7 @@
      proof reads the room's value), the others take none;
    - MMAX := WR_MMAX -> fr_MMAX (lib/A/CfParamsReply.v, as ReplyB3LS3cTopxGone.v); cnl_room / cnl_cost are lib/B
      W_contract.v's (cnl_cost takes the meter first, as A's);
-   - KF-COUNT (the meter pattern of a Theorem Labs lane, A #6): A's MT := ameter_triv -> Section fin's Context
+   - a Theorem Labs lane (the meter pattern of a Theorem Labs lane, A #6): A's MT := ameter_triv -> Section fin's Context
      {MT : ameter_ops}, implicit (read off the rules' mo_le premise, which no proof reads).  ReplyB3LS3cTopxGone.v's
      gx_end_LS3 / gx_end_LS3c / gx_step_room stay at ameter_triv, where that premise is True, so they get I (pattern
      step 2).  A's four meter lemmas gx6_step_cnl_meter_LS3(c) / gx6_step_cshe_meter_LS3(c) (each only a mo_ok,
@@ -122,7 +122,7 @@ Context {fx : YK11.FPState} {rc : YM05.RunCeil} {SK : YI16.sink_head}.
 Variable B : asyms.
 (* the call room of fr_LS3 (ReplyB3LS3.v, as ReplyLSB.fr_LS takes it) *)
 Variable CALL_ROOM_B : Z.
-(* the meter (KF-COUNT): a Variable, implicit, read off the rules' mo_le premise *)
+(* the meter (a Theorem Labs lane): a Variable, implicit, read off the rules' mo_le premise *)
 Context {MT : ameter_ops}.
 
 (* A :68 *)

@@ -8,6 +8,7 @@
    its forall-fx0 form (chain_words_c.v:84-93) and the per-binary record facts with cgif's names; the facts the walk
    names are CmdRecFacts lemmas over IMG (chain_words_exact.v). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/chain_words.v, with its module paths and module names changed; 28 of its 58 lines of code are new or changed and 28 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The walk of pin_set_words on the ASan+UBSan build of plugin-hostd/fuzz_command (image B, fuzz_command.asan-ubsan,
    entry 0x8e17c, 113 instructions): the contract tpin_set_words_spec (lib/B/Prog/pin_set_words_c.v) from the four
    segments of the walk, the B twin of a Theorem Labs lane's A walk (lib/A/Prog/pin_set_words.v, a working branch):
@@ -22,7 +23,7 @@
    branches are decided by the segments' symbolic runs from the atom facts on tok and tok[4].
 
    Section hypotheses: the four the statement names (the two recorder callees' contracts and a Theorem Labs lane's two string
-   entries, at every FP state), and the per-binary record facts of a Theorem Labs lane's RULING-STMT.md with their final names:
+   entries, at every FP state), and the per-binary record facts of a Theorem Labs lane's working note, not in this delivery with their final names:
    TL, HB, IMG, MTL, SIGP (PinSetWordsClosed.v discharges TL, IMG and SIGP at the B instance). *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Lia.
@@ -38,7 +39,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtString.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdRecBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable CmdSyms CmdList CmdPa CmdObj CmdRo CmdBase CmdRep CmdPaLib.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdObj B.Prog.CmdRo A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdPaLib.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import pins_set_c lv2_refusals_forget_c pin_set_words_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import pin_set_words_s4.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
@@ -60,7 +61,7 @@ Hypothesis PINS_SET : forall fx0 : YK11.FPState, @tpins_set_spec fx0 rc SK PI B 
 Hypothesis LV2_REFUSALS_FORGET : forall fx0 : YK11.FPState, @tlv2_refusals_forget_spec fx0 rc SK PI B MT.
 Hypothesis STRLEN : forall fx0 : YK11.FPState, @RtString.astrlen_realizes fx0 rc SEGS B (SIGMA CS___interceptor_trampoline_strlen).
 Hypothesis STRNCMP : forall fx0 : YK11.FPState, @RtString.astrncmp_realizes fx0 rc SEGS B (SIGMA CS___interceptor_trampoline_strncmp).
-(* the per-binary record facts (a Theorem Labs lane's RULING-STMT.md sections 1-2) *)
+(* the per-binary record facts (a Theorem Labs lane's working note, not in this delivery, sections 1-2) *)
 Hypothesis TL : PALib B.
 Hypothesis HB : CmdBSyms B.
 Hypothesis IMG : cmd_img_facts SEGS B.

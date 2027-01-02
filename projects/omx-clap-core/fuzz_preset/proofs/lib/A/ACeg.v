@@ -26,7 +26,7 @@ Definition SB : Z := 0x7fff8000.
 Lemma SB_SHADOW_OFF : SB = SHADOW_OFF. Proof. reflexivity. Qed.
 (* EMPTY in preset. cgif's windows [0x103b0, 0x103b8) and [0x9ec10, 0x9ec28) were a cgif-only .rodata constant and
    three .got slots pointing to cgif-only code, with no preset counterpart; the first is OWNED in preset
-   (Tfib_owned_static (0x103b0, 8)), so keeping it made TfibLib false. h-pre-b1 measured (lane CwCfiA, 22:53Z) that
+   (Tfib_owned_static (0x103b0, 8)), so keeping it made TfibLib false. A Theorem Labs lane measured (lane CwCfiA, 22:53Z) that
    nothing on preset's path reaches it: its only consumer tl_lib_consts -> arodata_val8 has zero uses in the donor
    tree, and no preset file names TfibLib, tl_* or arodata_val8. The empty window keeps the Record's shape. *)
 Definition lib_const_addr (a : Z) : Prop := False.

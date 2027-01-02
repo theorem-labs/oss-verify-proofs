@@ -1,12 +1,21 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 7 section lemmas; the one copy of
+   norm_addr (from projects/zlib/checksum_fuzzer/proofs/lib/ck/PAD_handoff0.v) moved here; its other copies are
+   deleted. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac ITree Nodes Decode SysStep.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import SFModel SFW1_lemmas.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim Monad Stdio.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
@@ -15,6 +24,8 @@ Open Scope Z_scope.
 Ltac show_goal := match goal with |- ?g => idtac g end.
 Ltac show_hyp H := let T := type of H in idtac H ":" T.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Lemma sx32_small : forall e, -2^31 <= e < 2^31 -> sx32 (Z_to_bv 64 e) = Z_to_bv 64 e.
 Proof.
   intros e He. unfold sx32. apply Z_to_bv_eqm. rewrite unsigned_lit_wrap, swrap32_eq.
@@ -96,7 +107,7 @@ Section WithSegs.
     evt segs (fun ms1 : machine_state => at_node segs n ms1 /\
                  (forall (rsp : resp) (a : A), dec rsp = Some a -> evt segs (Q tt s0) (nret ms1 rsp))) ms ->
     implM segs (Monad.mbind (msys n dec) (fun _ => Monad.mret tt)) s0 Q ms.
-  Proof.
+  Proof using segs St. ltac2:(PinC.pin_clear [@segs; @St]).
     intros A n dec s0 Q ms H.
     eapply implM_bind with (Q1 := fun _ s' ms' => s' = s0 /\ evt segs (Q tt s0) ms').
     - apply implM_sys. eapply evt_mono; [exact H|]. intros ms1 [Hat Hk]. split; [exact Hat|].
@@ -106,12 +117,13 @@ Section WithSegs.
 
   Lemma implM_from_evt : forall {A} (c : M St A) s Q ms,
     evt segs (fun ms' => implM segs c s Q ms') ms -> implM segs c s Q ms.
-  Proof. intros A c s Q ms H. unfold implM in *. apply impl_from_evt. exact H. Qed.
+  Proof using segs St. ltac2:(PinC.pin_clear [@segs; @St]). intros A c s Q ms H. unfold implM in *. apply impl_from_evt.
+    exact H. Qed.
 
   Lemma impl_post_evt' : forall {R} (t : itree node R) (Q Q' : R -> machine_state -> Prop) ms,
     impl segs (at_node segs) t Q ms -> (forall r ms', Q r ms' -> evt segs (Q' r) ms') ->
     impl segs (at_node segs) t Q' ms.
-  Proof.
+  Proof using segs. ltac2:(PinC.pin_clear [@segs]).
     induction t as [r|n k IH]; intros Q Q' ms H HQ; cbn in *.
     - eapply evt_cut; [exact H|]. intros ms' H'. apply HQ. exact H'.
     - eapply evt_mono; [exact H|]. intros ms1 [Hat Hk]. split; [exact Hat|]. intros rsp. eapply IH; eauto.
@@ -119,7 +131,7 @@ Section WithSegs.
   Lemma implM_post_evt' : forall {A} (c : M St A) s Q Q' ms,
     implM segs c s Q ms -> (forall a s' ms', Q a s' ms' -> evt segs (Q' a s') ms') ->
     implM segs c s Q' ms.
-  Proof.
+  Proof using segs St. ltac2:(PinC.pin_clear [@segs; @St]).
     intros A c s Q Q' ms H HQ. unfold implM in *. eapply impl_post_evt'; [exact H|].
     intros [|[a s']] ms' H'; cbn in *; [apply evt_done; exact I| apply HQ; exact H'].
   Qed.
@@ -128,13 +140,15 @@ Section WithSegs.
     Context (get_so : St -> stdout_st) (set_so : stdout_st -> St -> St).
     Lemma implM_rdso : forall {A} (f : stdout_st -> @M St A) (s : St) Q ms,
       implM segs (f (get_so s)) s Q ms -> implM segs (Monad.mbind (rd_so get_so) f) s Q ms.
-    Proof. intros A f s Q ms H. exact H. Qed.
+    Proof using segs St get_so. ltac2:(PinC.pin_clear [@segs; @St; @get_so]). intros A f s Q ms H. exact H. Qed.
     Lemma implM_updso : forall {A} (g : stdout_st -> stdout_st) (f : unit -> @M St A) (s : St) Q ms,
       implM segs (f tt) (set_so (g (get_so s)) s) Q ms -> implM segs (Monad.mbind (upd_so get_so set_so g) f) s Q ms.
-    Proof. intros A g f s Q ms H. exact H. Qed.
+    Proof using segs St get_so set_so. ltac2:(PinC.pin_clear [@segs; @St; @get_so; @set_so]). intros A g f s Q ms H.
+      exact H. Qed.
     Lemma implM_updso_last : forall (g : stdout_st -> stdout_st) (s : St) (Q : unit -> St -> machine_state -> Prop) ms,
       Q tt (set_so (g (get_so s)) s) ms -> implM segs (upd_so get_so set_so g) s Q ms.
-    Proof. intros g s Q ms H. apply implM_upd. apply evt_done. exact H. Qed.
+    Proof using segs St get_so set_so. ltac2:(PinC.pin_clear [@segs; @St; @get_so; @set_so]). intros g s Q ms H. apply
+      implM_upd. apply evt_done. exact H. Qed.
   End So.
 End WithSegs.
 
@@ -195,3 +209,5 @@ Ltac if_lit :=
   end.
 Ltac exact_frm := lazymatch goal with |- frm0 ?f => first [is_evar f; fail 1 "exact_frm: evar" | assumption] end.
 Ltac rpc := apply ret_pc_even; [lia| reflexivity].
+
+Ltac norm_addr := match goal with |- rw_cells _ _ ?A _ => let a := eval vm_compute in A in change A with a end.

@@ -20,11 +20,14 @@
    entry function allocates four blocks (pp, pod, out, first; freed in reverse order) where role's allocates two, which
    no statement here counts (the allocator facts are per call, inside H_DRIVER / H_DRIVER_U); module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the CONFIG_RSEQ-sized auxiliary vector; the launch's ProcInput, mmap base and entry draw; the launch input with its SIGPIPE default free; fdchan's third conjunct, the channel-reader flag, carried in cs_ok (co_rdr) and threaded to the fd sites; the launch's string area with the exec file name); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the eight Print Assumptions sentences are taken out, and two comments on them have
+   other words. *)
+(* Modified by Theorem Labs, 2026-12: 9 line numbers in comments corrected. *)
 (* The closing side of fuzz_headamp's four ASan statements (rule 24: no function proved; this file is assembly).
 
    The donor (cgif_file_fuzzer) closes TFIB_T in two steps: AD2o.v:63-84 applies AD1q.v:79-98 tfib_srealizesX. tfib_srealizesX joins
-   the start-up (AB1n.v:52 tfib_startup_T1), the hand-off (AB1n.v:74 HS_ok_open), the driver main (AD1q.v:64-78:
-   AD1p.v:84 tfib_drv_main over the parts AD1q.v:41-63) and the spec link (Reusable/YO01 specx_closedx_eq). This file
+   the start-up (AB1n.v:62 tfib_startup_T1), the hand-off (AB1n.v:74 HS_ok_open), the driver main (AD1q.v:64-78:
+   AD1p.v:101 tfib_drv_main over the parts AD1q.v:41-63) and the spec link (Reusable/YO01 specx_closedx_eq). This file
    does the same over named Section variables and hypotheses, each with the donor statement it stands for and the part
    of fuzz_headamp's tree that supplies it. Image A (Section asan): the generated start-up files lib/A/AB01.v, AB12.v, the
    relocated frame (AB1n, AD2l, AF0w, AF0q, AD2m, ACej, ACejTfib and the stdio sites), the program contract
@@ -158,15 +161,15 @@ Hypothesis H_TRACES_B : as_universe B = Tfib_universe.
 Variable Tfib_drv_traces : list (list Z).
 Hypothesis Tfib_universe_drv : forall t, In t Tfib_drv_traces -> In t Tfib_universe.
 Local Notation DRV_TRACES := Tfib_drv_traces.
-(* H_DRIVER: lib/A/AD1p.v:95 tfib_drv_main (the core's driver walk, cgif_file_fuzzer AD1q.v:77-78 DRV_MAINX, here DRV_MAINA), as a function of
+(* H_DRIVER: lib/A/AD1p.v:101 tfib_drv_main (the core's driver walk, cgif_file_fuzzer AD1q.v:77-78 DRV_MAINX, here DRV_MAINA), as a function of
    the parts above; fuzz_headamp's join applies the float-state form (libreac/fuzz_grant's lib/A/AD1p.v:93 tfib_drv_main
    at P := a zero rounding mode). Its other donor premises stay inside this hypothesis, as in fuzz_knock's KnockClose.v:
    LIBX : the entry function's contract (fuzz_headamp: lib/A/HPgLib.headamp_lib_contract_x_all_tfib over
    headamp_lib_x_all, whose free / malloc premises the join feeds from the second and first arguments below; the four
    blocks add no premise), HB : TfibSyms B (the join passes
-   the whole record, AD2l.TfibB_syms), ARDCHK : aread_check_stmt B (AD1i.v:19), MT_FREE / RO_IN (AD1q.v:48-49;
-   in_ro_tfa ACeg.v:43), and the driver's stdio sites xst/XFR/PF1/PFN and est/ESTI/ESTF/FWS/RFS/FPO/FPR/FPU/EXS
-   (AD1w.v:119-151, AD1x.v:36-93). lib/A/AD2o.v discharges it. *)
+   the whole record, AD2l.TfibB_syms), ARDCHK : aread_check_stmt B (AD1i.v:22), MT_FREE / RO_IN (AD1q.v:48-49;
+   in_ro_tfa ACeg.v:47), and the driver's stdio sites xst/XFR/PF1/PFN and est/ESTI/ESTF/FWS/RFS/FPO/FPR/FPU/EXS
+   (AD1w.v:120-152, AD1x.v:36-93). lib/A/AD2o.v discharges it. *)
 Hypothesis H_DRIVER : forall (rc : YM05.RunCeil),
   (forall fx : YK11.FPState, @amalloc_realizes fx rc segs B) ->
   (forall fx : YK11.FPState, @afree_realizes fx rc segs B) ->
@@ -175,7 +178,7 @@ Hypothesis H_DRIVER : forall (rc : YM05.RunCeil),
   (forall t, In t DRV_TRACES -> In t (as_universe B)) ->
   drv_mainA rc.
 
-(* lib/A/AB1n.v:77-90 HS_ok_open, the same proof (cs_ok's co_sinv field, Reusable/YA0e.v). *)
+(* lib/A/AB1n.v:96-107 HS_ok_open, the same proof (cs_ok's co_sinv field, Reusable/YA0e.v). *)
 Lemma HS_ok_openA : forall h sp rdraw brk0 mbase argv envp fs0 stdin uid gid hw groups net nofile sigmask urnd tmp kb execfn sdef fsq c,
   HS_okA h sp rdraw brk0 mbase argv envp fs0 stdin uid gid hw groups net nofile sigmask urnd tmp kb execfn sdef fsq c ->
   exists ch E R FULL model,
@@ -253,9 +256,7 @@ Theorem headamp_asan_agrees_of_parts : PLAIN_SLOT_AG -> Statements.asan_agrees.
 Proof. intros PS. exact (HeadampAsanTop.asan_agrees_of_asan_side PS ASAN_T_of_parts). Qed.
 Theorem headamp_asan_halts_of_parts : Statements.asan_halts.
 Proof. exact (HeadampAsanTop.asan_halts_of_asan_side ASAN_T_of_parts). Qed.
-(* Inside the Section, Print Assumptions lists the named parts these two statements rest on. *)
-Print Assumptions headamp_asan_agrees_of_parts.
-Print Assumptions headamp_asan_halts_of_parts.
+(* Inside the Section these two statements rest on the named parts. *)
 End asan.
 
 (* ===================================================================================================== *)
@@ -331,11 +332,11 @@ Definition drv_mainU (rc : YM05.RunCeil) : Prop :=
    Section takes them as Variables and Hypotheses of exactly the types of knock's names, in this order (image B's
    lib/AU/YD2o.v passes its own):
      Tfib_universe_U      : list (list Z)                                     knock AU/YCej.v:31 Tfib_universe
-     Tfib_universe_ok_U   : universe_ok Tfib_universe_U                       knock AU/YCej.v:75 Tfib_universe_ok
+     Tfib_universe_ok_U   : universe_ok Tfib_universe_U                       knock AU/YCej.v:104 Tfib_universe_ok
      H_TRACES_B_U         : as_universe B_U = Tfib_universe_U                 knock KnockClose.v:250 (eq_refl at YD2l)
      Tfib_drv_traces_U    : list (list Z)                                     knock AU/YCejTfib.v:26 Tfib_drv_traces
      Tfib_universe_drv_U  : forall t, In t Tfib_drv_traces_U -> In t Tfib_universe_U
-                                                                              knock AU/YCejTfib.v:29 Tfib_universe_drv *)
+                                                                              knock AU/YCejTfib.v:32 Tfib_universe_drv *)
 Variable Tfib_universe_U : list (list Z).
 Hypothesis Tfib_universe_ok_U : universe_ok Tfib_universe_U.
 (* H_TRACES_B_U: donor cgif_file_fuzzer lib/YD2l.v as_universe := Tfib_universe. Owner: image B (YD2l); closes by reflexivity. *)
@@ -430,12 +431,6 @@ Theorem headamp_asan_ubsan_agrees_of_parts : PLAIN_SLOT_AG -> Statements.asan_ub
 Proof. intros PS. exact (HeadampAsanTop.asan_ubsan_agrees_of_asan_side PS ASAN_UBSAN_T_of_parts). Qed.
 Theorem headamp_asan_ubsan_halts_of_parts : Statements.asan_ubsan_halts.
 Proof. exact (HeadampAsanTop.asan_ubsan_halts_of_asan_side ASAN_UBSAN_T_of_parts). Qed.
-Print Assumptions headamp_asan_ubsan_agrees_of_parts.
-Print Assumptions headamp_asan_ubsan_halts_of_parts.
 End asan_ubsan.
 
-(* Outside the Sections the named parts are arguments of each theorem; Print Assumptions then lists only global axioms. *)
-Print Assumptions headamp_asan_agrees_of_parts.
-Print Assumptions headamp_asan_halts_of_parts.
-Print Assumptions headamp_asan_ubsan_agrees_of_parts.
-Print Assumptions headamp_asan_ubsan_halts_of_parts.
+(* Outside the Sections the named parts are arguments of each theorem. *)

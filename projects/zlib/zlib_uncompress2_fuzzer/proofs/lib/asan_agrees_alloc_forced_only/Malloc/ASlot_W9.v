@@ -1,19 +1,56 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 10 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: 2 Local redefinitions of tactics from Stdlib's Zify, so its
+   proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Malloc/ASlot_W9.v, SHA-256
+   4293be4ef52e0b2a1bd783ab6dace61fb7ea1a3eb235f727bea2cb60e21704f5; only the target's name and the library's path;
+   names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge SysStep Walk ITree Nodes Decode Arr.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac RegsEquivAnd2More
+  MachineStepsAndNumberGoals SysStepAndMonadX WalkAndLiaTier0U ITree Nodes Decode Arr.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Tac RegsEquivAnd2More.Image
+  MachineStepsAndNumberGoals.ZBridge
+  SysStepAndMonadX.SysStep WalkAndLiaTier0U.Walk ITree
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Decode Arr.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import SFModel.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import MallocRep F_malloc_free F_malloc_fast F_malloc_enframe MallocTree MallocKit_A.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require MallocRep
+  F_malloc_free MallocFacts_BpresAnd13More MallocTree.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc.MallocRep F_malloc_free
+  MallocFacts_BpresAnd13More.F_malloc_fast MallocFacts_BpresAnd13More.F_malloc_enframe MallocTree
+  MallocFacts_BpresAnd13More.MallocKit_A.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import MallocKit_AB.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl Monad.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require STree MallocAnd3More
+  MallocCtrl StdioAnd5More.
+Import STree MallocAnd3More.Malloc MallocCtrl StdioAnd5More.Monad.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import ProgDeps.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import Malloc_fp MallocKit_A2.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import MallocNat MallocFacts_AS MallocKit_A3 ASlot_W0 ASlot_W1 ASlot_W2 ASlot_W3 ASlot_W4 ASlot_W5 ASlot_W6 ASlot_W7 ASlot_W8.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Malloc_fp.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc.Malloc_fp
+  MallocFacts_BpresAnd13More.MallocKit_A2.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require
+  HeapRepresentationAndInvariant MallocKit_A3AndF_malloc_entry HeapAllocSlot_SlotW0.
+Import HeapRepresentationAndInvariant.MallocNat HeapRepresentationAndInvariant.MallocFacts_AS
+  MallocKit_A3AndF_malloc_entry.MallocKit_A3
+  HeapAllocSlot_SlotW0.ASlot_W0 MallocFacts_BpresAnd13More.ASlot_W1 HeapAllocSlot_SlotW0.ASlot_W2
+    HeapAllocSlot_SlotW0.ASlot_W3
+  HeapAllocSlot_SlotW0.ASlot_W4 HeapAllocSlot_SlotW0.ASlot_W5 HeapAllocSlot_SlotW0.ASlot_W6
+  HeapAllocSlot_SlotW0.ASlot_W7 HeapAllocSlot_SlotW0.ASlot_W8.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require
+  STRW_memsetAndRunDraw.
+Import STRW_memsetAndRunDraw.RunDraw.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -21,12 +58,9 @@ Open Scope Z_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
 
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Section CANSEC1. Context {rc : runConstT}.
-Definition ta_fp (st : mstate) (lo sp : Z) (a : Z) : Prop :=
-  lo <= a < sp
-  \/ CTX <= a < CTX + 928
-  \/ (exists q, meta_slot st q /\ conc st q <= a < conc st q + 40)
-  \/ (exists b gh, (s_groups st) !! b = Some gh /\ conc st b <= a < conc st b + 9).
 
 Record gmf (st : mstate) (sc : Z) (g : aptr) : Prop := mkGMF {
   gmf_slot : meta_slot st g;
@@ -62,7 +96,7 @@ Lemma gmf_geom st st1 sc g : ta_rel sc st st1 -> gmf st sc g ->
   /\ m_sizeclass (get_meta_rec st1 g) = m_sizeclass (get_meta_rec st g)
   /\ m_freeable (get_meta_rec st1 g) = m_freeable (get_meta_rec st g)
   /\ conc st1 g = conc st g.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros TR GM. destruct (tr_geom _ _ _ TR g) as (E1 & E2 & E3 & E4 & E5).
   destruct (tr_mrange _ _ _ TR g (gmf_avail _ _ _ GM) (gmf_freed _ _ _ GM)) as [RA RF].
   pose proof (gmf_mw _ _ _ GM) as MW. unfold mw_ok in *. rewrite E2, E3, E4, E5.
@@ -71,44 +105,20 @@ Proof.
   unfold conc, get_region. rewrite (tr_regions _ _ _ TR). reflexivity.
 Qed.
 
-Lemma ta_fp_stack st lo sp a : lo <= a < sp -> ta_fp st lo sp a. Proof. intros; left; assumption. Qed.
-Lemma ta_fp_ctx st lo sp a : CTX <= a < CTX + 928 -> ta_fp st lo sp a. Proof. intros; right; left; assumption. Qed.
-Lemma ta_fp_meta st lo sp a q : meta_slot st q -> conc st q <= a < conc st q + 40 -> ta_fp st lo sp a.
-Proof. intros; do 2 right; left. exists q; auto. Qed.
-Lemma ta_fp_grp st lo sp a b gh : (s_groups st) !! b = Some gh -> conc st b <= a < conc st b + 9 -> ta_fp st lo sp a.
-Proof. intros; do 3 right. exists b, gh; auto. Qed.
-
 Lemma disjoint_high W A n : (forall lo hi, In (lo, hi) W -> hi <= ATOP) -> ATOP <= A -> disjoint_from W A n.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @lo]).
   induction W as [|[lo hi] W IH]; intros HW HA; cbn; [exact I|].
   split; [pose proof (HW lo hi ltac:(left; reflexivity)); lia|]. apply IH; [|exact HA]. intros lo' hi' Hin. apply (HW lo' hi'). right. exact Hin.
 Qed.
 
 
 Lemma decay_cases c st : decay_bounces c st = st \/ exists v, decay_bounces c st = set_bounce (c - 7) v st.
-Proof. unfold decay_bounces. destruct (_ && _); [right; eexists; reflexivity| left; reflexivity]. Qed.
+Proof using . ltac2:(PinC.pin_clear []). unfold decay_bounces. destruct (_ && _); [right; eexists; reflexivity| left;
+  reflexivity]. Qed.
 Lemma active_decay c st i : active (decay_bounces c st) i = active st i.
-Proof. destruct (decay_cases c st) as [-> | [v ->]]; reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear [@st]). destruct (decay_cases c st) as [-> | [v ->]]; reflexivity. Qed.
 Lemma rec_decay c st q : get_meta_rec (decay_bounces c st) q = get_meta_rec st q.
-Proof. destruct (decay_cases c st) as [-> | [v ->]]; reflexivity. Qed.
-Lemma active_upd_meta g f st i : active (upd_meta g f st) i = active st i.
-Proof. reflexivity. Qed.
-
-Section PHASE.
-Context {R : Type}.
-Variables (K : mstate -> Z -> Malloc.M R) (bail : Malloc.M R).
-Variables (o : mem) (s : PState) (Q : R -> PState -> machine_state -> Prop).
-Variables (st : mstate) (m : mem) (sc lo : Z).
-Variables (ra sp gp tp t0 t2 s0 s1 a1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t5 t6 : word) (F : bvmap 5 word) (fc : bv 32).
-Hypothesis TAF : taf st sc.
-Hypothesis SC : 0 <= sc < 48.
-Hypothesis CLO : ATOP <= lo.
-Hypothesis LO : lo <= bv_unsigned sp - 96.
-Let spv := bv_unsigned sp.
-
-Definition nclosed (stX : mstate) (P : aptr -> Prop) : Prop :=
-  forall q, P q -> gmf st sc q /\ exists t, m_next (get_meta_rec stX q) = Some t /\ P t.
-End PHASE.
+Proof using . ltac2:(PinC.pin_clear [@st]). destruct (decay_cases c st) as [-> | [v ->]]; reflexivity. Qed.
 
 
 End CANSEC1.

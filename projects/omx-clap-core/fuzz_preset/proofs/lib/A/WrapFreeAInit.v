@@ -11,6 +11,7 @@
    D_owned_cf finds the owned static area by value over the whole Tfib_owned_static table (ADIfaceImgA.covers_b), where AFf0.v:516-517 typed the area's address. *)
 (* Modified by Theorem Labs, 2026-10: copied from lib/A/AFf0cf.v for the free interceptor's internal-allocator set-up (___interceptor_free's call of internal_allocator before asan_free). The changes, and nothing else: the post state is S' := set_internal_inited true S, which is YGcfMallocCompose.finit_cf S (S'_finit), with no premise on st_internal_inited S (HII and S'_dtick are dropped) and no set_nev (S'_nev reads st_nev S); Wf_cf at S' comes from YG03cf.WfP_cf_set_internal_inited_cf; free_finn_ARmcf / free_finn_ARcf are renamed init_ARmcf / init_ARcf, init_ARcf concludes ARcf at finit_cf S with IAL at ialloc_cells B (finit_cf S); init_ARmcf also carries ARmcf's last field amc_xs_placed from S to S' (set_internal_inited keeps st_secs). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -313,7 +314,7 @@ apply in_app_iff in Hc as [Hc|Hc].
 Qed.
 Lemma OLD : forall c, In c (acells_cf B ly S) -> cell_holds B ly rd c.
 Proof. intros c Hc. exact (proj1 (Forall_forall _ _) (amc_cells B ly S Hp rd M) c Hc). Qed.
-(* old_in's `do N right; left` follows acells_cf's component order (Reusable/YG0ncf.v:50-53); revisit if a component is added. *)
+(* old_in's `do N right; left` follows acells_cf's component order (Reusable/YG0ncf.v:51-54); revisit if a component is added. *)
 Ltac old_in := apply Forall_forall; intros ? HIN; apply OLD; unfold acells_cf; rewrite !in_app_iff.
 Lemma EA : forall y d, In y (st_chunks S) -> aeval B ly (aoff (sptr_exp (ck_beg y)) d) = ck_base B ly y + d.
 Proof. geo'.

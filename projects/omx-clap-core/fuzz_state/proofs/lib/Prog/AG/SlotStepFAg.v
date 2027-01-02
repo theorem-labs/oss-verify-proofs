@@ -6,6 +6,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/Prog/CF/past_nul.v, with its module names changed; 711 of its 786 lines of code are new or changed and 556 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/Prog/CF/check_as_written.v; 290 of its 320 lines of code are new or changed and 756 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/Prog/AG/SlotStepGAg.v, with its addresses changed; 76 of its 146 lines of code are new or changed and 250 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* Copy of lib/Prog/SlotStepF.v by script at the agreement room (sb_cap = CAP_AG, AgreeCap.v): slot_bnd ->
    slot_bnd_ag, SlotStepB..G -> AG/SlotStepBAg..GAg; the cap bounds from CAP_AG_ge and CAP_AG_le_CAPMAX. *)
 From Stdlib Require Import ZArith List Bool Lia.
@@ -83,10 +85,10 @@ Proof.
   { rewrite <- Ept. unfold blocks. apply in_map_iff. exists (pt, slot_nn pl + 1). split; [reflexivity | exact Hpt]. }
   destruct (slack_of B API BS L A mem md text (slot_nn pl + 1) HM HinT ltac:(lia)) as (slack & BS1 & Hsl).
   pose proof (Z.mod_pos_bound (- (text + (slot_nn pl + 1))) 8 ltac:(lia)) as Hsr.
-  assert (BYS : lib.Lib.Mem.bytes_at (ms_segs B) mem text (slot_db pl ++ Z_to_bv 8 0 :: slack)).
+  assert (BYS : OSSVerify.Common.Lib.Mem.bytes_at (ms_segs B) mem text (slot_db pl ++ Z_to_bv 8 0 :: slack)).
   { replace (slot_db pl ++ Z_to_bv 8 0 :: slack) with ((slot_db pl ++ [Z_to_bv 8 0]) ++ slack)
       by (rewrite <- app_assoc; reflexivity).
-    apply lib.Lib.Mem.bytes_at_app. split; [exact BYT|].
+    apply OSSVerify.Common.Lib.Mem.bytes_at_app. split; [exact BYT|].
     replace (text + Z.of_nat (length (slot_db pl ++ [Z_to_bv 8 0]))) with (text + (slot_nn pl + 1))
       by (rewrite length_app, Nat2Z.inj_add, Hdl; cbn [length Z.of_nat]; lia).
     exact BS1. }
@@ -135,8 +137,8 @@ Proof.
   assert (Hsp' : bv_unsigned (getr regs' 2) = spZ regs0 - 48)
     by exact (eq_trans (f_equal bv_unsigned (RP 2 ltac:(unfold callee_saved; lia))) Hsp).
   destruct FR2 as ((_ & BY0) & _).
-  cbn [slot_cells lib.Lib.Cells.cells_bytes lib.Lib.Cells.cbytes] in BY0.
-  apply lib.Lib.Mem.bytes_at_app in BY0 as (BYL & _).
+  cbn [slot_cells OSSVerify.Common.Lib.Cells.cells_bytes OSSVerify.Common.Lib.Cells.cbytes] in BY0.
+  apply OSSVerify.Common.Lib.Mem.bytes_at_app in BY0 as (BYL & _).
   eapply (kb_seg B regs' (Z_to_bv 64 0x133e8) mem' md' _ P Hh Hl' SEG).
   - eapply sF_run with (lenw := lenw). rewrite Hsp'. exact BYL.
   - intros ms' (t0' & t1' & t2' & a3' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & ->).

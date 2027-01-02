@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -12,10 +13,10 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame Arr Tac ITree Nodes Decode.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.LibA Require Import ExecF ITreeA StepF.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Spec Require Import STree AsanCtrl AsanEmbed.
-From OSSVerify.Proofs.zstd.simple_decompress.lib.BothW Require Import BImg AProto ABase ABytes AQConst AKitQ AMalloc_iface ADepot_iface ARep ARepQ ARepQP ALayout AHeapP
-     AFreeModel AFreeModelR AFreeRep AFreeRead ASec F_afree_arep F_afree_arepR AFreeRefillP
-     AFreeC_kit_iface AFreeRC_kit_iface AFreeStoreC AFreeStoreRC AFreeBack ASF_kit AHolesD AFreeRecP AFreeRecRP ASF_allC
-     F_adepot AFake_iface AFake_arep AInstance AInstanceM AInstanceF.
+From OSSVerify.Proofs.zstd.simple_decompress.lib Require Import BothW.BImg BothW.AProto BothW.ABase BothW.ABytes BothW.AQConst BothW.AKitQ BothW.AMalloc_iface BothW.ADepot_iface BothW.ARep BothW.ARepQ BothW.ARepQP BothW.ALayout BothW.AHeapP
+     AsanT.AFreeModel BothW.AFreeModelR BothW.AFreeRep BothW.AFreeRead BothW.ASec BothW.F_afree_arep BothW.F_afree_arepR BothW.AFreeRefillP
+     BothW.AFreeC_kit_iface BothW.AFreeRC_kit_iface BothW.AFreeStoreC BothW.AFreeStoreRC BothW.AFreeBack BothW.ASF_kit BothW.AHolesD BothW.AFreeRecP BothW.AFreeRecRP BothW.ASF_allC
+     BothW.F_adepot BothW.AFake_iface BothW.AFake_arep BothW.AInstance BothW.AInstanceM BothW.AInstanceF.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Common Require Import RunDraw.
 Import ListNotations.
 Open Scope Z_scope.

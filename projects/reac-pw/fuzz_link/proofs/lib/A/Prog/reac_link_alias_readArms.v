@@ -6,6 +6,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_grant/lib/B/Prog/NextEntry.v, with its module paths and module names changed; 542 of its 591 lines of code are new or changed and 711 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/reac_link_alias_readExit.v; 1171 of its 1265 lines of code are new or changed and 497 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac_link_alias_read (fuzz_link.asan 0x8867c, listing offset AF_reac_link_alias_read) on image A, THE ARMS:
    from the MID cut (+0x118, `beqz s5`) to the SEND cut (+0x180) or to the EXIT cut (+0x1fc). It proves
    reac_link_alias_readDefs.v's obligation `ar_mid_obl` from `ar_send_obl` and `ar_exit_obl`.
@@ -562,6 +564,8 @@ Ltac arm_rk_tac HS :=
 (* ==========================================================================
    2. KIND (+0x118 .. +0x134): NULL, cap 0, or the check of the 1-byte store and `sb zero,0(s5)`
    ========================================================================== *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma arm_kind : forall ly S W msA mdA,
   arm_st AR_CUT_MID (bkept 1 2) (bkept 3 4) ly S W msA mdA ->
   (forall ms' md', arm_st (AF_reac_link_alias_read + 0x134) (bdone 1 2) (bkept 3 4) ly S W ms' md' ->
@@ -1373,6 +1377,7 @@ End c.
 (* ==========================================================================
    5. THE ARMS
    ========================================================================== *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem ar_arms : ar_send_obl SK B -> ar_exit_obl SK B -> ar_mid_obl SK B.
 Proof.
   intros SENDO EXIT cx fpos ly3 S3 W3 ms3 md3 HPRE

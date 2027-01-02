@@ -7,7 +7,7 @@
    read-only region added with ast_ok_add_region, the shadow-checked load, pin_by, ra_join_win, rt_hand), with its module
    paths changed; knock's input-byte read is replaced by a read of the frame-rate table in .rodata, and the image-word and
    zero-shadow lemmas are restated from this image's lib/A/AD1k.v (val_mem_img :24-35, img_rd_of_aview :58-65,
-   rodata_zero_shadow :208-214) so that this file does not depend on AD1k's uncompiled chain (h-small-a3).
+   rodata_zero_shadow :208-214) so that this file does not depend on AD1k's uncompiled chain (a Theorem Labs lane).
    rule 24 (reuse): no function is proved here; this is SEGMENT S2, the frame-rate read of LLVMFuzzerTestOneInput's walk,
    from ss_J (pc 0x7e7a8) to ss_C (pc 0x7e7c4), both lib/A/QPgLoop0.v.
 

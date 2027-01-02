@@ -14,7 +14,7 @@
    (pf_rng_kept, musl_prefix_kept, args_pf_kept).
 
    The last two are about the readiness predicates of the interceptors, which arrive later
-   (h-rw-ide-4 gives copy_ready and set_ready, RtPrintf.GxStrn gives strn_ready).
+   (a Theorem Labs lane gives copy_ready and set_ready, RtPrintf.GxStrn gives strn_ready).
    seam_calls_ready is what those predicates must meet: readiness at each store that a munch over W
    reaches from the entry store, at each call geometry of printf_core and the snprintf sink.  Each
    nested munch of the guard is inside W when the stack window holds printf_core's depth below the

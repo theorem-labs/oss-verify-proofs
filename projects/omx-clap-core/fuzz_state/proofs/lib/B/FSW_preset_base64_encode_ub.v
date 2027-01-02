@@ -57,7 +57,7 @@
    rule 24: proves function preset_base64_encode (part ub; reuse search: proof-index preset_base64_encode,
    ported from a working branch + donor a working branch)
    Port-from: A lib/A/FSW_preset_base64_encode_blocks.v:1-40 (form: model half, pure arithmetic) and
-   lib/A/FSW_preset_base64_encode.v:1241-1244 encR_loop_regs, 1510-1513 encR_exit_regs, 1571-1572 encR_round_step's
+   lib/A/FSW_preset_base64_encode.v:1246-1249 encR_loop_regs, 1510-1513 encR_exit_regs, 1571-1572 encR_round_step's
    index premises (the quantities r, 3r + 2, q + 4r; R, 3R, q + 4R); image A has no UBSan check, so the checks
    themselves come from the old B donor a working branch lib/B/Prog/preset_base64_encode_blocks.v:
    328-344 (lnot64 -> enc_ub_not), 353 (HD0, here 4096 <= data), 374-379 (BL register file), 383-386 (brk: each

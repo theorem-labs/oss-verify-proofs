@@ -1,29 +1,111 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_ubsan_agrees_alloc_forced_only/BothW/ATsafeMainGen.v, SHA-256
+   8569abf5a4ff9e8abd0db42cbf570d04e669d3ae4f765023dbd3de0b30b73b67; loads name the new library's files; tactic settings
+   that came from other files are Local lines; names the joined files without a walk for the modules that stand there
+   now; names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase Fs State Specs Run.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import PropExec MState ITree Nodes Decode.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.LibA Require Import AcctCore ExecF ITreeA ModelX MmXfer NodesA.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import BackingAlgebra.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Spec Require Import Prelim Monad STree Stdio Harness Adapter Driver ProgA
-  AsanCtrl AsanCtrlProps SizeHist AsanEmbed AsanProgDeps AsanInv AsanTotal AsanOK RSimProg Prog.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import CTree.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Spec Require Import CMonad ProgAC.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Spec Require HarnessC AdapterC DriverC.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import CLogicA.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Spec Require Client EquivPA.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import BImg AProto ATsafeCore ATsafeEv ATsafeAlloc ATsafeOps ATsafeProg.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import LiaTuning.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec.
+Import MachineSteps_MStateAndPropExec.PropExec.
+Import MachineSteps_MStateAndPropExec.MState.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import ITree Nodes
+  Decode.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require AcctCore
+  StepFAndExecF ITreeA.
+Import AcctCore StepFAndExecF.ExecF ITreeA.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require
+  AsanMachineSteps_MmapAnswers.
+Import AsanMachineSteps_MmapAnswers.ModelX.
+Import AsanMachineSteps_MmapAnswers.MmXfer.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require NodesAAndSysStepF.
+Import NodesAAndSysStepF.NodesA.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require
+  BackingAlgebraAnd2More.
+Import BackingAlgebraAnd2More.BackingAlgebra.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require AsanCtrl_data.
+Import AsanCtrl_data.AsanCtrl.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Prelim StdioAnd5More
+  STree Harness AsanProgDepsAnd2More AsanCtrl AsanCtrlProps RSimProgAnd5More AsanEmbed AsanInvAnd3More AsanTotal.
+Import Prelim StdioAnd5More.Monad STree StdioAnd5More.Stdio
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.Harness
+  AsanProgDepsAnd2More.Adapter StdioAnd5More.Driver AsanProgDepsAnd2More.ProgA
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.AsanCtrl AsanCtrlProps
+  RSimProgAnd5More.SizeHist AsanEmbed AsanProgDepsAnd2More.AsanProgDeps AsanInvAnd3More.AsanInv AsanTotal.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import AsanOK.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Prog.
+Import RSimProgAnd5More.RSimProg
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.Prog.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import CTree.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require RSimAnd8More
+  CRSimAnd7More.
+Import RSimAnd8More.CMonad CRSimAnd7More.ProgAC.
+
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require
+  CProtoAnd2More.
+Import CProtoAnd2More.CLogicA.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require
+  ClientAndClientDecide.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require EquivPAAnd2More.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require BImg
+  AProtoAnd2More.
+Import BImg AProtoAnd2More.AProto.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ck Require C8_Iface.
+Import C8_Iface.AProto.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import
+  ATsafeCore.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW Require Import ATsafeEv.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require ATsafeAlloc
+  ATsafeOps ATsafeProgAndAFake_iface.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW.ATsafeAlloc
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW.ATsafeOps
+  ATsafeProgAndAFake_iface.ATsafeProg.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require
+  STRW_memsetAndRunDraw.
+Import STRW_memsetAndRunDraw.RunDraw.
 Import ListNotations.
 Import ITree.Exc.
+(* the settings that this file had from the files that it loads *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require LiaTuning ZifyLit.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac PreOmega.Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
+Local Ltac Lia.lia ::= LiaTuning.lia_tuned.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac
+  MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.Step.is_concrete_map R ::= Tac.is_concrete_map_of_tac R.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_get ::= Tac.map_cbv_get_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_set ::= Tac.map_cbv_set_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store ::= Tac.mem_after_store_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store_opt ::= Tac.mem_after_store_opt_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.solve_load ::= Tac.solve_load_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.transport_chunks segs m a bs ::= Tac.transport_chunks_of_tac segs m a bs.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_FastStepsAndStepDiet MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.Step.step_core segs R F pc fc rv m ro ::=
+  MachineSteps_FastStepsAndStepDiet.StepFast.step_core_of_stepfast segs R F pc fc rv m ro.
+Local Ltac MachineStepsAndNumberGoals.Step.zstep ::= MachineSteps_FastStepsAndStepDiet.StepFast.zstep_of_stepfast.
+
+Local Ltac StepFAndExecF.StepF.step_core segs RNG R F pc fc rv m ro ::= StepFAndExecF.StepF.step_core_of_stepf segs RNG
+  R F pc fc rv m ro.
+Local Ltac StepFAndExecF.StepF.zstep ::= StepFAndExecF.StepF.zstep_of_stepf.
+
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require ZifyLit.
+Local Ltac ZifyLit.zify_pre_extra ::= RunDraw.atop_facts.
 Open Scope Z_scope.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 Section CANSEC1. Context {rc : runConstT}.
 
-Definition VMAX : Z := MAIN_COST Q_BATCH_BYTES Client.CLIENT_MAX_REQS Client.CLIENT_REQ_MAX.
+Definition VMAX : Z := MAIN_COST Q_BATCH_BYTES ClientAndClientDecide.Client.CLIENT_MAX_REQS
+  ClientAndClientDecide.Client.CLIENT_REQ_MAX.
 
 Lemma VMAX_val : VMAX = 201752576. Proof. reflexivity. Qed.
 Lemma VMAX_room : 0 <= VMAX <= Q_MAX. Proof. rewrite VMAX_val. unfold Q_MAX. lia. Qed.
@@ -73,13 +155,6 @@ Section Gen.
   Lemma Jemit : forall Y v z, TSJ NMAX J Y v (io_emit (ioA AAllocAsan) z).
   Proof. intros Y v z. cbn [io_emit ioA io_S]. eapply s_emit_ok; jx. Qed.
 
-  Lemma Jrun : forall X cfg payload v, (length X <= 1)%nat -> zlength payload <= MAX_INPUT -> RUN_COST Q_BATCH_BYTES Client.CLIENT_MAX_REQS Client.CLIENT_REQ_MAX <= v ->
-    TSM (J X v) (runA AAllocAsan cfg payload) (fun _ => J X (v - RUN_COST Q_BATCH_BYTES Client.CLIENT_MAX_REQS Client.CLIENT_REQ_MAX)).
-  Proof.
-    intros X cfg payload v HX Hp Hv. unfold runA, fuzz_oneA. cbn [amalloc afree AAllocAsan].
-    eapply target_run_ok; try jx; first [apply Jemit| exact HX| exact Hp| exact Hv| exact Client.script_ok| exact EquivPA.client_nreq| exact EquivPA.client_rmax].
-  Qed.
-
   Lemma Jdiag : forall Y v d, TSJ NMAX J Y v (io_diag (ioA AAllocAsan) d).
   Proof. intros. cbn [io_diag ioA io_S]. eapply s_diag_ok; jx. Qed.
   Lemma Jioexit : forall Y v, TSJ NMAX J Y v (io_exit (ioA AAllocAsan)).
@@ -89,25 +164,24 @@ Section Gen.
   Lemma Jcount : forall Y v, TSJ NMAX J Y v (alloc_countA AAllocAsan).
   Proof. intros. unfold alloc_countA, target_alloc_count. eapply TSJ_ret; jx. Qed.
 
-  Lemma progA_main_ok : forall rs argv v (Q : postM (St:=APS) Empty_set), MAIN_COST Q_BATCH_BYTES Client.CLIENT_MAX_REQS Client.CLIENT_REQ_MAX <= v ->
-    TSM (J [] v) (progA_main AAllocAsan rs argv) Q.
+  Lemma JrunC : forall X cfg payload v, (length X <= 1)%nat -> zlength payload <= MAX_INPUT -> RUN_COST Q_BATCH_BYTES
+    ClientAndClientDecide.Client.CLIENT_MAX_REQS ClientAndClientDecide.Client.CLIENT_REQ_MAX <= v ->
+    cTSM NMAX (J X v) (runAC AAllocAsan cfg payload) (fun _ => J X (v - RUN_COST Q_BATCH_BYTES
+      ClientAndClientDecide.Client.CLIENT_MAX_REQS ClientAndClientDecide.Client.CLIENT_REQ_MAX)).
   Proof.
-    intros rs argv v Q Hv. unfold progA_main. cbn [amalloc afree aptr_addr AAllocAsan].
-    eapply main_exit_ok; try jx; first [apply Jdiag| apply Jinit| apply Jcount| apply Jrun| apply Jioexit| exact Hv| exact EquivPA.client_rmax].
+    intros X cfg payload v HX Hp Hv. unfold runAC, fuzz_oneAC. cbn [AsanCtrl_data.AsanCtrl.amalloc afree AAllocAsan].
+    eapply target_runC_ok; try jx; first [apply Jemit| exact HX| exact Hp| exact Hv| exact
+      ClientAndClientDecide.Client.client_ok| exact EquivPAAnd2More.EquivPA.client_nreq| exact
+      EquivPAAnd2More.EquivPA.client_rmax].
   Qed.
 
-  Lemma JrunC : forall X cfg payload v, (length X <= 1)%nat -> zlength payload <= MAX_INPUT -> RUN_COST Q_BATCH_BYTES Client.CLIENT_MAX_REQS Client.CLIENT_REQ_MAX <= v ->
-    cTSM NMAX (J X v) (runAC AAllocAsan cfg payload) (fun _ => J X (v - RUN_COST Q_BATCH_BYTES Client.CLIENT_MAX_REQS Client.CLIENT_REQ_MAX)).
-  Proof.
-    intros X cfg payload v HX Hp Hv. unfold runAC, fuzz_oneAC. cbn [amalloc afree AAllocAsan].
-    eapply target_runC_ok; try jx; first [apply Jemit| exact HX| exact Hp| exact Hv| exact Client.client_ok| exact EquivPA.client_nreq| exact EquivPA.client_rmax].
-  Qed.
-
-  Lemma progA_mainC_ok : forall rs argv v (Q : postM (St:=APS) Empty_set), MAIN_COST Q_BATCH_BYTES Client.CLIENT_MAX_REQS Client.CLIENT_REQ_MAX <= v ->
+  Lemma progA_mainC_ok : forall rs argv v (Q : postM (St:=APS) Empty_set), MAIN_COST Q_BATCH_BYTES
+    ClientAndClientDecide.Client.CLIENT_MAX_REQS ClientAndClientDecide.Client.CLIENT_REQ_MAX <= v ->
     cTSM NMAX (J [] v) (progA_mainC AAllocAsan rs argv) Q.
   Proof.
-    intros rs argv v Q Hv. unfold progA_mainC. cbn [amalloc afree aptr_addr AAllocAsan].
-    eapply main_exitC_ok; try jx; first [apply Jdiag| apply Jinit| apply Jcount| apply JrunC| apply Jioexit| exact Hv| exact EquivPA.client_rmax].
+    intros rs argv v Q Hv. unfold progA_mainC. cbn [AsanCtrl_data.AsanCtrl.amalloc afree aptr_addr AAllocAsan].
+    eapply main_exitC_ok; try jx; first [apply Jdiag| apply Jinit| apply Jcount| apply JrunC| apply Jioexit| exact Hv|
+      exact EquivPAAnd2More.EquivPA.client_rmax].
   Qed.
 
   Lemma J_init : forall s0 mo0,
@@ -121,17 +195,6 @@ Section Gen.
     exists [], K0. split; [exact HQ|]. split; [apply alw_le_refl|]. split; [apply GA_nil|]. split; [exact HA0|]. exact HK0.
   Qed.
 
-  Theorem progA_tsafe_gen : forall rs argv s0 mo0,
-    AI [] s0 mo0 -> aps_atop s0 = ATOP -> a_space_beg (aps_m s0) = SB -> a_ptr_array (aps_m s0) = PA ->
-    QOK [] (aps_m s0) -> acost (aps_m s0) <= 0 ->
-    tsafeA nstepA (nsafeA NMAX) fstepS NMAX (fp_ok (m_vm_lazy mo0) A0) A0 (progA_tree AAllocAsan s0 rs argv) mo0.
-  Proof.
-    intros rs argv s0 mo0 HAI HAT ESB EPA HQ HC.
-    apply (TS_tsafeA NMAX _ _ _ _ (EQ (fun (_ : unit) _ _ _ => True))).
-    unfold progA_tree. eapply TS_ebind.
-    - exact (progA_main_ok rs argv VMAX (fun _ _ _ _ _ => True) ltac:(unfold VMAX; lia) _ _ _ _ (J_init s0 mo0 HAI HAT ESB EPA HQ HC)).
-    - intros [[] s] RNG' A' mo' _ _.
-  Qed.
   Theorem progA_tsafe_genD : forall D rs argv s0 mo0,
     AI [] s0 mo0 -> aps_atop s0 = ATOP -> a_space_beg (aps_m s0) = SB -> a_ptr_array (aps_m s0) = PA ->
     QOK [] (aps_m s0) -> acost (aps_m s0) <= 0 ->

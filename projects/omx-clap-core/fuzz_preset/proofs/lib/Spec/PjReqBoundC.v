@@ -49,7 +49,7 @@ Local Open Scope Z_scope.
 (* PRH_Base.v:178 *)
 Definition zmaxl (l : list Z) : Z := fold_right Z.max 0 l.
 
-(* PRH_Reader.v:28 prh_jr_strtod; ReaderRes.v:58 jr_strtod is the same term *)
+(* PRH_Reader.v:31 prh_jr_strtod; ReaderRes.v:58 jr_strtod is the same term *)
 Definition ck_strtod (txt : list Z) : Z * Z :=
   match FloatScan.scan_strtod (txt ++ [0]) with
   | Some (bits, c) => (c, bits)

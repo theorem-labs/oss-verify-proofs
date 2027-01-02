@@ -43,6 +43,10 @@ Generated from `PROVENANCE.yaml` beside this file. The build files are in `recip
 
 The proof files of this entry point were made from final-anthropic-opensource-formal-verification-proofs-package-2026-10-21 (sha256 4c6c152f61ce538e439b9d2adef439f4dbe1a2d446767d84ac7c3946d7c6687a), libraries/msgpack-c/proofs/submission-2, libraries/openssl-a/proofs/submission-1, libraries/jsoncons/proofs/submission-1 and libraries/openssl-b/proofs/submission-1 and are under Apache-2.0 OR MIT, at the recipient's option: the licence texts and the notice are `LICENSES/anthropic-proofs-LICENSE`, `LICENSES/anthropic-proofs-LICENSE-MIT` and `LICENSES/anthropic-proofs-NOTICE` in the repository's top directory; each changed file carries one line under its licence header saying so.
 
+Where the library comes from:
+
+- Files of `lib/` whose licence lines name a file of each of these fuzz targets in some other way than that: `libreac/fuzz_boxreg` (`projects/libreac/fuzz_boxreg/proofs/`) and `zstd/zstd_frame_info` (`projects/zstd/zstd_frame_info/proofs/`).
+
 ## Compiler and linker flags
 
 As written in the recipe; a library's own build system adds its flags after these (e.g. CMake Release appends -O3 -DNDEBUG), see the pin and recipes.sh.

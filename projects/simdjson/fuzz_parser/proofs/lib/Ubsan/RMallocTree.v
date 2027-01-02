@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the auxv invariant is stated over the launch's auxv layout, its values as a list and the CONFIG_RSEQ pair present or absent, in place of the twenty-word auxv. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 
@@ -16,7 +17,7 @@ From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Malloc Require Export MallocTree.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Ubsan Require Export RMallocRep.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Spec Require Import STree Malloc MallocCtrl Monad.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Malloc Require Import ProgDeps.
-From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Ubsan Require Import RunDraw.
+From OSSVerify.Proofs.simdjson.fuzz_parser.lib Require Import Plain.RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.

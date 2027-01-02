@@ -756,8 +756,8 @@ Proof.
     cbn [take_loop_m] in EL. injection EL as <- <- <- <- <- <-.
     do 4 step.
     eapply K;
-    [ eassumption | exact GF | eassumption | reflexivity | eassumption | eassumption | eassumption
-    | eassumption | eassumption | eassumption | eassumption | lia | lia | lia ].
+    [ exact WM | exact GF | eassumption | reflexivity | exact BH | exact BL | eassumption
+    | exact ST | exact MI | exact MU | exact WMO | lia | lia | lia ].
   - (* 0x17218 .. 0x1723c, then the loop *)
     do 10 step.
     change (s32_at B 1700) with (s32_at B A_S_cfg_max_cmds).
@@ -768,8 +768,8 @@ Proof.
                   lenF hdF takenF keptF (K _)) as HL0.
     unfold tk_head in HL0.
     eapply HL0;
-    [ eassumption | exact GF | eassumption | reflexivity | eassumption | eassumption | eassumption
-    | eassumption | eassumption | eassumption | eassumption | lia | lia | lia | lia | lia | lia | lia
+    [ exact WM | exact GF | eassumption | reflexivity | exact BH | exact BL | eassumption
+    | exact ST | exact MI | exact MU | exact WMO | lia | lia | lia | lia | lia | lia | lia
     | exact EL ].
 Qed.
 

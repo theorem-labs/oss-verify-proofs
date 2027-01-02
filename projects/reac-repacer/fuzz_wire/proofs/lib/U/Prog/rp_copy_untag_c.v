@@ -106,6 +106,8 @@ Proof.
   apply nth_error_None in E. lia.
 Qed.
 
+(* The names below are unfolded first when two terms are compared: without this the other side is computed. *)
+Local Strategy expand [cu_sat_mem wview mrd].
 Lemma rp_copy_untag_premises_sat :
   let a0 := Z_to_bv 64 0x50010 in
   let a1 := Z_to_bv 64 344 in

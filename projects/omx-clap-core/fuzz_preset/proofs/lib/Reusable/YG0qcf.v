@@ -667,7 +667,7 @@ intros ly S Hp S' H mem mem' IMG M [HA HZ] VIS HK CL SE AG. split.
 - apply (ahs_pres_transfer_cf ly S Hp S' H mem mem' IMG M HA VIS); [|exact CL]. intros a Ha Hh Hm. rewrite (HK a Ha Hh). exact Hm.
 - exact (ahz_transfer segs ly S S' H mem mem' IMG HZ SE HK AG).
 Qed.
-(* The two machine cells' bytes are owned (field round 2: ARmcf's amc_exh_cell / amc_errb_cells). From CfF2a's
+(* The two machine cells' bytes are owned (field round 2: ARmcf's amc_exh_cell / amc_errb_cells). From a Theorem Labs lane's
    YGcfInstFreeView.v section x (cf-f2a: x_exh_where, x_K, x_owned), over the two unit image rows the
    frame law takes: the exhausted byte's offset (YGcfImgRows.EXH_OFF_t: the byte stays in its RegionInfo slot, in
    the primary reserve past the space) and the errbuf object in the owned static data (YG0ncf.errb_obj_owned_t). *)

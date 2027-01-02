@@ -4,7 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: the closing of sup_reset's ASan+UBSan walk (plugin-hostd/fuzz_command,
    fuzz_command.asan-ubsan; lib/B/Prog/sup_reset.v, tsup_reset_holds) at the pinned image: lib/B/Prog/CmdImg.v's
    instance PB_cmd, whose segments are tfibsegs, and the sink head YE2k.tfib_sink_head. The pattern of
-   a Theorem Labs lane's PASS4-REFIT.md section F (A's lib/A/Prog/SupRemoveAllRefitClosed.v:50-60 on a working branch,
+   a Theorem Labs lane's working note, not in this delivery, section F (A's lib/A/Prog/SupRemoveAllRefitClosed.v:50-60 on a working branch,
    a Theorem Labs lane's lib/A/Prog/RecBClosed.v:163-191 on a working branch), with a Theorem Labs lane's B
    CmdRecFacts (a working branch): the walk's per-binary image facts are CmdRecImg.cmd_img_facts_tfib, its
    object bridge is CmdRecRest.cmd_val_objs_PB and its call targets are CmdRecRest.cmd_sig_prog_PB. The walk names no
@@ -34,7 +34,7 @@ record_c arg_s_c rec_shape_of_c answer_c sup_reset_c sup_reset.
 Section closed. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable B : asyms.
 Variable MT : YC5d.ameter_ops.
-(* the allocator record and the meter's laws (a Theorem Labs lane's RULING-STMT.md section 1) *)
+(* the allocator record and the meter's laws (a Theorem Labs lane's working note, not in this delivery, section 1) *)
 Hypothesis HB : CmdBSyms B.
 Hypothesis MTL : YC5d.ameter_laws MT.
 Theorem tsup_reset_closed

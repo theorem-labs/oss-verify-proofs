@@ -1,0 +1,91 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import ZArith List Lia.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst Tac Walk Arr Frame Mem ZBridge.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA Require Import ExecF.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import DASImg ShadowA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS ArmStmtSA GzCallInstSA GzCallA GzOpenSA
+  GzMallocCalleeSA GzDpostSeqA GzStateKeepA GzEntryKitA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require ABase AInstanceFSA AMalloc_iface AFpZone.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzRdOpsNrPfA.
+Import ListNotations.
+Local Open Scope Z_scope.
+Module C := GzCallInstSA.
+Module Heap := AMalloc_iface.
+#[local] Abbreviation wz := (Z_to_bv 64).
+Section DescriptorFrame.
+Context {rc : runConstT} (resv : list (Z*Z)).
+#[local] Abbreviation AI := (@AInstanceFSA.AI_SA rc).
+#[local] Abbreviation pre := (@GzOpenSA.cpreA rc (Heap.AHEAP AI)
+  C.gzc_sched_repA C.gzc_rauxv_okA C.gzc_sys_preA C.gzc_errno_preA C.gzc_errno_addrA C.gzc_RATPA
+  C.gzc_rt_cellsA C.gzc_glob_shzA ArmStmtSA.atraces_okA (fun L => Heap.aresv_ok L resv)).
+#[local] Abbreviation cpost := (@GzMallocCalleeSA.cpostA rc (Heap.AHEAP AI) (C.gzc_apresA AI)
+  C.gzc_sched_repA C.gzc_sched_fpA C.gzc_rauxv_okA C.gzc_sys_cellsA C.gzc_errno_addrA C.gzc_sys_fpA
+  C.gzc_rt_cellsA C.gzc_glob_shzA).
+
+Lemma push D T L R st d lb lbl fk lo B ra sp tp fc m site :
+  32<D -> 0<=T -> 0<=site<2^47 -> site mod 2=0 ->
+  pre D T L R m st d lb lbl fk ra sp tp fc lo B ->
+  pre (D-32) T L R m st d lb lbl fk (wz site) (wz (bv_unsigned sp-32)) tp fc lo B.
+Proof.
+  intros deep ticks bounds even entry.
+  pose proof entry as [(_ & _ & _ & _ & _ & sy & _ & _ & floor & inv & _) _].
+  destruct (C.gzc_sys_pre_lawA _ _ _ _ _ _ sy) as (_ & stack & room).
+  eapply (GzDpostSeqA.gz_call_pre_pushA psegsAS AddrAS.img_lo AddrAS.img_hi (Heap.AHEAP AI)
+    C.gzc_sched_repA C.gzc_rauxv_okA C.gzc_sys_preA C.gzc_errno_preA C.gzc_sys_cellsA C.gzc_errno_addrA
+    C.gzc_RATPA C.gzc_rt_cellsA C.gzc_glob_shzA ArmStmtSA.atraces_okA (fun L=>Heap.aresv_ok L resv)
+    (C.gzc_pre_frameA AI _ _) C.gzc_sys_pre_lawA C.gzc_sys_pushA C.gzc_errno_pushA D T).
+  all: first [exact entry|assumption|solve [rewrite unsigned_lit by lia;assumption]|solve [replace (bv_unsigned sp-(bv_unsigned sp-32)) with 32 by ring;reflexivity]
+    |solve [split; [apply wmono_refl|reflexivity]]|solve [apply (proj1 (stk_split _ _ lo (bv_unsigned sp-32) _ stack ltac:(lia)))]|lia].
+Qed.
+
+Lemma pop D T L R R' m m2 st st' d d' lb lbl lbl' fk ra sp tp fc fc' lo B cells :
+  let q := bv_unsigned sp-32 in
+  32 < D -> Z.of_nat (cells_size cells)=32 ->
+  pre D T L R m st d lb lbl fk ra sp tp fc lo B ->
+  rw_cells psegsAS m q cells ->
+  cpost (D-32) (wz q) tp L R lb lbl fk (fun _=>False) lo m st' d' m2 lbl' fc' B R' ->
+  rw_cells psegsAS m2 q cells /\ cpost D sp tp L R lb lbl fk (fun _=>False) lo m st' d' m2 lbl' fc' B R'.
+Proof.
+  intros q deep size entry saved inner.
+  pose proof entry as [(_ & _ & _ & _ & low & sys & _ & _ & page & _ & _ & _ & zero & writable & _ & _)
+    (rtp & alignment & _ & _ & upper & _)].
+  destruct (C.gzc_sys_pre_lawA _ _ _ _ _ _ sys) as (_ & _ & floor).
+  pose proof GzRdOpsNrPfA.atop_geoA as (high & image).
+  unfold GzCallA.GZA_PAGE,ABase.AMALLOC_STACK in *.
+  assert (wordq : bv_unsigned (wz q)=q) by (apply unsigned_lit;unfold q;lia).
+  assert (chg : GzCallA.gz_stk_chgA psegsAS q (bv_unsigned sp) m m)
+    by (split;[apply wmono_refl|reflexivity]).
+  assert (preserve : forall a, q<=a<bv_unsigned sp ->
+    m2 (wa a)=m (wa a) /\ (wview psegsAS m (wa a)<>None -> wview psegsAS m2 (wa a)<>None)).
+  { intros a inside.
+    apply (GzDpostSeqA.gz_call_post_stk_sameA psegsAS (Heap.AHEAP AI) (C.gzc_apresA AI)
+      C.gzc_sched_repA C.gzc_sched_fpA C.gzc_rauxv_okA C.gzc_sys_cellsA C.gzc_errno_addrA C.gzc_sys_fpA
+      C.gzc_rt_cellsA C.gzc_glob_shzA (C.gzc_aclientA AI) (C.gzc_apres_clientA AI) (C.gzc_aclient_aboveA AI)
+      (D-32) (wz q) tp L R R' lb lbl lbl' fk (fun _=>False) lo B m m2 st' d' fc' a inner).
+    - rewrite wordq; lia.
+    - lia.
+    - tauto.
+    - rewrite rtp. intros changed. pose proof (C.gzc_xsys_belowA _ changed). unfold q in *;lia. }
+  assert (restored : rw_cells psegsAS m2 q cells).
+  { eapply GzStateKeepA.rw_cells_agree_wkA; [exact saved| |]; intros a range; rewrite size in range.
+    - apply (proj2 (preserve a ltac:(unfold q in *;lia))).
+    - apply (proj1 (preserve a ltac:(unfold q in *;lia))). }
+  split; [exact restored|]. pose proof inner as ((_ & inv & _) & _).
+  assert (block : stk psegsAS m2 q (bv_unsigned sp)).
+  { replace (bv_unsigned sp) with (q+Z.of_nat (cells_size cells)) by (rewrite size;unfold q;ring).
+    exact (stk_of_rw_cells psegsAS m2 q cells restored). }
+  apply (GzDpostSeqA.gz_call_post_seqA psegsAS AddrAS.img_lo AddrAS.img_hi (Heap.AHEAP AI) (C.gzc_apresA AI)
+    C.gzc_sched_repA C.gzc_sched_fpA C.gzc_rauxv_okA C.gzc_sys_preA C.gzc_errno_preA C.gzc_sys_cellsA
+    C.gzc_errno_addrA C.gzc_sys_fpA C.gzc_RATPA C.gzc_rt_cellsA C.gzc_glob_shzA ArmStmtSA.atraces_okA
+    (fun L => Heap.aresv_ok L resv) (C.gzc_aclientA AI)
+    (C.gzc_aheap_frameA AI) (C.gzc_aheap_below_lawA AI) (C.gzc_apres_stk_lawA AI)
+    C.gzc_rauxv_frameA C.gzc_sched_frameA C.gzc_rt_frameA C.gzc_glob_frameA C.gzc_sys_pre_lawA
+    (C.gzc_sys_wrA AI) (C.gzc_errno_wrA AI) (C.gzc_apres_transA AI) (C.gzc_apres_monoA AI)
+    (C.gzc_apres_clientA AI) (C.gzc_aclient_stkshA AI) C.gzc_xsys_off_stkshA
+    D (D-32) T L R m st d lb lbl fk ra sp (wz q) tp fc fc' lo B m m2 m2
+    (fun _=>False) (fun _=>False) st' d' lbl' R' entry); rewrite ?wordq.
+  all: first [exact chg|exact inner|exact inv|exact block|tauto|solve [unfold q;lia]
+    |solve [unfold q;Z.div_mod_to_equations;lia]|solve [split;[apply wmono_refl|intros;reflexivity]]].
+Qed.
+End DescriptorFrame.

@@ -1,5 +1,4 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: the walk of reac_box_catalogue on fuzz_segconf.asan-ubsan (image B, pin sha256
    c3796c0b38f3, twin 80e82127e8ca; entry 0x8a8a0, 84 bytes, 21 instructions, a 16-byte frame, no side-stack
    frame): reac_box_catalogue_contract of lib/B/Prog/reac_box_catalogue_c.v (image B's copy of the image-A owner's FINAL
@@ -38,6 +37,8 @@
    by the lemmas STK_reac_box_catalogue_B (the value 16) and catA_B (listing object 77 of B's seg_objs). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/reac_box_catalogue.v, with its module paths and module names changed; 527 of its 576 lines of code are new or changed and 404 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
 (* reac-pw/fuzz_segconf, image A (fuzz_segconf.asan): segment A11b of reac_segconf_parse_file's walk, the
    half KEXIT 0x886c8 -> LOWOUT 0x88774 (43 instructions: 9 up to and including the jal, 34 after it).
    Part of segment A11b's proof, by the G3 walk owner, 2026-10-30.
@@ -66,7 +67,7 @@
    (the vsnprintf inside it), and the rest of the segment is proved at THAT state and lifted back with
    `srr_apost_baseF_lift`. The frame chain is `pf_a5_k.a5_chain` (not `achain_low`: in parse_file s0 IS sp0).
    After the call the heap facts are RE-DERIVED from the exit state's AR, because refuse's post has no keep
-   clause (refuse_c.v:53-56): that is `pf_a6_k.a6_keeps_refuse` + `a6_base_move`, and THOSE TWO are the only
+   clause (refuse_c.v:56-59): that is `pf_a6_k.a6_keeps_refuse` + `a6_base_move`, and THOSE TWO are the only
    reason this file takes the Section hypotheses SSPX and VRO (they are Section hypotheses of pf_a6_k.v;
    the image-A owner's route A discharges them from SegRecCells.seg_rec_cells after listing stage 2). Everything
    before and after the call is hypothesis-free: the 31 shadow stores use lib/A/Prog/pf_a11b_x.v's

@@ -5,6 +5,7 @@
    386-392, 532-535, for libreac/fuzz_identity's asan-ubsan build (lib/B). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/B/Prog/reac_box_family_stem.v, with its module paths and module names changed; 983 of its 1024 lines of code are new or changed and 232 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* reac_box_name (fuzz_identity.asan-ubsan, AF_reac_box_name = 0x2600): the three copy loops of its program walk
    (the walk, its cut-point states lib/B/Prog/reac_box_name_inv.v and the top chain
    lib/B/Prog/reac_box_name.v:162). Each loop copies a NUL-terminated string into a buffer struct, per character:
@@ -39,7 +40,7 @@ From OSSVerify.Proofs.libreac.fuzz_identity.lib.A.Prog Require Import PaTable Pa
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.A.Prog Require Import IdentBase IdentRo YC4b YC81.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import
 IdentBSyms IdentBList IdentBPa IdentBPaLib IdentBProgSig IdentBCJ IdentBFrame YC1g YC1h YC45 YC85.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Rt Require Import StrlenDef SetShadowDef.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import B.Rt.StrlenDef A.Rt.SetShadowDef.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import sb_ch sb_dec.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import reac_box_name_sbm reac_box_name_inv.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Prog Require Import disco_box_name_model.

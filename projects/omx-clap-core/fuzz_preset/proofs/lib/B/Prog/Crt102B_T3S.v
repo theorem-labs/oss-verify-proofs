@@ -2,6 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/CrcB.v, with its module paths and module names changed; 1260 of its 1335 lines of code are new or changed and 439 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3; internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one command that only wrote text is taken out. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -205,6 +208,8 @@ Hypothesis HRQ : RQ_crt t + cf_head < cf_malloc_max.
    caller's rp_os (its hull budget paid from the position, lib/A/PresetHullPay.v hull_budget_of_room_pos) *)
 Hypothesis HOS4 : (length rp_os <= 4)%nat.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ======================================================================================================== *)
 (* ---- IMAGE-FREE HELPERS: lists, permutations, the read-back's block sizes, the view ---- *)
 Lemma crt3s_nodup_app : forall (l1 l2 : list Z) y, NoDup (l1 ++ l2) -> In y l1 -> In y l2 -> False.
@@ -370,7 +375,7 @@ Qed.
 (* ---- an image string under route (a) (kept_img): its shadow at any ARx state (S4_PsSrc.v psrc_shadow, case 3,
    with its two arithmetic lemmas psrc_hull_img / psrc_zs_byte). The hull is IMAGE B's, [IMG_LO_B, IMG_TOP_B), in
    the allocator lane's FuzzStrdupB form (
-   lib/B/Prog/FuzzStrdupB.v:131-135 sd_hull_img): never image A's
+   lib/B/Prog/FuzzStrdupB.v:144-146 sd_hull_img): never image A's
    IMG_LO / IMG_TOP ---- *)
 Lemma crt3s_hull_img : forall p n s, 0 < n -> IMG_LO_B + 64 <= p -> p + n + 64 <= IMG_TOP_B ->
   shadow_addr p / 8 * 8 <= s < shadow_addr (p + n - 1) / 8 * 8 + 8 ->
@@ -1503,5 +1508,3 @@ Qed.
 End g.
 End f.
 End t3s.
-
-Print Assumptions crt3_S.

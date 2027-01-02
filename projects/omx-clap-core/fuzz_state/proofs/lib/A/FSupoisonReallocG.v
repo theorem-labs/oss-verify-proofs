@@ -33,7 +33,7 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Open Scope Z_scope.
 (* SINK GUARD (a Theorem Labs lane 02:29Z): a SUCCESS here (the build errors naming this line) means a WRONG sink instance resolved. *)
-Fail Definition probe_SK : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI16.sink_head := _.
+Fail Definition probe_SK : OSSVerify.Common.Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI14.sink_syms := _.
 
 Module FSP := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.FSupoison.
@@ -88,7 +88,7 @@ Definition arealloc_leafU (Un : list (list Z)) (Up : list (Z * Z)) (ly : alayout
    frame 0x70, asan_realloc 0x10, Reallocate 0x30 = 0x8a0, identical on A and B; the stack note at
    lib/A/FSH_ReallocModel.v:37-45) lie between its entry sp and the inner Allocate / Deallocate calls, whose contracts
    need `ly_bot ly < sp_callee` (AllocG.v:76,
-   DeallocG.v:82); c5's realloc_pre carries the same bound as RSTACK (ReallocG.v:122). acall_preU's `ly_bot ly < spZ regs`
+   DeallocG.v:82); c5's realloc_pre carries the same bound as RSTACK (ReallocG.v:120). acall_preU's `ly_bot ly < spZ regs`
    alone cannot give it (measured by a Theorem Labs lane). A caller discharges it from its own stack window. *)
 Definition arealloc_realizesU (Un : list (list Z)) (pc pc0 : Z) : Prop :=
   forall ly S Up W regs mem md p n_old n ch,

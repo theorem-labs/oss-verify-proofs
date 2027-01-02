@@ -137,23 +137,3 @@ Theorem seg_acalloc_closed_segB : forall (rc : YM05.RunCeil) (fx0 : YK11.FPState
 @RtSegCalloc.aseg_calloc04_rule fx0 rc YE2k.tfib_sink_head tfibsegs YD2l.SegB YCbp.ameter_triv SegRtPC.PC_calloc
 RtLCalloc.SEG_CALLOC_CSTK.
 Proof. exact RtLCalloc.seg_acalloc_closed_segB. Qed.
-
-Print Assumptions seg_strncmp_closed.
-Print Assumptions seg_strspn_closed.
-Print Assumptions seg_stack_malloc5_closed.
-Print Assumptions seg_strlen_closed.
-Print Assumptions seg_strcmp_closed.
-Print Assumptions seg_memchr_closed.
-Print Assumptions seg_strchr_closed.
-Print Assumptions seg_strncasecmp_closed.
-Print Assumptions seg_strstr_closed.
-Print Assumptions seg_isalnum_closed.
-Print Assumptions seg_strcasecmp_closed.
-Print Assumptions seg_strrchr_closed.
-Print Assumptions seg_strtol0_closed.
-Print Assumptions seg_strncpy_closed.
-Print Assumptions seg_snprintf_closed.
-Print Assumptions seg_vsnprintf_closed.
-Print Assumptions seg_rtformat_closed.
-Print Assumptions seg_acalloc_closed.
-Print Assumptions seg_acalloc_closed_segB.

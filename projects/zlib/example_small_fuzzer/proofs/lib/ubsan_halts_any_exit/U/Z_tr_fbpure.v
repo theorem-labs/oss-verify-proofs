@@ -1,15 +1,18 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: files of asan_halts_any_exit are loaded in place of their namesakes in
+   plain_halts_any_exit; the lemma scan_tree_flat, which no proof uses, is taken out; some files that nothing here
+   uses are no longer loaded. *)
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Z Require ZIface DeflateState.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Z Require DeflateLz.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Z Require SendModel.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Z Require SendModel.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Z Require TreeModel FlushBlockModel.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Z Require RefSendTree4.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Z Require RefSendTree4.
-Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Z.ZIface OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Z.DeflateState OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Z.DeflateLz.Trees OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Z.SendModel OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Z.SendModel.ScanModel OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Z.TreeModel OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Z.FlushBlockModel OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Z.RefSendTree4.RefSendTree3 OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Z.RefSendTree4.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require ZIface.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require DeflateState.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require SendModel.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require SendModel.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require TreeModel FlushBlockModel.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require RefSendTree4.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require RefSendTree4.
+Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.ZIface OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.DeflateState OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.Trees OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.SendModel OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.ScanModel OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.TreeModel OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.FlushBlockModel OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.RefSendTree3 OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.RefSendTree4.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -28,25 +31,10 @@ Qed.
 
 Lemma send_tree_BINV : forall P s t mc, BINV P s -> send_tree_safe P s t mc -> BINV P (send_tree s t mc).
 Proof.
-  intros P s t mc BI SAFE. unfold send_tree_safe, RefSendTree4.OK, OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Z.RefSendTree4.RefSendTree3.cnts0 in SAFE. unfold send_tree.
+  intros P s t mc BI SAFE. unfold send_tree_safe, RefSendTree4.OK, OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.RefSendTree3.cnts0 in SAFE. unfold send_tree.
   replace (mc + 1 - 0) with (mc + 1) in SAFE by lia.
   destruct (Len s t 0 =? 0); cbn [fst snd] in SAFE; apply send_loop_BINV; try assumption; lia.
 Qed.
-
-Lemma scan_tree_flat : forall s t mc, exists b',
-  scan_tree s t mc = set_bl_tree_fc (set_Len s t (mc + 1) 65535) b' /\ arr_len b' = arr_len (ds_bl_tree_fc s).
-Proof.
-  intros s t mc. unfold scan_tree. cbv zeta.
-  set (s1 := set_Len s t (mc + 1) 65535).
-  assert (E1 : ds_bl_tree_fc s1 = ds_bl_tree_fc s) by (subst s1; apply (tree_fc_set_Len s t (mc + 1) 65535 TB)).
-  clearbody s1.
-  destruct (Len s t 0 =? 0).
-  - destruct (scan_loop_shape (Z.to_nat (mc + 1)) s1 (ds_bl_tree_fc s1) t mc 0 (-1) (Len s t 0) 0 138 3) as (b' & E & Lb & _).
-    rewrite sbf_self in E. exists b'. split; [exact E| rewrite Lb, E1; reflexivity].
-  - destruct (scan_loop_shape (Z.to_nat (mc + 1)) s1 (ds_bl_tree_fc s1) t mc 0 (-1) (Len s t 0) 0 7 4) as (b' & E & Lb & _).
-    rewrite sbf_self in E. exists b'. split; [exact E| rewrite Lb, E1; reflexivity].
-Qed.
-
 
 Lemma land1_testbit : forall m, (Z.land m 1 =? 0) = negb (Z.testbit m 0).
 Proof.

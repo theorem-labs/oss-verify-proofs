@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* [comment removed for export] *)
 (* Modified by Theorem Labs, 2026-11: one certificate per CONFIG_RSEQ layout, against the hand-off and join states [StartupHSBoth] computes in the build, with the start-up shape computed here rather than transcribed. *)
+(* Modified by Theorem Labs, 2026-12: the start-up shapes are read from the runs of StartupHSBoth_1.v and StartupHSBoth_0.v. *)
 From Stdlib Require Import ZArith List Bool.
 From OSSVerify.Proofs.skcms.iccprofile_info.lib.Asan Require Import AxSymExec3 AsanPlanCore AsanPlan AsanPlanSound AsanPlanFO AsanInit
   BothAsanPlanImages CertRefl AsanMainLib StartHooksBoth StartupPlanBoth PlanRegen StartupHSBoth.
@@ -13,11 +14,9 @@ Open Scope Z_scope.
 Lemma IT0_ok : itab_sound ASEGS IT0.
 Proof. apply APS.mk_itab_ranges_sound. Qed.
 
-(** The start-up's shape at each layout, read off the check it certifies. *)
-Definition startup_shape_1 : shape :=
-  Eval vm_compute in match su_run 1 (HS_both true) (JS_both true) with COk s => s | CErr _ _ _ => SNil end.
-Definition startup_shape_0 : shape :=
-  Eval vm_compute in match su_run 0 (HS_both false) (JS_both false) with COk s => s | CErr _ _ _ => SNil end.
+(** The start-up's shape at each layout, as the run that computed the states gives it. *)
+Definition startup_shape_1 : shape := match snd REGEN_1 with COk s => s | CErr _ _ _ => SNil end.
+Definition startup_shape_0 : shape := match snd REGEN_0 with COk s => s | CErr _ _ _ => SNil end.
 Definition startup_shape (rsb : bool) : shape := if rsb then startup_shape_1 else startup_shape_0.
 
 From Ltac2 Require Import Ltac2.

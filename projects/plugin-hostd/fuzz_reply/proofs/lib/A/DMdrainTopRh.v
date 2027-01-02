@@ -3,7 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMdrainTop.v (drain recycle tail and top; file sha256 9a622ff4a1a9) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 0 image addresses moved by code-verified function pairs (0 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py), and 1 pcs named in comments; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/DMdrainTop.v; 20 of its 67 lines of code are new or changed and 15 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (lane F2b, CfF2b; drain-rh split row (b2), route P): the drain walk's top at the re-hide
+(* Theorem Labs, 2026-10-30 (lane F2b, a Theorem Labs lane; drain-rh split row (b2), route P): the drain walk's top at the re-hide
    relation - DMwalkIFRh.drain_m_cf_rh_t / drain_ok_rh_t, the twins of DMdrainTop.drain_m_cf / drain_ok, over
    amreal' (= amrealG tfibsegs (wle' tfibsegs RZ_cf): a route-P instance of the generic engine at R := wle').  The
    same case split: the return arm is DMdrainTFRh.ret_arm_rh (it recycles nothing); each recycle arm reaches the

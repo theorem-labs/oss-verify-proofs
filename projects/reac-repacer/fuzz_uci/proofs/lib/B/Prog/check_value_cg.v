@@ -26,7 +26,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require YI16 YI5b YI5c.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require Import YB1v.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require YE2k.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Spec Require Import UciModel.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import UciPSyms UciPAddr UciCg.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require Import A.Prog.UciPSyms B.Prog.UciPAddr B.Prog.UciCg.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require rp_uci_int_cg.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Prog Require rp_uci_int_c.
 Import ListNotations.

@@ -1,11 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: 5 lemmas that no proof uses are taken out; comments are brought up to date. *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Lib Require Import PropExec MState ITree Nodes Decode.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import Prelim Monad MSafe STree Malloc KInv KStep PState KLink.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import Prelim Monad MSafe.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import Malloc KInv KStep PState KLink.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Malloc Require Import ProgDeps.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require MI_Contracts.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Lib Require NodesMm04.
@@ -72,30 +75,6 @@ Proof.
   pose proof (region_free_disj _ _ _ y H Hy) as D. unfold elo, ehi in *. lia.
 Qed.
 
-(* The two ledger fields of [KL] for a step's model [mo'], from the step's own facts: the
-   reserved list is unchanged, and every new mapping is either granted free of it or a
-   sub-range of an old one. *)
-Lemma KL_ledger_step : forall mo mo' newm,
-  vm_only mo mo' -> vm_reserved (m_vmmaps mo') = vm_reserved (m_vmmaps mo) ->
-  (forall x, In x (vm_maps (m_vmmaps mo')) ->
-     In x newm \/ exists e, In e (vm_maps (m_vmmaps mo)) /\ elo e <= elo x /\ ehi x <= ehi e) ->
-  (forall e, In e newm -> region_free (vm_reserved (m_vmmaps mo)) (fst e) (snd e) = true) ->
-  (forall e, In e (vm_maps (m_vmmaps mo)) -> region_free (vm_reserved (m_vmmaps mo)) (fst e) (snd e) = true) ->
-  incl (vdso_reserved (m_kernel mo) (vdso_top (m_vmmaps mo))) (vm_reserved (m_vmmaps mo)) ->
-  (forall e, In e (vm_maps (m_vmmaps mo')) -> region_free (vm_reserved (m_vmmaps mo')) (fst e) (snd e) = true)
-  /\ incl (vdso_reserved (m_kernel mo') (vdso_top (m_vmmaps mo'))) (vm_reserved (m_vmmaps mo')).
-Proof.
-  intros mo mo' newm Hvo ER Hsub Hnew Hold Hin. rewrite ER. split.
-  - intros x Hx. destruct (Hsub x Hx) as [Hn|(e & He & H1 & H2)]; [exact (Hnew x Hn)|].
-    exact (region_free_subrange _ e x (Hold e He) H1 H2).
-  - rewrite (vm_only_kernel _ _ Hvo), (vm_only_vdso_top _ _ Hvo). exact Hin.
-Qed.
-
-(* Old mappings kept as they are. *)
-Lemma ledger_sub_keep : forall (old : list (word * word)) x, In x old ->
-  exists e, In e old /\ elo e <= elo x /\ ehi x <= ehi e.
-Proof. intros old x Hx. exists x. split; [exact Hx| lia]. Qed.
-
 Lemma region_free_shrink : forall maps a n n', region_free maps a n = true ->
   bv_unsigned n' <= bv_unsigned n -> region_free maps a n' = true.
 Proof.
@@ -158,7 +137,7 @@ Proof.
   intros maps lo hi x [Hb _] Hlo Hhi Hx. destruct (maps_subtract_In _ _ _ _ Hx) as (e & He & Hx').
   pose proof (Hb e He) as B. unfold elo, ehi in B.
   destruct (iv_subtract_sub (fst e) (snd e) lo hi x ltac:(lia) Hlo Hhi Hx') as (X1 & X2 & _).
-  (* a worker port727: this lineage's lia does not unfold elo / ehi (the donor's redefined lia did) *)
+  (* lia does not unfold elo / ehi *)
   exists e. split; [exact He|]. unfold elo, ehi in *. split; lia.
 Qed.
 
@@ -415,7 +394,7 @@ Lemma nstep_mmap_fixed_inv : forall a mo rsp mo' evs,
 Proof.
   intros a mo rsp mo' evs h aw n Ha Hc Hal Hrf Hmc H.
   pose proof (alloc_top_lt64 h) as Hcl.
-  (* forced-only port: the filtered node relation admits no errno at this arm (NodesMm04) *)
+  (* the filtered node relation admits no errno at this arm (NodesMm04) *)
   pose proof (NodesMm04.nstep_mmap_fixed_none_no_err a PGSZ PROT_NONE MAPFX ltac:(unfold PGSZ; lia) ltac:(lia) Hal
                 ltac:(change (mmap_len PGSZ) with PGSZ; unfold PGSZ in *; lia) mo rsp mo' evs eq_refl H) as (NOE & _ & _).
   pose proof (nstep_mm_vm_only (NMmap a PGSZ PROT_NONE MAPFX) mo rsp mo' evs I H) as [Hv ->]. split; [reflexivity|]. split; [exact Hv|].
@@ -449,11 +428,11 @@ Proof.
     rewrite errno_of_lit by (unfold PGSZ in *; lia). reflexivity.
 Qed.
 
-(* a worker port727: KL (this lineage's Spec/KLink, the donor's port) has two more fields, kl_mres and kl_vin. *)
+(* KL also has the fields kl_mres and kl_vin. *)
 Ltac kl_open HK := destruct HK as [Kminv Khalt Kwf Kresv Krt Kstart Kgr Kme Kdis Kreg Kph Katop Kmres Kvin].
 
-(* a worker port727: kl_resv is the donor's R0 ++ rx form (the vDSO pair joins vm_reserved at launch); the
-   ledger's reserved entries are R0's, and R0 is a prefix of vm_reserved. *)
+(* kl_resv has the form R0 ++ rx (the vDSO pair joins vm_reserved at launch); the ledger's reserved entries are R0's, and R0
+   is a prefix of vm_reserved. *)
 Lemma KL_resv_in : forall L pbrk mo x, KL L pbrk mo -> In x (ld_resv L) ->
   exists e, wwZ e = x /\ In e (vm_reserved (m_vmmaps mo)).
 Proof.
@@ -480,8 +459,7 @@ Lemma KL_vm_eq : forall L pbrk mo mo',
   vm_only mo mo' ->
   KL L pbrk mo'.
 Proof.
-  (* + vm_only (as CHANGE-LIST row 17 for the dhc1 lineage): kl_vin reads the kernel build
-     and vdso_top, which vm_only keeps (Lib/Nodes vm_only_kernel, vm_only_vdso_top). *)
+  (* kl_vin reads the kernel build and vdso_top, which vm_only keeps (Lib/Nodes vm_only_kernel, vm_only_vdso_top). *)
   intros L pbrk mo mo' K Hmi Hh H1 H2 H3 H4 H5 H6 Hvo. kl_open K; constructor; rewrite ?H1, ?H2, ?H3, ?H4, ?H5; auto.
   - rewrite (alloc_top_of_init_sp _ _ H6). exact Katop.
   - rewrite (vm_only_kernel _ _ Hvo), (vm_only_vdso_top _ _ Hvo). exact Kvin.
@@ -651,7 +629,7 @@ Proof.
       rewrite Z_to_bv_bv_unsigned in Hrf.
       assert (Hn : bv_unsigned (Z_to_bv 64 (req - bv_unsigned (vm_brk h))) = 2 * PGSZ) by (rewrite unsigned_lit; unfold PGSZ in *; lia).
       split; [|exact HPG].
-      (* a worker port727: the donor's KL adds kl_mres and kl_vin; both are proved at the end of this branch. *)
+      (* the fields kl_mres and kl_vin are proved at the end of this branch. *)
       kl_open HK. constructor; rewrite ?Emo', ?m_vmmaps_with_vmmaps; cbn [set_brkph ld_resv ld_groups ld_metas ld_brkreg ld_brk ld_live ld_atop];
         rewrite ?P1, ?P2, ?P3, ?P4, ?P5; auto.
       all: try (katop Katop).
@@ -818,7 +796,7 @@ Lemma KL_mmap_new : forall L pbrk mo mo' a len (isnone : bool),
   KL (if isnone then set_metas ((a, len, 0) :: ld_metas L) L else set_groups ((a, len) :: ld_groups L) L) pbrk mo'
   /\ mmap_answer_ok (ld_atop L) (lranges L) len a = true /\ is_err a = false.
 Proof.
-  (* + the kernel build is kept (CHANGE-LIST row 17 pattern): kl_vin reads it. *)
+  (* the kernel build is kept: kl_vin reads it. *)
   intros L pbrk mo mo' a len isnone HK Hq Hlen h n Hok Hrf Hmi' Hh' Evm Hk. pose proof (KL_atop_lt _ _ _ HK) as Hcl.
   apply mmap_addr_ok_true in Hok as [(A1 & A2 & A3) _]. rewrite page_size_eq in A1. fold n in A3.
   pose proof (mmap_len_ge len ltac:(lia)) as Hn1. pose proof (mmap_len_pos_pg len ltac:(lia)) as Hn2. fold n in Hn1, Hn2.
@@ -972,15 +950,6 @@ Proof.
   - change (PROT_RW =? 0) with false. cbv iota. apply (ev_mmap_core L G s0 len false HG Hq Hlen).
 Qed.
 
-
-Lemma region_free_above : forall maps aw nw, (forall e, In e maps -> ehi e <= bv_unsigned aw) -> region_free maps aw nw = true.
-Proof.
-  induction maps as [|[e sz] maps IH]; intros aw nw H; [reflexivity|]. cbn [region_free].
-  rewrite IH by (intros e' He'; apply H; right; exact He'). unfold iv_overlap.
-  specialize (H (e, sz) (or_introl eq_refl)). unfold ehi in H; cbn in H.
-  replace (bv_unsigned aw <? bv_unsigned e + bv_unsigned sz) with false by (symmetry; apply Z.ltb_ge; lia). reflexivity.
-Qed.
-
 Lemma ev_mmap_fixed_ok : forall L G s0 cur, frame_ok G -> ld_brk L = BPGuard cur ->
   let a := round_up_pg cur in
   mspec (fun s mo => s = s0 /\ KL L (ps_brk s) mo /\ G s mo)
@@ -1003,8 +972,8 @@ Proof.
     assert (Uhi : bv_unsigned (aw + nw)%bv = a + PGSZ).
     { rewrite bv_add_unsigned, Ua, Un. apply bv_wrap_small. unfold bv_modulus, PGSZ in *. lia. }
     assert (Hrf : region_free (vm_reserved h) aw nw = true).
-    { (* a worker port727: kl_resv_top is the donor's two-sided form (the vDSO pair sits 4 pages or more above
-         start_brk), so the guard page [start_brk, start_brk + PGSZ) misses every reserved entry *)
+    { (* kl_resv_top is two-sided (the vDSO pair sits 4 pages or more above start_brk), so the guard page
+   [start_brk, start_brk + PGSZ) misses every reserved entry *)
       apply region_free_sep. intros e He. rewrite Ua, Un, Ha, Ecur.
       destruct (kl_resv_top _ _ _ HK e He) as [E|E]; [left; exact E| right; fold h in E; unfold PGSZ in *; lia]. }
     assert (Hmc : map_contains (vm_maps h) aw nw = true).
@@ -1162,7 +1131,7 @@ Proof.
       destruct (TASK_SIZE <? a + n); [reflexivity|]. rewrite Hhas. reflexivity. }
     intros rsp mo' evs Hst.
     pose proof (minv_preserved _ _ _ _ _ (kl_minv _ _ _ HK) (kl_halt _ _ _ HK) Hst) as [Hh' Hmi'].
-    (* LPS : [nstep_dec_munmap] now asks for the entries other than the
+    (* [nstep_dec_munmap] asks for the entries other than the
        unmapped one to be positive and apart from it -- [Lib.Decode] cannot
        name [vmwf], so the ledger invariant is unfolded here. *)
     pose proof (nstep_dec_munmap a len mo rsp mo' evs ltac:(lia) ltac:(lia) ltac:(rewrite Hlen2; lia)
@@ -1199,7 +1168,7 @@ Proof.
               m_vmmaps mo' = mkVmMapsFull (vm_reserved h) maps' noacc' (vm_start_brk h) (vm_brk h) (vm_limit h) (vm_mmap_base h) (vm_init_sp h) ->
               (forall e, In e maps' -> In e (vm_maps h)) ->
               KL L' (ps_brk s0) mo').
-    { (* + maps' within the old maps (for kl_mres); the unmap only removes entries *)
+    { (* maps' lies within the old maps (for kl_mres): the unmap only removes entries *)
       intros maps' noacc' Hwf' Hkeep Hna Evm Hsub.
       assert (Hph' : phase_inv (ld_brk L') L' (ps_brk s0) mo') by (eapply phase_quiet; [exact HK| exact Hq| reflexivity| reflexivity| rewrite Evm; reflexivity| rewrite Evm; reflexivity]).
       assert (Kfst : forall b l, b <> a -> 0 < b < 2^64 -> fst (went b (mmap_len l)) <> aw).
@@ -1507,9 +1476,6 @@ Proof.
   exists L. rewrite Hm, Hb. auto.
 Qed.
 
-Lemma OWN_nodup : forall X G s mo, OWN X G s mo -> List.NoDup (map fst X).
-Proof. intros X G s mo [_ [H _]]. exact H. Qed.
-
 Lemma KL_set_live : forall L v pbrk mo, KL L pbrk mo -> KL (set_live v L) pbrk mo.
 Proof. intros L v pbrk mo K. destruct K; constructor; cbn; auto. Qed.
 
@@ -1522,8 +1488,6 @@ Qed.
 
 Lemma cpath_live {R} : forall L (t : stree ev Z R) L' r, cpath L t L' r -> ld_live L' = ld_live L.
 Proof. intros L t L' r H. induction H; [reflexivity|]. rewrite IHcpath. apply event_post_live. Qed.
-Lemma cpath_atop {R} : forall L (t : stree ev Z R) L' r, cpath L t L' r -> ld_atop L' = ld_atop L.
-Proof. intros L t L' r H. induction H; [reflexivity|]. rewrite IHcpath. apply event_post_atop. Qed.
 
 Lemma aptr_eqb_eq : forall a b, aptr_eqb a b = true <-> a = b.
 Proof.

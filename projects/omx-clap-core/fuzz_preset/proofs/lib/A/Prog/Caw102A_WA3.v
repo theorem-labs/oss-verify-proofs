@@ -5,8 +5,8 @@
    ajournal_x (allocator invariant a parameter ARx, ghost head set Hp after S, program statics PST), generic: no image
    class, no address, no ledger. Credit: WalkS4, lib/A/Prog/PRW_CallerJ.v (statements and proofs taken
    from there; changes below). Donors there: cj_kept from cgif_file_fuzzer lib/YC20.v:311-325 tlzw_kept and
-   lib/YC8n.v:272-287 tlzw_kept_of_journal (origin/release/pau-projects-recipes), generalised to ajournal_x's keep
-   clauses; aj_call_xW from YCbqGcall.v aj_call_x (cgif YCbq.v:1845-1883 aj_call, origin/ossv/recipes).
+   lib/YC8n.v:272-287 tlzw_kept_of_journal (a working branch), generalised to ajournal_x's keep
+   clauses; aj_call_xW from YCbqGcall.v aj_call_x (cgif YCbq.v:1845-1883 aj_call, a working branch).
    What a walk of a function in the caller-window form needs:
    - fwin_x / fpostW_x / fpostWF_x: lib/A/PRH_Base.v's fwin / fpostW / fpostWF (K0) restated with the image segs and
      the statics PST as parameters, same bodies: PRH_Base.fpostW B ARx SK STK d FP .. is
@@ -14,12 +14,12 @@
    - START: ajournal_x_init_W, the widened journal (STK + e) (sp + e) at the entry state.
    - CALL of a caller-window callee: aj_call_xW / aj_call_xWF (callee state in mkst form), aj_call_xW_sp /
      aj_call_xWF_sp (the entry form of YCbqGcall.v's aj_call_x_sp: st_ok, ss_resv, the machine state ms).
-     The footprint side condition is YCbqG.v's own fp_sub_x (h-hpreset-7 :688-691), whose fourth
+     The footprint side condition is YCbqG.v's own fp_sub_x (a Theorem Labs lane :688-691), whose fourth
      disjunct `sp0 - STK <= a < sp0` is the caller's window: WalkS4's fp_sub_xW is that predicate, so this file
      no longer states one and ajournal_x_sub_W (the name WalkS4's callers use) is YCbqG's ajournal_x_sub.
-   - vrd_call_W: h-verbs-3's lib/A/VrdArm.v call rule, premise shape kept, as a corollary of
+   - vrd_call_W: a Theorem Labs lane's lib/A/VrdArm.v call rule, premise shape kept, as a corollary of
      aj_call_xW_sp at e1 := - o.
-   - aj_call_xWF_d: WalkH6's caller-window float call rule (h-walk-identity's S8aCallW.v aj_call_xWF), verbatim: no
+   - aj_call_xWF_d: WalkH6's caller-window float call rule (a Theorem Labs lane's S8aCallW.v aj_call_xWF), verbatim: no
      fwin_x for the callee and no window-kept clause on either side.
    - END: cj_kept (the keep clauses of ajournal_x relative to the entry, the walker's window and its written cells OR
      exempted) across stretches (cj_kept_exec) and calls (cj_kept_of_journal), chained (cj_kept_trans), closed by
@@ -39,7 +39,10 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YCbqGcallW.v, with its module names changed; 482 of its 526 lines of code are new or changed and 767 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S4_PsFree.v, with its module paths and module names changed; 1294 of its 1360 lines of code are new or changed and 460 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* fuzz_preset lib/A, the #102 re-walk of check_as_written on image A' (ASan build): SEGMENT WA3 (lane CawA102, h-rw-pre-5,
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one command that only wrote text is taken out. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
+(* fuzz_preset lib/A, the #102 re-walk of check_as_written on image A' (ASan build): SEGMENT WA3 (lane CawA102, a Theorem Labs lane,
    prover CawA102WA3; re-proved on the caw_pst base by CawA102R.CawRWA3; re-proved on the Batch-2 ledger base by
    CawA102R.CawDWA3; re-fitted to the f97c re-keyed base by CawA102R.CawGWA3; re-fitted to the batch base by
    CawA102R.KWA3). PROVES caw_wa3_holds : caw_seg_WA3R (fx := fx) B SK CTX0 P (YA0nH.wle' segs YGcfRehidePost.RZ_cf)
@@ -62,7 +65,7 @@
    now its NAMED projection (caw_pre_fpre, caw_pre_univ, caw_pre_rc, caw_pre_size, caw_pre_data0, caw_pre_data62,
    caw_pre_ledger); caw_carry still carries caw_cnt D (the top supplies it by caw_pre_cnt), which the free's RL_free_step reads;
    (3) the text's new OUTCOME conjunct (PRH_FnCheck.v:1379-1388) and the base's caw_dead touch no cut of this stretch (caw_at_OOM is
-   unchanged, Caw102A_Base.v:618-623; caw_at_R now ends with the free's hull budget, :607). Beyond DW, the stretch's lemmas end
+   unchanged, Caw102A_Base.v:619-624; caw_at_R now ends with the free's hull budget, :608). Beyond DW, the stretch's lemmas end
    at caw_k_OOMR, SRrG at RW (caw_wa3_holds : caw_seg_WA3R .. P RW); caw_call / caw_lx / caw_loop take the hull budget.
    THE IMAGE: A' = asan pin sha256 1be0f53d96cb9d6c, parametric over {PA : PAImg A_prog_listing} (the base's caw_img).
    THE INPUTS, each BY PATH as first fitted at a working branch (= the tree of record
@@ -190,6 +193,8 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ======== 1. THE MODEL SIDE: pure lemmas, PORTED from
    lib/A/Prog/H2CawPure.v (blob af16a877672b), statements and proofs unchanged (image-free) ======== *)
 Lemma cawp_sfx_trans : forall x y z : list Z,
@@ -1661,4 +1666,3 @@ Qed.
 End wa3.
 
 Check caw_wa3_holds.
-Print Assumptions caw_wa3_holds.

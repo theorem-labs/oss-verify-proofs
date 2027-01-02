@@ -7,6 +7,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/ACtlW4c.v, with its module names and addresses changed; 578 of its 611 lines of code are new or changed and 4358 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/ACtlG/F25.v, with its module names and addresses changed; 497 of its 569 lines of code are new or changed and 539 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/R17.v -- GLUE for stage seg_R17 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput
    (lib/A/ACtl.v (at head lib/A/ACtl.v:698) (an earlier version, blob c4edf0be7fe, not in this delivery), the same text as on a Theorem Labs lane's route (C) walk shell (from a working branch)
    and in ACtl.v:517 on the glue base, blob 84ef756918c).  Written by
@@ -133,7 +134,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgWorldVisHeap.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require ExecF MState Regs6ss Frame Mem.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Step Cells PropExec.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.SlotModel A.Prog.MemMono A.Prog.rng_asan.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.ImgBounds.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.ImgBounds.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Prog.RcFrag Prog.RcLeaf.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.Seg.Tac_rt2_b2 A.Prog.Seg.B3Rtm.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.Seg.R17.
@@ -457,10 +458,10 @@ Proof.
   assert (Vimg : forall lo len, 0x10000 <= lo -> 0 <= len -> lo + len <= 0x5fe000 ->
             Lib.ExecF.rng (A.ProgBridge.RNG_W (Reusable.YA0n.w_H W3)) lo len).
   { intros lo len H1 H2 H3. apply A.ProgBridge.rng_of_visible.
-    apply (A.ProgBridge.range_visible_sub _ A.Prog.ImgBounds.IMG_LO
-             (A.Prog.ImgBounds.IMG_HI - A.Prog.ImgBounds.IMG_LO));
+    apply (A.ProgBridge.range_visible_sub _ B.Prog.ImgBounds.IMG_LO
+             (B.Prog.ImgBounds.IMG_HI - B.Prog.ImgBounds.IMG_LO));
       [exact (A.ProgBridge.img_vis_W W3) | | |];
-      unfold A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI; lia. }
+      unfold B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI; lia. }
   assert (Vheap : Lib.ExecF.rng (A.ProgBridge.RNG_W (Reusable.YA0n.w_H W3)) (phi + 18) 20).
   { apply A.ProgBridge.rng_of_visible.
     exact (A.ProgWorldVisHeap.heap_vis B LAWS ly3 S3 W3 mem3 md3 phi (ACtlCutP.rnb cx 0) (phi + 18) 20

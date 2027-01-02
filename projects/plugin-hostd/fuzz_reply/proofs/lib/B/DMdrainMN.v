@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMdrainMN.v (Quarantine::Drain walk set; file sha256 c85a5d64c290) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 1 image addresses moved by code-verified function pairs (0 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py); 1 data addresses the tool read as sizes, by the same value MAPS prediction; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/DMdrainMN.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), and its fuzz_reply.asan-ubsan addresses relocated from fuzz_reply.asan (1 numerals; per-numeral report). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10-30 (lane B1, WalkB1): memnorm safety (MemnormT.mn_safe) of EVERY word the drain walk
    writes, proved at cgif_file's image - not assumed.  The drain writes only its stack window, the quarantine's
    words outside the batch objects (DMiface.qhdr: the image's mutex word and global header, the thread object's
@@ -26,7 +27,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YP09 Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0v YG0n YG0d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1v YF0x YFeu.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05 YGcfNames YG00cf.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import DMiface DMdrainG1 DMdrainG4.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.DMiface B.DMdrainG1 B.DMdrainG4.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require MemnormT MemnormHitG MemnormLoc MemnormSafereply.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

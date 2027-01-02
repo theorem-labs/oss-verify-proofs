@@ -3,7 +3,7 @@
 (* Modified by Theorem Labs, 2026-10-31: walk_of_pre / null_walk_of_pre build the realloc KEEP records
    (YGcfReallocComposeKeep.wrap_realloc_walk_keep_cf / wrap_realloc_null_walk_keep_cf), whose fields the segment
    theorems now state; the copy routine's field is RGcfMemcpyKeepA.rw_memcpy_keep_A. *)
-(* Theorem Labs, 2026-10: fuzz_preset.asan image A, row A5 of the internal file FREE-PIECES-102.md: the realloc keep records' fields other
+(* Theorem Labs, 2026-10: fuzz_preset.asan image A, row A5 of the internal working note, not in this delivery: the realloc keep records' fields other
    than the prefixes (YGcfReallocComposeKeep.wrap_realloc_walk_keep_cf rwk_mid_a, rwk_memcpy, rwk_mid_b, rwk_ret,
    rwk_nret; wrap_realloc_null_walk_keep_cf rwnk_post) at segs := tfibsegs, ci := CfImg_A, (al, atp, acf, atpD) :=
    (8, 1, 1, 1), ARX := RGcfLaws.ARXqA B, K1 := RGcfK.K1A B, K2 := K2A B, K3 := K3A B, Kn := RGcfK.KnA, for every nmax:

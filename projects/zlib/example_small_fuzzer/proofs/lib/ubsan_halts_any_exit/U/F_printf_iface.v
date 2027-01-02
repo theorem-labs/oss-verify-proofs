@@ -1,11 +1,15 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: the section SnSink, whose definitions no theorem needs, is removed; files of
+   asan_halts_any_exit are loaded in place of their namesakes in ubsan_halts_any_exit; some files that nothing here
+   uses are no longer loaded. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import SFModel Arr ITree Nodes Decode.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Prelim Monad PrintfModel.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require Import SFModel Arr ITree Nodes.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import Prelim.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import Monad PrintfModel.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U Require F_fwritex.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U Require F_memset F_memcpy F_fwritex.
 
@@ -13,7 +17,7 @@ Module F_pop_arg.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import SFModel Arr.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require Import SFModel Arr.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U Require F_fwritex.
 Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U.F_fwritex.Printf_lib.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -337,24 +341,4 @@ Definition printf_core1_stmt : Prop :=
             F (Z_to_bv 64 0x25c60) fc None m (seg_rom usegs)).
 
 
-Section SnSink.
-  Variables (Fp : Z) (fl0 : byte) (j1 j2 : list byte) (lbfw : word) (frest : list cell) (B TOP : Z).
-  Definition SN_CAP : Z := 80.
-
-  Definition SINK_sn (m : mem) (o : list Z) : Prop :=
-    exists junk : list byte,
-      wfile m Fp fl0 j1 j2 lbfw B (zb o) junk
-      /\ rw_cells usegs m (Fp + 148) frest /\ Z.of_nat (cells_size frest) = 84
-      /\ zlength o + zlength junk = SN_CAP
-      /\ (B + SN_CAP <= Fp \/ Fp + 232 <= B)
-      /\ TOP <= Fp /\ TOP <= B.
-  Definition TOPOK_sn (sp : Z) : Prop := sp <= TOP.
-
-  Definition OUT_sn (bs : list Z) : M (list Z) unit :=
-    o <- mget ;; if zlength o + zlength bs <=? SN_CAP then mput (o ++ bs) else munr.
-
-  Definition OUTFP_sn (y w p fl t : Z) : M (list Z) Z := munr.
-End SnSink.
-
 Definition TOPOK_none (sp : Z) : Prop := True.
-

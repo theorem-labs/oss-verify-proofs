@@ -330,8 +330,8 @@ Definition pc_strncpyA : Z := seg_sigma SS___interceptor_trampoline_strncpy.
    `auipc a3,0xfff76; ld a3,24(a3)` (lo + 24, 0x0101010101010100) and `auipc a4,0xfff76; ld a4,-8(a4)` (lo,
    0x8080808080808080); fuzz_command's window is 0x10358 .. 0x10378, the same layout. memchr_code reads those four
    words in the image, memchr_win_img the two constants, memchr_win_rom puts the window in a read-only segment
-   (the half of the consts_view fact that needs no allocator record; the unowned / not-errno half is
-   the listing's SegRecBase cif_snl_rom field). *)
+   (the half of the consts_view fact that needs no allocator record, which SegRecBase's cif_snl_rom field also
+   states; the unowned / not-errno half is SegHimgA.unowned_of_b, by computation, as SegG1's g1_MCR takes it). *)
 Definition memchr_loA : Z := 0x10350.
 Definition memchr_hiA : Z := 0x10370.
 Lemma memchr_code : img_le 0x9a350 4 = Some 0xfff76697 /\ img_le 0x9a354 4 = Some 0x186b683 /\
@@ -392,9 +392,9 @@ Proof. vm_compute. repeat split; reflexivity. Qed.
    YG0d.v abcmp_realizes), __asan_stack_malloc_<c> ESTACK (kit YG0d.v astack_malloc_realizes),
    __asan_stack_free_5 ESTACK (RtStack.v:77-92), __asan_set_shadow_<v> ESTACK (RtShadow.v:27-38),
    __asan_memcpy / __asan_memset ESTACK (kit YG0d.v aintrin_realizes, its ecall_pre), the snprintf and vsnprintf
-   wrappers 3 * ESTACK (fuzz_command's callers' convention, answer_c.v:56-59 and check_reply_c.v:83-89: 6,672
-   bytes measured below the trampoline's entry sp; RtFormat.v:31). INFERENCE: strchr, strncasecmp and
-   strcasecmp (interface rows 6, 7, 10, NEW RtSeg texts, not written yet) ask at most 3 * ESTACK. *)
+   wrappers 2 * ESTACK (rows 4 and 5, RtPFSeg's SEG_SNP_K / SEG_VSN_K; the G3 lane's STK_ texts count 3 * ESTACK,
+   fuzz_command's callers' convention, answer_c.v:56-59 and check_reply_c.v:92-98 of its lib/A/Prog: 6,672 bytes measured below the
+   trampoline's entry sp; RtFormat.v:31-32), strchr, strncasecmp and strcasecmp (rows 6, 7, 10, RtSeg) 2 * ESTACK. *)
 (* trim (0x890a8): frame 32 (0x890a8 `addi sp,sp,-0x20`, released at 0x891b8), no realignment; one call, the
    strlen wrapper (jal 0x89124, ESTACK); the other jal targets are the error arms (errpath_load1 / _store1),
    which do not return. *)
@@ -414,7 +414,7 @@ Definition STK_cross_check : Z := 128 + STK_refuse.
    `andi sp,sp,-0x20` lowers sp by 0 or 16. Callees at that sp: refuse (11 sites, STK_refuse), trim (5 sites,
    STK_trim), reac_box_catalogue_by_token (0x88538, 64 + 2 * ESTACK, its _c.v), reac_box_catalogue (0x88634, 16,
    its _c.v), the snprintf wrapper (7 sites, 3 * ESTACK), strlen (ESTACK), strcmp / strspn / bcmp (2 * ESTACK),
-   strchr / strncasecmp / strcasecmp (at most 3 * ESTACK, INFERENCE above), __asan_stack_malloc_5 (0x87af0),
+   strchr / strncasecmp / strcasecmp (2 * ESTACK each), __asan_stack_malloc_5 (0x87af0),
    __asan_stack_free_5 (0x88c10), __asan_memcpy / __asan_memset, __asan_set_shadow_00 / _f8 (ESTACK each); the
    deepest is refuse's. The class-5 frame (1152 bytes) is on the side stack, not here; the real-stack fallback
    0x87b08-0x87b20 is dead as refuse's. *)
@@ -450,10 +450,10 @@ Definition STK_reac_segconf_ignored : Z := 16 + STK_reac_segconf_find.
 Definition STK_reac_segconf_model : Z := 16 + STK_reac_segconf_find.
 Definition STK_reac_segconf_role_file : Z := 16 + STK_reac_segconf_find.
 Definition STK_reac_segconf_role : Z := 32 + STK_reac_segconf_find.
-(* name_ok: frame 64 and musl isalnum (0x89dc0, called directly; ESTACK is the upper bound the G4 / G5 walk lane takes
-   until the interceptor lane's row 9 names its window) *)
+(* name_ok: frame 64 and musl isalnum (0x89dc0, called directly; ESTACK, the window of the interceptor lane's row 9,
+   RtSeg.aisalnum_realizes) *)
 Definition STK_name_ok : Z := 64 + YG0d.ESTACK.
-(* reac_declared_vlan_add: frame 112 and strcmp (0x89ef8); memset (0x89f40) and strncpy (0x89f60) ask less *)
+(* reac_declared_vlan_add: frame 112 and strcmp (0x89ef8); memset (0x89f40) asks less, strncpy (0x89f60) the same *)
 Definition STK_reac_declared_vlan_add : Z := 112 + 2 * YG0d.ESTACK.
 (* reac_declared_vlan_split: frame 64 and the strtol wrapper with a NULL end pointer (0x89c68, 3 * ESTACK); it
    covers strrchr (0x89be8), strlen (0x89ccc), memcpy (0x89ce8) and name_ok (0x89d08, 64 + STK_name_ok) *)

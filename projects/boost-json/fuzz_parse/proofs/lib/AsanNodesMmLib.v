@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: recorded proofs written out as text, statements written out as text, lemmas added for the revision, the mmap decline premise (place_declined_b), the launch's channel reader, the system-call robustness premise (sys_rob). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 
@@ -486,7 +487,7 @@ Proof.
    untouched byte for byte -- it already spells [grant_ok_na], whose type did
    not change -- but the replay recorded [mmap_rw_outcome_si] at its old
    [grant_ok_na_pin] right-hand side, so it no longer typechecks against the
-   restated lemma above (a farm round named exactly that at
+   restated lemma above (a build-cluster round named exactly that at
    this line).  PROVENANCE, cited BY BRANCH, read per hunk with git show at
    a donor tree,
    projects/boost-beast/http_request/proofs/lib/As/AsanNodesMmLib.v:663-702,
@@ -1223,7 +1224,7 @@ ltac2:(KReplay.run1z (kr_t_AsanNodesMmLib ()) ["Nodes"] "##\+p'0h04__x1h14__p1h2
 Lemma grant_new_facts : ltac2:(zQ "i10!rd!u6!hrd!u1!hr7!hj5!ir4!jjb!hh7!hr1!hs3!jm3!ulb!igb!iqf!ine!krd!v9!io3!kl7!jkd!jgb!jme!rld!rq2!ls9!hpf!hq8!rr6!um2!tj2!mk0!in2>1E$hf>2cs$h9>1R@2$h8@1$0#5@1$3@1$0#k0>4FULL>0@1$3@1$0#k0@1$h0@1$3@1$0#8>5model$h4>1a@1$3@1$0#k0>1n@1$3@1$0#k0>2nZ$a>0@b$hc?4SEGS?1A?5LIMIT?4SINV?4argH?3FS0^8^7^6^5^4>0@3$2$4@3$h5@3$f@2$h1@1$3@1$0#k0@1$3@1$0#k0@1$h7@1$7^5@1$b@1$7^5^4^3$h2>0@3$2$a@2$1@1$0#k0^4^3>0@2$eZ^4>0@2$8@2$9@2$1@1$0#k0^7^5@1$c^8@2$5@2$h3@2$8@2$9@2$1@1$0#k0^8^6@1$hb?1A@2$8@1$ha?1A@2$1@1$0#k0^8>1x@1$3@1$0#k0>0@2$5@2$8@2$1@1$0#k0^9@2$1@1$0#k0^1@2$e@2$1@1$0#k0^1@2$9@2$1@1$0#k0^9^7@2$5@3$2$4@2$d@2$1@1$0#k0^2@1$b@1$7^b$6@2$5@3$2$4@2$d@2$1@1$0#k0^2@1$h6@1$7^b$6@2$5@3$2$4@2?4argH^f^2$6@2$5@3$2$4@2$hd?1A@2$1@1$0#k0^2$6@2$5@3$2$4@2$i0@1$c^b@2$1@1$0#k0^2$6@3$2$4@5$he?1A^f^e^b^2$6").
 Proof.
 (* Replay replaced by explicit text (rule 11g); the zQ STATEMENT above is
-   untouched, so no caller changes.  CAUSE, from a farm round
+   untouched, so no caller changes.  CAUSE, from a build-cluster round
    (source e51845cbb6dcfcfe119335498ad92598797cc154) at this line: the replay
    applies [co_res .. HC] where [vm_reserved (m_vmmaps model) = segments_reserved
    SEGS] is expected, but [co_res] has already been ported to the revision's
@@ -1267,7 +1268,7 @@ Qed.
 (* [comment removed for export] *)
 (* [vdso_top] reads only [vm_mmap_base] and [vm_init_sp] (75d69e00 State.v:3482,
    :3466, :3371), so a grant that carries those two through carries it too.
-   PROVENANCE: boost-beast As/AsanNodesMmLib.v:1536-1539, statement and proof. *)
+   PROVENANCE: boost-beast As/AsanNodesMmLib.v:1580-1583, statement and proof. *)
 Lemma vdso_top_eq : forall h h',
   vm_mmap_base h' = vm_mmap_base h -> vm_init_sp h' = vm_init_sp h ->
   vdso_top h' = vdso_top h.
@@ -1276,7 +1277,7 @@ Proof. intros h h' E1 E2. unfold vdso_top, mmap_top, alloc_top. rewrite E1, E2. 
 Lemma grant_cs1_ok : ltac2:(zQ "j91!rd!u1!hrd!u6!hh7!hr7!hs3!hr1!umd!krd!io3!ttb!mr2!ine!h8!hj5!kl7!jkd!jjb!rq2!sg8!ls9!tl4!np7!rr6!rmc!rve!iqf!kr4!ir4!lva!jk7!imd!v9!jgb!jm3!rld!un3!tj9!tk7!ti5!uo0!shf!sj2!sn3!uo5!tle!up1!upb!rv9!uj4!st6!ulb!mk0!tqa!uk6!iq9&>0@1$1@1$0#k0@1$9@1$1@1$0#8>1E$j5>2cs$h5>1R@2$h3@1$0#5@1$1@1$0#k0>4FULL~0>5model$h1>2kd$j3>1a@1$1@1$0#k0>1n@1$1@1$0#k0>2nZ$6>6model'$h1>5FULL'~0>3sr'@1$e$c>2R'@2$h3@1$0#5@1$1@1$0#k0>4knew@1$e$ha>2be$c>2ne$c>3nhi$6>5eager$5>4ylo'$6>3nx'$he>0@b$h8?4SEGS?1A?5LIMIT?4SINV?4argH?3FS0^h4^h3^h2^h1^h0>0@3$2$6@2$3@1$0#k0^e^d>0@2$hbZ^e>0@3$2$6@2$hc^f+hgg0Z>0@3$2$6@2$hc@2$3@1$0#k0^h2+hgg0Z>0@2$4@2$7@2$3@1$0#k0^h3^h1@1$j4^h5>0@3$2$5@3$i2@3$d@2$i1@1$1@1$0#k0@1$1@1$0#k0@1$i4@1$h2^h6@1$i3@1$h2^h6^h4^h3$a>0@5$i6^h6^h5^h4^h7^h2>0@5$i5^h7^h6^h5^h9^h2>0@3$j7^hd^h2^h1>0@3$2@1$1@1$0#k0@2$h9^he^h0^h8>0@3$2@1$1@1$0#k0@2$h9^hf^h0^h8>0@4$j6?4SEGS^i0@6$8?1A?4argH^i0^hf^h7^h6^h3>0@3$2$5@2$i0@1$i8^hc@1$i7^hc@1$hf^h0>0@3$2$5@1$j0^hd$hd>0@2$4^hb^h3>0>0@3$2$5^h3$a@2$4@2$7@2$7@1$ib^i4@1$ia^i4^h5?5LIMIT>0@2$4^h3@1$ic^i4>0>1m$h7>0@3$j8$h7^1@1$h4^i6>0@3$2$5@1$if^2$a@2$h0@2$4@2$7@2$3@1$0#k0^i3^i1@2$b^i9@1$h6^3@2$4@2$7@2$b^i9@1$h6^3@2$b^i9@1$ie^3@2$3@1$0#k0^i3=3cs1$h5@8$id^i6^hc@3$d$ha^ha@3$j2?1A@1$j1^i6@1$h4^i6^h4@3$i9^h9^h8^i2^h7^h6^h5@2$f@b$h8?4SEGS?1A?5LIMIT?4SINV?4argH?3FS0^i8^1^hc^he^hf@2$f>1x@1$1@1$0#k0>0@2$h0@2$hb@2$3@1$0#k0^1@2$3@1$0#k0^i3@2$4@2$7@2$3@1$0#k0^i3^i1@2$3@1$0#k0^1@3$2@1$9@1$1@1$0#8@7$8?1A?4argH^ia^3^i1^i0^2@7$8?1A?4argH^ia^i9^i6^i7^2@3$2~0@6$8?1A?4argH^i8^1^hf^he@6$8?1A?4argH^i8^i7^hf^he").
 Proof.
 (* Replay replaced by explicit text (rule 11g); the zQ STATEMENT above is
-   untouched, so no caller changes.  CAUSE, from a farm round
+   untouched, so no caller changes.  CAUSE, from a build-cluster round
    (source 1bee864f6138e14d0d599d66059ab060a6a62a15) at this line: the replay
    builds a [cs_ok] with [CS_OK] and hands its [co_res] field the old plain
    equation [vm_reserved (m_vmmaps model') = segments_reserved SEGS], while
@@ -1519,10 +1520,10 @@ ltac2:(KReplay.run1z (kr_t_AsanNodesMmLib ()) ["Nodes"] "##A&p'0h04__x1h11lh21xh
    (1) The reserved ledger.  [co_res] is now
        [exists kb, vm_reserved (m_vmmaps model)
                    = segments_reserved SEGS ++ vdso_reserved kb (vdso_top (m_vmmaps model))]
-       (AsanPlanSound.v:260), so the gap scan steps over TWO entries more than
+       (AsanPlanSound.v:270-271), so the gap scan steps over TWO entries more than
        [n_res A + length (a_maps cs)].  [vdso_reserved] emits [] or exactly the
        vvar/vdso pair, so [length (vdso_reserved kb top) <= 2]; [gap_ok]'s [cnt]
-       is widened by that 2 (AsanPlanCore.v:1316) and the count closes.
+       is widened by that 2 (AsanPlanCore.v:1319) and the count closes.
 
    (2) [grant_ok_na].  AsanRefNodes now defines it as
        [linux_place_is && grant_ok_na_pin] (landed upstream):
@@ -1532,7 +1533,7 @@ ltac2:(KReplay.run1z (kr_t_AsanNodesMmLib ()) ["Nodes"] "##A&p'0h04__x1h11lh21xh
        this revision, not merely unproved: every route into [linux_place] is
        [Placement.linux_place_exists] or [Placement.linux_place_is_iff], and BOTH
        require [0 < nZ] and [nZ mod page_size = 0] (their signatures printed at
-       a farm round); for an unaligned or zero [nZ] the model
+       a build-cluster round); for an unaligned or zero [nZ] the model
        offers no placement at all.  The two premises are therefore added, which is
        exactly the shape the model's own [Common/AsanNodesMmLib.gap_ok_sound]
        carries.  Nothing published moves; this is a tree-local lib lemma.
@@ -1741,7 +1742,7 @@ Proof.
    record, and [cs_ok] now carries [co_mbase] (AsanPlanSound.v), so the
    reconstruction is one field short -- it surfaces as the kernel anomaly
    "decompose_lambda_n_decls: not enough declarations" rather than as a clean
-   arity error (a farm round named exactly this line).  Nothing
+   arity error (a build-cluster round named exactly this line).  Nothing
    about the model moves here, only [a_maps], so [co_mbase] is one of the fields
    [try assumption] carries over unchanged.
    PROVENANCE, cited BY BRANCH, read per hunk with git show on the branch below:
@@ -1779,7 +1780,7 @@ Proof.
    untouched, so no caller changes.  CAUSE: the replay applies
    [region_free_of_apart] with its old premise list, one argument short of the
    [bv_unsigned lo + bv_unsigned n <= KHI] bound the vDSO pair forced on it
-   (a farm round named exactly this line, as an [Illegal
+   (a build-cluster round named exactly this line, as an [Illegal
    application] of [conj] to a term that is still a function).  The bound is
    free here: this node's [fixed_args] top IS [KHI], so [fixed_pre]'s
    [bv_unsigned addr + nZ <= top] is the premise.
@@ -1788,7 +1789,7 @@ Proof.
      projects/coturn/FuzzStunClient/proofs/lib/Asan/AsanNodesMmLib.v:3094-3117
        -> mmap_fixed_old_facts.  coturn clips the node's top with its own
           [resx_clear cs] (= [Z.min KHI (a_ylo cs)]); this tree's plan already
-          clips to [KHI] (AsanPlanCore.v:1402), so no donor constant is taken. *)
+          clips to [KHI] (AsanPlanCore.v:1404), so no donor constant is taken. *)
   intros cs b off ne nlo nhi E R FULL model HC HFA Hnf Hall addr nZ.
   destruct (fixed_pre cs KHI b off ne nlo nhi E R FULL model HC HFA
               ltac:(unfold KHI, CEILMAX; lia))
@@ -2002,19 +2003,19 @@ ltac2:(KReplay.run1z (kr_t_AsanNodesMmLib ()) ["Nodes"; "Slice"] "##Nnh01Hh12Hah
 Proof.
   (* LPS #38, rule 11g.  The recorded replay built CS_OK's 19th argument -- [co_res] -- from
      the PRE-REVISION segments-only ledger, and the record now states the vDSO-bearing
-     existential.  a farm round printed it at AsanNodesMmLib.v:1886:
+     existential.  a build-cluster round printed it at AsanNodesMmLib.v:1886:
        "The 19th term has type  vm_reserved (m_vmmaps model') = segments_reserved SEGS
         which should be a subtype of
         exists kb, vm_reserved (m_vmmaps model')
                    = segments_reserved SEGS ++ vdso_reserved kb (vdso_top (m_vmmaps model'))"
      A blob is never re-encoded, so the proof is written out.  Donor, read per hunk:
-     boost-beast/http_request/proofs/lib/As/AsanNodesMmLib.v:3019-3163, whose cs_ok
+     boost-beast/http_request/proofs/lib/As/AsanNodesMmLib.v:3069-3218, whose cs_ok
      field list, Section Slice header (all thirteen sh_* projections) and 29 proof bullets
      match this tree one for one.
      ONE DELTA, and it makes the proof shorter: the donor's [co_res] bullet also rewrites with
      [sp_kernel], a 15th [slice_post] field this tree does not have.  It is not needed -- our
      [co_res] binds [kb] EXISTENTIALLY and never ties it to [m_kernel], so the witness
-     [co_res] yields for [model] is re-used verbatim for [model'] (:1184-1188, "no kernel-build
+     [co_res] yields for [model] is re-used verbatim for [model'] (:1287-1291, "no kernel-build
      equality is needed and none exists").  Adding the field would break 2 recorded [SP]
      builders in AsanNodesMmA.v, measured through the name table. *)
   intros sr' R' k' p nx nhi ea en Hregs Hknow Hnhi Hbudget Hea Hen.

@@ -43,7 +43,7 @@
    - A's ou_keys_total_nonneg (A :90) is lib/B/ReplyLSBoRf.v's, the same statement, and is not restated;
    - fr_LS3 B -> fr_LS3 B CALL_ROOM_B, fr_LS3c B -> fr_LS3c B CALL_ROOM_B (the Section takes CALL_ROOM_B after B);
      fr_OUT cx -> fr_OUT OM cx; A's xb_same_rest -> ReplyLSBo.v bo_xb_same_rest;
-   - KF-COUNT (the meter pattern of a Theorem Labs lane, A #6): A's MT := ameter_triv -> Section ogn's Context
+   - a Theorem Labs lane (the meter pattern of a Theorem Labs lane, A #6): A's MT := ameter_triv -> Section ogn's Context
      {MT : ameter_ops}, implicit (read off LS_gone_end_o's mo_le premise, which it passes on to
      ReplyB3LS3cTopxGoneF.v gx6_end_LS3c, generic in the meter too).
    THE TEXT.  A's fr_OUT_gone_end / LS_gone_end_o state's GN_RI_end premises with REQ1-REQ3 (and REQ5 in
@@ -302,7 +302,7 @@ Context {fx : YK11.FPState} {rc : YM05.RunCeil} {SK : YI16.sink_head}.
 Variable B : asyms.
 (* the call room of fr_LS3 (ReplyB3LS3.v, as ReplyLSB.fr_LS takes it) *)
 Variable CALL_ROOM_B : Z.
-(* the meter (KF-COUNT): a Variable, implicit, read off LS_gone_end_o's mo_le premise *)
+(* the meter (a Theorem Labs lane): a Variable, implicit, read off LS_gone_end_o's mo_le premise *)
 Context {MT : ameter_ops}.
 Variable OM : Z.
 Hypothesis HOM : OUT_MAX4 <= OM.

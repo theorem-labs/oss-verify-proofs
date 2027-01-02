@@ -3,16 +3,17 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: made from proofs/cgif/cgif_file_fuzzer/lib/A/ACbj.v with the parts of lib/A/AI12.v (the image's values and the listing check) and lib/A/ACef.v (the code table) it uses, for fuzz_command.asan: one listing (cmd_listing) instead of two, its code table from 0x864e4, the values of CmdAddr.v (list-indexed, so the range lemma is one check), the image's end 0x606000 and read-only range 0xa5740..0xa7108. *)
 (* Modified by Theorem Labs, 2026-10: copied from lib/A/Prog/CmdImg.v for fuzz_command.asan-ubsan: module paths; the read-only range 0xa52a0..0xa6c68 and the image AsanUbsan (fuzz_command.asan-ubsan) with its segments. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK11 YP0m YP09 YP02 YP0l.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YG00 YG0f YG0n YG0d YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YB1v.
 From OSSVerify.plugin_hostd.fuzz_command.images Require Import AsanUbsan.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaRun CmdSyms CmdList CmdAddr.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaRun B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdAddr.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdPa.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

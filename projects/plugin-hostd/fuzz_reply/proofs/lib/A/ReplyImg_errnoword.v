@@ -5,7 +5,7 @@
    rule 24: no function proved (kind: image row img-errnoword-A; a closed fact of reply's image A, fuzz_reply.asan,
    pin 42c58610e125, read from its symbol table TfibSyms, A/AF0m.v).
 
-   Row errno_word_cf (frame CF-UNIT-HYPS.md (sha256 77b3f94c95d2; internal record) row 38): the cf layer names it as the premise `errno_word` of
+   Row errno_word_cf (frame a working note, not in this delivery (sha256 77b3f94c95d2; internal record) row 38): the cf layer names it as the premise `errno_word` of
    YGcfInstRealloc.v:91 and YGcfInstReallocK.v:475 (lane R), at the layer's Definition
    YGcfReallocCompose.errno_word_cf (YGcfReallocCompose.v:420):
      Definition errno_word_cf : Prop := 0 <= as_errno B /\ as_errno B + 4 <= 2 ^ 64.

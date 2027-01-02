@@ -2,6 +2,12 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/CrcB.v, with its module paths, module names and numbers changed; 5113 of its 5220 lines of code are new or changed and 407 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in two places the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same; the constant shadow cell of a literal's granule is found by its place in the list, which vm_compute
+   gives, not by a search; the places of thirteen saved registers are compared without the context; one command that
+   only wrote text is taken out. *)
+(* Modified by Theorem Labs, 2026-12: comments on settings of lia say why the lemmas below keep section hypotheses. *)
 (* INT102-READY on the kit's cut (it replaces the record walk ef6206ba4c8a of
    a working branch; the cut carries int102's copy 391e9ae7b481): the same walk re-fitted to the batch kit's
    texts, a working branch (lib/A/PRH_FnTx.v 88468bf162d8, lib/A/PRH_Base.v
@@ -46,22 +52,22 @@
    depth bound, by induction on the bound; the recursion through the text one level down). RELOCATED from the old-pin
    walk by alreloc (relocation only), then RE-FITTED to the #102 texts after lib/B/Prog/BTxLine.v's
    re-fit. The B twin of S10's lib/A/Prog/S10TxValue.v
-   (origin/cold/h-hpreset-7-walk-S10: the entry and leaf arms, the loop segments), over the
+   (a working branch: the entry and leaf arms, the loop segments), over the
    same engine: YC1fPx's memory-invariant runner paj_run_x_inv over YCbqG's ajournal_x (caller-window form,
    YCbqGcallW.v ajournal_x_init_W) at the memnorm keep (YSRrMemnorm), the strlen wrapper through YGcallMxmn.v
    aj_strlen_at_xrom. GLUE (no local copy): lib/A/Prog/Tx102Glue.v - the no-abort call / tail-call rules s10_call_WbmR /
    s10_tail_WbmR, the text state tx_state / tx_pos (folded at each call by tx_state_fold_wR / tx_pos_fold), tx_window (a
    call's run window from the guarded premise), tx_put_ev / tx_put_res (tx_put's GROW premise and post). tx_line is
    DISCHARGED by BTxLine.tx_line_B_holds. Every arm and the text conclude SRW (SRr' at RZ_cf); the leaf runs keep SRr.
-   Decomposition template only (not a donor, old pin 921b68a8): origin/cold/c-omx-hpreset-cls6 lib/B/Prog/tx_value.v
+   Decomposition template only (not a donor, old pin 921b68a8): a working branch lib/B/Prog/tx_value.v
    :48-86 (btv_all -> tx_value_holds, the depth induction).
    RULE 24 (tx_value, image B' d663f82d, ttx_value_specX at PRH_FnTx.v blob a52a78336898): proof index tx_value 20:28:19Z (rc=0,
    index v5 built 19:12:20Z, lemma index 19:39:33Z): `6 named, 12 by address, 0 related, 3 released lemma(s), an earlier delivery 0
-   named, 4 UNRELEASED cold/* file(s), 0 UNRELEASED hit(s) on live working heads`; the released hits are the plain /
+   named, 4 UNRELEASED working-branch file(s), 0 UNRELEASED hit(s) on live working heads`; the released hits are the plain /
    UBSan contract texts and models (other images), the unreleased ones TX_VALUE contract programs (lib/A, lib/AZ, lib/B
    old binary, lib/Prog/CF) - none a walk at B'. Rule-24 check CONFIRM (checker BTxValueB.TxvR24B102, 20:40Z): no Qed
    proof of tx_value at image B' exists other than this lane's relocated walk, which this file re-fits.
-   The census-1 cold/* + release/* sweep 20:28Z (15893 refs, 26854 blobs) found the positive control (tx_value_B_holds
+   The census-1 working-branch sweep 20:28Z (15893 refs, 26854 blobs) found the positive control (tx_value_B_holds
    with 0x85440) only on this lane's branches.
    IMAGE B', measured with elfdis on the unstripped twin c90d4fa54d43 of d663f82d (tx_value at 0x85440, 1152 bytes)
    and checked here against PI_prog_B by computation:
@@ -138,6 +144,8 @@ Local Set Warnings "-abstract-large-number".
 Local Set Warnings "-notation-for-abbreviation".
 Local Open Scope Z_scope.
 
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- image B: tx_value's entry, as a byte offset from the listing's base (DERIVED: 4 * the listing slot) ---- *)
 Definition TV_PC_B : Z := 4 * Z.of_nat (B_prog_slot AS_tx_value).
 (* tx_value's own frame at B: 192 bytes below the entry sp (LENGTH, the listing's `addi sp,sp,-192`) *)
@@ -576,9 +584,14 @@ destruct E as (i & Hi & ->).
 do 28 (destruct i as [|i]; [vm_compute; reflexivity|]). lia.
 Qed.
 (* one literal byte at TfibB with its granule's const-shadow cell v (BTxLine.v tl_lit_byte_TfibB) *)
+(* the cell for the granule of address a, by its place in the list *)
+Local Ltac tv_in_const := lazymatch goal with |- In (z1 (ANum (shadow_addr ?a)) _) ?l =>
+  let n := eval vm_compute in ((fix at_ (q : list acell) (k : nat) := match q with [] => k | y :: r =>
+    if match c_at y with ANum x => x =? shadow_addr a | _ => false end then k else at_ r (S k) end) l 0%nat) in
+  apply (nth_error_In l n); vm_compute; reflexivity end.
 Local Ltac tv_lit_one v :=
   apply (BTxLine.tl_lit_byte_TfibB _ v); [lia | vm_compute; reflexivity | vm_compute; reflexivity |
-    unfold YF0m.TFIB_ERRNO; lia | vm_compute; repeat (first [left; reflexivity | right]) | right; split; vm_compute; reflexivity].
+    unfold YF0m.TFIB_ERRNO; lia | tv_in_const | right; split; vm_compute; reflexivity].
 (* WITNESS of tv_lit_img: the ten literals tx_value hands tx_put, each byte read-only, not owned, not errno, its
    granule's const-shadow cell (5 for "true" / "null", 6 for "false", 2 for each one-byte literal: the number of
    addressable bytes of the granule, string + NUL) in YF0m.Tfib_const_shadow; the bounds are the instance's pa_lo /
@@ -623,7 +636,7 @@ Hypothesis PAL : PALib (L := B_prog_listing) (PI := PA) B.
    28 bytes of the jump table the dispatch reads are not runtime-owned and not errno. Witness tv_jt_own_TfibB *)
 Hypothesis tv_jt_own : forall a, VAL (A_OBJ 2) + TV_JT_OFF_B <= a < VAL (A_OBJ 2) + TV_JT_OFF_B + 28 ->
   ~ Exists (in_zr a) (as_owned_static B) /\ ~ (as_errno B <= a < as_errno B + 4).
-(* MARKED STAND-IN (owner c-libc-stdio's strlen row): the strlen wrapper __wrap_strlen (the number arm's `jal
+(* MARKED STAND-IN (owner a Theorem Labs lane's strlen row): the strlen wrapper __wrap_strlen (the number arm's `jal
    wrapper_strlen`) realizes the READ-ONLY strlen text with the memnorm keep (YGcallMxmn.v astrlen_realizes_xrom: its
    premise is fpre's arodata_okP). Witness lib/AU/PSstrRo.v ps_strlen_xrom_B 45e63604063e. The number arm's string is
    in a live harness block (blk_img_x), and all 90 Tfib_owned_static ranges lie in the image [0x10000, 0x601000), so
@@ -721,7 +734,7 @@ Ltac tv_awr rg dw Usp :=
   | repeat (apply awr_ok_cons_ro; [cbn [YP09.r_wlo YP09.r_whi]; lia|]); apply awr_ok_nil ].
 
 (* a run's memory change lies in its writable regions: here only tx_value's own frame (FuzzStrdup.v's
-   sd_aview_of_frame, c-omx-alloc) *)
+   sd_aview_of_frame, a Theorem Labs lane) *)
 Lemma tv_aview_of_frame : forall (Wx : world SEGS) (E' : env) rs (m m' : word -> option byte) a,
   frame_of E' rs (mrestrict (w_H Wx) m) (mrestrict (w_H Wx) m') ->
   ~ in_wrange E' rs a -> 0 <= a < 2 ^ 64 ->
@@ -2299,8 +2312,8 @@ Hypothesis TXSTR : ttx_string_specX (PI := prh_img_B) (PA := PA) B ARx SK CTX0.
 (* ---- Tx102Glue.v's Section hypotheses (same names, same statements; owners there) ---- *)
 (* MARKED STAND-IN (owner a Theorem Labs lane, the unit's image binding of B). Witness BTxLine.tl_zs_aligned_TfibB *)
 Hypothesis zs_aligned : Forall (fun r => fst r mod 8 = 0 /\ snd r mod 8 = 0) (as_zero_shadow B).
-(* MARKED STAND-IN (owner h-mani-a8, rule 18:56Z: img_shadow_vis_cf over the PER-INSTANCE CfImg bounds, restated over
-   ARx; B' instance lib/AU/AImgShadowVisCfB.v tfib_img_shadow_vis_cf_B, cold/h-mani-a8-alloc102) *)
+(* MARKED STAND-IN (owner a Theorem Labs lane, rule 18:56Z: img_shadow_vis_cf over the PER-INSTANCE CfImg bounds, restated over
+   ARx; B' instance lib/AU/AImgShadowVisCfB.v tfib_img_shadow_vis_cf_B, a working branch) *)
 Hypothesis img_shadow_vis_x : forall ly S Hp W mem md a, ARx ly S Hp W mem md -> cf_img_lo <= a < cf_img_top ->
   aview SEGS (w_H W) mem (shadow_addr a) <> None.
 (* the CfImg bounds hold the instance's kept_img bounds (witness BTxLine.tl_img_cf_box_B at CfImgB.CfImg_B) *)
@@ -3478,6 +3491,8 @@ change (bv_unsigned (sv_denot E (SOff n k))) with (U E (SOff n k)).
 rewrite U_SOff, HF. unfold zcanon, M64. apply Z.mod_small. lia.
 Qed.
 
+(* the lia of YM05.v again: callers pass section hypotheses to the lemma below, and the faster lia would add one *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma tvo_P_state : forall (Wc : world SEGS) regsc memc ty kids keys nv cs,
   spZ regsc = sp0 - 192 ->
   getr regsc 9 = w64 v -> getr regsc 18 = w64 (shadow_addr v) ->
@@ -3576,6 +3591,8 @@ split.
   + intros x Hx. unfold in_app, SHADOW_OFF, kLowShadowBeg, kHighMemBeg in *. lia.
 Qed.
 
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ==== THE OPEN ARM's LOOP STATES at image B, from concrete facts (B twin of S10TxValue.v's ss_M / ss_B
    entries; B's frame layout, B's registers, and the facts UBSan's pointer checks need) ==== *)
 Lemma tv_regs_ok_set : forall E sr rg (r : bv 5) e, regs_ok E sr rg -> bv_eqb r 0 = false ->
@@ -3801,6 +3818,8 @@ rewrite (tv_ap rg rg' HP 26%bv) by ts_cs.
 repeat split; assumption.
 Qed.
 
+(* the lia of YM05.v again: callers pass section hypotheses to the lemma below, and the faster lia would add one *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 (* ---- THE LOOP SET-UP, from the opening bracket's return to the loop head: 0x8550c .. 0x8559c computes s4 = v + 40,
    checks the count's shadow (covered by the node's entry), loads n, takes `beqz a0` NOT taken (n <> 0), sets the
    loop registers and writes the seven spills, and stops at the loop head with i = 0. The journal is tv_liveR's at WR,
@@ -4007,6 +4026,8 @@ Qed.
 
 
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ==== THE CLOSING TAIL CALL and the live-state helpers (B twin of S10TxValue.v: tv_post_trans,
    tv_apresent_av, tv_apresent_of_aview, tv_live_present, tv_achain_re, tv_tail_close, tv_live_same, tv_lit_src_at,
    tv_fields_now) at frame 192 ==== *)
@@ -5724,13 +5745,19 @@ assert (HSV : tv_saved W (ms_mem ms')).
   split; [|split; [|split]].
   - intros j Hj. do 13 (destruct j as [|j]; [cbn [nth TV_SAVED];
       lazymatch goal with |- val_mem _ _ ?a _ _ =>
-        first [ replace a with (sp0 - 192 + 184) by lia; exact S1 | replace a with (sp0 - 192 + 176) by lia; exact S8
-              | replace a with (sp0 - 192 + 168) by lia; exact S9 | replace a with (sp0 - 192 + 160) by lia; exact S18
-              | replace a with (sp0 - 192 + 152) by lia; exact S19 | replace a with (sp0 - 192 + 144) by lia; exact S20
-              | replace a with (sp0 - 192 + 136) by lia; exact S21 | replace a with (sp0 - 192 + 128) by lia; exact S22
-              | replace a with (sp0 - 192 + 120) by lia; exact S23 | replace a with (sp0 - 192 + 112) by lia; exact S24
-              | replace a with (sp0 - 192 + 104) by lia; exact S25 | replace a with (sp0 - 192 + 96) by lia; exact S26
-              | replace a with (sp0 - 192 + 88) by lia; exact S27 ] end|]).
+        first [ replace a with (sp0 - 192 + 184) by (clear; lia); exact S1 | replace a with (sp0 - 192 + 176) by
+        (clear; lia); exact S8
+              | replace a with (sp0 - 192 + 168) by (clear; lia); exact S9 | replace a with (sp0 - 192 + 160) by
+              (clear; lia); exact S18
+              | replace a with (sp0 - 192 + 152) by (clear; lia); exact S19 | replace a with (sp0 - 192 + 144) by
+              (clear; lia); exact S20
+              | replace a with (sp0 - 192 + 136) by (clear; lia); exact S21 | replace a with (sp0 - 192 + 128) by
+              (clear; lia); exact S22
+              | replace a with (sp0 - 192 + 120) by (clear; lia); exact S23 | replace a with (sp0 - 192 + 112) by
+              (clear; lia); exact S24
+              | replace a with (sp0 - 192 + 104) by (clear; lia); exact S25 | replace a with (sp0 - 192 + 96) by
+              (clear; lia); exact S26
+              | replace a with (sp0 - 192 + 88) by (clear; lia); exact S27 ] end|]).
     lia.
   - replace (sp0 - 120) with (sp0 - 192 + 72) by lia. exact L72.
   - replace (sp0 - 176) with (sp0 - 192 + 16) by lia. exact L16.
@@ -5902,10 +5929,9 @@ Qed.
 End f.
 End d.
 
-(* ---- the audit read-outs (the reporting rule): the top lemma's assumptions and statement, and the elaborated bodies of
+(* ---- the audit read-outs (the reporting rule): the top lemma's statement, and the elaborated bodies of
    every definition this re-fit changed (QT, QF, tv_tx, tv_live) and of the two the record also printed (tv_cf,
    tv_kont), with every implicit argument shown (the Print implicit check) ---- *)
-Print Assumptions tx_value_B_holds.
 Set Printing Implicit. Unset Printing Notations.
 About tx_value_B_holds.
 Print QT.

@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: relocated from cgif_file_fuzzer.asan to omx-clap-core fuzz_manifest.asan: 57 address literal(s) rewritten, module paths changed; image-region counts and positions, and the image ranges of stdout and stderr, are those of fuzz_manifest's 46 IMG_REGIONS. *)
 (* Modified by Theorem Labs, 2026-11: made from A/AD27.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack; the channel-reader conjunct of fdchan). *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 (* Theorem Labs, 2026-11: cut to the declarations the usage path at 16 GiB uses. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation String.
@@ -265,7 +266,7 @@ set (argv := in_argv inp) in *. set (envp := in_envp inp) in *. set (efn := in_e
 set (EL := YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp)) argv envp efn xw xd) in *.
 set (usp := bv_unsigned sp) in *. set (ztop := bv_unsigned (ed_top rnd)) in *.
 (* [z_strs] counts down from [ztop], so the old "[z_strs] unfolds to [usp + head]" step is
-   gone; the [usp <= z_strs] half now comes from [YP08.str_bounds] (YP08.v:665-671). *)
+   gone; the [usp <= z_strs] half now comes from [YP08.str_bounds] (common/Reusable/YP08.v). *)
 assert (SB : usp <= z_strs ztop argv envp efn
 /\ z_strs ztop argv envp efn + Z.of_nat (total_arg_bytes_nat argv) + Z.of_nat (total_arg_bytes_nat envp)
 + Z.of_nat (length efn) + 1 + 8 = ztop)

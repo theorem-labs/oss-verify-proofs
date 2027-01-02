@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10: fuzz_preset, image A' (#102 asan 1be0f53d, twin bff8519b), ex_value piece 5 (ev_number), lane M:
    ev_mid across the piece's own writes. Proves S8aNumCut.v's ev_mid_keep_stmt and ev_mid_cur_stmt as ev_mid_keep and
    ev_mid_cur, generic over {L} {PA} as stated. No machine walk: every conjunct of ev_mid (S8aIface.v:172-189) other
@@ -18,7 +20,7 @@
    Section hypotheses beyond LAWS (separations neither ev_pre nor the journal carries; each holds at preset's instance):
      IMG           ev_img_ok (S8aNumCut.v: 272 <= pi_frame F_ex_value; prh_img_A: 272, PRH_Img.v:35)
      HERR          errno's 4 bytes are image bytes (the errno-in-image premise ev_C_stmt and ev_number_of_pieces carry)
-     CUTFIX_head   8 <= cf_head                         (preset's CfParams: 16, CfParamsPreset.v:17)
+     CUTFIX_head   8 <= cf_head                         (preset's CfParams: 16, CfParamsPreset.v:19)
      CUTFIX_pst    the statics are image bytes and not errno (PRH_Img.v against TFIB_ERRNO, AF0m.v:19)
    The tree frame lemma is PRH_Reader.pj_nodeR_frame (the kit's tree predicate prhex_tree states over); the D-block
    lemma nm_node_lblk is the form of the plain parse_items_shape.v:335 pis_node_lblk, restated over pj_nodeR.

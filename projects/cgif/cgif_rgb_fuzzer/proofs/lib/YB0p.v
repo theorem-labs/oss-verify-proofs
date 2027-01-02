@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (tra_startup stated over the run's ProcInput and mmap base in place of its separate fields, with the launch premises valid_launch and entry_launch_ok_va in place of entry_stack_fits and the recorded-kernel premise on the run's kernel; SINV0, argH0 and E0 over the input; the start-up certificate's check and init_acs_of_g take the run's CONFIG_RSEQ flag; valid_input's channel-reader conjunct Hrdr passed to asan_startup_init for cs_ok's new co_rdr field). *)
+(* Modified by Theorem Labs, 2026-12: tra_check_from follows projects/curl/fuzz_bufq/proofs/lib/R/A/AB1l.v to apply the shared check soundness from an intermediate state for this image, with its ProcInput and CONFIG_RSEQ flag. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -83,6 +84,20 @@ tra_hull_okP (top_ok0 sp Hsp) SINV argH
 - destruct i as [|i].
 + cbn [tra_XN1]. apply xn_range_align_sound.
 + intros bm cs cs' E R FULL model T _ _ H _. cbn [tra_XN1] in H. discriminate H.
+Qed.
+Lemma tra_check_from : forall cs p s E R FULL model,
+check TSEGS IT0 TRA NX0G LIM (APC.rseq_z (kb_rseq (in_kernel inp))) (XNG TSEGS tra_XN1) XE0 XB0 HS hole_le KC0 BFUEL FUEL None cs p = COk s ->
+lv p = true -> cs_ok TSEGS TRA LIM TOP SINV argH FSQ E cs R FULL model ->
+srealizes TSEGS (cfg_of TSEGS R (pc cs) FULL model) (sd HOLES t_nil E (m_fs model) s).
+Proof.
+clear startup_cert startup_live startup_plan startup_shape.
+intros cs p s E R FULL model Hc Hlv HC.
+eapply (asan_check_from TSEGS TRA TPH tra_img_facts tra_wx tra_in_hull tra_res_len tra_hull_ok tra_shadow_ok
+tra_res_cover tra_segs_wr
+_ _ _ _ _ _ _ _ tra_Xenv tra_Fe1 tra_Fe2 tra_Fe3 tra_Ee tra_De1 tra_De2 tra_De3
+tra_Xpn tra_Fp0 tra_Fp1 tra_Fp2 tra_Fp3 tra_Fp4 tra_Ep tra_Dp0 tra_Dp1 tra_Dp2 tra_Dp3 tra_Dp4
+sp rdraw brk0 mbase inp);
+first [eassumption | exact tra_XN1_sound | exact tra_SUM_imemset | exact tra_SUM_memset | exact tra_SUM_imemcpy | exact tra_SUM_memcpy | exact tra_SUM_miz | exact tra_SUM_istrncpy | exact tra_SUM_popfree | solve [eauto]].
 Qed.
 Theorem tra_startup :
 srealizes TSEGS (init_config TSEGS Asan.M.init_pc TPH sp brk0 mbase rdraw YA02.LIMIT

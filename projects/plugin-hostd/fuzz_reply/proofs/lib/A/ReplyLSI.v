@@ -4,10 +4,10 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/B/W_LLVMFuzzerTestOneInput_top_x.v, with its module paths and module names changed; 648 of its 762 lines of code are new or changed and 1113 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* ONE LS instance for every LS hypothesis of top_x (W_LLVMFuzzerTestOneInput_top_x.v at the window head
-   a working branch, with W8's F8 / F9 text; the gone rules at gone_base's KF-COUNT
+   a working branch, with W8's F8 / F9 text; the gone rules at gone_base's Theorem Labs lane
    text):
      LSI B OM nsec KMAX KC := fr_LS3cp B /\ fr_OUT OM /\ fr_ENT B /\ fr_CAP /\ fr_SEC nsec KMAX KC   (OUT_MAX4 <= OM),
-   RINV := fr_RINV, MT := ReplyKfMeter.MT_sec nsec KMAX (the counting meter, KF-COUNT), TfibB := B.  proves no function
+   RINV := fr_RINV, MT := ReplyKfMeter.MT_sec nsec KMAX (the counting meter, a Theorem Labs lane), TfibB := B.  proves no function
    (kind: invariant lemma).
    - One plug lsi_<row> per top_x hypothesis, stated at top_x's own text with LSx := LSI B OM nsec KMAX KC, RINV :=
      fr_RINV, MT := MT_sec nsec KMAX, TfibB := B, and top_x's XM_LIB / XN_LIB as this Section's.  LS_rm_rr_pre and
@@ -16,7 +16,7 @@
      fr_ENT (ReplyLS3e.v), fr_CAP (ReplyLScap.v), fr_SEC (ReplyLSsec.v / ReplyLSsecGn.v).  Pre rules project LSI; their
      meter conjuncts (`mo_ok MT S cost`) come from fr_SEC.
    - The gone rules take a Theorem Labs lane's RINV halves as ONE hypothesis each (forall LS, G8.GN_RI_*_ri B MT LS fr_RINV).
-   - The instance (KF-COUNT #7) sets nsec := a Theorem Labs lane's nsec_cf, KMAX := cf_kmax, KC := a Theorem Labs lane's KF_KC (256) and the
+   - The instance (a Theorem Labs lane #7) sets nsec := a Theorem Labs lane's nsec_cf, KMAX := cf_kmax, KC := a Theorem Labs lane's KF_KC (256) and the
      driver's XM_LIB / XN_LIB, and discharges HKC, HXM, HXN, HNSF below.
    - lsi_sat: a concrete state at which LSI holds, given the meter's count at the two states (lsi_sat_count: at
      nsec := 0 every premise holds). *)
@@ -752,7 +752,7 @@ Proof.
 Qed.
 
 (* ---------------------------------------------------------------- the gone rules *)
-(* RI_gone_step at gone_base's text (the KF-COUNT text: q, gn_runc, gn_cst): the RINV half is a Theorem Labs lane's (any LS);
+(* RI_gone_step at gone_base's text (the Theorem Labs lane text: q, gn_runc, gn_cst): the RINV half is a Theorem Labs lane's (any LS);
    the room half at LSI's fr_LS3c, the two meter halves by ReplyLSsecGn.v from fr_SEC *)
 Lemma lsi_GN_RI_step : (forall LS, G8.GN_RI_step_ri B MT LS RINV) ->
   W_LLVMFuzzerTestOneInput_gone_base.GN_RI_step B MT LSx RINV CfParamsReply.fr_MMAX.

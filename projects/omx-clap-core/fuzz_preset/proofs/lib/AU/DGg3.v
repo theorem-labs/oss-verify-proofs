@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DGg3.v (file sha256 05a1be877b76) onto omx-clap-core/fuzz_preset's asan-ubsan image (unstripped fuzz_preset.asan-ubsan, sha256 3b5e1a099b53); module paths changed; its 8 image addresses moved by code-verified function pairs (8 port_addr_check 0767e70e074a MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py; 1 the tool cannot place or places wrongly, read out of image B itself), and 1 pcs named in comments; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10-30: field round 3 part 3 (MP) from proofs/cgif/cgif_file_fuzzer/lib/DGg3.v applied by 3-way (base, theirs; preset-side hunks kept), module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; goals on numbers alone call lia without any fact first. *)
 (* The NULL arm of the frame-generic Deallocate contract (DeallocG.dealloc_leaf_raw), over the interface the arms take
    from the allocator relation ARX.
 
@@ -47,6 +49,8 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope Z_scope.
 Set Printing Depth 100. Set Printing Width 200.
 Section a. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma wvb_self : forall md, with_vm_backing (m_vm_lazy md) (m_vm_materialized md) md = md.
 Proof. intros [fd [maps lazy mat] io fs proc lim tm]. reflexivity. Qed.
 Lemma same_io_wvb : forall md mat, same_io md (with_vm_backing (m_vm_lazy md) mat md).
@@ -196,8 +200,10 @@ intros base a w k d x Hk Hr Hm Hx Hw. eapply chunk_ok_val; [| exact Hx | exact H
 cbn [sv_denot]. rewrite Hk. unfold w64. rewrite Zbv_add_unsigned. f_equal. lia.
 Qed.
 Local Ltac lit_region :=
-reg_intro; split; [lia|]; split; [lia|]; split; [intros o Ho; lia|];
-repeat (apply Forall_cons; [apply chunk_lit; [apply cell_lit; vm_compute; reflexivity | cbn; lia | cbn; lia] |]); apply Forall_nil.
+reg_intro; split; [first [clear; lia | lia]|]; split; [first [clear; lia | lia]|]; split;
+[intros o Ho; first [clear - Ho; lia | lia]|];
+repeat (apply Forall_cons; [apply chunk_lit; [apply cell_lit; vm_compute; reflexivity | cbn; first [clear; lia | lia] |
+cbn; first [clear; lia | lia]] |]); apply Forall_nil.
 
 Lemma REG0_ok : Forall (region_ok tfibsegs E0 m0) DGgn.REG0.
 Proof.

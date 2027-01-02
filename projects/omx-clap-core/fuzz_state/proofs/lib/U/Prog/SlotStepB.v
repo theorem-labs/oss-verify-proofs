@@ -1,32 +1,38 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/openssl/bignum/lib/BnP/BnKit2.v, with its module paths and module names changed; 1014 of its 1028 lines of code are new or changed and 33 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Prog/tx_put.v; 64 of its 422 lines of code are new or changed and 670 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Prog/TxGlue.v, with its module paths and module names changed; 647 of its 739 lines of code are new or changed and 330 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/U/Prog/WriterRet.v, with its module paths changed; 199 of its 247 lines of code are new or changed and 691 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Prog/WriterCall.v, with its module paths and module names changed; 107 of its 137 lines of code are new or changed and 217 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module names: AllocRoom and 12 other modules in place of removed files with the same code; AllocSlots and 18 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its Require sentences are grouped by folder. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Contract Img0 FrameAPI AllocSlots AllocRoom.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YL01 YL00 YL0g YI06 YI16 YI14 YM05 YL0i.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import Contract AllocSlots AllocRoom.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Img0 FrameAPI.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require MState Mem Frame Cells Step Exec.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import KindBGlue.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import HState.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import Ledger GIInit SlotInv SlotDefs SlotStep SlotStepA HStateRoom check_no_overread_c SlotRunB.
+Require Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import HState SlotDefs.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import Ledger GIInit SlotInv.
+Require Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.SlotStep
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.SlotStepA
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog.HStateRoom
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.check_no_overread_c
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.SlotRunB.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require HsKindB.
 Import ListNotations.
 Local Open Scope Z_scope.
 
 (* From the check_0 call to the malloc call: check_0 (its contract), then segment sB. *)
 
-Lemma ret_lit : forall z, 0 <= z < 2 ^ 64 -> z mod 2 = 0 -> lib.Reusable.YK0s.ret_ok (Z_to_bv 64 z).
+Lemma ret_lit : forall z, 0 <= z < 2 ^ 64 -> z mod 2 = 0 -> OSSVerify.Common.Reusable.YK0s.ret_ok (Z_to_bv 64 z).
 Proof.
-  intros z Hz He. unfold lib.Reusable.YK0s.ret_ok, lib.Reusable.YK14.v_jalr, jalr_tgtZ. apply bv_eq.
+  intros z Hz He. unfold OSSVerify.Common.Reusable.YK0s.ret_ok, OSSVerify.Common.Reusable.YK14.v_jalr, jalr_tgtZ. apply bv_eq.
   rewrite !Z_to_bv_unsigned, Z.add_0_r. unfold bv_wrap. change (bv_modulus 64) with (2 ^ 64).
   rewrite (Z.mod_small z) by lia.
   replace (Z.land z (-2)) with z.

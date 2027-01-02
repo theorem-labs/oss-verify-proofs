@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -526,7 +528,7 @@ Proof.
   (first [ pose proof ((WR (fst a) ra Hra)) as dR_34; dand5 dR_34 as _ _ _ _ RF | destruct (WR (fst a) ra Hra) as (_ & _ & _ & _ & RF) ]). destruct (reserved_disjoint _ _ RF) as [D1 D2].
   assert (HG : conc st g = conc st a + (AREA_HDR + META_SIZE * k)) by (rewrite Eg, conc_aadd by (rewrite Hra; eauto); reflexivity).
   (let acv := fresh "ACV" in pose proof alloc_ceiling_val as acv); unfold AREA_HDR, META_SIZE, NSLOTS in *. pose proof (round_up_pg_ge (r_len ra)).
-  rewrite HG, Ca. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; first [lia | Z.div_mod_to_equations; nia].
+  rewrite HG, Ca. OSSVerify.Common.Lib.AndN.rsplit; first [lia | Z.div_mod_to_equations; nia].
 Qed.
 
 Lemma group_bounds : forall st m b gh, mrep st m -> (s_groups st) !! b = Some gh ->
@@ -536,7 +538,7 @@ Proof.
   (first [ pose proof ((group_conc st b gh WF Hb)) as dR_36; dex1 dR_36 as r; dand8 dR_36 as Hr Cb Kr Sb0 Sb1 SbA RB0 RBC | pose proof ((group_conc st b gh WF Hb)) as dR_36; dand9 dR_36 as r Hr Cb Kr Sb0 Sb1 SbA RB0 RBC | destruct (group_conc st b gh WF Hb) as (r & Hr & Cb & Kr & Sb0 & Sb1 & SbA & RB0 & RBC) ]).
   (first [ pose proof ((WR (fst b) r Hr)) as dR_37; dand5 dR_37 as _ RAL _ _ RF | destruct (WR (fst b) r Hr) as (_ & RAL & _ & _ & RF) ]). destruct (reserved_disjoint _ _ RF) as [D1 D2].
   (let acv := fresh "ACV" in pose proof alloc_ceiling_val as acv). pose proof (round_up_pg_ge (r_len r)).
-  rewrite Cb. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia. all: apply base16_mod; assumption.
+  rewrite Cb. OSSVerify.Common.Lib.AndN.rsplit; try lia. all: apply base16_mod; assumption.
 Qed.
 
 (* [comment removed for export] *)

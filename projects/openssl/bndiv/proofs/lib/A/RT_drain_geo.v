@@ -1,13 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.openssl.bndiv.lib.Lib Require Import Tac Mem Frame Cells Step Arr ImageA Exec RzCPS.
 From OSSVerify.Proofs.openssl.bndiv.lib.AS Require Import AsanAcct.
-From OSSVerify.Proofs.openssl.bndiv.lib.A Require Import Layout Shadow RT_iface R_sizeclass R_cache_defs R_prim_defs R_glue_defs R_m2s
-  R_thread R_poison R_prim_kit RT_state RT_rep RT_trans RT_freelift RT_geo0 RT_fkit RT_freestate RT_drain_defs RT_drain_kit.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import A.Layout A.Shadow A.RT_iface B.R_sizeclass A.R_cache_defs A.R_prim_defs A.R_glue_defs A.R_m2s
+  A.R_thread A.R_poison A.R_prim_kit A.RT_state A.RT_rep A.RT_trans A.RT_freelift A.RT_geo0 A.RT_fkit A.RT_freestate A.RT_drain_defs A.RT_drain_kit.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the launch's channel reader. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -57,7 +58,7 @@ Section IO.
   (* LPS 75d69e00, the channel-reader premise.  [aprintf0_first] (As/AsPrintfFirst.v:379) gained
      [m_channel_reader mo = true], so this application of it was one argument short
      ("The term HKnil has type K [] while it is expected to have type m_channel_reader mo = true",
-     a farm round, As/AsDrvIO.v:69).  The premise is forwarded, in the same slot
+     a build-cluster round, As/AsDrvIO.v:69).  The premise is forwarded, in the same slot
      the callee puts it -- after fd_lookup, before [K []].  Proof text was already plain here, so
      nothing is decoded and no blob moves.  Donor, statement and proof, with its branch (rule 23c):
      a donor tree:projects/openssl/echconfiglist_parser/proofs/

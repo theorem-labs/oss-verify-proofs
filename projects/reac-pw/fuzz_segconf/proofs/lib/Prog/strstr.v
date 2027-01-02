@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its first line is now the comment for machine-generated data. *)
 From Stdlib Require Import ZArith NArith Arith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -106,7 +109,7 @@ Proof.
   destruct Hpc as [Hp|[Hp|[Hp|Hp]]]; subst pc.
   all: zstep; zstep; zstep; zstep; release_frame FR ST (bv_unsigned sp).
   all: apply evt_done; unfold strstr_post; repeat (lazymatch goal with |- ex _ => eexists end).
-  all: (split; [reflexivity|]); OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib.AndN.and_splits; assumption.
+  all: (split; [reflexivity|]); OSSVerify.Common.Lib.AndN.and_splits; assumption.
 Qed.
 
 Lemma f77c : forall x1 x5 x6 x7 x8 x10 x11 x12 x13 x14 x15 x16 x17 x28 x29 x30 x31,
@@ -330,7 +333,7 @@ Proof.
   apply evt_done. unfold strstr_post.
   exists y5, y6, y7, y11, y12, y13, y14, y15, y16, y17, y28, y29, y30, y31, m2.
   split. { rewrite H10, <- VAL. reflexivity. }
-  OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib.AndN.and_splits; assumption.
+  OSSVerify.Common.Lib.AndN.and_splits; assumption.
 Qed.
 
 Lemma tw_tail : forall (A' : Z) (t : list byte) x1 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 x28 x29 x30 x31,

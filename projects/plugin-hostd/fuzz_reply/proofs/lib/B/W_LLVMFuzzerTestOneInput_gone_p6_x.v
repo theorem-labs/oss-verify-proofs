@@ -794,7 +794,7 @@ Proof.
   rewrite Hk. exact Hkq.
 Qed.
 (* @@ END gp6 *)
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the R twins of this phase over the R cut points of
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the R twins of this phase over the R cut points of
    W_LLVMFuzzerTestOneInput_gone_base_x.v (Section gR), as SRrG walks with the G runs.  Strict text above
    unchanged. ---- *)
 Section gp6R.

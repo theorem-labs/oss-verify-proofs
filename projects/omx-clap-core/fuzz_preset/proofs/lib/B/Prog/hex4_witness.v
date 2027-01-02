@@ -6,7 +6,7 @@
    c90d4fa54d43; facts):
    - TL : PALibCore (PI := PI_hex4) B holds at B := TfibB, the image's generated asyms record (lib/Reusable/YD2l.v),
      at the per-function listing instance PI_hex4 (lib/B/PAImg_leaves.v): hex4_B_palib_core. It is derived from
-     h-rw-man-5's B' PALib at the whole-program listing (lib/B/PALibB.v exvi_eh_palib): the cells, the allocator pcs
+     a Theorem Labs lane's B' PALib at the whole-program listing (lib/B/PALibB.v exvi_eh_palib): the cells, the allocator pcs
      and the errno environment are the same NAMED values at both listings, each equality closed by vm_compute.
    - LAWS : AR_laws_x rsegs B ARx HL holds at ARx := ARcf rsegs TfibB, HL := cf_head of CfParams_preset
      (lib/B/PALibB.v exvi_eh_laws).

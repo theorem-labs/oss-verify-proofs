@@ -1,7 +1,7 @@
 From Stdlib Require Import ZArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK0i YK15 YM06.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.R Require Import Cfg.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK0i A.Reusable.YK15 A.Reusable.YM06.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.R.Cfg.
 (* LPS 08b1429: [YK15.node_ok] gained the [RomBase.sys_rob] conjunct, so [node_ok_of_pnode]
    leaves three goals, the middle one discharged here by [sys_rob_instr] (an instruction
    configuration has no system call to be robust about). *)

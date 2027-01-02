@@ -1,9 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD1o.v, with its module paths changed; its address literals moved to omx-clap-core/fuzz_preset's ASan build where h-mani-a2's maps/reloc-cgif-preset.A.tsv maps them; the literals it does not map are still cgif_file_fuzzer.asan's (listed in the commit that moved them). *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD1o.v, with its module paths changed; its address literals moved to omx-clap-core/fuzz_preset's ASan build where a Theorem Labs lane's maps/reloc-cgif-preset.A.tsv maps them; the literals it does not map are still cgif_file_fuzzer.asan's (listed in the commit that moved them). *)
 (* Modified by Theorem Labs, 2026-10-29: #102 relocation misses moved to the A' image (twin bff8519bbe3e): the checks of F_STDOUT 0xa61b8 -> 0xa6718 (__stdout_FILE) and STDOUT_BUFA 0x5fdfe0 -> 0x5fe600 (= AImgFacts.SOBUF_LO + 8; the A' __stdout_FILE buf field read from the image holds 0x5fe600). The bss comment below still quotes the old pin's interval. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the model's channel reader that fdchan asks for beside the descriptor (cs_ok's co_rdr, proved at the launch)). *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -79,7 +80,7 @@ rewrite (ts_code B HB). intros ly S W regs mem md d x n HPRE G10 G11 G12 Hn Hd H
 exact (memset_icpt_realizes B LAWS HB ly S W regs mem md d x n HPRE G10 G11 G12 Hn Hd Hdn Hdst Hra Hhull Ham).
 Qed.
 (* Theorem Labs, 2026-10-29: these two kept cgif's single bss interval [0xa7200, 0x600000). The regenerated
-   Tfib_zero_shadow (A/AF0m.v:1740) cuts the five alloc.c ledger cells out of that interval - its range is
+   Tfib_zero_shadow (A/AF0m.v:1784) cuts the five alloc.c ledger cells out of that interval - its range is
    [0xa7200, 0x5dcf40), and the tail resumes at [0x5dcfc0, IMG_TOP) - so the old statements were FALSE as written:
    the harness writes g_ran_out / g_live / g_peak / g_count / g_fail_at inside every call and the journal exempts
    them (PST), so no state can claim zero shadow across them. They are restated here as instances of

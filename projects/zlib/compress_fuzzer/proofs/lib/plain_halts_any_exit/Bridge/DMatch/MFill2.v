@@ -16,6 +16,8 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Bridge Requi
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Bridge.DEmit Require DEmitDefs.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Bridge.DMatch Require Import DMatchDefs MBasic MLz MReadBuf MFill1.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit Require KReplay.
+Ltac2 kr_t_MFill2 () := KReplay.lz_vm "##4sI:9OSSVerify6Proofs4zlib?compress_fuzzer3libDplain_halts_any_exit4Spec8PngModel5Chunk8DeflGeom00I47Corelib7Numbers7BinNums1Z00I;!tLb6Bridge6DMatch6MBasic2RD3LSt!t,~5ZStrm00K!uT+4Init5Logic2eq01I!s@19Datatypes4prod!v6/!sF3bool00C56Stdlib6ZArith6BinInt1Z3eqbC!w{w4zlenC!vP|zs_inK!x|?1K!vRA!sF>!vR$1C!sF;3fst!vRd!uP3Fill26rt_pre!thB2!vu|7fw_seed!uTy7rt_blit!zk=list00!uU|8read_buf!xI=snd".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Open Scope Z_scope.
 
@@ -121,7 +123,8 @@ Lemma m_rt_body_shape : forall g wrap l st,
     else (false,
           RD.fw_seed g (rt_blit (fst (RD.read_buf wrap (snd (rt_pre g l)) st)) (fst (rt_pre g l))),
           snd (RD.read_buf wrap (snd (rt_pre g l)) st)).
-Proof. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_MFill2 ()) [] "##'/p%1p'2g0000g001PS1!s-$nS11g003MS12g004ng005HS13Q13g005hS14Q11O2S15Q12O2S16Q14Q16g006Hg006eg008?f0O1O1g009^O2g00:<S17Q!s[$Q17!sY$1g00:\g00;<S18Q11Q!tR$;Yf3f!t0$9O3S1:O4f0O4Q!sd7=6g00=Vf3g00?7Q18g00@US1;Q10O1Q!u9$A5f2g00BWS1<!t2%Q19O3f0O3S1=O3Q1:O2O2O4Q1<Q!s`,Q1=O3O4n010!s#$20000O2i202stpB0120i211l!s1$1i224wrap!s4$2i231g!s1$3o").
+Qed.
 
 (* ------------------------------------------------------------------------- *)
 (* 3.  The slide                                                             *)

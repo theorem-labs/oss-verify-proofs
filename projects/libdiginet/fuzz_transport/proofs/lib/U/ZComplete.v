@@ -10,12 +10,13 @@ From LinuxProcessSemantics.EquivalenceDefinition Require Import MustExit.
 From OSSVerify.Core Require Import Shapes.
 From OSSVerify.libdiginet.fuzz_transport Require Statements Images.
 From OSSVerify.libdiginet.fuzz_transport.images Require Ubsan.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import
-  YK11 YK15 YM05 YM02 YM0b YO0i YO0f YO0d YO05 YO09 YO06 YO04
-  YH00 YH02 YI14 YI5b YI5c YL01 YL0g YL0i YL0s YL0j.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U Require Import
-  ZImage TraceHalting TraceHaltingB ZTraceSpec AllocSlots AllocRoom.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import DriverSlots.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK11 YK15 YM05 YM02 YM0b YO0i YO0f YO0d YO05
+  YO09 YO06 YO04 YL0g DriverSlots.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YH00 YH02 YI14 YI5b YI5c YL01 YL0i YL0s
+  YL0j.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U Require Import ZImage.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib Require Import TraceHalting TraceHaltingB ZTraceSpec AllocSlots
+  AllocRoom.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require RomStableK.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

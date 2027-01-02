@@ -7,18 +7,10 @@ This module is not the checker (keys.NOT_THE_CHECKER): no check reads a contract
 import collections
 import hashlib
 import json
-import re
 import subprocess
 import sys
 
-from . import keys, layout, lint, names, rocq, symbols
-
-# A Require command in a Rocq file with its comments and strings blanked (rocq.strip): the prefix From names, if it has
-# one, and what follows Require up to the full stop that ends the sentence, a `.` before a blank or the end.
-_REQUIRE = re.compile(r"(?<![\w'.])(?:From\s+([^\W\d][\w'.]*?)\s+)?Require(?![\w'])(.*?)\.(?=\s|\Z)", re.S)
-# a qualified name in a Require command, and an import category in parentheses, which names no library
-_QUALID = re.compile(r"(?<![\w'.])[^\W\d][\w']*(?:\.[^\W\d][\w']*)*")
-_CATEGORY = re.compile(r"\([^()]*\)")
+from . import keys, layout, lint, names, proofrule, rocq, symbols
 
 
 def blobs(repo, oids):
@@ -57,10 +49,8 @@ def _read_rocq(data):
     text = data.decode("utf-8", "replace")
     stripped = rocq.strip(text)
     requires, spans, imports_symbols = [], [], False
-    for m in _REQUIRE.finditer(stripped):
+    for m, words, libraries in proofrule.requires(stripped):
         spans.append(m.span())
-        words = _QUALID.findall(_CATEGORY.sub(" ", m.group(2)))
-        libraries = [q for q in words if q not in ("Import", "Export")]
         requires += [(m.group(1), q) for q in libraries]
         imports_symbols |= words[:1] in (["Import"], ["Export"]) and any(q.rsplit(".", 1)[-1] == "Symbols"
                                                                         for q in libraries)
@@ -123,15 +113,15 @@ def fact_ids(repo, units, commits):
 
 
 def load_facts(repo, commit, facts_at):
-    """{build: (path, object id, [symbols.Sym])} of each symbol fact facts_at lists ({build: (path, object id)}) at
-    commit, read by one git.  keys.NoKey for a fact over symbols.CAP and one that does not parse."""
+    """{build: (path, object id, stripped sha256, [symbols.Sym])} of each symbol fact facts_at lists ({build: (path,
+    object id)}) at commit, read by one git.  keys.NoKey for a fact over symbols.CAP and one that does not parse."""
     data = blobs(repo, [oid for _path, oid in facts_at.values()])
     out = {}
     for build, (path, oid) in facts_at.items():
         try:
             if len(data[oid]) > symbols.CAP:
                 raise ValueError("%d bytes, over the %d-byte cap" % (len(data[oid]), symbols.CAP))
-            out[build] = (path, oid, symbols.parse(data[oid].decode("utf-8"))[1])
+            out[build] = (path, oid, *symbols.parse(data[oid].decode("utf-8")))
         except (ValueError, UnicodeDecodeError) as e:
             raise keys.NoKey("%s at %s: %s" % (path, commit, e))
     return out
@@ -141,7 +131,7 @@ def symbol_tables(loaded, commit):
     """{build: symbols.Table} of each symbol fact loaded (load_facts) at commit: what symbols.resolve resolves a
     reference against.  keys.NoKey for one whose names give one identifier twice."""
     tables = {}
-    for build, (path, _oid, rows) in loaded.items():
+    for build, (path, _oid, _sha256, rows) in loaded.items():
         try:
             tables[build] = symbols.table(rows)
         except ValueError as e:
@@ -177,11 +167,13 @@ def _symbol_id(row, sized):
 # What the harness component leaves out of the statement folder, besides what the build key leaves out (README.md and
 # the proofs, counterexamples and findings): harness.yaml, whose pins name the image (its statement fields reach
 # Statements.v), images/ (the rules that build the image from the pinned binary), symbols/ and Symbols.v (the
-# addresses: each symbol a contract names enters by itself, _symbol_id), and source/ (the fuzz target's source, which
+# addresses: each symbol a contract names enters by itself, _symbol_id), lines/ (each build's line fact, which oft
+# check's statements part reads with binary_code and no Rocq file reads), and source/ (the fuzz target's source, which
 # no Rocq file reads).  A work key leaves the image out on purpose.  Each Rocq file directly in the statement folder
 # but Symbols.v (Statements.v, Images.v, Characterise.v, Distribution.v) is left out too: it enters the key of each
 # contract that requires it by itself (harness/<file>), as a file of the proof library does.
-HARNESS_DROP = ("README.md",) + layout.CHANGE_NAMES + ("harness.yaml", "images", "symbols", "Symbols.v", "source")
+HARNESS_DROP = ("README.md",) + layout.CHANGE_NAMES + ("harness.yaml", "images", "symbols", "lines", "Symbols.v",
+                                                       "source")
 
 # One contract file at one commit: its key (None when unknown), {component: id}, its references (contract_keys),
 # {"<build>:<name>": (build, symbols.Sym)} of each symbol component, and why its key is unknown, or None.
@@ -232,13 +224,14 @@ def _contract_components(repo, unit, commit, read):
                 if rel in blob}
     tables = symbol_tables(load_facts(repo, commit, facts_at), commit)
     # the proof environment, as the build key holds it (keys.keys), less what HARNESS_DROP and the statement library
-    # leave out of the statement folder: every proof is checked against it
+    # leave out of the statement folder: every proof is checked against it, in its unit's checker image, its harness's
+    # own, else its project's, else release.yaml's (keys.checker_images)
     harness_drop = HARNESS_DROP + tuple(name[len("harness/"):] for name in named.values()
                                         if name.startswith("harness/"))
     environment = {"harness": attrs.id(statements, harness_drop), "theories": attrs.id("theories"),
                    "allowed-axioms": attrs.id("toolchain/allowed-axioms.txt"),
                    "dune-project": keys.dune_project(repo, commit, [p], attrs, opam_stem)[p],
-                   "checker": keys.checker(repo, commit), "image": keys.images(repo, commit)[0]}
+                   "checker": keys.checker(repo, commit), "image": keys.checker_images(repo, commit, [unit])[unit]}
     out = {}
     for contract in contracts:
         required, stack = set(), [contract]
@@ -269,14 +262,15 @@ def _contract_components(repo, unit, commit, read):
                 build = symbols.BUILD_OF[module]
                 row, sized = symbols.resolve(tables.get(build), path)
                 references.setdefault((build, path), {
-                    "build": build, "written": path, "name": None if row is None else row.name,
+                    "build": build, "written": path, "name": None if row is None else symbols.label(row),
                     "status": "unresolved" if row is None else "resolved", "kind": None if row is None else row.kind})
                 if row is None:
                     problems.append((i, line, "%s:%d: %s cannot be resolved: %s" % (
                         where, line, written, "%s has no symbol fact" % build if build not in tables else
                         "the symbol fact of %s has no row that Symbols.v names %s" % (build, path))))
                 else:
-                    found[build, row.name] = (row, sized or found.get((build, row.name), (row, False))[1])
+                    label = symbols.label(row)
+                    found[build, label] = (row, sized or found.get((build, label), (row, False))[1])
                     if row.kind == "func" and row.size and row.targets == "?":
                         problems.append((i, line, "%s:%d: %s is a function with an address immediate that the "
                                          "symbol fact of %s cannot resolve, so no key says what it points at"
@@ -299,7 +293,7 @@ def _difference(component, now, old):
     """One component of a contract's key whose id differs between old (at the base) and now (_Contract), as data."""
     if component in now.named or component in old.named:
         build, row = now.named.get(component) or old.named[component]
-        return {"component": component, "type": "symbol", "build": build, "name": row.name,
+        return {"component": component, "type": "symbol", "build": build, "name": symbols.label(row),
                 "before": _size(old.named, component), "after": _size(now.named, component)}
     kind = ("contract" if component == "contract" else "library" if component.startswith(("lib/", "harness/"))
             else "environment")
@@ -322,13 +316,17 @@ def contract_keys(repo, unit, ref, base=None):
                         of the proof library: a module of the statement library (names.rocq_harness)
         harness, theories, allowed-axioms, dune-project
                         the proof environment, as the build key holds it (keys.keys), but for what HARNESS_DROP leaves
-                        out of the statement folder: harness.yaml, images/, symbols/, Symbols.v and source/, and the
-                        Rocq files of the statement library, which a contract's key holds only when it requires them
+                        out of the statement folder: harness.yaml, images/, symbols/, lines/, Symbols.v and source/, and
+                        the Rocq files of the statement library, which a contract's key holds only when it requires them
         <build>:<name>  for each function, data object or section the contract or those files name from Symbols.v
                         (Symbols.<Build>.s_<name>, .Size.s_<name>, .Sec.s_<name>, as lint's contract-literals reads a
                         reference), from the symbol fact at ref: _symbol_id, its masked bytes or bytes, and its size
-                        when it has no bytes or a reference names its size
-        checker, image  the checker of the tools at ref (keys.checker) and the checker image release.yaml at ref pins
+                        when it has no bytes or a reference names its size.  <name> is the row's name, and for a
+                        function of a whole program, whose fact names its object file, <name>@<object>
+                        (symbols.label), since functions of one name are told apart there by their object files
+        checker, image  the checker of the tools at ref (keys.checker) and the checker image the unit is checked in
+                        at ref, as its build key holds it (keys.checker_images: its harness.yaml's own when it names
+                        its own model, else its project.yaml's, else release.yaml's)
 
     A file's code id is its mode, the SHA-256 of its code (rocq.code, as a statement's fingerprint reads Statements.v:
     its comments and layout left out, which Rocq does not read) and its checkout attributes: a comment in a file many
@@ -346,9 +344,9 @@ def contract_keys(repo, unit, ref, base=None):
         references      {"build", "written", "name", "status", "kind"} of each reference of the contract and of the
                         files it requires to Symbols.v, by build and then written: written is its path in the build's
                         module as the reference writes it (s_<name>, Size.s_<name>, Sec.s_<name>, Sec.Size.s_<name>);
-                        status "resolved", with the name and kind of the symbol fact's row it names, or "unresolved",
-                        with None for both.  An identifier is never read as a symbol's name: it names the row the
-                        fact's identifiers give it (names.symbol_idents), or none
+                        status "resolved", with the name (symbols.label) and kind of the symbol fact's row it names, or
+                        "unresolved", with None for both.  An identifier is never read as a symbol's name: it names the
+                        row the fact's identifiers give it (names.symbol_idents), or none
         base            "no base", "not at the base", "unknown at the base", or "keyed at the base"
         base_unknown    why the key at the base is unknown, or None
         changed         when both keys are known, {"component", "type", "build", "name", "before", "after"} of each

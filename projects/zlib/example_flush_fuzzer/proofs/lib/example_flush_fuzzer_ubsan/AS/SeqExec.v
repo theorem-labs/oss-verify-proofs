@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK14.v at , lines 6-9, 11-14, 16-279, 290-290, 296-306, 408-433, 435-436, 438-438, 440-444, 446-446, 448-450, 452-519, 539-565, 575-685, 691-691, 693-693, 695-696, 702-702, 715-715, 740-815, comments removed. *)
+(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK14.v at theorem-labs/oss-verify-proofs@c5665593c2d8, lines 6-9, 11-14, 16-279, 290-290, 296-306, 408-433, 435-436, 438-438, 440-444, 446-446, 448-450, 452-519, 539-565, 575-685, 691-691, 693-693, 695-696, 702-702, 715-715, 740-815, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: 5 lemmas that no proof uses are taken out, and so is what is left of the
+   sections WithFP2 and WithFP3. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
@@ -305,32 +307,6 @@ Proof.
   apply Z.mod_small. apply u64_range.
 Qed.
 
-
-
-
-
-
-Lemma land_255_small : forall c : word, (bv_unsigned c < 256)%Z ->
-  bv_and c (Z_to_bv 64 255) = c.
-Proof.
-  intros c Hc. apply bv_eq.
-  rewrite bv_and_unsigned, Z_to_bv_unsigned.
-  change (bv_wrap 64 255) with (Z.ones 8).
-  rewrite Z.land_ones by lia.
-  apply Z.mod_small.
-  pose proof (u64_range c). change (2^8)%Z with 256%Z. lia.
-Qed.
-
-
-
-
-
-
-
-
-
-
-
 Lemma step_jalr_x0 : forall segs regs pc mem rom w rs1 (imm : bv 12) tgt,
   fetch_word segs pc = Some w -> is_ecall w = false ->
   decode_any w = Some (Jalr 0 rs1 imm, 4%Z) ->
@@ -364,20 +340,12 @@ End WithFP1.
 Ltac reg_neq_tac :=
   let Hc := fresh "Hc" in intro Hc; apply bv_eq in Hc; cbv in Hc; discriminate Hc.
 
-Section WithFP2.
-Context {fx : FPState}.
-
-End WithFP2.
 Ltac getr_resolve :=
   repeat first [ rewrite getr_same by reg_neq_tac
                | rewrite getr_other by reg_neq_tac ];
   rewrite ?getr_zero;
   rewrite ?getr_nz by reg_neq_tac.
 
-Section WithFP3.
-Context {fx : FPState}.
-
-End WithFP3.
 Ltac regupd_resolve :=
   repeat first [ rewrite regupd_same
                | rewrite regupd_other by reg_neq_tac ].
@@ -606,91 +574,9 @@ Proof.
   - rewrite Ha. exact Hok.
 Qed.
 
-
-
-
-
-
-
-
-
-Lemma rdn_app : forall segs mem n1 n2 (a : word) bs1 bs2,
-  rdn segs mem a n1 = Some bs1 ->
-  rdn segs mem (a + nat_to_word n1) n2 = Some bs2 ->
-  rdn segs mem a (n1 + n2)%nat = Some (bs1 ++ bs2).
-Proof.
-  intros segs mem n1. induction n1 as [|n1 IH]; intros n2 a bs1 bs2 H1 H2.
-  - cbn in H1. injection H1 as <-. cbn [app].
-    rewrite word_add_0 in H2. exact H2.
-  - change (S n1 + n2)%nat with (S (n1 + n2))%nat.
-    cbn [rdn] in H1 |- *.
-    destruct (match mem a with Some b => Some b | None => seg_rom segs a end)
-      as [b|]; [|discriminate].
-    destruct (rdn segs mem (a+1) n1) as [rest|] eqn:Er; [|discriminate].
-    injection H1 as <-.
-    rewrite (IH n2 (a+1) rest bs2 Er); [reflexivity|].
-    replace (a + 1 + nat_to_word n1) with (a + nat_to_word (S n1))
-      by (rewrite word1_nat, nat_to_word_add_merge; reflexivity).
-    exact H2.
-Qed.
-
-Lemma rdn_nth : forall segs mem n (a : word) bs j,
-  rdn segs mem a n = Some bs -> (j < n)%nat ->
-  rdn segs mem (a + nat_to_word j) 1%nat = Some [nth j bs (Z_to_bv 8 0)].
-Proof.
-  intros segs mem n. induction n as [|n IH]; intros a bs j H Hj; [lia|].
-  cbn [rdn] in H.
-  destruct (match mem a with Some b => Some b | None => seg_rom segs a end)
-    as [b|] eqn:Eb; [|discriminate].
-  destruct (rdn segs mem (a+1) n) as [rest|] eqn:Er; [|discriminate].
-  injection H as <-.
-  destruct j as [|j].
-  - rewrite word_add_0. cbn [rdn nth]. rewrite Eb. reflexivity.
-  - cbn [nth].
-    replace (a + nat_to_word (S j)) with (a + 1 + nat_to_word j)
-      by (rewrite word1_nat, nat_to_word_add_merge; reflexivity).
-    apply (IH (a+1) rest j Er). lia.
-Qed.
-
 Lemma v_addi_m : forall (x : word) (k : Z),
   (k <= bv_unsigned x)%Z -> (0 < k)%Z ->
   v_addi x (- k) = Z_to_bv 64 (bv_unsigned x - k).
 Proof. intros x k _ _. reflexivity. Qed.
 
-Lemma rdn_skipn : forall segs mem n (a : word) bs k,
-  rdn segs mem a n = Some bs -> (k <= n)%nat ->
-  rdn segs mem (a + nat_to_word k) (n - k)%nat = Some (skipn k bs).
-Proof.
-  intros segs mem n. induction n as [|n IH]; intros a bs k H Hk.
-  - assert (k = 0)%nat by lia. subst k. rewrite word_add_0.
-    cbn in H |- *. injection H as <-. reflexivity.
-  - cbn [rdn] in H.
-    destruct (match mem a with Some b => Some b | None => seg_rom segs a end)
-      as [b|] eqn:Eb; [|discriminate].
-    destruct (rdn segs mem (a+1) n) as [rest|] eqn:Er; [|discriminate].
-    injection H as <-.
-    destruct k as [|k].
-    + rewrite word_add_0. cbn [Nat.sub skipn rdn]. rewrite Eb, Er. reflexivity.
-    + cbn [Nat.sub skipn].
-      replace (a + nat_to_word (S k)) with (a + 1 + nat_to_word k)
-        by (rewrite word1_nat, nat_to_word_add_merge; reflexivity).
-      apply (IH (a+1) rest k Er). lia.
-Qed.
-
-Lemma rdn_firstn : forall segs mem n (a : word) bs k,
-  rdn segs mem a n = Some bs -> (k <= n)%nat ->
-  rdn segs mem a k = Some (firstn k bs).
-Proof.
-  intros segs mem n. induction n as [|n IH]; intros a bs k H Hk.
-  - assert (k = 0)%nat by lia. subst k. cbn in H |- *.
-    injection H as <-. reflexivity.
-  - cbn [rdn] in H.
-    destruct (match mem a with Some b => Some b | None => seg_rom segs a end)
-      as [b|] eqn:Eb; [|discriminate].
-    destruct (rdn segs mem (a+1) n) as [rest|] eqn:Er; [|discriminate].
-    injection H as <-.
-    destruct k as [|k]; [reflexivity|].
-    cbn [rdn firstn]. rewrite Eb.
-    rewrite (IH (a+1) rest k Er) by lia. reflexivity.
-Qed.
 End WithFP4.

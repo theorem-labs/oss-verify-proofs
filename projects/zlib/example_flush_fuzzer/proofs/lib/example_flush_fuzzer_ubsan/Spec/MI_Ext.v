@@ -1,9 +1,11 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma ctrl_eq_set_tick, which no proof uses, is taken out. *)
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import STree Malloc MallocCtrl KInv MI_Inv MI_Kit MI_List.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import Malloc MallocCtrl KInv MI_Inv MI_Kit MI_List.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -27,8 +29,6 @@ Proof. constructor; reflexivity. Qed.
 Lemma ctrl_eq_trans a b c : ctrl_eq a b -> ctrl_eq b c -> ctrl_eq a c.
 Proof. intros [] []; constructor; congruence. Qed.
 
-
-Lemma ctrl_eq_set_tick st t : ctrl_eq st (set_tick t st). Proof. constructor; reflexivity. Qed.
 Lemma ctrl_eq_wr8 st p v : ctrl_eq st (wr8 p v st). Proof. constructor; reflexivity. Qed.
 Lemma ctrl_eq_wr16 st p v : ctrl_eq st (wr16 p v st). Proof. constructor; reflexivity. Qed.
 
@@ -183,4 +183,3 @@ Proof.
     + intros Hr. destruct (A6 Hr) as (B1 & B2 & B3 & B4 & B5 & B6). repeat split; try apply KE; assumption.
     + split; [intros Hr; apply KE; apply A7; exact Hr|]. intros a Ha. apply UE. apply A8. exact Ha.
 Qed.
-

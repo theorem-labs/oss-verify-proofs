@@ -1,6 +1,6 @@
-(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMsnprintfShared.v (a working branch 3e35620c52e) to libreac/fuzz_boxreg lib/A/Rt (image-neutral; both images use it): module paths changed; 0 address numerals relocated (port_addr_check 0767e70e074a predict mode, symbol + offset); re-pointed Requires: FMupoison, FMsnprintfPf -> lib.A.Rt. Supersedes the older relocation of this file. Re-pointed from 7e395de08f5 to 3e35620c52e by applying fm's own diff of this file (the destination slack amem_range d (sn_len (n - 1) T + 8) in both shared statements; 0 address numerals). *)
+(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMsnprintfShared.v to libreac/fuzz_boxreg lib/A/Rt (image-neutral; both images use it): module paths changed; 0 address numerals relocated (port_addr_check 0767e70e074a predict mode, symbol + offset); re-pointed Requires: FMupoison, FMsnprintfPf -> lib.A.Rt. Supersedes the older relocation of this file. Re-pointed from a commit to a commit by applying fm's own diff of this file (the destination slack amem_range d (sn_len (n - 1) T + 8) in both shared statements; 0 address numerals). *)
 (* The snprintf contracts every Pau target shares (statements): a Theorem Labs lane's lib/Rt/SnprintfDef.v and VsnprintfDef.v
-   (a working branch 4a8b5df89c3) restated over fm's library, with pieces, parser and renderer in
+   restated over fm's library, with pieces, parser and renderer in
    FMsnprintfPf.v. Kept as there: the arguments (va_words: a3..a7 then the caller's stack slots at sp; words_at ap for
    the v* entries), the read-only constants a run reads (consts_view cr), the stack-protector cells gc -> gv -> cval,
    the disjointness lists (no alloc_ceiling: the destination and the strings may lie on the machine stack outside the
@@ -12,7 +12,7 @@
      a Theorem Labs lane: pf_family pf_disco_piece, fm: pf_family pf_fm_piece; other units define their own FF;
    - the stack windows (a Theorem Labs lane's SNPRINTF_STK, VSNPRINTF_ICPT_STK, VSNPRINTF_STK, VFPRINTF_ICPT_STK) are a parameter K
      of each contract (fm's chain needs 3 * ESTACK at the snprintf entry);
-   - the truncating post is GXA's form (fuzz_reply lib/CJ/RL/GXA/G_vfprintf_snf.v vfprintf_snf_a_post, origin/ossv/recipes):
+   - the truncating post is GXA's form (fuzz_reply lib/CJ/RL/GXA/G_vfprintf_snf.v vfprintf_snf_a_post, a working branch):
      sn_bytes N T = firstn N T ++ [0] at d, N = n - 1 (the cookie's count), nothing else written outside the window;
    - every destination premise (the disjointness lists, dest_ok, amem_range, the shadow) is over the written part
      w = sn_len (n - 1) T = min (|T|, n - 1) + 1 only (GXA's dn; ASan's WRITE_RANGE (str, min (size, res + 1)));

@@ -1,3 +1,9 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-10: copied from lib/Reusable/YL0j_cfw.v. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3, with libreac/fuzz_boxreg's port of its copy of this file (changed plain_walk_crealizes). *)
+(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/AgreeWalk.v; 122 of its 133 lines of code are new or changed and 42 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/AgreeZlib.v, with its module paths and module names changed; 6 of its 133 lines of code are new or changed and 6 lines of the source are left out. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.

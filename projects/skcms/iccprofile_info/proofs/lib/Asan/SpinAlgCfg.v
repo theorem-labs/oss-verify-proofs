@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: for LPS 727298f3, the configuration relation's node asks the read-only-backing premise (RomBase.sys_rob), the three vDSO arms of sstep_cfg are covered, and srz_cfg_spinning is removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 
@@ -10,8 +11,8 @@ From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem.
-From OSSVerify.Proofs.skcms.iccprofile_info.lib.Asan Require Import
-  SimInv ExitSim CatSim MmapSim ShapeAlg DivergeSim LazyFrame SpinAlg RomBase.
+From OSSVerify.Proofs.skcms.iccprofile_info.lib Require Import
+  Asan.SimInv Asan.ExitSim Asan.CatSim Asan.MmapSim Asan.ShapeAlg Asan.DivergeSim Asan.LazyFrame Asan.SpinAlg Info.RomBase.
 Unset Nia Cache.  (* [comment removed for export] *)
 Import ListNotations.
 Open Scope bv_scope.

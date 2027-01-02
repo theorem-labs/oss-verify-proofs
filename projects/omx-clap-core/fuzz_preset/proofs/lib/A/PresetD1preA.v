@@ -52,6 +52,9 @@
    OPEN for that realizer's row owner; until then the driver's ARDCHK premise carries it.
    Rule 24: no function is proved here (composition / driver layer of a port). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the model's channel reader that fdchan asks for beside the descriptor (cs_ok's co_rdr, proved at the launch)). *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 9 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 6 comments. *)
+(* Modified by Theorem Labs, 2026-12: 9 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -80,7 +83,7 @@ Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {cp : CfParams}.
 (* No N_LLVMF and no headroom number (resume ROOM change, owner ruling 2026-10-29): a driver state carries the
    interface's non-primary room NP S (CwSites' drv_pre_cf / tail_at_pinv_A, lib/A/PresetD1sitesA.v; NP is the
    interface's Section Variable iface_room_np, lib/A/PresetCfnA.v). The malloc site takes its one-call ROOM_cf S from
-   the interface's law PCA.iface_room_np_tail NP (PresetCfnA.v:461), a premise of its result. *)
+   the interface's law PCA.iface_room_np_tail NP (PresetCfnA.v:462), a premise of its result. *)
 Variable B : asyms.
 Variable NP : astate -> Prop.
 Variable est : (word -> bool) -> (word -> option byte) -> Prop.
@@ -289,7 +292,7 @@ m_fs md = in_fs inp -> m_fds md = APSG.fds_std -> m_channel_reader md = true ->
 srealizes tfibsegs (mkCfg ms md) (diag (msg_usage (nth 0 (in_argv inp) [])) (in_fs inp)).
 
 (* ---------------------------------------------------------------------- *)
-(* 5. The short / overrun leaves (SHORT, OVERRUN). Donor: AD1w.v:52-65, tail_at -> CwSites' tail_at_pinv_A. *)
+(* 5. The short / overrun leaves (SHORT, OVERRUN). Donor: AD1w.v:53-66, tail_at -> CwSites' tail_at_pinv_A. *)
 Definition short_leaf_tfa_cf : Prop :=
 forall (sp brk mbase : word) (inp : ProcInput) (xw : nat -> word) (xd : nat -> list byte) (ws : list word)
 (W : world tfibsegs) (ms : machine_state) (md : Model) (ly : alayout) (S : astate) (a0 p data : list byte) (pb : sptr) (cap : Z)
@@ -316,24 +319,24 @@ End S.
 (* ---------------------------------------------------------------------- *)
 (* 6. The results (closed). Each is proved in PresetD1preAPf.v as <name>_holds. *)
 
-(* AD1n.v:24 tfib_malloc_site (cgif's model law ml_malloc_ns is a8's malloc_ok_cf, YG07cf.v:391, cited by the proof).
+(* AD1n.v:24 tfib_malloc_site (cgif's model law ml_malloc_ns is a8's malloc_ok_cf, YG07cf.v:394, cited by the proof).
    The two links (PresetD1sitesA.v section 1) turn drv_pre_cf's hull and read-only conjuncts into acall_pre_cf's. *)
 Definition tfib_malloc_site_cf_A : Prop :=
 forall (fx : YK11.FPState) (rc : YM05.RunCeil) (ci : CfImg) (cp : CfParams) (B : asyms) (NP : astate -> Prop),
 PCA.iface_room_np_tail NP -> drv_hull_link -> drv_aro_link B -> YGcfMallocComposeKeep.amalloc_realizes_cf_keep tfibsegs B ->
 malloc_site_tfa_cf B NP.
 
-(* AD1i.v:105 tfib_memcpy_site. *)
+(* AD1i.v:106 tfib_memcpy_site. *)
 Definition tfib_memcpy_site_cf_A : Prop :=
 forall (fx : YK11.FPState) (rc : YM05.RunCeil) (ci : CfImg) (cp : CfParams) (B : asyms),
 YGcallMxmn.aintrin_realizes_xm tfibsegs B (ARcf tfibsegs B) OCpy (pc_wrap_memcpy (as_code B)) -> memcpy_site_tfa_cf B.
 
-(* AD1i.v:111 tfib_read_check. *)
+(* AD1i.v:112 tfib_read_check. *)
 Definition tfib_read_check_cf_A : Prop :=
 forall (fx : YK11.FPState) (rc : YM05.RunCeil) (ci : CfImg) (cp : CfParams) (B : asyms),
 aread_check_stmt_cf B -> read_check_tfa_cf B.
 
-(* AD27.v:405 tfib_rderr_leaf. *)
+(* AD27.v:418 tfib_rderr_leaf. *)
 Definition tfib_rderr_leaf_cf_A : Prop :=
 forall (fx : YK11.FPState) (rc : YM05.RunCeil) (ci : CfImg) (cp : CfParams) (B : asyms)
 (xst : nat -> (word -> bool) -> (word -> option byte) -> Prop) (est : (word -> bool) -> (word -> option byte) -> Prop),
@@ -341,7 +344,7 @@ TfibSyms B -> xst_frame_tfa xst -> est_frame_tfa est ->
 fprintf_s_site_tfa_cf B est 0x1d85a (strB "cli: read error on "%string) nlB ->
 exit_site_cf B est xst -> rderr_leaf_tfa_cf B.
 
-(* AD27.v:411 tfib_refused_leaf. *)
+(* AD27.v:424 tfib_refused_leaf. *)
 Definition tfib_refused_leaf_cf_A : Prop :=
 forall (fx : YK11.FPState) (rc : YM05.RunCeil) (ci : CfImg) (cp : CfParams) (B : asyms)
 (xst : nat -> (word -> bool) -> (word -> option byte) -> Prop) (est : (word -> bool) -> (word -> option byte) -> Prop),
@@ -349,7 +352,7 @@ TfibSyms B -> xst_frame_tfa xst -> est_frame_tfa est ->
 refused_site_tfa_cf B est ->
 exit_site_cf B est xst -> refused_leaf_tfa_cf B.
 
-(* AD27.v:465 tfib_cannot_open. *)
+(* AD27.v:479 tfib_cannot_open. *)
 Definition tfib_cannot_open_cf_A : Prop :=
 forall (fx : YK11.FPState) (rc : YM05.RunCeil) (ci : CfImg) (cp : CfParams) (B : asyms)
 (xst : nat -> (word -> bool) -> (word -> option byte) -> Prop) (est : (word -> bool) -> (word -> option byte) -> Prop),
@@ -357,7 +360,7 @@ TfibSyms B -> xst_frame_tfa xst -> est_frame_tfa est ->
 fprintf_s_site_tfa_cf B est 0x1d845 (strB "cli: cannot open "%string) nlB ->
 exit_site_cf B est xst -> cannot_open_tfa_cf B.
 
-(* AD27.v:568 tfib_usage. *)
+(* AD27.v:643 tfib_usage. *)
 Definition tfib_usage_cf_A : Prop :=
 forall (fx : YK11.FPState) (rc : YM05.RunCeil) (ci : CfImg) (cp : CfParams) (B : asyms)
 (xst : nat -> (word -> bool) -> (word -> option byte) -> Prop) (est : (word -> bool) -> (word -> option byte) -> Prop),
@@ -365,7 +368,7 @@ TfibSyms B -> xst_frame_tfa xst -> est_frame_tfa est ->
 fprintf_s_site_tfa_cf B est 0x158b3 (strB "usage: "%string) (strB " INPUT"%string ++ nlB) ->
 exit_site_cf B est xst -> usage_tfa_cf B.
 
-(* AD27.v:862 tfib_short_leaf (cgif's model law ml_free is not needed: it served only cgif's event bound). The free
+(* AD27.v:967 tfib_short_leaf (cgif's model law ml_free is not needed: it served only cgif's event bound). The free
    after the fwrite diagnostic is the free site over drv_pre_cf without memnorm (PresetD1sitesA.v free_site_nomn_cf),
    since the driver does not carry memnorm across the fwrite. *)
 Definition tfib_short_leaf_cf_A : Prop :=
@@ -374,7 +377,7 @@ forall (fx : YK11.FPState) (rc : YM05.RunCeil) (ci : CfImg) (cp : CfParams) (B :
 TfibSyms B -> xst_frame_tfa xst -> est_frame_tfa est ->
 fwrite_site_tfa_cf B est -> exit_site_cf B est xst -> free_site_nomn_cf B NP -> short_leaf_tfa_cf B NP.
 
-(* AD27.v:870 tfib_overrun_leaf (the free as tfib_short_leaf_cf_A's). *)
+(* AD27.v:982 tfib_overrun_leaf (the free as tfib_short_leaf_cf_A's). *)
 Definition tfib_overrun_leaf_cf_A : Prop :=
 forall (fx : YK11.FPState) (rc : YM05.RunCeil) (ci : CfImg) (cp : CfParams) (B : asyms) (NP : astate -> Prop)
 (xst : nat -> (word -> bool) -> (word -> option byte) -> Prop) (est : (word -> bool) -> (word -> option byte) -> Prop),

@@ -1,8 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (a Theorem Labs lane, row img-zone3-B of a Theorem Labs lane's REPLY-IMG-ROWS.md (sha256 a33a582e3ffd; internal record), for a Theorem Labs lane's cf layer at
-   plugin-hostd/fuzz_reply; merger ReallocPrimary.CfW, lane W).
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Theorem Labs, 2026-10-30 (a Theorem Labs lane, row img-zone3-B of a Theorem Labs lane's working note, not in this delivery (sha256 a33a582e3ffd; internal record), for a Theorem Labs lane's cf layer at
+   plugin-hostd/fuzz_reply; merger a Theorem Labs lane, lane W).
    rule 24: no function proved (kind: image rows; closed computations at reply's image B, fuzz_reply.asan-ubsan, pin
    10ffb5f9202a).  Reuse search: proof-index ZONE3 CONST_KEEP_S CONST_NOT_JUNK AREAS_DISJ snull_junk
    const_cells_CZS zone3_intro (2026-10-30 04:5xZ, index built 04:38:19Z): the four facts are only the layer's own
@@ -33,7 +34,7 @@
      thread, ctx and D objects or at fixed image addresses, and the thread object misses the image and the shadow
      (layout_ok, img_cover).  The by_size_log word lies in [inst + 296, inst + 408) (bsl_bounds, the layer's own lemma,
      YGcfInstSec.v, with its msv_facts, restated over reply's ImgBaseAGS, which has the same text).
-   - The one name check of REPLY-IMG-ROWS.md:74 (sha256 a33a582e3ffd; internal record) for this row: CONST_KEEP_S and the layer's dep_keep_img
+   - The one name check of a working note, not in this delivery (sha256 a33a582e3ffd; internal record) for this row: CONST_KEEP_S and the layer's dep_keep_img
      (YGcfInstDepot.v:155) are NOT the same text: dep_keep_img keeps CLdepot.depot_mem_ok as well, over any KEEP set,
      with NoDup / incl premises on the depot list and no mutex-pad premise.  So CONST_KEEP_S is stated here on its own. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
@@ -49,7 +50,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG00 Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1v YB1q YF0l YF0m YF0x.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05 YGcfNames.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AGif2reply ImgBaseAGS AGif4 AGif4reply.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.AGif2reply A.ImgBaseAGS B.AGif4 B.AGif4reply.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A Require Import CfParamsReply.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require AGjm.
 From Stdlib Require Import List.

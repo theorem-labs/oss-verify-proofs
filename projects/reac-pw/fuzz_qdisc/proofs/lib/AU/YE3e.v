@@ -1,8 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AE3e.v, with its module paths changed and its addresses moved to libreac/fuzz_knock's ASan build; two proof steps are written against fuzz_knock's lib/Reusable/YP0n.v and YK15.v (h-rw-kno-2's NOTES-KnAdapt.md): node_chk's last premise by mcfg_nonspurious_no, and wl_done by realizes_emit_nil; AB1v's tfibsegs is A/AWalkFw0.v's. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/A/AE3e.v (donor image sha256 61768cf4739b), with its module paths changed and its addresses moved to reac-pw/fuzz_qdisc's ASan build. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AE3e.v, with its module paths changed and its addresses moved to libreac/fuzz_knock's ASan build; two proof steps are written against fuzz_knock's lib/Reusable/YP0n.v and YK15.v (a Theorem Labs lane's working note, not in this delivery): node_chk's last premise by mcfg_nonspurious_no, and wl_done by realizes_emit_nil; AB1v's tfibsegs is A/AWalkFw0.v's. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/A/AE3e.v (donor image sha256 61768cf4739b), with its module paths changed and its addresses moved to reac-pw/fuzz_qdisc's ASan-UBSan build. *)
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/AE3e.v of this library by derive_y.py: module names A.Axyz -> AU.Yxyz, addresses moved from reac-pw/fuzz_qdisc's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/AE3e.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the read-only-backing robustness of node_ok and the run's own segment list). *)
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require YZ00.

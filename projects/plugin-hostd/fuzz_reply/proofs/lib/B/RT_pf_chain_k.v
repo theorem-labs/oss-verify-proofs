@@ -21,7 +21,7 @@ Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.GXAK.VfprintfCall.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.GXA.G_printf_snfsink.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.GXA.G_vfprintf_snf.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.RT_IImgA.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.RT_gxak_eq.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A.RT_gxak_eq.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.FMgxaSeamCall.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.RT_gxa_calls.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.RT_gxa_calls_mem.
@@ -37,7 +37,7 @@ Module VFCK := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.GXAK.VfprintfC
 Module GSA := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.GXA.G_printf_snfsink.
 Module GVA := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.GXA.G_vfprintf_snf.
 Module RTA := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.RT_IImgA.
-Module EQ := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.RT_gxak_eq.
+Module EQ := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A.RT_gxak_eq.
 Module SC := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.FMgxaSeamCall.
 Module GC := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.RT_gxa_calls.
 Module GM := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.RT_gxa_calls_mem.

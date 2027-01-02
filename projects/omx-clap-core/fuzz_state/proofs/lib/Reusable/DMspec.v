@@ -2,13 +2,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* The contract of Quarantine::Drain (0x32f58) with the REAL MergeBatches, for the shared (reply / preset)
    allocator instance, in the form of cgif_file's released tfib_drain_spec (YFeu.v:190-208).
 
    What changes from the released form:
    - the allocator relation is a parameter [ARX inst] over the instance at [inst] (cgif: inst = TFIB_INST /\ AR),
      and a0 is [inst + o_quar] (inst + 0x2d8), the instance atom as the generic Deallocate passes it
-     (DeallocG.v; DEALLOCG-FILES.md, the drain field);
+     (DeallocG.v; a working note, not in this delivery, the drain field);
    - the owned set of the frame clause is a parameter [AOX] (cgif: aowned B);
    - the model tree is a parameter [dbody] (run as [dbody X X], as the released [drain_body X X]); the shared
      instance's tree is [drain_body_cf] below, the drain sub-tree of free_cf: maybe_drain_cf's branch after the
@@ -19,7 +20,7 @@
    - cgif's byte bounds [qloose X] (thread bytes <= 2^29, false on the shared instance) become a parameter
      [QB : astate -> Prop] on the entry state (cgif: qloose; preset / reply: their cf bounds). The proof reads the
      byte bound it uses through ARX (DMiface.qview).
-   The post is acall_post (YG0d.v:234-242) with ARX for AR and AOX for aowned B, field for field.
+   The post is acall_post (YG0d.v:243-251) with ARX for AR and AOX for aowned B, field for field.
    The model is a Theorem Labs lane's YG00cf.v (the shared tree; read-only mirror in this lib).
    Non-vacuity of the merge arm: witnessed for the model by a Theorem Labs lane's dm_merge_witness_cf (a Theorem Labs lane branch, YGcfDmWit.v: Wf_cf state with 16384 < |all_batches| <= L24MAX_cf, the recycle test and merge_split_cf's merge test true); the machine part rests on ARcf being realisable at such a model state, not proved.
    The file is image-free: the binary's segments and Drain's entry pc are the fields of ImgBase.AImg and
@@ -99,7 +100,7 @@ spZ regs mod 16 = 0 /\ ly_stk_lo ly + YFeuC.DSTACK <= spZ regs /\ spZ regs <= ly
 getr regs 3 = w64 (as_gp B) /\ getr regs 4 = w64 (as_tp B) /\
 getr regs 10 = w64 (inst + o_quar) /\ getr regs 11 = w64 (ly_T ly + t_qc) /\ getr regs 12 = w64 (ly_T ly + t_cache).
 
-(* acall_post (YG0d.v:234-242) with ARX inst for AR and AOX for aowned B: the frame on the view only, as the released
+(* acall_post (YG0d.v:243-251) with ARX inst for AR and AOX for aowned B: the frame on the view only, as the released
    post states it.  The same frame on the raw memory is DIfaceR.acall_raw_x (the DIfaceR contracts add it). *)
 Definition acall_post_x (inst stk : Z) (ly : alayout) (S : astate) (W : world im_segs) (regs : bvmap 5 word)
 (mem : word -> option byte) (md : Model) (E : Z -> Prop)

@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/ACtlW4e1.v, with its module paths and module names changed; 507 of its 559 lines of code are new or changed and 3060 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/ACtl.v, with its module paths and module names changed; 364 of its 379 lines of code are new or changed and 544 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/F5_e10.v -- GLUE for stage seg_F5_e10 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput
    (lib/A/ACtl.v:757), plus three SHARED lemmas of the F5 glue lanes (f5g_move, f5g_keep, f5g_pf_keep; the
    contract in a Theorem Labs lane's brief <lane notes> f5-glue-context.md (a working note, not in this delivery), owner a Theorem Labs lane).  Written by
@@ -94,7 +95,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Reusable.YG0d Reusable.YC5d 
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.AB1v A.AE2k A.Img0 A.AsanRT A.AsanRTFacts A.ACtlK.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ACfn A.AF0m A.ACeh A.ACtlCut A.ACtlCutP A.ProgBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require ExecF MState Regs6ss Frame Mem.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require YK11.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Reusable.YK11.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.SlotModel A.Prog.reac_ctrl_kind_name_c.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.RcAsanFPLib A.Prog.Seg.Tac_slot.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.Seg.F5 A.Prog.Seg.F5F.
@@ -131,7 +132,7 @@ Proof.
   unfold ACtlCutP.spill in *.
   unfold ACtlCut.rgv, Reusable.YG0d.spZ in *.
   (* the cut layer mixes the core's and ctrl's getr (same body): one form for the rewrites *)
-  unfold lib.Reusable.YK11.getr, A.Reusable.YK11.getr in *.
+  unfold lib.Reusable.YK11.getr, B.Reusable.YK11.getr in *.
   rewrite E2, E9, E18, E21, E23.
   exact (conj H1 (conj H2 H3)).
 Qed.
@@ -449,7 +450,7 @@ Proof.
     [| exact (lib.Lib.Regs6ss.xregs_eqv_sym _ _ (lib.Lib.Regs6ss.mkR_of_eqv regs3))].
   (* G4: the run (ctrl's FPState class at the core's fp registers), lifted at the empty footprint *)
   pose proof (@A.Prog.Seg.F5F.seg_F5_e10_run_F
-                (A.Reusable.YK11.mkFP lib.Reusable.YK11.fp_regs lib.Reusable.YK11.fp_csr)
+                (B.Reusable.YK11.mkFP lib.Reusable.YK11.fp_regs lib.Reusable.YK11.fp_csr)
                 regs3 mem3 phi A.ACtlG.Kit.kit_RNG0 R22 Hs23 R25) as HRUN.
   pose proof (A.ProgBridge.fevt_of_evtF _ _ _ HRUN) as HFS.
   rewrite <- A.ProgBridge.tfibsegs_rsegs in HFS.

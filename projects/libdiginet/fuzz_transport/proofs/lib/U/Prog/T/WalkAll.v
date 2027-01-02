@@ -14,7 +14,8 @@
    When a walk lands, its hypothesis becomes a lemma here: its <f>_holds applied to the c_<g> of its callees. *)
 From Stdlib Require Import ZArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YK11 YM05 YH02 YI5b YI5c.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK11 YM05.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YH02 YI5b YI5c.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U Require Import ZAllocator.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U Require FrameProof AllocCf.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Prog Require Import bcmp_c bcmp_ro_c copy_strz_c

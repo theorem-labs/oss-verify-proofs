@@ -5,7 +5,7 @@
    Param's `sh_avfprintf_icpt_realizesU` (here lib/Reusable/FMsnprintfShared.v:333) with
 
    FOUR PREMISES ADDED, each a fact the released GXA statement asks for
-   (this unit's lib/CJ/RL/GXA/VfprintfCall.v:21 vfprintf_guarded_stmt) and the frozen text does not carry.  All
+   (this unit's lib/CJ/RL/GXA/VfprintfCall.v:26 vfprintf_guarded_stmt) and the frozen text does not carry.  All
    of them hold at musl vsnprintf's call site; Param discharges them there.
      (1) dest_nul       the destination already holds the NUL musl vsnprintf wrote (`*c.s = 0`);
                         with an empty output musl vfprintf never calls sn_write, so that byte is the
@@ -21,16 +21,16 @@
    The post's FP state is existential, as Param's text already states it: fa0
    is caller-saved and printf_core writes it through pop_arg for a double argument, so the released
    theorem states only `reg_get Ft k = reg_get F k` for k <> 10 and `frm0 fc'`
-   (G_vfprintf_snf.v:69-70), while the harness's `cfg_at` pins both to the ambient FPState.  The
+   (G_vfprintf_snf.v:71-72), while the harness's `cfg_at` pins both to the ambient FPState.  The
    seam hands over exactly GXA's two facts about the new FPState (FMgxaSeamFP.v fp_clause_of_gxa).
    Stream decision (RtPrintf, 03:44Z): the GXA-route contracts take this post; the pinned form stays
    only as fm's own instance, whose chain steps a walk that executes no FP instruction.
 
    The family is refined (pf_family_ro) because GXA reads the format as image data
-   (`65536 <= A /\ A + |fmt| <= sym 0x22e18`, G_vfprintf_snf.v:210 and vf_ready_a:221), and it reads
+   (`65536 <= A /\ A + |fmt| <= sym 0x22e18`, G_vfprintf_snf.v:212 and vf_ready_a:221), and it reads
    the slack word past each string, so pf_family's `amem_range w (|s| + 1)` must cover `str_end w s`.
    Both constrain only f and ws, which the family sees, so they stay on this side of the seam. *)
-(* Modified by Theorem Labs, 2026-10: c-libc-stdio's copy for fuzz_preset image A (L3-V2, the GXA seam over ARx; parent c-libc-stdio 14:3xZ) of proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamDef.v: module paths fuzz_manifest -> fuzz_preset; the image record RT_IImgA.A_img -> preset's rebuilt-pin lib/CJ/RL/I/IImgA.v N_img_asan (taken by path by c-libc-str); FMupoison is not imported (no U item here); the family constructors fmt_at / pf_args_asan / pf_prec_pos / pf_family come from lib/Reusable/PSnpPfFam.v (P2's copy of FMsnprintfShared.v:42-69, :83-97), the contract from PSnpSx.v. pf_args_slack, pf_family_ro and pf_family_ro_sub are unchanged. The sentences above name fm's files and addresses (preset: ilo = 0x10000, ihi = PSnpI / N_img_asan's GLOBALS_TOP). *)
+(* Modified by Theorem Labs, 2026-10: a Theorem Labs lane's copy for fuzz_preset image A (L3-V2, the GXA seam over ARx; parent a Theorem Labs lane 14:3xZ) of proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamDef.v: module paths fuzz_manifest -> fuzz_preset; the image record RT_IImgA.A_img -> preset's rebuilt-pin lib/CJ/RL/I/IImgA.v N_img_asan (taken by path by a Theorem Labs lane); FMupoison is not imported (no U item here); the family constructors fmt_at / pf_args_asan / pf_prec_pos / pf_family come from lib/Reusable/PSnpPfFam.v (P2's copy of FMsnprintfShared.v:42-69, :83-97), the contract from PSnpSx.v. pf_args_slack, pf_family_ro and pf_family_ro_sub are unchanged. The sentences above name fm's files and addresses (preset: ilo = 0x10000, ihi = PSnpI / N_img_asan's GLOBALS_TOP). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -57,7 +57,7 @@ Fixpoint pf_args_slack (ws : list Z) (args : list pf_arg) : Prop :=
   | _ :: _, [] => False
   end.
 
-(* pf_family (FMsnprintfShared.v:92) refined by where the format lives and by that slack.
+(* pf_family (FMsnprintfShared.v:95) refined by where the format lives and by that slack.
    ilo / ihi are the image range the caller names; at fm.asan, 0x10000 and sym 0x35000 = 0x5f7000. *)
 Definition pf_family_ro (PK : pf_piece -> Prop) (ilo ihi : Z) : fmt_fam := fun rd rs f ws T =>
   exists (fmt : list Z) (ps : list pf_piece) (args : list pf_arg),

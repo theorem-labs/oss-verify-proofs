@@ -1,11 +1,11 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas bump_big, aq_count and aq_LS, which no proof uses, are taken out. *)
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation FinFun.
 From stdpp Require Import gmap.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import STree Malloc KInv
-  MI_Tree MI_Inv MI_Kit MI_Arith MI_List MI_Geom MI_Ext MI_Pres3 MI_Pres4 MI_WFree2 MI_Cnt MI_WCreate2 MI_WSlot
-  LB_Tables LB_Inv LB_Sum LB_Bound LB_WNtf LB_XferF LB_QM LB_Cnt.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import Malloc KInv MI_Tree MI_Inv MI_Kit MI_Arith MI_List MI_Geom MI_Ext MI_Pres3 MI_Pres4 MI_WFree2 MI_Cnt MI_WCreate2 MI_WSlot LB_Tables LB_Inv LB_Sum LB_Bound LB_WNtf LB_XferF LB_QM LB_Cnt.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -30,9 +30,6 @@ Proof.
   - unfold small_cnt_pick. replace (u <? 4 * small_cnt sc 0) with false by (symmetry; apply Z.ltb_ge; specialize (S0 L9); lia). reflexivity.
   - f_equal. cbn [halve_even]. replace (u <? 4 * med_cnt (Z.land sc 3)) with false by (symmetry; apply Z.ltb_ge; lia). rewrite andb_false_r. reflexivity.
 Qed.
-
-Lemma bump_big size c : 8 <= c -> bump size c = c.
-Proof. intros H. unfold bump. replace (c =? 1) with false by (symmetry; apply Z.eqb_neq; lia). reflexivity. Qed.
 
 Lemma adj_small sc size c : adj sc size c = c \/ adj sc size c <= 5.
 Proof. unfold adj. repeat (destruct (_ && _); [right; lia|]). left. reflexivity. Qed.
@@ -147,10 +144,6 @@ Lemma aq_sum (F F' : aptr * aptr -> Z) :
 Proof.
   intros HF. rewrite (zsum_map_perm _ _ _ aq_gmetas). cbn [map]. rewrite zsum_cons. f_equal. apply zsum_map_ext. intros [x b] Hin. apply HF. exact Hin.
 Qed.
-Lemma aq_count (F F' : aptr * aptr -> bool) :
-  (forall x b, In (x, b) (gmetas stI) -> F' (x, b) = F (x, b)) ->
-  zcount F' (gmetas st') = (if F' (m, p) then 1 else 0) + zcount F (gmetas stI).
-Proof. intros HF. rewrite !zcount_eq_zsum. apply (aq_sum (fun x => if F x then 1 else 0)). intros x b Hin. rewrite (HF x b Hin). reflexivity. Qed.
 
 Lemma aq_gcnt c : gcnt st' c = (if sc =? c then cnt else 0) + gcnt stI c.
 Proof.
@@ -174,10 +167,6 @@ Proof.
   - apply ncarved_dom. intros x. destruct (aptr_eq_dec x m) as [->|NE]; [rewrite HmI; split; [congruence| intros _; exact Hm]|]. rewrite (LKm x NE). tauto.
 Qed.
 
-Lemma aq_LS c : LB_Inv.LS st' BL c = LB_Inv.LS stI BL c.
-Proof.
-  unfold LB_Inv.LS. apply zcount_ext. intros k Hk. destruct (is_blocks _ _ _ IS k Hk) as (x & i & Hs & _). rewrite (aq_slotcls_old (bslot k)); [reflexivity| rewrite Hs; discriminate].
-Qed.
 Lemma aq_MIS c : MIS st' BL c = MIS stI BL c.
 Proof.
   unfold MIS. apply zcount_ext. intros k Hk. destruct (is_blocks _ _ _ IS k Hk) as (x & i & Hs & _). rewrite (aq_slotcls_old (bslot k)); [reflexivity| rewrite Hs; discriminate].

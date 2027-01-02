@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10-30 (a Theorem Labs lane; 2026-10-31 part 3c and the closers, a Theorem Labs lane, for a Theorem Labs lane's cf layer at
    plugin-hostd/fuzz_reply): the image B twin
    (fuzz_reply.asan-ubsan) of lib/A/YGcfInstWalkSigreply.v (a Theorem Labs lane):
@@ -25,7 +26,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 (* The reply image instances first, as the walk files take them. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AGif2reply ImgBaseAG AGif0reply ImgBaseAGS AGif4reply.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.AGif2reply B.ImgBaseAG B.AGif0reply A.ImgBaseAGS B.AGif4reply.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import
 YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0s YO0d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YN3v YI04.
@@ -36,7 +37,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A Require Import CfParamsReply
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AllocG.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YM03.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require CLdepot ErrnoApart MemnormT AGif0n AGif4 ErrnoGS.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require A.CLdepot B.ErrnoApart B.MemnormT B.AGif0n B.AGif4 B.ErrnoGS.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YGcfNames YG01cf YG00cf YG0ncf YG0dcf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require YGcfDIface YGcfErrbSep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require YGcfRmodel.
@@ -48,7 +49,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require YGcfInstAllocTop.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require ReplyUnitFactsB ReplyImg_hoeb ReplyRelroGeoB.
 (* CfInstSec's secondary interfaces and B3LeafCf's refill walk at reply B *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require YGcfInstSecreply YGcfRefillTopreply.
-(* the depot instance (lane F1's YGcfInstDepot, by path) and reply's depot walk row (CfF1) *)
+(* the depot instance (lane F1's YGcfInstDepot, by path) and reply's depot walk row (a Theorem Labs lane) *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require YGcfInstDepot YGcfInstDepotWreply.
 (* the walk tops, used qualified *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require AGhy AGioM MemnormHitG MemnormHitK.
@@ -121,7 +122,7 @@ destruct (proj1 (Forall_forall _ _) FA t Ht) as (_ & [I | (pw & sfx & HP & _)]);
 assert (EW : u_wild (as_universe TfibB) = []) by reflexivity. rewrite EW in HP. destruct HP.
 Qed.
 
-(* The depot field at the instance (YGcfInstDepot.if_depot_cf, YGcfInstDepot.v:202), from reply's image facts and CfF1's
+(* The depot field at the instance (YGcfInstDepot.if_depot_cf, YGcfInstDepot.v:202), from reply's image facts and a Theorem Labs lane's
    depot walk row YGcfInstDepotWreply.depot_spec_a_reply at reply's dhash (uf_dhash_img). *)
 Lemma HDEP_reply : forall Hp, CLdepot.depot_field im_segs ag_depot_put im_tp TfibB (ARXq_cf TfibB IOK Hp) (U_cf TfibB)
   ag_dzone (fun ly a => ag_dzone ly a \/ ag_czone ly a).

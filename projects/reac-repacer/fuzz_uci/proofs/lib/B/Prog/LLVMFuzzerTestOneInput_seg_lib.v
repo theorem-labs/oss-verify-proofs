@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs: the generic helpers of proofs/libreac/fuzz_decode/lib/A/Prog/YC1g.v (st_ok_pi_set_reg, st_ok_pi_region_nth, ew_Eimg_Ereg_nat), YC4b.v (PTR, Bspan, st_ok_region_nth, field_of_region, awr_ok_cons_gen, writable_kept, region_kept_aview, kept_of_frame), LLVMFuzzerTestOneInput_seg_entry.v (val_mem_of_rd32, rdword_of_val_mem, val_mem_moved, garr8_kept, rdword_kept, saved_slot) and LLVMFuzzerTestOneInput_seg_exit_tail.v (t_fp_token, t_journal_io), gathered in one file for reac-repacer/fuzz_uci's image-A walks; the listing is uci_listing over usym (lib/A/Prog/UciPList.v), the sink head the core's AE2k.tfib_sink_head; module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/LLVMFuzzerTestOneInput_seg_lib.v; 8 of its 191 lines of code are new or changed and 5 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* LLVMFuzzerTestOneInput_seg_lib: the helpers every image-B walk of fuzz_uci.asan-ubsan uses with the Pa engine
    (the image-generic lib/A/Prog/PaRun.v, PaShadow.v, PaStep.v, at image B's listing lib/B/Prog/UciPPa.v, UciPImg.v,
    UciPPaLib.v and journal lib/B/Prog/PaJournal.v), apart from any one function: reading a register or a region of a
@@ -27,8 +28,8 @@ From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require Import YCbq YC5d.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require YI16.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.A.Prog Require Import PaRun PaShadow.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import PaJournal UciPSyms UciPList UciPAddr UciPPa
-  UciPPaLib UciPImg.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require Import B.Prog.PaJournal A.Prog.UciPSyms B.Prog.UciPList B.Prog.UciPAddr B.Prog.UciPPa
+  B.Prog.UciPPaLib B.Prog.UciPImg.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".

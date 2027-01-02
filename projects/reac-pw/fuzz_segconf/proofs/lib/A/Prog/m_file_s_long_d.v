@@ -5,8 +5,9 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/B/Prog/LLVMFuzzerTestOneInput_defs.v, with its module paths, module names, addresses and numbers changed; 469 of its 518 lines of code are new or changed and 289 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Prog/LLVMFuzzerTestOneInput_defs.v, with its module paths and module names changed; 199 of its 225 lines of code are new or changed and 492 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Prog/m_file_s_hdra_m.v; 17 of its 47 lines of code are new or changed and 195 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* m_file on fuzz_segconf.asan (image A, 0x85ebc), segment S_MF_LONGP (LONG 0x86110 -> TAIL 0x86cf8; guide
-   MF-CUTS-A.md section 4): the one point the segment is cut at, between its two proof files (the LONGP / KKNOCKP segment lane
+   a working note, not in this delivery, section 4): the one point the segment is cut at, between its two proof files (the LONGP / KKNOCKP segment lane
    of the G2 walk owner's G2).
    LK_CALLP = 0x861e4 (AF_m_file + 0x328), where both arms of the long-line code meet before m_refuse:
      - every byte of the line blank: the blank-skip loop 0x86118-0x86144 runs to the line's end (s11 = s7), `j
@@ -15,7 +16,7 @@
        '[' else cur (`seqz` / `addi -1` / `and`), `sd` to 136(s1) at 0x863d8, `j 0x861e4`.
    LK_CALLPX_stmt states the point with the LONG cut's facts at the LONG state's memory memc and the memory memc' at
    0x861e4, which differs from memc only in the cur slot [s1 + 136, s1 + 144), holding cur'. The model is the long
-   line's m_line (plain mfp_facts.v:572-576 m_line_long): (m_refuse mcc (line + 1) false, cur') with cur' = None
+   line's m_line (plain mfp_facts.v:282-287 m_line_long): (m_refuse mcc (line + 1) false, cur') with cur' = None
    when the first non-blank byte is '[' and cur otherwise.
    m_file_s_long_l.v proves LONG from LK_CALLPX (the loop and its two exits); m_file_s_long.v proves LK_CALLPX from
    TAIL (the m_refuse call, m_file_rf.v) and closes S_MF_LONGP. *)

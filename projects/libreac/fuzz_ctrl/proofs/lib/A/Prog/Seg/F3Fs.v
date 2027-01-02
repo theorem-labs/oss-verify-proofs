@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/A4.v, with its module paths and module names changed; 823 of its 864 lines of code are new or changed and 970 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/F3F.v, with its addresses changed; 244 of its 469 lines of code are new or changed and 639 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* PROVENANCE (lead condition 4). Image A = fuzz_ctrl.asan, libreac v1.9.0:
    pinned (internal path)
    sha256 aac16e1fe72899697a16d67dbff08390c1096be98a2fab183e80ce995135704d (unstripped
@@ -82,8 +83,8 @@
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes ZBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTInv AsanRTFacts PContract MemNorm AsanLift KindBGlue.
@@ -94,7 +95,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import memcmp_c bcmp_
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import SlotModel SlotInv RcAsanFPLib.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require reac_ctrl_identity_fragment_c.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require Import Tac_slot Tac_b5 Tac_fs F1 F2 F3 F3F.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL Require Tac Bytes.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Tk.UL.Tac B.Tk.UL.Bytes.
 (* Last but YK11: StepF's step / finish (evtF goals) shadow the evt engine's. *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import ExecF StepF RngBytes.
 Import ListNotations.
@@ -127,10 +128,10 @@ Qed.
 (* F3.v's Section S (F3.v:43-52), declaration for declaration, so every lemma below discharges over the same
    variables in the same order and the two _verbatim pins can compare whole types. *)
 Section S.
-Context {fx : A.Reusable.YK11.FPState} {LS : A.Reusable.YO09.lib_shape} {rc : A.Reusable.YM05.RunCeil}.
+Context {fx : B.Reusable.YK11.FPState} {LS : A.Reusable.YO09.lib_shape} {rc : B.Reusable.YM05.RunCeil}.
 Variable B : malloc_syms.
-Variable APIf : forall rc : A.Reusable.YM05.RunCeil, AC.AsanAllocAPI AC.ASYMS AsanRTInv.RT.
-Context {SH : A.Reusable.YI16.sink_head} {SK : sink_syms}.
+Variable APIf : forall rc : B.Reusable.YM05.RunCeil, AC.AsanAllocAPI AC.ASYMS AsanRTInv.RT.
+Context {SH : B.Reusable.YI16.sink_head} {SK : sink_syms}.
 Variables ra empty : Z.
 Hypothesis FF : frame_facts B APIf LS SH SK ra empty.
 (* The callee contract, PLAIN, in F3.v's own position (F3.v:52). *)
@@ -276,23 +277,23 @@ Lemma f3_call_post_F :
   forall (RNG : ExecF.footprint) (regs : bvmap 5 word) (mem : word -> option byte)
          (gp tp s0 s3i s4 s5 s6 s8 s9 s10 s11 : word)
          (Fr : bvmap 5 word) (fc : bv 32) (m : word -> option byte) (A f N o S FS : Z) (bs : list byte),
-    A.Reusable.YK11.getr regs 1 = Z_to_bv 64 0x81dfc ->
-    A.Reusable.YK11.getr regs 2 = Z_to_bv 64 S ->
-    A.Reusable.YK11.getr regs 3 = gp ->
-    A.Reusable.YK11.getr regs 4 = tp ->
-    A.Reusable.YK11.getr regs 8 = s0 ->
-    A.Reusable.YK11.getr regs 9 = Z_to_bv 64 A ->
-    A.Reusable.YK11.getr regs 10 = Z_to_bv 64 (fst (ctrlparse N bs)) ->
-    A.Reusable.YK11.getr regs 18 = Z_to_bv 64 N ->
-    A.Reusable.YK11.getr regs 19 = s3i ->
-    A.Reusable.YK11.getr regs 20 = s4 ->
-    A.Reusable.YK11.getr regs 21 = s5 ->
-    A.Reusable.YK11.getr regs 22 = s6 ->
-    A.Reusable.YK11.getr regs 23 = Z_to_bv 64 f ->
-    A.Reusable.YK11.getr regs 24 = s8 ->
-    A.Reusable.YK11.getr regs 25 = s9 ->
-    A.Reusable.YK11.getr regs 26 = s10 ->
-    A.Reusable.YK11.getr regs 27 = s11 ->
+    B.Reusable.YK11.getr regs 1 = Z_to_bv 64 0x81dfc ->
+    B.Reusable.YK11.getr regs 2 = Z_to_bv 64 S ->
+    B.Reusable.YK11.getr regs 3 = gp ->
+    B.Reusable.YK11.getr regs 4 = tp ->
+    B.Reusable.YK11.getr regs 8 = s0 ->
+    B.Reusable.YK11.getr regs 9 = Z_to_bv 64 A ->
+    B.Reusable.YK11.getr regs 10 = Z_to_bv 64 (fst (ctrlparse N bs)) ->
+    B.Reusable.YK11.getr regs 18 = Z_to_bv 64 N ->
+    B.Reusable.YK11.getr regs 19 = s3i ->
+    B.Reusable.YK11.getr regs 20 = s4 ->
+    B.Reusable.YK11.getr regs 21 = s5 ->
+    B.Reusable.YK11.getr regs 22 = s6 ->
+    B.Reusable.YK11.getr regs 23 = Z_to_bv 64 f ->
+    B.Reusable.YK11.getr regs 24 = s8 ->
+    B.Reusable.YK11.getr regs 25 = s9 ->
+    B.Reusable.YK11.getr regs 26 = s10 ->
+    B.Reusable.YK11.getr regs 27 = s11 ->
     munch (reac_ctrl_parse_fp o S ++ fp_w [1%nat] FS ++
            [(shadow_addr (S - REAC_CTRL_PARSE_K), shadow_addr S)]) m mem ->
     wmono rsegs m mem ->
@@ -320,23 +321,23 @@ Proof.
   intros RNG regs mem gp tp s0 s3i s4 s5 s6 s8 s9 s10 s11 Fr fc m A f N o S FS bs
     K1 K2 K3 K4 K8 K9 K10 K18 K19 K20 K21 K22 K23 K24 K25 K26 K27 MU WM ST RW SW AD FPo.
   assert (EM : Regs6ss.mkR_of regs =
-               mkR (A.Reusable.YK11.getr regs 1) (A.Reusable.YK11.getr regs 2) (A.Reusable.YK11.getr regs 3)
-                   (A.Reusable.YK11.getr regs 4) (A.Reusable.YK11.getr regs 5) (A.Reusable.YK11.getr regs 6)
-                   (A.Reusable.YK11.getr regs 7) (A.Reusable.YK11.getr regs 8) (A.Reusable.YK11.getr regs 9)
-                   (A.Reusable.YK11.getr regs 10) (A.Reusable.YK11.getr regs 11) (A.Reusable.YK11.getr regs 12)
-                   (A.Reusable.YK11.getr regs 13) (A.Reusable.YK11.getr regs 14) (A.Reusable.YK11.getr regs 15)
-                   (A.Reusable.YK11.getr regs 16) (A.Reusable.YK11.getr regs 17) (A.Reusable.YK11.getr regs 18)
-                   (A.Reusable.YK11.getr regs 19) (A.Reusable.YK11.getr regs 20) (A.Reusable.YK11.getr regs 21)
-                   (A.Reusable.YK11.getr regs 22) (A.Reusable.YK11.getr regs 23) (A.Reusable.YK11.getr regs 24)
-                   (A.Reusable.YK11.getr regs 25) (A.Reusable.YK11.getr regs 26) (A.Reusable.YK11.getr regs 27)
-                   (A.Reusable.YK11.getr regs 28) (A.Reusable.YK11.getr regs 29) (A.Reusable.YK11.getr regs 30)
-                   (A.Reusable.YK11.getr regs 31)) by reflexivity.
+               mkR (B.Reusable.YK11.getr regs 1) (B.Reusable.YK11.getr regs 2) (B.Reusable.YK11.getr regs 3)
+                   (B.Reusable.YK11.getr regs 4) (B.Reusable.YK11.getr regs 5) (B.Reusable.YK11.getr regs 6)
+                   (B.Reusable.YK11.getr regs 7) (B.Reusable.YK11.getr regs 8) (B.Reusable.YK11.getr regs 9)
+                   (B.Reusable.YK11.getr regs 10) (B.Reusable.YK11.getr regs 11) (B.Reusable.YK11.getr regs 12)
+                   (B.Reusable.YK11.getr regs 13) (B.Reusable.YK11.getr regs 14) (B.Reusable.YK11.getr regs 15)
+                   (B.Reusable.YK11.getr regs 16) (B.Reusable.YK11.getr regs 17) (B.Reusable.YK11.getr regs 18)
+                   (B.Reusable.YK11.getr regs 19) (B.Reusable.YK11.getr regs 20) (B.Reusable.YK11.getr regs 21)
+                   (B.Reusable.YK11.getr regs 22) (B.Reusable.YK11.getr regs 23) (B.Reusable.YK11.getr regs 24)
+                   (B.Reusable.YK11.getr regs 25) (B.Reusable.YK11.getr regs 26) (B.Reusable.YK11.getr regs 27)
+                   (B.Reusable.YK11.getr regs 28) (B.Reusable.YK11.getr regs 29) (B.Reusable.YK11.getr regs 30)
+                   (B.Reusable.YK11.getr regs 31)) by reflexivity.
   apply ExecF.evtF_done.
-  exists (A.Reusable.YK11.getr regs 5), (A.Reusable.YK11.getr regs 6), (A.Reusable.YK11.getr regs 7),
-         (A.Reusable.YK11.getr regs 11), (A.Reusable.YK11.getr regs 12), (A.Reusable.YK11.getr regs 13),
-         (A.Reusable.YK11.getr regs 14), (A.Reusable.YK11.getr regs 15), (A.Reusable.YK11.getr regs 16),
-         (A.Reusable.YK11.getr regs 17), (A.Reusable.YK11.getr regs 28), (A.Reusable.YK11.getr regs 29),
-         (A.Reusable.YK11.getr regs 30), (A.Reusable.YK11.getr regs 31), mem.
+  exists (B.Reusable.YK11.getr regs 5), (B.Reusable.YK11.getr regs 6), (B.Reusable.YK11.getr regs 7),
+         (B.Reusable.YK11.getr regs 11), (B.Reusable.YK11.getr regs 12), (B.Reusable.YK11.getr regs 13),
+         (B.Reusable.YK11.getr regs 14), (B.Reusable.YK11.getr regs 15), (B.Reusable.YK11.getr regs 16),
+         (B.Reusable.YK11.getr regs 17), (B.Reusable.YK11.getr regs 28), (B.Reusable.YK11.getr regs 29),
+         (B.Reusable.YK11.getr regs 30), (B.Reusable.YK11.getr regs 31), mem.
   split.
   { rewrite EM, K1, K2, K3, K4, K8, K9, K10, K18, K19, K20, K21, K22, K23, K24, K25, K26, K27. reflexivity. }
   split; [exact MU|]. split; [exact WM|]. split; [exact ST|]. split; [exact RW|].
@@ -349,23 +350,23 @@ Lemma f3_calln_post_F :
   forall (RNG : ExecF.footprint) (regs : bvmap 5 word) (mem : word -> option byte)
          (gp tp s0 s3i s4 s5 s6 s8 s9 s10 s11 : word)
          (Fr : bvmap 5 word) (fc : bv 32) (m : word -> option byte) (A f N o S FS : Z) (bs : list byte),
-    A.Reusable.YK11.getr regs 1 = Z_to_bv 64 0x81dfc ->
-    A.Reusable.YK11.getr regs 2 = Z_to_bv 64 S ->
-    A.Reusable.YK11.getr regs 3 = gp ->
-    A.Reusable.YK11.getr regs 4 = tp ->
-    A.Reusable.YK11.getr regs 8 = s0 ->
-    A.Reusable.YK11.getr regs 9 = Z_to_bv 64 A ->
-    A.Reusable.YK11.getr regs 10 = Z_to_bv 64 (fst (ctrlparse N bs)) ->
-    A.Reusable.YK11.getr regs 18 = Z_to_bv 64 N ->
-    A.Reusable.YK11.getr regs 19 = s3i ->
-    A.Reusable.YK11.getr regs 20 = s4 ->
-    A.Reusable.YK11.getr regs 21 = s5 ->
-    A.Reusable.YK11.getr regs 22 = s6 ->
-    A.Reusable.YK11.getr regs 23 = Z_to_bv 64 f ->
-    A.Reusable.YK11.getr regs 24 = s8 ->
-    A.Reusable.YK11.getr regs 25 = s9 ->
-    A.Reusable.YK11.getr regs 26 = s10 ->
-    A.Reusable.YK11.getr regs 27 = s11 ->
+    B.Reusable.YK11.getr regs 1 = Z_to_bv 64 0x81dfc ->
+    B.Reusable.YK11.getr regs 2 = Z_to_bv 64 S ->
+    B.Reusable.YK11.getr regs 3 = gp ->
+    B.Reusable.YK11.getr regs 4 = tp ->
+    B.Reusable.YK11.getr regs 8 = s0 ->
+    B.Reusable.YK11.getr regs 9 = Z_to_bv 64 A ->
+    B.Reusable.YK11.getr regs 10 = Z_to_bv 64 (fst (ctrlparse N bs)) ->
+    B.Reusable.YK11.getr regs 18 = Z_to_bv 64 N ->
+    B.Reusable.YK11.getr regs 19 = s3i ->
+    B.Reusable.YK11.getr regs 20 = s4 ->
+    B.Reusable.YK11.getr regs 21 = s5 ->
+    B.Reusable.YK11.getr regs 22 = s6 ->
+    B.Reusable.YK11.getr regs 23 = Z_to_bv 64 f ->
+    B.Reusable.YK11.getr regs 24 = s8 ->
+    B.Reusable.YK11.getr regs 25 = s9 ->
+    B.Reusable.YK11.getr regs 26 = s10 ->
+    B.Reusable.YK11.getr regs 27 = s11 ->
     munch (reac_ctrl_parse_fp o S ++ fp_w [1%nat] FS ++
            [(shadow_addr (S - REAC_CTRL_PARSE_K), shadow_addr S)]) m mem ->
     wmono rsegs m mem ->
@@ -393,23 +394,23 @@ Proof.
   intros RNG regs mem gp tp s0 s3i s4 s5 s6 s8 s9 s10 s11 Fr fc m A f N o S FS bs
     K1 K2 K3 K4 K8 K9 K10 K18 K19 K20 K21 K22 K23 K24 K25 K26 K27 MU WM RO ST RW SW AD STF CLS.
   assert (EM : Regs6ss.mkR_of regs =
-               mkR (A.Reusable.YK11.getr regs 1) (A.Reusable.YK11.getr regs 2) (A.Reusable.YK11.getr regs 3)
-                   (A.Reusable.YK11.getr regs 4) (A.Reusable.YK11.getr regs 5) (A.Reusable.YK11.getr regs 6)
-                   (A.Reusable.YK11.getr regs 7) (A.Reusable.YK11.getr regs 8) (A.Reusable.YK11.getr regs 9)
-                   (A.Reusable.YK11.getr regs 10) (A.Reusable.YK11.getr regs 11) (A.Reusable.YK11.getr regs 12)
-                   (A.Reusable.YK11.getr regs 13) (A.Reusable.YK11.getr regs 14) (A.Reusable.YK11.getr regs 15)
-                   (A.Reusable.YK11.getr regs 16) (A.Reusable.YK11.getr regs 17) (A.Reusable.YK11.getr regs 18)
-                   (A.Reusable.YK11.getr regs 19) (A.Reusable.YK11.getr regs 20) (A.Reusable.YK11.getr regs 21)
-                   (A.Reusable.YK11.getr regs 22) (A.Reusable.YK11.getr regs 23) (A.Reusable.YK11.getr regs 24)
-                   (A.Reusable.YK11.getr regs 25) (A.Reusable.YK11.getr regs 26) (A.Reusable.YK11.getr regs 27)
-                   (A.Reusable.YK11.getr regs 28) (A.Reusable.YK11.getr regs 29) (A.Reusable.YK11.getr regs 30)
-                   (A.Reusable.YK11.getr regs 31)) by reflexivity.
+               mkR (B.Reusable.YK11.getr regs 1) (B.Reusable.YK11.getr regs 2) (B.Reusable.YK11.getr regs 3)
+                   (B.Reusable.YK11.getr regs 4) (B.Reusable.YK11.getr regs 5) (B.Reusable.YK11.getr regs 6)
+                   (B.Reusable.YK11.getr regs 7) (B.Reusable.YK11.getr regs 8) (B.Reusable.YK11.getr regs 9)
+                   (B.Reusable.YK11.getr regs 10) (B.Reusable.YK11.getr regs 11) (B.Reusable.YK11.getr regs 12)
+                   (B.Reusable.YK11.getr regs 13) (B.Reusable.YK11.getr regs 14) (B.Reusable.YK11.getr regs 15)
+                   (B.Reusable.YK11.getr regs 16) (B.Reusable.YK11.getr regs 17) (B.Reusable.YK11.getr regs 18)
+                   (B.Reusable.YK11.getr regs 19) (B.Reusable.YK11.getr regs 20) (B.Reusable.YK11.getr regs 21)
+                   (B.Reusable.YK11.getr regs 22) (B.Reusable.YK11.getr regs 23) (B.Reusable.YK11.getr regs 24)
+                   (B.Reusable.YK11.getr regs 25) (B.Reusable.YK11.getr regs 26) (B.Reusable.YK11.getr regs 27)
+                   (B.Reusable.YK11.getr regs 28) (B.Reusable.YK11.getr regs 29) (B.Reusable.YK11.getr regs 30)
+                   (B.Reusable.YK11.getr regs 31)) by reflexivity.
   apply ExecF.evtF_done.
-  exists (A.Reusable.YK11.getr regs 5), (A.Reusable.YK11.getr regs 6), (A.Reusable.YK11.getr regs 7),
-         (A.Reusable.YK11.getr regs 11), (A.Reusable.YK11.getr regs 12), (A.Reusable.YK11.getr regs 13),
-         (A.Reusable.YK11.getr regs 14), (A.Reusable.YK11.getr regs 15), (A.Reusable.YK11.getr regs 16),
-         (A.Reusable.YK11.getr regs 17), (A.Reusable.YK11.getr regs 28), (A.Reusable.YK11.getr regs 29),
-         (A.Reusable.YK11.getr regs 30), (A.Reusable.YK11.getr regs 31), mem.
+  exists (B.Reusable.YK11.getr regs 5), (B.Reusable.YK11.getr regs 6), (B.Reusable.YK11.getr regs 7),
+         (B.Reusable.YK11.getr regs 11), (B.Reusable.YK11.getr regs 12), (B.Reusable.YK11.getr regs 13),
+         (B.Reusable.YK11.getr regs 14), (B.Reusable.YK11.getr regs 15), (B.Reusable.YK11.getr regs 16),
+         (B.Reusable.YK11.getr regs 17), (B.Reusable.YK11.getr regs 28), (B.Reusable.YK11.getr regs 29),
+         (B.Reusable.YK11.getr regs 30), (B.Reusable.YK11.getr regs 31), mem.
   split.
   { rewrite EM, K1, K2, K3, K4, K8, K9, K10, K18, K19, K20, K21, K22, K23, K24, K25, K26, K27. reflexivity. }
   split; [exact MU|]. split; [exact WM|]. split; [exact RO|]. split; [exact ST|]. split; [exact RW|].

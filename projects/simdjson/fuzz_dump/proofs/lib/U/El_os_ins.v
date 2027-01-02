@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Specs Run.
@@ -10,7 +11,7 @@ From OSSVerify.Proofs.simdjson.fuzz_dump.lib.Spec Require Import Prelim Monad Pr
 From OSSVerify.Proofs.simdjson.fuzz_dump.lib.U Require Export Layout.
 From OSSVerify.Proofs.simdjson.fuzz_dump.lib.P Require Import Str_tac Startup_glue.
 From OSSVerify.Proofs.simdjson.fuzz_dump.lib.U Require Import F_memcmp Pj_steps Pj_loc_defs Pj_loc_kit Pj_loc_get Pj_os_defs Pj_os_kit.
-From OSSVerify.Proofs.simdjson.fuzz_dump.lib.U Require Import Printf_lib Printf_mlib F_printf_iface El_fmt_facts.
+From OSSVerify.Proofs.simdjson.fuzz_dump.lib Require Import U.Printf_lib P.Printf_mlib U.F_printf_iface P.El_fmt_facts.
 From OSSVerify.Proofs.simdjson.fuzz_dump.lib.U Require Import El_os_defs El_ins_iface El_os_xsputn El_os_pad El_os_put El_np_wgi El_np_int.
 From OSSVerify.simdjson.fuzz_dump.images Require Import Ubsan.
 From OSSVerify.Proofs.simdjson.fuzz_dump.lib.Lib Require Import StoreFast.

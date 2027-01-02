@@ -11,6 +11,7 @@
    proofs/cgif/cgif_file_fuzzer/lib/A/ACh1.v..ACh8.v, AChc.v and ACke.v (cgif_close's segment chain
    and its program-callee steps) with the class-1 frame and inline-check steps of A/ACk1.v (cgif_newgif). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -20,16 +21,16 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01 YP0i YCbn.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN3v YI04 YI09 YI08 YI0n YI0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d YCbq.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaRun PaShadow CmdSyms CmdList CmdPa.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-PaJournal CmdPaLib PaLibG PaLibH PaSB PaDenot PaLibF PaCallRun.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdBase.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaRun A.Prog.PaShadow B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+A.Prog.PaJournal B.Prog.CmdPaLib B.Prog.PaLibG B.Prog.PaLibH A.Prog.PaSB A.Prog.PaDenot B.Prog.PaLibF B.Prog.PaCallRun.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.CmdBase.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YI16 YE00 YI00 YC5d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaCall.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YM05.
@@ -179,7 +180,7 @@ Variable B : asyms.
 Variable MT : ameter_ops.
 #[local] Notation RLO := CMD_RLO.
 #[local] Notation RHI := CMD_RHI.
-(* the walk hypotheses (a Theorem Labs lane's RULING-STMT.md §1) *)
+(* the walk hypotheses (a Theorem Labs lane's working note, not in this delivery, §1) *)
 Hypothesis LAWS : AR_laws SEGS B.
 Hypothesis MTL : ameter_laws MT.
 (* the read-only range facts *)
@@ -187,13 +188,13 @@ Hypothesis RELRO_IMG : forall a, RLO <= a < RHI -> in_img SEGS a.
 Context {RO : ro_below_ofl SEGS RLO RHI}.
 (* the callee statement *)
 Hypothesis RCL : forall fx0 : YK11.FPState, @trec_clear_spec fx0 rc SK PI B MT.
-(* the per-binary record (RULING-STMT.md §1 HB), which a Theorem Labs lane's cmd_addressable_chk (CmdRecBase.v) takes, and the
+(* the per-binary record (a working note, not in this delivery, §1 HB), which a Theorem Labs lane's cmd_addressable_chk (CmdRecBase.v) takes, and the
    image facts (CmdRecBase.v cmd_img_facts) *)
 Hypothesis HB : YF0m.CmdBSyms B.
 Hypothesis IMG : cmd_img_facts SEGS B.
 (* a Theorem Labs lane's per-binary record fact cmd_prog_unowned (CmdRecImg.v) *)
 Let cmd_prog_unowned := CmdRecImg.cmd_prog_unowned SEGS B LAWS HB IMG.
-(* the program statics' writability (RULING-STMT.md §2 PRW, for cmd_PG; send_message.v's sm_P0 gives it) *)
+(* the program statics' writability (a working note, not in this delivery, §2 PRW, for cmd_PG; send_message.v's sm_P0 gives it) *)
 Hypothesis cmd_prog_writable : forall ly S W mem md a, AR SEGS B ly S W mem md -> inFP cmd_PG a ->
 writable_at SEGS (mrestrict (w_H W) mem) a.
 (* narrow per-binary facts this segment adds (a Theorem Labs lane's names; a Theorem Labs lane's cmd_sig_prog, CmdBSyms's ts_prog

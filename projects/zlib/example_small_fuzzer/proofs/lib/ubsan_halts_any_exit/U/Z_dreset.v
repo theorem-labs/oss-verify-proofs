@@ -1,16 +1,23 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: files of asan_halts_any_exit are loaded in place of their namesakes in
+   plain_halts_any_exit and ubsan_halts_any_exit; some files that nothing here uses are no longer loaded; the faster
+   step tactics of asan_halts_any_exit/Lib/WalkFast.v are loaded; comments are brought up to date. *)
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.Contracts.Adler Require Ubsan.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.P Require Import Z_kit.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U Require Import Zlib_iface Z_dview Z_drep Z_dkit Z_trees_iface Z_adler32 F_memset Z_dinit_kit Z_ukit.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Z Require ZIface DeflateState.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Z Require DeflateLz.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Z Require DeflateLz Deflate RefDeflateInitLib FillWinModel.
-Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Z.ZIface OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Z.DeflateState OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Z.DeflateLz.Trees OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Z.DeflateLz OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Z.Deflate OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Z.RefDeflateInitLib OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Z.FillWinModel.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require Import Tac Image Arr.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.P Require Import Z_kit.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U Require Import Zlib_iface Z_dview Z_drep Z_dkit Z_trees_iface F_memset Z_dinit_kit Z_ukit.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require ZIface.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require DeflateState.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require DeflateLz.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require DeflateLz Deflate RefDeflateInitLib
+  FillWinModel.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib Require Import asan_halts_any_exit.Lib.WalkFast.
+Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.ZIface OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.DeflateState OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.Trees OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.DeflateLz OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.Deflate OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.RefDeflateInitLib OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.FillWinModel.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -110,7 +117,7 @@ Section RESET.
     pose proof (munch_refl [(lo, bv_unsigned sp); (dl_S L, dl_S L + 112); (dl_As L, dl_As L + 212)] m) as MUf.
     unfold Z_DRESETKEEP.
     carve_frame 32%nat STK.
-    zstep. zstep. zstep. zstep. zstep. (* 1.4 UBSan: + sd s2,0(sp) *)
+    zstep. zstep. zstep. zstep. zstep. (* 1.4 UBSan: sd s2,0(sp) *)
     zstep. zstep. if_false. zstep. al8m (dl_S L). zstep. if_false.
     zstep. zstep. if_false. zstep. zstep. if_false.
     zstep. zstep. if_false. zstep. al8m (dl_As L). zstep. if_false.
@@ -145,7 +152,7 @@ Section RESET.
     zs. zs. zstep.
     remember (wz (bv_unsigned sp + -32)) as spw eqn:Espw.
     lazymatch goal with |- evt ?segs _ (MS _ _ _ _ _ ?mm _) =>
-      eapply evt_cut; [eapply (adler32_null_spec lo) with (adler := 0) (len := 0); [lia| lia| lia| eassumption| rewrite E32; exact STK| rewrite E32; unfold ADLER32_FRAME; lia] | post_call segs mm] end.
+      eapply evt_cut; [eapply (Ubsan.adler32_null_spec lo) with (adler := 0) (len := 0); [lia| lia| lia| eassumption| rewrite E32; exact STK| rewrite E32; unfold Ubsan.ADLER32_FRAME; lia] | post_call segs mm] end.
    
     lazymatch goal with H : stk usegs _ lo (bv_unsigned spw) |- _ => rewrite E32 in H; rename H into STK' end.
     subst spw.
@@ -247,7 +254,7 @@ Section RESET.
     pose proof (munch_refl [(lo, bv_unsigned sp)] m) as MUf.
     unfold Z_DRESET.
     carve_frame 32%nat STK.
-    zstep. zstep. zstep. zstep. zstep. zstep. zstep. (* 1.4 UBSan: + sd s2,0(sp) *)
+    zstep. zstep. zstep. zstep. zstep. zstep. zstep. (* 1.4 UBSan: sd s2,0(sp) *)
     lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mm _) => assert (ST0 : DSTi mm L s) by
       (apply (DSTi_agree m mm); [exact ST| eapply ag_blocks_munch; [exact LAY| exact MUf| exact WM| | | | |]; cbn [disjoint_from]; slia]) end.
     clear MUf ST.
@@ -302,7 +309,7 @@ Section RESET.
     merge44 GA 31%nat.
     zs.
     split8 GA 31%nat.
-    zs. zs. zs. zs. zs. zs. (* 1.4 UBSan: + ld s2 *)
+    zs. zs. zs. zs. zs. zs. (* 1.4 UBSan: ld s2 *)
     release_frame FR STK (bv_unsigned sp).
     apply evt_done. unfold dreset_post. do 15 eexists. eexists.
     split; [reflexivity|]. split; [exact MU|]. split; [exact WM|].

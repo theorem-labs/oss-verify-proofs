@@ -9,6 +9,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Prog/ReaderKB.v, with its module paths and module names changed; 211 of its 235 lines of code are new or changed and 512 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/A/FMrt_lift.v, with its module paths and module names changed; 343 of its 396 lines of code are new or changed and 182 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/RT_pf_shU.v (a working branch); relocated to libreac/fuzz_disco.asan-ubsan by reloc.py (target disco-Y): module paths changed; 3 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan-ubsan, symbol + offset; table: this file's rows in provenance/evidence/g9-gxa/g9tool/g9-table-disco-Y.tsv); names: A-core -> Y-core (lib.Reusable): AB1v->YB1v, AE2y->YE2y, AF0m->YF0m, AF0x->YF0x, AFl3->YFl3; YImgTop zify_pre_hook added after the last Require. *)
 (* ASan's printf_common at fuzz_manifest.asan in the shared contracts' form: sh_apcommon_realizesUz (FMsnprintfSx.v)
    for printf_common's family RT_pf_sh.FF_pcom, from the relocated Bz walk (RT_pf_bz.v pcom_call). The grammar part
@@ -36,13 +37,13 @@ From OSSVerify.Proofs.libreac.fuzz_disco.lib.Reusable Require YE2y YFl3.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.B Require FMbz_str FMbz_bridge FMbz_clean FMrt_pre.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.B Require RT_pf_Tbl RT_pf_bz RT_pf_sh.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.ImageA.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.MState.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Exec.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Mem.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Frame.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Cells.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Step.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A.Shadow.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.MState.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Exec.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Mem.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Frame.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Cells.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Step.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.A.Shadow.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A.R_m2s.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A.I_consts.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A.I_qck.
@@ -64,13 +65,13 @@ Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
 Module BzI := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.ImageA.
-Module BzMS := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.MState.
-Module BzE := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Exec.
-Module BzM := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Mem.
-Module BzF := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Frame.
-Module BzC := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Cells.
-Module BzS := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Step.
-Module BzSh := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A.Shadow.
+Module BzMS := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.MState.
+Module BzE := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Exec.
+Module BzM := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Mem.
+Module BzF := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Frame.
+Module BzC := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Cells.
+Module BzS := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Step.
+Module BzSh := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.A.Shadow.
 Module BzR := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A.R_m2s.
 Module BzK := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A.I_consts.
 Module BzQ := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A.I_qck.

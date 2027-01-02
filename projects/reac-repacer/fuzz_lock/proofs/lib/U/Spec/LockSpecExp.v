@@ -1,12 +1,11 @@
 (* Pure facts for the walk of the harness's own reading of the lock, [expected] of fuzz_lock.c:78-118
    (inlined in check_lookup, fuzz_lock.ubsan 0x12ebc-0x1317c): its line loop is [lk], its nf < 3 field
    loop and [number] give [line_val], its [standard] is [std_period], and its (n - 1) >> 16 test is n <= 65536.
-   UBSan copy: the lemmas of lib/Spec/LockSpecExp.v (the plain image's walk), with its imports
-   pointed at lib/U/Spec, so the UBSan walks import only lib/U files.
+   UBSan copy: the lemmas of lib/Spec/LockSpecExp.v (the plain image's walk).
    Written by Theorem Labs. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Spec Require Import StrFun LockSpec.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Spec Require Import StrFun LockSpec.
 Import ListNotations.
 Open Scope Z_scope.
 

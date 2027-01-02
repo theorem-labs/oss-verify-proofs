@@ -11,6 +11,7 @@
      di_stack_cf, with their premises DMrcCf.img_cover_preset, YF0m.ts_tsd, PresetImg_fqconst.FQ_CONST_B and [QB_BYTES_B];
    - REC_LE: YGcfInstDrainTopRh.rec_le_preset.
    rule 24: no function proved (kind: interface-instance discharge at one image). *)
+(* Modified by Theorem Labs, 2026-12: one command that only wrote text is taken out. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YGcfRehidePost.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
@@ -72,4 +73,3 @@ apply (YGcfInstDrainTopRh.ds_drain_rh_cf YD2l.TfibB IOK_B Hp).
 Qed.
 
 End B.
-Print Assumptions ds_drain_rh_cf_B.

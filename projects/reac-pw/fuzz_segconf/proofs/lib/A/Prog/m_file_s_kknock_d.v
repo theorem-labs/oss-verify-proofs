@@ -40,7 +40,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Prog/m_file_s_kmod_a.v, with its module paths and module names changed; 18 of its 42 lines of code are new or changed and 462 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* m_file on fuzz_segconf.asan (image A, 0x85ebc), segment S_MF_KKNOCKP (KKNOCK 0x86b20 -> KDONE 0x86cd0; guide
-   MF-CUTS-A.md sections 2 and 4): the two points the segment is cut at after its ieq "knock" call (0x86b30), between
+   a working note, not in this delivery, sections 2 and 4): the two points the segment is cut at after its ieq "knock" call (0x86b30), between
    its proof files (the LONGP / KKNOCKP segment lane of the G2 walk owner's G2).
    - KK_HIT = 0x86b38 (AF_m_file + 0xc7c), ieq returned 1 (`beqz a0` at 0x86b34 not taken): the key is "knock".
      0x86b38-0x86b88 read n_kept (40(s1) = &c->n_kept, load4 check 0x86b44), s5 = c (128(s1)), s6 = s8 = line + 1,

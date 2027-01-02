@@ -122,7 +122,7 @@ in_img SEGS a /\ ~ Exists (in_zr a) (as_owned_static B).
 Hypothesis HROMO : rom_out SEGS B (G_RR B RG).
 Hypothesis MLAW : ameter_laws MT.
 (* the live-state meter does not see the fake frame: its seat and its release are set_fs steps (W8's ruling, the
-   lead's KF-COUNT #4: the ablocks form is false at the count meter) *)
+   lead's Theorem Labs lane #4: the ablocks form is false at the count meter) *)
 Hypothesis MO_FR : forall s f, mo_le MT s (set_fs f s) 0.
 (* the runtime entries relay_remove calls, at their SIGMA pcs (W_sites.v / the donor's YG0d.v / W_journal.v) *)
 Hypothesis ALOCK : alock_realizes_x B ARx (SIGMA WS_pthread_mutex_lock).
@@ -156,9 +156,9 @@ apply (rr_all B PST ARx MT RP MMAX RG CTX_AFREE).
 - eapply W_rr_match.rr_match; eassumption.
 - eapply W_rr_tail.rr_tail; eassumption.
 Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): THE WALK AT A WORLD RELATION R.  The segments' R statements give
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): THE WALK AT A WORLD RELATION R.  The segments' R statements give
    W_contract_xR_relay.rr_spec_xR (a Theorem Labs lane's) by W_rr_all.rr_all_xR; MATCH is W_rr_match.rr_match_xR over the hops.
-   The pieces (G8-SPLIT.md sha256 c3dda82fe6c5; internal record): PRO / SCAN / SCANS and hop GE are a Theorem Labs lane's rr_pro_xR / rr_scan_xR / rr_scans_xR /
+   The pieces (a working note, not in this delivery, sha256 c3dda82fe6c5; internal record): PRO / SCAN / SCANS and hop GE are a Theorem Labs lane's rr_pro_xR / rr_scan_xR / rr_scans_xR /
    rr_m_ge_xR (GE's own premises GSE_R / R_IMG); TAIL and hops DRAIN / FREE are a Theorem Labs lane's rr_tail_xR,
    rr_m_drain_xR (its premise DRAIN_R) and rr_m_free_xR (the crew's free
    rules at R, AFREE_R / AFREEN_R .. RO, RO_ARx); hop CPY is a Theorem Labs lane's rr_m_cpy_xR.  The

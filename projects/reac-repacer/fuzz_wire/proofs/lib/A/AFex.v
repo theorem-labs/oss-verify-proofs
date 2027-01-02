@@ -5,6 +5,11 @@
 (* Modified by Theorem Labs, 2026-10: EV_MAX raised to 11776 in lib/Reusable/YG00.v, as in omx-clap-core/fuzz_manifest's copy of this file; primary-region offset bounds use kFreeArrayOffset instead of 2 ^ 31. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/A/AFex.v (donor image sha256 61768cf4739b), with its module paths changed, A/AB1v imported for A/AWalkFw0, names TfibSyms -> WireSyms and its addresses moved to reac-repacer/fuzz_wire's ASan build; the statements of batch_geom and ext_zone (bounded by kFreeArrayOffset), the tactic zget, the kFreeArrayOffset proof steps and the image-bound proof steps, which do not unfold YImgTop.IMG_LO / IMG_TOP (this unit's lib/Reusable/YImgTop.v makes them parsing-only notations for numbers), taken from proofs/libreac/fuzz_grant/lib/A/AFex.v; the start-up zero-shadow case checks every range of Tfib_zero_shadow by one computed forallb instead of a case split over its ranges. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -82,7 +87,7 @@ Hypothesis TB : WireSyms B.
 Variables (ly : alayout) (S : astate) (rd rd' : reader).
 Hypothesis M : ARm B ly S rd.
 (* The depot is not empty: k is an allocated chunk, so a malloc ran before this free, and every malloc stores its stack
-   trace by StackDepotPut (malloc_context_size = 30, cell 0x9f23c). With M's depot_ok, depot_ok_mapped (YG0n.v:252) then
+   trace by StackDepotPut (malloc_context_size = 30, cell 0x9f23c). With M's depot_ok, depot_ok_mapped (YG0n.v:256) then
    gives ly_NB ly <> 0 /\ ly_SB ly <> 0 (HNS below): the blocks this walk reads and writes are mapped. *)
 Hypothesis HND : st_depot S <> [].
 Variables (k : chunk) (b : batch) (initr : list batch) (hb1 : Z).
@@ -154,7 +159,8 @@ Proof. unfold sd, depot_after, s1. destruct (z =? 0); cbn [st_depot set_depot se
 [exact HND | intros E; apply app_eq_nil in E; destruct E as [_ E]; discriminate]. Qed.
 Lemma S'_depot_ne : st_depot S' <> [].
 Proof. rewrite S'_depot. exact sd_depot_ne. Qed.
-(* abudget (YG0n.v:686-688) adds depot_abytes (YG0n.v:470; 9 MiB once the depot holds a trace): S and S' both hold one (HND). *)
+(* abudget (YG0n.v:712-714) adds depot_abytes (YG0n.v:479; 9 MiB once the depot holds a trace): S and S' both hold one
+   (HND). *)
 Lemma S'_abytes : depot_abytes S' = depot_abytes S.
 Proof. unfold depot_abytes. pose proof S'_depot_ne as E1. pose proof HND as E2.
 destruct (st_depot S'); [exfalso; exact (E1 eq_refl)|]. destruct (st_depot S); [exfalso; exact (E2 eq_refl) | reflexivity]. Qed.
@@ -360,6 +366,8 @@ apply (zone3_intro ly (ck_base B ly x) (ck_extent x) IMG ltac:(clear - G5 G8 Q1;
 apply zdisjoint_of_pointwise; [clear - G5 G8 Q1; lia | exact (proj1 (proj2 (lo_img _ LO))) |].
 intros y Hy. exact (proj1 (chunk_apart B ly S rd x y M Hx Hy)).
 Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma HIGH : kHighMemBeg <= ly_prim ly /\ ly_prim ly + kPrimResvSize <= ASAN_CEIL /\ zone3 (ly_Q ly) kPtrArrayResv /\ ly_Q ly + kPtrArrayResv <= ASAN_CEIL /\
 zone3 T kThreadObjSize /\ T + kThreadObjSize <= ASAN_CEIL /\ zone3 (ly_F ly) kFakeStackSize /\ ly_F ly + kFakeStackSize <= ASAN_CEIL /\
 zone3 (fst (nb_ext ly)) (snd (nb_ext ly)) /\ fst (nb_ext ly) + snd (nb_ext ly) <= ASAN_CEIL /\ zone3 (fst (sb_ext ly)) (snd (sb_ext ly)) /\ fst (sb_ext ly) + snd (sb_ext ly) <= ASAN_CEIL /\

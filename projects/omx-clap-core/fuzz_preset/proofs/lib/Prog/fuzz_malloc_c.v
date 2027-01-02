@@ -52,7 +52,7 @@ Definition fuzz_malloc_contract : Prop :=
          (* g_ran_out keeps its value on every arm: its one store (0x15548 sb a1, 0(s1), a1 = 1) is inside refused()
             (0x15510-0x15548), which runs only after a NULL from libc malloc (0x154b0 beqz a0) or on TOOBIG (0x154a4);
             the precondition rf_room F b (n + 16) at line 41 makes libc malloc return non-NULL (malloc_contract_r,
-            lib/Contract.v:170 res <> 0), and n + 16 <= 2 ^ 30 excludes TOOBIG. *)
+            lib/Contract.v:179 res <> 0), and n + 16 <= 2 ^ 30 excludes TOOBIG. *)
          mbyte segs mem' G_RAN_OUT = mbyte segs mem G_RAN_OUT /\
          ( (cnt = fail /\ res = 0 /\ L' = L /\ A' = A /\ md' = md /\ rf_ok F A' b /\
             writes_only B (fun a => alloc_statics a \/ bv_unsigned (getr regs 2) - (ALLOC_STACK + 32) <= a < bv_unsigned (getr regs 2)) mem mem' /\

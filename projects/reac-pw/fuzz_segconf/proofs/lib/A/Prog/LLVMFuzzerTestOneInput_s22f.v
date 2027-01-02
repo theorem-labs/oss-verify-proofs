@@ -42,8 +42,8 @@
    walk of the test harness's entry function LLVMFuzzerTestOneInput (0x84d34), file group _s22f: the continue
    join 0x859c4 .. 0x859f8, the statement s22_p6_stmt of LLVMFuzzerTestOneInput_s22k.v.
 
-   proves function LLVMFuzzerTestOneInput (reuse search: origin/main origin/ossv/recipes
-   origin/ossv/candidates origin/release/pau-projects-recipes / the stream's proof index
+   proves function LLVMFuzzerTestOneInput (reuse search: origin/main
+   working branches / the stream's proof index
    LLVMFuzzerTestOneInput + four-ref git grep; checker (fresh, read-only): CONFIRM; none: written new)
 
    THE FORM: plugin-hostd/fuzz_command's lib/A/Prog/LLVMFuzzerTestOneInput_s42.v (two seeds inside one function,

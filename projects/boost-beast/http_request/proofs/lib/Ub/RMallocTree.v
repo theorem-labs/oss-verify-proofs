@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 From OSSVerify.Proofs.boost_beast.http_request.lib.Common Require KReplay.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -321,7 +322,7 @@ Qed.
 (* Rule 26i/12k retable.  The old [rauxv_list] named TEN pairs starting at
    AT_PHDR with a literal [0;0] terminator, i.e. the pre-#38 auxv vector, and
    [rauxv_ok] bounded it with [av + 160].  Both compiled on the #38 image
-   (Ref/RMallocTree.v is kernel-OK in a farm round) because
+   (Ref/RMallocTree.v is kernel-OK in a build-cluster round) because
    nothing reached had yet to INSTANTIATE the existential - 26i's class is
    unsatisfiable, not ill-typed.  The instantiation site is RefTop.v:230-248,
    which has never been reached.

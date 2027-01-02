@@ -26,7 +26,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.Lib Require Mem Cells Step 
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.Reloc Require Import RStep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.G Require G_pad G_pop_arg.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.GX Require G_printf_core_common G_vfprintf_snf.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import RT_IImgA FMsnprintfShared FMgxaSeamBase.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.RT_IImgA A.FMsnprintfShared B.FMgxaSeamBase.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
@@ -158,7 +158,7 @@ cbn [Arr.u64s]. destruct i as [|i]; cbn [nth].
   replace (8 * S i + k - 8)%nat with (8 * i + k)%nat by lia. cbn [length] in Hi. apply IH; lia.
 Qed.
 
-(* the pairing port-reply's snf_spill_ok and the SRr-side callers meet through: GXA's slot
+(* the pairing a Theorem Labs lane's snf_spill_ok and the SRr-side callers meet through: GXA's slot
    predicate over the plain byte model versus the shared contract's word reader.
    Instance at the vsnprintf geometry: VA = S - 40, ws = map (argZ regs) [3;4;5;6;7] ++ xs. *)
 Lemma va_area_words_at_iff : forall H mem (VA : Z) (ws : list Z),

@@ -6,13 +6,14 @@
 (* Modified by Theorem Labs, 2026-10: cgif_file's ff_lib_shape is replaced by this unit's decode_shape (patches/B_YD1q.v.patch), so its lemmas ff_unl_has_nil and ff_libk_has_nil are dropped, as a Theorem Labs lane dropped them from grant's A/AD1q.v; nothing else uses them. *)
 (* Modified by Theorem Labs, 2026-10: YC5d and YCbq are Required from lib/Reusable: the lib/B copies were the Reusable files' text under lib.B (so lib/B had a second ameter_ops type beside the statement's), and they are deleted. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed drv_mainX_stmt, tfib_srealizesX_of_main, tfib_srealizesXP, tfib_srealizesXF, tfib_srealizesX). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.libreac.fuzz_decode.images Require Import AsanUbsan.
-From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YK11 YK15 YK18 YK0c YK0e YG0f YG00 YG01 YG0n YG0d YK04 YA0i YA0n YI16. From OSSVerify.Proofs.libreac.fuzz_decode.lib.B Require Import YK09 YA0c YA0e YA01 YA02 YB12 YB1h YB01r YB1n. From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YCbq YC5d. From OSSVerify.Proofs.libreac.fuzz_decode.lib.B Require Import YCbp YCfn.
+From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YK11 YK15 YK18 YK0c YK0e YG0f YG00 YG01 YG0n YG0d YK04 YA0i YA0n YI16. From OSSVerify.Proofs.libreac.fuzz_decode.lib Require Import Reusable.YK09 B.YA0c B.YA0e B.YA01 B.YA02 B.YB12 B.YB1h B.YB01r B.YB1n. From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YCbq YC5d. From OSSVerify.Proofs.libreac.fuzz_decode.lib.B Require Import YCbp YCfn.
 
 
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YO05 YO09 YO06 YO01.

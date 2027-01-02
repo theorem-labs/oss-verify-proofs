@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma term_ok_CODES, which no proof uses, is taken out. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import
   Prog ZIface InflateState Inftrees InflateFast InflateArms Inflate InflateGarbBase.
@@ -76,14 +77,6 @@ Proof.
     apply Z.leb_le in K1. apply Z.leb_le in K2. apply Z.leb_le in K3. apply Z.leb_le in K4. lia.
   - right. apply andb_prop in K as [K K3]. apply andb_prop in K as [K1 K2].
     apply Bool.negb_true_iff in K1. apply Z.eqb_neq in K1. apply Z.eqb_eq in K2. apply Z.eqb_eq in K3. lia.
-Qed.
-
-Lemma term_ok_CODES : forall maxb e, term_ok CODES maxb e = true ->
-  1 <= code_bits e <= maxb /\ (code_op e = 0 \/ code_op e = 64).
-Proof.
-  intros maxb e H. unfold term_ok in H. cbv zeta in H.
-  apply andb_prop in H as [H K]. apply andb_prop in H as [H1 H2]. apply Z.leb_le in H1. apply Z.leb_le in H2.
-  split; [lia|]. apply Bool.orb_prop in K as [K|K]; apply Z.eqb_eq in K; lia.
 Qed.
 
 Lemma is_linkop_true : forall op, is_linkop op = true <-> 1 <= op <= 15.

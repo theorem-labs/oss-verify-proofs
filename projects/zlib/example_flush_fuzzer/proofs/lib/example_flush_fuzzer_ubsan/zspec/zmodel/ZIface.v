@@ -1,12 +1,15 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: 4 lemmas that no proof uses are taken out; the faster lia of WalkLia.v is
+   loaded. *)
 
 From Stdlib Require Import ZArith NArith List Bool Lia.
 From Stdlib Require Import FMapPositive.
 From Stdlib Require Import FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import Prog.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import WalkLia.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -85,12 +88,6 @@ Proof. intros A l. unfold zlength. lia. Qed.
 
 Definition zbyte (b : byte) : Z := bv_unsigned b.
 Definition zbytes (l : list byte) : list Z := map zbyte l.
-
-Lemma zbytes_length : forall l, length (zbytes l) = length l.
-Proof. intro l. apply length_map. Qed.
-
-
-
 
 Fixpoint zlist_eqb (a b : list Z) : bool :=
   match a, b with
@@ -337,26 +334,6 @@ Notation "'let*' x ':=' m 'in' k" := (sbind m (fun x => k))
 Notation "m ;; k" := (sbind m (fun _ => k))
   (at level 100, right associativity) : sm_scope.
 Local Open Scope sm_scope.
-
-Lemma sbind_ret_l : forall {St A B} (a : A) (f : A -> SM St B), sbind (sret a) f = f a.
-Proof. reflexivity. Qed.
-
-
-Lemma mbind_assoc' : forall {A B C} (m : M A) (f : A -> M B) (g : B -> M C),
-  mbind (mbind m f) g = mbind m (fun a => mbind (f a) g).
-Proof.
-  intros A B C m f g. apply mbind_assoc. intros h1 h2 H. f_equal. extensionality b. apply H.
-Qed.
-
-
-Lemma sbind_assoc : forall {St A B C} (m : SM St A) (f : A -> SM St B) (g : B -> SM St C),
-  sbind (sbind m f) g = sbind m (fun a => sbind (f a) g).
-Proof.
-  intros St A B C m f g. extensionality s. unfold sbind. rewrite mbind_assoc'. reflexivity.
-Qed.
-
-
-
 
 Fixpoint iterK_nat {A B : Type} (n : nat) (step : A -> A + B) (a : A) : A + B :=
   match n with

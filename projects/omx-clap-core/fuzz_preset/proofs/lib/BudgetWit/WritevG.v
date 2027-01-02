@@ -5,6 +5,7 @@
 (* Modified by Rares Buhai, 2026-10: made from proofs/cgif/cgif_file_fuzzer/lib/YL0v.v, with its module paths, addresses and numbers changed; 9 of its 714 lines of code are new or changed and 9 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from Reusable/YN3g.v and Reusable/YL0v.v: their realizes lemmas and the tactics that build realizes goals restated over BudgetWit.Rzb.rzb. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -112,7 +113,7 @@ rewrite Hch. cbn [negb].
    the BITVECTOR address `a + 8` while this tree's hypotheses spell it
    `Z_to_bv 64 (bv_unsigned a + 8)`: equal, not syntactically equal. Bridge it with the SAME
    pair read_iovec_entry_of's own proof uses on the same two reads (YP0n.v:1275) --
-   read_u64_ms then word_add_BV (YP0n.v:1016). iovec_entry_accesses has read_iovec_entry's
+   read_u64_ms then word_add_BV (YP0n.v:1015). iovec_entry_accesses has read_iovec_entry's
    shape, outer match on a+8 and inner on a, so the ledger reduces to the literal. *)
 unfold iovec_entry_accesses.
 rewrite !read_u64_ms, word_add_BV, Hl0', Hb0'. reflexivity. }

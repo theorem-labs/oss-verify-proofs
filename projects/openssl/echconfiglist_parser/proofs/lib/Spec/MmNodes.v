@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (mminv carries the channel reader; hint-0 mmap is placed by linux_place_is under place_declined_b; mmsafe gains munmap ledger-exactness and a vDSO/vvar-free mprotect range, with munmap re-proved via maps_subtract; mm_node_sound takes nret and proves RomBase.sys_rob); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -510,7 +511,7 @@ Proof.
   (* The MUNMAP_AFTER_UNFOLD probe stood here and is deleted: Main's gate is a delta
      against origin/main for print-only lines that run on EVERY GREEN BUILD, and this one
      had no enclosing combinator, so it ran on green and was owed.  It earned its keep
-     first -- a farm round printed the goal at exactly this point and
+     first -- a build-cluster round printed the goal at exactly this point and
      REFUTED the hypothesis the comment here used to carry (that some name resolved
      somewhere untraced): munmap_model had unfolded correctly all along, and the real
      defect was two bullets below, in a bridge that was never crossed.  A probe that
@@ -523,11 +524,11 @@ Proof.
   (* [rewrite !unsigned_wz] asserted at least one occurrence of
      [bv_unsigned (Z_to_bv 64 ?z)] in the goal and the build reports none.  The
      discriminator for the three causes of "Found no subterm" says to read what the GOAL
-     carries: the SAME lemma, this file's own :24 keyed to the unfolded [Z_to_bv 64 z],
+     carries: the SAME lemma, this file's own :26 keyed to the unfolded [Z_to_bv 64 z],
      rewrites cleanly in E four lines above, so the name is right and the cone is right -
-     the occurrence moved out of the goal, between [unfold wz in R |- *] at :496 and here.
+     the occurrence moved out of the goal, between [unfold wz in R |- *] at :510 and here.
      Note this tree vendors FOUR [wz] (Agent/MallocRep.v:48, Lib/TacX.v:14, Spec/KInv.v:166,
-     Spec/MmNodes.v:80) and TWO [unsigned_wz] - :24 keyed to [Z_to_bv 64 z] and
+     Spec/MmNodes.v:92) and TWO [unsigned_wz] - :26 keyed to [Z_to_bv 64 z] and
      Spec/KStep.v:50 keyed to the FOLDED [wz z] - so the two are convertible and only one
      matches syntactically.
      [?] states the weaker thing that is true.  It is not a suppression: the [split],
@@ -544,7 +545,7 @@ Proof.
      away: the third conjunct of `nstep` is the not-spurious premise, which the old
      `intros [-> [E _]]` discarded, and an injected ENOMEM on a syscall whose family is
      forced off IS spurious.  Structure taken from the mmap sibling of this same file at
-     :450-462, which is already on this shape; only the arm count (two, not three), the
+     :455-474, which is already on this shape; only the arm count (two, not three), the
      syscall number and the success return differ.  `munmap_errnos` is `[ENOMEM]`
      (75d69e00 Sys/Mm/Mmap.v:2735), the same singleton as `mmap_errnos`. *)
   assert (RBu : forall ret, Run.refusal_b (pure_input 215 [Z_to_bv 64 addr; Z_to_bv 64 len]) mo ret
@@ -561,26 +562,26 @@ Proof.
       split; [rewrite RBu; apply bv_eqb_refl|]. eexists _, _, [].
       split; [apply (syscall_spec_215 _ mo _ SN); cbn [in_arg in_args nth pure_input]; apply R; right; reflexivity
              | exact OKNRu].
-    + (* The SUCCESS arm.  The mmap sibling closes the matching goal with [auto] at :456,
-         and here [auto] does not: this bullet is what a farm round
+    + (* The SUCCESS arm.  The mmap sibling closes the matching goal with [auto] at :470,
+         and here [auto] does not: this bullet is what a build-cluster round
          reported, as "[Focus] Wrong bullet -: Current bullet + is not finished" at :539,
          the line AFTER it.  The cause is upstream of this line and is recorded at
-         :497-509: [rewrite !unsigned_wz] was weakened to [rewrite ?unsigned_wz] when an
+         :524-536: [rewrite !unsigned_wz] was weakened to [rewrite ?unsigned_wz] when an
          occurrence moved, so the goal is no longer normalised the way the mmap path's is
-         -- and unlike :446, :510 rewrites [vm_forget_range_id] only in the GOAL and not
+         -- and unlike :460, :537 rewrites [vm_forget_range_id] only in the GOAL and not
          in [R].  So the two sides are convertible but may not be in the shape [auto]'s
          [eq_refl] hint reaches.
          The three attempts below are ordered cheapest-first, and the LAST one does not
          close the goal: it PRINTS it.  That is deliberate.  A wrong guess here costs a
-         whole farm round to learn nothing, whereas a printed residual names the true
+         whole build-cluster round to learn nothing, whereas a printed residual names the true
          shape in the same round that tests the guesses. *)
       apply Ok_inj in E as (-> & -> & _).
       (* THE FIX, and it is one tactic, because the lemma this arm needs was ALREADY
-         PROVED eleven lines above.  [MSX] at :489 is exactly
+         PROVED eleven lines above.  [MSX] at :503-509 is exactly
            maps_subtract (vm_maps (m_vmmaps mo)) addr (addr + nZ)
              = map_remove (vm_maps (m_vmmaps mo)) (Z_to_bv 64 addr)
          discharged from [MmapSim.maps_subtract_exact] with all four of its hypotheses --
-         [0 < n], [Mpos], [Muniq] and [Mdisj].  :523's [rewrite ?MSX] then does NOTHING,
+         [0 < n], [Mpos], [Muniq] and [Mdisj].  :538's [rewrite ?MSX] then does NOTHING,
          because [Sys/Mm/Mmap.mmap_fixed_destroyed_next] is never unfolded, so [MSX]'s
          left-hand pattern is not present SYNTACTICALLY: the goal still carries
          [mmap_fixed_destroyed_next (m_vmmaps mo) (Z_to_bv 64 addr) (Z_to_bv 64 nZ)] whole.
@@ -592,8 +593,8 @@ Proof.
          So the #38 repair here was never a restatement of [munmap_model].  I tried that
          (maps_subtract in the definition) and it was BACKWARDS: the bridge
          runs the other way, carrying the MODEL's [maps_subtract] DOWN to the [map_remove]
-         this file's proof normalises to, and RefNodes.v:547 says so.  Reverted.
-         The donor at RefNodes.v:539 restates the MmapSim TWIN, which is
+         this file's proof normalises to, and RefNodes.v:556-562 says so.  Reverted.
+         The donor at RefNodes.v:553-567 restates the MmapSim TWIN, which is
          stated over a general ledger and carries no exactness hypothesis; this definition
          sits behind one that [mmsafe] supplies.  A donor is a donor PER HUNK.
 
@@ -603,10 +604,10 @@ Proof.
          goal, so the chain below really is a chain.  Its last alternative used to PRINT the
          residual goal (a diagnostic, removed once the chain closed every goal); that print
          showed the right-hand side already in its restated form, which pointed here. *)
-      (* [apply Ok_inj in E] already happened at :563; E is consumed. *)
+      (* [apply Ok_inj in E] already happened at :578; E is consumed. *)
       solve [ unfold mmap_fixed_destroyed_next; rewrite ?unsigned_wz by lia;
               rewrite ?MSX; split; reflexivity ]
-      (* The `in *` alternative is GONE, and a farm round is why.  It
+      (* The `in *` alternative is GONE, and a build-cluster round is why.  It
          closed the bullet -- `[Focus] Wrong bullet` at :591 became a TYPE error at :601,
          so the arm now finishes and what fails is inside it -- but `unfold … in *` and
          `rewrite … in *` touch the HYPOTHESES, including R and MSX themselves, and
@@ -614,14 +615,14 @@ Proof.
          failure.  That is the `unfold mkEffectU` lesson a second time: a failing
          alternative must fail as a TACTIC to be skipped.  Goal-only forms cannot do it. *)
       || solve [ auto ].
-  (* THE BACKWARD BULLET, and a farm round located it rather than my
+  (* THE BACKWARD BULLET, and a build-cluster round located it rather than my
      guessing.  Its error was at c.65-76 of this line -- `reflexivity|` inside
      [split; [right; reflexivity|]] -- NOT in the success arm above, which therefore sits
      above the first error and is CERTIFIED by that round: Rocq elaborates sequentially,
      so the [unfold mmap_fixed_destroyed_next] repair is measured, not argued.
 
      [right] is correct and is not the defect.  [RelSpec.v:391-401] puts the injected-errno
-     arm LEFT and the success arm RIGHT, which is how the forward bullet at :538 destructures
+     arm LEFT and the success arm RIGHT, which is how the forward bullet at :558 destructures
      it ([(e & He & E)|E]).  What fails is the [reflexivity] after it, for the SAME reason
      the forward arm failed: the model side carries [mmap_fixed_destroyed_next … ] whole
      while [munmap_model] is in its [map_remove] normal form, and [MSX] cannot fire against
@@ -637,7 +638,7 @@ Proof.
         || solve [ right; reflexivity ]
       |].
     (* `injected_arm_none_215` DOES NOT EXIST AND CANNOT, and that is the #38 finding here.
-       A farm round: "The variable injected_arm_none_215 was not found in
+       A build-cluster round: "The variable injected_arm_none_215 was not found in
        the current environment" -- the ABSENCE clause, in my own file.  Scfg.v carries
        `injected_arm_none_` for 29, 57, 63, 66, 93, 94 and 96 only; 215 is
          Scfg.v:28  injected_arm_215 : Run.injected_arm 215
@@ -649,14 +650,14 @@ Proof.
        was only valid while it did not.  (LazyNodes.v:1845 spells the same missing name and
        is behind the frontier; flagged, not touched -- not my file.)
 
-       The route that IS available is this lemma's own forward bullet at :545, which is
+       The route that IS available is this lemma's own forward bullet at :560, which is
        ABOVE this line and therefore certified by the round that stopped here:
          apply family_off_munmap_true; exact SN      (Scfg.v:158, {AF : AllocForced SC})
        `Run.spurious_refusal_cfg` is `injected_family_off /\ refusal_b … /\ exists …`
        (:702-704), so family-off does NOT discharge it -- it SATISFIES one conjunct.  The
        contradiction has to come from `refusal_b`: this is the SUCCESS outcome, eff_ret 0,
        and a return of 0 is not a refusal.  The chain tries that, then the forms the mmap
-       and mprotect siblings use at :453 and :671. *)
+       and mprotect siblings use at :476 and :719. *)
     solve [ intros (FO & RF & _); rewrite SN in RF; vm_compute in RF; discriminate RF ]
     || solve [ apply not_spurious_none; rewrite SN; reflexivity ]
     || solve [ intros (FO & RF & _); rewrite RBu in RF; cbn [eff_ret] in RF; discriminate RF ].

@@ -1,0 +1,3 @@
+schema: oss-fuzz-theorems/proof/1
+proves: zlib/example_small_fuzzer/ubsan_halts
+fingerprint: 23a090b71740be488a73267dcc317fe2dd55aea9461439c13f323b2e5bb80708

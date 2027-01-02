@@ -1,9 +1,19 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* AS/AsanNodesMmLib = our text + 's own edits to theories/Common/AsanNodesMmLib.v, 3-way merged (proposal md5 ); the old text is kept aside *)
-(* AS/AsanNodesMmLib = our text + 's own edits to theories/Common/AsanNodesMmLib.v, 3-way merged (proposal md5 ); the old text is kept aside. rdr: grant_post / slice_post + the channel reader, carried to cs_ok's co_rdr *)
-(* A1 split: is_ecall_at_sound_r / _rE (the ecall fetch over SEGS ++ VSEGS); Section Nodes gains VSEGS; refuse_cont over the run's list *)
+(* Modified by Theorem Labs, 2026-12: its Require sentence loads Common/PropExec.v in place of a deleted copy
+   of the same code (the sentence is split, its names in the same order); the Requires of AgentNodes and Gap04
+   removed, as other Requires of this file already load them (the Imports of AgentNodes and Gap04 kept). *)
+(* Modified by Theorem Labs, 2026-12: its 13 redefinitions of zify_convert_to_euclidean_division_equations_flag made
+   Local; 1 Local redefinition of a tactic from Stdlib's Zify, so its proofs run the same tactic body as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   a qualified name of a module of another merged file starts with that file's name; comments that gave a merged file's
+   path give its new place; lines that got too long are broken; 7 comments are reworded; 1 comment is removed. *)
+(* AS/AsanNodesMmLib: this library's text, with the edits that linux-process-semantics made to
+   theories/Common/AsanNodesMmLib.v; grant_post and slice_post also say that the channel's reader stays as it is,
+   for cs_ok's co_rdr *)
+(* is_ecall_at_sound_r and is_ecall_at_sound_rE: the ecall fetch over SEGS ++ VSEGS; Section Nodes has VSEGS;
+   refuse_cont is over the run's list *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
@@ -16,12 +26,36 @@ From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.FO.P04 Require Import Mmap Mprotect.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.FO Require Import FOCore FOStep.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import
-  PropExec CatExec CatSim SeqExec StoreOk ShapeAlg SpinAlg AgentLib AgentNodes Nodes AllocSim
-  AsanAcct AsanAcctShape AsanPlacement BackingAlgebra MmapSim RefNodes Gap04 NodesFO.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AxSymExec3 AxSymExec3Sound AxSymRun3 AsanPlanCore AsanPlan AsanPlanSound.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import PropExec.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require
+  AsanTraceLemmasAndSymbolicSteps_CatExec AsanTraceLemmas_Writes StoreOk ShapeAlg
+  AsanTraceLemmasAndSymbolicSteps_SpinLoopsAndLazyFrame AgentLib AsanTraceLemmasAndStartupSteps
+  AsanTraceLemmas_MmapAndAllocation AsanAcct AsanSymbolicStepsAndStartupPlan BackingAlgebra.
+Import AsanTraceLemmasAndSymbolicSteps_CatExec.CatExec
+  AsanTraceLemmas_Writes.CatSim
+  AsanTraceLemmasAndSymbolicSteps_CatExec.SeqExec
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.StoreOk
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.ShapeAlg
+  AsanTraceLemmasAndSymbolicSteps_SpinLoopsAndLazyFrame.SpinAlg
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.AgentLib
+  AsanTraceLemmasAndStartupSteps.AgentNodes
+  AsanTraceLemmasAndStartupSteps.Nodes
+  AsanTraceLemmas_MmapAndAllocation.AllocSim
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.AsanAcct
+  AsanSymbolicStepsAndStartupPlan.AsanAcctShape
+  AsanSymbolicStepsAndStartupPlan.AsanPlacement
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.BackingAlgebra
+  AsanTraceLemmas_MmapAndAllocation.MmapSim
+  AsanTraceLemmasAndStartupSteps.RefNodes
+  AsanTraceLemmasAndStartupSteps.Gap04
+  AsanTraceLemmasAndStartupSteps.NodesFO.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AxSymExec3 AxSymExec3Sound
+  AsanPlanCore AsanPlan AsanStartupPlanAndTraceLemmas.
+Import AxSymExec3 AxSymExec3Sound AsanSymbolicStepsAndStartupPlan.AxSymRun3 AsanPlanCore AsanPlan
+  AsanStartupPlanAndTraceLemmas.AsanPlanSound.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AsanCeil.
 From Stdlib Require Import Zify.
+Local Ltac zify_convert_to_euclidean_division_equations_flag ::= constr:(Corelib.Init.Datatypes.false).
 Unset Lia Cache.
 Unset Nia Cache.
 Local Instance asanreflect_fx : PropExec.FPState := PropExec.fx0.
@@ -33,7 +67,7 @@ Local Ltac Stdlib.micromega.Lia.lia ::=
   first [ intros; Zify.zify_pre_hook; zify_elim_let; zify_op; (Zify.zify_iter_specs); Zify.zify_saturate; Zify.zify_post_hook; xlia zchecker
         | Zify.zify; xlia zchecker ].
 
-Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 
 
 Definition RES_hull_def (SEGS : list Segment) (A : AP.atable) : Prop :=
@@ -295,10 +329,10 @@ Lemma page_base_facts : forall a : word,
   /\ bv_unsigned (page_base a) mod 4096 = 0.
 Proof.
   intros a. unfold page_base, page_base_of, page_size. pose proof (u64_range a) as Ha.
-  Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
+  Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
   assert (H : 0 <= bv_unsigned a / 4096 * 4096 <= bv_unsigned a) by lia.
   rewrite u64_lit by lia. split; [lia|]. split; [lia|]. rewrite Z.mod_mul by lia. reflexivity.
-  Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+  Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Qed.
 
 Lemma page_of_byte_in_aligned : forall (x : word) lo hi,
@@ -306,8 +340,8 @@ Lemma page_of_byte_in_aligned : forall (x : word) lo hi,
   lo <= bv_unsigned (page_base x) /\ bv_unsigned (page_base x) + 4096 <= hi.
 Proof.
   intros x lo hi Hlo Hhi Hx. pose proof (page_base_facts x) as (P1 & P2 & P3).
-  Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true). lia.
-  Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+  Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true). lia.
+  Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Qed.
 
 Lemma page_of_byte_out_aligned : forall (x : word) lo hi,
@@ -315,8 +349,8 @@ Lemma page_of_byte_out_aligned : forall (x : word) lo hi,
   bv_unsigned (page_base x) + 4096 <= lo \/ hi <= bv_unsigned (page_base x).
 Proof.
   intros x lo hi Hlo Hhi Hx. pose proof (page_base_facts x) as (P1 & P2 & P3).
-  Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true). lia.
-  Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+  Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true). lia.
+  Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Qed.
 
 
@@ -352,8 +386,8 @@ Proof.
 Qed.
 
 (* the checker reads the ecall's word over SEGS; the run fetches it over SEGS ++ VSEGS,
-   and a non-executable tail does not change a fetch. Two shapes: this
-   text's and AsanNodesLibE's (pc bounds first). *)
+   and a non-executable tail does not change a fetch. Two shapes: this file's own, and
+   AsanNodesLibE's (pc bounds first). *)
 Lemma is_ecall_at_sound_r : forall SEGS VSEGS, Forall (fun s => seg_executable s = false) VSEGS ->
   forall cs, is_ecall_at SEGS cs = true ->
   exists w, fetch_word (SEGS ++ VSEGS) (Z_to_bv 64 (pc cs)) = Some w /\ is_ecall w = true /\ 0 <= pc cs /\ pc cs + 4 < 2 ^ 64.
@@ -635,7 +669,8 @@ Proof.
   apply node_instr_noacc; [exact Hh | reflexivity | eapply stepacc_ecall_epend; eassumption].
 Qed.
 
-(* An allocation node whose successors are its grants, over the filtered step (AS.NodesFO.node_chk_fo_w). *)
+(* An allocation node whose successors are its grants, over the filtered step
+   (AS.AsanTraceLemmasAndStartupSteps.NodesFO.node_chk_fo_w). *)
 Lemma node_chk_ev_mat : forall ms model x8 (I : Type)
     (effs : I -> SyscallEffect) (ms' : I -> Model) (evs : I -> list event) (i0 : I),
   m_halted model = None -> ms_svc_pending ms = Some x8 ->
@@ -945,7 +980,7 @@ Proof.
     rewrite Hu1 in E. change (bv_unsigned (Z_to_bv 64 0)) with 0%Z in E. lia. }
   assert (Hmc : map_contains (vm_maps (m_vmmaps model)) addr n = false).
   { apply region_free_not_contains; [unfold n; rewrite u64_lit by lia; lia|].
-    rewrite RefNodes.region_free_app in Hrf. apply andb_true_iff in Hrf. tauto. }
+    rewrite AsanTraceLemmasAndStartupSteps.RefNodes.region_free_app in Hrf. apply andb_true_iff in Hrf. tauto. }
   rewrite (mmap_check segs ms x8 model eff Hno). unfold check_mmap, check_mmap_fixed_overflow.
   destruct Hcore as [Hcore|Hcore].
   - destruct (mmap_gates_core50 flags (Z_to_bv 64 3) Hcore) as (Gm & Gn & _ & Gfn & Gfr).
@@ -1051,7 +1086,7 @@ Proof.
     rewrite Hu1 in E. change (bv_unsigned (Z_to_bv 64 0)) with 0%Z in E. lia. }
   assert (Hmc : map_contains (vm_maps (m_vmmaps model)) addr n = false).
   { apply region_free_not_contains; [unfold n; rewrite u64_lit by lia; lia|].
-    rewrite RefNodes.region_free_app in Hrf. apply andb_true_iff in Hrf. tauto. }
+    rewrite AsanTraceLemmasAndStartupSteps.RefNodes.region_free_app in Hrf. apply andb_true_iff in Hrf. tauto. }
   rewrite (mmap_check segs ms x8 model eff Hno). unfold check_mmap, check_mmap_fixed_overflow.
   destruct Hcore as [Hcore|Hcore].
   - destruct (mmap_gates_core50 flags (Z_to_bv 64 0) Hcore) as (Gm & Gn & Gfn & _ & _).
@@ -1188,9 +1223,9 @@ End OurSpecNodes2.
 Lemma page_base_aligned' : forall p : word, bv_unsigned p mod 4096 = 0 -> page_base p = p.
 Proof.
   intros p Hp. unfold page_base, page_base_of, page_size. apply bv_eq. pose proof (u64_range p).
-  Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
+  Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
   rewrite u64_lit; lia.
-  Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+  Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Qed.
 
 Lemma iv_subtract_contained : forall (a sz : word) lo hi,
@@ -1288,13 +1323,13 @@ Proof.
   unfold iv_subtract in Hq. apply in_app_iff in Hq as [Hq|Hq].
   - destruct (Z.ltb_spec (bv_unsigned a) lo); [|destruct Hq]. destruct Hq as [<-|[]]. cbn [fst snd].
     rewrite u64_lit by lia.
-    Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
+    Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
     destruct (Z.le_gt_cases (bv_unsigned sz) (lo - bv_unsigned a)); [rewrite Z.min_l by lia | rewrite Z.min_r by lia]; repeat split; try lia.
-    Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+    Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
   - destruct (Z.ltb_spec hi (bv_unsigned a + bv_unsigned sz)); [|destruct Hq]. destruct Hq as [<-|[]]. cbn [fst snd].
-    Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
+    Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
     destruct (Z.le_gt_cases hi (bv_unsigned a)); [rewrite !Z.max_l by lia | rewrite !Z.max_r by lia]; rewrite !u64_lit by lia; repeat split; try lia.
-    Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+    Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Qed.
 
 Lemma maps_subtract_bounds : forall l lo hi (ih ce : Z),
@@ -1522,14 +1557,15 @@ Lemma reserved_free_above : forall E cs R FULL model (lo n : word),
   bv_unsigned lo + bv_unsigned n <= a_ylo cs ->
   region_free (vm_reserved (m_vmmaps model)) lo n = true.
 Proof.
-  (* port727 candidate: the image's own reservations lie below img_hi; the vDSO entries rx start at or above
-     a_ylo cs (co_res' fifth conjunct, AsanPlanSound r2), and the region ends at or below it *)
+  (* the image's own reservations lie below img_hi; the vDSO entries rx start at or above
+     a_ylo cs (the fifth conjunct of AsanPlanSound's co_res), and the region ends at or below
+     it *)
   intros E cs R FULL model lo n HC Hlo Hhi.
   destruct (co_res _ _ _ _ _ _ _ _ _ _ _ HC) as (rx & Hres & _ & _ & _ & Hrxy).
   rewrite Hres, region_free_app. apply andb_true_intro. split.
-  - apply RefNodes.region_free_intro. intros b s Hin.
+  - apply AsanTraceLemmasAndStartupSteps.RefNodes.region_free_intro. intros b s Hin.
     pose proof (proj1 (Forall_forall _ _) RES_hullH _ Hin) as [H1 H2]. cbn [fst snd] in H1, H2. right. lia.
-  - apply RefNodes.region_free_intro. intros b s Hin.
+  - apply AsanTraceLemmasAndStartupSteps.RefNodes.region_free_intro. intros b s Hin.
     pose proof (proj1 (Forall_forall _ _) Hrxy _ Hin) as H1. cbn [fst] in H1. left. lia.
 Qed.
 Lemma reserved_free_hull_clear : forall model (lo n : word),
@@ -1537,12 +1573,12 @@ Lemma reserved_free_hull_clear : forall model (lo n : word),
   bv_unsigned lo + bv_unsigned n <= img_lo A \/ img_hi A <= bv_unsigned lo ->
   region_free (vm_reserved (m_vmmaps model)) lo n = true.
 Proof.
-  intros model lo n Hres Hlo. rewrite Hres. apply RefNodes.region_free_intro. intros b s Hin.
+  intros model lo n Hres Hlo. rewrite Hres. apply AsanTraceLemmasAndStartupSteps.RefNodes.region_free_intro. intros b s
+    Hin.
   pose proof (proj1 (Forall_forall _ _) RES_hullH _ Hin) as [H1 H2]. cbn [fst snd] in H1, H2. lia.
 Qed.
 
-(* port727 candidate: a region inside an existing map misses every reserved range, by co_mres (lps Common
-   's lemma, at our cs_ok arity). *)
+(* a region inside an existing map misses every reserved range, by co_mres. *)
 Lemma reserved_free_inside : forall E cs R FULL model (iv : word * word) (lo n : word),
   CSOK E cs R FULL model ->
   In iv (vm_maps (m_vmmaps model)) ->
@@ -1552,7 +1588,7 @@ Lemma reserved_free_inside : forall E cs R FULL model (iv : word * word) (lo n :
 Proof.
   intros E cs R FULL model iv lo n HC Hin H1 H2.
   pose proof (proj1 (Forall_forall _ _) (co_mres _ _ _ _ _ _ _ _ _ _ _ HC) iv Hin) as HD.
-  apply RefNodes.region_free_intro. intros b s Hb.
+  apply AsanTraceLemmasAndStartupSteps.RefNodes.region_free_intro. intros b s Hb.
   pose proof (proj1 (Forall_forall _ _) HD (b, s) Hb) as D.
   unfold iv_disjoint in D. cbn [fst snd] in D. destruct D as [D|D]; [left|right]; lia.
 Qed.
@@ -1596,8 +1632,7 @@ Record grant_post (kd : mkind) (a n : word) (model model' : Model) : Prop := GP 
   gp_kernel : m_kernel model' = m_kernel model;
   gp_rdr : m_channel_reader model' = m_channel_reader model   (* for cs_ok's co_rdr *) }.
 
-(* port727 candidate: the vDSO window moves only with the mmap base and the initial sp (lps Common 's
-   lemma, word for word). *)
+(* the vDSO window moves only with the mmap base and the initial sp. *)
 Lemma vdso_top_eq : forall h h',
   vm_mmap_base h' = vm_mmap_base h -> vm_init_sp h' = vm_init_sp h ->
   vdso_top h' = vdso_top h.
@@ -1687,7 +1722,8 @@ Lemma maps_apart_of_region_free : forall E ms model (a n : word),
 Proof.
   intros E ms model a n Hmaps Hrf m Hin Hnf.
   rewrite region_free_app in Hrf. apply andb_prop in Hrf as [_ Hrf].
-  exact (RefNodes.region_free_In _ a n (edenot E (am_base m)) (edenot E (am_len m)) Hrf (maps_match_In E ms _ m Hmaps Hin Hnf)).
+  exact (AsanTraceLemmasAndStartupSteps.RefNodes.region_free_In _ a n (edenot E (am_base m)) (edenot E (am_len m)) Hrf
+    (maps_match_In E ms _ m Hmaps Hin Hnf)).
 Qed.
 
 Definition fresh_iv_ok (E : env) (lo n : Z) : Prop :=
@@ -1848,7 +1884,7 @@ Qed.
 
 Lemma grant_cs1_ok : forall E cs R FULL model kd (a n : word) nZ model' FULL' sr' R' knew be ne nhi (eager : bool) ylo' nx',
   CSOK E cs R FULL model ->
-  ylo' <= a_ylo cs ->   (* port727 candidate: co_res' fifth conjunct moves down only *)
+  ylo' <= a_ylo cs ->   (* co_res' fifth conjunct moves down only *)
   bv_unsigned n = nZ -> 0 < nZ -> nZ mod 4096 = 0 -> bv_unsigned a mod 4096 = 0 ->
   fresh_iv_ok E (bv_unsigned a) nZ ->
   region_free (vm_reserved (m_vmmaps model) ++ vm_maps (m_vmmaps model)) a n = true ->
@@ -1916,7 +1952,7 @@ Proof.
   - rewrite (gp_maps _ _ _ _ _ GPo). constructor; [|exact Xseps].
     apply Forall_forall. intros [b s] Hin. unfold iv_disjoint. cbn [fst snd]. rewrite Un.
     rewrite region_free_app in Hrf. apply andb_prop in Hrf as [_ Hrf2].
-    pose proof (RefNodes.region_free_In _ a n b s Hrf2 Hin). rewrite Un in *. lia.
+    pose proof (AsanTraceLemmasAndStartupSteps.RefNodes.region_free_In _ a n b s Hrf2 Hin). rewrite Un in *. lia.
   - exact Hwf'.
   - rewrite (gp_maps _ _ _ _ _ GPo). unfold APS.atop in *. rewrite (gp_isp _ _ _ _ _ GPo). apply Forall_cons; [|exact Xbounds].
     cbn [fst snd]. unfold APS.hull_clear. cbn [fst snd]. rewrite Un, TOP. unfold APS.uE in *. repeat split; try lia.
@@ -1982,7 +2018,7 @@ Proof.
     rewrite (gp_res _ _ _ _ _ GPo), (gp_maps _ _ _ _ _ GPo). apply Forall_cons; [|exact Xmres].
     rewrite region_free_app in Hrf. apply andb_prop in Hrf as [Hrf1 _].
     apply Forall_forall. intros [b s] Hin. unfold iv_disjoint. cbn [fst snd]. rewrite Un.
-    pose proof (RefNodes.region_free_In _ a n b s Hrf1 Hin). rewrite Un in *. lia.
+    pose proof (AsanTraceLemmasAndStartupSteps.RefNodes.region_free_In _ a n b s Hrf1 Hin). rewrite Un in *. lia.
   - (* co_vdso (the same): the vDSO pair and the reserved list are unchanged by the grant *)
     rewrite (gp_res _ _ _ _ _ GPo), (gp_kernel _ _ _ _ _ GPo),
       (vdso_top_eq _ _ (gp_mbase _ _ _ _ _ GPo) (gp_isp _ _ _ _ _ GPo)).
@@ -2055,7 +2091,7 @@ Proof.
   assert (Hz2 : bv_unsigned a <= z < bv_unsigned a + bv_unsigned n) by (unfold z; lia).
   pose proof (HUcov z Hz1) as Hin. unfold in_ivs in Hin. apply existsb_exists in Hin as [[b sz] [Hbin Hbz]].
   cbn [fst snd] in Hbz. apply andb_prop in Hbz as [B1 B2]. apply Z.leb_le in B1. apply Z.ltb_lt in B2.
-  pose proof (RefNodes.region_free_In _ a n b sz Hrf1 Hbin) as D. lia.
+  pose proof (AsanTraceLemmasAndStartupSteps.RefNodes.region_free_In _ a n b sz Hrf1 Hbin) as D. lia.
 Qed.
 
 Lemma lit_ivs_covered : forall E ms l iv z,
@@ -2094,7 +2130,7 @@ Proof.
   unfold band_covered in Hb.
   destruct (band_covered_from_sound _ _ _ _ z Hb Hz1) as (iv & Hiv & Hziv).
   destruct (lit_ivs_covered E (a_maps cs) _ iv z (co_maps _ _ _ _ _ _ _ _ _ _ _ HC) Hiv Hziv) as (b & sz & Hbin & Hbz).
-  pose proof (RefNodes.region_free_In _ a n b sz Hrf2 Hbin) as D. lia.
+  pose proof (AsanTraceLemmasAndStartupSteps.RefNodes.region_free_In _ a n b sz Hrf2 Hbin) as D. lia.
 Qed.
 
 Lemma lowbound_from_sound : forall (a n : word) ivs fuel nn c,
@@ -2129,7 +2165,7 @@ Proof.
     +
       destruct (lit_ivs_covered E (a_maps cs) _ iv z (co_maps _ _ _ _ _ _ _ _ _ _ _ HC) Hin Hz) as (b & sz & Hbin & Hbz).
       rewrite region_free_app in Hrf. apply andb_prop in Hrf as [_ Hrf2].
-      pose proof (RefNodes.region_free_In _ a n b sz Hrf2 Hbin) as D. lia.
+      pose proof (AsanTraceLemmasAndStartupSteps.RefNodes.region_free_In _ a n b sz Hrf2 Hbin) as D. lia.
   -
     Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true). lia.
     Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
@@ -2358,13 +2394,10 @@ Qed.
 Lemma gap_weight_eq : forall nZ l, gap_weight nZ l = sum_sizes l + Z.of_nat (length l) * (nZ + 4095).
 Proof. induction l as [|[b sz] l IH]; cbn -[Z.of_nat Z.add Z.mul]; [lia|]. rewrite IH. rewrite Nat2Z.inj_succ. cbn [snd]. lia. Qed.
 
-(* LPS : [grant_ok_na] now carries [Placement.linux_place_is], so the
-   free gap the plan's totals leave is no longer the witness -- it only shows
-   Linux's search cannot come back empty.  [Placement.linux_place_exists]
-   (Checks/Placement.v:867) turns the gap into the address Linux itself gives,
-   and that is the address this lemma now produces.  The two added premises
-   ([0 < nZ], [nZ mod page_size = 0]) are what that lemma asks for; the single
-   caller (AsanNodesMmA) already holds both from [mmap_len_sound]. *)
+(* [grant_ok_na] carries [Placement.linux_place_is], so the free gap that the plan's totals leave only shows that
+   Linux's search cannot come back empty.  [Placement.linux_place_exists] turns the gap into the address Linux itself
+   gives, and that is the address this lemma produces.  Its premises [0 < nZ] and [nZ mod page_size = 0] are what that
+   lemma asks for; the caller (AsanNodesMmA) has both from [mmap_len_sound]. *)
 Lemma gap_ok_sound : forall E cs R FULL model nhi nZ,
   CSOK E cs R FULL model -> gap_ok A cs nhi = true ->
   0 < nZ <= nhi -> nZ mod page_size = 0 ->
@@ -2530,7 +2563,8 @@ Proof.
   intros E cs R FULL model b off ne lo n HC Hnf Hall Hs Hn Himg Hylo.
   rewrite region_free_app. apply andb_true_intro. split.
   - eapply reserved_free_above; [exact HC | exact Himg | exact Hylo].
-  - rewrite (proj1 (maps_match_exact' E _ _ Hnf) (co_maps _ _ _ _ _ _ _ _ _ _ _ HC)). apply RefNodes.region_free_intro. intros bm sm Hin.
+  - rewrite (proj1 (maps_match_exact' E _ _ Hnf) (co_maps _ _ _ _ _ _ _ _ _ _ _ HC)). apply
+    AsanTraceLemmasAndStartupSteps.RefNodes.region_free_intro. intros bm sm Hin.
     apply in_map_iff in Hin as (m & Hm & Hinm). unfold amap_den in Hm. injection Hm as <- <-.
     pose proof (proj1 (forallb_forall _ _) Hall m Hinm) as Hap.
     pose proof (ranges_apart_x_sound SEGS E _ (kn cs) b off ne (am_base m) 0 (am_len m) (co_know _ _ _ _ _ _ _ _ _ _ _ HC) Hap) as D.
@@ -2803,7 +2837,8 @@ Proof.
   destruct (proj1 (Forall_forall _ _) (co_holes _ _ _ _ _ _ _ _ _ _ _ HC) h Hin Hh) as [F1 F2].
   rewrite Hhb, Hhn in F1.
   split; [apply cs_ok_unhole; exact HC|]. split.
-  - apply RefNodes.region_free_intro. intros b' s' Hin'. rewrite Un. destruct (F1 (b', s') Hin'); cbn [fst snd] in *; lia.
+  - apply AsanTraceLemmasAndStartupSteps.RefNodes.region_free_intro. intros b' s' Hin'. rewrite Un. destruct (F1 (b',
+    s') Hin'); cbn [fst snd] in *; lia.
   - intros m Hm Hk. pose proof (proj1 (forallb_forall _ _) Hap m Hm) as X. cbn beta in X. rewrite Hk in X. cbn [negb orb] in X.
     pose proof (ranges_apart_x_sound SEGS E _ (kn cs) b off ne (am_base m) 0 (am_len m) HK X) as D.
     unfold estart in D at 2 3. cbn [a_base a_off] in D. unfold elenZ in D. rewrite Hest, Hne, Un in D. unfold uE. lia.

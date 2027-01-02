@@ -1,6 +1,6 @@
 schema: oss-fuzz-theorems/release/1
-release: 2026.11.3
-date: '2026-11-21'
+release: 2027.1.0
+date: '2027-01-02'
 namespace: OSSVerify
 opam_stem: oss-verify
 oss_fuzz:
@@ -15,21 +15,91 @@ semantics:
   published: true
 rocq:
   package: rocq-core
-  version: 9.2.0
+  version: 9.2+bet-rocq-9.2-speed-8.0.9-forced-2
 images:
-  checker: ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:dbe610615b7e22cf20e45ac04c0740b05ce9d1ad4211006abf546f845fc3f12f
-  runner: ghcr.io/theorem-labs/oss-fuzz-theorems-runner@sha256:2eb5afc7b37095cbab0e290966b991cda8bdedbefe8fdb4ce44f56d0c30834c0
+  checker: ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:7033a7562df39cd1b7f7cf5399c26673c52dd1f86c9b2c3d38a93e4f35869a7f
+  runner: ghcr.io/theorem-labs/oss-fuzz-theorems-runner@sha256:b97f5b064435b536af6177aa5a013a3fff7042c3b9ec91e01f7bed4998c47dad
   builder:
   - ghcr.io/theorem-labs/oss-fuzz-theorems-toolchain@sha256:6a6b4816865c7ec61801ae0fcab6d9c81a599ffcb20616576a9c668abd8b0a7b
   - ghcr.io/theorem-labs/oss-fuzz-theorems-toolchain@sha256:c7c5abdc2676e121ca7532b553a83148b384001a553b6ffea63b1911848fd711
   - ghcr.io/theorem-labs/oss-fuzz-theorems-toolchain-rust@sha256:ad8a4572d32dcb70ea3c4ac90e0c4d9c4ecd5cc61721792b0b456b748469e48f
+  - ghcr.io/theorem-labs/oss-fuzz-theorems-toolchain@sha256:4db3a6787b5e872b5b1238058b92bb13bcc750d3b3a67bbc12fd781f7951586c
+  - ghcr.io/theorem-labs/oss-fuzz-theorems-toolchain@sha256:776cc4de335c17f8a4e12c8681d331a004b737916183e6bdbad2c964380ef5f2
+  checker_build:
+    schema: oss-fuzz-theorems/checker-fork-build/1
+    dockerfile: toolchain/checker.Dockerfile
+    rocq:
+      repository: https://github.com/theorem-labs/rocq
+      tag: bet/rocq-9.2-speed-8.0.9-forced-2
+      branch: ossv/release/9.2/2026-12-28-speed-8.0.9-soundness-fixes
+      commit: 8e74a4dbcac8c4fda4c245ca2a3c5cb32fd7930e
+      archive:
+        url: https://github.com/theorem-labs/rocq/archive/8e74a4dbcac8c4fda4c245ca2a3c5cb32fd7930e.tar.gz
+        sha256: 69eb019811bd10979e62a2acc89555a3aa6ef3c70eeabfd00ef38dd297032bc1
+      opam_version: 9.2+bet-rocq-9.2-speed-8.0.9-forced-2
+    build_args:
+      OPAM_PACKAGES: conf-g++.1.0 dune.3.23.0 rocq-runtime.9.2+bet-rocq-9.2-speed-8.0.9-forced-2 rocq-core.9.2+bet-rocq-9.2-speed-8.0.9-forced-2
+        coq-core.9.2+bet-rocq-9.2-speed-8.0.9-forced-2 rocq-stdlib.9.2.0 rocq-stdpp.1.13.0 rocq-stdpp-bitvector.1.13.0
+        coq-flocq.4.2.2 rocq-read-file.0.0.2
+      OPAMJOBS: '16'
+      OPAM_BASE: ocaml/opam:ubuntu-24.04-ocaml-4.14@sha256:6ecfb14609386743ec4356e59e4b24a16a018925de47bc983eba3a4609ac850b
+      ROCQ_OPAM_REPO_SHA: d330865276542eb86269e88d4f3d9d4c974fee2e
+    contexts:
+      lps:
+        repository: https://github.com/theorem-labs/rocq-linux-process-semantics
+        commit: c0dd863a0f8f307beca7f2ee5cb4d7686a875779
+        paths:
+        - dune-project
+        - dune
+        - rocq-linux-process-semantics-core.opam
+        - LICENSE
+        - theories
+        - :(exclude)theories/Examples
+        - tools/elf_snapshot.py
+        - tools/gen_fd_lemmas.py
+        tree_sha256: 3c00fedfece3a07062c75c74f116ead141858da6779015d2b5633c3fc10a247f
+      rocq-opam-released:
+        base:
+          repository: https://github.com/rocq-prover/opam
+          commit: d330865276542eb86269e88d4f3d9d4c974fee2e
+          path: released
+        derived:
+        - path: packages/rocq-runtime/rocq-runtime.9.2+bet-rocq-9.2-speed-8.0.9-forced-2/opam
+          from:
+            repository: https://github.com/ocaml/opam-repository
+            commit: fc08333d1ba03c1ffbc960479a92aa94085c5f78
+            path: packages/rocq-runtime/rocq-runtime.9.2.0/opam
+          url: https://github.com/theorem-labs/rocq/archive/8e74a4dbcac8c4fda4c245ca2a3c5cb32fd7930e.tar.gz
+          checksum: sha256=69eb019811bd10979e62a2acc89555a3aa6ef3c70eeabfd00ef38dd297032bc1
+          sha256: 390e72d1a3411d6738123344e314aed2218c9fb65014c88601d29e2b77dfd487
+        - path: packages/rocq-core/rocq-core.9.2+bet-rocq-9.2-speed-8.0.9-forced-2/opam
+          from:
+            repository: https://github.com/ocaml/opam-repository
+            commit: fc08333d1ba03c1ffbc960479a92aa94085c5f78
+            path: packages/rocq-core/rocq-core.9.2.0/opam
+          url: https://github.com/theorem-labs/rocq/archive/8e74a4dbcac8c4fda4c245ca2a3c5cb32fd7930e.tar.gz
+          checksum: sha256=69eb019811bd10979e62a2acc89555a3aa6ef3c70eeabfd00ef38dd297032bc1
+          sha256: 80947c0eeeaf6a29f5a4235b7beafb500c4b0e5e41043ceeeb106745c9d96e5d
+        - path: packages/coq-core/coq-core.9.2+bet-rocq-9.2-speed-8.0.9-forced-2/opam
+          from:
+            repository: https://github.com/ocaml/opam-repository
+            commit: fc08333d1ba03c1ffbc960479a92aa94085c5f78
+            path: packages/coq-core/coq-core.9.2.0/opam
+          url: https://github.com/theorem-labs/rocq/archive/8e74a4dbcac8c4fda4c245ca2a3c5cb32fd7930e.tar.gz
+          checksum: sha256=69eb019811bd10979e62a2acc89555a3aa6ef3c70eeabfd00ef38dd297032bc1
+          sha256: b822c37112995b21d10b78ca3905fd1063c2bc8b5e2223b70bc81971c391650b
+        tree_sha256: a954d08d9ba0f90d88724c6150c7b9c99be1e1e3ebd6c5c938475c4baff6f12c
+    labels:
+      oss-fuzz-theorems.rocq.repository: https://github.com/theorem-labs/rocq
+      oss-fuzz-theorems.rocq.tag: bet/rocq-9.2-speed-8.0.9-forced-2
+      oss-fuzz-theorems.rocq.commit: 8e74a4dbcac8c4fda4c245ca2a3c5cb32fd7930e
 binaries:
   store: github-release-assets
 counts:
   projects: 1388
   available: 434
-  harnesses: 2183
-  binaries: 8718
+  harnesses: 2187
+  binaries: 8734
 recipes:
 - release: v2026.10.0-src
   file: recipe.tar.zst

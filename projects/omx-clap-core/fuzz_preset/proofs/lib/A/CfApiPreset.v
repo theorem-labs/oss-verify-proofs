@@ -1,19 +1,21 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: fuzz_preset's AsanAPI_cf (YGcfNames.v, Section API) at the second allocator instance,
    image A: segs := tfibsegs (AB1v.v), CfImg := CfImg_A (CfImgA.v), CfParams := CfParams_preset (CfParamsPreset.v),
-   each class instance passed by name (ci := CfImg_A, cp := CfParams_preset), positionally with @, inferred (ci at :171 and :177, from the AR_laws_ok_cf argument), or, in Section PV (:195-197), ci from the Section context and cp from the local CfParams_preset instance. The RunCeil is an explicit argument (the tree has no preset
+   each class instance passed by name (ci := CfImg_A, cp := CfParams_preset), positionally with @, inferred (ci at :173 and :179, from the AR_laws_ok_cf argument), or, in Section PV (:197-199), ci from the Section context and cp from the local CfParams_preset instance. The RunCeil is an explicit argument (the tree has no preset
    RunCeil instance).
    1. The record's predicate parameters are the real definitions. A field of AsanAPI_cf quantifies over the
       FPState (forall {fx}) but its predicate parameter cannot depend on it, so every fx-dependent definition is
       passed as `forall fx, <definition at fx>`: the field then states the contract at every FPState. The realloc
       pair takes a ghost set Hp and a pc in YGcfRealloc.v; the parameter is `forall Hp` at the realloc
-      interceptor's entry cf_pc_wrap_realloc (YGcfRealloc.v:70-71). arealloc_null_realizes_cf names B, which the
+      interceptor's entry cf_pc_wrap_realloc (YGcfRealloc.v:72-73). arealloc_null_realizes_cf names B, which the
       record's parameter (list Segment -> Prop) does not take, so the instance's B is captured.
-      The strcmp / strlen contracts are c-libc-stdio's (YGcfStr.v, by path):
+      The strcmp / strlen contracts are a Theorem Labs lane's (YGcfStr.v, by path):
       their predicates are the real definitions; their proofs are open arguments. The snprintf
-      contract is c-omx-alloc's row YGcallSnp.asnprintf_realizes_xrom (by path)
+      contract is a Theorem Labs lane's row YGcallSnp.asnprintf_realizes_xrom (by path)
       at ARx := ARcf segs B, the form YGcallSnpCk.asnprintf_cf_of_xrom instantiates, at preset's
       format family, window and read-only ranges (CfSnprintfPreset.v), CfImg_A's canary cells and image range, and
      as the row's [rlo, rhi) (the relro range of PresetRodata.arodata_okP, lib/Spec/PresetRodata.v) the image's
@@ -22,7 +24,7 @@
       (PRH_Base.v fpre, Prog/FuzzStrdup.v RLO / RHI). Its proof is an open argument.
    2. The fields with a proof in this tree are filled: aa_laws_cf (YG0lawscf.AR_laws_ok_cf), aa_model_cf
       (YG0ucf.model_laws_cf_ok, from universe_ok (as_universe B), the instance's premise HU), aa_stack_free_cf
-      (YG0tcf.astack_free_law_ok_cf), and the frame-area pair from h-hpreset-7's FCapiCf.v (merged):
+      (YG0tcf.astack_free_law_ok_cf), and the frame-area pair from a Theorem Labs lane's FCapiCf.v (merged):
       aa_stack_malloc_cf (preset_aa_stack_malloc_cf; [0; 1; 3] is cf_fs_classes CfParams_preset)
       and aa_set_shadow_f5_cf (preset_aa_set_shadow_f5_cf; FCimg's SET_SHADOW_F5 and CfImg_A's
       cf_pc_set_shadow_f5 are the same numeral, so the two types convert), both from AR_laws_ok_cf and the
@@ -77,13 +79,13 @@ forall fx : YK11.FPState, YG0d2cf.amemcmp_realizes_cf (fx := fx) (rc := rc) (ci 
 Definition pa_bcmp_cf (rc : YM05.RunCeil) (segs : list Segment) (B : asyms) (pc : Z) : Prop :=
 forall fx : YK11.FPState, YG0d2cf.abcmp_realizes_cf (fx := fx) (rc := rc) (ci := CfImg_A) (cp := CfParams_preset) segs B pc.
 
-(* c-libc-stdio's strcmp / strlen contracts (YGcfStr.v), at every FPState. *)
+(* A Theorem Labs lane's strcmp / strlen contracts (YGcfStr.v), at every FPState. *)
 Definition pa_strcmp_cf (rc : YM05.RunCeil) (segs : list Segment) (B : asyms) (pc : Z) : Prop :=
 forall fx : YK11.FPState, YGcfStr.astrcmp_realizes_cf (fx:=fx) (rc:=rc) (ci:=CfImg_A) (cp:=CfParams_preset) segs B pc.
 Definition pa_strlen_cf (rc : YM05.RunCeil) (segs : list Segment) (B : asyms) (pc : Z) : Prop :=
 forall fx : YK11.FPState, YGcfStr.astrlen_realizes_cf (fx:=fx) (rc:=rc) (ci:=CfImg_A) (cp:=CfParams_preset) segs B pc.
 
-(* c-omx-alloc's snprintf row at ARcf, preset's arguments and the image's relro range, at every FPState. *)
+(* A Theorem Labs lane's snprintf row at ARcf, preset's arguments and the image's relro range, at every FPState. *)
 Definition pa_snprintf_cf (rc : YM05.RunCeil) (segs : list Segment) (B : asyms) (pc : Z) : Prop :=
 forall fx : YK11.FPState, YGcallSnp.asnprintf_realizes_xrom (fx:=fx) segs B
 (YG0ncf.ARcf (rc:=rc) (ci:=CfImg_A) (cp:=CfParams_preset) segs B)
@@ -189,7 +191,7 @@ tfibsegs B
 (* ---------------------------------------------------------------------------- *)
 (* 4. The shadow byte after the head of a block that is all head is visible: the  *)
 (*    fact __asan_poison_memory_region / __asan_unpoison_memory_region (p, 16)     *)
-(*    read, c-omx-alloc's stand-in (                                               *)
+(*    read, a Theorem Labs lane's stand-in (                                               *)
 (*    lib/A/CfPoison.v:183 and lib/AU/CfPoisonB.v:189), in its text and argument   *)
 (*    order. YGcfHp.poison_next_vis_cf_le16 at preset's cf_head = 16 <= 16; segs   *)
 (*    and the image class are generic, so image B uses the same lemma.             *)

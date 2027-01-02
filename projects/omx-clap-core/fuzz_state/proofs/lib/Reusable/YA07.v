@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the vDSO pair and its reserved region); with libreac/fuzz_boxreg's repair of its copy of this file (its proofs/lib/Reusable/YA07.v). *)
+(* Modified by Theorem Labs, 2026-12: slow calls of tauto get only the facts that they need; lia on closed terms gets no
+   hypothesis. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
@@ -180,7 +182,7 @@ destruct (reg_lit_sound' E cs R FULL model 10 0 HC ltac:(lia) H10) as [R10 _].
 destruct (reg_lit_sound' E cs R FULL model 12 _ HC ltac:(lia) H12) as [R12 _].
 destruct (reg_lit_sound' E cs R FULL model 13 _ HC ltac:(lia) H13) as [R13 _].
 destruct (reg_lit_sound' E cs R FULL model 14 _ HC ltac:(lia) H14) as [R14 _].
-destruct (reg_lit_sound' E cs R FULL model 15 0 HC ltac:(lia) H15) as [R15 _].
+destruct (reg_lit_sound' E cs R FULL model 15 0 HC ltac:((clear; lia)) H15) as [R15 _].
 rewrite <- bv5_17 in R17. rewrite <- bv5_10 in R10. rewrite <- bv5_12 in R12. rewrite <- bv5_13 in R13.
 rewrite <- bv5_14 in R14. rewrite <- bv5_15 in R15. rewrite (Z_to_bv64_m1 _ eq_refl) in R14.
 destruct (mmap_len_sound E cs R FULL model ne nlo nhi HC HML) as (R11 & Hlen & Hne & Hnlo & HnZ & HnZal & HneE).
@@ -560,7 +562,8 @@ assert (ARMS : (prot = 3 /\ flags = 34 /\ mmap_null_g A nx0 LIMIT cs KRW true tr
 \/ (prot = 3 /\ flags = 16418 /\ mmap_null_g A nx0 LIMIT cs KRWLAZY false true = Some csG)
 \/ (prot = 0 /\ flags = 34 /\ mmap_null_g A nx0 LIMIT cs KNONE false false = Some csG)
 \/ (prot = 0 /\ flags = 16418 /\ mmap_null_g A nx0 LIMIT cs KNONELAZY false false = Some csG)).
-{ repeat match type of HG with context [match ?x with _ => _ end] => destruct x; try discriminate end; tauto. }
+{ repeat match type of HG with context [match ?x with _ => _ end] => destruct x; try discriminate end;
+(clear - HG; tauto). }
 destruct ARMS as [(-> & -> & Hm)|[(-> & -> & Hm)|[(-> & -> & Hm)|(-> & -> & Hm)]]].
 + eapply (mmap_null_g_sound2 cs KRW true true); eauto; reflexivity.
 + eapply (mmap_null_g_sound2 cs KRWLAZY false true); eauto; reflexivity.
@@ -573,7 +576,8 @@ assert (ARMS : (prot = 3 /\ ff_class flags true /\ mmap_fixed_free_g A LIMIT cs 
 \/ (prot = 0 /\ ff_class flags false /\ mmap_fixed_free_g A LIMIT cs KNONE false false = Some csG)).
 { pose proof ff_class_32. pose proof ff_class_4032. pose proof ff_class_100022. pose proof ff_class_100032.
 pose proof ff_class_104022. pose proof ff_class_104032.
-repeat match type of HG with context [match ?x with _ => _ end] => destruct x; try discriminate end; tauto. }
+repeat match type of HG with context [match ?x with _ => _ end] => destruct x; try discriminate end;
+(clear - HG H4 H2 H0 H H3 H1; tauto). }
 destruct ARMS as [(-> & Hff & Hm)|[(-> & Hff & Hm)|[(-> & Hff & Hm)|(-> & Hff & Hm)]]].
 + eapply (mmap_fixed_free_sound2 cs KRWLAZY false false); eauto; reflexivity.
 + eapply (mmap_fixed_free_sound2 cs KRW true true); eauto; reflexivity.

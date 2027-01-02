@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -9,7 +10,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.openssl.pem.lib.Lib Require Import ImageA Tac SFModel.
 From OSSVerify.Proofs.openssl.pem.lib.P Require Import Th_kit Fz_T_kit.
 From OSSVerify.Proofs.openssl.pem.lib.A Require Import Shadow.
-From OSSVerify.Proofs.openssl.pem.lib.B Require Import Layout RT_iface D_defs D_kit D_agree R_cache_defs Fz_kit I_ut Fz_chk Fz_fkit Fz_T_once Fz_T_local Fz_T_sa Fz_W5_glx Fz_ukit.
+From OSSVerify.Proofs.openssl.pem.lib Require Import B.Layout B.RT_iface B.D_defs B.D_kit B.D_agree B.R_cache_defs B.Fz_kit B.I_ut B.Fz_chk B.Fz_fkit B.Fz_T_once B.Fz_T_local B.Fz_T_sa B.Fz_W5_glx A.Fz_ukit.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.

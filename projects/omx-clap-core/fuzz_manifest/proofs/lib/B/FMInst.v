@@ -295,7 +295,7 @@ End i.
 Theorem fm_univ_holds : fm_univ TfibB.
 Proof. unfold fm_univ. cbn [as_universe TfibB]. apply incl_refl. Qed.
 
-(* the donor's tfibX_lib (cgif_file_fuzzer lib/A/ACed.v:40, ossv/recipes) for fm's TfibB: errno in load segment 3
+(* the donor's tfibX_lib (cgif_file_fuzzer lib/A/ACed.v:40, a working branch) for fm's TfibB: errno in load segment 3
    (0x9b000, 0x55c000) *)
 Theorem fm_tfib_lib : TfibLib TfibB.
 Proof.

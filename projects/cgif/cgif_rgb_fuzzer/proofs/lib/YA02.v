@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the start-up section is over the run's ProcInput, with valid_launch, the launch premise entry_launch_ok_va and valid_input's recorded-kernel conjunct in place of a record built from separate fields, entry_stack_fits and the zero-random-draw, nofile and sigmask premises; the run's CONFIG_RSEQ flag is a parameter, so the auxv has 27 or 29 pairs, AT_NULL's pair index follows it and AT_HWCAP is pair 10; the new stack geometry, with the strings at the entry draw's top, a pad and a parity gap below them and AT_RANDOM at the end of the head; wrap_mem over the run, the mmap base and the entry word; the initial model carries the vDSO, whose vvar and text ranges are reserved in the ledger after the image's, with if_resx, co_res and co_vdso; the zeroed stack below sp reaching down to the model's stack_window_lo; the launch's gid as the value of V_GID, and the initial knowledge's auxv claims proved, auxt_ok, auxv_unk_ok, auxt_all_ok and gid_facts_ok; launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef); valid_input's channel-reader conjunct as the section hypothesis Hrdr, from which model0_channel_reader proves cs_ok's new co_rdr field for the initial model). *)
+(* Modified by Theorem Labs, 2026-12: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Vdso Run.
@@ -66,11 +67,11 @@ Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk0 mbase rdraw) inp.
 
    What replaces it is STRICTLY WEAKER and is not a tree-added pin at all:
    [Hrec] is LITERALLY the last conjunct of the model's own [Run.valid_input]
-   (75d69e00:theories/LinuxProcessSem/Run.v:4583-4595, [in_kernel inp =
+   (75d69e00:theories/LinuxProcessSem/Run.v:4583-4596, [in_kernel inp =
    recorded_kernel (in_kernel inp)]) - the same proposition, not a
    strengthening of it - so anything it constrains is already constrained by
    the published statement, and it is discharged at the top where [valid_input
-   inp] already sits (YD0b.v:87,:121).
+   inp] already sits (YD0b.v:156,:170).
 
    [recorded_kernel] (Run.v:4575-4581) pins [kb_vdso], [kb_vlenb], [kb_cache],
    [kb_skb_head] and the four socket-buffer sysctls to the default build and
@@ -899,9 +900,9 @@ repeat (apply Forall_app; split).
    YA02.v:815, "Found no subterm matching la_rseq la".  The rewrite fired
    BEFORE the unfolds that expose [la_rseq la], which is buried inside [AUXW]
    until [auxv_entries] is unfolded.  Reduce the flag to the run's own field
-   by COMPUTATION instead, exactly as YQ0a.v:880 does
+   by COMPUTATION instead, exactly as YQ0a.v:881 does
    (`cbn [la_rseq launch_auxv la_cache ...]`), and only then split on it. *)
-(* #38.  My previous fix here was WRONG ABOUT THE CAUSE and the farm said so by
+(* #38.  My previous fix here was WRONG ABOUT THE CAUSE and the build cluster said so by
    reporting the SAME error at the SAME tactic (`rseq is already used`, the next
    build of this unit, YA02.v:828 - which is :823 shifted by the
    comment I added).  Taking [rseq] out of the unfold list did not help,

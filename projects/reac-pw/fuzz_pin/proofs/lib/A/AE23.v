@@ -2,8 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AE23.v (donor image sha256 7093581aab04), with its module paths changed and its addresses moved to libreac/fuzz_scene's ASan build. *)
-(* Modified by Theorem Labs, 2026-10: by h-rw-pre-6, XW2 (the exit's asan.module_dtor writes) is scene's by role, measured on the pinned image: the two .bss cells, the shadow [0x7fff8000 + beg/8, 0x7fff8000 + (beg + size_with_redzone)/8) of each of scene's 5 registered globals (asan_globals descriptors), and the shadow of the asan_globals section itself, plus the 1-byte ODR indicator of each global whose descriptor odr_indicator is neither 0 nor -1 (UnregisterGlobal's *odr_indicator = 0, sb zero at 0x41ed8 / 0x41f04); cgif's 3 globals' shadow and its asan_globals end are replaced. *)
+(* Modified by Theorem Labs, 2026-10: by a Theorem Labs lane, XW2 (the exit's asan.module_dtor writes) is scene's by role, measured on the pinned image: the two .bss cells, the shadow [0x7fff8000 + beg/8, 0x7fff8000 + (beg + size_with_redzone)/8) of each of scene's 5 registered globals (asan_globals descriptors), and the shadow of the asan_globals section itself, plus the 1-byte ODR indicator of each global whose descriptor odr_indicator is neither 0 nor -1 (UnregisterGlobal's *odr_indicator = 0, sb zero at 0x41ed8 / 0x41f04); cgif's 3 globals' shadow and its asan_globals end are replaced. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AE23.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_pin's ASan build. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -448,6 +450,8 @@ Hypothesis HB : TfibSyms B.
 Hypothesis X1 : xret_realizes tfibsegs B X1_PC XW1 XTRUE.
 Hypothesis X2 : xret_realizes_noar tfibsegs B X2_PC XW2 XTRUE.
 Hypothesis X3 : xret_realizes tfibsegs B X3_PC XW3 X3PRE.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma ex_entryP : forall (W : world tfibsegs) regs mem tid cval sew,
 2 ^ 44 <= spZ regs -> spZ regs <= 2 ^ 47 -> spZ regs mod 16 = 0 ->
 (forall a, spZ regs - VF_STK <= a < spZ regs -> apresent (w_H W) mem a) ->

@@ -3,7 +3,7 @@
    the run's budget (vm_limit <= LIM_AG = 2^39) plus the image's reserved bytes (2^30).
    WCAPN = PolicyFit.WNUM - 2^39 - 2^30 - 24 * PGSZ - MG_REQ. *)
 From Stdlib Require Import ZArith Lia.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YM05 YO0i PlaceCap YO0d.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import U.Reusable.YM05 A.Reusable.YO0i U.Reusable.PlaceCap U.Reusable.YO0d.
 Unset Lia Cache. Unset Nia Cache.
 Local Open Scope Z_scope.
 

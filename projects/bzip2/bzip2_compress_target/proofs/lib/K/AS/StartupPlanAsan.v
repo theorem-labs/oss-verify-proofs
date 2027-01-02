@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the start-up plan's fresh-variable indices and the CONFIG_RSEQ flag of its snapshots). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List.
 From OSSVerify.Proofs.bzip2.bzip2_compress_target.lib.K.AS Require Import AxSymExec3 AsanPlanCore AsanPlan.
@@ -999,7 +1000,7 @@ Definition startup_plan_via_U_slice (r : Z) : plan :=
       With the arm open, [via_ok] refuses here -- mask 23 of 31, the one failing
       conjunct being [nxt cs <= lo] with nxt cs 445 against lo 185 -- and the 25 live
       variables the walk carries at this node are EXACTLY the 25 sources of the
-      [PRename] at line 474, measured by set equality in both directions, which is
+      [PRename] at line 476, measured by set equality in both directions, which is
       why the same map serves here.  Renaming is what brings [nxt] back down:
       [node_rename] sets it to [Nat.max gb (csmaxv cs)] ([AsanPlanCore.v:3307]), so
       after the map the counter is the largest renamed index, not 445.  Raising [lo]
@@ -1100,7 +1101,7 @@ Definition startup_plan_hmset9 (r : Z) : plan :=
    fresh counter is the same in both and the two arms must name the same variable.
    The then arm names [EVar 428]; this arm still named [EVar 61], a literal left
    over from the pre-revision numbering (61 is a renamed slot, see the [PRename]
-   above).  Under #38 that is the refusal the farm printed:
+   above).  Under #38 that is the refusal the build cluster printed:
      CErr 3 at pc 415128, nxt 429, failing node constructor PShDisj,
      conjunct mask 687 of 2047 (flat c1, flat shadow 1, shd_end 1 and
      ranges_apart all fail), plan names variable 61 where the largest v with

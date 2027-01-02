@@ -1,5 +1,5 @@
 (* Tight size bounds for the read-back tree t of json_read and for crt_tree t (M4 tb_read and M5 crt_zl_lin of
-   a Theorem Labs lane's internal file LIVE-BYTES-PEAK.md section 5). Both are linear in |x| and charge each block of rtsz t to the input
+   a Theorem Labs lane's internal working note, not in this delivery, section 5). Both are linear in |x| and charge each block of rtsz t to the input
    bytes that rtw counts (PackReparse.v). rtw_read (PackReparse.v) gives rtw t <= |x|: the reader consumes a disjoint
    segment of x for each value and key, and a string with decoded length E consumed at least ceil(E/3) + 2 bytes
    (jr_string_esc, rsl_le). That is the "raw string bodies are disjoint segments of x" fact the route needs. *)

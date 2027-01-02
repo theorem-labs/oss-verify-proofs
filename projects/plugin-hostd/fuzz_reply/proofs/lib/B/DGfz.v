@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DGfz.v (c5 + memnorm; file sha256 f72607ef7c18) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 22 image addresses moved by code-verified function pairs (21 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py), and 2 pcs named in comments; 1 hand maps (agreloc-resolve-R.tsv, each with its evidence: pinned image bytes, YImgTop, the unit AF twin); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: relocated from lib/A/DGfz.v (file sha256 5c5f57524f89) onto plugin-hostd/fuzz_reply's asan-ubsan image (unstripped fuzz_reply.asan-ubsan, sha256 3389287e1d61; pin 10ffb5f9202a) by alreloc ced0368250cb6538 (A -> B, direct map 541d2a13b9d2): 23 numerals moved; module paths lib.A -> lib.B and the image twins A<r> -> Y<r>. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The drain arm of the frame-generic Deallocate contract (DIfaceR.dealloc_leaf_b rawb), over the interface
    DGif0.DIface and the section's Enqueue / Drain contracts [ENQb] / [DRNb] (DIfaceR.enq_spec_b / drain_spec_b rawb).
 
@@ -35,8 +36,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YFfj.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YFew DGgm DGfw DGgd DGgf YFeu.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG0k.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB13.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AllocG DeallocG AGif0n DMspec DGif0.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AGif2reply ImgBaseDG DGif0reply DIfaceR.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.AllocG B.DeallocG B.AGif0n A.DMspec B.DGif0.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.AGif2reply A.ImgBaseDG B.DGif0reply B.DIfaceR.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require DGg1.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require ErrnoG DGleafE ErrnoApart.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05.

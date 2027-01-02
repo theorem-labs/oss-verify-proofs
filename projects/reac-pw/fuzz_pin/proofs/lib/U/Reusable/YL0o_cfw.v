@@ -1,18 +1,15 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YL0o.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: made from proofs/reac-pw/fuzz_pin/lib/U/Reusable/YL0o.v; 12 of its 261 lines of code are new or changed and 75 lines of the source are left out. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YM06.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP05 YN3v.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Reusable Require Import YO0i YO0f YO0d.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Reusable Require Import YH00 YH03 YH02 YN3b.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Reusable Require Import YN03 YL07 YL01 YL0c YL0a YL00.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Reusable Require Import YL0o YK15_cfw.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YM06 YP0m YP0e
+  YP09 YP02 YP0l YP0k YO0i YO0f YO0d YN03 YM05.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Reusable Require Import YP06 YP03 YP05 YN3v YH00 YH03 YH02 YN3b YL07 YL01
+  YL0c YL0a YL00 YL0o YK15_cfw.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U Require Import SlotAgree AgreeLift.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

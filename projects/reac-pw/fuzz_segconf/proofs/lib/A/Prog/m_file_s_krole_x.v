@@ -230,7 +230,7 @@ Variable B : asyms.
 Hypothesis VOBJS : seg_val_objs.
 Let LAWS : AR_laws SEGS B := YG0q.AR_laws_ok SEGS B.
 Let RUNTO := paj_run_to B LAWS.
-(* the shared hypotheses (KROLE-PIECES.md section 2) the m_refuse step needs, verbatim *)
+(* the shared hypotheses (a working note, not in this delivery, section 2) the m_refuse step needs, verbatim *)
 Hypothesis SIGP : seg_sig_prog.
 Hypothesis SSP : forall ly S (W : world SEGS) mem md, AR SEGS B ly S W mem md -> sa_ssp (rdW W mem) SegInstA.gotwA SegInstA.guardA.
 Hypothesis RELRO : forall a, SegInstA.RLO_A <= a < SegInstA.RHI_A -> in_img SEGS a.

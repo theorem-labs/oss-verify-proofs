@@ -3,6 +3,11 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMrcSecF9.v (a working branch, file sha256 f9143ebbed3d) onto omx-clap-core/fuzz_preset's asan-ubsan image (unstripped fuzz_preset.asan-ubsan, sha256 3b5e1a099b53); module paths changed; its 26 image addresses moved by code-verified function pairs (27 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia gets no equations of quotients and remainders; in one
+   long conjunction every goal gets only the facts that it needs; in two places lia proves the bound of a rewrite
+   without the long facts. *)
+(* Modified by Theorem Labs, 2026-12: in one long conjunction each goal tries a few sets of facts in turn, no list with
+   one entry for each goal. *)
 (* Theorem Labs, 2026-10-30 (lane B1, slice H4): TWIN of projects/cgif/cgif_file_fuzzer/proofs/lib/YFf9.v over the CUT-READ record DMrcSecFc.sec_cut and the cut
    relation ARXr (rcc_pre_x) instead of cgif's ARm (rcc_pre); the size bounds come from lmaxd_ok / nmaxd_ok. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
@@ -88,6 +93,8 @@ Hypothesis Hi : nth_error (st_sec_arr X) i = Some r.
 Variable small : bool.
 Hypothesis HSM : needs_remap (sm_len sm) = negb small.
 Hypothesis HTSD : ly_tsd ly = TFIB_TSD.
+(* from here on: lia without the equations of quotients and remainders; no proof below needs them *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Let sp0 : Z := bv_unsigned (getr regs 2).
 Local Notation H0 := (w_H W).
 Local Notation rd0 := (aview tfibsegs (w_H W) mem).
@@ -390,7 +397,8 @@ destruct own eqn:EO.
 unfold DMrcSecGv.REG0, DMrcSecGv.COMMON, DMrcSecGv.R_MAPH, DMrcSecGv.R_STK, DMrcSecGv.R_MW0, DMrcSecGv.R_NS, DMrcSecGv.R_J12, DMrcSecGv.R_J34, DMrcSecGv.R_QI, DMrcSecGv.R_CTX, DMrcSecGv.R_JST, flit1, flit4, flit8, fatom8, extent_of_region.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val].
 rewrite DMrcSecGv.E2, USD, DMrcSecGv.EqMAP, DMrcSecGv.EqQI, DMrcSecGv.EqC, DMrcSecGv.EqT. unfold w64. unfold YFg8.qi, YFg8.idx in *.
-clear - Hlo Hcb1 Hcb2 hS1 hS2 hCE hT1 hT2 hC1 hC2 hQ1 hQ2 M1 M2 M4 A4 A5 J1' J2' DT DC DQ CT0 QT0 QC0. numconst. rewrite !unsigned_lit_small by lia.
+clear - Hlo Hcb1 Hcb2 hS1 hS2 hCE hT1 hT2 hC1 hC2 hQ1 hQ2 M1 M2 M4 A4 A5 J1' J2' DT DC DQ CT0 QT0 QC0. numconst.
+rewrite !unsigned_lit_small by (clear DT DC DQ CT0 QT0 QC0; lia).
 cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
 repeat split; first [clear DT DC DQ CT0 QT0 QC0; lia | clear DC DQ CT0 QT0 QC0; lia | clear DT DQ CT0 QT0 QC0; lia | clear DT DC CT0 QT0 QC0; lia | clear DT DC DQ QT0 QC0; lia | clear DT DC DQ CT0 QC0; lia | clear DT DC DQ CT0 QT0; lia | lia].
 * pose proof LOWN as LOWN'. apply pairwise_disjoint_of_extents.
@@ -399,12 +407,16 @@ DMrcSecGv.R_LASTH, DMrcSecGv.R_QL, flit1, flit4, flit8, fatom8, extent_of_region
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val].
 rewrite DMrcSecGv.E2, USD, DMrcSecGv.EqMAP, DMrcSecGv.EqQI, DMrcSecGv.EqC, DMrcSecGv.EqT, DMrcSecGv.EqLAST, DMrcSecGv.EqQL. unfold w64. unfold YFg8.qi, YFg8.idx, ql in *.
 assert (NEI : Z.of_nat i <> nA - 1) by (unfold YFg8.own, YFg8.idx in EO; apply Z.eqb_neq in EO; exact EO).
-clear - Hlo Hcb1 Hcb2 hS1 hS2 hCE hT1 hT2 hC1 hC2 hQ1 hQ2 M1 M2 M4 A4 A5 J1' J2' LL1 LL2 NEI DT DC DQ CT0 QT0 QC0 LT1 LT2 LT3 LOWN'. numconst. rewrite !unsigned_lit_small by lia.
+clear - Hlo Hcb1 Hcb2 hS1 hS2 hCE hT1 hT2 hC1 hC2 hQ1 hQ2 M1 M2 M4 A4 A5 J1' J2' LL1 LL2 NEI DT DC DQ CT0 QT0 QC0 LT1
+LT2 LT3 LOWN'. numconst. rewrite !unsigned_lit_small by (clear DT DC DQ CT0 QT0 QC0 LT1 LT2 LT3 LOWN'; lia).
 cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
-repeat split; first [clear DT DC DQ CT0 QT0 QC0 LT1 LT2 LT3 LOWN'; lia | clear DC DQ CT0 QT0 QC0 LT1 LT2 LT3 LOWN'; lia | clear DT DQ CT0 QT0 QC0 LT1 LT2 LT3 LOWN'; lia
-| clear DT DC CT0 QT0 QC0 LT1 LT2 LT3 LOWN'; lia | clear DT DC DQ QT0 QC0 LT1 LT2 LT3 LOWN'; lia | clear DT DC DQ CT0 QC0 LT1 LT2 LT3 LOWN'; lia
-| clear DT DC DQ CT0 QT0 LT1 LT2 LT3 LOWN'; lia | clear DT DC DQ CT0 QT0 QC0 LT2 LT3 LOWN'; lia | clear DT DC DQ CT0 QT0 QC0 LT1 LT3 LOWN'; lia
-| clear DT DC DQ CT0 QT0 QC0 LT1 LT2 LOWN'; lia | clear DT DC DQ CT0 QT0 QC0 LT1 LT2 LT3; lia | lia].
+(* each goal needs few of the facts: it tries these sets in turn. lf_lia_nodiv is one run of lia, so that a set that is
+   too small fails soon *)
+repeat split; first [ clear; YM05.lf_lia_nodiv | clear - A4 LL1 hC1 hQ1 hT1; YM05.lf_lia_nodiv |
+  clear - CR0 Hlo M1 M4 hCE; YM05.lf_lia_nodiv |
+  clear - A4 A5 DC DQ DT LOWN' LT2 LT3 M4 QC0 QT0; YM05.lf_lia_nodiv |
+  clear - A4 A5 Hlo LL2 LT1 hC2 hCE hQ2 hT2; YM05.lf_lia_nodiv | clear - CT0 NEI; YM05.lf_lia_nodiv |
+  clear - Hlo M2 M4 hCE; YM05.lf_lia_nodiv ].
 +
 fold (E0d regsD MAP LEN idx nA Q qi ql lst ji1 ji2 ji3 ji4 j5 j6 vra vs0 vs1 vs2). split; [|split; exact I].
 assert (AF : forall k0 Xv lo hi al, ew (E0d regsD MAP LEN idx nA Q qi ql lst ji1 ji2 ji3 ji4 j5 j6 vra vs0 vs1 vs2) k0 = w64 Xv -> 0 <= Xv < 2 ^ 64 -> lo <= Xv <= hi -> Xv mod 2 ^ al = 0 -> 0 <= al <= 64 ->

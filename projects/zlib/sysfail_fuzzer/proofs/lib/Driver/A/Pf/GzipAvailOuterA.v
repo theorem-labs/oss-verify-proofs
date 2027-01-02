@@ -1,0 +1,105 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import List ZArith Lia.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst Tac Walk Frame SysStep.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA Require Import ExecF.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require DState.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import LibBlkMapA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require DslZlibS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require TrampSysStmt.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require ASpPresSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import DASImg LayoutA ShadowA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS GzCallA GzCallInstSA GzDpostSeqA LocPin0InstSA ArmStmtSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require AInstanceFSA AMalloc_iface AciLocaleSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipAvailFrameA GzipRuntimePinA WriterCommitA.
+Import ListNotations. Local Open Scope Z_scope.
+Module F:=GzipAvailFrameA. Module C:=GzCallInstSA.
+Local Notation wz:=(Z_to_bv 64).
+Local Notation weak:=(GzCallA.gz_locale_pinA psegsAS AciLocaleSA.LOCP_SA).
+Local Notation strong:=(GzipRuntimePinA.pin psegsAS AciLocaleSA.LOCP_SA).
+Section Outer.
+Context {rc:runConstT} (resv:list (Z*Z)).
+Local Notation AI:=AInstanceFSA.AI_SA.
+
+Lemma push D T depth L R st d lb lib fk lo B ra sp tp fc m q site :
+  F.pre resv D T L R m st d lb lib fk ra sp tp fc lo B ->
+  0<depth -> bv_unsigned sp-D<=q-depth -> q<=bv_unsigned sp -> (bv_unsigned sp-q) mod 16=0 ->
+  bv_unsigned site mod 2=0 ->
+  F.pre resv depth T L R m st d lb lib fk site (wz q) tp fc lo B.
+Proof.
+  intros entry pos room upper align even.
+  pose proof entry as [(_ & _ & _ & _ & _ & sys & _ & _ & _ & valid & _) _].
+  destruct (C.gzc_sys_pre_lawA _ _ _ _ _ _ sys) as (_ & stack & enough).
+  eapply (GzDpostSeqA.gz_call_pre_pushA psegsAS AddrAS.img_lo AddrAS.img_hi (AMalloc_iface.AHEAP AI)
+    C.gzc_sched_repA C.gzc_rauxv_okA C.gzc_sys_preA C.gzc_errno_preA C.gzc_sys_cellsA C.gzc_errno_addrA
+    C.gzc_RATPA C.gzc_rt_cellsA C.gzc_glob_shzA ArmStmtSA.atraces_okA (fun L=>AMalloc_iface.aresv_ok L resv)
+    (C.gzc_pre_frameA AI _ _) C.gzc_sys_pre_lawA C.gzc_sys_pushA C.gzc_errno_pushA D T).
+  all: first [exact entry|assumption|solve [split;[apply wmono_refl|reflexivity]]|
+    solve [apply (proj1 (stk_split _ _ lo q _ stack ltac:(lia)))]|lia].
+Qed.
+
+Lemma restore D T depth L R st d lb lib fk lo B ra sp tp fc child m mf inner low hi a n obj sy err :
+  0<D -> F.pre resv D T L R m st d lb lib fk ra sp tp fc lo B -> weak m tp ->
+  lo<=low -> hi<=bv_unsigned sp -> In obj lib -> ab3_addr obj<=a -> a+n<=ab3_addr obj+ab3_size obj ->
+  munch (F.writes low hi tp a n) m mf -> wmono psegsAS m mf ->
+  F.pre resv depth T L R mf st (F.state d sy err) lb lib fk child (wz inner) tp fc lo B ->
+  F.pre resv D T L R mf st (F.state d sy err) lb lib fk ra sp tp fc lo B /\ weak mf tp /\ (strong m tp -> strong mf tp).
+Proof.
+  intros deep call pinned lower upper member left right changed mono after.
+  pose proof call as [(_ & _ & _ & _ & _ & sysp & _ & _ & floor & _) _].
+  destruct (C.gzc_sys_pre_lawA _ _ _ _ _ _ sysp) as (_ & stack0 & _).
+  pose proof after as [(_ & _ & _ & _ & _ & sysp' & errno' & _ & _ & valid & _) _].
+  destruct (C.gzc_sys_pre_lawA _ _ _ _ _ _ sysp') as (cells & _).
+  assert (stack:stk psegsAS mf lo (bv_unsigned sp)).
+  { eapply WriterCommitA.stack_up;[exact stack0|exact mono|].
+    change (ATOP+4096<=lo) in floor. pose proof (@ATOP_lo rc).
+    assert (AddrAS.img_hi<2147450880) by (apply Z.ltb_lt;reflexivity);lia. }
+  eapply (F.next resv D T L R m mf st d lb lib fk ra sp tp fc lo B a n obj sy err deep call pinned member left right).
+  eapply F.restore;[exact call|exact member|exact lower|exact upper|exact left|exact right|exact changed|exact mono|exact valid|
+    exact stack|exact cells|exact (proj1 errno')].
+Qed.
+Lemma local_store D T L R st d lb lib fk lo B ra sp tp fc m mf a n :
+  F.pre resv D T L R m st d lb lib fk ra sp tp fc lo B -> weak m tp ->
+  lo<=a -> a+n<=bv_unsigned sp -> munch [(a,a+n)] m mf -> wmono psegsAS m mf -> mem_inv psegsAS mf ->
+  F.pre resv D T L R mf st d lb lib fk ra sp tp fc lo B /\ weak mf tp /\ (strong m tp -> strong mf tp).
+Proof.
+  intros call pin floor end_ changed mono valid.
+  pose proof call as [(_ & _ & _ & _ & _ & sys & _ & _ & high & _) (thread & _)].
+  pose proof (C.gzc_sys_pre_lawA _ _ _ _ _ _ sys) as (_ & _ & room).
+  assert (stack:GzCallA.gz_stk_chgA psegsAS lo (bv_unsigned sp) m mf).
+  { split;[exact mono|]. intros x out;apply changed;cbn [outside];intuition lia. }
+  split;[exact (C.gzc_pre_frameA AI ArmStmtSA.atraces_okA (fun L=>AMalloc_iface.aresv_ok L resv)
+    D T L R m mf st d lb lib fk ra sp tp fc lo B call room valid stack)|].
+  change (ATOP+4096<=lo) in high. rewrite thread in pin |- *. split.
+  - eapply C.gzc_locpin_frameA with (lo:=lo)(sp:=bv_unsigned sp);[split;apply Z.leb_le;reflexivity|exact pin|lia|exact stack].
+  - intros before. exact (GzipRuntimePinA.across_stack C.gzc_RATPA AciLocaleSA.LOCP_SA
+      ltac:(apply LocPin0InstSA.gzc_locpin0_frameA;split;apply Z.leb_le;reflexivity) m mf lo (bv_unsigned sp) before ltac:(lia) stack).
+Qed.
+Lemma heap_store D T L R st d lb lib fk lo B ra sp tp fc m mf low a n obj err :
+  0<D -> F.pre resv D T L R m st d lb lib fk ra sp tp fc lo B -> weak m tp ->
+  lo<=low -> In obj lib -> AddrAS.img_hi<=a -> ab3_addr obj<=a -> a+n<=ab3_addr obj+ab3_size obj ->
+  munch [(low,bv_unsigned sp);(a,a+n);TrampSysStmt.errno_ivl tp] m mf ->
+  wmono psegsAS m mf -> mem_inv psegsAS mf ->
+  rw_cells psegsAS mf (C.gzc_errno_addrA tp) [C4 (wz err)] ->
+  F.pre resv D T L R mf st (F.state d (DslZlibS.zt_sys (DState.d_t d)) err) lb lib fk ra sp tp fc lo B /\
+  weak mf tp /\ (strong m tp -> strong mf tp).
+Proof.
+  intros deep call pin floor listed image begin end_ mu wm valid errno.
+  pose proof call as [(_ & _ & _ & _ & _ & sysp & _ & _ & high & _) (thread & _)].
+  pose proof (C.gzc_sys_pre_lawA _ _ _ _ _ _ sysp) as (system & stack & _).
+  change (ATOP+4096<=lo) in high. pose proof (@ATOP_lo rc) as low_bound.
+  assert (fixed:TrampSysStmt.SYS_END AddrAS.d_fabsent<=AddrAS.img_hi /\
+    TrampSysStmt.SYS_END AddrAS.d_fabsent<=errno_addr (wz C.gzc_RATPA) /\ AddrAS.img_hi<2147450880)
+    by (repeat split;first [apply Z.leb_le;reflexivity|apply Z.ltb_lt;reflexivity]).
+  eapply F.next;[exact deep|exact call|exact pin|exact listed|exact begin|exact end_|].
+  eapply F.restore;[exact call|exact listed|exact floor|apply Z.le_refl|exact begin|exact end_| |exact wm|exact valid| | |exact errno].
+  - eapply munch_weaken;[|exact mu]. intros x out;unfold F.writes in out;cbn [outside] in *;tauto.
+  - eapply WriterCommitA.stack_up;[exact stack|exact wm|lia].
+  - eapply ASpPresSA.sys_cells_munchSA;[exact system|exact mu|].
+    unfold TrampSysStmt.errno_ivl;rewrite thread;cbn [disjoint_from];intuition lia.
+Qed.
+
+Lemma state_same {ptr obj:Type} (d:DState.dstate ptr DslZlibS.zt obj) :
+  F.state d (DslZlibS.zt_sys (DState.d_t d)) (DslZlibS.zt_errno (DState.d_t d))=d.
+Proof. destruct d;match goal with t:DslZlibS.zt |- _=>destruct t end;reflexivity. Qed.
+End Outer.

@@ -1,16 +1,34 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 26 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: 2 Local redefinitions of tactics from Stdlib's Zify, so its
+   proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl KInv MI_Tree MI_Inv MI_Kit MI_Arith MI_Geom MI_List MI_Ext MI_Read MI_WFree MI_Pres2 MI_Pres4 MI_WFree2 MI_WNtf2 MI_TF2 MI_WSlot MI_WMalloc MI_Sim MI_Contracts.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require STree Malloc MallocCtrl KInv
+  MI_Tree MI_Inv MI_Kit MI_Arith MallocngInvariant_MGeom MallocngInvariant_ListsAndTreesAndMExt
+  MallocngStepsAndInvariant_Free MI_Pres4 MI_WFree2 MI_WNtf2 MallocngStepsAndInvariant_AllocMeta.
+Import STree Malloc MallocCtrl KInv MI_Tree MI_Inv MI_Kit MI_Arith MallocngInvariant_MGeom.MI_Geom
+  MallocngInvariant_ListsAndTreesAndMExt.MI_List MallocngInvariant_ListsAndTreesAndMExt.MI_Ext
+  MallocngStepsAndInvariant_Free.MI_Read MallocngStepsAndInvariant_Free.MI_WFree MallocngInvariant_MGeom.MI_Pres2
+  MI_Pres4 MI_WFree2 MI_WNtf2 MallocngStepsAndInvariant_AllocMeta.MI_TF2 MallocngStepsAndInvariant_AllocMeta.MI_WSlot
+  MallocngStepsAndInvariant_AllocMeta.MI_WMalloc MallocngStepsAndInvariant_AllocMeta.MI_Sim
+  MallocngStepsAndInvariant_AllocMeta.MI_Contracts.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import MallocRep MallocTree MallocBlocks MallocFacts_B MallocFacts_inv MallocFacts_inv2.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Section CANSEC1. Context {rc : runConstT}.
 Section CF.
 Variables (X : extras) (st : mstate) (L : mled) (BL : list blk) (LS : lhead -> list aptr).
@@ -23,24 +41,25 @@ Let IG := proj1 (proj2 (proj2 (proj2 (proj2 INV)))). Let IS := proj1 (proj2 (pro
 Let ISH := proj2 (proj2 (proj2 (proj2 (proj2 (proj2 INV))))).
 
 Lemma hostsB b g : MallocFacts_B.hosts st b g <-> hosts st b g.
-Proof. reflexivity. Qed.
+Proof using st. ltac2:(PinC.pin_clear [@st; @INV; @CR]). reflexivity. Qed.
 Lemma is_gmB g : is_gm st g <-> live_group st g.
-Proof. reflexivity. Qed.
+Proof using st. ltac2:(PinC.pin_clear [@st; @INV; @CR]). reflexivity. Qed.
 
 Lemma listed_meta_slot m h : In m (LS h) -> meta_slot st m.
-Proof.
+Proof using X st L BL LS INV. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV; @IA; @CR]).
   intros H. pose proof (listed_present _ _ _ _ _ INV m h H) as P. destruct (s_metas st !! m) as [mr|] eqn:E; [| congruence].
   destruct (ia_metas _ IA _ _ E) as (a & ar & k & Ha & Hk & ->). exists a, ar, k. auto.
 Qed.
 
 Lemma in_list_of_next m : m_next (MR st m) <> None -> exists h, In m (LS h).
-Proof. intros H. exact (proj2 (proj1 (il_link _ _ IL m)) H). Qed.
+Proof using X st L BL LS INV. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV; @IL; @CR]). intros H. exact (proj2
+  (proj1 (il_link _ _ IL m)) H). Qed.
 
 Lemma sep_ghdr' m bm i m2 b2 : hosts st bm m -> 0 <= i <= m_last_idx (MR st m) ->
   s_groups st !! (fst bm, sstart (MR st m) i) = None ->
   hosts st b2 m2 -> fst b2 = fst bm ->
   snd b2 + 16 <= sstart (MR st m) i \/ sstart (MR st m) (i + 1) <= snd b2.
-Proof.
+Proof using X st L BL LS INV. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV; @IM; @IG; @IS; @CR]).
   intros Hm Hi NH H2 Hf. pose proof (sstart0 _ _ _ IM _ _ Hm) as S0. pose proof (sst_lt _ _ _ IG _ _ i (i + 1) Hm ltac:(lia)) as L1. unfold UNIT in S0.
   destruct (aptr_eq_dec m2 m) as [->|NEm].
   - left. pose proof (hosts_inj _ _ _ IM _ _ _ Hm H2); subst b2. pose proof (sstart_mono _ _ _ IG _ _ 0 i Hm ltac:(lia)). lia.
@@ -68,7 +87,7 @@ Proof.
 Qed.
 
 Lemma c_links : ci_links_t st.
-Proof.
+Proof using X st L BL LS INV. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV; @IL; @CR]).
   pose proof (old_lists _ _ _ _ _ INV) as LO.
   constructor.
   - intros m nx Hn. fold (MR st m) in Hn. fold (MR st nx). destruct (in_list_of_next m ltac:(rewrite Hn; discriminate)) as [h Hh].
@@ -87,7 +106,7 @@ Proof.
 Qed.
 
 Lemma c_heads : ci_heads_t st.
-Proof.
+Proof using X st L BL LS INV. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV; @IL; @CR]).
   constructor.
   - intros h Hh. fold (MR st h). pose proof (head_listed _ _ _ _ _ INV LFree h Hh) as Hin.
     split; [exact (listed_next _ _ _ _ _ INV h LFree Hin)|]. pose proof (il_free _ _ IL h Hin) as E. rewrite E. reflexivity.
@@ -96,7 +115,7 @@ Proof.
 Qed.
 
 Lemma c_homog : ci_homog st.
-Proof.
+Proof using X st L BL LS INV. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV; @IL; @CR]).
   intros m nx Hn. fold (MR st m) in Hn. fold (MR st m) (MR st nx).
   destruct (in_list_of_next m ltac:(rewrite Hn; discriminate)) as [h Hh].
   pose proof (next_listed _ _ _ _ _ INV h m nx Hh Hn) as Hnx.
@@ -108,7 +127,7 @@ Proof.
 Qed.
 
 Lemma q_div b0 stride i off : stride mod 16 = 0 -> (b0 + 16 + stride * i + 16 * off - b0 - 16) / 16 * 16 = stride * i + 16 * off.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@INV; @CR]).
   intros Hs. pose proof (Z.div_mod stride 16 ltac:(lia)) as E. rewrite Hs, Z.add_0_r in E.
   set (k := stride / 16) in *. clearbody k. subst stride.
   replace (b0 + 16 + 16 * k * i + 16 * off - b0 - 16) with ((k * i + off) * 16) by lia.
@@ -116,7 +135,7 @@ Proof.
 Qed.
 
 Lemma mod16_addr a b st_ i off : a mod 4096 = 0 -> b mod 16 = 0 -> st_ mod 16 = 0 -> (a + (b + 16 + st_ * i) + 16 * off) mod 16 = 0.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@INV; @CR]).
   intros Ha Hb Hs.
   pose proof (Z.div_mod a 4096 ltac:(lia)) as Ea. rewrite Ha, Z.add_0_r in Ea. set (a' := a / 4096) in *. clearbody a'.
   pose proof (Z.div_mod b 16 ltac:(lia)) as Eb. rewrite Hb, Z.add_0_r in Eb. set (b' := b / 16) in *. clearbody b'.
@@ -126,7 +145,7 @@ Proof.
 Qed.
 
 Lemma c_gmeta : ci_gmeta st.
-Proof.
+Proof using X st L BL LS INV. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV; @IG; @IA; @IR; @IM; @IS; @ISH; @CR]).
   intros b g Hm. destruct (hosts_GO _ _ _ _ _ INV _ _ Hm) as (ai & Hb & GO).
   pose proof (g_masks _ _ _ _ _ _ GO) as (M1 & M2 & M3 & M4 & M5 & M6). pose proof (g_ai _ _ _ _ _ _ GO) as AI. pose proof (g_li _ _ _ _ _ _ GO) as LI.
   pose proof (g_maplen _ _ _ _ _ _ GO) as ML.
@@ -166,25 +185,31 @@ Proof.
 Qed.
 
 Lemma c_groups : ci_groups st.
-Proof. intros b gh Hb. destruct (im_hdr _ _ _ IM _ _ Hb) as (m & Eg & _ & AI). exists m. auto. Qed.
+Proof using X st L BL LS INV. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV; @IM; @CR]). intros b gh Hb. destruct
+  (im_hdr _ _ _ IM _ _ Hb) as (m & Eg & _ & AI). exists m. auto. Qed.
 
 Lemma c_group_inj : ci_group_inj st.
-Proof. intros b1 b2 g H1 H2. exact (hosts_inj _ _ _ IM _ _ _ H1 H2). Qed.
+Proof using X st L BL LS INV. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV; @IM; @CR]). intros b1 b2 g H1 H2.
+  exact (hosts_inj _ _ _ IM _ _ _ H1 H2). Qed.
 
 Lemma c_slots : ci_slots st.
-Proof. intros s g i Hs. destruct (is_valid _ _ _ IS _ _ _ Hs) as (A & B & C). split; [exact A|]. split; [exact C| exact B]. Qed.
+Proof using X st L BL LS INV. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV; @IS; @CR]). intros s g i Hs. destruct
+  (is_valid _ _ _ IS _ _ _ Hs) as (A & B & C). split; [exact A|]. split; [exact C| exact B]. Qed.
 
 Lemma c_slots_total : ci_slots_total st.
-Proof. intros b g i Hb Hi. exact (is_total _ _ _ IS _ _ _ Hb Hi). Qed.
+Proof using X st L BL LS INV. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV; @IS; @CR]). intros b g i Hb Hi. exact
+  (is_total _ _ _ IS _ _ _ Hb Hi). Qed.
 
 Lemma c_ghdr_unk : ci_ghdr_unk st.
-Proof. intros b gh o Hb Ho. destruct (hdr_hosts _ _ _ _ _ INV _ _ Hb) as [m Hm]. exact (ish_ghdr _ _ ISH b m o Hm Ho). Qed.
+Proof using X st L BL LS INV. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV; @ISH; @CR]). intros b gh o Hb Ho.
+  destruct (hdr_hosts _ _ _ _ _ INV _ _ Hb) as [m Hm]. exact (ish_ghdr _ _ ISH b m o Hm Ho). Qed.
 
 Lemma c_hdr0 : ci_hdr0 st.
-Proof. intros g b i Hm Hi. fold (MR st g) in *. exact (ish_hdr0 _ _ ISH b g i Hm ltac:(unfold cnt_of; lia)). Qed.
+Proof using X st L BL LS INV. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV; @ISH; @CR]). intros g b i Hm Hi. fold
+  (MR st g) in *. exact (ish_hdr0 _ _ ISH b g i Hm ltac:(unfold cnt_of; lia)). Qed.
 
 Lemma c_ctx : ci_ctx st.
-Proof.
+Proof using X st L BL LS INV ZB. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV; @ZB; @IA; @CR]).
   pose proof (ia_ctx _ IA) as (C1 & C2 & C3 & C4). pose proof (ia_secret _ IA) as [S1 S2].
   split; [exact C2|]. split.
   { intros i. unfold bounces, ctx. destruct (c_bounces (s_ctx st) !! i) as [v|] eqn:E; cbn; [| lia]. exact (proj2 (C3 i v E)). }
@@ -194,24 +219,25 @@ Proof.
 Qed.
 
 Lemma c_brk : ci_brk st.
-Proof.
+Proof using X st L BL LS INV. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV; @IR; @CR]).
   intros rid off Hb. pose proof (ir_brk _ _ _ IR) as BR. unfold ctx in Hb. rewrite Hb in BR. destruct BR as (_ & r & Hr & Kr & _). exists r. auto.
 Qed.
 
 Lemma c_mem_hosts : ci_mem_hosts st.
-Proof. intros q b H. exact (mem_hosts _ _ _ _ _ INV ZB _ _ H). Qed.
+Proof using X st L BL LS INV ZB. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV; @ZB; @CR]). intros q b H. exact
+  (mem_hosts _ _ _ _ _ INV ZB _ _ H). Qed.
 
 Lemma metakind_ng r : is_metakind r -> r_kind r <> RKGroup.
-Proof. intros [K|K]; rewrite K; discriminate. Qed.
+Proof using . ltac2:(PinC.pin_clear [@INV; @CR]). intros [K|K]; rewrite K; discriminate. Qed.
 
 Lemma area_ng a : s_areas st !! a <> None -> ng_ptr st (Some a).
-Proof.
+Proof using X st L BL LS INV. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV; @IA; @CR]).
   intros Ha. destruct (s_areas st !! a) as [ar|] eqn:E; [| congruence].
   destruct (ia_areas _ IA _ _ E) as ((r & Hr & MK & _) & _). exists r. split; [exact Hr| exact (metakind_ng _ MK)].
 Qed.
 
 Lemma c_mptrs : ci_mptrs st.
-Proof.
+Proof using X st L BL LS INV. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV; @IA; @IR; @CR]).
   unfold ci_mptrs, ctx.
   split. { destruct (c_avail_meta (s_ctx st)) as [q|] eqn:E; [| exact I]. destruct (ia_availptr _ IA q E) as (r & Hr & MK). exists r. split; [exact Hr| exact (metakind_ng _ MK)]. }
   split. { destruct (c_meta_area_head (s_ctx st)) as [q|] eqn:E; [| exact I]. exact (area_ng _ (ia_head _ IA q E)). }
@@ -225,7 +251,7 @@ Variable LB : list block.
 Hypothesis CR : CORR st LB BL.
 
 Lemma LB_blk_ok : Forall (blk_ok st) LB.
-Proof.
+Proof using X st L BL LS INV LB CR. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV; @LB; @CR; @IS; @IM; @ISH; @IG]).
   apply List.Forall_forall. intros blk Hblk.
   destruct (LB_geo _ _ _ _ _ INV _ CR _ Hblk) as (c & off & n & m & bm & i & r & Hk & C1 & C2 & Hm & Hi & Ec & NH & Hr & Kr & Ea & Ho & Hn & Fit).
   destruct (is_blocks _ _ _ IS _ Hk) as (m' & i' & Hs & Hoff & _). cbn [bslot boff fst snd] in Hs, Hoff.
@@ -250,7 +276,7 @@ Proof.
 Qed.
 
 Lemma LB_blk_clear : Forall (blk_clear st LB) LB.
-Proof.
+Proof using X st L BL LS INV LB CR. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV; @LB; @CR; @IM; @IG; @IR; @IS]).
   apply List.Forall_forall. intros blk Hblk.
   destruct (LB_geo _ _ _ _ _ INV _ CR _ Hblk) as (c & off & n & m & bm & i & r & Hk & C1 & C2 & Hm & Hi & Ec & NH & Hr & Kr & Ea & Ho & Hn & Fit).
   pose proof (sstart_succ st m i) as SS. pose proof (sstart0 _ _ _ IM _ _ Hm) as S0. pose proof (sstart_mono _ _ _ IG _ _ 0 i Hm ltac:(lia)) as SM0.
@@ -284,7 +310,7 @@ Local Ltac inst f INV CR :=
 
 Section CANSEC2. Context {rc : runConstT}.
 Theorem areach_cinv_proof : forall {resv} st LB, AREACH_from resv st LB -> CINV st LB.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @LB; @L; @LS; @BL; @INV; @CR]).
   intros resv st LB AR. destruct (areach_inv resv st LB AR) as (L & LS & BL & INV & LIVE & RESV & SEC & CR).
   constructor.
   - inst c_links INV CR.

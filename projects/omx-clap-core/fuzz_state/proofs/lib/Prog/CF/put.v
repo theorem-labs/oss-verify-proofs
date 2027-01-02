@@ -7,6 +7,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/U/Prog/WriterRet.v, with its module paths and module names changed; 702 of its 749 lines of code are new or changed and 692 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Prog/pj_write.v, with its module paths and module names changed; 841 of its 941 lines of code are new or changed and 649 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (auxv_pre's CONFIG_RSEQ flag witness and its auxv type table). *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -28,6 +30,8 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog.CF Require Import CFS Co
 Import ListNotations.
 Local Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma land_m2_mod : forall u, Z.land u (-2) mod 2 = 0.
 Proof.
   intros u. replace (Z.land u (-2)) with (Z.shiftl (Z.shiftr u 1) 1).

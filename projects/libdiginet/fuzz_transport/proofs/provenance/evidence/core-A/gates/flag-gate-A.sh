@@ -17,7 +17,7 @@
 # Environment (no host path is written here; pac-A.sh's own: SHA CKDIR PG TIMG (or SRC_IMG SRC_TWIN DST_IMG DST_TWIN) DONORS):
 #   EV         the run's evidence dir (overrides.tsv and every patch WORK/patches.log names)
 #   OVERRIDES  the run's --override file (EV/overrides.tsv)
-#   DON        fuzz_grant's released lib, normalised (recipes 25e3d17bdb50); DONOR_LIB overrides it
+#   DON        fuzz_grant's released lib, normalised; DONOR_LIB overrides it
 set -uo pipefail
 [ $# -eq 3 ] || { echo "usage: flag-gate-A.sh WORK LIB OUT" >&2; exit 2; }
 WORK=$(realpath "$1") LIB=$(realpath "$2") OUT=$3

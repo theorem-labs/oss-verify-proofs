@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10-31: from proofs/plugin-hostd/fuzz_reply/lib/B/YGcfInstFreeExtB.v (file sha256 59dfcec0edfb) onto omx-clap-core/fuzz_preset's ASan+UBSan image B' (fuzz_preset.asan-ubsan, pin d663f82d7f48, twin c90d4fa54d43); module paths changed; reply's image-instance names mapped to preset's B' instance (AGif2reply / AImg_reply -> AGif2cgif / AImg_cgif) and its row names to preset's (Reply* -> Preset*, *reply -> *preset); its 0 image numerals moved by symbol from fuzz_reply.asan-ubsan (pin 10ffb5f9202a) to B' (port_addr_check 3d2eee813cce predictions; object addresses written in decimal, jump-table offsets and list indices by the same stage map), 0 list indices re-picked, and 8 addresses named in comments; facts preset already states are cited, not restated; comment references to people and refs dropped; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 16 comments. *)
+(* Modified by Theorem Labs, 2026-12: 18 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10-30 (a prior worker, AFREE_CF premise #11 at plugin-hostd/fuzz_reply image B, asan-ubsan): the B
    twin of lib/A/YGcfInstFreeExtA.v: the cf layer's primed callee
    record YGcfInstFree.DIfaceExtRh (lib/B/YGcfInstFree.v:137, the A text with lib.A -> lib.B) at reply B,
@@ -15,8 +17,8 @@
    a notes file prior the internal file diface-ext-brief.md, R24CheckDIface2 18:22Z); the addresses are reply B's
    (fuzz_reply.asan-ubsan, sha256 10ffb5f9202a, its nm table), each function's instructions the same as at reply A
    (same count and opcodes; only pc-relative immediates differ):
-   - proves function __sanitizer::StackDepotPut (reuse search: main / ossv/recipes / ossv/candidates /
-     release/pau-projects-recipes by name and address / proof-index, FOUND: cgif_file asan-ubsan 0x724e0, reply B
+   - proves function __sanitizer::StackDepotPut (reuse search: main / working branches
+     by name and address / proof-index, FOUND: cgif_file asan-ubsan 0x724e0, reply B
      0x736ec) - PORTED, not re-proved: reply B's contract B/YFem.tfib_depot_ok, through lane F1's
      YGcfInstDepot.di_depot_cf at image B (with YGcfInstDepotWpreset.v, by path);
      
@@ -25,10 +27,10 @@
      arms ReplyEnqReloc's lib/B YGcfInstEnqMisspreset.enq_arms_cf_preset (
      its one image numeral, the Refill call's return address B/YFh5.at_CALLR 0x36cb4, is Enqueue 0x36b60 + 0x154 at
      reply B as 0x361e8 = 0x36094 + 0x154 at reply A), their Refill contract a prior worker's lib/B
-     YGcfRefillToppreset.refill_spec_cf_preset_inst (:44-46) with its class-full premise closed by lib/B
-     RepArmTcf.classfull_cf_of_hyps (:669);
+     YGcfRefillToppreset.refill_spec_cf_preset_inst (:48-50) with its class-full premise closed by lib/B
+     RepArmTcf.classfull_cf_of_hyps (:676);
    - proves function __sanitizer::Quarantine<__asan::QuarantineCallback, __asan::AsanChunk>::Drain (reuse search: same,
-     FOUND: cgif asan-ubsan 0x32f58, reply B 0x342b8) - PORTED by citation: CfF2b's primed drain field at image B,
+     FOUND: cgif asan-ubsan 0x32f58, reply B 0x342b8) - PORTED by citation: a Theorem Labs lane's primed drain field at image B,
      lib/B YGcfInstDrainTopRh.ds_drain_rh_cf;
    - proves function __asan::QuarantineCallback::Recycle (reuse search: same, FOUND: cgif asan-ubsan 0x3359c, reply B
      0x348fc) - PORTED: H4's Recycle twin at image B, lib/B DMrcCf.rchunk_ok_rh_cf_closed (a prior worker's,
@@ -40,8 +42,8 @@
      inside the Recycle twin;
    - proves function __sanitizer::Quarantine<__asan::QuarantineCallback, __asan::AsanChunk>::DoRecycle (reuse search:
      same, FOUND: cgif asan-ubsan 0x33464, reply B 0x347c4; it holds the inlined __asan::QuarantineCallback::Deallocate)
-     - PORTED by citation, inside the drain field (a prior worker's lib/B DMrecFRh.dorecycle_ok_rh, origin/cold/
-     a prior worker, through ds_drain_rh_cf).
+     - PORTED by citation, inside the drain field (a prior worker's lib/B DMrecFRh.dorecycle_ok_rh, a working branch,
+     through ds_drain_rh_cf).
    The other fields walk no function (kind: interface-instance discharge from lanes F1 / F2b's proved field lemmas).
    The instance's choices are the A file's: B := TfibB (B/YD2l.v:15), ARX := ARX_cf TfibB IOK Hp,
      ARXr := YGcfInstDrainR.ARXr_cf TfibB IOK Hp, L24 := L24MAX_cf, QB := YGcfInstDrainR.QB_cf kQuarantineMax,
@@ -75,8 +77,8 @@
      rc_reads_cf and rchunk_ok_rh_cf_closed, whose pieces YGcfInstRcPrim states at every NMAXD) in memnorm form
      DIfaceRh.de_rchunk_m_rh_t, its conjuncts past the view form dropped; the walk constants NMAXD + 1 and
      sec_map_size NMAXD, whose nmaxd_ok / lmaxd_ok / drq_sizes need kQuarantineMax <= NMAXD < 2 ^ 30; its drop bound
-     by CfF2b's lib/B YGcfInstDrainTopRh.rec_le_preset;
-   - [exr_drain_m_preset_B] (section 3)  CfF2b's lib/B YGcfInstDrainTopRh.ds_drain_rh_cf (memnorm form
+     by a Theorem Labs lane's lib/B YGcfInstDrainTopRh.rec_le_preset;
+   - [exr_drain_m_preset_B] (section 3)  a Theorem Labs lane's lib/B YGcfInstDrainTopRh.ds_drain_rh_cf (memnorm form
      DIfaceRh.de_drain_m_rh_t) at lane F2a's four layer fields at ARX (YGcfInstFreeQ.di_qview_cf / di_qowned_cf,
      YGcfInstFreeModel.di_stack_cf / di_frame_cf; their rows FV_TSD by YF0m.ts_tsd, FQ_CONST by
      PresetImg_fqconst.FQ_CONST_B, QB_BYTES as QB_cf's first conjunct) and rec_le_preset, taken to the view form by
@@ -130,7 +132,7 @@ Local Open Scope Z_scope.
 (* 1. The fields at every CfImg.                                                                                    *)
 Section r. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {cp : CfParams}.
 Local Open Scope am_scope.
-(* DRq_cf's size bound (YGcfInstDrainR.v:243, its conjunct Forall (fun k => ck_n k <= NMAXD)) *)
+(* DRq_cf's size bound (YGcfInstDrainR.v:245, its conjunct Forall (fun k => ck_n k <= NMAXD)) *)
 Variable NMAXD : Z.
 Variable IOK : Z -> Prop.
 Hypothesis HIOK : IOK_ok TfibB IOK.
@@ -159,7 +161,7 @@ intros ly S W mem0 mem LY IMG TSD HDF CST DEP MEQ.
 exact (PresetImg_depkeep.dep_keep_d_B TfibB TfibB_syms ly S W mem0 mem LY IMG TSD HDF CST DEP MEQ).
 Qed.
 
-(* exr_depot (YGcfInstFree.v:139-157; DIfaceExt's ext_depot text, :77-95). *)
+(* exr_depot (YGcfInstFree.v:141-159; DIfaceExt's ext_depot text, :78-96). *)
 Lemma exr_depot_preset_B :
   forall inst ly S W mem0 md0 tr (regs : bvmap 5 word) (mem : word -> option byte) (md : Model) (buf : Z),
     ARX inst ly S W mem0 md0 -> U tr S ->
@@ -186,11 +188,11 @@ exact (YGcfInstDepot.di_depot_cf TfibB Hp ARX (ARX_cf_ARcf TfibB IOK Hp)
   (YGcfInstDepotWpreset.depot_spec_d_preset TfibB TfibB_syms PresetImg_dhash.dhash_img_B)).
 Qed.
 
-(* exr_dpost_aok (YGcfInstFree.v:158). *)
+(* exr_dpost_aok (YGcfInstFree.v:160). *)
 Lemma exr_dpost_aok_preset_B : forall inst ly S W tr z m, dpost inst ly S W tr z m -> aok S (KDepot tr) z.
 Proof. exact (YGcfInstDepot.dpost_aok_cf TfibB). Qed.
 
-(* exr_requar_e (YGcfInstFree.v:186): YGcfInstDrainR.ARX_cf_of_ARXr_end, which holds at every bound (YGcfInstDrainQ's
+(* exr_requar_e (YGcfInstFree.v:188): YGcfInstDrainR.ARX_cf_of_ARXr_end, which holds at every bound (YGcfInstDrainQ's
    di_requar_e_cf applies it at kQuarantineMax). *)
 Lemma exr_requar_e_preset_B : di_requar_e_t ARX ARXr DRq.
 Proof.
@@ -198,7 +200,7 @@ intros inst ly S W mem md HR HD. exact (proj1 (ARX_cf_of_ARXr_end TfibB IOK Hp i
 Qed.
 
 (* H3's DMcdR.cd_reads at DRq: YGcfInstCdReads.cd_reads_cf's fields; its one field that reads DRq, rd_budget_x, by
-   YGcfInstCdReads.cr_budget_x's proof (YGcfInstCdReads.v:426-438), which reads DRq_cf's deficit, byte, pending-bytes
+   YGcfInstCdReads.cr_budget_x's proof (YGcfInstCdReads.v:428-440), which reads DRq_cf's deficit, byte, pending-bytes
    and admission conjuncts and not the size one. *)
 Lemma cr_budget_x_n : DMcdR.rd_budget_x TfibB ARXr DRq.
 Proof.
@@ -296,7 +298,7 @@ split.
     apply (cf_hull_counts _ S); [unfold nsec_cf; rewrite ES; reflexivity | unfold sec_T_cf; rewrite ES; reflexivity | exact HHO].
 Qed.
 
-(* exr_cdealloc (YGcfInstFree.v:189): a prior worker's reply B CDH composition (YGcfInstCdeallocB.v:47-70) at DRq: H3's
+(* exr_cdealloc (YGcfInstFree.v:191): a prior worker's reply B CDH composition (YGcfInstCdeallocB.v:47-70) at DRq: H3's
    walk DMcdF.cdealloc_m_of_reads over [cd_reads_n] and [drq_cd_n], then MnRecycle.de_cdealloc_em_e, the raw frame
    and errno conjuncts dropped. *)
 Lemma exr_cdealloc_preset_B : di_cdealloc_t B ARXr AOX DRq.
@@ -309,11 +311,11 @@ intros r W' c' (regs' & mem' & md' & Hc & HP & _ & _ & REST).
 exists regs', mem', md'. split; [exact Hc|]. split; [exact HP | exact REST].
 Qed.
 
-(* exr_frame_r (YGcfInstFree.v:190). *)
+(* exr_frame_r (YGcfInstFree.v:192). *)
 Lemma exr_frame_r_preset_B : di_frame_t ARXr AOX.
 Proof. exact (di_frame_r_cf TfibB IOK Hp). Qed.
 
-(* exr_rview (YGcfInstFree.v:191): YGcfInstDrainQ.di_rview_cf's proof (YGcfInstDrainQ.v:166-184), which reads only
+(* exr_rview (YGcfInstFree.v:193): YGcfInstDrainQ.di_rview_cf's proof (YGcfInstDrainQ.v:168-186), which reads only
    DRq_cf's first conjunct (RIx_cf), so it holds at every bound; the image rows PresetImg_sbconst.SB_CONST_B and
    YD2l.TfibB_syms. *)
 Lemma exr_rview_preset_B : di_rview_t B ARXr DRq.
@@ -371,14 +373,14 @@ Local Notation L24 := L24MAX_cf.
 Local Notation QB := (QB_cf kQuarantineMax).
 Local Notation DRq := (DRq_cf TfibB NMAXD).
 
-(* exr_requar_x (YGcfInstFree.v:184). *)
+(* exr_requar_x (YGcfInstFree.v:186). *)
 Lemma exr_requar_x_preset_B : di_requar_x_t B ARX AOX L24 QB.
 Proof.
 exact (di_requar_x_cf TfibB IOK Hp HIOK TfibB_syms PresetImg_qapart.IMG_QAPART_B PresetImg_errbqapart.ERRB_QAPART_B
   PresetImg_constapart.CONST_APART_B L24MAX_cf kQuarantineMax).
 Qed.
 
-(* exr_requar_r (YGcfInstFree.v:185): YGcfInstDrainX.di_requar_r_cf, whose invariant at kQuarantineMax
+(* exr_requar_r (YGcfInstFree.v:187): YGcfInstDrainX.di_requar_r_cf, whose invariant at kQuarantineMax
    (YGcfInstDrainR.drain_recyc_DRq_cf) [DRq_cf_mono] raises to NMAXD. *)
 Lemma exr_requar_r_preset_B : di_requar_r_t B ARX ARXr AOX L24 QB DRq.
 Proof.
@@ -392,7 +394,7 @@ Qed.
 End ra.
 
 (* ================================================================================================================ *)
-(* 3. The record DIfaceExtRh (YGcfInstFree.v:138) at reply B, at reply's CfParams_preset (A/CfParamsPreset.v:120).      *)
+(* 3. The record DIfaceExtRh (YGcfInstFree.v:140) at reply B, at reply's CfParams_preset (A/CfParamsPreset.v:140).      *)
 #[local] Existing Instance CfParamsPreset.CfParams_preset.
 
 Section e. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
@@ -405,7 +407,7 @@ Hypothesis HIOK : IOK_ok TfibB IOK.
 Local Notation AOX := (aowned TfibB).
 Local Notation DRq := (DRq_cf TfibB NMAXD).
 
-(* exr_drain (YGcfInstFree.v:183, PRIMED) in its memnorm form: CfF2b's lib/B YGcfInstDrainTopRh.ds_drain_rh_cf at the
+(* exr_drain (YGcfInstFree.v:185, PRIMED) in its memnorm form: a Theorem Labs lane's lib/B YGcfInstDrainTopRh.ds_drain_rh_cf at the
    image rows of reply B (TfibB_syms, ERRB_QAPART_B), lane F2a's four layer fields at ARX (as YGcfInstFree.diface_cf
    takes them) and the drop bound YGcfInstDrainTopRh.rec_le_preset at CfParams_preset. *)
 Lemma exr_drain_m_preset_B : forall Hp,
@@ -421,7 +423,7 @@ exact (YGcfInstDrainTopRh.ds_drain_rh_cf TfibB IOK Hp HIOK TfibB_syms TfibB_syms
 Qed.
 
 (* The size premises of H4's RChunk top DMwalkIFRh.rchunk_ok_rh_t at DRq, at the walk constants NMAXD + 1 and
-   sec_map_size NMAXD: DMrcCf's NMAXD_cf / LMAXD_cf (YGcfInstDrainR.v:508-509) at kQuarantineMax, and
+   sec_map_size NMAXD: DMrcCf's NMAXD_cf / LMAXD_cf (YGcfInstDrainR.v:510-511) at kQuarantineMax, and
    YGcfInstFreeSecRhpreset.SEC_rh_reply's NOK / LOK / RDS at NMAXD_big_cf. *)
 Lemma nmaxd_ok_n : DMwalkIF.nmaxd_ok (NMAXD + 1).
 Proof. pose proof HNM as [N1 N2]. unfold DMwalkIF.nmaxd_ok. unfold kQuarantineMax in N1. lia. Qed.
@@ -500,11 +502,11 @@ split; [|split; [|split; [|split; [|split; [|split; [|split]]]]]].
 - exact (DMrcCf.rc_sec_rehide_all_cf TfibB IOK Hp).
 Qed.
 
-(* exr_rchunk (YGcfInstFree.v:188, PRIMED): H4's Recycle twin, DMrcRhOk.rchunk_ok_rh on [rc_reads_n] (DMrcCf's
+(* exr_rchunk (YGcfInstFree.v:190, PRIMED): H4's Recycle twin, DMrcRhOk.rchunk_ok_rh on [rc_reads_n] (DMrcCf's
    rchunk_ok_rh_cf / rchunk_ok_rh_cf_closed at DRq), in its memnorm form DIfaceRh.de_rchunk_m_rh_t, at the size premises
    above, the frame law di_frame_r_cf, the view x-form ([exr_rview_preset_B] and [rview_alloc_n], as
    YGcfInstDrainTop.drain_reads_cf states it) and H3's CacheDealloc contract DMcdF.cdealloc_g_of_reads at [cd_reads_n]
-   (as CfF2b's ds_drain_rh_cf takes it); the raw, errno and memnorm conjuncts are dropped to give the view form
+   (as a Theorem Labs lane's ds_drain_rh_cf takes it); the raw, errno and memnorm conjuncts are dropped to give the view form
    DIfaceRh.di_rchunk_rh_t. *)
 Lemma exr_rchunk_preset_B : forall Hp, DIfaceRh.di_rchunk_rh_t TfibB (ARXr_cf TfibB IOK Hp) AOX DRq.
 Proof.
@@ -552,7 +554,7 @@ End e.
 
 (* ================================================================================================================ *)
 (* 4. The two instances: the small arm's bound kQuarantineMax (diface_ext_rh_reply_B's statement, unchanged) and     *)
-(*    the big arm's NMAXD_big_cf = cf_malloc_max, 2 ^ 30 - 2 ^ 20 at CfParams_preset (A/CfParamsPreset.v:121).           *)
+(*    the big arm's NMAXD_big_cf = cf_malloc_max, 2 ^ 30 - 2 ^ 20 at CfParams_preset (A/CfParamsPreset.v:140).           *)
 Lemma nmaxd_small_ok : kQuarantineMax <= kQuarantineMax < 2 ^ 30.
 Proof. unfold kQuarantineMax. lia. Qed.
 

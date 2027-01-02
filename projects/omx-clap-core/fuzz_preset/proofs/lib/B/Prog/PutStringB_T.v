@@ -1,5 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10: fuzz_preset image B' (#102 asan-ubsan pin d663f82d7f488d30), this file: put_string's
    walk, the TAIL (B' + 0x2c8 .. + 0x388): from the tail join ps_tail (AF + 712) the closing put of the pending run
    (+ 0x2d4), the closing-quote put (+ 0x2e8), the fake frame's release (magic, f5 shadow, flag byte cleared: + 0x2ec ..
@@ -13,7 +15,7 @@
    rule 24: proves function put_string (segment; proof-index 17:58Z, census-1 sweep 18:01Z, second-agent check CONFIRM).
    Added Section hypotheses: ASFX / FFLX / SFX (YGcallSx.v's, verbatim). ONE marked premise, FPRX
    (flag-cell presence at the release), of the release lemma pst_tail_end, threaded only to its caller ps_tail_run
-   (first argument): STAND-IN; it is AR_laws_x field 23 (YCbqG.v :296); at ARcfx it is YG0scf.AR_flag_law_ok_cf.
+   (first argument): STAND-IN; it is AR_laws_x field 23 (YCbqG.v :298); at ARcfx it is YG0scf.AR_flag_law_ok_cf.
    The re-hiding move: the whole tail lies after put calls (put reallocs when it grows, a crossing call), so its joins
    are ps_commonR at wle' SEGS RZ_cf, its runs and the release are at that relation, the final post is ps_Qfin's
    fpostWFR at it, and the tail concludes SRr'. *)

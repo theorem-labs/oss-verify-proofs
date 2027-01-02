@@ -6,6 +6,8 @@
    libreac/fuzz_identity's ASan build (lib/A). The [Apache-2.0 OR MIT] text is used under Apache-2.0. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/A/Prog/LLVMFuzzerTestOneInput_L.v, with its module paths, module names and numbers changed; 297 of its 339 lines of code are new or changed and 1038 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/model_readDefs.v, with its module names changed; 922 of its 964 lines of code are new or changed and 297 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* text_of (fuzz_link.asan 0x87dc0) on image A: the U16 segment of its walk, from the U16 cut
    (lib/A/Prog/text_ofKit.v, +0x1a8) to the MALLOC cut (wrapper_malloc's entry)
    (listing (internal path) (internal record, sha256 1c4fdcbb52aa)):
@@ -107,6 +109,8 @@ Proof.
   rewrite forallb_forall in H. exact (H b1 (tu_z256_in b1 H1)).
 Qed.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma tu_want_val : forall Ev b1 b2, bv_unsigned (ew Ev 16) = b1 -> bv_unsigned (ew Ev 11) = b2 ->
   0 <= b1 < 256 -> 0 <= b2 < 256 -> U Ev tu_want = (b1 + 256 * b2) mod 320 /\ U Ev tu_v = b1 + 256 * b2.
 Proof.

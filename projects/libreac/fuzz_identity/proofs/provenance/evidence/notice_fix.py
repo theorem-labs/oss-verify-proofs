@@ -27,7 +27,7 @@ THE RULE
        and the ones not yet taken but without this one, gives the row's matched. Dropping it then changes no
        figure. The kept categories are written as an English list: "a", "a and b", "a, b and c". When none is
        kept, or the column is "-", the part in brackets is left out. This is the form of the third PLAIN pattern
-       of notice_claims.py, and of the notices that commit c58d5c3e2002 added (for example "made from
+       of notice_claims.py, and of the notices that a commit added (for example "made from
        projects/cgif/cgif_file_fuzzer/proofs/lib/YL0s.v, with its module paths changed; 1 of its 294 lines of code
        is new or changed and 1 line of the source is left out."). The other words of the old body are not columns,
        so the new body does not keep them: a donor image sha256, "for libreac/fuzz_identity's program walk", "its
@@ -42,7 +42,7 @@ THE RULE
    Where a clause is written again, "lines" becomes "line" after the number 1, and "are" becomes "is" when its
    subject is 1.
  - <name> is "Rares Buhai" (an outside contributor's notice): the script does not change the line. It counts the
-   row as routed to the licence tool of record (fix/licence-of-record), next series, per the CI/CD lead 04:44Z.
+   row as routed to the licence tool of record (fix/licence-of-record), next series, per a Theorem agent session 04:44Z.
  - Any other <name>: the row is refused.
 
 So each new line is made from its row's columns, the measure of its categories in (i), the templates above, and the
@@ -89,7 +89,7 @@ wrong rows by name, lines changed, lines added, and each check with its counts.
 USAGE
 
   python3 notice_fix.py --repo <repository root> --unit projects/libreac/fuzz_identity \\
-      [--table notice-claims.tsv] [--rev HEAD] [--contrib-pin 0a3a06762f6b] [--merge-base 1aeda8ab8602] \\
+      [--table notice-claims.tsv] [--rev HEAD] [--contrib-pin <commit>] [--merge-base <commit>] \\
       [--only <file>:<line> ...] [--write]
 Without --write it writes nothing. --only limits the rows that are rewritten to the ones named (a trial run).
 """
@@ -109,7 +109,7 @@ WRONG = {"counts differ", "donor holds under half", "omits changes"}
 OURS = "Theorem Labs"
 CONTRIBUTOR = "Rares Buhai"
 CONTRIB_MARK = "Modified by " + CONTRIBUTOR
-ROUTE = "licence tool of record (fix/licence-of-record), next series, per the CI/CD lead 04:44Z"
+ROUTE = "licence tool of record (fix/licence-of-record), next series, per a Theorem agent session 04:44Z"
 NOTICE_LINE = re.compile(r"^\(\* Modified by (?P<who>[^,]+), (?P<date>[0-9-]+): (?P<body>.*) \*\)$")
 KNOWN_CATS = ("module paths", "addresses", "numbers")
 MEASURED = ("form", "donor", "read_at", "categories", "claimed_counts", "loc", "donor_loc", "matched",
@@ -259,8 +259,8 @@ def main():
     ap.add_argument("--unit", required=True, help="unit directory under the repository")
     ap.add_argument("--table", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "notice-claims.tsv"))
     ap.add_argument("--rev", default="HEAD", help="commit at which projects/ donors are read (default HEAD)")
-    ap.add_argument("--contrib-pin", default="0a3a06762f6b")
-    ap.add_argument("--merge-base", default="1aeda8ab8602")
+    ap.add_argument("--contrib-pin", default="internal")
+    ap.add_argument("--merge-base", default="internal")
     ap.add_argument("--only", action="append", default=[], help="<file>:<line>; rewrite only the rows named")
     ap.add_argument("--write", action="store_true", help="write the files (default: print only)")
     args = ap.parse_args()

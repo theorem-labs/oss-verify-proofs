@@ -1,3 +1,8 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (rzc_node and its derived rules take the new sys_rob premise, from RomBase; shape_strong_equiv_ef_cfg is over the run's segment list `run_segments`; the step inversion covers the three new vDSO steps). *)
+(* Modified by Theorem Labs, 2026-11: made from projects/openssl/bndiv/proofs/lib/VCommon/ShapeAlgCfg.v; 62 of its 87 lines of code are new or changed and 523 lines of the source are left out. *)
 (** * FO.FOStep — moving step-level proofs onto the filtered run at memory forced-only
 
     Proofs that build or invert [Run.sstep] steps move onto [Run.sstep_cfg] with three facts: an

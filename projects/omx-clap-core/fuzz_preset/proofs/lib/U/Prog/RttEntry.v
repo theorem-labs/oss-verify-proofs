@@ -1,20 +1,23 @@
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM05 YL0i YL01.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Contract KindBGlue Img0 FrameAPI.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YM05 YL0i YL01.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import Contract KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Img0 FrameAPI.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Mem Frame.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PjTree PjGrammar.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require PjRoundTrip.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import Ledger.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjStruct.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import ReaderRes.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import WriterSpec WriterValue WriterApp.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import WriterRet PjWriteHyp round_trip_text_c RttDefs.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import TxCalls RttGlue RttModel RttBase.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import Ledger ReaderRes.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjStruct WriterSpec WriterValue WriterApp.
+Require Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.WriterRet
+  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.PjWriteHyp
+  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.round_trip_text_c.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import RttDefs.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import TxCalls.
+Require Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.RttGlue
+  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.RttModel
+  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.RttBase.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require RttRunsA strtod_c parse_noting_c.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -137,12 +140,12 @@ Lemma rte_ro_munch : forall m m' lo hi, MemNorm.ro_agree (ms_segs B) m -> Frame.
 Proof.
   intros m m' lo hi Hro HM Hlo a Ha.
   assert (Hlt : bv_unsigned a < alloc_ceiling).
-  { unfold MemNorm.ro_agree, OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.ro_addr in Ha.
+  { unfold MemNorm.ro_agree, OSSVerify.Common.Lib.Mem.ro_addr in Ha.
     destruct (find_segment (ms_segs B) (bv_unsigned a) 1) as [seg|] eqn:Ef; [|discriminate].
     destruct (rtt_img_low B API HSEG FA) as [_ HI]. exact (proj2 (HI _ _ Ef)). }
-  assert (E : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.mrd (ms_segs B) m' a =
-              OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.mrd (ms_segs B) m a).
-  { unfold OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.mrd. rewrite (HM a); [reflexivity|].
+  assert (E : OSSVerify.Common.Lib.Mem.mrd (ms_segs B) m' a =
+              OSSVerify.Common.Lib.Mem.mrd (ms_segs B) m a).
+  { unfold OSSVerify.Common.Lib.Mem.mrd. rewrite (HM a); [reflexivity|].
     apply outside_one. lia. }
   rewrite E. exact (Hro a Ha).
 Qed.

@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/ctrl_lay_block.v, with its module paths and module names changed; 371 of its 396 lines of code are new or changed and 3828 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/P2.v; 153 of its 180 lines of code are new or changed and 369 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Batch-B3 helper for the asan slot segment lemmas of fuzz_ctrl LLVMFuzzerTestOneInput: b3_fr_cl, the FRA transport
    across a callee run whose write set W is app + rt_disjoint and avoids the FRA-read cells (low image [0,6283264),
    frame header [fr,fr+24), the fr spill [A+304,A+312), the fr reload and selector spills [A+16,A+32), the saved caller registers
@@ -19,17 +20,17 @@
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import Mem Frame.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require MState Regs6ss RegisterBridge.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL Require Import Exec Step Tac Cells.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Tk.UL.Exec B.Tk.UL.Step B.Tk.UL.Tac B.Tk.UL.Cells.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTInv AsanRTFacts PContract MemNorm AsanLift.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Contract FrameAPI.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import SlotModel SlotInv RcAsanFPLib.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import MemMono.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require Import Tac_slot.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL Require Frame MState Mem.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Tk.UL.Frame B.Tk.UL.MState B.Tk.UL.Mem.
 Import ListNotations.
 Import YK11.
 Open Scope Z_scope.
@@ -47,24 +48,24 @@ Hypothesis FF : frame_facts B APIf LS SH SK ra empty.
 
 Lemma b3_fr_cl : forall g fr hb regs regs' mem mem' md W,
   FRA B APIf ra g fr hb regs mem md ->
-  lib.A.Tk.UL.Frame.munch W mem mem' -> lib.A.Tk.UL.Frame.wmono rsegs mem mem' -> ro_agree rsegs mem' ->
+  lib.B.Tk.UL.Frame.munch W mem mem' -> lib.B.Tk.UL.Frame.wmono rsegs mem mem' -> ro_agree rsegs mem' ->
   all_app W -> rt_disjoint W ->
   AC.aa_AH AC.ASYMS AsanRTInv.RT (APIf rc) (hb ++ g_H g) mem' md ->
   AC.aa_stklo AC.ASYMS AsanRTInv.RT (APIf rc) mem' md = AC.aa_stklo AC.ASYMS AsanRTInv.RT (APIf rc) mem md ->
-  (forall x, 0 <= x < 6283264 -> lib.A.Tk.UL.Frame.outside W x) ->
-  (forall x, fr <= x < fr + 24 -> lib.A.Tk.UL.Frame.outside W x) ->
-  (forall A, lib.A.Reusable.YK11.getr regs 9 = Z_to_bv 64 A -> 0 <= A < 2 ^ 64 ->
-     forall x, A + 304 <= x < A + 312 -> lib.A.Tk.UL.Frame.outside W x) ->
-  (forall A, lib.A.Reusable.YK11.getr regs 9 = Z_to_bv 64 A -> 0 <= A < 2 ^ 64 ->
-     forall x, A + 16 <= x < A + 32 -> lib.A.Tk.UL.Frame.outside W x) ->
-  (forall x, g_S g - 104 <= x < g_S g -> lib.A.Tk.UL.Frame.outside W x) ->
-  (forall x, Sfr fr <= x < Sfr fr + FRAME_SHADOW -> lib.A.Tk.UL.Frame.outside W x) ->
+  (forall x, 0 <= x < 6283264 -> lib.B.Tk.UL.Frame.outside W x) ->
+  (forall x, fr <= x < fr + 24 -> lib.B.Tk.UL.Frame.outside W x) ->
+  (forall A, lib.B.Reusable.YK11.getr regs 9 = Z_to_bv 64 A -> 0 <= A < 2 ^ 64 ->
+     forall x, A + 304 <= x < A + 312 -> lib.B.Tk.UL.Frame.outside W x) ->
+  (forall A, lib.B.Reusable.YK11.getr regs 9 = Z_to_bv 64 A -> 0 <= A < 2 ^ 64 ->
+     forall x, A + 16 <= x < A + 32 -> lib.B.Tk.UL.Frame.outside W x) ->
+  (forall x, g_S g - 104 <= x < g_S g -> lib.B.Tk.UL.Frame.outside W x) ->
+  (forall x, Sfr fr <= x < Sfr fr + FRAME_SHADOW -> lib.B.Tk.UL.Frame.outside W x) ->
   (forall FS x, word_mem rsegs mem (AC.as_tp AC.ASYMS) FS -> 0 <= FS < 2 ^ 64 -> FS <= x < FS + AC.FS_SIZE ->
-     ~ (fr + 24 <= x < fr + FRAME_BYTES) -> lib.A.Tk.UL.Frame.outside W x) ->
+     ~ (fr + 24 <= x < fr + FRAME_BYTES) -> lib.B.Tk.UL.Frame.outside W x) ->
   rd_mono mem mem' ->
-  lib.A.Reusable.YK11.getr regs' 2 = lib.A.Reusable.YK11.getr regs 2 -> lib.A.Reusable.YK11.getr regs' 3 = lib.A.Reusable.YK11.getr regs 3 -> lib.A.Reusable.YK11.getr regs' 4 = lib.A.Reusable.YK11.getr regs 4 ->
-  lib.A.Reusable.YK11.getr regs' 8 = lib.A.Reusable.YK11.getr regs 8 -> lib.A.Reusable.YK11.getr regs' 9 = lib.A.Reusable.YK11.getr regs 9 -> lib.A.Reusable.YK11.getr regs' 19 = lib.A.Reusable.YK11.getr regs 19 ->
-  lib.A.Reusable.YK11.getr regs' 26 = lib.A.Reusable.YK11.getr regs 26 ->
+  lib.B.Reusable.YK11.getr regs' 2 = lib.B.Reusable.YK11.getr regs 2 -> lib.B.Reusable.YK11.getr regs' 3 = lib.B.Reusable.YK11.getr regs 3 -> lib.B.Reusable.YK11.getr regs' 4 = lib.B.Reusable.YK11.getr regs 4 ->
+  lib.B.Reusable.YK11.getr regs' 8 = lib.B.Reusable.YK11.getr regs 8 -> lib.B.Reusable.YK11.getr regs' 9 = lib.B.Reusable.YK11.getr regs 9 -> lib.B.Reusable.YK11.getr regs' 19 = lib.B.Reusable.YK11.getr regs 19 ->
+  lib.B.Reusable.YK11.getr regs' 26 = lib.B.Reusable.YK11.getr regs 26 ->
   FRA B APIf ra g fr hb regs' mem' md.
 Proof.
   pose proof FRAME_BYTES_val as HFBv. pose proof FRAME_SHADOW_val as HFSv.
@@ -77,10 +78,10 @@ Proof.
     Hsh & Hwin & Hsaved & Herrno & HAG & HWA & HSHI1 & HSHI2 & HSHI3 & Hhb & Hlive).
   assert (HSS : AF.SLOT_STACK = 1048576) by reflexivity.
   assert (HA64 : 0 <= A < 2 ^ 64).
-  { pose proof Hwin as Hw. unfold lib.A.Tk.UL.Frame.stk in Hw. destruct Hw as (Hw0 & Hw1 & _). lia. }
+  { pose proof Hwin as Hw. unfold lib.B.Tk.UL.Frame.stk in Hw. destruct Hw as (Hw0 & Hw1 & _). lia. }
   assert (KBlo : forall (sg : list Segment) x, 0 <= x -> x < 6283264 -> mbyte sg mem' x = mbyte sg mem x).
   { intros sg x H0 H1. assert (Hm : mem' (Z_to_bv 64 x) = mem (Z_to_bv 64 x)).
-    { apply MU. rewrite lib.A.Tk.UL.MState.unsigned_lit by lia. exact (HWlo x ltac:(lia)). }
+    { apply MU. rewrite lib.B.Tk.UL.MState.unsigned_lit by lia. exact (HWlo x ltac:(lia)). }
     unfold mbyte. rewrite Hm. reflexivity. }
   exists A, sp, s5.
   split; [exact (AsanRTInv.RT_store sp sp mem mem' md md W HRT MU WM HAW HD)|].
@@ -128,13 +129,13 @@ Proof.
   split; [exact HAPP|].
   split.
   { unfold q64 in *. eapply fl_bytes; [exact Hspill | exact MU |].
-    rewrite lib.A.Tk.UL.Mem.length_le8. intros x Hx. exact (HWspill A Hr9 HA64 x ltac:(lia)). }
+    rewrite lib.B.Tk.UL.Mem.length_le8. intros x Hx. exact (HWspill A Hr9 HA64 x ltac:(lia)). }
   split.
   { unfold q64 in *. eapply fl_bytes; [exact Hsel | exact MU |].
-    rewrite lib.A.Tk.UL.Mem.length_le8. intros x Hx. exact (HWsel A Hr9 HA64 x ltac:(lia)). }
+    rewrite lib.B.Tk.UL.Mem.length_le8. intros x Hx. exact (HWsel A Hr9 HA64 x ltac:(lia)). }
   split.
   { unfold q64 in *. eapply fl_bytes; [exact Hfr24 | exact MU |].
-    rewrite lib.A.Tk.UL.Mem.length_le8. intros x Hx. exact (HWsel A Hr9 HA64 x ltac:(lia)). }
+    rewrite lib.B.Tk.UL.Mem.length_le8. intros x Hx. exact (HWsel A Hr9 HA64 x ltac:(lia)). }
   split.
   { destruct Hloc as [[H0 [Hspfr Hreal]]|[Hfr0 [Hfsb [Hfs Hrec]]]].
     - left. split; [exact H0|]. split; [exact Hspfr|].
@@ -175,13 +176,13 @@ Proof.
           { eapply fl_bytes; [exact Hflag | exact MU |].
             cbn [length]. intros x Hx. apply (HWfs FS x Htp HFSr); lia. }
           { eapply fl_bytes; [exact Htail | exact MU |].
-            rewrite lib.A.Tk.UL.Mem.length_le8. intros x Hx. apply (HWfs FS x Htp HFSr); rewrite HB6 in *; lia. } }
+            rewrite lib.B.Tk.UL.Mem.length_le8. intros x Hx. apply (HWfs FS x Htp HFSr); rewrite HB6 in *; lia. } }
   split.
   { unfold q64 in *. eapply fl_bytes; [exact Hhdr1 | exact MU |].
-    rewrite lib.A.Tk.UL.Mem.length_le8. intros x Hx. apply HWhdr; lia. }
+    rewrite lib.B.Tk.UL.Mem.length_le8. intros x Hx. apply HWhdr; lia. }
   split.
   { unfold q64 in *. eapply fl_bytes; [exact Hhdr2 | exact MU |].
-    rewrite lib.A.Tk.UL.Mem.length_le8. intros x Hx. apply HWhdr; lia. }
+    rewrite lib.B.Tk.UL.Mem.length_le8. intros x Hx. apply HWhdr; lia. }
   split.
   { destruct Hsh as (sh & Hbytes & Hlen). exists sh. split; [|exact Hlen].
     eapply fl_bytes; [exact Hbytes | exact MU |]. rewrite Hlen. intros x Hx. exact (HWsh x ltac:(lia)). }
@@ -189,7 +190,7 @@ Proof.
   { exact (stk_mono mem mem' (g_S g - AF.SLOT_STACK) (g_S g) Hwin WM HRDM). }
   split.
   { eapply fl_bytes; [exact Hsaved | exact MU |]. intros x Hx.
-    apply HWsaved. unfold saved_bytes in Hx. rewrite !length_app, !lib.A.Tk.UL.Mem.length_le8 in Hx. cbn in Hx. lia. }
+    apply HWsaved. unfold saved_bytes in Hx. rewrite !length_app, !lib.B.Tk.UL.Mem.length_le8 in Hx. cbn in Hx. lia. }
   split.
   { intros a Ha. exact (WM (Z_to_bv 64 a) (Herrno a Ha)). }
   split; [intros a Hin; exact (sl_addr_keep mem mem' W a 1 (HAG a Hin) MU HAW)|].

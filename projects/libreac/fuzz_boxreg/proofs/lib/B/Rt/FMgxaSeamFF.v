@@ -1,9 +1,9 @@
-(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMgxaSeamFF.v (a working branch 7e395de08f5) to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 0 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset); re-pointed Requires: FMsnprintfShared, FMsnprintfPf, FMupoison -> lib.A.Rt. *)
+(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMgxaSeamFF.v to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 0 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset); re-pointed Requires: FMsnprintfShared, FMsnprintfPf, FMupoison -> lib.A.Rt. *)
 (* What the format-generic chain asks of the seam's families: pf_family (FMsnprintfShared.v:92) and pf_family_ro
    (FMgxaSeamDef.v:60) keep under a memory change inside the regions rs outside the shadow, asked at 64-bit addresses
    only, and they keep when the regions shrink (ff_mono, FMsnprintfShared.v:107).
-   The stable64 statements are the body of a Theorem Labs lane's ff_stable64 (FMsnprintfSx.v:21,
-   a working branch 1ad8495e209) with FF substituted; this file does not Require that file (here lib/A/Rt/FMsnprintfSx.v), and a consumer
+   The stable64 statements are the body of a Theorem Labs lane's ff_stable64 (FMsnprintfSx.v:21)
+   with FF substituted; this file does not Require that file (here lib/A/Rt/FMsnprintfSx.v), and a consumer
    closes `ff_stable64 (pf_family PK)` with `exact`.
    Every read the family makes through rd is
    - a format byte or its NUL, in [f, f + |fmt| + 1), which fmt_at keeps disjoint from rs;

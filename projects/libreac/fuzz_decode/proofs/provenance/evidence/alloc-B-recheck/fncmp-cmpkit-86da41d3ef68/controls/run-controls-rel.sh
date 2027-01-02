@@ -22,9 +22,9 @@ c90d4fa54d43160baf62e5aa387211a798dddbad13d2619d85acbf37aee0c175  src3/fuzz_pres
 67d7e481d74edac58be0e018835f577491192d461b4a35bd4109dc4ab0494fd5  src5/fuzz_frame/fuzz_frame.asan
 EOF
 mkdir kitrun oldkit xchk e548 driver
-git -C "$HUB" archive 98e50c029045 tools/cmpkit/86da41d3ef68 | tar -x -C kitrun --strip-components=3
-git -C "$HUB" archive 3c3e62ee278 tools/cmpkit/4bbd3a74be89 | tar -x -C oldkit --strip-components=3
-git -C "$HUB" archive f69e6d74ebe tools/repin_check/e5487165abb8/repin_check.py | tar -x -C e548 --strip-components=3
+git -C "$HUB" archive internal tools/cmpkit/86da41d3ef68 | tar -x -C kitrun --strip-components=3
+git -C "$HUB" archive internal tools/cmpkit/4bbd3a74be89 | tar -x -C oldkit --strip-components=3
+git -C "$HUB" archive internal tools/repin_check/e5487165abb8/repin_check.py | tar -x -C e548 --strip-components=3
 (cd kitrun && sha256sum -c SHA256SUMS) && (cd oldkit && sha256sum -c SHA256SUMS)
 echo 'e5487165abb8dfb7a39518a418fc24a0e815cea74918943bafbf35667c70ed11  e548/repin_check.py' | sha256sum -c --strict
 cp -a oldkit/. xchk/ && cp kitrun/controls/xchk/jtcheck_strict2.py xchk/   # the cross-check jtcheck

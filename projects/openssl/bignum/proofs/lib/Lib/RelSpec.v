@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the place_declined_b premise of mmap, Linux's mmap placement, the model's munmap and the m_channel_reader premise). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -353,7 +354,7 @@ Proof.
 
   (* 727298f3: the decline sits under the [get_model] bind, so the model is still the
      bound [x] of [Ok x m1 evs1 = Ok m m []] after [sys_unfold] and a [rewrite Hdecl]
-     there reports "Found no subterm" (one farm round, and the goal print
+     there reports "Found no subterm" (one build-cluster round, and the goal print
      in the next).  Hoist the bind first -- the idiom this tree
      already uses at NodesA_mm.v:868 -- and the test is on [m] and rewrites. *)
   rewrite bind_get_model. cbv zeta. rewrite Hdecl. cbv beta iota zeta.
@@ -370,7 +371,7 @@ Proof.
        [m <- get_model ;; ... if place_declined_b ... then unmodeled else alt (err) (...)].
        After [rewrite bind_get_model] above there is one existential layer FEWER here, so
        the leading [eexists _,_,_,_. split; [reflexivity|]. split; [|reflexivity].] is
-       gone.  Goal read off a farm round's print. *)
+       gone.  Goal read off a build-cluster round's print. *)
     + right. eexists _, _, _, _. split; [exists a; split; [exact Ha|reflexivity]|].
       repeat esplit; reflexivity.
 Qed.

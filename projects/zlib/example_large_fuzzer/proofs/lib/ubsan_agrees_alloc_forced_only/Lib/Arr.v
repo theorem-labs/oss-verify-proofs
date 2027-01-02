@@ -1,3 +1,11 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Rares Buhai, 2026-10: copied from proofs/varnish/esi_parse_fuzzer/lib/Lib/Arr.v, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: the licence lines above are added from the deleted file
+   projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/Lib/Arr.v,
+   SHA-256 d73877d7f1a618dd5a6d5db77c7efe6dc336816f46e80776ca6d3fec1510eeb7, with the same code but for folder names. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: written for simdjson/fuzz_utf8's ubsan binary from simdjson/fuzz_minifyimpl's proofs/lib/Ubsan/UM_fuzz.v: the join walks this harness's code (its UBSan alignment and null checks, the inlined lambda's virtual call to validate_utf8, the pointer-overflow check, then the return) instead of minify's lambda and buffer delete, and the later call walks this harness's prologue and 112-byte frame. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* fuzz_utf8's UBSan LLVMFuzzerTestOneInput: from its join point (both of its paths meet after the static vector's
    guard) to its return, and the later calls (the vector already built) from the entry. Each UBSan check on the
    way is shown not to fire. *)
@@ -16,7 +17,7 @@ From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Malloc Require Import MallocBlocks 
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Ubsan Require Import RMallocRep RMallocTree RMalloc_iface ROpNew_iface.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Ubsan Require RMalloc_ifaceP.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Spec Require Import Prelim Monad Stdio Malloc PState HarnessU ProgP.
-From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Ubsan Require Import PAtexit_cells RunDraw PU_iface PM_kit PM_iface UM_guards.
+From OSSVerify.Proofs.simdjson.fuzz_utf8.lib Require Import Ubsan.PAtexit_cells Plain.RunDraw Ubsan.PU_iface Ubsan.PM_kit Ubsan.PM_iface Ubsan.UM_guards.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.

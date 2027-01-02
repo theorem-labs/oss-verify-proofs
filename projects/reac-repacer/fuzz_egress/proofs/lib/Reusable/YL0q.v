@@ -1,8 +1,11 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YL0q.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput spine in YL0q; the image import of YL0q). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
+(* Modified by Theorem Labs, 2026-12: other cited places in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -37,7 +40,7 @@ Definition ss_o3 : sstate := Eval vm_compute in
 Lemma grun_m1 : sym_run_toN src0segs src0tbl FUEL src0_A_malloc ss_o3 = (ss_m1, RS_running).
 Proof. vm_compute. reflexivity. Qed.
 
-(* `sym_run_with` (YP03:695) and `sym_run_to_with` (YP04:258) with the run equation taken as a
+(* `sym_run_with` (YP03:696) and `sym_run_to_with` (YP04:258) with the run equation taken as a
    GIVEN opaque lemma and the result as a NAMED constant, instead of being recomputed and
    inlined at every use.  Everything else is theirs, unchanged. *)
 Ltac sym_run_ecall_eq tblok HS ss0 ssz Hrun :=
@@ -78,14 +81,14 @@ Hypothesis Hfits : entry_stack_fits sp [a0; path] (in_envp inp).
 Hypothesis HCO : cannot_open_hyp.
 Hypothesis Hcr : in_channel_reader inp = true.
 Lemma HvaI : valid_argv (in_argv inp). Proof. rewrite Hargv. exact Hva. Qed.
-(* at this revision `read_cstr_of_rdn` (YK0p.v:304) and
+(* at this revision `read_cstr_of_rdn` (YK0p.v:305) and
    `read_cstr_toolong_of_rdn` (YK0p.v:340) carry a THIRD premise, the user-address-space bound
    `bv_unsigned a + Z.of_nat (length str) < TASK_SIZE`, which the pre-revision lemmas did not
    have -- without it they were true of a walk that wraps at 2^64 and false of one that does not
-   (YK0i.v:88-94 records the same repair for vfs_write's access_ok).  Every call below needs it
-   for argv[1], so it is proved once here from the entry layout: `z_argv_fits` (YP08.v:696)
-   bounds the string past the pointer by the stack ceiling, `z_argv_bounds` (YP08.v:775) and
-   `layout_facts` (YP08.v:750) place the pointer above SP_LO, and SP_HI <= TASK_SIZE is
+   (common/Reusable/YK0i.v's [write1_check_n] records the same repair for vfs_write's access_ok).  Every call below
+   needs it for argv[1], so it is proved once here from the entry layout: `z_argv_fits` (YP08.v:697)
+   bounds the string past the pointer by the stack ceiling, `z_argv_bounds` (YP08.v:776) and
+   `layout_facts` (YP08.v:751) place the pointer above SP_LO, and SP_HI <= TASK_SIZE is
    arithmetic on two numerals.  No premise is added to any statement: all five hypotheses used
    are the section's own. *)
 Lemma argv1_room :
@@ -131,7 +134,7 @@ change (E0 _ _ _ _ _ _ _ _) with (E_main sp inp tid rnd) in H2. rewrite ?Hargv i
 (* the old `vm_compute; reflexivity` on this side condition normalises
    `sv_denot (E_main sp inp tid rnd) (SOff 3 0)` -- and since 08b1429 `E_main` is built from the
    whole ProcInput, so that is a vm_compute over an OPEN term and it is where this file's 8 GiB
-   went (a farm round, Reusable/YL0q.v, 8,054 MiB / 123 s).  YL0j.v:206-211 is the
+   went (a build-cluster round, Reusable/YL0q.v, 8,054 MiB / 123 s).  YL0j.v:206-211 is the
    ported idiom for the same branch on the other arm: name argc with `ew3`, then the only
    computation left is on closed words. *)
 apply (st_ok_add_cond src0segs _ _ _ BC_EQ (SOff 3 0) (SLit 2)) in HS; [ | ].

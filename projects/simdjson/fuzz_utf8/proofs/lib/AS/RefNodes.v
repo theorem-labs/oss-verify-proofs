@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: munmap_model uses the model's mmap_fixed_destroyed_next, brk grants are page ranges, the no-access grant guard is Linux's placement (linux_place_is, with the grant_ok_na_pin lemmas), mmap_noaccess_check takes the placement-decline premise, mprotect_check takes the vDSO-range premise, and rz_alt3 takes RomBase.sys_rob; taken in part from projects/simdjson/fuzz_atpointer/proofs/lib/AS/Zp2.v, 64 lines within its lines 23-680. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -21,7 +22,7 @@ From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import Placement.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.AS Require Import
   SimInv ExitSim PropExec CatExec CatSim SeqExec StreamExec MmapSim AllocSim FileSim
   ShapeAlg Nodes StoreOk AgentLib AgentNodes SpecConsts.
-From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.AS Require Import RomBase.
+From OSSVerify.Proofs.simdjson.fuzz_utf8.lib Require Import Common.RomBase.
 (* [comment removed for export] *)
 Unset Lia Cache.
 Local Instance asanreflect_fx : PropExec.FPState := PropExec.fx0.

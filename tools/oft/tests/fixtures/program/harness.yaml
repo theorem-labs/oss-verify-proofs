@@ -1,0 +1,11 @@
+schema: oss-fuzz-theorems/harness/1
+project: toy
+harness: prog
+rocq: OssFuzzTheorems.toy.prog
+origin: oss-verify
+summary: A static riscv64 program of eight functions, in two objects, an archive member and an assembly entry, whose entry calls c_entry, which reaches each of the others, and exits with its result.
+library: {repository: https://github.com/theorem-labs/oss-verify-proofs, commit: 9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c, licence: LicenseRef-Proprietary}
+builds:
+  plain: {file: toy, bytes: 1160, sha256: 98c116a12f9a5cc7527b346c404d13d118b867b8a03e30bec27681392bc8bf36, segments: [1, 1]}
+licence: LicenseRef-Proprietary
+whole_program: true

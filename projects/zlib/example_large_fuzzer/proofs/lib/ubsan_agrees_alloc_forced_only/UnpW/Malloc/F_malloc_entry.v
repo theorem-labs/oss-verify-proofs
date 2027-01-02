@@ -10,6 +10,8 @@ From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_on
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl Monad. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Spec Require Import Prog.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Malloc Require Import Malloc_fp.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_F_malloc_entry () := KReplay.lz_vm "##/hC99OSSVerify6Proofs4zlibDexample_large_fuzzer3libNubsan_agrees_alloc_forced_only6M!s9$7CeilWinAceil_window_holds!t?~lWin;!t?-K47Corelib4Init5Logic2eq01I!s@19Datatypes4bool00K!sFA!sf3!t$,0C46Stdlib5Lists4List7forallb!s\,7Numbers7BinNums1Z00C;!v7q4UnpW!v<&>F_m!sG%entry<WithCeiling06stc_fnC:!tM}@!tM-frame4zseqK!v,?1!sD@2!sD=8positive!si?!sK,3".
 Open Scope Z_scope.
 
 (* [comment removed for export] *)
@@ -62,7 +64,8 @@ Definition stc_fn (q : Z) : bool :=
   let sc := stc_q q in (0 <=? sc) && (sc <? 48) && (q + 1 <=? size_class sc)
                     && ((q <? 10) || ((3 <=? Z.log2 (q + 1)) && (Z.log2 (q + 1) <=? 12))).
 Lemma stc_check_true : forallb stc_fn (zseq 0 8191) = true.
-Proof. try (pose proof ceil_window_holds as CEIL_RANGE__). vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_F_malloc_entry ()) [] "##%?p%1p'2g0000p,4CE__O1g001a!s4/3Lg003fS10g004FS11O2g004fQ!s8$5@g005\g006:g0089g009kg00:Ig00:gS12Q!s%Cg00;LO1!s$<2O3Q11O3di20<CEIL_RANGE__pB2120o").
+Qed.
 
 Lemma size_to_class_q n : 0 <= n -> size_to_class n = stc_q ((n + 3) / 16).
 Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).

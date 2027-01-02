@@ -3,12 +3,15 @@
 (* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YGcfInstRefill.v (the cf layer of record, field round 3 + the hull round + pf_ial_apart_t), module paths changed; the preset-side hunks kept on top are listed in the round6g report. *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 8 line numbers in comments corrected. *)
 (* The cf layer's REFILL walk premise, one shared text for every cf unit (lane M, the cf layer).
 
    [refill_walk_cf] is what a unit's refill walk proves (cgif: CLrefillR.tfib_refill_okR / MnRefillR.tfib_refill_okR_em,
    re-based on the cf model): Allocate's refill subroutine, entered at AGImg's [ag_refill] with AIfaceM.if_refill's
    registers and stack (AGif0n.v:287-299), runs the cf refill tree from the TICKED entry state and ends in
-   [rwalk_leaf_cf].  Text by CfInstMiss (YGcfInstMiss.v:271-296), stated through the
+   [rwalk_leaf_cf].  Text by CfInstMiss (YGcfInstMiss.v:272-297), stated through the
    interface's own premises: ARXq_cf and rpre_cf at the ENTRY state S0, at the call-time memory and model.
 
    It REPLACES the earlier refill_pre_cf / refill_leaf_cf / tfib_refill_spec_cf (commits), which
@@ -20,7 +23,7 @@
    - the old leaf had no raw frame, no memnorm_keep, errno inside ascratch and the layout fixed, so it could not give
      MnRefill.rleaf_em; the new one has all four;
    - E2 (`prim_user_mapped S + kUserMapSize <= kUserMapSize * st_nev S`) is DROPPED, not kept: the tree runs from
-     set_nev (st_nev S0 + 1) S0, and WfP_cf_tick' (YG02cf.v:154, `Wf_cf U s -> WfP_cf U 1 1 1 (set_nev (st_nev s + 1)
+     set_nev (st_nev S0 + 1) S0, and WfP_cf_tick' (YG02cf.v:156, `Wf_cf U s -> WfP_cf U 1 1 1 (set_nev (st_nev s + 1)
      s)`) gives wfc_prim_ev one user map ahead from S0's Wf_cf alone.
    The old text's own source, lib/A/AFl1cf.v:35-57, carried event regime clauses (refill_reg,
    YG0m.v:63-64) and cgif's non-cf meter (qloosem, YG0n.v:545-547) at tfibsegs; none of that is here.
@@ -426,7 +429,7 @@ End tick.
 
 (* Wf_cf with one user map of credit at Enqueue's call state: X = qx S0 k z tr is Deallocate's entry state S0 after
    its tick, the depot answer and the chunk's change (DGif0.v:73-79), none of which maps user memory, so the credit
-   WfP_cf_tick' gives at the ticked state is X's (the proof of CfF1's enq_tick_bounds_cf, as a WfP_cf field). *)
+   WfP_cf_tick' gives at the ticked state is X's (the proof of a Theorem Labs lane's enq_tick_bounds_cf, as a WfP_cf field). *)
 Lemma WfP_cf_qx : forall U S0 k z tr, Wf_cf U S0 -> Wf_cf U (DGif0.qx S0 k z tr) -> WfP_cf U 1 0 0 (DGif0.qx S0 k z tr).
 Proof.
 intros U S0 k z tr W0 WX. pose proof (WfP_cf_tick' U S0 W0) as WT.
@@ -464,7 +467,7 @@ getr regs' 10 = w64 (match pc_chunks (cache (snd r) cl) with [] => 0 | _ => 1 en
 (* What the unit's refill walk proves.  Field round 3 (Main 2026-10-30): at the call state the walk also has the
    overlay normal form, arodata_ok_cf (YG0dcf.v; the class-full report reads the image's read-only bytes and the
    silent word through ro_byte_read_cf / arodata_byte_cf) and the driver's hull admission (for the class-full B3
-   case); the leaf keeps memnorm (:458) and arodata (YGcfRodata.rwalk_leaf_arodata_cf). *)
+   case); the leaf keeps memnorm (:460) and arodata (YGcfRodata.rwalk_leaf_arodata_cf). *)
 Definition refill_walk_cf : Prop :=
 forall Hp inst ly S0 W mem md n (sp0 : Z) (regs : bvmap 5 word),
 ARXq_cf B IOK Hp inst ly S0 W mem md -> rpre_cf B S0 n -> 0 <= n -> from_primary n = true ->
@@ -488,7 +491,7 @@ amreal im_segs (refill_tree_cf (chunk_class n) (set_nev (st_nev S0 + 1) S0)) W
    YGcfInstBase.ARX_cf_mroom), the class room as the model branches (map_more_user_cf, YG00cf.v:160-180: the batch
    class keeps cgif's vacuous class-full arm, so it needs batch_room_cf; every other class takes the class-full report
    path, which writes the errbuf, so it needs ERRB_ROOM and one spare event for the report's first append,
-   errb_append_cf_ok's premise, YG06bcf.v:322-324: WfP_cf .. 1 1 0), the class, and the empty cache.  NO qtight.
+   errb_append_cf_ok's premise, YG06bcf.v:323-325: WfP_cf .. 1 1 0), the class, and the empty cache.  NO qtight.
    The spare event sits with ERRB_ROOM, not in the second conjunct: Enqueue's site (the batch class, no report path)
    cannot carry cc = 1 at its state qx S0 k z tr, whose chunks are upd_chunk .. (qk k) (DGif0.v:74-75) and upd_chunk
    appends k when its ck_beg is absent (YG00.v:224-227), a fact the site's premise does not exclude. *)
@@ -609,7 +612,7 @@ exact (amreal_ipost im_segs _ W _ _ _ (cfx_ipost_conj _ _ _ (refill_tree_cf_q c 
   (H Hp inst ly S W regs mem md c HS AD HO HC)).
 Qed.
 
-(* The owned set is inside AOX_cf (its first disjunct, YGcfMallocCompose.v:109). *)
+(* The owned set is inside AOX_cf (its first disjunct, YGcfMallocCompose.v:111). *)
 Lemma aowned_AOX_cf : forall ly S a, aowned B ly S a -> AOX_cf B ly S a.
 Proof. intros ly S a H. unfold AOX_cf, AOXm_cf. left. exact H. Qed.
 
@@ -766,10 +769,10 @@ Qed.
    hypotheses (cgif: AImg_cgif's im_tp := TFIB_TP, AGif2cgif.v:31, with TfibSyms' ts_tp, YF0m.v:294). *)
 Definition tp_img_t : Prop := as_tp B = im_tp.
 
-(* ---- WITNESS at Enqueue's miss arm inside Deallocate (cgif YFg6.v:272-279; the cf call state is CfF1):
-   the hypotheses are exactly what enq_pre_cf (YGcfInstEnq.v:135-146) and its call
-   segment give at the refill call, NO qtight among them (quar_n X = queued_n X + ck_n k there): ARX_cf (:136),
-   batch_room_cf (:136), qloose (:145), X as Deallocate's ticked entry state qx S0 .. with Wf_cf S0 (:137), the miss
+(* ---- WITNESS at Enqueue's miss arm inside Deallocate (cgif YFg6.v:272-279; the cf call state is a Theorem Labs lane):
+   the hypotheses are exactly what enq_pre_cf (YGcfInstEnq.v:136-147) and its call
+   segment give at the refill call, NO qtight among them (quar_n X = queued_n X + ck_n k there): ARX_cf (:137),
+   batch_room_cf (:137), qloose (:146), X as Deallocate's ticked entry state qx S0 .. with Wf_cf S0 (:138), the miss
    arm's empty batch cache, the call's registers (YFh5.at_CALLR, sp = Enqueue's entry sp - 64), and Enqueue's own
    stack window CLenq.QSTACK_G = 64 + REP_W kBatchClass (REP_W_enq).  ERRB_ROOM is not needed: the batch class has
    no report path. ---- *)

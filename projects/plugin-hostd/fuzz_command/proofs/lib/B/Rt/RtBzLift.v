@@ -7,6 +7,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/U/Prog/WriterRet.v, with its module paths and module names changed; 702 of its 749 lines of code are new or changed and 692 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/Prog/pj_write.v, with its module paths and module names changed; 496 of its 536 lines of code are new or changed and 709 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Prog/ReaderKB.v, with its module paths and module names changed; 173 of its 196 lines of code are new or changed and 513 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* fm's runtime contracts in the donor's form, the generic half.
    - A walk proved over the machine state alone (lib/Lib `evt`, its registers written `mkR ...`) is
      read at a donor call site (`SRr` from `cfg_at`, YG0d.v:213): the register map is moved with
@@ -37,7 +38,7 @@ Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Lib.Exec.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Lib.MState.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Lib.Regs6ss.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Lib.RegisterBridge.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Exec.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Exec.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.ImageA.
 Import ListNotations.
 Local Unset Lia Cache. Local Unset Nia Cache.
@@ -47,7 +48,7 @@ Module LE := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Lib.Exec.
 Module LMS := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Lib.MState.
 Module R6 := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Lib.Regs6ss.
 Module RB := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Lib.RegisterBridge.
-Module BzE := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Exec.
+Module BzE := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Exec.
 Module BzI := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.ImageA.
 
 Section l. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.

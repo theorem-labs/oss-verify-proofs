@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: SREG0_ok shows with off_T itself, not with the search off_by, that the addresses of the thread object lie off the image; the lemma keeps its statement. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -504,21 +505,21 @@ img_apply cell_sym. img_case; vm_compute. all: img_refl.
 - img_apply chunk_lit_at; [| img_try (cbn; zlia) | img_try (cbn; zlia)]. replace (ly_T ly + 40) with (aeval B ly (AT 40)) by (img_try (cbn; zlia)). img_apply (cell_sym (AT 40) 1 (ANum 0)). img_case; vm_compute. all: img_refl. }
 img_apply Forall_cons. {   reg_intro. rewrite EaT. unfold w64. rewrite unsigned_lit_small by zlia.
 split; [img_try (zlia)|]. split; [img_try (zlia)|]. split.
-{ intros o Ho. img_apply apresent_writable_off; [img_try (off_by ltac:(unfold zone3, TFX_IMG_LO, kLowShadowBeg, TFX_IMG_END; zlia)) |].
-img_apply (vis_present (AT t_cache_stats) (t_stats - t_cache_stats)); [img_try (left; img_apply in_thread_junk; right; left; img_refl) | img_try (cbn; unfold t_cache_stats, t_stats, T in *; zlia) | img_try (off_by ltac:(unfold zone3, TFX_IMG_LO, kLowShadowBeg, TFX_IMG_END; zlia)) ]. }
+{ intros o Ho. img_apply apresent_writable_off; [img_try (img_apply off_T; unfold zone3, TFX_IMG_LO, kLowShadowBeg, TFX_IMG_END; zlia) |].
+img_apply (vis_present (AT t_cache_stats) (t_stats - t_cache_stats)); [img_try (left; img_apply in_thread_junk; right; left; img_refl) | img_try (cbn; unfold t_cache_stats, t_stats, T in *; zlia) | img_try (img_apply off_T; unfold zone3, TFX_IMG_LO, kLowShadowBeg, TFX_IMG_END; zlia) ]. }
 img_apply Forall_cons; [|img_try (img_apply Forall_nil)].
 img_apply (chunk_atom _ _ 8 37%nat 0 (j0 mod 2 ^ 64)); [img_try (rewrite Z.sub_0_r; img_apply Z_to_bv64_eq_mod; rewrite Z.mod_mod by zlia; img_refl)
 | img_try (pose proof (Z.mod_pos_bound j0 (2 ^ 64)); zlia) | img_try (img_apply val_mem_mod8; img_exact Hj0) | img_try (cbn; pose proof (Z.mod_pos_bound j0 (2 ^ 64)); zlia) | img_try (cbn; zlia)]. }
 img_apply Forall_cons. {   reg_intro. rewrite EaT. unfold w64. rewrite unsigned_lit_small by zlia. unfold t_unwinding.
 split; [img_try (zlia)|]. split; [img_try (zlia)|]. split.
-{ intros o Ho. img_apply apresent_writable_off; [img_try (off_by ltac:(unfold zone3, TFX_IMG_LO, kLowShadowBeg, TFX_IMG_END; zlia)) |]. replace (ly_T ly + o) with (ly_T ly + 3168) by zlia.
+{ intros o Ho. img_apply apresent_writable_off; [img_try (img_apply off_T; unfold zone3, TFX_IMG_LO, kLowShadowBeg, TFX_IMG_END; zlia) |]. replace (ly_T ly + o) with (ly_T ly + 3168) by zlia.
 pose proof unwinding_val as U.
-eapply mbyte_off_apresent; [img_try (off_by ltac:(unfold zone3, TFX_IMG_LO, kLowShadowBeg, TFX_IMG_END; zlia)) |]. unfold T, t_unwinding in U. rewrite <- (Z.add_0_r (ly_T ly + 3168)). img_exact (U 0%nat ltac:(img_try (zlia))). }
+eapply mbyte_off_apresent; [img_try (img_apply off_T; unfold zone3, TFX_IMG_LO, kLowShadowBeg, TFX_IMG_END; zlia) |]. unfold T, t_unwinding in U. rewrite <- (Z.add_0_r (ly_T ly + 3168)). img_exact (U 0%nat ltac:(img_try (zlia))). }
 img_apply Forall_cons; [|img_try (img_apply Forall_nil)]. img_apply chunk_lit_at; [| img_try (cbn; zlia) | img_try (cbn; zlia)]. img_exact unwinding_val. }
 img_apply Forall_cons. {   reg_intro. rewrite EaT. unfold w64. rewrite unsigned_lit_small by zlia.
 split; [img_try (zlia)|]. split; [img_try (zlia)|]. split.
-{ intros o Ho. img_apply apresent_writable_off; [img_try (off_by ltac:(unfold zone3, TFX_IMG_LO, kLowShadowBeg, TFX_IMG_END; zlia)) |].
-img_apply (vis_present (AT t_stats) (t_unwinding - t_stats)); [img_try (left; img_apply in_thread_junk; right; right; left; img_refl) | img_try (cbn; unfold t_stats, t_unwinding, T in *; zlia) | img_try (off_by ltac:(unfold zone3, TFX_IMG_LO, kLowShadowBeg, TFX_IMG_END; zlia)) ]. }
+{ intros o Ho. img_apply apresent_writable_off; [img_try (img_apply off_T; unfold zone3, TFX_IMG_LO, kLowShadowBeg, TFX_IMG_END; zlia) |].
+img_apply (vis_present (AT t_stats) (t_unwinding - t_stats)); [img_try (left; img_apply in_thread_junk; right; right; left; img_refl) | img_try (cbn; unfold t_stats, t_unwinding, T in *; zlia) | img_try (img_apply off_T; unfold zone3, TFX_IMG_LO, kLowShadowBeg, TFX_IMG_END; zlia) ]. }
 img_apply Forall_cons; [|img_try (img_apply Forall_cons; [|img_apply Forall_cons; [|img_apply Forall_nil]])].
 - img_apply (chunk_atom _ _ 8 49%nat 0 (j1 mod 2 ^ 64)); [img_try (rewrite Z.sub_0_r; img_apply Z_to_bv64_eq_mod; rewrite Z.mod_mod by zlia; img_refl)
 | img_try (pose proof (Z.mod_pos_bound j1 (2 ^ 64)); zlia) | img_try (img_apply val_mem_mod8; img_exact Hj1) | img_try (cbn; pose proof (Z.mod_pos_bound j1 (2 ^ 64)); zlia) | img_try (cbn; zlia)].
@@ -529,15 +530,15 @@ img_apply Forall_cons; [|img_try (img_apply Forall_cons; [|img_apply Forall_cons
 uoffs. cbn [Z.add Z.mul Z.sub Pos.add Pos.mul Pos.succ Pos.sub] in SV1, SV2, SV3, EI |- *.
 img_apply Forall_cons. {   reg_intro. rewrite EaT. unfold w64. rewrite unsigned_lit_small by zlia.
 split; [img_try (zlia)|]. split; [img_try (zlia)|]. split.
-{ intros o Ho. img_apply apresent_writable_off; [img_try (off_by ltac:(unfold zone3, TFX_IMG_LO, kLowShadowBeg, TFX_IMG_END; zlia)) |].
-img_apply (vis_present (AT t_stats) (t_unwinding - t_stats)); [img_try (left; img_apply in_thread_junk; right; right; left; img_refl) | img_try (cbn; unfold t_stats, t_unwinding, T in *; zlia) | img_try (off_by ltac:(unfold zone3, TFX_IMG_LO, kLowShadowBeg, TFX_IMG_END; zlia)) ]. }
+{ intros o Ho. img_apply apresent_writable_off; [img_try (img_apply off_T; unfold zone3, TFX_IMG_LO, kLowShadowBeg, TFX_IMG_END; zlia) |].
+img_apply (vis_present (AT t_stats) (t_unwinding - t_stats)); [img_try (left; img_apply in_thread_junk; right; right; left; img_refl) | img_try (cbn; unfold t_stats, t_unwinding, T in *; zlia) | img_try (img_apply off_T; unfold zone3, TFX_IMG_LO, kLowShadowBeg, TFX_IMG_END; zlia) ]. }
 img_apply Forall_cons; [|img_try (img_apply Forall_cons; [|img_apply Forall_nil])].
 - junk_atom_chunk 53%nat j4 Hj4.
 - junk_atom_chunk 43%nat j5 Hj5. }
 img_apply Forall_cons. {   reg_intro. rewrite EaT. unfold w64. rewrite unsigned_lit_small by zlia.
 split; [img_try (zlia)|]. split; [img_try (zlia)|]. split.
-{ intros o Ho. img_apply apresent_writable_off; [img_try (off_by ltac:(unfold zone3, TFX_IMG_LO, kLowShadowBeg, TFX_IMG_END; zlia)) |].
-img_apply (vis_present (AT t_stats) (t_unwinding - t_stats)); [img_try (left; img_apply in_thread_junk; right; right; left; img_refl) | img_try (cbn; unfold t_stats, t_unwinding, T in *; zlia) | img_try (off_by ltac:(unfold zone3, TFX_IMG_LO, kLowShadowBeg, TFX_IMG_END; zlia)) ]. }
+{ intros o Ho. img_apply apresent_writable_off; [img_try (img_apply off_T; unfold zone3, TFX_IMG_LO, kLowShadowBeg, TFX_IMG_END; zlia) |].
+img_apply (vis_present (AT t_stats) (t_unwinding - t_stats)); [img_try (left; img_apply in_thread_junk; right; right; left; img_refl) | img_try (cbn; unfold t_stats, t_unwinding, T in *; zlia) | img_try (img_apply off_T; unfold zone3, TFX_IMG_LO, kLowShadowBeg, TFX_IMG_END; zlia) ]. }
 img_apply Forall_cons; [|img_try (img_apply Forall_nil)]. junk_atom_chunk 57%nat j9 Hj9. }
 img_apply Forall_cons; [img_try (lit_region)|].
 img_apply Forall_cons. {   reg_intro. split; [img_try (zlia)|]. split; [img_try (zlia)|]. split; [img_try (intros o Ho; zlia)|]. img_apply Forall_cons; [|img_try (img_apply Forall_nil)].

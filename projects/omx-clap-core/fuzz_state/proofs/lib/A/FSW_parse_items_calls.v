@@ -1,5 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 (* fs program part, READER lane (a Theorem Labs lane): parse_items' other three CALL STEPS, for the parse_items walk
    (a Theorem Labs lane composes them), in the caller-generic shape of FSW_parse_items_grow.pig_call:
      pic_call_ps_84c4c : parse_string 0x84c4c -> 0x84c50 (the key; callee parse_string_spec, S0's parse_string_proof);
@@ -49,6 +52,8 @@ Open Scope Z_scope.
 Fail Definition probe_SK : Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : Reusable.YI14.sink_syms := _.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ================= the resume shape (a Theorem Labs lane's numbering, 07:45Z) ================= *)
 Definition pic_blk_region (a : nat) (len : Z) : YP09.region := YP09.mkRegion (Some a) 0 len 0 len [].
 Definition pic_rs (cap' : Z) : list YP09.region :=
@@ -745,7 +750,7 @@ Section ms. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {SK : YI16.sink_head
 Variable B : asyms.
 Hypothesis HSS : FsShadowSyms B.
 (* runtime callee: FSupoisonU's ARU form of the donor's __asan_memset contract at PC_memset 0x521bc (FSH_Fn_reader.v
-   :54-56; S0's FsRt gives it as fr_memset) *)
+   :56-58; S0's FsRt gives it as fr_memset) *)
 Hypothesis MS : FSupoisonU.aintrin_realizesU tfibsegs B OSet PC_memset.
 
 (* the call at ra 0x84d7c: a0 = dk = kids' + 56 * n (the kid), a1 = 0, a2 = 56. Premises beyond grow's: in->depth

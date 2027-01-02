@@ -1,0 +1,172 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac Image ZBridge Walk Arr RunConst Frame.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import ITree Nodes Decode.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require Import Prelim Monad Stdio.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require ABase AImg F_syscalls MonadF F_stdout_write F_fwritex_stdout.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import DAUSImg. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import ShadowA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import StackA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import LayoutA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DUA Require Import ModelA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import RTlsA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import StdioFilesA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require Import ImplA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require DeflPremA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DU.Sp Require Import USpTac.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA Require Import SysStepF ITreeAU2.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import ExitKitSAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require Import ExitAS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DUA.Sp Require Import FpKitA.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
+
+Module SW := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.F_stdout_write.
+Module MF := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.MonadF.
+
+Lemma got_ssp_rwSAU : forall (m : mem), DeflPremA.relro_noneA m ->
+  rw_cells psegsAUS m OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.F_syscalls.got_ssp
+    [C8 (Z_to_bv 64 OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.F_syscalls.ssp_guard)].
+Proof.
+  intros m HR. unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.F_syscalls.got_ssp,
+    OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.F_syscalls.ssp_guard. split.
+  - apply ro_cells_relroSAU; [exact HR| | | cbn; tauto| vm_compute; reflexivity];
+      unfold ABase.ARELRO_LO, ABase.ARELRO_HI; cbn; lia.
+  - split; [lia|]. split; [cbn; lia|]. intros i Hi. cbn in Hi. unfold wview.
+    rewrite HR by (unfold ABase.ARELRO_LO, ABase.ARELRO_HI; lia).
+    assert (Ei : i = 0 \/ i = 1 \/ i = 2 \/ i = 3 \/ i = 4 \/ i = 5 \/ i = 6 \/ i = 7) by lia.
+    destruct Ei as [ -> | [ -> | [ -> | [ -> | [ -> | [ -> | [ -> | -> ]]]]]]]; vm_compute; discriminate.
+Qed.
+
+Lemma implMDA_of_AM : forall {rc : runConstT} {A} RNG (c : Monad.M PStateA A) (s : PStateA)
+    (Q : A -> PStateA -> footprint -> machine_state -> Prop) ms,
+  MF.implAM RNG c s (fun a s' ms' => Q a s' RNG ms') ms -> implMDA RNG c s Q ms.
+Proof.
+  intros rc A RNG c s Q ms H. unfold implMDA. unfold MF.implAM in H. eapply implF_epost_mono; [exact H|].
+  intros [a s'] RNG' ms' [-> H']. exact H'.
+Qed.
+
+Lemma flags64_of72 : forall flags : word, Z.land (bv_unsigned flags) 72 = 0 -> Z.land (bv_unsigned flags) 64 = 0.
+Proof.
+  intros flags FL72. apply Z.bits_inj'. intros i Hi. rewrite Z.land_spec, Z.bits_0.
+  destruct (Z.eq_dec i 6) as [->|NE].
+  - pose proof (f_equal (fun z => Z.testbit z 6) FL72) as T. cbn beta in T. rewrite Z.land_spec, Z.bits_0 in T.
+    change (Z.testbit 64 6) with true. change (Z.testbit 72 6) with true in T. exact T.
+  - change 64 with (2 ^ 6). rewrite Z.pow2_bits_eqb by lia.
+    destruct (Z.eqb_spec 6 i); [lia|]. apply Bool.andb_false_r.
+Qed.
+
+Section SExitA. Context {rc : runConstT}.
+
+  Theorem stdio_exit_proofSAU : stdio_exit_stmtSAU.
+  Proof.
+    unfold stdio_exit_stmtSAU.
+    intros RNG ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc m lo s
+      guard ST LO HL SP47 NL OFL SIU SIN SOU SEU SOF SEF REL GUARD MI -> RSTK RIMG.
+    pose proof (got_ssp_rwSAU m REL) as GOT.
+    destruct SOF as (flags & mode & tail & bufbytes & FC & FL72 & BUF & BUFP & BUFL & INACT).
+    destruct SEF as (eflags & emode & ee & ewend & etail & EFC).
+    pose proof (bv_unsigned_in_range 64 sp) as RSP. unfold bv_modulus in RSP. cbn in RSP.
+    assert (LO0 : 0 <= lo) by (destruct ST as [? _]; assumption).
+    unfold HIGHMEM_LO in HL. unfold stdin_cellsSAU in SIN. unfold ssp_guard in GUARD.
+    unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.F_syscalls.got_ssp,
+      OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.F_syscalls.ssp_guard in GOT.
+    assert (ESP : bv_unsigned (Z_to_bv 64 (bv_unsigned sp + -16)) = bv_unsigned sp + -16) by (apply unsigned_lit; lia).
+    assert (LTB : forall l : list Z, length (to_bytes l) = length l) by (intros l; unfold to_bytes; apply length_map).
+    apply implMDA_of_AM. unfold stdout_exit_flush. apply (MF.implAM_rdso psa_so).
+    remember (psa_so s) as so eqn:ESO.
+    unfold file_cells in FC, EFC.
+    pose proof (munch_refl [(bv_unsigned sp - 160, bv_unsigned sp); (RSTDOUT, RSTDOUT + 232);
+                            (RSTDOUT_BUF, RSTDOUT_BUF + 1024)] m) as MU.
+    pose proof (wmono_refl psegsAUS m) as WM.
+    destruct (0 <? zlength (so_buf so)) eqn:CF.
+    -
+      pose proof (proj1 (Z.ltb_lt _ _) CF) as CF'.
+      assert (ACT : so_active so = true).
+      { destruct (so_active so) eqn:E; [reflexivity|]. exfalso. rewrite (INACT eq_refl) in CF'. unfold zlength in CF'.
+        cbn in CF'. lia. }
+      rewrite ACT in FC.
+      apply MF.implAM_from_evt. change AImg.asegs with psegsAUS.
+
+      xstep. carve_frame 16%nat ST.
+      steps_to (AddrAUS.f___ofl_lock + 0). xstep. carve_frame 16%nat ST.
+      steps_to (AddrAUS.f___ofl_lock + 0x28). release_frame FR0 ST (bv_unsigned sp + -16).
+
+      steps_to (AddrAUS.f___stdio_exit + 0xac). xstep.
+      rewrite (ret_pc_even _) by (destruct (so_first so); first [lia | reflexivity]).
+      lazymatch goal with |- context [Z_to_bv 64 (if so_first so then ?x else ?y)] =>
+        replace (Z_to_bv 64 (if so_first so then x else y) : word) with (Z_to_bv 64 (SW.wfn_of (psa_so s)) : word)
+          by (rewrite <- ESO; reflexivity)
+      end.
+      apply evtF_done.
+      eapply MF.implAM_post_evt'.
+      { eapply (SW.stdout_writefn_spec_e psa_so set_so_psa (fun s0 v => psa_get_set v s0)
+                  (fun s0 v w => psa_set_set w v s0) RNG)
+          with (lo := lo) (S := 0) (s := []) (flags := flags) (mode := mode) (tail := tail) (canary := guard);
+          [ rewrite <- ESO; exact ACT
+          | unfold SW.stdout_cells, SW.wfn_of, SW.lbf_of; rewrite <- ESO; exact FC
+          | exact (flags64_of72 flags FL72)
+          | rewrite <- ESO; eapply F_fwritex_stdout.CB_prefix_bytes_at; [exact BUF| rewrite LTB; exact BUFP]
+          | rewrite <- ESO; exact BUFL
+          | split; [lia|]; split; [cbn; lia|]; intros i Hi; cbn in Hi; lia
+          | reflexivity | reflexivity | reflexivity
+          | rewrite ESP; exact ST | rewrite ESP; unfold SW.STDOUT_WRITE_DEPTH; lia | lia
+          | split; [exact GOT | exact GUARD] | exact MI
+          | lia | unfold zlength; cbn; lia
+          | left; reflexivity
+          | rewrite ESP; eapply rng_sub; [exact RSTK| lia| lia]
+          | left; reflexivity | exact RIMG
+          | rewrite ESP; lia | unfold zlength; cbn; lia ]. }
+      cbv beta. intros [] st2 ms2 PO2.
+      destruct PO2 as (t0' & t1' & t2' & a1' & a2' & a3' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & m2 & -> & MU2
+                       & WM2 & MI2 & ST2 & FC2 & SSP2 & ->).
+      change AImg.asegs with psegsAUS in *. clear SSP2.
+      rewrite ESP in MU2, ST2. unfold SW.STDOUT_WRITE_DEPTH in MU2. rewrite <- ESO in FC2 |- *.
+      lazymatch goal with |- context [ret_pc (Z_to_bv 64 ?n)] =>
+        replace (ret_pc (Z_to_bv 64 n)) with (Z_to_bv 64 n) by (symmetry; apply ret_pc_even; [lia| reflexivity])
+      end.
+      transport_after_call psegsAUS m1 m2 MU2 WM2. clear MU2 WM2.
+      unfold SW.stdout_cells, SW.wfn_of, SW.lbf_of, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.StdioFiles.file_cells in FC2.
+      cbn [SW.so_after so_active so_buf so_first so_lbf_nl] in FC2.
+      unfold zlength in FC2. cbn [length Z.of_nat] in FC2. rewrite Z.add_0_r in FC2.
+
+      steps_to (AddrAUS.f___stdio_exit + 0x194). xstep. xstep.
+      release_frame FR ST2 (bv_unsigned sp). repeat xstep.
+      apply evtF_done. unfold stdio_exit_postSAU.
+      do 15 eexists. exists (SW.so_after so). eexists.
+      split; [cbv delta [mkR]; reflexivity|].
+      split; [exact MU|]. split; [exact WM|]. split; [assumption|]. split; [assumption|]. split; [reflexivity|].
+      split.
+      { exists flags, mode, tail, bufbytes. cbn [SW.so_after so_active so_buf so_first so_lbf_nl].
+        split; [exact FC2|]. split; [exact FL72|]. split; [exact BUF|]. split; [reflexivity|].
+        split; [unfold zlength; cbn; lia|]. intros X; discriminate X. }
+      split; [reflexivity|].
+      exists eflags, emode, ee, ewend, etail; exact EFC.
+    -
+      pose proof (proj1 (Z.ltb_ge _ _) CF) as CF'.
+      assert (E0 : so_buf so = []).
+      { destruct (so_buf so); [reflexivity|]. exfalso. unfold zlength in CF'. cbn [length] in CF'. lia. }
+      rewrite E0 in FC. unfold zlength in FC. cbn [length Z.of_nat] in FC. rewrite Z.add_0_r in FC.
+      apply MF.implAM_ret. change AImg.asegs with psegsAUS.
+      destruct (so_active so) eqn:ACT; cbv iota in FC.
+      all: xstep; carve_frame 16%nat ST.
+      all: steps_to (AddrAUS.f___ofl_lock + 0); xstep; carve_frame 16%nat ST.
+      all: steps_to (AddrAUS.f___ofl_lock + 0x28); release_frame FR0 ST (bv_unsigned sp + -16).
+
+      2: (steps_to (AddrAUS.f___stdio_exit + 0x194); xstep; xstep).
+      1: (steps_to (AddrAUS.f___stdio_exit + 0x194); xstep; xstep).
+      all: release_frame FR ST (bv_unsigned sp); repeat xstep.
+      all: apply evtF_done; unfold stdio_exit_postSAU.
+      all: do 15 eexists; exists so; eexists.
+      all: split; [cbv delta [mkR]; reflexivity|].
+      all: split; [exact MU|]; split; [exact WM|]; split; [assumption|]; split; [assumption|].
+      all: split; [rewrite ESO, psa_set_get; reflexivity|].
+      all: split; [exists flags, mode, tail, bufbytes; rewrite E0, ACT;
+                   split; [exact FC|]; split; [exact FL72|]; split; [exact BUF|]; split; [reflexivity|];
+                   split; [unfold zlength; cbn; lia|]; intros _; reflexivity|].
+      all: split; [exact E0|].
+      all: exists eflags, emode, ee, ewend, etail; exact EFC.
+  Qed.
+End SExitA.
+
+Print Assumptions stdio_exit_proofSAU.

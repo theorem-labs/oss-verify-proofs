@@ -21,7 +21,7 @@
      fuzz_ctrl.objdump.txt (a working note, not in this delivery), ctrl_lay_block at 0x855f4 .. 0x85988;
      the 30 pcs of this stretch are 0x855f4, 0x855f8, 0x855fc .. 0x85628 (the 12 saves), 0x8562c, 0x85630,
      0x85634 .. 0x85660, 0x85664, and it stops at 0x85668
-   - FACTS of record (origin/regen/libreac-v190-on-338), PAU (internal path)
+   - FACTS of record (a working branch), PAU (internal path)
    - the stretch is re-run from ctrl_lay_block.v at a working branch
 
    ROUTE (a) CONDITIONS (lead 22:15-22:18Z, a Theorem Labs lane 22:20Z, via a Theorem Labs lane) -- they bind this file:

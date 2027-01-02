@@ -16,7 +16,7 @@
             by vm_compute at the milestone (AF0m is not in this tree).  Measured on a commit's
              AF0m.v: 0 of G_fr_c's 513 bytes lie in its 61 Tfib_owned_static ranges, and Tfib_zero_shadow
             has the range (0x5d88e0, 0x180) that makes `azs B (rg_s fr_RG) (4 * ASRC)` (HZS / AZS_s) true under ts_zsh
-            (script and output: port-reply's w8/vac/own-zsh-check.txt). *)
+            (script and output: a Theorem Labs lane's w8/vac/own-zsh-check.txt). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/W_LLVMFuzzerTestOneInput_G.v, with its module paths changed; 347 of its 535 lines of code are new or changed and 16 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/W_LLVMFuzzerTestOneInput_G.v, with its module names changed; 14 of its 38 lines of code are new or changed and 511 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)

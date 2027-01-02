@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10 (a Theorem Labs lane). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* fuzz_ctrl image A: reac_ctrl_build_as (0x84870) as a step of the cgif-form world walk, up to its tail jump to
    ctrl_emit_as. From the proved stretch reac_ctrl_build_as_stretch_F_holds (A/Prog/reac_ctrl_build_asF.v: the
    run from entry to the tail jump, or to the return of 0 when the argument checks fail) through the kit bridge
@@ -30,7 +31,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require reac_ctrl_build_asF.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require ExecF RngBytes.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import MemNorm MemNormTr.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require MemNormF.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require ImgBounds.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.ImgBounds.
 Import ListNotations.
 Open Scope Z_scope.
 

@@ -3,6 +3,11 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from projects/cgif/cgif_file_fuzzer/proofs/lib/A/AFl4.v, with its module paths changed and its addresses moved to libreac/fuzz_knock's ASan build; AB1v's tfibsegs is A/AWalkFw0.v's. *)
 (* Modified by Theorem Labs, 2026-10: copied from projects/libreac/fuzz_knock/proofs/lib/A/AFl4.v (donor image sha256 61768cf4739b), with its module paths changed and its addresses moved to libdiginet/fuzz_codec's ASan build. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; in two places the lia of YM05.v comes back before a lemma, so that its
+   statement stays the same. *)
+(* Modified by Theorem Labs, 2026-12: the comments on the lemmas that keep section hypotheses say why: callers pass
+   them, and the faster lia would drop some. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YImgTop.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -20,6 +25,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.A Require Import AWalkFw0 AB1q A
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YL02 YL09.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YM05.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Ltac ceil := try (let H := fresh "CR" in let H2 := fresh "CR" in pose proof (proj1 (@YG0f.ASAN_CEIL_range _)) as H; pose proof H as H2; unfold YG0f.ASAN_CEIL in H2).
 Local Set Warnings "-abstract-large-number".
@@ -131,6 +137,8 @@ Lemma ra0_range : 0 <= ra0 < 2 ^ 64. Proof. exact (rdword_range _ _ _ _ Hra0). Q
 Lemma sp_range : 0 <= sp < 2 ^ 64. Proof. apply u64_range. Qed.
 Ltac evals := rewrite ?EaT, ?EaC, ?EaTOP, ?EaNFP, ?EaRA, ?E2, ?E10, ?E11, ?E12, ?E1.
 #[local] Notation msU0 := (mkst regs (Z_to_bv 64 A_UnwindImpl) mem (seg_rom tfibsegs)).
+(* up to the next such line: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma REG0_ok : Forall (region_ok tfibsegs E0 m0) UMEM0.
 Proof.
 zone. pose proof nfp0_range as NR. pose proof ra0_range as RR. pose proof Hpc0 as PR. pose proof sp_range as SR.
@@ -244,6 +252,8 @@ Definition WSK : list (option nat * Z * Z) := WSKX ++ [(Some aQ, 0, 8)].
 Definition wsk_ok (sk : list (option nat * Z * Z)) (rs : smem) : bool :=
 forallb (fun t => existsb (win_eqb t) sk || (snd t <=? snd (fst t))) (windows rs).
 Definition envU (E : env) : Prop := forall k, (k < 35)%nat -> ew E k = ew E0 k.
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_div.
 Lemma windows_WINQ : forall E rs a, envU E -> wsk_ok WSK rs = true -> in_wrange E rs a -> WINQ (bv_unsigned (ew E aQ)) a.
 Proof.
 intros E rs a HE Hb Hw. zone.
@@ -353,6 +363,8 @@ rewrite (seg_rom_none_off (T + t_unwinding) unw_off) in A, B.
 destruct (m' (Z_to_bv 64 (T + t_unwinding))) as [b'|]; [|discriminate B].
 destruct (mem (Z_to_bv 64 (T + t_unwinding))) as [b|]; [|discriminate A]. congruence.
 Qed.
+(* up to the next such line: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma exit_ok : forall E ms mat acc,
 st_ok tfibsegs E S_X (restrict Hd ms) -> envU E -> INV (ms_mem ms) acc -> bv_unsigned (ew E aZ) = Z.of_nat (length acc) -> acc = TR ->
 SRr tfibsegs W (mkCfg ms (with_vm_backing (m_vm_lazy md) mat md)) UPOST.
@@ -411,6 +423,8 @@ memv HS 3%nat 0%nat; [rewrite THIS; reflexivity | cbn [sv_denot]; rewrite (HEk 1
 | clear - Z1 Z2 Z17 Z18 Z4; numconst; lia].
 Qed.
 Definition LT35 (j : nat) : bool := (j <? 35)%nat.
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_div.
 Lemma envU_havoc : forall E k ws, envU E -> (35 <= k)%nat -> envU (havoc E k ws).
 Proof. intros E k ws HE Hk n Hn. rewrite ew_havoc_old by lia. exact (HE n Hn). Qed.
 Lemma agree_pd_havoc : forall E k ws, (35 <= k)%nat -> env_agree_pd LT35 PT E (havoc E k ws).
@@ -836,6 +850,8 @@ do_exit HS HE INVa THIS 1%nat acc IL2.
 { cbn [sv_denot]. rewrite EZ, Z.add_0_r. reflexivity. }
 symmetry. exact HTR.
 Qed.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma loop_ok : forall rem acc E ms mat,
 st_ok tfibsegs E S_L (restrict Hd ms) -> envU E -> INV (ms_mem ms) acc ->
 bv_unsigned (ew E aZ) = Z.of_nat (length acc) -> bv_unsigned (ew E aQ) = this + 16 + 8 * Z.of_nat (length acc) ->

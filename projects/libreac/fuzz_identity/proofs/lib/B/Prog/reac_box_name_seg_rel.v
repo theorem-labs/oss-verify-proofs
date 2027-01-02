@@ -4,6 +4,7 @@
    projects/cgif/cgif_rgb_fuzzer/proofs/lib/YC05.v:41-45, 208-214, 230-234, for libreac/fuzz_identity's asan-ubsan build
    (lib/B). The same text also appears in projects/cgif/cgif_file_fuzzer/proofs/lib/YCbo.v:420-423, 430-444, 447-448,
    453-455, 470-475, 477-486, 489-491, 502-505, 511-514, 1255-1258. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* reac_box_name (fuzz_identity.asan-ubsan 0x82d74, AF_reac_box_name = 0x2600): the last two segments of the program
    walk, between the cut states of lib/B/Prog/reac_box_name_inv.v.
    - rbn_seg_c10_r: C10 (0x833e0, +0x66c) -> R (0x834ac, +0x738): the db.n bound and pointer-overflow traps (dead),
@@ -33,7 +34,7 @@ From OSSVerify.Proofs.libreac.fuzz_identity.lib.A.Prog Require Import PaTable Pa
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.A.Prog Require Import IdentBase IdentRo YC4b YC81.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import
 IdentBSyms IdentBList IdentBPa IdentBPaLib IdentBProgSig IdentBCJ IdentBFrame YC1g YC1h YC45 YC85.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Rt Require Import StrlenDef SetShadowDef.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import B.Rt.StrlenDef A.Rt.SetShadowDef.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import sb_ch sb_dec.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import reac_box_name_sbm reac_box_name_inv.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Prog Require Import disco_box_name_model.
@@ -1404,7 +1405,7 @@ split; cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rew
 - exfalso. lia.
 Qed.
 (* lib/Reusable/YCbq.v:517 ajournal_after_write with the presence premise narrowed to the stack window, as the
-   released cgif copy states it (origin/ossv/candidates proofs/cgif/cgif_rgb_fuzzer/lib/YC05.v:38
+   released cgif copy states it (a working branch proofs/cgif/cgif_rgb_fuzzer/lib/YC05.v:38
    ajournal_after_write_win): __asan_set_shadow's contract keeps the bytes it does not write but says nothing
    about the presence of image bytes, and only the window's presence is used. *)
 Lemma rbn_r2_after_write_win :
@@ -1530,7 +1531,7 @@ unfold in_zr in Hr; cbn [fst snd] in Hr. exact (proj2 (Xf cid pos Hin') Hr).
 - exact (Xo Hxo). }
 Qed.
 (* The __asan_set_shadow_f5 call of the release, wrapped into the caller's journal (the released cgif
-   aj_set_shadow_at, origin/ossv/candidates proofs/cgif/cgif_rgb_fuzzer/lib/YC05.v:206). *)
+   aj_set_shadow_at, a working branch proofs/cgif/cgif_rgb_fuzzer/lib/YC05.v:206). *)
 Lemma rbn_r2_shadow_at :
   forall W regsT memT STK sp0 FP ly S W0 mem md own lyc Sc mdc k cid pos q n (o : Z) raw,
   ajournal SEGS B STK sp0 FP ly S W0 mem md own lyc Sc W memT mdc k ->

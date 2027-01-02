@@ -1,4 +1,4 @@
-file	hunk	class	grant (4f87de75d67)	knock (88154566652a)	residue	cgif c8557374ad2e lineage
+file	hunk	class	grant (internal)	knock (internal)	residue	cgif internal lineage
 YD1d.v	1	other	proofs/reac-repacer/fuzz_wire/lib/B/YD1d.v:12-12	knock-relocated:B/YD1d.v:12-18	delete grant[YG00 YG01 YG0f YG0v YG0n YG0r YM05 YD1h <EOS> From LIB Require Import] -> knock[]; insert grant[] -> knock[YG00 YG01 YG0f YG0v YG0n YG0r]; insert grant[] -> knock[<EOS> From LIB Require Import YM05 YD1h <EOS> From OssFuzzTheorems.Proofs.reac_repacer.fuzz_wire.lib.B Require Import]	neither = cgif
 YD1d.v	2	other	proofs/reac-repacer/fuzz_wire/lib/B/YD1d.v:33-33	knock-relocated:B/YD1d.v:35-35	delete grant[518 , ELit 4096 ) ; ( epg 501 , ELit 8388608 ) ; ( epg 500 , ELit 1048576 ) ; ( epg] -> knock[]	knock = cgif, grant changed
 YD1d.v	3	other	proofs/reac-repacer/fuzz_wire/lib/B/YD1d.v:38-40	knock-relocated:B/YD1d.v:40-40	delete grant[( kn_zero ch ( EMd M_MUL ( ELit 512 ) ( EVar 501 ) ) 2147450880 1048576 & & kn_zero ch ( EMd M_MUL ( ELit 512 ) ( EVar 500 ) ) 2147450880 131072 & &] -> knock[]; delete grant[) % bool] -> knock[]	knock = cgif, grant changed

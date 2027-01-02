@@ -11,13 +11,13 @@ From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Tac.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require AsanRTInv.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Spec Require Import StrFun.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Spec.StrFun.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import memcmp_c bcmp_wrap_c.
 Import ListNotations.
 Import YK11.
@@ -142,7 +142,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require Import Tac_rt_b2 
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require B3Rtm.
 (* Qualified: the BzBridge import above loads the image-independent lib/Reusable/YK11, after which a bare
    `Import YK11` is that one, whose getr / mkst / FPState are not the ones the cuts are built over. *)
-Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 Open Scope Z_scope.
 
 Module ACw := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Contract.
@@ -304,7 +304,7 @@ Proof.
   (* the wrapper's window is application memory: sp <= A <= S < APPMEM_END *)
   assert (HSPa : sp <= APPMEM_END) by lia.
   assert (Hspb : 0 <= sp < 2 ^ 64).
-  { pose proof Haspz as Hs. unfold ACw.aspZ in Hs. rewrite Hr2, OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit_wrap in Hs.
+  { pose proof Haspz as Hs. unfold ACw.aspZ in Hs. rewrite Hr2, OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit_wrap in Hs.
     rewrite <- Hs. apply Z.mod_pos_bound. lia. }
   (* the real stack is in high application memory (a_laws_stack_high), so the window [sp - K, sp) is too *)
   pose proof (ACw.a_laws_stack_high ACw.ASYMS _ _ _ _ (ACw.aa_laws ACw.ASYMS AsanRTInv.RT (APIf rc))
@@ -345,7 +345,7 @@ Proof.
        getr R 22 = getr regs 22 /\
        getr R 23 = getr regs 23 /\ getr R 24 = getr regs 24 /\ getr R 25 = getr regs 25 /\
        getr R 26 = getr regs 26 /\ getr R 10 = Z_to_bv 64 v /\
-       OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.munch [(sp - BCMP_WRAP_K, sp)] mem mem' /\ OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.wmono rsegs mem mem' /\
+       OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.munch [(sp - BCMP_WRAP_K, sp)] mem mem' /\ OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.wmono rsegs mem mem' /\
        ro_agree rsegs mem' /\ stk rsegs mem' (sp - BCMP_WRAP_K) sp)
     (Post B APIf ra g)).
   - exact Hhalt.
@@ -371,7 +371,7 @@ Proof.
     pose proof (r19_law_store
                   (hb1 phi (rnb g b) ++ g_H g) mem mem' md HAH) as HLW.
     lapply HLW; [clear HLW; intros HLW|].
-    2:{ intros a Ha Hns. apply MU. rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia. cbn [OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.outside]. split; [|exact I].
+    2:{ intros a Ha Hns. apply MU. rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia. cbn [OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.outside]. split; [|exact I].
         intros Hin. apply Hns. unfold ACw.a_store_ok. right. left. unfold AFw.SLOT_STACK, BCMP_WRAP_K in *. lia. }
     lapply HLW; [clear HLW; intros HLW|].
     2:{ intros a _ Hw. exact (WM _ Hw). }
@@ -383,8 +383,8 @@ Proof.
       - intros x Hx. destruct (Z_le_gt_dec (sp - BCMP_WRAP_K) x) as [H1|H1].
         + destruct (Z_lt_ge_dec x sp) as [H2|H2].
           * right; left. unfold AFw.SLOT_STACK, BCMP_WRAP_K in *. lia.
-          * left. cbn [OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.outside]. split; [lia | exact I].
-        + left. cbn [OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.outside]. split; [lia | exact I].
+          * left. cbn [OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.outside]. split; [lia | exact I].
+        + left. cbn [OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.outside]. split; [lia | exact I].
       - exact HSTK'.
       - exact HSTKHI'.
       - intros a _ Ho. exact (proj2 (HOWN' a) Ho). }
@@ -401,41 +401,41 @@ Proof.
         RT_TP, RT_TSDMAIN, RT_REAL_LO, RT_REAL_HI, RT_IMAP, RT_IMEM, RT_MUG, RT_AGLOB, RT_AGLOB_LEN,
         HIGHMEM_BEG, BCMP_WRAP_K in *.
       repeat split; left; lia. }
-    assert (HWfr : forall x, fr <= x < fr + FRAME_BYTES -> OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.outside [(sp - BCMP_WRAP_K, sp)] x).
-    { intros x Hx. cbn [OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.outside]. split; [|exact I]. lia. }
-    assert (HWphi : forall x, phi <= x < phi + rnb g b -> OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.outside [(sp - BCMP_WRAP_K, sp)] x).
-    { intros x Hx. cbn [OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.outside]. split; [|exact I]. unfold AFw.SLOT_STACK, BCMP_WRAP_K in *. lia. }
-    assert (HWlo : forall x, 0 <= x < 6283264 -> OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.outside [(sp - BCMP_WRAP_K, sp)] x).
-    { intros x Hx. cbn [OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.outside]. split; [|exact I]. unfold HIGHMEM_BEG, BCMP_WRAP_K in *. lia. }
-    assert (HWhdr : forall x, fr <= x < fr + 24 -> OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.outside [(sp - BCMP_WRAP_K, sp)] x).
+    assert (HWfr : forall x, fr <= x < fr + FRAME_BYTES -> OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.outside [(sp - BCMP_WRAP_K, sp)] x).
+    { intros x Hx. cbn [OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.outside]. split; [|exact I]. lia. }
+    assert (HWphi : forall x, phi <= x < phi + rnb g b -> OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.outside [(sp - BCMP_WRAP_K, sp)] x).
+    { intros x Hx. cbn [OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.outside]. split; [|exact I]. unfold AFw.SLOT_STACK, BCMP_WRAP_K in *. lia. }
+    assert (HWlo : forall x, 0 <= x < 6283264 -> OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.outside [(sp - BCMP_WRAP_K, sp)] x).
+    { intros x Hx. cbn [OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.outside]. split; [|exact I]. unfold HIGHMEM_BEG, BCMP_WRAP_K in *. lia. }
+    assert (HWhdr : forall x, fr <= x < fr + 24 -> OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.outside [(sp - BCMP_WRAP_K, sp)] x).
     { intros x Hx. apply HWfr. lia. }
     unfold rg in Hr9.
     pose proof Hspill as (HsA & HsB & _). rewrite length_le8 in HsB.
     assert (HWrng : forall A0, getr regs 9 = Z_to_bv 64 A0 -> forall x, A0 <= x < A0 + 312 ->
-                  OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.outside [(sp - BCMP_WRAP_K, sp)] x).
-    { intros A0 E x Hx. cbn [OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.outside]. split; [|exact I]. rewrite Hr9 in E.
+                  OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.outside [(sp - BCMP_WRAP_K, sp)] x).
+    { intros A0 E x Hx. cbn [OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.outside]. split; [|exact I]. rewrite Hr9 in E.
       apply (r19_wrap_out A A0 (sp - BCMP_WRAP_K) sp x E); [lia | lia | unfold HIGHMEM_BEG in HHI; lia | lia | lia]. }
     assert (HWspill : forall A0, getr regs 9 = Z_to_bv 64 A0 -> forall x, A0 + 304 <= x < A0 + 312 ->
-                      OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.outside [(sp - BCMP_WRAP_K, sp)] x).
+                      OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.outside [(sp - BCMP_WRAP_K, sp)] x).
     { intros A0 E x Hx. apply (HWrng A0 E). lia. }
     assert (HWsel : forall A0, getr regs 9 = Z_to_bv 64 A0 -> forall x, A0 + 16 <= x < A0 + 32 ->
-                    OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.outside [(sp - BCMP_WRAP_K, sp)] x).
+                    OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.outside [(sp - BCMP_WRAP_K, sp)] x).
     { intros A0 E x Hx. apply (HWrng A0 E). lia. }
-    assert (HWsaved : forall x, g_S g - 104 <= x < g_S g -> OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.outside [(sp - BCMP_WRAP_K, sp)] x).
-    { intros x Hx. cbn [OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.outside]. split; [|exact I]. lia. }
+    assert (HWsaved : forall x, g_S g - 104 <= x < g_S g -> OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.outside [(sp - BCMP_WRAP_K, sp)] x).
+    { intros x Hx. cbn [OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.outside]. split; [|exact I]. lia. }
     (* the frame's shadow bytes lie below HIGHMEM_BEG + 56 (decl_slot fr + 32 <= APPMEM_END), the window above
        stklo + SLOT_STACK - K >= HIGHMEM_BEG + 1044016 *)
-    assert (HWsh : forall x, Sfr fr <= x < Sfr fr + FRAME_SHADOW -> OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.outside [(sp - BCMP_WRAP_K, sp)] x).
-    { intros x Hx. cbn [OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.outside]. split; [|exact I].
+    assert (HWsh : forall x, Sfr fr <= x < Sfr fr + FRAME_SHADOW -> OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.outside [(sp - BCMP_WRAP_K, sp)] x).
+    { intros x Hx. cbn [OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.outside]. split; [|exact I].
       unfold Sfr, shadow_addr, ASAN_K in Hx. unfold decl_slot in HdE.
       unfold HIGHMEM_BEG, APPMEM_END, AFw.SLOT_STACK, BCMP_WRAP_K in *. lia. }
     (* the window is above stklo, the FakeStack below it (a_laws_fs_place): W meets no FakeStack byte *)
     assert (HWfs : forall FS x, word_mem rsegs mem (ACw.as_tp ACw.ASYMS) FS -> 0 <= FS < 2 ^ 64 ->
-      FS <= x < FS + ACw.FS_SIZE -> ~ (fr + 24 <= x < fr + FRAME_BYTES) -> OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.outside [(sp - BCMP_WRAP_K, sp)] x).
+      FS <= x < FS + ACw.FS_SIZE -> ~ (fr + 24 <= x < fr + FRAME_BYTES) -> OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.outside [(sp - BCMP_WRAP_K, sp)] x).
     { intros FS x Hwtp HFS Hx _.
       pose proof (r19_law_fs_place
                     (hb1 phi (rnb g b) ++ g_H g) mem md FS HAH Hwtp HFS) as (_ & HFSstk & _ & _).
-      cbn [OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.outside]. split; [|exact I]. unfold AFw.SLOT_STACK, BCMP_WRAP_K in *. lia. }
+      cbn [OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.outside]. split; [|exact I]. unfold AFw.SLOT_STACK, BCMP_WRAP_K in *. lia. }
     assert (HFRAmd : FRA B APIf ra g fr (hb1 phi (rnb g b)) regs'' mem' md).
     { apply (b3_fr_cl B APIf ra empty FF g fr (hb1 phi (rnb g b)) regs regs'' mem mem' md
         [(sp - BCMP_WRAP_K, sp)] HFRA MU WM HRO'
@@ -459,7 +459,7 @@ Proof.
         as (_ & _ & Hqend & _ & _).
       assert (Hstkle : ACw.aa_stklo ACw.ASYMS AsanRTInv.RT (APIf rc) mem md <= g_S g - AFw.SLOT_STACK)
         by exact Hstklo.
-      cbn [OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.outside]. split; [|exact I]. unfold AFw.SLOT_STACK, BCMP_WRAP_K in *. lia.
+      cbn [OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.outside]. split; [|exact I]. unfold AFw.SLOT_STACK, BCMP_WRAP_K in *. lia.
     + rewrite Hreg. exact K10.
     + rewrite Hreg. exact K22.
     + rewrite Hreg. exact K23.

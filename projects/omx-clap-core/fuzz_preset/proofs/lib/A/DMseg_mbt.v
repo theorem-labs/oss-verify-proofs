@@ -2,6 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: from proofs/plugin-hostd/fuzz_reply/lib/A/DMseg_mbt.v (blob dac96d3307e0) onto omx-clap-core/fuzz_preset's asan image (unstripped fuzz_preset.asan, sha256 bff8519bbe3e; pin 1be0f53d96cb); module paths changed; 9 image numerals moved by port_addr_check 3d2eee813cce MAPS predictions and the twins' symbol + offset map (0 model labels and sizes kept); no other numeral changed; comments removed (the source file keeps them). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia get only the facts that they need; lia is not tried on
+   goals of two forms that it never proves here. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -25,6 +28,10 @@ Set Printing Depth 100. Set Printing Width 200.
 #[local] Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 Ltac numconst := ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, kHighMemEnd, ASAN_CEIL, kSpaceSize, TFIB_IMG_END,
 kBatchBytes, kBatchSlots, TFIB_TP, A_QUAR, A_ALLOCATOR, o_quar in *.
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= lazymatch goal with (* goals that it never proves here *)
+  | |- 0 <= Zneg _ < _ => fail | |- alu64 _ _ _ = _ => fail
+  | |- _ => YM05.lf_lia_fast end.
 Lemma zcanon_negadd_r : forall a b, 0 <= b <= a -> a < M64 -> zcanon (a + zcanon (b * zcanon (-1))) = a - b.
 Proof. intros a b H H2. rewrite Z.add_comm. exact (zcanon_negadd a b H H2). Qed.
 
@@ -450,7 +457,9 @@ unfold YP06.add_cond in HS; cbn [ss_pc ss_regs ss_mem ss_resv ss_facts f_atoms f
 srr_run_sh tfibtbl_rtG_ok HS. meq_acc SKW.
 tcnt_step HS SKW HNP DR R40 ltac:(tail_end HS SKW (conj ETF ELL) 1%nat 2%nat 4%nat 5%nat
   ltac:(presT HS 1%nat 4%nat 5%nat BV2 BV32 BV33 DR
-    ltac:(fun Hne Ha => eapply (st_ok_window_apresent_off (w_H W) E0 _ _ 0 _ a HS); [reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite BV42; clear - Ha; zlia | off_by ltac:(clear - Ha L1 L2 DR; numconst; zlia) ]))
+    ltac:(fun Hne Ha => eapply (st_ok_window_apresent_off (w_H W) E0 _ _ 0 _ a HS);
+    [reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite BV42; clear - Ha; zlia | off_by
+    ltac:(clear - Ha L1 L2 DR; numconst; (clear - L1 L2 Ha; zlia)) ]))
   ltac:(intros _; memvo HS 0%nat 0; [tA | tV I | tR I]) DR R36).
 + assert (HLL : llast <> nx) by (clear - Hc DR R33 R39; zbranch Hc; apply Z.eqb_neq in Hc; exact Hc). clear Hc.
 assert (ELL : LLn = llast) by (unfold LLn; destruct (Z.eqb_spec llast nx); [exfalso; exact (HLL e) | reflexivity]).
@@ -458,7 +467,9 @@ unfold YP06.add_cond in HS; cbn [ss_pc ss_regs ss_mem ss_resv ss_facts f_atoms f
 srr_run_sh tfibtbl_rtG_ok HS. meq_acc SKW.
 tcnt_step HS SKW HNP DR R40 ltac:(tail_end HS SKW (conj ETF ELL) 1%nat 2%nat 4%nat 5%nat
   ltac:(presT HS 1%nat 4%nat 5%nat BV2 BV32 BV33 DR
-    ltac:(fun Hne Ha => eapply (st_ok_window_apresent_off (w_H W) E0 _ _ 0 _ a HS); [reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite BV42; clear - Ha; zlia | off_by ltac:(clear - Ha L1 L2 DR; numconst; zlia) ]))
+    ltac:(fun Hne Ha => eapply (st_ok_window_apresent_off (w_H W) E0 _ _ 0 _ a HS);
+    [reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite BV42; clear - Ha; zlia | off_by
+    ltac:(clear - Ha L1 L2 DR; numconst; (clear - L1 L2 Ha; zlia)) ]))
   ltac:(intros _; memvo HS 0%nat 0; [tA | tV I | tR I]) DR R36).
 Qed.
 End WK.

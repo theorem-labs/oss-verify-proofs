@@ -1,6 +1,6 @@
 (* fs WRITER, put's GROW arm (preset_file.c:454-476), the model half: what the grow arm needs about
    WriterSpec.newcap and the writer's own-trace budget, over the live definitions of lib/A/FSH_Fn_writer.v
-   (WMAX :62, bsz :82, wcalls :92, wbudget_pre :93-96, wbudget_kept :109-110; line numbers of statement head,
+   (WMAX :69, bsz :89, wcalls :100, wbudget_pre :125-128, wbudget_kept :142-143; line numbers of statement head,
    the budgets-by-own-trace text, over S0's FP-keyed core) and lib/Prog/WriterSpec.v
    (dbl / newcap :29-35). No engine run, no walk, no image, no Section variable: pure arithmetic that the put
    walk `apply`s.
@@ -12,11 +12,11 @@
    (WriterApp.v:23), and granted, `mkW 0 (text ++ bs) (newcap cap need) ((cnt + 1) mod 2 ^ 64) ..` (WriterApp.v:25);
    both append the one request newcap to w_calls.
    The class hypothesis `cap = 0 \/ exists j, 0 <= j <= 51 /\ cap = 4096 * 2 ^ j` is the one wout_ok carries
-   (FSH_Fn_writer.v:125-126); `need <= WMAX`, `cap <= WMAX` and `wbudget_pre S cap cnt live st'` are put_spec's
-   premises (FSH_Fn_writer.v:214-216, with `Z.of_nat (length bs) = n` at :212); `0 <= cap` is wout_ok's (:119);
-   `0 <= cnt` is fs_glob's (FSH_Base.v:266 -> FSH_Gen.v:318). put_spec's post has, with
-   `st' = put1 (mkW failed text cap cnt fail []) bs` (FSH_Fn_writer.v:219), the journal count `3 * wcalls st'`
-   (:222) and `wbudget_kept S S' failed cap cnt (w_failed st') (w_cap st') (w_cnt st')` (:225). Every put1 lemma
+   (FSH_Fn_writer.v:129-130); `need <= WMAX`, `cap <= WMAX` and `wbudget_pre S cap cnt live st'` are put_spec's
+   premises (FSH_Fn_writer.v:218-220, with `Z.of_nat (length bs) = n` at :214); `0 <= cap` is wout_ok's (:121);
+   `0 <= cnt` is fs_glob's (FSH_Base.v:267 -> FSH_Gen.v:322). put_spec's post has, with
+   `st' = put1 (mkW failed text cap cnt fail []) bs` (FSH_Fn_writer.v:223), the journal count `3 * wcalls st'`
+   (:224) and `wbudget_kept S S' failed cap cnt (w_failed st') (w_cap st') (w_cnt st')` (:227). Every put1 lemma
    here is stated over exactly that `mkW _ text cap cnt fail []` (the calls list is [] in put_spec).
 
    Where a statement differs from the form first asked for, it is because that form is false or gone:
@@ -31,13 +31,13 @@
    Reused, not copied, from fs's released plain chain (also;
    proofs/omx-clap-core/fuzz_state/lib/Prog/, last touched there;
    byte-identical to this tree's lib/Prog/put_blocks.v and WriterRet.v, the modules Required
-   here): put_blocks.v:264 newcap_pow, WriterRet.v:52 dbl_ge, WriterRet.v:163 newcap_pos. Re-proved: the 2^27
+   here): put_blocks.v:270 newcap_pow, WriterRet.v:52 dbl_ge, WriterRet.v:163 newcap_pos. Re-proved: the 2^27
    bound (put_grow_dbl_le / put_grow_newcap_le), because the released bound WriterSpecFacts.v:464 newcap_le28
    fixes the plain 2^28 in its statement and the ASan WMAX is 2^27. FSW_writer_model.v:76 newcap_ge_4096 is
    fact 1 with an extra `need <= 2^63` premise; put_grow_newcap_ge_4096 drops it.
    Rule 24 (git grep over,
     under proofs/, for the prefix `put_grow_`): the one hit is
-   put_blocks.v:304 put_grow_to_call, not a name used here; no lemma name in this file is taken. *)
+   put_blocks.v:310 put_grow_to_call, not a name used here; no lemma name in this file is taken. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YG00 YG01.
@@ -47,7 +47,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require WriterSpec Write
 Import ListNotations.
 Local Open Scope Z_scope.
 
-(* released newcap_pow's premise need <= 2^63 from need <= WMAX = 2^27 (FSH_Fn_writer.v:62) *)
+(* released newcap_pow's premise need <= 2^63 from need <= WMAX = 2^27 (FSH_Fn_writer.v:66) *)
 Lemma put_grow_need63 : forall need, need <= WMAX -> need <= 2 ^ 63.
 Proof.
   intros need H. unfold WMAX in H.
@@ -100,7 +100,7 @@ Proof.
     apply put_grow_dbl_le; [lia | exact Hcap | exact Hn].
 Qed.
 
-(* the class half rests on the released newcap_pow (put_blocks.v:264), whose need <= 2^63 follows from
+(* the class half rests on the released newcap_pow (put_blocks.v:270), whose need <= 2^63 follows from
    need <= WMAX = 2^27 *)
 Lemma put_grow_newcap_class : forall cap need,
   (cap = 0 \/ exists j, 0 <= j <= 51 /\ cap = 4096 * 2 ^ j) -> cap <= WMAX -> need <= WMAX ->
@@ -112,7 +112,7 @@ Proof.
   exists j'. split; assumption.
 Qed.
 
-(* ---- 3. the grown buffer holds the text: released newcap_pow (put_blocks.v:264) ---- *)
+(* ---- 3. the grown buffer holds the text: released newcap_pow (put_blocks.v:270) ---- *)
 Lemma put_grow_need_le : forall cap need,
   (cap = 0 \/ exists j, 0 <= j <= 51 /\ cap = 4096 * 2 ^ j) -> need <= WMAX ->
   need <= WriterSpec.newcap cap need.
@@ -121,10 +121,10 @@ Proof.
   destruct (put_blocks.newcap_pow cap need Hc (put_grow_need63 need Hn)) as (j' & _ & _ & Hle). exact Hle.
 Qed.
 
-(* ---- 4. the call's own trace (wcalls, FSH_Fn_writer.v:92): put1 (WriterApp.v:15-25) records one request on a
+(* ---- 4. the call's own trace (wcalls, FSH_Fn_writer.v:96): put1 (WriterApp.v:15-25) records one request on a
    grow, in both outcomes (w_calls st ++ [c'], :23 and :25), none on the fast arm (:19) and none once failed
-   (:16). So put_spec's journal count 3 * wcalls st' (FSH_Fn_writer.v:222) is 3 = EV_fuzz_realloc
-   (FSH_Gen.v:76) on a grow and 0 otherwise. ---- *)
+   (:16). So put_spec's journal count 3 * wcalls st' (FSH_Fn_writer.v:226) is 3 = EV_fuzz_realloc
+   (FSH_Gen.v:79) on a grow and 0 otherwise. ---- *)
 Lemma put_grow_wcalls_grow : forall text cap cnt fail (bs : list Z),
   cap < Z.of_nat (length text) + Z.of_nat (length bs) + 1 ->
   wcalls (WriterApp.put1 (WriterApp.mkW 0 text cap cnt fail []) bs) = 1.
@@ -155,7 +155,7 @@ Proof.
   destruct (Z.eqb_spec failed 0) as [E|_]; [contradiction | reflexivity].
 Qed.
 
-(* ---- 5. wbudget_kept (FSH_Fn_writer.v:109-110: cap' <= WMAX, blocks_bytes kept, cnt <= cnt') for the grow arm's
+(* ---- 5. wbudget_kept (FSH_Fn_writer.v:142-143: cap' <= WMAX, blocks_bytes kept, cnt <= cnt') for the grow arm's
    two outcomes. The count is (cnt + 1) mod 2^64 (WriterApp.v:23,25), which is cnt + 1 when cnt + 1 < 2^64. ---- *)
 Lemma put_grow_kept_refused : forall S S' cap cnt,
   cap <= WMAX -> 0 <= cnt -> cnt + 1 < 2 ^ 64 ->
@@ -178,8 +178,8 @@ Proof.
   rewrite Z.mod_small by lia. lia.
 Qed.
 
-(* the clause put_spec's post asks for (FSH_Fn_writer.v:219,225), on put1's grow arm (failed = 0, need > cap),
-   both outcomes at once; `cnt + 1 < 2^64` is read off put_spec's own wbudget_pre (:216, FSH_Fn_writer.v:96) with
+(* the clause put_spec's post asks for (FSH_Fn_writer.v:223,229), on put1's grow arm (failed = 0, need > cap),
+   both outcomes at once; `cnt + 1 < 2^64` is read off put_spec's own wbudget_pre (:218, FSH_Fn_writer.v:100) with
    put_grow_wcalls_grow, and `cap <= WMAX` from cap < need <= WMAX *)
 Lemma put_grow_kept_put1 : forall S S' live text cap cnt fail (bs : list Z),
   (cap = 0 \/ exists j, 0 <= j <= 51 /\ cap = 4096 * 2 ^ j) ->
@@ -205,7 +205,7 @@ Proof.
   - apply put_grow_kept_granted; [exact Hc | lia | exact Hn | exact Hc0 | exact Hcnt | exact Hbb].
 Qed.
 
-(* ---- 6. the buffer's block size (FSH_Fn_writer.v:82): newcap is never 0 (released WriterRet.v:163
+(* ---- 6. the buffer's block size (FSH_Fn_writer.v:86): newcap is never 0 (released WriterRet.v:163
    newcap_pos, from wout_ok's 0 <= cap) ---- *)
 Lemma put_grow_bsz_newcap : forall cap need, 0 <= cap ->
   bsz (WriterSpec.newcap cap need) = WriterSpec.newcap cap need + HEAD.

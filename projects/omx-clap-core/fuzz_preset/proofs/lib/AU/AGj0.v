@@ -3,6 +3,11 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGj0.v (file sha256 efe45a3fe9d3) onto omx-clap-core/fuzz_preset's asan-ubsan image (unstripped fuzz_preset.asan-ubsan, sha256 3b5e1a099b53); module paths changed; its 1 image addresses moved by code-verified function pairs (1 port_addr_check 0767e70e074a MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in one place the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same; each goal of two long conjunctions on ranges, and two bounds, get only the few facts that they need;
+   slow calls of lia get only the facts that they need. *)
+(* Modified by Theorem Labs, 2026-12: comments on settings of lia say why the lemmas below keep section hypotheses. *)
 (* The generic seed of the frame-generic Allocate walk: the walk's environment E0 = Ereg regs0 XW (regs0 the virtual
    register file of AGhy) satisfies AGhz.SS_1 = AGhy.SSG at Allocate's entry, where the machine registers [regsU]
    are REGS_G over regs0 (a0 = this = atom aINST, a1 = n = atom 10, a2 = 8, a4 = 1, the rest as regs0).  Over the
@@ -175,27 +180,36 @@ clear - sp0 SOv T SB S1 S2 S3 T1 T4 T7 Hso ZT ZP ZC hf3 hf4 hf5 hf6 DR HKR Hcl H
 unfold TFIB_TP, TFIB_TSD, t_unwinding, AFSTACK in *. cbn [zall_disjoint]. unfold zdisj. cbn [fst snd].
 unfold sp0, SOv, T, SB in *. unfold AGis.PVv, AGis.SSLOTv, AGis.Pv in *. unfold t_cache, t_stats, kThreadObjSize, kPrimResvSize, kSpaceSize in *.
 (* each goal first without the layout's disjunctions (lia splits on every disjunction it sees) *)
-repeat split; first [ solve [clear ZT ZP ZC; lia] | zlia ].
+repeat split; first [ solve [clear ZT ZP ZC; lia] | (clear - Hso S1 ZC ZT Hcl Hcnt hf4 hf5 HKR ZP DR; zlia) ].
 - (* the scratch window below the entry sp against the rest *)
 clear - sp0 T SB S1 S2 S3 T1 T4 T7 SI1 SI2 SI3 hf3 hf4 hf5 hf6 DR HKR Hcl Hcnt RZN IO1 IO2.
 unfold TFIB_TP, TFIB_TSD, t_unwinding, AFSTACK in *. cbn [zall_disjoint]. unfold zdisj. cbn [fst snd].
 unfold sp0, T, SB in *. unfold AGis.PVv, AGis.SSLOTv, AGis.Pv in *. unfold t_cache, t_stats, kThreadObjSize, kPrimResvSize, kSpaceSize in *.
-repeat split; first [ solve [clear SI1 SI2 SI3; lia] | zlia ].
+repeat split; first [ solve [clear SI1 SI2 SI3; lia] | (clear - SI3 SI1 Hcl Hcnt hf4 hf5 HKR SI2 DR; zlia) ].
 - (* the empty slot at the entry sp against the tail *)
 clear - sp0 T SB S1 S2 S3 T1 T4 T7 SI1 SI2 SI3 hf3 hf4 hf5 hf6 DR HKR Hcl Hcnt RZN IO1 IO2.
 unfold TFIB_TP, TFIB_TSD, t_unwinding, AFSTACK in *. cbn [zall_disjoint]. unfold zdisj. cbn [fst snd].
 unfold sp0, T, SB in *. unfold AGis.PVv, AGis.SSLOTv, AGis.Pv in *. unfold t_cache, t_stats, kThreadObjSize, kPrimResvSize, kSpaceSize in *.
-repeat split; first [ solve [clear SI1 SI2 SI3; lia] | zlia ].
+repeat split; first [ solve [clear SI1 SI2 SI3; lia] | (clear - SI3 SI1 Hcl Hcnt hf4 hf5 HKR SI2 DR; zlia) ].
 - (* the tail: the released regions, the instance fields based at aINST *)
 clear - T SB hf1 hf2 hf3 hf4 hf5 hf6 hf7 hf8 DR HKR CP CT PT Hcl Hcnt RZN IO1 IO2.
 unfold TFIB_TP, TFIB_TSD, t_unwinding in *. cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
 unfold T, SB in *. unfold AGis.PVv, AGis.SSLOTv, AGis.Pv in *. unfold t_cache, t_stats, kThreadObjSize, kPrimResvSize in *.
+destruct DR as (D1 & D2 & _ & D4 & D5 & _ & _ & _ & D9 & D10 & D11 & D12 & D13 & D14 & _ & _ & _ & _ & _ & _ & _ & D22 &
+_).
+assert (Ub : Kv + 16 <= Uv <= Kv + 1024) by (clear - D22 RZN; lia).
+assert (Pb : ly_prim ly <= Kv /\ Kv + 2 ^ 16 <= ly_prim ly + 137439023104) by (clear - HKR hf4 hf5; lia).
+unfold zone3cases, TFIB_IMG_LO, TFIB_IMG_END, kLowShadowBeg, kHighMemBeg, ASAN_CEIL in hf1, hf7.
+(* each goal needs few facts: none, the ranges of the instance and of the chunk, the thread block, the cache block, or
+   that two blocks lie apart *)
 repeat split; first
-[ solve [clear CP CT PT; lia]
-| solve [clear CP CT PT; unfold zone3cases in hf1, hf7; unfold TFIB_IMG_LO, TFIB_IMG_END, kLowShadowBeg, kHighMemBeg, ASAN_CEIL in hf1, hf7; lia]
-| zlia ].
+[ clear; lia | clear - IO1 IO2 D1 D4 D5 Ub; lia | clear - hf1 IO1 IO2 D4 D5 D9 D10 D11 D12 D13 D14; lia | clear - hf7
+IO1 IO2 D4 D5; lia
+| clear - Pb Ub CP CT PT D9 D10 D11 D12 D13 D14; lia | (clear - D22 RZN; zlia) ].
 Qed.
 
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---------------------------------------------------------------------------------------------------------------- *)
 (* The facts of FGG: the frame atoms, then the released facts (YFhy.FG without its sp fact).                       *)
 Lemma FACTS_ok : facts_ok E0 FGG.
@@ -292,8 +306,12 @@ split. { apply (AF 60%nat Uv); [exact EaU| | | |].
 all: pose proof RZ_facts as (_ & RM & _); clear - V1 V2 K32 K1 K5 DR RZr RM; first [zlia | replace (2 ^ 5) with 32 by reflexivity;
 apply Z.mod_divide in K32 as [q Hq]; [|zlia]; apply Z.mod_divide in RM as [r Hr]; [|zlia]; apply Z.mod_divide; [zlia|]; exists (q + r); zlia]. }
 split. { apply (AF 61%nat SUv); [exact EaSU| | | |].
-all: pose proof RZ_facts as (_ & RM & _); clear - DR K32 RM; first [zlia | replace (2 ^ 2) with 4 by reflexivity; apply Z.mod_divide in K32 as [q Hq]; [|zlia]; apply Z.mod_divide in RM as [r Hr]; [|zlia];
-apply Z.mod_divide; [zlia|]; unfold AGis.SUv, AGis.SKv, AGis.SHBv in *; exists (536862720 + q + r); rewrite Hq in DR; replace (q * 32) with (q * 4 * 8) in DR by zlia; rewrite Z.div_mul in DR by zlia; zlia]. }
+all: pose proof RZ_facts as (_ & RM & _); clear - DR K32 RM; first
+[zlia | replace (2 ^ 2) with 4 by reflexivity; apply Z.mod_divide in K32 as [q Hq]; [|(clear; zlia)]; apply Z.mod_divide
+in RM as [r Hr]; [|(clear; zlia)];
+apply Z.mod_divide; [(clear; zlia)|]; unfold AGis.SUv, AGis.SKv, AGis.SHBv in *; exists (536862720 + q + r); rewrite Hq
+in DR; replace (q * 32) with (q * 4 * 8) in DR by (clear; zlia); rewrite Z.div_mul in DR by (clear; zlia);
+(clear - DR Hr; zlia)]. }
 split. { apply (AF 62%nat FILv); [exact EaFIL| | | |].
 all: clear - DR; first [zlia | replace (2 ^ 0) with 1 by reflexivity; apply Z.mod_1_r]. }
 split; [|exact I]. { apply (AF 63%nat NDv); [exact EaND| | | |].
@@ -318,6 +336,8 @@ lazymatch goal with
 | |- _ = sv_denot _ (SLit _) => reg_other; exact Htp
 | |- _ = sv_denot _ (SOff _ 0) => reg_other; reg_atom
 end.
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma REGS_ok : regs_ok E0 REGS_G regsU.
 Proof.
 apply regs_ok_by_cases. intros r Hr. cbv [all_regs In] in Hr.

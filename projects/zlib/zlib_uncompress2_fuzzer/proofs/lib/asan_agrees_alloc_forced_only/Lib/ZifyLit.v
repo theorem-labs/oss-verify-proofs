@@ -1,13 +1,28 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires). *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Lib/ZifyLit.v, SHA-256
+   6c182b8e5e629b11b785858258d88d60617b5407dd6b374dc29924208e7fc806 and
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Lib/ExElim.v, SHA-256
+   ab17fcff34db6dfe9fc12e56a98746d92c941afa006a14337d8802943e41174e; 2 files joined in one, each a module with its old
+   name; the end of the image is a variable or a field, not a number; only the target's name and the library's path. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Lib/ZifyLitAndExElim.v, SHA-256
+   056db033d8270dbdb73e7195a7ef962b28a7d8c1bb443e5fb10a0639663f6eaa; one module of it, as a file of its own; lemmas,
+   definitions and tactics that nothing uses left out; loads and names of other files brought up to date. *)
 From Stdlib Require Import ZArith Lia.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require ImgTop.
 From Ltac2 Require Import Ltac2.
 From Ltac2 Require Constr Env Ind.
 Unset Lia Cache.
 Unset Nia Cache.
 Set Default Proof Mode "Classic".
 
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Ltac2 zl_kof (r : Std.reference) : constant :=
   match r with Std.ConstRef k => k | _ => Control.throw (Tactic_failure (Some (Message.of_string "ZifyLit: not a constant"))) end.
 Ltac2 zl_cof (r : Std.reference) : constructor :=
@@ -133,7 +148,7 @@ Ltac2 zify_lit_goal () : unit :=
 Ltac zify_lit := ltac2:(Control.enter (fun () => zl_try zify_lit_goal)).
 
 Ltac zify_pre_extra := idtac.
-Ltac zify_lit_hook := zify_pre_extra; zify_lit.
+Ltac zify_lit_hook := zify_pre_extra; ImgTop.top_facts; zify_lit.
 
 Goal forall (f : Z -> Z) (a sp : Z), (a + Z.of_nat 24 <= sp)%Z -> (f (Z.of_nat 3) = 0)%Z -> (a + Z.of_nat 8 <= sp \/ sp + Z.of_nat 2 <= a - f (Z.of_nat 3))%Z.
 Proof.

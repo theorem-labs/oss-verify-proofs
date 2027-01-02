@@ -53,6 +53,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_pcap/lib/B/Prog/PcapSourceOpen.v, with its module paths, module names and numbers changed; 501 of its 581 lines of code are new or changed and 1471 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/reac_link_alias_writeHead.v, with its module paths and module names changed; 968 of its 1102 lines of code are new or changed and 447 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* nl_talk (reac_link_alias.c:37-93) on image A (fuzz_link.asan 0x88974, listing
    (internal path) (internal record, sha256 628c2741aace)): the ENTRY phase of the walk,
    +0x00 (NT_entry) -> +0x1a0 (NT_sock). It proves `nt_start` (lib/A/Prog/nl_talk_defs.v) from
@@ -710,6 +712,8 @@ Qed.
    The real-stack arms are refuted on the way: `beqz a2` (+0x78) by the switch cell's chunk value 1 (AR's const
    law, `aj_gx_const_cells`), `bnez s4` (+0x98) by 4096 <= F (the frame_alloc_9 post, `frames_bounds`). *)
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem nt_entry : forall POST, nt_from SK B POST (nt_sock_inv B) -> nt_start SK B POST.
 Proof.
 intros POST HNEXT cx HB.

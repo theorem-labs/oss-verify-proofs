@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/C_reac_ctrl_classify_box_frameLib.v, with its module paths and module names changed; 1693 of its 1755 lines of code are new or changed and 927 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: a comment no longer names a definition that lib/B/Prog/reac_ctrl_identity_fragment_F.v no longer has. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem.
@@ -8,7 +10,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState M
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog Require Import RcModel RcLib RcRec RcRecLib RcFrag RcFragLib
   RcParseLib RcAsan RcAsanLib.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Spec Require Import StrFun.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Spec.StrFun.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import RcAsanRT RcAsanFPLib memcmp_c bcmp_wrap_c
   asan_memcpy_c asan_memcpy_cF reac_ctrl_identity_fragment_c asan_memcpy_c_on asan_memcpy_cF_on bcmp_wrap_c_on.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ShadowRwOn A.ShadowRwOnK.
@@ -25,7 +27,7 @@ Open Scope Z_scope.
 (* Route (C) (a Theorem Labs lane 09:20Z; form of record 09:38Z, amended 09:58Z and 10:33Z): the proof of
    reac_ctrl_identity_fragment_contract_F_on (reac_ctrl_identity_fragment_c.v), from the narrowed footprint callee
    contracts asan_memcpy_contract_F_on (a Theorem Labs lane, asan_memcpy_cF_on.v) and bcmp_wrap_contract_F_on (a Theorem Labs lane,
-   bcmp_wrap_c_on.v), as Section hypotheses, in the form image B's lib/B/Prog/reac_ctrl_identity_fragment_F.v (Section P) takes the old contracts in; image A's old proof reac_ctrl_identity_fragment_F.v is not in this delivery.  It is the script
+   bcmp_wrap_c_on.v), as Section hypotheses, in the form of Section P_on of image B's lib/B/Prog/reac_ctrl_identity_fragment_F.v; image A's old proof reac_ctrl_identity_fragment_F.v is not in this delivery.  It is the script
    of reac_ctrl_identity_fragment_F.v (whose theorems stay there with their own proofs: they take the old callee
    contracts, which do not give the narrowed ones), with the changes of reac_ctrl_identity_fragment_on.v: HSW narrowed
    to reac_ctrl_identity_fragment_shadow_R, the forall-P post in Qf / rt0 / rtW / rt_post (ShadowRwOnK.fl_shadow_rw_on),
@@ -1800,8 +1802,7 @@ Qed.
 End P.
 
 (* The form this file's run proof is written against: the narrowed statement's premises with RNG bound last and the
-   guarded rng premises of a buffer conjoined (fragment_contract_F_conj of reac_ctrl_identity_fragment_F.v with the
-   two route (C) changes).  reac_ctrl_identity_fragment_contract_F_on follows from it below. *)
+   guarded rng premises of a buffer conjoined.  reac_ctrl_identity_fragment_contract_F_on follows from it below. *)
 Definition fragment_contract_F_conj_on : Prop :=
   forall (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
          (F : bvmap 5 word) (fc : bv 32) (m : word -> option byte) (f fr len pa pp pn : Z) (st g : list byte)

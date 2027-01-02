@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -11,7 +12,7 @@ From OSSVerify.Proofs.zstd.simple_decompress.lib.Common Require Import KXExec KX
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Common Require Import KXLean KXLeanAll.   (* [comment removed for export] *)
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Common Require Import KXUb KXUb2 ZdWalkKit.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Ubsan Require Import UImg RZ_huf_iface RZ_huf_dx1 RZ_huf_dx41 RZ_huf_fkit RZ_huf_dx41r RZ_huf_dx41r2 RZ_huf_dx41t huf411_kit_rs huf41_kit_x41ck.
-From OSSVerify.Proofs.zstd.simple_decompress.lib.BothW Require Import AZ_hufkit42e.
+From OSSVerify.Proofs.zstd.simple_decompress.lib Require Import AsanT.AZ_hufkit42e.
 Import ListNotations. Import KXS.
 Open Scope Z_scope.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

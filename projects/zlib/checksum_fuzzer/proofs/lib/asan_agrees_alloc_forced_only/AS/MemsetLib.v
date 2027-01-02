@@ -1,13 +1,27 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentence loads Common/PropExec.v in place of a deleted copy
+   of the same code (the sentence is split, its names in the same order); lia's entry points first run ZArithSel's
+   hypothesis selection (Local redefinitions after its Requires); Proof using lines that clear unused section variables
+   on 10 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import
-  PropExec CatExec CatSim SeqExec StepTac Hoare StoreOk MemSplit MmapSim RefMemcpyLib.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import PropExec.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require
+  AsanTraceLemmasAndSymbolicSteps_CatExec AsanTraceLemmas_Writes AsanTraceLemmasAndSymbolicSteps_DrainSim Hoare
+  StoreOk MemSplit AsanTraceLemmas_MmapAndAllocation RefMemcpyLib.
+Import AsanTraceLemmasAndSymbolicSteps_CatExec.CatExec AsanTraceLemmas_Writes.CatSim
+  AsanTraceLemmasAndSymbolicSteps_CatExec.SeqExec AsanTraceLemmasAndSymbolicSteps_DrainSim.StepTac
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.Hoare
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.StoreOk MemSplit
+  AsanTraceLemmas_MmapAndAllocation.MmapSim
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.RefMemcpyLib.
 Unset Lia Cache.
 Local Instance asanreflect_fx : PropExec.FPState := PropExec.fx0.
 Import ListNotations.
@@ -15,6 +29,8 @@ Open Scope bv_scope.
 Local Open Scope Z_scope.
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Definition ms_inb (i : Z) (iv : Z * Z) : bool := (fst iv <=? i) && (i <? fst iv + snd iv).
 Definition ms_cov (L : list (Z * Z)) (i : Z) : bool := existsb (ms_inb i) L.
 
@@ -76,19 +92,19 @@ Section CFill.
              then Some c else mem0 x.
 
   Lemma cfill_nil : cfill [] = mem0.
-  Proof.
+  Proof using mem0 d n c. ltac2:(PinC.pin_clear [@mem0; @d; @n; @c]).
     apply functional_extensionality. intro x. unfold cfill. cbn [ms_cov existsb].
     rewrite andb_false_r. reflexivity.
   Qed.
 
   Lemma cfill_grows : forall L, mem_grows mem0 (cfill L).
-  Proof.
+  Proof using mem0 d n c. ltac2:(PinC.pin_clear [@mem0; @d; @n; @c]).
     intros L x Hx. unfold cfill. destruct (_ && _); [discriminate | exact Hx].
   Qed.
 
   Lemma cfill_ext : forall L1 L2,
     (forall i, 0 <= i < n -> ms_cov L1 i = ms_cov L2 i) -> cfill L1 = cfill L2.
-  Proof.
+  Proof using mem0 d n c. ltac2:(PinC.pin_clear [@mem0; @d; @n; @c]).
     intros L1 L2 H. apply functional_extensionality. intro x. unfold cfill.
     destruct (Z.leb_spec (bv_unsigned d) (bv_unsigned x)); [|reflexivity].
     destruct (Z.ltb_spec (bv_unsigned x) (bv_unsigned d + n)); [|reflexivity].
@@ -98,7 +114,7 @@ Section CFill.
   Lemma cfill_store : forall L o (m : nat),
     0 <= o -> o + Z.of_nat m <= n ->
     wbytes (cfill L) (at_ d o) (repeat c m) = cfill ((o, Z.of_nat m) :: L).
-  Proof.
+  Proof using mem0 d n c Hnw. ltac2:(PinC.pin_clear [@mem0; @d; @n; @c; @Hnw]).
     intros L o m Ho Hm. apply functional_extensionality. intro x.
     pose proof (u64_range d). pose proof (u64_range x).
     assert (Ha : bv_unsigned (at_ d o) = bv_unsigned d + o) by (apply at_u; lia).
@@ -126,7 +142,7 @@ Section CFill.
   Lemma cfill_full : forall L,
     (forall i, 0 <= i < n -> ms_cov L i = true) ->
     cfill L = wbytes mem0 d (repeat c (Z.to_nat n)).
-  Proof.
+  Proof using mem0 d n c Hn Hnw. ltac2:(PinC.pin_clear [@mem0; @d; @n; @c; @Hn; @Hnw]).
     intros L Hcov. apply functional_extensionality. intro x.
     pose proof (u64_range d). pose proof (u64_range x).
     unfold cfill.
@@ -141,13 +157,14 @@ Section CFill.
   Lemma cfill_full_chain : forall L L',
     incl L' L -> ms_chain 0 n L' ->
     cfill L = wbytes mem0 d (repeat c (Z.to_nat n)).
-  Proof. intros L L' Hi Hc. apply cfill_full. apply (ms_cov_by_chain L L'); assumption. Qed.
+  Proof using mem0 d n c Hn Hnw. ltac2:(PinC.pin_clear [@mem0; @d; @n; @c; @Hn; @Hnw]). intros L L' Hi Hc. apply
+    cfill_full. apply (ms_cov_by_chain L L'); assumption. Qed.
 
   Lemma cfill_store_ok : forall segs L o (m : nat),
     store_ok segs mem0 d (Z.to_nat n) = true ->
     0 <= o -> o + Z.of_nat m <= n ->
     store_ok segs (cfill L) (at_ d o) m = true.
-  Proof.
+  Proof using mem0 d n c Hnw. ltac2:(PinC.pin_clear [@mem0; @d; @n; @c; @Hnw; @segs; @Hok]).
     intros segs L o m Hok Ho Hm. pose proof (u64_range d).
     apply (store_ok_mono segs m mem0); [apply cfill_grows|].
     apply (store_ok_sub segs mem0 d (at_ d o) (Z.to_nat n) m); try (rewrite ?at_u; lia). exact Hok.
@@ -415,7 +432,7 @@ Section Stores.
     0 <= o -> o + 1 <= n ->
     RiscvSemantics.step segs (mkst regs pc (CF L) rom) =
     MachineOk (mkst regs (v_addi pc 4) (CF ((o, 1) :: L)) rom).
-  Proof.
+  Proof using segs mem0 d n cv Hnw Hok. ltac2:(PinC.pin_clear [@segs; @mem0; @d; @n; @cv; @Hnw; @Hok]).
     intros regs pc rom w rs1 rs2 imm L o0 o Hf He Hdc Hrs1 Ho Hrs2 H0 H1.
     replace ((o, 1) :: L) with ((o, Z.of_nat 1) :: L) by reflexivity.
     rewrite <- (cfill_store mem0 d n (cbyte cv) Hnw L o 1) by lia.
@@ -432,7 +449,7 @@ Section Stores.
     0 <= o -> o + 4 <= n ->
     RiscvSemantics.step segs (mkst regs pc (CF L) rom) =
     MachineOk (mkst regs (v_addi pc 4) (CF ((o, 4) :: L)) rom).
-  Proof.
+  Proof using segs mem0 d n cv Hnw Hok. ltac2:(PinC.pin_clear [@segs; @mem0; @d; @n; @cv; @Hnw; @Hok]).
     intros regs pc rom w rs1 rs2 imm L o0 o v Hf He Hdc Hrs1 Ho Hrs2 Hv H0 H1.
     replace ((o, 4) :: L) with ((o, Z.of_nat 4) :: L) by reflexivity.
     rewrite <- (cfill_store mem0 d n (cbyte cv) Hnw L o 4) by lia.
@@ -450,7 +467,7 @@ Section Stores.
     0 <= o -> o + 8 <= n ->
     RiscvSemantics.step segs (mkst regs pc (CF L) rom) =
     MachineOk (mkst regs (v_addi pc 4) (CF ((o, 8) :: L)) rom).
-  Proof.
+  Proof using segs mem0 d n cv Hnw Hok. ltac2:(PinC.pin_clear [@segs; @mem0; @d; @n; @cv; @Hnw; @Hok]).
     intros regs pc rom w rs1 rs2 imm L o0 o v Hf He Hdc Hrs1 Ho Hrs2 Hv H0 H1.
     replace ((o, 8) :: L) with ((o, Z.of_nat 8) :: L) by reflexivity.
     rewrite <- (cfill_store mem0 d n (cbyte cv) Hnw L o 8) by lia.

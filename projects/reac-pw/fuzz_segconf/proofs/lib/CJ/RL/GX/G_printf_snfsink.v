@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cjson/cjson_read_fuzzer/lib/RL/G/G_printf_snsink.v, with its module paths and module names changed; 430 of its 471 lines of code are new or changed and 130 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -14,10 +16,10 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GX Require G_printf_core_co
 Import OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GX.G_printf_core_common.G_printf_iface.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GX Require Import G_sn_write G_fwritex_w.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.Reloc Require RProgAt.
-Import OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.Reloc.RProgAt.RTac.
+Import OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib Require Import NElim.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib Require StoreCache.
-Import OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.StoreCache.LiaClosure.
+Import OSSVerify.Common.CJ.Lib.StoreCache.LiaClosure.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.

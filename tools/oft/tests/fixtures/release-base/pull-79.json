@@ -1,0 +1,48 @@
+{
+  "pull": {
+    "number": 79,
+    "base": {
+      "ref": "main",
+      "sha": "b2eae8d1e4a8b5978ba9d1251b2b108b35464653"
+    },
+    "head": {
+      "ref": "release/v2026.12.5-52475516597",
+      "sha": "b2c2fdce3413d1d7aa22b71e7f5e1cedb46483b9",
+      "repo": {
+        "full_name": "theorem-labs/oss-verify-proofs"
+      }
+    },
+    "user": {
+      "id": 352244880
+    }
+  },
+  "associated_pulls": [
+    {
+      "number": 79,
+      "base": {
+        "ref": "main",
+        "sha": "b2eae8d1e4a8b5978ba9d1251b2b108b35464653"
+      },
+      "head": {
+        "ref": "release/v2026.12.5-52475516597",
+        "sha": "b2c2fdce3413d1d7aa22b71e7f5e1cedb46483b9",
+        "repo": {
+          "full_name": "theorem-labs/oss-verify-proofs"
+        }
+      },
+      "user": {
+        "id": 352244880
+      }
+    }
+  ],
+  "activity": [
+    {
+      "activity_type": "branch_creation",
+      "actor": {
+        "id": 352244880
+      },
+      "after": "b2c2fdce3413d1d7aa22b71e7f5e1cedb46483b9"
+    }
+  ],
+  "rules": []
+}

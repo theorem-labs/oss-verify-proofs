@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: made from proofs/cgif/cgif_file_fuzzer/lib/A/AZ03.v for fuzz_preset: the plain side is fuzz_preset's proved realization (A/PresetPlainRz.v, built as its lib/AgreePresetH.v and lib/Theorems.v build the plain side of the ubsan agreement, at checksum_shape), TFIB_T takes the statement's plain no-refusal premise (PresetTFIB.v), module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 (* fuzz_preset's ASan agreement from the ASan side TFIB_T (PresetTFIB.v), in the form of
    proofs/cgif/cgif_file_fuzzer/lib/A/AZ03.v: shape_strong_equiv_efs_relim (Reusable/YM09.v) over the plain build's
    proved realization of SPECX at 2^34 (A/PresetPlainRz.v preset_plain_rz: lib/AgreeTop.v plain_rz_of_contracts_R
@@ -9,7 +10,7 @@
    budget premise, TFIB_T (given the same premise) and t_eq_refl.
    The plain side is used only AT 2^34: plain_rz_of_contracts_R is fuzz_preset's released theorem at
    Budgets.Standard.lim_source = 2^34, where it discharges src0_realizes_specX's premise SRC_LIM_MIN <= lim with
-   SRC_LIM_MIN_le_source (Reusable/YM0b.v:10, SRC_LIM_MIN = 2^34). A/RelimCut.v carries it down to the statement's
+   SRC_LIM_MIN_le_source (common/Reusable/YM0b.v, SRC_LIM_MIN = 2^34). A/RelimCut.v carries it down to the statement's
    2 GiB premise: a budget refusal at the larger limit is one at the smaller limit, so a plain run never refused at
    2^31 is cut-free at 2^34 (cut_free_of_relim), and YM09.v moves the agreement from 2^34 to 2^31
    (sefb_relim_source). Nothing in this file uses the plain side below 2^34. *)

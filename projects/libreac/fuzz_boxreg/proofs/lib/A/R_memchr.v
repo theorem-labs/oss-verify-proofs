@@ -1,9 +1,10 @@
-(* Modified by Theorem Labs, 2026-10: relocated from plugin-hostd/fuzz_reply (a working branch 86b50358d34) to libreac/fuzz_boxreg.asan by symbol + offset pairing (port_addr_check 5033540ba83b predict mode; boxreg's interceptor and runtime code is instruction-for-instruction fuzz_reply's modulo numerals): 12 address numeral(s) rewritten, module paths changed. *)
-(* Ported from: a working branch 840c4afa7e2 proofs/omx-clap-core/fuzz_state/lib/A/R_memchr.v.
+(* Modified by Theorem Labs, 2026-10: relocated from plugin-hostd/fuzz_reply to libreac/fuzz_boxreg.asan by symbol + offset pairing (port_addr_check 5033540ba83b predict mode; boxreg's interceptor and runtime code is instruction-for-instruction fuzz_reply's modulo numerals): 12 address numeral(s) rewritten, module paths changed. *)
+(* Ported from: proofs/omx-clap-core/fuzz_state/lib/A/R_memchr.v.
    Changes (a Theorem Labs lane, 2026-10-29): module path fuzz_state -> fuzz_reply; 12 fuzz_state.asan address numerals moved to fuzz_reply.asan, each paired by code (instruction by instruction, relocation fields masked) or, for a data cell, by the instruction that loads it (table: lib/A/RT_kit.v). *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -11,12 +12,12 @@
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Ox.F80_003.   (* [comment removed for export] *)
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.U.Ox.F80_003.   (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Lib Require Import Tac Bytes.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Spec Require Import StrFun.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import U.Spec.StrFun.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A Require Import Img0.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Lib Require TacDiet2.
@@ -31,7 +32,7 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Lib Require Import Tac.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Spec Require Import StrFun.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import U.Spec.StrFun.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A Require Import Img0.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Lib Require TacDiet2.

@@ -1,13 +1,25 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* reloc14 *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 36 section lemmas. Addresses of this
+   build written as names of its symbol module, Symbols.Plain, with offsets. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken; 1 comment is removed. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge SysStep Walk ITree Nodes Decode Arr.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac Image
+  MachineStepsAndNumberGoals SysStep Walk ITree Nodes Decode Arr.
+Import OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Tac Image
+  MachineStepsAndNumberGoals.ZBridge
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.SysStep Walk ITree
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Decode Arr.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import SFModel.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import PImg.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Export MallocTree.
@@ -15,6 +27,10 @@ From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Pla
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl Monad.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import ProgDeps.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import RunDraw.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Symbols.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
@@ -22,20 +38,23 @@ Open Scope Z_scope.
 
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Section CANSEC1. Context {rc : runConstT}.
 Definition rimplT {R} (o : mem) (t : Malloc.M R) (s : PState)
            (Q : R -> PState -> machine_state -> Prop) (ms : machine_state) : Prop :=
   implM psegs (membed ATOP (mrun o t)) s (fun r s' ms' => Q (snd r) s' ms') ms.
 
 Lemma rimplT_ret {R} o (r : R) s Q ms : evt psegs (Q r s) ms -> rimplT o (SRet r) s Q ms.
-Proof. intros H. unfold rimplT. rewrite mrun_ret. cbn [membed]. apply implM_ret. exact H. Qed.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]). intros H. unfold rimplT. rewrite mrun_ret. cbn [membed]. apply implM_ret.
+  exact H. Qed.
 
 Lemma rimplT_peek {R} o p c h (k : Z -> Malloc.M R) s Q ms :
   rimplT o (k (pans_mem o p c h)) s Q ms -> rimplT o (SVis (EPeek p c h) k) s Q ms.
-Proof. intros H. unfold rimplT. rewrite mrun_peek. exact H. Qed.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]). intros H. unfold rimplT. rewrite mrun_peek. exact H. Qed.
 
 Lemma rimplT_undef {R} o w (k : Z -> Malloc.M R) s Q ms : rimplT o (SVis (EUndef w) k) s Q ms.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   unfold rimplT. rewrite mrun_vis by exact I. cbn [membed ev_step].
   eapply (implM_bind psegs _ _ _ (fun _ _ _ => False)); [apply implM_unr|]. intros ? ? ? [].
 Qed.
@@ -45,28 +64,29 @@ Lemma rimplT_vis {R} o e (k : Z -> Malloc.M R) s Q1 Q ms :
   implM psegs (ev_step ATOP e) s Q1 ms ->
   (forall z s' ms', Q1 z s' ms' -> rimplT o (k z) s' Q ms') ->
   rimplT o (SVis e k) s Q ms.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   intros He H K. unfold rimplT. rewrite mrun_vis by (destruct e; auto). cbn [membed].
   eapply implM_bind; [exact H|]. intros z s' ms' H1. apply (K z s' ms' H1).
 Qed.
 
 Lemma rimplT_mono {R} o (t : Malloc.M R) s Q Q' ms :
   rimplT o t s Q ms -> (forall r s' ms', Q r s' ms' -> Q' r s' ms') -> rimplT o t s Q' ms.
-Proof. intros H HQ. unfold rimplT in *. eapply implM_mono; [exact H|]. intros [o' r] s' ms'; cbn; auto. Qed.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]). intros H HQ. unfold rimplT in *. eapply implM_mono; [exact H|]. intros [o'
+  r] s' ms'; cbn; auto. Qed.
 
 Lemma rimplT_evt {R} o (t : Malloc.M R) s Q P ms :
   evt psegs P ms -> (forall ms', P ms' -> rimplT o t s Q ms') -> rimplT o t s Q ms.
-Proof. intros H K. unfold rimplT in *. eapply implM_evt; eauto. Qed.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]). intros H K. unfold rimplT in *. eapply implM_evt; eauto. Qed.
 
 Lemma rimpl_vis_unfold {R} n (k : resp -> itree node R) Q ms :
   impl psegs (at_node psegs) (Vis n k) Q ms = evt psegs (fun ms1 => at_node psegs n ms1 /\ forall rsp, impl psegs (at_node psegs) (k rsp) Q (nret ms1 rsp)) ms.
-Proof. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). reflexivity. Qed.
 
 Lemma rimpl_bind_mono {A B C} (t : itree node A) (f1 : A -> itree node B) (f2 : A -> itree node C) Q1 Q2 ms :
   impl psegs (at_node psegs) (ITree.bind _ t f1) Q1 ms ->
   (forall r ms', impl psegs (at_node psegs) (f1 r) Q1 ms' -> impl psegs (at_node psegs) (f2 r) Q2 ms') ->
   impl psegs (at_node psegs) (ITree.bind _ t f2) Q2 ms.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   revert ms. induction t as [r|n k IH]; intros ms H K; cbn [ITree.bind] in *.
   - apply K. exact H.
   - rewrite rimpl_vis_unfold in H. rewrite rimpl_vis_unfold. eapply evt_mono; [exact H|].
@@ -79,7 +99,7 @@ Lemma rmembed_strel {R1 R2} (RR : R1 -> R2 -> Prop) (t1 : Malloc.M R1) (t2 : Mal
   implM psegs (membed ATOP t1) s Q1 ms ->
   (forall r1 r2 s' ms', RR r1 r2 -> Q1 r1 s' ms' -> Q2 r2 s' ms') ->
   implM psegs (membed ATOP t2) s Q2 ms.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   induction 1 as [r1 r2 Hr | e k1 k2 Hk IH]; intros s Q1 Q2 ms H HQ.
   - cbn [membed] in *. unfold implM, mret in *. cbn in *. eapply evt_mono; [exact H|]. intros ms' H1. eapply HQ; eauto.
   - cbn [membed] in *. unfold implM, mbind in *. unfold ebind in *.
@@ -93,13 +113,13 @@ Lemma rimplT_strel {R1 R2} (RR : mem * R1 -> R2 -> Prop) o (t1 : Malloc.M R1) (t
   rimplT o t1 s Q1 ms ->
   (forall o1 r1 r2 s' ms', RR (o1, r1) r2 -> Q1 r1 s' ms' -> Q2 r2 s' ms') ->
   implM psegs (membed ATOP t2) s Q2 ms.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   intros Hs H HQ. unfold rimplT in H. eapply (rmembed_strel _ _ _ Hs); [exact H|]. intros [o1 r1] r2 s' ms'; cbn; eauto.
 Qed.
 
 Lemma rimplM_membed_steq {R} (t1 t2 : Malloc.M R) s Q ms :
   steq t1 t2 -> implM psegs (membed ATOP t1) s Q ms -> implM psegs (membed ATOP t2) s Q ms.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   intros Hs H. apply strel_eq_steq in Hs. eapply (rmembed_strel eq t1 t2 Hs); [exact H|]. intros; subst; auto.
 Qed.
 
@@ -108,7 +128,7 @@ Lemma rimplM_membed_sbind {R S} (T : Malloc.M R) (F : R -> Malloc.M S) s Q1 Q ms
   implM psegs (membed ATOP T) s Q1 ms ->
   (forall x s' ms', Q1 x s' ms' -> implM psegs (membed ATOP (F x)) s' Q ms') ->
   implM psegs (membed ATOP (sbind T F)) s Q ms.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   revert s ms. induction T as [x|e k IH]; intros s ms H K.
   - cbn [sbind membed] in *. unfold implM, mret in H. cbn in H. eapply implM_evt; [exact H|]. intros ms' H1. exact (K x s ms' H1).
   - cbn [sbind membed] in *. unfold implM, mbind, ebind in *.
@@ -121,7 +141,7 @@ Lemma rimplT_bind {R S} o (t : Malloc.M R) (f : R -> Malloc.M S) s Q1 Q ms :
   rimplT o t s Q1 ms ->
   (forall r s' ms', Q1 r s' ms' -> rimplT o (f r) s' Q ms') ->
   rimplT o (sbind t f) s Q ms.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   unfold rimplT, mrun, prun. revert s ms. induction t as [r|e k IH]; intros s ms H K.
   - cbn [sbind]. cbn [eruns membed] in H. unfold implM, mret in H. cbn in H.
     eapply implM_evt; [exact H|]. intros ms' H1. exact (K r s ms' H1).
@@ -135,7 +155,7 @@ Qed.
 
 Lemma rimplT_from_evt {R} o (t : Malloc.M R) s Q ms :
   evt psegs (fun ms' => rimplT o t s Q ms') ms -> rimplT o t s Q ms.
-Proof. intros H. eapply rimplT_evt; [exact H|]. intros ms' H'; exact H'. Qed.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]). intros H. eapply rimplT_evt; [exact H|]. intros ms' H'; exact H'. Qed.
 End CANSEC1.
 Ltac riprefixT := apply rimplT_from_evt.
 
@@ -146,7 +166,7 @@ Lemma rimplM_msys_ret {A B} n (dec : resp -> option A) (f : A -> B) (P : A -> ma
   impl psegs (at_node psegs) (enode n dec) (epost P) ms ->
   (forall a ms', P a ms' -> evt psegs (Q (f a) s) ms') ->
   implM psegs (mbind (msys n dec) (fun a => mret (f a))) s Q ms.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros H K. unfold implM, mbind, msys, mret, ebind, enode in *.
   cbn [ITree.bind]. rewrite rimpl_vis_unfold in H. rewrite rimpl_vis_unfold.
   eapply evt_mono; [exact H|]. intros ms1 [Hat Hk]. split; [exact Hat|]. intros rsp. specialize (Hk rsp).
@@ -160,7 +180,7 @@ Lemma rimplT_mmap_rw {R} o len (k : Z -> Malloc.M R) s (P : mmap_ans -> machine_
   impl psegs (at_node psegs) (enode (NMmap 0 len 3 34) (dec_mmap ATOP len [])) (epost P) ms ->
   (forall a ms', P a ms' -> rimplT o (k (mmap_val a)) s Q ms') ->
   rimplT o (SVis (EMmap 0 len PROT_RW (MAP_PRIVATE + MAP_ANON)) k) s Q ms.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   intros H K. eapply (rimplT_vis o _ k s (fun z s' ms' => s' = s /\ exists a, z = mmap_val a /\ P a ms')); [exact I| |].
   - cbn [ev_step PROT_RW MAP_PRIVATE MAP_ANON Z.add negb Z.eqb Z.land MAP_FIXED_Z Pos.land].
     eapply rimplM_msys_ret; [exact H|]. intros a ms' HP. apply evt_done. split; [reflexivity|]. exists a; auto.
@@ -171,7 +191,7 @@ Lemma rimplT_mmap_none {R} o len (k : Z -> Malloc.M R) s (P : mmap_ans -> machin
   impl psegs (at_node psegs) (enode (NMmap 0 len 0 34) (dec_mmap_none ATOP len [])) (epost P) ms ->
   (forall a ms', P a ms' -> rimplT o (k (mmap_val a)) s Q ms') ->
   rimplT o (SVis (EMmap 0 len PROT_NONE (MAP_PRIVATE + MAP_ANON)) k) s Q ms.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   intros H K. eapply (rimplT_vis o _ k s (fun z s' ms' => s' = s /\ exists a, z = mmap_val a /\ P a ms')); [exact I| |].
   - cbn [ev_step PROT_NONE MAP_PRIVATE MAP_ANON Z.add negb Z.eqb Z.land MAP_FIXED_Z Pos.land].
     eapply rimplM_msys_ret; [exact H|]. intros a ms' HP. apply evt_done. split; [reflexivity|]. exists a; auto.
@@ -182,7 +202,7 @@ Lemma rimplT_mmap_fixed {R} o addr len (k : Z -> Malloc.M R) s (P : fixed_ans ->
   impl psegs (at_node psegs) (enode (NMmap addr len 0 50) (dec_mmap_fixed addr len)) (epost P) ms ->
   (forall a ms', P a ms' -> rimplT o (k (fixed_val addr a)) s Q ms') ->
   rimplT o (SVis (EMmap addr len PROT_NONE (MAP_PRIVATE + MAP_ANON + MAP_FIXED)) k) s Q ms.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   intros H K. eapply (rimplT_vis o _ k s (fun z s' ms' => s' = s /\ exists a, z = fixed_val addr a /\ P a ms')); [exact I| |].
   - cbn [ev_step PROT_NONE MAP_PRIVATE MAP_ANON MAP_FIXED Z.add negb Z.eqb Z.land MAP_FIXED_Z Pos.land].
     eapply rimplM_msys_ret; [exact H|]. intros a ms' HP. apply evt_done. split; [reflexivity|]. exists a; auto.
@@ -193,7 +213,7 @@ Lemma rimplT_munmap {R} o addr len (k : Z -> Malloc.M R) s (P : range_ans -> mac
   impl psegs (at_node psegs) (enode (NMunmap addr len) (dec_munmap addr len)) (epost P) ms ->
   (forall a ms', P a ms' -> rimplT o (k (range_val a)) s Q ms') ->
   rimplT o (SVis (EMunmap addr len) k) s Q ms.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   intros H K. eapply (rimplT_vis o _ k s (fun z s' ms' => s' = s /\ exists a, z = range_val a /\ P a ms')); [exact I| |].
   - cbn [ev_step]. eapply rimplM_msys_ret; [exact H|]. intros a ms' HP. apply evt_done. split; [reflexivity|]. exists a; auto.
   - intros z s' ms' (-> & a & -> & HP). exact (K a ms' HP).
@@ -203,7 +223,7 @@ Lemma rimplT_mprotect {R} o addr len prot (k : Z -> Malloc.M R) s (P : range_ans
   impl psegs (at_node psegs) (enode (NMprotect addr len prot) (dec_mprotect_rw addr len)) (epost P) ms ->
   (forall a ms', P a ms' -> rimplT o (k (range_val a)) s Q ms') ->
   rimplT o (SVis (EMprotect addr len prot) k) s Q ms.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   intros H K. eapply (rimplT_vis o _ k s (fun z s' ms' => s' = s /\ exists a, z = range_val a /\ P a ms')); [exact I| |].
   - cbn [ev_step]. eapply rimplM_msys_ret; [exact H|]. intros a ms' HP. apply evt_done. split; [reflexivity|]. exists a; auto.
   - intros z s' ms' (-> & a & -> & HP). exact (K a ms' HP).
@@ -213,7 +233,7 @@ Lemma rimplT_brk0 {R} o (k : Z -> Malloc.M R) s (P : Z -> machine_state -> Prop)
   impl psegs (at_node psegs) (enode (NBrk 0) dec_brk0) (epost P) ms ->
   (forall r ms', P r ms' -> rimplT o (k r) (set_brk_ps r s) Q ms') ->
   rimplT o (SVis (EBrk 0) k) s Q ms.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   intros H K. eapply (rimplT_vis o _ k s (fun z s' ms' => s' = set_brk_ps z s /\ P z ms')); [exact I| |].
   - cbn [ev_step Z.eqb]. unfold implM, mbind, msys, mupd, mret, ebind, enode in *.
     cbn [ITree.bind]. rewrite rimpl_vis_unfold in H. rewrite rimpl_vis_unfold.
@@ -230,7 +250,7 @@ Lemma rimplT_brk {R} o req (k : Z -> Malloc.M R) s (P : brk_ans -> machine_state
      rimplT o (k (match a with BrkGrown => req | BrkSame => ps_brk s end))
              (match a with BrkGrown => set_brk_ps req s | BrkSame => s end) Q ms') ->
   rimplT o (SVis (EBrk req) k) s Q ms.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   intros Hr H K.
   eapply (rimplT_vis o _ k s (fun z s' ms' => exists a, P a ms' /\
             z = match a with BrkGrown => req | BrkSame => ps_brk s end /\
@@ -247,7 +267,7 @@ Qed.
 
 Lemma rimplT_reach {R} o (t : Malloc.M R) : forall s Q ms,
   rimplT o t s Q ms -> rimplT o t s (fun r s' ms' => Q r s' ms' /\ leaf_of o t r) ms.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   induction t as [r|e k IH]; intros s Q ms H.
   - unfold rimplT, implM in *. rewrite mrun_ret in *. cbn [membed] in *. unfold mret in *. cbn in *.
     eapply evt_mono; [exact H|]. intros ms' HQ. split; [exact HQ| apply leaf_of_ret].
@@ -271,7 +291,7 @@ Lemma rraw_malloc_bridge : forall st s n (o : mem) Q1 Q ms,
      (forall b, r = Some b -> snd b = fresh_off (strip st') (fst b) n) ->
      Q r (set_m (strip st') s') ms') ->
   implM psegs (raw_malloc n) s Q ms.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   intros st s n o Q1 Q ms Hst Hat H HQ. unfold raw_malloc.
   eapply (implM_bind psegs _ _ _ (fun a s1 ms1 => a = s /\ s1 = s /\ ms1 = ms)).
   { apply implM_get. apply evt_done. repeat split; reflexivity. }
@@ -315,7 +335,7 @@ Definition rauxv_ok (m : mem) (B : Z) : Prop :=
     /\ 0 <= rnd < 2^64.
 
 Lemma rauxv_ok_weaken : forall m B B', rauxv_ok m B -> ATOP <= B' <= B -> rauxv_ok m B'.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   intros m B B' (av & vs & r & rnd & H) HB.
   exists av, vs, r, rnd. repeat (split; [tauto|]). lia.
 Qed.
@@ -324,7 +344,7 @@ Lemma rauxv_ok_frame : forall m m' B W,
   rauxv_ok m B -> munch W m m' -> wmono psegs m m' ->
   Forall (fun iv : Z * Z => snd iv <= B /\ (snd iv <= RAUXV_CELL \/ RAUXV_CELL + 8 <= fst iv)) W ->
   rauxv_ok m' B.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   intros m m' B W (av & vs & r & rnd & C & A1 & A2 & H) MU WM FW.
   exists av, vs, r, rnd. split; [|split; [|split; [|exact H]]].
   - eapply rw_cells_transport; eauto. eapply Forall_disjoint_from; [exact FW|]. cbn. intros lo hi [_ ?]. lia.
@@ -339,7 +359,7 @@ Lemma rraw_free_bridge : forall st s (p : bptr) (pf : aptr) (o : mem) Q1 Q ms,
   rimplT o (free st (Some pf)) s Q1 ms ->
   (forall st' s' ms', Q1 st' s' ms' -> Q tt (set_m (strip st') s') ms') ->
   implM psegs (raw_free p) s Q ms.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   intros st s p pf o Q1 Q ms Hst Hat Hh H HQ. unfold raw_free.
   eapply (implM_bind psegs _ _ _ (fun a s1 ms1 => a = s /\ s1 = s /\ ms1 = ms)).
   { apply implM_get. apply evt_done. repeat split; reflexivity. }
@@ -359,15 +379,16 @@ Definition rpres_except (C : Z -> Prop) (m m' : mem) : Prop :=
     m' (wa a) = m (wa a) /\ (wview psegs m (wa a) <> None -> wview psegs m' (wa a) <> None).
 
 Lemma rpres_except_refl C m : rpres_except C m m.
-Proof. intros a _ _; auto. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros a _ _; auto. Qed.
 Lemma rpres_except_trans C m1 m2 m3 : rpres_except C m1 m2 -> rpres_except C m2 m3 -> rpres_except C m1 m3.
-Proof. intros H1 H2 a Ha Hc. destruct (H1 a Ha Hc) as [E1 W1]. destruct (H2 a Ha Hc) as [E2 W2]. split; [congruence|auto]. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros H1 H2 a Ha Hc. destruct (H1 a Ha Hc) as [E1 W1]. destruct (H2 a Ha Hc)
+  as [E2 W2]. split; [congruence|auto]. Qed.
 Lemma rpres_except_mono (C C' : Z -> Prop) m m' : rpres_except C m m' -> (forall a, C a -> C' a) -> rpres_except C' m m'.
-Proof. intros H HC a Ha Hc. apply H; [exact Ha|]. intros Hc'. apply Hc, HC, Hc'. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros H HC a Ha Hc. apply H; [exact Ha|]. intros Hc'. apply Hc, HC, Hc'. Qed.
 
 Lemma rpres_except_of_munch C W m m' :
   munch W m m' -> wmono psegs m m' -> (forall a, 0 <= a < 2^64 -> ~ C a -> outside W a) -> rpres_except C m m'.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros MU WM HW a Ha Hc. split.
   - apply MU. rewrite wa_unsigned by lia. apply HW; assumption.
   - apply WM.
@@ -376,7 +397,7 @@ Qed.
 Lemma rpres_except_bytes_at C m m' A bs :
   rpres_except C m m' -> bytes_at psegs m A bs -> (forall a, A <= a < A + Z.of_nat (length bs) -> ~ C a) ->
   bytes_at psegs m' A bs.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros HP (H0 & H1 & HB) HR. split; [exact H0|]. split; [exact H1|].
   intros i Hi. rewrite <- (HB i Hi). unfold mrd.
   destruct (HP (A + Z.of_nat i) ltac:(lia) ltac:(apply HR; lia)) as [E _]. rewrite E. reflexivity.
@@ -384,7 +405,7 @@ Qed.
 
 Lemma rpres_except_wr_at C m m' A n :
   rpres_except C m m' -> wr_at psegs m A n -> (forall a, A <= a < A + n -> ~ C a) -> wr_at psegs m' A n.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros HP (H0 & H1 & HW) HR. split; [exact H0|]. split; [exact H1|].
   intros i Hi. destruct (HP (A + i) ltac:(lia) ltac:(apply HR; lia)) as [_ W]. apply W, HW, Hi.
 Qed.
@@ -392,7 +413,7 @@ Qed.
 Lemma rpres_except_rw_cells C m m' A cs :
   rpres_except C m m' -> rw_cells psegs m A cs -> (forall a, A <= a < A + Z.of_nat (cells_size cs) -> ~ C a) ->
   rw_cells psegs m' A cs.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros HP [[Hwf HB] HW] HR. split; [split; [exact Hwf|]|].
   - eapply rpres_except_bytes_at; eauto. rewrite cells_bytes_length by assumption. exact HR.
   - eapply rpres_except_wr_at; eauto.
@@ -400,7 +421,7 @@ Qed.
 
 Lemma rpres_except_stk C m m' lo hi :
   rpres_except C m m' -> stk psegs m lo hi -> (forall a, lo <= a < hi -> ~ C a) -> stk psegs m' lo hi.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros HP (H0 & H1 & HW) HR. split; [exact H0|]. split; [exact H1|].
   intros i Hi. destruct (HP i ltac:(lia) ltac:(apply HR; lia)) as [E W]. destruct (HW i Hi) as [W0 [b Hb]].
   split; [apply W, W0|]. exists b. unfold mrd in *. rewrite E. exact Hb.
@@ -408,14 +429,15 @@ Qed.
 
 Definition ralloc_fp (K : rkind -> Prop) (st1 : mstate) (lo sp : Z) (a : Z) : Prop :=
   lo <= a < sp
-  \/ errno_addr (Z_to_bv 64 0x2fb00) <= a < errno_addr (Z_to_bv 64 0x2fb00) + 4
+  \/ errno_addr (Z_to_bv 64 Symbols.Plain.Sec.s_bss_p10150) <= a < errno_addr (Z_to_bv 64
+    Symbols.Plain.Sec.s_bss_p10150) + 4
   \/ RCTX <= a < RCTX + 928
   \/ exists rid r, (s_regions st1) !! rid = Some r /\ K (r_kind r) /\ lr_lo r <= a < r_base r + round_up_pg (r_len r).
 
 Definition RAM_STACK : Z := 144.
 
-Lemma rfresh_image st a : fresh_addr st a -> s_reserved st = ref_reserved -> a < 0x10000 \/ 0x51000 <= a.
-Proof.
+Lemma rfresh_image st a : fresh_addr st a -> s_reserved st = ref_reserved -> a < 0x10000 \/ Symbols.Plain.Seg.top <= a.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   intros [_ FR] RS. unfold live_ranges in FR. rewrite RS in FR.
   pose proof (ranges_free_In _ _ _ _ _ FR ltac:(apply in_or_app; left; left; reflexivity)).
   pose proof (ranges_free_In _ _ _ _ _ FR ltac:(apply in_or_app; left; right; left; reflexivity)).
@@ -446,7 +468,7 @@ Definition ralloc_meta_stmt (am_pre : mstate -> Prop) : Prop :=
   rauxv_ok m (bv_unsigned sp) ->
   stk psegs m lo (bv_unsigned sp) -> ATOP <= lo -> lo <= bv_unsigned sp - RAM_STACK ->
   rw_cells psegs m (errno_addr tp) [C4 errv] -> mem_inv psegs m ->
-  tp = Z_to_bv 64 0x2fb00 ->
+  tp = Z_to_bv 64 Symbols.Plain.Sec.s_bss_p10150 ->
   (forall st1 mo s' ms',
      ram_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc st s lo m st1 mo s' ms' ->
      brk_link_ps st1 s' ->

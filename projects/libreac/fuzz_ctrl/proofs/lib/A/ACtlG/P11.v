@@ -125,7 +125,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ACtlCut ACtlCutP ProgBridg
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ShadowRwOn ShadowRwOnT ACtlRtC.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require MemNorm MemNormTr BzBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ACtlG Require Kit.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require ImgBounds SlotModel reac_ctrl_kind_name_c reac_ctrl_kind_nameF.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.ImgBounds A.Prog.SlotModel A.Prog.reac_ctrl_kind_name_c A.Prog.reac_ctrl_kind_nameF.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require P11 P11F.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog Require RcIdentModel.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require ExecF MState Regs6ss Mem Frame PropExec.
@@ -178,9 +178,9 @@ Proof.
   intros a Ha. destruct (Z_lt_le_dec (bv_unsigned a) 0x5fe000) as [h | h]; [exact h |].
   exfalso. unfold lib.Lib.Mem.ro_addr in Ha.
   destruct (find_segment lib.A.Img0.rsegs (bv_unsigned a) 1) as [s | ] eqn:E; [| discriminate Ha].
-  destruct (lib.A.BzBridge.find_segment_below lib.A.Img0.rsegs lib.A.Prog.ImgBounds.IMG_HI (bv_unsigned a) 1 s
+  destruct (lib.A.BzBridge.find_segment_below lib.A.Img0.rsegs lib.B.Prog.ImgBounds.IMG_HI (bv_unsigned a) 1 s
               lib.A.MemNormTr.rsegs_below_img E ltac:(lia)) as [L | L];
-    [unfold lib.A.Prog.ImgBounds.IMG_HI in L; lia | discriminate L].
+    [unfold lib.B.Prog.ImgBounds.IMG_HI in L; lia | discriminate L].
 Qed.
 
 (* No image segment reaches an address at or above IMG_HI = 0x5fe000 (the machine stack lies there). *)
@@ -188,9 +188,9 @@ Lemma p11g_noseg : forall x : word, 0x5fe000 <= bv_unsigned x ->
   find_segment lib.A.Img0.rsegs (bv_unsigned x) 1 = None.
 Proof.
   intros x Hx. destruct (find_segment lib.A.Img0.rsegs (bv_unsigned x) 1) as [s | ] eqn:E; [| reflexivity].
-  destruct (lib.A.BzBridge.find_segment_below lib.A.Img0.rsegs lib.A.Prog.ImgBounds.IMG_HI (bv_unsigned x) 1 s
+  destruct (lib.A.BzBridge.find_segment_below lib.A.Img0.rsegs lib.B.Prog.ImgBounds.IMG_HI (bv_unsigned x) 1 s
               lib.A.MemNormTr.rsegs_below_img E ltac:(lia)) as [L | L];
-    [unfold lib.A.Prog.ImgBounds.IMG_HI in L; lia | discriminate L].
+    [unfold lib.B.Prog.ImgBounds.IMG_HI in L; lia | discriminate L].
 Qed.
 
 (* A byte that memory holds is in the writable view (lib/Lib/Mem.v:253-257's step, isolated). *)
@@ -327,7 +327,7 @@ Proof.
   assert (HAv64 : 0 <= Av < 2 ^ 64) by lia.
   (* ---- G2b: visibility ---- *)
   pose proof (lib.A.ProgBridge.img_vis_W W3) as VIMG.
-  unfold lib.A.Prog.ImgBounds.IMG_LO, lib.A.Prog.ImgBounds.IMG_HI in VIMG.
+  unfold lib.B.Prog.ImgBounds.IMG_LO, lib.B.Prog.ImgBounds.IMG_HI in VIMG.
   assert (VIS : forall a, 0x10000 <= a < 0x5fe000 -> lib.Reusable.YA0n.w_H W3 (Z_to_bv 64 a) = false)
     by (intros a Ha; exact (proj2 (proj2 VIMG) a ltac:(lia))).
   (* ---- G2c: shadow bytes of image globals: zero-shadow rows and constant shadow cells of B, found by

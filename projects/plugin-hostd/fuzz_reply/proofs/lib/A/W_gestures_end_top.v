@@ -98,7 +98,7 @@ assert (LOOP : gse_loop_at_x B PST ARx MT RP MMAX RG (BASE + A_gse_loop))
   by (eapply W_gse_loop.pb_gse_loop_x with (CTX_AFREE := CTX_AFREE); eassumption).
 eapply W_gestures_end.pb_gestures_end_x; eassumption.
 Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the composition at a world relation R, from the three pieces' R twins
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the composition at a world relation R, from the three pieces' R twins
    (W_gse_tail.pb_gse_tail_xR, W_gse_loop.pb_gse_loop_xR, W_gestures_end.pb_gestures_end_xR).  gse_spec_x ->
    W_contract_xR.gse_spec_xR (R right after ARx); GE -> GE_R : ge_spec_xR (a Theorem Labs lane proves it in W_gesture_end.v);
    the free rules -> their R forms (afree_cf_rule_c_xR / afree_null_cf_rule_c_xR .. RO CTX_AFREE R) with RO_ARx for

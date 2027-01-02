@@ -19,6 +19,8 @@
    PST := [], RP := RP_AR (Section cAR); pb_relay_finish_fr / _fr_tfib are unchanged. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/B/W_relay_finish.v, with its module paths and module names changed; 2648 of its 2780 lines of code are new or changed and 4211 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia get only the facts that they need. *)
 (* Step-2 re-fit for the free / realloc re-hiding move (row AL4 + its HULL row, the table, the internal file OWNERS.tsv),
    written against lib/A/PRH_FnAlloc.v blob 5f50b300eb2c and the keep twins (YGcallRkKeep, YGcfInstReallocKKeep). The text is the
    primed tfuzz_realloc_specX (SRr' segs RZ_cf, post fpostmR at
@@ -36,7 +38,7 @@
    STAND-IN added: pal_errno_relro (errno_relro_t B, the unit's image binding of B'; owned by the kit), which
    arodata_ok_cf_of_journal_P needs and no other hypothesis of this file gives. *)
 (* fuzz_preset, #102 pins, image B' (asan-ubsan, sha256 d663f82d): the walk of fuzz_realloc (merged alloc.c :104-128,
-   blob bd2740a; B' 0x85eb4, 139 slots, frame 48), row AL4 of the rewalk's internal file FREE-PIECES-102.md Part 5 (preset-F),
+   blob bd2740a; B' 0x85eb4, 139 slots, frame 48), row AL4 of the rewalk's internal working note, not in this delivery, Part 5 (preset-F),
    against the text tfuzz_realloc_specX in the post-implication form with THE OUTCOME conjuncts, on the landed cut
    (lib/A/PRH_FnAlloc.v blob 4d8aeba047e5, lib/A/PRH_Base.v blob ef7c8ca98529, lib/A/PRH_Refute.v blob
    23f7a37f01c9), which carries this row from the P'' universe set re-fit of this file (first landed on the AL
@@ -128,6 +130,8 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the head read (B' 0x85fd4-0x86030): eight lbu of the head bytes recombined by slli / or are the head word
    (.wip:54-170, unchanged) ---- *)
 Definition hdr_b (x : nat) (s : Z) : sv := SExt false 8 (SAlu ALU_SRL (SOff x 0) (SLit s)).
@@ -743,7 +747,7 @@ Lemma rb_pst_obj : forall o a, In o (O_g_most :: rb_wobjs) -> VAL o <= a < VAL o
 Proof.
 intros o a Ho Ha. unfold rb_wobjs in Ho. cbn [In] in Ho.
 destruct Ho as [<- | [<- | [<- | [<- | [<- | [<- | []]]]]]]; revert Ha; rb_lits; intros Ha; unfold prh_pst; rb_lits;
-  repeat first [ apply Exists_cons_hd; unfold in_zr; cbn [fst snd]; lia | apply Exists_cons_tl ].
+  repeat first [ apply Exists_cons_hd; unfold in_zr; cbn [fst snd]; (clear - Ha; lia) | apply Exists_cons_tl ].
 Qed.
 Lemma rb_obj_pst : forall a, rb_obj_byte a -> Exists (in_zr a) PST.
 Proof.
@@ -960,7 +964,7 @@ Variable B : asyms.
    the batch; B' 0x85dbc, the row of own at image B'; owner a Theorem Labs lane) *)
 Hypothesis OWN : town_specX (L := B_prog_listing) (PA := PA) B ARcfx SK.
 (* callee text: fuzz_malloc (the tfuzz_malloc_specX in the post-implication form with THE OUTCOME conjunct, the 4b
-   batch PRH_FnAlloc.v blob 95e26ff95e63 :269; B' 0x85d08, row AL2 of the internal file FREE-PIECES-102.md Part 5; owner
+   batch PRH_FnAlloc.v blob 95e26ff95e63 :269; B' 0x85d08, row AL2 of the internal working note, not in this delivery, Part 5; owner
    a Theorem Labs lane), tail-called on p = NULL *)
 Hypothesis MALLOC : tfuzz_malloc_specX (L := B_prog_listing) (PA := PA) B ARcfx SK.
 (* callee text: __asan_unpoison_memory_region at the second allocator (YGcfHp.v) *)
@@ -1240,7 +1244,8 @@ split.
       pose proof HEI as HEI'. unfold img_env in HEI'.
       rewrite !HEI' by assumption.
       change (2 ^ 4) with 16. rewrite !Z.pow_0_r, !Z.mod_1_r.
-      repeat match goal with |- _ /\ _ => split end; try lia; try reflexivity; try exact I.
+      repeat match goal with |- _ /\ _ => split end; try (clear - Rsp Hal16 Hb4096 Hk C1 Hbceil Hp16 Hn; lia); try
+      reflexivity; try exact I.
     * exact I.
     * cbn [rb_facts f_alias]. exact (B_alias_hints_ok E HEI).
 - unfold sh_ok, rb_SH0. apply Forall_nil.
@@ -2922,7 +2927,7 @@ pose proof (YGcfAmx2.universe_ok_of_ARcf SEGS B ly S Hp W mem md (proj1 HAR)) as
 (* the realloc call's old block is not hidden at the call: its base left Hp at the unpoison (rxhide: aj_realloc_x's
    premise `~ In pa Hpc`, YGcallRx.v blob 929b45781ba3) *)
 assert (Hhid : ~ In (p - 16) (remove Z.eq_dec (p - 16) Hp)) by apply remove_In.
-(* the P'' universe set (c-omx-alloc-univwiden): the realloc rule takes the univcore admission at the call state and
+(* the P'' universe set (a Theorem Labs lane): the realloc rule takes the univcore admission at the call state and
    posts its journal at the budget WS ++ [call trace]. This call's trace is FIXED (membership in u_fix, the text's two
    realloc-trace premises), so it is admitted at every state (YCbqG.admits_ct_fix) and leaves the post journal's budget
    (YCbqG.ajournal_xw_fix1R at wle' SEGS RZ_cf); the stretch before it stores no wild trace (WS = []) *)

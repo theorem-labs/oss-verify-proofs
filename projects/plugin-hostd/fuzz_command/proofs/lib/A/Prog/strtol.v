@@ -3,12 +3,13 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/boost-beast/http_request/lib/Lib/Tac.v; 237 of its 261 lines of code are new or changed and 298 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_pcap/lib/Prog/mread.v, with its module paths and module names changed; 71 of its 98 lines of code are new or changed and 234 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Lib Require Import Tac Bytes ZBridge.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A Require Import Img0.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Spec Require Import CType.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import U.Spec.CType.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Prog Require Import __shlim_c __intscan_c strtol_c.
 Import ListNotations.
 Open Scope Z_scope.

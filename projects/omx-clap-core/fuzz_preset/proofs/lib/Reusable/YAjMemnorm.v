@@ -1,9 +1,12 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises)); internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10: fuzz_preset, the WORLD-LAYER STEP half of retiring aj_memnorm (h-hpreset-7's journal
-   obligation, given to h-rw-man-8 05:26Z). aj_memnorm m := Lib.Mem.mem_inv segs m /\ MemNorm.task_mem segs m
-   (lib/Reusable/YStrtodRowX.v:345); the lemmas here are stated over
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; 2 comments reworded. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
+(* Theorem Labs, 2026-10: fuzz_preset, the WORLD-LAYER STEP half of retiring aj_memnorm (a Theorem Labs lane's journal
+   obligation, given to a Theorem Labs lane 05:26Z). aj_memnorm m := Lib.Mem.mem_inv segs m /\ MemNorm.task_mem segs m
+   (lib/Reusable/YStrtodRowX.v:348); the lemmas here are stated over
    that conjunction directly (memnorm below is the same body), so they apply to it by conversion.
    rule 24: no function proved. rule 24: proves no function (kind: segment lemma).
 
@@ -23,10 +26,10 @@
    harness function and no allocator state appears, so the bound fix's re-pin changes nothing in this file.
 
    Reuse search (2026-10-29 ~05:35Z): `git grep -n -E '(Lemma|Theorem) [a-z_]*task_mem[a-z_]*'` over the release
-   proofs/ and origin/cold/{h-verbs-1-preset-strtodB,h-mani-a8-preset-alloc,h-pre-b1-cwd2}: hits are
+   proofs/ and working branches: hits are
    task_mem_same_cj, task_mem_norm, task_mem_back, task_mem_rel, task_mem_munch (fuzz_disco); none for a store, none
-   for the conjunction. mem_inv_store exists (lib/Lib/Mem.v:306) and is reused. Control: the same grep finds
-   MemNorm.v:950 task_mem_same_cj. *)
+   for the conjunction. mem_inv_store exists (common/Lib/Mem.v) and is reused. Control: the same grep finds
+   MemNorm.v:954 task_mem_same_cj. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Import PropExec MState Mem Cells Frame.
@@ -179,15 +182,16 @@ Proof.
 Qed.
 End MemnormStep.
 
-(* (2) the symbolic block's new part: mem_denot over the block's store log (YK0e.v:517), each entry stored under
-   store_ok on the block's base (its SCStoreOk side condition). YK0h.wbytes is LPS's write_to_mem, body for body. *)
+(* (2) the symbolic block's new part: mem_denot over the block's store log (common/Reusable/YK0e.v), each entry stored
+   under store_ok on the block's base (its SCStoreOk side condition). YK0h.wbytes is LPS's write_to_mem, body for body.
+   *)
 Lemma wbytes_write_to_mem : forall bs m a,
-  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0h.wbytes m a bs = write_to_mem m a bs.
+  OSSVerify.Common.Reusable.YK0h.wbytes m a bs = write_to_mem m a bs.
 Proof. induction bs as [|b bs IH]; intros m a; [reflexivity|]. cbn. apply IH. Qed.
 
 Section MemDenot.
 Variable segs : list Segment.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0c.AX2.
+Import OSSVerify.Common.Reusable.YK0c.AX2.
 
 (* every entry of the log is stored where the block's base allows it (its SCStoreOk side condition) *)
 Definition log_store_ok (E : env) (base : word -> option byte) (log : list sentry) : Prop :=
@@ -195,23 +199,23 @@ Definition log_store_ok (E : env) (base : word -> option byte) (log : list sentr
 
 Lemma wview_mem_denot_mono : forall E base log x,
   wview segs base x <> None ->
-  wview segs (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0e.AX2S.mem_denot E base log) x <> None.
+  wview segs (OSSVerify.Common.Reusable.YK0e.AX2S.mem_denot E base log) x <> None.
 Proof.
   intros E base log x W. induction log as [|[a w v] log IH]; [exact W|].
-  cbn [OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0e.AX2S.mem_denot].
+  cbn [OSSVerify.Common.Reusable.YK0e.AX2S.mem_denot].
   rewrite wbytes_write_to_mem. apply wview_write_mono. exact IH.
 Qed.
 
 Lemma memnorm_mem_denot : forall E base log,
   memnorm segs base -> log_store_ok E base log ->
-  memnorm segs (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0e.AX2S.mem_denot E base log).
+  memnorm segs (OSSVerify.Common.Reusable.YK0e.AX2S.mem_denot E base log).
 Proof.
   intros E base log Hb Hl. induction log as [|[a w v] log IH]; [exact Hb|].
   inversion Hl as [|? ? Hs Hl']; subst. cbn [e_addr e_width] in Hs.
-  cbn [OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0e.AX2S.mem_denot].
+  cbn [OSSVerify.Common.Reusable.YK0e.AX2S.mem_denot].
   rewrite wbytes_write_to_mem. apply memnorm_write_wview; [exact (IH Hl')|].
   intros i Hi. assert (HL : length (word_to_le_bytes w (edenot E v)) = w)
-    by apply OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0h.length_N_to_le_bytes.
+    by apply OSSVerify.Common.Reusable.YK0h.length_N_to_le_bytes.
   rewrite HL in Hi. apply wview_mem_denot_mono. exact (store_ok_wview segs base _ w i Hs Hi).
 Qed.
 
@@ -219,7 +223,7 @@ Qed.
 Lemma memnorm_block : forall (H : word -> bool) E full log,
   memnorm segs full -> log_store_ok E (YK04.mrestrict H full) log ->
   memnorm segs (YK04.munrestrict H full
-    (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0e.AX2S.mem_denot E (YK04.mrestrict H full) log)).
+    (OSSVerify.Common.Reusable.YK0e.AX2S.mem_denot E (YK04.mrestrict H full) log)).
 Proof.
   intros H E full log Hf Hl. apply memnorm_munrestrict; [exact Hf|].
   apply memnorm_mem_denot; [apply memnorm_mrestrict; exact Hf | exact Hl].
@@ -234,29 +238,29 @@ End MemDenot.
    segment, so mem_inv holds (no read-only byte) and task_mem holds below TASK_SIZE. This is the base case of route
    R1 (memnorm carried by the start-up invariant); it is NOT the at-main fact, which needs the start-up steps. *)
 Section Init.
-Context {fx : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState}.
+Context {fx : OSSVerify.Common.Reusable.YK11.FPState}.
 (* LPS 727298f3: the loader's overlay is [wrap_mem inp mbase ph entry sp draw]; its stack image length is
    [ed_top - sp] under the launch fact (YK11.length_entry_stack_image_launch), so the bound comes from
    [entry_launch_ok_va] rather than [entry_stack_fits]. The proof is YAkMemnorm.memnorm_wrap_mem's. *)
 Lemma memnorm_wrap_mem : forall segs inp mbase ph entry (sp brk : word) draw,
   entry_launch_ok_va Sv48 (mkEntry sp brk mbase draw) inp ->
   (forall a : word, (bv_unsigned sp - stack_max_size <= bv_unsigned a)%Z -> find_segment segs (bv_unsigned a) 1 = None) ->
-  memnorm segs (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.wrap_mem inp mbase ph entry sp draw).
+  memnorm segs (OSSVerify.Common.Reusable.YK11.wrap_mem inp mbase ph entry sp draw).
 Proof.
   intros segs inp mbase ph entry sp brk draw Hlau Hseg.
-  pose proof (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.entry_page_top_within_window
+  pose proof (OSSVerify.Common.Reusable.YK11.entry_page_top_within_window
                 Sv48 inp mbase sp brk draw Hlau) as Htop.
-  pose proof (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.length_entry_stack_image_launch
+  pose proof (OSSVerify.Common.Reusable.YK11.length_entry_stack_image_launch
                 Sv48 inp mbase ph entry sp brk draw Hlau) as Hlen.
-  pose proof (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0h.launch_sp_le_ed_top
+  pose proof (OSSVerify.Common.Reusable.YK0h.launch_sp_le_ed_top
                 Sv48 inp mbase sp brk draw Hlau) as Hsp.
   pose proof (Z.le_max_l (bv_unsigned (ed_top draw) - stack_max_size)
                 (bv_unsigned mbase + stack_guard_gap_bytes (in_kernel inp))) as Hmax.
   unfold entry_page_top in Htop. cbn [va_stack_top] in Htop.
   assert (Hsupp : forall a b,
-    OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.wrap_mem inp mbase ph entry sp draw a = Some b ->
+    OSSVerify.Common.Reusable.YK11.wrap_mem inp mbase ph entry sp draw a = Some b ->
     (bv_unsigned sp - stack_max_size <= bv_unsigned a < TASK_SIZE)%Z).
-  { intros a b E. unfold OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.wrap_mem, stack_to_mem in E.
+  { intros a b E. unfold OSSVerify.Common.Reusable.YK11.wrap_mem, stack_to_mem in E.
     unfold sp_window_hi in Htop. unfold TASK_SIZE.
     destruct (Z.leb_spec (bv_unsigned sp) (bv_unsigned a)) as [H1|H1].
     - destruct (Z.ltb_spec (bv_unsigned a - bv_unsigned sp)

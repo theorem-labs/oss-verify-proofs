@@ -1,12 +1,13 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Spec Require Import STree AsanCtrl.
-From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.BothW Require Import ARefill_iface AFreeModel AFreeRead.
+From OSSVerify.Proofs.simdjson.fuzz_utf8.lib Require Import BothW.ARefill_iface AsanW.AFreeModel BothW.AFreeRead.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Common Require Import RunDraw.
 Import ListNotations.
 Open Scope Z_scope.

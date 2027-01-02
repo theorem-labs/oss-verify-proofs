@@ -4,6 +4,7 @@
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YK0v.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/Reusable/YK0v.v for libdiginet/fuzz_decode; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_decode.lib. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the CatSim and MmapSim lemmas ported by name; twm's two new premises; the re-run PropExec port; the forked lemmas restored; the model's own change in the StepFast lemmas and Inductives; the vDSO-call arm, linux_place_is, StreamSim and fetch_failure; YQ02's section over run_segments and the Placement names qualified; grant_ok's new first conjunct; the mmap refusability over Linux's placement; check_mmap_fixed_overflow unfolded beside check_mmap; the place_declined_b premise of the mmap decline threaded to its callers); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require YZ00.
 From Stdlib Require Import NArith ZArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
@@ -416,7 +417,7 @@ walk that pins argument 0 to the literal 0 discharges the revision's decline
 outright.  This is the conjunct to discharge through: the third gained
 [- stack_guard_gap_bytes kb] at 727298f3 and is model-dependent, the first is
 not.  Text taken from the compiled reference reac-pw/fuzz_segconf
-(its repair branch and a farm round). *)
+(its repair branch and a build-cluster round). *)
 Lemma place_declined_b_null : forall kb h nZ,
   place_declined_b kb h (Z_to_bv 64 0) nZ = false.
 Proof.

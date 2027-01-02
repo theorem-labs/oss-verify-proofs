@@ -1,17 +1,26 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 171 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import ProgDeps.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import MallocRep MallocTree MallocBlocks MallocKit_B MallocFacts_B MallocModel_B.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(LiaTuning.lia_tuned).
 Section CANSEC1. Context {rc : runConstT}.
 Definition data_of (r : meta) : meta := m_set_prev None (m_set_next None r).
 
@@ -22,7 +31,7 @@ Ltac msimp := cbn [m_prev m_next m_mem m_avail m_freed m_last_idx m_freeable m_s
 
 Section CANSEC2. Context {rc : runConstT}.
 Lemma aptr_eqb_spec' (a b : aptr) : reflect (a = b) (aptr_eqb a b).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   destruct (aptr_eqb a b) eqn:E; constructor.
   - apply aptr_eqb_eq. exact E.
   - intros ->. rewrite aptr_eqb_refl in E. discriminate.
@@ -34,30 +43,34 @@ Ltac case_ptr x y := destruct (aptr_eqb_spec' x y) as [?EQ|?NE]; [subst x|].
 Section CANSEC3. Context {rc : runConstT}.
 Lemma rec_upd st g f x :
   get_meta_rec (upd_meta g f st) x = if aptr_eqb x g then f (get_meta_rec st g) else get_meta_rec st x.
-Proof. apply get_meta_rec_upd. Qed.
+Proof using . ltac2:(PinC.pin_clear []). apply get_meta_rec_upd. Qed.
 
 Lemma rec_put st g mr x :
   get_meta_rec (put_meta g mr st) x = if aptr_eqb x g then mr else get_meta_rec st x.
-Proof. apply get_meta_rec_put. Qed.
+Proof using . ltac2:(PinC.pin_clear []). apply get_meta_rec_put. Qed.
 
 Lemma data_of_eq r r' :
   data_of r = data_of r' <->
   (m_mem r = m_mem r' /\ m_avail r = m_avail r' /\ m_freed r = m_freed r' /\ m_last_idx r = m_last_idx r'
    /\ m_freeable r = m_freeable r' /\ m_sizeclass r = m_sizeclass r' /\ m_maplen r = m_maplen r').
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   destruct r, r'; unfold data_of; msimp; split.
   - intros H. inversion H. repeat split; reflexivity.
   - intros (-> & -> & -> & -> & -> & -> & ->). reflexivity.
 Qed.
 
 Lemma get_stride_data r r' : data_of r = data_of r' -> get_stride r = get_stride r'.
-Proof. intros H. apply data_of_eq in H. unfold get_stride. destruct H as (_ & _ & _ & -> & _ & -> & ->). reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros H. apply data_of_eq in H. unfold get_stride. destruct H as (_ & _ & _ &
+  -> & _ & -> & ->). reflexivity. Qed.
 Lemma slot_start'_data r r' i : data_of r = data_of r' -> slot_start' r i = slot_start' r' i.
-Proof. intros H. unfold slot_start'. rewrite (get_stride_data r r' H). apply data_of_eq in H. destruct H as (-> & _). reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros H. unfold slot_start'. rewrite (get_stride_data r r' H). apply
+  data_of_eq in H. destruct H as (-> & _). reflexivity. Qed.
 Lemma sstart_of_data r r' i : data_of r = data_of r' -> sstart_of r i = sstart_of r' i.
-Proof. intros H. unfold sstart_of. rewrite (get_stride_data r r' H). apply data_of_eq in H. destruct H as (-> & _). reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros H. unfold sstart_of. rewrite (get_stride_data r r' H). apply data_of_eq
+  in H. destruct H as (-> & _). reflexivity. Qed.
 Lemma slot_free_data r r' i : data_of r = data_of r' -> slot_free r i <-> slot_free r' i.
-Proof. intros H. apply data_of_eq in H. unfold slot_free. destruct H as (_ & -> & -> & _). tauto. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros H. apply data_of_eq in H. unfold slot_free. destruct H as (_ & -> & -> &
+  _). tauto. Qed.
 
 
 Definition kctx (st : mstate) : Prop :=
@@ -87,7 +100,7 @@ Record KINV (st : mstate) (LB : list block) (c : Z) : Prop := mkKI {
 }.
 
 Lemma KINV_of_CINV st LB : CINV st LB -> KINV st LB 0.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros C. pose proof (ci_cx _ _ C) as (S1 & S2 & S3 & S4 & S5).
   constructor; try (destruct C; assumption).
   - unfold kctx. repeat split; try apply S1; try apply S2; try apply S3; try apply S5.
@@ -95,7 +108,8 @@ Proof.
 Qed.
 
 Lemma KINV_mono st LB c c' : KINV st LB c -> c <= c' -> KINV st LB c'.
-Proof. intros K Hc. pose proof (ki_usage _ _ _ K) as U. destruct K; constructor; auto. intros sc Hsc. apply U. lia. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros K Hc. pose proof (ki_usage _ _ _ K) as U. destruct K; constructor; auto.
+  intros sc Hsc. apply U. lia. Qed.
 
 
 Section EXT.
@@ -105,16 +119,16 @@ Hypothesis EA : s_areas st' = s_areas st.
 Hypothesis ES : s_shadow st' = s_shadow st.
 
 Lemma meta_slot_ext g : meta_slot st g <-> meta_slot st' g.
-Proof. unfold meta_slot. rewrite EA. tauto. Qed.
+Proof using st st' EA. ltac2:(PinC.pin_clear [@st; @st'; @EA]). unfold meta_slot. rewrite EA. tauto. Qed.
 Lemma get_shadow_ext rid : get_shadow st' rid = get_shadow st rid.
-Proof. unfold get_shadow. rewrite ES. reflexivity. Qed.
+Proof using st st' ES. ltac2:(PinC.pin_clear [@st; @st'; @ES]). unfold get_shadow. rewrite ES. reflexivity. Qed.
 Lemma conc_ext q : conc st' q = conc st q.
-Proof. unfold conc, get_region. rewrite ER. reflexivity. Qed.
+Proof using st st' ER. ltac2:(PinC.pin_clear [@st; @st'; @ER]). unfold conc, get_region. rewrite ER. reflexivity. Qed.
 
 Hypothesis EL : forall x, m_next (get_meta_rec st' x) = m_next (get_meta_rec st x) /\ m_prev (get_meta_rec st' x) = m_prev (get_meta_rec st x).
 
 Lemma links_ext : ci_links_t st -> ci_links_t st'.
-Proof.
+Proof using st st' EA EL. ltac2:(PinC.pin_clear [@st; @st'; @EA; @EL]).
   intros [N P NN SF]. constructor.
   - intros m nx H. destruct (EL m) as [E1 _]. rewrite E1 in H. destruct (N m nx H) as [H1 H2].
     destruct (EL nx) as [_ E2]. rewrite E2. split; [exact H1| apply meta_slot_ext; exact H2].
@@ -126,9 +140,10 @@ Qed.
 End EXT.
 
 Lemma hosts_ext st st' b g : s_groups st' = s_groups st -> hosts st' b g <-> hosts st b g.
-Proof. intros E. unfold hosts. rewrite E. tauto. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros E. unfold hosts. rewrite E. tauto. Qed.
 Lemma is_gm_ext st st' g : s_groups st' = s_groups st -> is_gm st' g <-> is_gm st g.
-Proof. intros E. unfold is_gm. split; intros [b H]; exists b; [rewrite <- (hosts_ext st st')|rewrite (hosts_ext st st')]; auto. Qed.
+Proof using . ltac2:(PinC.pin_clear [@st; @st']). intros E. unfold is_gm. split; intros [b H]; exists b; [rewrite <-
+  (hosts_ext st st')|rewrite (hosts_ext st st')]; auto. Qed.
 
 
 
@@ -155,12 +170,12 @@ Record LPRE (st : mstate) (LB : list block) (c : Z) (g p : aptr) (i : Z) : Prop 
 
 
 Lemma lpre_gmeta st LB c g p i : KINV st LB c -> LPRE st LB c g p i -> gmeta_ok st g p.
-Proof. intros K L. apply (ki_gmetas _ _ _ K). apply (lp_hosts _ _ _ _ _ _ L). Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros K L. apply (ki_gmetas _ _ _ K). apply (lp_hosts _ _ _ _ _ _ L). Qed.
 
 Lemma kinv_next st LB c g nx : KINV st LB c -> m_next (get_meta_rec st g) = Some nx ->
   meta_slot st nx /\ m_prev (get_meta_rec st nx) = Some g /\ m_next (get_meta_rec st nx) <> None
   /\ exists pv, m_prev (get_meta_rec st g) = Some pv /\ meta_slot st pv /\ m_next (get_meta_rec st pv) = Some g /\ (nx <> g -> pv <> g).
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st]).
   intros K NX. pose proof (ki_links _ _ _ K) as [N P NN SF].
   destruct (N g nx NX) as [P1 S1]. split; [exact S1|]. split; [exact P1|]. split.
   { intros E. apply (proj1 (NN nx)) in E. rewrite E in P1. discriminate. }
@@ -173,7 +188,7 @@ Qed.
 Lemma kinv_active st LB c sc a : KINV st LB c -> active st sc = Some a ->
   0 <= sc < 48 /\ meta_slot st a /\ m_next (get_meta_rec st a) <> None /\ is_gm st a /\ m_sizeclass (get_meta_rec st a) = sc
   /\ exists pv, m_prev (get_meta_rec st a) = Some pv /\ meta_slot st pv /\ m_next (get_meta_rec st pv) = Some a.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st]).
   intros K HA. pose proof (ki_heads _ _ _ K) as [_ CA]. destruct (CA sc a HA) as (SC & NX & GM & SCa).
   pose proof (ki_links _ _ _ K) as [N P NN SF].
   split; [exact SC|]. split; [apply SF; exact NX|]. split; [exact NX|]. split; [exact GM|]. split; [exact SCa|].
@@ -185,7 +200,7 @@ Qed.
 Lemma kinv_free_head st LB c h : KINV st LB c -> c_free_meta_head (ctx st) = Some h ->
   meta_slot st h /\ m_next (get_meta_rec st h) <> None /\ ~ is_gm st h
   /\ exists pv, m_prev (get_meta_rec st h) = Some pv /\ meta_slot st pv /\ m_next (get_meta_rec st pv) = Some h.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st]).
   intros K HF. pose proof (ki_heads _ _ _ K) as [CF _]. destruct (CF h HF) as (NX & MM).
   pose proof (ki_links _ _ _ K) as [N P NN SF].
   split; [apply SF; exact NX|]. split; [exact NX|]. split.
@@ -198,13 +213,13 @@ Qed.
 Lemma kinv_fm_facts_raw st LB c g : KINV st LB c -> m_next (get_meta_rec st g) = None ->
   forall h, c_free_meta_head (ctx st) = Some h ->
     h <> g /\ meta_slot st h /\ exists pv, m_prev (get_meta_rec st h) = Some pv /\ pv <> g /\ meta_slot st pv.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st; @LB]).
   intros K GN h HF. destruct (kinv_free_head st LB c h K HF) as (S1 & N1 & _ & pv & P1 & S2 & N2).
   split; [congruence|]. split; [exact S1|]. exists pv. repeat split; auto. congruence.
 Qed.
 
 Lemma hosts_is_gm st b g : hosts st b g -> is_gm st g.
-Proof. intros H. exists b. exact H. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros H. exists b. exact H. Qed.
 
 
 
@@ -230,29 +245,30 @@ Record ntf_frame (st st' : mstate) : Prop := mkNF {
 }.
 
 Lemma frame_refl st : ntf_frame st st.
-Proof. constructor; auto. intros q H. left. exact H. Qed.
+Proof using . ltac2:(PinC.pin_clear []). constructor; auto. intros q H. left. exact H. Qed.
 
 Lemma LG_frame st stA q : ntf_frame st stA -> LG stA q -> LG st q.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros FR [H|[b [ai Hb]]]. { apply (nf_linked _ _ FR). exact H. }
   right. exists b, ai. apply (nf_groups _ _ FR). exact Hb.
 Qed.
 
 Lemma frame_upd_meta st stA q f : ntf_frame st stA -> LG st q -> ntf_frame st (upd_meta q f stA).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros FR Hq. destruct FR. constructor; auto.
   - intros q' H. rewrite rec_upd in H. destruct (aptr_eqb_spec' q' q); [subst; exact Hq| auto].
   - intros q' H. rewrite rec_upd. destruct (aptr_eqb_spec' q' q); [subst; tauto| auto].
 Qed.
 
 Lemma frame_put_meta st stA q r : ntf_frame st stA -> LG st q -> ntf_frame st (put_meta q r stA).
-Proof. intros. rewrite <- (upd_meta_put stA q (fun _ => r)). apply frame_upd_meta; auto. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. rewrite <- (upd_meta_put stA q (fun _ => r)). apply frame_upd_meta;
+  auto. Qed.
 
 Lemma frame_ctx st stA f : ntf_frame st stA ->
   c_brk (f (s_ctx stA)) = c_brk (s_ctx stA) -> c_secret (f (s_ctx stA)) = c_secret (s_ctx stA) ->
   amc (f (s_ctx stA)) = amc (s_ctx stA) ->
   ntf_frame st (upd_ctx f stA).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros FR E1 E2 E3. destruct FR. constructor; auto.
   - unfold ctx in *. cbn. congruence.
   - unfold ctx in *. cbn. congruence.
@@ -260,13 +276,14 @@ Proof.
 Qed.
 
 Lemma frame_set_active st stA sc v : ntf_frame st stA -> ntf_frame st (set_active sc v stA).
-Proof. intros FR. unfold set_active. apply frame_ctx; auto; reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros FR. unfold set_active. apply frame_ctx; auto; reflexivity. Qed.
 
 Lemma frame_set_head st stA h v : ntf_frame st stA -> ntf_frame st (set_head h v stA).
-Proof. intros FR. destruct h; cbn; [apply frame_set_active| apply frame_ctx]; auto; reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros FR. destruct h; cbn; [apply frame_set_active| apply frame_ctx]; auto;
+  reflexivity. Qed.
 
 Lemma frame_grp_del st stA g p : ntf_frame st stA -> ntf_frame st (grp_del stA g p).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros FR. destruct FR. unfold grp_del, del_slots, del_group. constructor; cbn; auto.
   - intros b gh Hb. apply nf_groups0. apply lookup_delete_Some in Hb. tauto.
   - intros s x Hs. apply nf_slots0.
@@ -282,14 +299,14 @@ Proof.
 Qed.
 
 Lemma frame_aor st stA g i : ntf_frame st stA -> LG st g -> ntf_frame st (aor_st stA g i).
-Proof. intros. unfold aor_st. apply frame_upd_meta; auto. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. unfold aor_st. apply frame_upd_meta; auto. Qed.
 
 Lemma frame_act st stA a act : ntf_frame st stA -> LG st a -> ntf_frame st (act_st stA a act).
-Proof. intros. unfold act_st. apply frame_upd_meta; auto. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. unfold act_st. apply frame_upd_meta; auto. Qed.
 
 Lemma frame_dequeue st stA h g : ntf_frame st stA -> ci_links_t stA -> LG st g ->
   ntf_frame st (dequeue h g stA).
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st]).
   intros FR CL Hg. unfold dequeue.
   apply frame_upd_meta; [|exact Hg].
   destruct (negb (optr_eqb (m_next (get_meta_rec stA g)) (Some g))); [|apply frame_set_head; exact FR].
@@ -309,7 +326,7 @@ Qed.
 Lemma frame_queue st stA h g : ntf_frame st stA -> ci_links_t stA ->
   (forall hd, get_head stA h = Some hd -> m_next (get_meta_rec stA hd) <> None) -> LG st g ->
   ntf_frame st (queue_st h g stA).
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st]).
   intros FR CL HH Hg. unfold queue_st, fm_link, fm_single.
   destruct (get_head stA h) as [hd|] eqn:HD.
   - specialize (HH hd eq_refl).
@@ -325,12 +342,12 @@ Qed.
 Lemma frame_fm st stA g : ntf_frame st stA -> ci_links_t (put_meta g meta0 stA) ->
   (forall hd, c_free_meta_head (ctx stA) = Some hd -> m_next (get_meta_rec (put_meta g meta0 stA) hd) <> None) -> LG st g ->
   ntf_frame st (fm_st stA g).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros FR CL HH Hg. unfold fm_st. apply frame_queue; auto. apply frame_put_meta; auto.
 Qed.
 
 Lemma frame_seq st stA sc : ntf_frame st stA -> ntf_frame st (record_seq sc (step_seq stA)).
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st]).
   intros FR.
   assert (F1 : ntf_frame st (step_seq stA)).
   { unfold step_seq. destruct (c_seq (ctx stA) =? 255); apply frame_ctx; auto; reflexivity. }
@@ -338,7 +355,8 @@ Proof.
 Qed.
 
 Lemma frame_fg_usage st stA g : ntf_frame st stA -> ntf_frame st (fg_usage_st stA g).
-Proof. intros FR. unfold fg_usage_st. destruct (m_sizeclass _ <? 48); [unfold set_usage; apply frame_ctx|]; auto; reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros FR. unfold fg_usage_st. destruct (m_sizeclass _ <? 48); [unfold
+  set_usage; apply frame_ctx|]; auto; reflexivity. Qed.
 
 
 Record same_but_links (st st' : mstate) : Prop := mkSBL {
@@ -361,41 +379,43 @@ Record same_but_links (st st' : mstate) : Prop := mkSBL {
 }.
 
 Lemma sbl_refl st : same_but_links st st.
-Proof. constructor; auto. Qed.
+Proof using . ltac2:(PinC.pin_clear []). constructor; auto. Qed.
 
 Lemma sbl_trans a b c : same_but_links a b -> same_but_links b c -> same_but_links a c.
-Proof. intros [] []; constructor; intros; try congruence. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros [] []; constructor; intros; try congruence. Qed.
 
 Lemma data_of_links f r : (forall r, data_of (f r) = data_of r) -> data_of (f r) = data_of r.
-Proof. auto. Qed.
+Proof using . ltac2:(PinC.pin_clear []). auto. Qed.
 
 Lemma sbl_upd_links st q f : (forall r, data_of (f r) = data_of r) -> same_but_links st (upd_meta q f st).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros Hf. constructor; try reflexivity.
   intros q'. rewrite rec_upd. destruct (aptr_eqb_spec' q' q); [subst; apply Hf| reflexivity].
 Qed.
 
 Lemma sbl_set_head st h v : same_but_links st (set_head h v st).
-Proof. destruct h; cbn; constructor; try reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). destruct h; cbn; constructor; try reflexivity. Qed.
 
-Lemma data_set_prev v r : data_of (m_set_prev v r) = data_of r. Proof. reflexivity. Qed.
-Lemma data_set_next v r : data_of (m_set_next v r) = data_of r. Proof. reflexivity. Qed.
+Lemma data_set_prev v r : data_of (m_set_prev v r) = data_of r. Proof using . ltac2:(PinC.pin_clear []). reflexivity.
+  Qed.
+Lemma data_set_next v r : data_of (m_set_next v r) = data_of r. Proof using . ltac2:(PinC.pin_clear []). reflexivity.
+  Qed.
 
 Lemma sbl_upd_links'' st st0 q f : same_but_links st0 st -> (forall r, data_of (f r) = data_of r) -> same_but_links st0 (upd_meta q f st).
-Proof. intros S Hf. eapply sbl_trans; [exact S| apply sbl_upd_links; exact Hf]. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros S Hf. eapply sbl_trans; [exact S| apply sbl_upd_links; exact Hf]. Qed.
 
 Lemma sbl_set_head'' st st0 h v : same_but_links st0 st -> same_but_links st0 (set_head h v st).
-Proof. intros S. eapply sbl_trans; [exact S| apply sbl_set_head]. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros S. eapply sbl_trans; [exact S| apply sbl_set_head]. Qed.
 
 Lemma sbl_queue st h g : same_but_links st (queue_st h g st).
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st]).
   unfold queue_st, fm_link, fm_single.
   destruct (get_head st h) as [hd|]; [destruct (m_prev (get_meta_rec st hd)) as [pv|]|];
     repeat first [ apply sbl_set_head'' | apply sbl_upd_links''; [| intros; rewrite ?data_set_prev, ?data_set_next; reflexivity] | apply sbl_refl ].
 Qed.
 
 Lemma sbl_deq_mid st h g : same_but_links st (deq_mid h g st).
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st]).
   unfold deq_mid.
   destruct (negb (optr_eqb (m_next (get_meta_rec st g)) (Some g))); [| apply sbl_set_head].
   destruct (m_prev (get_meta_rec st g)) as [pv|]; destruct (m_next (get_meta_rec st g)) as [nx|];
@@ -404,7 +424,7 @@ Proof.
 Qed.
 
 Lemma sbl_dequeue st h g : same_but_links st (dequeue h g st).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   rewrite dequeue_mid. apply sbl_upd_links''; [apply sbl_deq_mid|]. intros; reflexivity.
 Qed.
 
@@ -413,10 +433,10 @@ Lemma data_of_fields st st' q : data_of (get_meta_rec st' q) = data_of (get_meta
   /\ m_freed (get_meta_rec st' q) = m_freed (get_meta_rec st q) /\ m_last_idx (get_meta_rec st' q) = m_last_idx (get_meta_rec st q)
   /\ m_freeable (get_meta_rec st' q) = m_freeable (get_meta_rec st q) /\ m_sizeclass (get_meta_rec st' q) = m_sizeclass (get_meta_rec st q)
   /\ m_maplen (get_meta_rec st' q) = m_maplen (get_meta_rec st q).
-Proof. intros H. apply data_of_eq. exact H. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros H. apply data_of_eq. exact H. Qed.
 
 Lemma LPRE_sbl st st' LB c g p i : same_but_links st st' -> LPRE st LB c g p i -> LPRE st' LB c g p i.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st; @st']).
   intros S L. pose proof (sbl_data _ _ S g) as D. destruct L. constructor.
   - unfold hosts in *. rewrite (sbl_groups _ _ S). exact lp_hosts0.
   - rewrite (proj1 (proj2 (proj2 (proj2 (data_of_fields st st' g D))))). exact lp_i0.
@@ -427,11 +447,12 @@ Proof.
 Qed.
 
 Lemma meta_slot_sbl st st' q : same_but_links st st' -> meta_slot st q -> meta_slot st' q.
-Proof. intros S H. eapply meta_slot_same_areas; [apply (sbl_areas _ _ S)| exact H]. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros S H. eapply meta_slot_same_areas; [apply (sbl_areas _ _ S)| exact H].
+  Qed.
 
 
 Lemma frame_trans st stA stB : ntf_frame st stA -> ntf_frame stA stB -> ntf_frame st stB.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st]).
   intros F1 F2. pose proof (LG_frame st stA) as LGF.
   destruct F1, F2; constructor; try congruence; auto.
   - intros q H. apply LGF; [constructor; auto|]. apply nf_linked1. exact H.
@@ -439,58 +460,65 @@ Proof.
 Qed.
 
 Lemma LPRE_ctx st f LB c g p i : LPRE st LB c g p i -> LPRE (upd_ctx f st) LB c g p i.
-Proof. intros L. destruct L; constructor; auto. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros L. destruct L; constructor; auto. Qed.
 
 Lemma LPRE_fg_usage st LB c g p i : LPRE st LB c g p i -> LPRE (fg_usage_st st g) LB c g p i.
-Proof. intros L. unfold fg_usage_st. destruct (_ <? 48); [apply LPRE_ctx|]; exact L. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros L. unfold fg_usage_st. destruct (_ <? 48); [apply LPRE_ctx|]; exact L.
+  Qed.
 
 Lemma LPRE_upd_other st q f LB c g p i : q <> g -> LPRE st LB c g p i -> LPRE (upd_meta q f st) LB c g p i.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros NE L. destruct L; constructor; auto; rewrite ?rec_upd, ?(aptr_eqb_neq g q) by congruence; auto.
 Qed.
 
 Lemma LPRE_mono_c st LB c c' g p i : LPRE st LB c g p i -> c' <= c -> LPRE st LB c' g p i.
-Proof. intros L Hc. destruct L; constructor; auto. lia. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros L Hc. destruct L; constructor; auto. lia. Qed.
 
-Lemma grp_del_groups st g p : s_groups (grp_del st g p) = delete p (s_groups st). Proof. reflexivity. Qed.
-Lemma grp_del_rec st g p q : get_meta_rec (grp_del st g p) q = get_meta_rec st q. Proof. reflexivity. Qed.
-Lemma grp_del_regions st g p : s_regions (grp_del st g p) = s_regions st. Proof. reflexivity. Qed.
-Lemma grp_del_shadow st g p : s_shadow (grp_del st g p) = s_shadow st. Proof. reflexivity. Qed.
-Lemma grp_del_areas st g p : s_areas (grp_del st g p) = s_areas st. Proof. reflexivity. Qed.
-Lemma grp_del_ctx st g p : s_ctx (grp_del st g p) = s_ctx st. Proof. reflexivity. Qed.
-Lemma conc_grp_del st g p q : conc (grp_del st g p) q = conc st q. Proof. reflexivity. Qed.
+Lemma grp_del_groups st g p : s_groups (grp_del st g p) = delete p (s_groups st). Proof using . ltac2:(PinC.pin_clear
+  []). reflexivity. Qed.
+Lemma grp_del_rec st g p q : get_meta_rec (grp_del st g p) q = get_meta_rec st q. Proof using . ltac2:(PinC.pin_clear
+  []). reflexivity. Qed.
+Lemma grp_del_regions st g p : s_regions (grp_del st g p) = s_regions st. Proof using . ltac2:(PinC.pin_clear []).
+  reflexivity. Qed.
+Lemma grp_del_shadow st g p : s_shadow (grp_del st g p) = s_shadow st. Proof using . ltac2:(PinC.pin_clear []).
+  reflexivity. Qed.
+Lemma grp_del_areas st g p : s_areas (grp_del st g p) = s_areas st. Proof using . ltac2:(PinC.pin_clear []).
+  reflexivity. Qed.
+Lemma grp_del_ctx st g p : s_ctx (grp_del st g p) = s_ctx st. Proof using . ltac2:(PinC.pin_clear []). reflexivity. Qed.
+Lemma conc_grp_del st g p q : conc (grp_del st g p) q = conc st q. Proof using . ltac2:(PinC.pin_clear []). reflexivity.
+  Qed.
 
 Lemma fg_usage_rec st g q : get_meta_rec (fg_usage_st st g) q = get_meta_rec st q.
-Proof. unfold fg_usage_st. destruct (_ <? 48); reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). unfold fg_usage_st. destruct (_ <? 48); reflexivity. Qed.
 Lemma fg_usage_groups st g : s_groups (fg_usage_st st g) = s_groups st.
-Proof. unfold fg_usage_st. destruct (_ <? 48); reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). unfold fg_usage_st. destruct (_ <? 48); reflexivity. Qed.
 Lemma fg_usage_regions st g : s_regions (fg_usage_st st g) = s_regions st.
-Proof. unfold fg_usage_st. destruct (_ <? 48); reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). unfold fg_usage_st. destruct (_ <? 48); reflexivity. Qed.
 Lemma fg_usage_shadow st g : s_shadow (fg_usage_st st g) = s_shadow st.
-Proof. unfold fg_usage_st. destruct (_ <? 48); reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). unfold fg_usage_st. destruct (_ <? 48); reflexivity. Qed.
 Lemma fg_usage_areas st g : s_areas (fg_usage_st st g) = s_areas st.
-Proof. unfold fg_usage_st. destruct (_ <? 48); reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). unfold fg_usage_st. destruct (_ <? 48); reflexivity. Qed.
 Lemma fg_usage_slots st g : s_slots (fg_usage_st st g) = s_slots st.
-Proof. unfold fg_usage_st. destruct (_ <? 48); reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). unfold fg_usage_st. destruct (_ <? 48); reflexivity. Qed.
 Lemma conc_fg_usage st g q : conc (fg_usage_st st g) q = conc st q.
-Proof. unfold fg_usage_st. destruct (_ <? 48); reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). unfold fg_usage_st. destruct (_ <? 48); reflexivity. Qed.
 Lemma fmh_fg_usage st g : c_free_meta_head (ctx (fg_usage_st st g)) = c_free_meta_head (ctx st).
-Proof. unfold fg_usage_st. destruct (_ <? 48); reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). unfold fg_usage_st. destruct (_ <? 48); reflexivity. Qed.
 Lemma seq_fg_usage st g : c_seq (ctx (fg_usage_st st g)) = c_seq (ctx st).
-Proof. unfold fg_usage_st. destruct (_ <? 48); reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). unfold fg_usage_st. destruct (_ <? 48); reflexivity. Qed.
 Lemma brk_fg_usage st g : c_brk (ctx (fg_usage_st st g)) = c_brk (ctx st).
-Proof. unfold fg_usage_st. destruct (_ <? 48); reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). unfold fg_usage_st. destruct (_ <? 48); reflexivity. Qed.
 
 
 Lemma hosts_grp_del st g p b q : hosts (grp_del st g p) b q <-> b <> p /\ hosts st b q.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   unfold hosts. rewrite grp_del_groups. split.
   - intros [ai H]. apply lookup_delete_Some in H. destruct H as [NE H]. split; [congruence| exists ai; exact H].
   - intros [NE [ai H]]. exists ai. apply lookup_delete_Some. split; [congruence| exact H].
 Qed.
 
 Lemma links_put_meta0 st g : ci_links_t st -> m_next (get_meta_rec st g) = None -> ci_links_t (put_meta g meta0 st).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros [N P NN SF] GN. pose proof (proj1 (NN g) GN) as GP.
   constructor.
   - intros m nx H. rewrite rec_put in H. rewrite rec_put.
@@ -508,41 +536,48 @@ Qed.
 Lemma seq_shape X sc : let st' := record_seq sc (step_seq X) in
   s_regions st' = s_regions X /\ s_shadow st' = s_shadow X /\ s_groups st' = s_groups X /\ s_slots st' = s_slots X
   /\ s_areas st' = s_areas X /\ s_metas st' = s_metas X /\ c_brk (ctx st') = c_brk (ctx X) /\ c_free_meta_head (ctx st') = c_free_meta_head (ctx X).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   unfold record_seq, step_seq. destruct (c_seq (ctx X) =? 255); destruct (sc_in_seq_range sc); cbn; repeat split; reflexivity.
 Qed.
 
 Lemma fm_shape X g : let st' := fm_st X g in
   s_regions st' = s_regions X /\ s_shadow st' = s_shadow X /\ s_groups st' = s_groups X /\ s_slots st' = s_slots X
   /\ s_areas st' = s_areas X /\ c_brk (ctx st') = c_brk (ctx X).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   pose proof (sbl_queue (put_meta g meta0 X) LFree g) as S. unfold fm_st. cbn zeta.
   rewrite (sbl_regions _ _ S), (sbl_shadow _ _ S), (sbl_groups _ _ S), (sbl_slots _ _ S), (sbl_areas _ _ S), (sbl_brk _ _ S).
   repeat split; reflexivity.
 Qed.
 
 Lemma deq_mid_shape st h g : same_but_links st (deq_mid h g st).
-Proof. apply sbl_deq_mid. Qed.
+Proof using . ltac2:(PinC.pin_clear []). apply sbl_deq_mid. Qed.
 
 Lemma conc_sbl st st' q : same_but_links st st' -> conc st' q = conc st q.
-Proof. intros S. unfold conc, get_region. rewrite (sbl_regions _ _ S). reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros S. unfold conc, get_region. rewrite (sbl_regions _ _ S). reflexivity.
+  Qed.
 
 Lemma pd_st_cases an st1 sc :
   pd_st an st1 sc = st1 \/ exists a, an = true /\ active st1 sc = Some a /\ pd_st an st1 sc = act_st st1 a (act_of st1 a).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   unfold pd_st. destruct an; [|left; reflexivity]. destruct (active st1 sc) as [a|]; [right; exists a; auto| left; reflexivity].
 Qed.
 
 Lemma act_st_rec_other st a act q : q <> a -> get_meta_rec (act_st st a act) q = get_meta_rec st q.
-Proof. intros NE. unfold act_st. rewrite rec_upd, (aptr_eqb_neq q a NE). reflexivity. Qed.
-Lemma act_st_groups st a act : s_groups (act_st st a act) = s_groups st. Proof. reflexivity. Qed.
-Lemma act_st_regions st a act : s_regions (act_st st a act) = s_regions st. Proof. reflexivity. Qed.
-Lemma act_st_shadow st a act : s_shadow (act_st st a act) = s_shadow st. Proof. reflexivity. Qed.
-Lemma act_st_areas st a act : s_areas (act_st st a act) = s_areas st. Proof. reflexivity. Qed.
-Lemma act_st_ctx st a act : s_ctx (act_st st a act) = s_ctx st. Proof. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros NE. unfold act_st. rewrite rec_upd, (aptr_eqb_neq q a NE). reflexivity.
+  Qed.
+Lemma act_st_groups st a act : s_groups (act_st st a act) = s_groups st. Proof using . ltac2:(PinC.pin_clear []).
+  reflexivity. Qed.
+Lemma act_st_regions st a act : s_regions (act_st st a act) = s_regions st. Proof using . ltac2:(PinC.pin_clear []).
+  reflexivity. Qed.
+Lemma act_st_shadow st a act : s_shadow (act_st st a act) = s_shadow st. Proof using . ltac2:(PinC.pin_clear []).
+  reflexivity. Qed.
+Lemma act_st_areas st a act : s_areas (act_st st a act) = s_areas st. Proof using . ltac2:(PinC.pin_clear []).
+  reflexivity. Qed.
+Lemma act_st_ctx st a act : s_ctx (act_st st a act) = s_ctx st. Proof using . ltac2:(PinC.pin_clear []). reflexivity.
+  Qed.
 
 Lemma act_of_nonneg st a : 0 <= act_of st a.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st]).
   unfold act_of. destruct (m_mem (get_meta_rec st a)) as [b|]; [|lia]. cbn [default id].
   unfold mask_upto.
   assert (H : 0 <= group_active_idx st b).
@@ -551,42 +586,45 @@ Proof.
 Qed.
 
 Lemma slot_start'_eq r i : slot_start' r i = (fst (default (0%N, 0) (m_mem r)), sstart_of r i).
-Proof. unfold slot_start', sstart_of, aadd. destruct (m_mem r) as [[? ?]|]; cbn; f_equal; lia. Qed.
+Proof using . ltac2:(PinC.pin_clear []). unfold slot_start', sstart_of, aadd. destruct (m_mem r) as [[? ?]|]; cbn;
+  f_equal; lia. Qed.
 
 
 
 Lemma bits_lt_pow2 n a m : 0 <= a < 2^n -> n <= m -> Z.testbit a m = false.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros Ha Hm. assert (Hn : 0 <= n) by (destruct (Z_lt_le_dec n 0); [rewrite Z.pow_neg_r in Ha by lia; lia| lia]).
   apply (proj1 (Z.bounded_iff_bits_nonneg n a Hn ltac:(lia))); lia.
 Qed.
 Lemma lt_pow2_bits n a : 0 <= n -> 0 <= a -> (forall m, n <= m -> Z.testbit a m = false) -> a < 2^n.
-Proof. intros Hn Ha H. apply (proj2 (Z.bounded_iff_bits_nonneg n a Hn Ha)). exact H. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros Hn Ha H. apply (proj2 (Z.bounded_iff_bits_nonneg n a Hn Ha)). exact H.
+  Qed.
 Lemma lor_range n a b : 0 <= a < 2^n -> 0 <= b < 2^n -> 0 <= Z.lor a b < 2^n.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros Ha Hb. assert (Hn : 0 <= n) by (destruct (Z_lt_le_dec n 0); [rewrite Z.pow_neg_r in Ha by lia; lia| lia]).
   split; [apply Z.lor_nonneg; lia|].
   apply lt_pow2_bits; [lia| apply Z.lor_nonneg; lia|]. intros m Hm. rewrite Z.lor_spec, (bits_lt_pow2 n a m), (bits_lt_pow2 n b m) by lia. reflexivity.
 Qed.
 Lemma land_range n a b : 0 <= a < 2^n -> 0 <= b -> 0 <= Z.land a b < 2^n.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros Ha Hb. assert (Hn : 0 <= n) by (destruct (Z_lt_le_dec n 0); [rewrite Z.pow_neg_r in Ha by lia; lia| lia]).
   split; [apply Z.land_nonneg; lia|].
   apply lt_pow2_bits; [lia| apply Z.land_nonneg; lia|]. intros m Hm. rewrite Z.land_spec, (bits_lt_pow2 n a m) by lia. reflexivity.
 Qed.
 Lemma ldiff_range n a b : 0 <= a < 2^n -> 0 <= Z.ldiff a b < 2^n.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros Ha. assert (Hn : 0 <= n) by (destruct (Z_lt_le_dec n 0); [rewrite Z.pow_neg_r in Ha by lia; lia| lia]).
   assert (H0 : 0 <= Z.ldiff a b) by (apply (proj2 (Z.ldiff_nonneg a b)); lia).
   split; [exact H0|].
   apply lt_pow2_bits; [lia| exact H0|]. intros m Hm. rewrite Z.ldiff_spec, (bits_lt_pow2 n a m) by lia. reflexivity.
 Qed.
 Lemma bit_range i : 0 <= i <= 31 -> 0 <= bit i < 2^32.
-Proof. intros Hi. unfold bit. split; [apply Z.pow_nonneg; lia| apply Z.pow_lt_mono_r; lia]. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros Hi. unfold bit. split; [apply Z.pow_nonneg; lia| apply Z.pow_lt_mono_r;
+  lia]. Qed.
 Lemma testbit_bit i j : 0 <= i -> Z.testbit (bit i) j = (i =? j).
-Proof. intros. unfold bit. apply Z.pow2_bits_eqb. lia. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. unfold bit. apply Z.pow2_bits_eqb. lia. Qed.
 Lemma testbit_mask_upto li j : 0 <= li -> 0 <= j -> Z.testbit (mask_upto li) j = (j <=? li).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros. unfold mask_upto. replace (2 ^ (li + 1) - 1) with (Z.ones (li + 1)).
   2:{ unfold Z.ones. rewrite Z.shiftl_1_l. lia. }
   rewrite Z.testbit_ones_nonneg by lia.
@@ -598,7 +636,7 @@ Lemma all_free_of_mask : forall freed avail i li,
   Z.testbit freed i = false -> Z.testbit avail i = false ->
   Z.lor freed avail + bit i = mask_upto li ->
   forall j, 0 <= j <= li -> j <> i -> Z.testbit freed j = true \/ Z.testbit avail j = true.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros freed avail i li HF HA Hi Hli Fi Ai HM j Hj NE.
   assert (L0 : Z.land (Z.lor freed avail) (bit i) = 0).
   { apply Z.bits_inj'. intros n Hn. rewrite Z.land_spec, Z.lor_spec, testbit_bit, Z.testbit_0_l by lia.
@@ -614,7 +652,7 @@ Qed.
 Lemma Z_iter_ind {A} (f : A -> A) (P : Z -> A -> Prop) x :
   P 0 x -> (forall n y, 0 <= n -> P n y -> P (n + 1) (f y)) ->
   forall n, 0 <= n -> P n (Z.iter n f x).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros H0 HS n Hn. rewrite iter_nat_of_Z by exact Hn.
   rewrite <- (Z2Nat.id n) at 1 by exact Hn. rewrite <- Zabs2Nat.abs_nat_nonneg by exact Hn.
   induction (Z.abs_nat n) as [|k IH]; [exact H0|].
@@ -624,7 +662,7 @@ Qed.
 Lemma del_slots_lookup p stride cnt st s x : 0 <= cnt ->
   (s_slots (del_slots p stride cnt st)) !! s = Some x <->
   (s_slots st) !! s = Some x /\ forall i, 0 <= i < cnt -> s <> aadd p (UNIT + stride * i).
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st]).
   intros Hc. unfold del_slots. cbn [s_slots].
   match goal with |- context [Z.iter cnt ?f ?x0] =>
     enough (IND : fst (Z.iter cnt f x0) = cnt /\ forall s' x', snd (Z.iter cnt f x0) !! s' = Some x' <->
@@ -644,28 +682,32 @@ Qed.
 
 Lemma del_slots_lookup_None p stride cnt st s : 0 <= cnt ->
   (s_slots st) !! s = None -> (s_slots (del_slots p stride cnt st)) !! s = None.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st]).
   intros Hc H. destruct (s_slots (del_slots p stride cnt st) !! s) as [x|] eqn:E; [|reflexivity].
   apply (del_slots_lookup p stride cnt st s x Hc) in E. destruct E as [E _]. congruence.
 Qed.
 
 Lemma slot_start'_mem r p j : m_mem r = Some p -> slot_start' r j = aadd p (UNIT + get_stride r * j).
-Proof. intros H. unfold slot_start'. rewrite H. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros H. unfold slot_start'. rewrite H. reflexivity. Qed.
 
 
 Definition geom_eq (r r' : meta) : Prop :=
   m_mem r' = m_mem r /\ m_last_idx r' = m_last_idx r /\ m_freeable r' = m_freeable r
   /\ m_sizeclass r' = m_sizeclass r /\ m_maplen r' = m_maplen r.
 
-Lemma geom_eq_refl r : geom_eq r r. Proof. repeat split; reflexivity. Qed.
+Lemma geom_eq_refl r : geom_eq r r. Proof using . ltac2:(PinC.pin_clear []). repeat split; reflexivity. Qed.
 Lemma geom_of_data r r' : data_of r' = data_of r -> geom_eq r r'.
-Proof. intros H. apply data_of_eq in H. destruct H as (A1 & _ & _ & A4 & A5 & A6 & A7). repeat split; auto. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros H. apply data_of_eq in H. destruct H as (A1 & _ & _ & A4 & A5 & A6 &
+  A7). repeat split; auto. Qed.
 Lemma get_stride_geom r r' : geom_eq r r' -> get_stride r' = get_stride r.
-Proof. intros (A1 & A2 & A3 & A4 & A5). unfold get_stride. rewrite A2, A4, A5. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros (A1 & A2 & A3 & A4 & A5). unfold get_stride. rewrite A2, A4, A5.
+  reflexivity. Qed.
 Lemma slot_start'_geom r r' i : geom_eq r r' -> slot_start' r' i = slot_start' r i.
-Proof. intros G. unfold slot_start'. rewrite (get_stride_geom r r' G). destruct G as (-> & _). reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros G. unfold slot_start'. rewrite (get_stride_geom r r' G). destruct G as
+  (-> & _). reflexivity. Qed.
 Lemma sstart_of_geom r r' i : geom_eq r r' -> sstart_of r' i = sstart_of r i.
-Proof. intros G. unfold sstart_of. rewrite (get_stride_geom r r' G). destruct G as (-> & _). reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros G. unfold sstart_of. rewrite (get_stride_geom r r' G). destruct G as (->
+  & _). reflexivity. Qed.
 
 
 Section XFER.
@@ -689,20 +731,23 @@ Hypothesis NF : forall q b j, hosts st b q -> 0 <= j <= m_last_idx (get_meta_rec
   /\ Forall (fun blk => blk_slot blk <> slot_start' (get_meta_rec st q) j) LB.
 
 Lemma hosts_x b q : hosts st' b q <-> hosts st b q.
-Proof. unfold hosts. rewrite EG. tauto. Qed.
+Proof using st st' EG. ltac2:(PinC.pin_clear [@st; @st'; @EG]). unfold hosts. rewrite EG. tauto. Qed.
 Lemma is_gm_x q : is_gm st' q <-> is_gm st q.
-Proof. unfold is_gm. split; intros [b H]; exists b; apply hosts_x; exact H. Qed.
+Proof using st st' EG. ltac2:(PinC.pin_clear [@st; @st'; @EG]). unfold is_gm. split; intros [b H]; exists b; apply
+  hosts_x; exact H. Qed.
 Lemma meta_slot_x q : meta_slot st' q <-> meta_slot st q.
-Proof. unfold meta_slot. rewrite EA. tauto. Qed.
+Proof using st st' EA. ltac2:(PinC.pin_clear [@st; @st'; @EA]). unfold meta_slot. rewrite EA. tauto. Qed.
 Lemma get_shadow_x rid : get_shadow st' rid = get_shadow st rid.
-Proof. unfold get_shadow. rewrite ES. reflexivity. Qed.
+Proof using st st' ES. ltac2:(PinC.pin_clear [@st; @st'; @ES]). unfold get_shadow. rewrite ES. reflexivity. Qed.
 Lemma conc_x q : conc st' q = conc st q.
-Proof. unfold conc, get_region. rewrite ER. reflexivity. Qed.
+Proof using st st' ER. ltac2:(PinC.pin_clear [@st; @st'; @ER]). unfold conc, get_region. rewrite ER. reflexivity. Qed.
 Lemma hdr_known_x p b1 i1 : hdr_known st p b1 i1 -> hdr_known st' p b1 i1.
-Proof. unfold hdr_known. rewrite !get_shadow_x. exact (fun H => H). Qed.
+Proof using st st' ES. ltac2:(PinC.pin_clear [@st; @st'; @ES]). unfold hdr_known. rewrite !get_shadow_x. exact (fun H =>
+  H). Qed.
 
 Lemma gmeta_x b g : ci_slots st -> ci_gmeta st -> hosts st b g -> gmeta_ok st' g b.
-Proof.
+Proof using st st' LB ER ES EA EG ESL GEO MASK NF. ltac2:(PinC.pin_clear [@st; @st'; @LB; @ER; @ES; @EA; @EG; @ESL;
+  @GEO; @MASK; @NF]).
   intros CS CG HB. pose proof (CG b g HB) as GO. pose proof (GEO g (ex_intro _ b HB)) as Gg.
   pose proof Gg as (M1 & M2 & M3 & M4 & M5).
   destruct (MASK g b HB) as (RA & RF & BITS).
@@ -730,7 +775,7 @@ Proof.
 Qed.
 
 Lemma blks_x : ci_slots st -> Forall (blk_ok st) LB -> Forall (blk_ok st') LB.
-Proof.
+Proof using st st' LB ER ES EG ESL GEO NF. ltac2:(PinC.pin_clear [@st; @st'; @LB; @ER; @ES; @EG; @ESL; @GEO; @NF]).
   intros CS H. apply Forall_forall. intros blk Hin. pose proof (proj1 (Forall_forall _ _) H blk Hin) as BK.
   destruct BK as [(g & i & b & SL & HB & FB & I & NFR & (off & O0 & OA & OS & OK & HK)) NG SZ].
   pose proof (GEO g (ex_intro _ b HB)) as Gg. pose proof Gg as (M1 & M2 & M3 & M4 & M5).
@@ -746,7 +791,8 @@ Proof.
 Qed.
 
 Lemma KINV_xfer c c' : KINV st LB c -> ci_links_t st' -> ci_heads_t st' -> ci_homog st' -> kctx st' -> usage_ok st' c' -> KINV st' LB c'.
-Proof.
+Proof using st st' LB ER ES EA EG ESL ET EB GEO MASK NF. ltac2:(PinC.pin_clear [@st; @st'; @LB; @ER; @ES; @EA; @EG;
+  @ESL; @ET; @EB; @GEO; @MASK; @NF]).
   intros K L H HO KC US.
   pose proof (ki_slts _ _ _ K) as CS. pose proof (ki_gmetas _ _ _ K) as CG.
   constructor; auto.
@@ -781,7 +827,7 @@ Hypothesis ED : forall q, m_next (get_meta_rec st q) <> None ->
   m_mem (get_meta_rec st' q) = m_mem (get_meta_rec st q) /\ m_sizeclass (get_meta_rec st' q) = m_sizeclass (get_meta_rec st q).
 
 Lemma heads_lx : ci_heads_t st -> ci_heads_t st'.
-Proof.
+Proof using st st' EG EL EH EF ED. ltac2:(PinC.pin_clear [@st; @st'; @EG; @EL; @EH; @EF; @ED]).
   intros [CF CA]. constructor.
   - intros h Hh. rewrite EF in Hh. destruct (CF h Hh) as [N M]. destruct (EL h) as [E1 _]. rewrite E1.
     destruct (ED h N) as [-> _]. auto.
@@ -790,7 +836,7 @@ Proof.
 Qed.
 
 Lemma homog_lx : ci_links_t st -> ci_homog st -> ci_homog st'.
-Proof.
+Proof using st st' EG EL ED. ltac2:(PinC.pin_clear [@st; @st'; @EG; @EL; @ED]).
   intros [LN LP LNN LS] HO m nx Hn. destruct (EL m) as [E1 _]. rewrite E1 in Hn. destruct (HO m nx Hn) as [H1 H2].
   assert (Nm : m_next (get_meta_rec st m) <> None) by congruence.
   assert (Nx : m_next (get_meta_rec st nx) <> None).
@@ -806,7 +852,7 @@ Lemma KINV_xfer_recs st st' LB c c' :
   c_brk (ctx st') = c_brk (ctx st) -> (forall q, get_meta_rec st' q = get_meta_rec st q) ->
   (forall sc, active st' sc = active st sc) -> c_free_meta_head (ctx st') = c_free_meta_head (ctx st) ->
   KINV st LB c -> kctx st' -> usage_ok st' c' -> KINV st' LB c'.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@ER; @ES; @EA; @EG; @ESL; @ET; @EB; @EH; @EF; @st; @st'; @LB]).
   intros ER ES EA EG ESL ET ERS EB EM EH EF K KC US.
   eapply (KINV_xfer st st' LB ER ES EA EG ESL ET EB); try exact K; try exact KC; try exact US.
   - intros q _. rewrite EM. apply geom_eq_refl.
@@ -820,7 +866,7 @@ Qed.
 
 Lemma KINV_xfer_sbl st st' LB c : same_but_links st st' -> KINV st LB c ->
   ci_links_t st' -> ci_heads_t st' -> ci_homog st' -> KINV st' LB c.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st; @st'; @LB]).
   intros S K L H HO.
   eapply (KINV_xfer st st' LB (sbl_regions _ _ S) (sbl_shadow _ _ S) (sbl_areas _ _ S) (sbl_groups _ _ S) (sbl_slots _ _ S)
             (sbl_tick _ _ S) (sbl_brk _ _ S)); try exact K; try exact L; try exact H; try exact HO.
@@ -837,19 +883,20 @@ Qed.
 
 
 Lemma rec_set_head st h v q : get_meta_rec (set_head h v st) q = get_meta_rec st q.
-Proof. destruct h; reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). destruct h; reflexivity. Qed.
 Lemma active_set_active_eq st sc v : active (set_active sc v st) sc = v.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   unfold active, set_active, upd_ctx, ctx. cbn [s_ctx c_active set_active_map].
   destruct v as [p|]; [apply lookup_insert_eq| apply lookup_delete_eq].
 Qed.
 Lemma active_set_active_ne st sc sc' v : sc' <> sc -> active (set_active sc v st) sc' = active st sc'.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros NE. unfold active, set_active, upd_ctx, ctx. cbn [s_ctx c_active set_active_map].
   destruct v as [p|]; [rewrite lookup_insert_ne by lia| rewrite lookup_delete_ne by lia]; reflexivity.
 Qed.
 Lemma get_head_set_head st h v : get_head (set_head h v st) h = v.
-Proof. destruct h as [sc|]; cbn [get_head set_head]; [apply active_set_active_eq| reflexivity]. Qed.
+Proof using . ltac2:(PinC.pin_clear []). destruct h as [sc|]; cbn [get_head set_head]; [apply active_set_active_eq|
+  reflexivity]. Qed.
 
 End CANSEC3.
 Ltac crush_ptr :=
@@ -859,53 +906,55 @@ Ltac crush_ptr :=
 Section CANSEC4. Context {rc : runConstT}.
 Lemma fm_single_next st h g q :
   m_next (get_meta_rec (fm_single st h g) q) = if aptr_eqb q g then Some g else m_next (get_meta_rec st q).
-Proof. unfold fm_single. rewrite !rec_set_head, !rec_upd. crush_ptr. Qed.
+Proof using . ltac2:(PinC.pin_clear []). unfold fm_single. rewrite !rec_set_head, !rec_upd. crush_ptr. Qed.
 Lemma fm_single_prev st h g q :
   m_prev (get_meta_rec (fm_single st h g) q) = if aptr_eqb q g then Some g else m_prev (get_meta_rec st q).
-Proof. unfold fm_single. rewrite !rec_set_head, !rec_upd. crush_ptr. Qed.
+Proof using . ltac2:(PinC.pin_clear []). unfold fm_single. rewrite !rec_set_head, !rec_upd. crush_ptr. Qed.
 Lemma fm_link_next st g hd pv q : m_prev (get_meta_rec st hd) = Some pv ->
   m_next (get_meta_rec (fm_link st g hd) q) = if aptr_eqb q pv then Some g else if aptr_eqb q g then Some hd else m_next (get_meta_rec st q).
-Proof. intros PV. unfold fm_link. rewrite PV. rewrite !rec_upd. crush_ptr. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros PV. unfold fm_link. rewrite PV. rewrite !rec_upd. crush_ptr. Qed.
 Lemma fm_link_prev st g hd pv q : m_prev (get_meta_rec st hd) = Some pv ->
   m_prev (get_meta_rec (fm_link st g hd) q) = if aptr_eqb q hd then Some g else if aptr_eqb q g then Some pv else m_prev (get_meta_rec st q).
-Proof. intros PV. unfold fm_link. rewrite PV. rewrite !rec_upd. crush_ptr. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros PV. unfold fm_link. rewrite PV. rewrite !rec_upd. crush_ptr. Qed.
 
 Lemma queue_ctx_some st h g hd : get_head st h = Some hd -> ctx (queue_st h g st) = ctx st.
-Proof. intros H. unfold queue_st. rewrite H. unfold fm_link. destruct (m_prev (get_meta_rec st hd)); reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear [@st]). intros H. unfold queue_st. rewrite H. unfold fm_link. destruct (m_prev
+  (get_meta_rec st hd)); reflexivity. Qed.
 Lemma queue_head_none st h g : get_head st h = None -> get_head (queue_st h g st) h = Some g.
-Proof. intros H. unfold queue_st. rewrite H. unfold fm_single. apply get_head_set_head. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros H. unfold queue_st. rewrite H. unfold fm_single. apply
+  get_head_set_head. Qed.
 Lemma queue_active_none st h g sc : get_head st h = None -> h <> LActive sc -> active (queue_st h g st) sc = active st sc.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros H NE. unfold queue_st. rewrite H. unfold fm_single. destruct h as [sc0|]; cbn [set_head].
   - rewrite active_set_active_ne by congruence. reflexivity.
   - reflexivity.
 Qed.
 Lemma queue_fmh_none st sc g : get_head st (LActive sc) = None ->
   c_free_meta_head (ctx (queue_st (LActive sc) g st)) = c_free_meta_head (ctx st).
-Proof. intros H. unfold queue_st. rewrite H. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros H. unfold queue_st. rewrite H. reflexivity. Qed.
 
 Lemma dequeue_next_self st h g q : m_next (get_meta_rec st g) = Some g ->
   m_next (get_meta_rec (dequeue h g st) q) = if aptr_eqb q g then None else m_next (get_meta_rec st q).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros NX. unfold dequeue. lazy zeta. rewrite NX. cbn [optr_eqb negb]. rewrite aptr_eqb_refl. cbn [negb].
   rewrite !rec_upd, !rec_set_head. crush_ptr.
 Qed.
 Lemma dequeue_prev_self st h g q : m_next (get_meta_rec st g) = Some g ->
   m_prev (get_meta_rec (dequeue h g st) q) = if aptr_eqb q g then None else m_prev (get_meta_rec st q).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros NX. unfold dequeue. lazy zeta. rewrite NX. cbn [optr_eqb negb]. rewrite aptr_eqb_refl. cbn [negb].
   rewrite !rec_upd, !rec_set_head. crush_ptr.
 Qed.
 Lemma dequeue_next st h g nx pv q : m_next (get_meta_rec st g) = Some nx -> m_prev (get_meta_rec st g) = Some pv -> nx <> g ->
   m_next (get_meta_rec (dequeue h g st) q) = if aptr_eqb q g then None else if aptr_eqb q pv then Some nx else m_next (get_meta_rec st q).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros NX PV NE. unfold dequeue. lazy zeta. rewrite NX, PV. cbn [optr_eqb negb]. rewrite (aptr_eqb_neq nx g NE). cbn [negb].
   rewrite rec_upd.
   match goal with |- context [if ?c then set_head ?hh ?v ?s else _] => destruct c end; rewrite ?rec_set_head, !rec_upd; crush_ptr.
 Qed.
 Lemma dequeue_prev st h g nx pv q : m_next (get_meta_rec st g) = Some nx -> m_prev (get_meta_rec st g) = Some pv -> nx <> g ->
   m_prev (get_meta_rec (dequeue h g st) q) = if aptr_eqb q g then None else if aptr_eqb q nx then Some pv else m_prev (get_meta_rec st q).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros NX PV NE. unfold dequeue. lazy zeta. rewrite NX, PV. cbn [optr_eqb negb]. rewrite (aptr_eqb_neq nx g NE). cbn [negb].
   rewrite rec_upd.
   match goal with |- context [if ?c then set_head ?hh ?v ?s else _] => destruct c end; rewrite ?rec_set_head, !rec_upd; crush_ptr.
@@ -915,7 +964,7 @@ Lemma dequeue_active st sc g nx pv sc' : m_next (get_meta_rec st g) = Some nx ->
   active (dequeue (LActive sc) g st) sc' =
     if sc' =? sc then (if aptr_eqb nx g then None else if optr_eqb (active st sc) (Some g) then Some nx else active st sc)
     else active st sc'.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st]).
   intros NX PV. unfold dequeue. lazy zeta. rewrite NX, PV. cbn [optr_eqb negb].
   change (active (upd_meta g ?f ?s) sc') with (active s sc').
   destruct (aptr_eqb_spec' nx g).
@@ -930,7 +979,7 @@ Proof.
 Qed.
 
 Lemma dequeue_fmh st sc g : c_free_meta_head (ctx (dequeue (LActive sc) g st)) = c_free_meta_head (ctx st).
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st]).
   unfold dequeue. lazy zeta.
   destruct (negb (optr_eqb (m_next (get_meta_rec st g)) (Some g))); [| reflexivity].
   destruct (m_prev (get_meta_rec st g)); destruct (m_next (get_meta_rec st g));
@@ -949,7 +998,7 @@ Lemma dequeue_shape : forall st g sc nx pv,
   /\ c_free_meta_head (ctx st') = c_free_meta_head (ctx st)
   /\ (forall sc', usage st' sc' = usage st sc') /\ (forall j, bounces st' j = bounces st j) /\ (forall j, unmap_seq st' j = unmap_seq st j)
   /\ c_seq (ctx st') = c_seq (ctx st) /\ c_brk (ctx st') = c_brk (ctx st) /\ c_secret (ctx st') = c_secret (ctx st).
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st]).
   intros st g sc nx pv NX PV. pose proof (sbl_dequeue st (LActive sc) g) as S. cbn zeta.
   split; [exact (sbl_data _ _ S)|].
   split. { rewrite dequeue_mid, rec_upd, aptr_eqb_refl. reflexivity. }
@@ -966,7 +1015,7 @@ Qed.
 
 Lemma KINV_set_usage : forall st LB c sc v,
   KINV st LB c -> c <= sc -> KINV (set_usage sc v st) LB (sc + 1).
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st; @LB]).
   intros st LB c sc v K Hc.
   apply (KINV_xfer_recs st (set_usage sc v st) LB c); try reflexivity; try exact K.
   - exact (ki_cx _ _ _ K).
@@ -975,7 +1024,7 @@ Proof.
 Qed.
 
 Lemma KINV_seq : forall st LB c sc, KINV st LB c -> KINV (record_seq sc (step_seq st)) LB c.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st; @LB]).
   intros st LB c sc K. pose proof (ki_cx _ _ _ K) as (X1 & X2 & X3 & X4).
   apply (KINV_xfer_recs st _ LB c); try exact K;
     try (unfold record_seq, step_seq; destruct (c_seq (ctx st) =? 255); destruct (sc_in_seq_range sc); reflexivity).
@@ -994,7 +1043,7 @@ Proof.
 Qed.
 
 Lemma KINV_fg_usage st LB c g p i : KINV st LB c -> LPRE st LB c g p i -> KINV (fg_usage_st st g) LB (m_sizeclass (get_meta_rec st g) + 1).
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st; @LB]).
   intros K L. unfold fg_usage_st. destruct (_ <? 48).
   - apply (KINV_set_usage st LB c); [exact K| exact (lp_class _ _ _ _ _ _ L)].
   - eapply KINV_mono; [exact K|]. pose proof (lp_class _ _ _ _ _ _ L). lia.
@@ -1003,7 +1052,7 @@ Qed.
 
 Lemma KINV_aor : forall st LB c g p i,
   KINV st LB c -> LPRE st LB c g p i -> KINV (aor_st st g i) LB c.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st; @LB]).
   intros st LB c g p i K L. pose proof (lpre_gmeta _ _ _ _ _ _ K L) as GO.
   pose proof (lp_i _ _ _ _ _ _ L) as Hi. pose proof (go_li _ _ _ GO) as LI.
   assert (RQ : forall q, get_meta_rec (aor_st st g i) q =
@@ -1036,7 +1085,7 @@ Qed.
 Lemma KINV_act : forall st LB c a act,
   KINV st LB c -> is_gm st a -> m_avail (get_meta_rec st a) = 0 -> 0 <= act ->
   KINV (act_st st a act) LB c.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st; @LB]).
   intros st LB c a act K GM AV Hact. destruct GM as [b HB]. pose proof (ki_gmetas _ _ _ K b a HB) as GO.
   assert (RQ : forall q, get_meta_rec (act_st st a act) q =
             if aptr_eqb q a then m_set_avail (Z.land (m_freed (get_meta_rec st a)) act) (m_set_freed (Z.ldiff (m_freed (get_meta_rec st a)) act) (get_meta_rec st a)) else get_meta_rec st q).
@@ -1069,7 +1118,8 @@ Definition hkind (st : mstate) (h : lhead) (x : aptr) : Prop :=
   end.
 
 Lemma free_head_not_gm st LB c h : KINV st LB c -> c_free_meta_head (ctx st) = Some h -> ~ is_gm st h.
-Proof. intros K H. exact (proj1 (proj2 (proj2 (kinv_free_head st LB c h K H)))). Qed.
+Proof using . ltac2:(PinC.pin_clear [@st; @LB]). intros K H. exact (proj1 (proj2 (proj2 (kinv_free_head st LB c h K
+  H)))). Qed.
 
 Lemma KINV_queue_gen st LB c g h :
   KINV st LB c -> meta_slot st g ->
@@ -1079,7 +1129,7 @@ Lemma KINV_queue_gen st LB c g h :
   | LFree => ~ is_gm st g /\ m_mem (get_meta_rec st g) = None
   end ->
   KINV (queue_st h g st) LB c.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st; @st'; @LB]).
   intros K MSg N0 P0 HH.
   pose proof (ki_links _ _ _ K) as L. pose proof L as [LN LP LNN LS].
   pose proof (ki_heads _ _ _ K) as CH. pose proof CH as [CF CA]. pose proof (ki_hom _ _ _ K) as HO.
@@ -1202,7 +1252,7 @@ Lemma KINV_queue : forall st LB c g p sc,
   m_next (get_meta_rec st g) = None -> m_prev (get_meta_rec st g) = None ->
   active st sc <> Some g ->
   KINV (queue_st (LActive sc) g st) LB c.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st; @LB]).
   intros st LB c g p sc K HB SC R N0 P0 _.
   apply (KINV_queue_gen st LB c g (LActive sc) K (go_slot _ _ _ (ki_gmetas _ _ _ K p g HB)) N0 P0).
   split; [exists p; exact HB|]. split; [symmetry; exact SC| exact R].
@@ -1213,7 +1263,7 @@ Lemma KINV_dequeue : forall st LB c g p sc nx,
   KINV st LB c -> hosts st p g -> sc = m_sizeclass (get_meta_rec st g) ->
   m_next (get_meta_rec st g) = Some nx ->
   KINV (dequeue (LActive sc) g st) LB c.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st; @LB; @st'; @EF; @EH]).
   intros st LB c g p sc nx K HB SC NX.
   pose proof (ki_links _ _ _ K) as L. pose proof L as [LN LP LNN LS].
   pose proof (ki_heads _ _ _ K) as CH. pose proof CH as [CF CA]. pose proof (ki_hom _ _ _ K) as HO.
@@ -1321,7 +1371,7 @@ Lemma KINV_grp_del : forall st LB c g p,
   KINV (grp_del st g p) LB c
   /\ ~ is_gm (grp_del st g p) g
   /\ (forall s j, (s_slots (grp_del st g p)) !! s <> Some (g, j)).
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st; @LB; @st']).
   intros st LB c g p K HB GN CLR.
   pose proof (ki_links _ _ _ K) as L. pose proof L as [LN LP LNN LS].
   pose proof (ki_heads _ _ _ K) as [CF CA]. pose proof (ki_hom _ _ _ K) as HO.
@@ -1411,7 +1461,7 @@ Lemma KINV_put_meta0 st LB c g :
   KINV st LB c -> ~ is_gm st g -> m_next (get_meta_rec st g) = None ->
   (forall s j, (s_slots st) !! s <> Some (g, j)) ->
   KINV (put_meta g meta0 st) LB c.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st; @LB]).
   intros K NGM GN NS.
   pose proof (ki_links _ _ _ K) as L. pose proof L as [LN LP LNN LS]. pose proof (proj1 (LNN g) GN) as GP.
   assert (RQ : forall q, get_meta_rec (put_meta g meta0 st) q = if aptr_eqb q g then meta0 else get_meta_rec st q) by (intros q; apply rec_put).
@@ -1439,7 +1489,7 @@ Lemma KINV_fm : forall st LB c g,
   m_next (get_meta_rec st g) = None ->
   (forall s j, (s_slots st) !! s <> Some (g, j)) ->
   KINV (fm_st st g) LB c.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st; @LB]).
   intros st LB c g K MSg NGM GN NS. unfold fm_st.
   apply (KINV_queue_gen (put_meta g meta0 st) LB c g LFree).
   - apply KINV_put_meta0; assumption.
@@ -1451,21 +1501,21 @@ Qed.
 
 
 Lemma snd_slot_start' st g p j : gmeta_ok st g p -> 0 <= j -> snd p + 16 <= snd (slot_start' (get_meta_rec st g) j).
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st]).
   intros GO Hj. rewrite (slot_start'_mem _ p j (go_mem _ _ _ GO)). cbn [aadd snd].
   pose proof (go_stride _ _ _ GO) as [S16 _]. unfold UNIT in *.
   assert (0 <= get_stride (get_meta_rec st g) * j) by (apply Z.mul_nonneg_nonneg; lia). lia.
 Qed.
 
 Lemma fst_slot_start' st g p j : gmeta_ok st g p -> fst (slot_start' (get_meta_rec st g) j) = fst p.
-Proof. intros GO. rewrite (slot_start'_mem _ p j (go_mem _ _ _ GO)). reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros GO. rewrite (slot_start'_mem _ p j (go_mem _ _ _ GO)). reflexivity. Qed.
 
 Lemma free_slot_clear : forall st LB c g p j,
   KINV st LB c -> hosts st p g -> 0 <= j <= m_last_idx (get_meta_rec st g) ->
   slot_free (get_meta_rec st g) j ->
   (s_groups st) !! (slot_start' (get_meta_rec st g) j) = None
   /\ Forall (fun blk => blk_slot blk <> slot_start' (get_meta_rec st g) j) LB.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st; @LB]).
   intros st LB c g p j K HB Hj FR.
   pose proof (ki_gmetas _ _ _ K) as CG. pose proof (CG p g HB) as GO. pose proof (ki_sltt _ _ _ K p g j HB Hj) as Tj.
   set (s := slot_start' (get_meta_rec st g) j) in *.
@@ -1490,7 +1540,7 @@ Lemma top_region_clear : forall st LB c g p i,
   KINV st LB c -> LPRE st LB c g p i -> m_maplen (get_meta_rec st g) <> 0 ->
   (forall j, 0 <= j <= m_last_idx (get_meta_rec st g) -> j <> i -> slot_free (get_meta_rec st g) j) ->
   forall b gh, (s_groups st) !! b = Some gh -> fst b = fst p -> b = p.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st; @LB]).
   intros st LB c g p i K L ML ALLF.
   pose proof (ki_gmetas _ _ _ K) as CG. pose proof (lp_hosts _ _ _ _ _ _ L) as HB. pose proof (CG p g HB) as GO.
   destruct (go_region _ _ _ GO) as (r & Hr & _ & _ & _ & _ & TOP). destruct (TOP ML) as [P0 _].
@@ -1526,58 +1576,64 @@ Definition ZINV (st : mstate) (Zs : list aptr) : Prop :=
   /\ areas_init st.
 
 Lemma ZINV_of_CINV st LB : CINV st LB -> ZINV st [].
-Proof. intros C. split; [| exact (ci_ainit _ _ C)]. intros q b H. left. exact (ci_memh _ _ C q b H). Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros C. split; [| exact (ci_ainit _ _ C)]. intros q b H. left. exact (ci_memh
+  _ _ C q b H). Qed.
 
 Lemma ZINV_ainit st Zs : ZINV st Zs -> areas_init st.
-Proof. intros [_ H]. exact H. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros [_ H]. exact H. Qed.
 
 Lemma ZINV_ext st st' Zs : (forall q, m_mem (get_meta_rec st' q) = m_mem (get_meta_rec st q)) ->
   s_groups st' = s_groups st -> s_areas st' = s_areas st -> c_init_done (ctx st') = c_init_done (ctx st) ->
   ZINV st Zs -> ZINV st' Zs.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@EG; @EA; @st; @st']).
   intros EM EG EA EI [Z AI]. split; [| exact (areas_init_ext st st' EA EI AI)].
   intros q b H. rewrite EM in H. destruct (Z q b H) as [HB|HI]; [left| right; exact HI].
   unfold hosts in *. rewrite EG. exact HB.
 Qed.
 
 Lemma sbl_init_done st st' : same_but_links st st' -> c_init_done (ctx st') = c_init_done (ctx st).
-Proof. intros S. exact (sbl_init _ _ S). Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros S. exact (sbl_init _ _ S). Qed.
 
 Lemma ZINV_sbl st st' Zs : same_but_links st st' -> ZINV st Zs -> ZINV st' Zs.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st; @st']).
   intros S. apply ZINV_ext; [| exact (sbl_groups _ _ S)| exact (sbl_areas _ _ S)| exact (sbl_init _ _ S)].
   intros q. destruct (data_of_fields st st' q (sbl_data _ _ S q)) as (E & _). exact E.
 Qed.
 
 Lemma ZINV_aor st g i Zs : ZINV st Zs -> ZINV (aor_st st g i) Zs.
-Proof. apply ZINV_ext; [| reflexivity| reflexivity| reflexivity]. intros q. unfold aor_st. rewrite rec_upd. destruct (aptr_eqb_spec' q g); [subst; reflexivity| reflexivity]. Qed.
+Proof using . ltac2:(PinC.pin_clear []). apply ZINV_ext; [| reflexivity| reflexivity| reflexivity]. intros q. unfold
+  aor_st. rewrite rec_upd. destruct (aptr_eqb_spec' q g); [subst; reflexivity| reflexivity]. Qed.
 
 Lemma ZINV_act st a act Zs : ZINV st Zs -> ZINV (act_st st a act) Zs.
-Proof. apply ZINV_ext; [| reflexivity| reflexivity| reflexivity]. intros q. unfold act_st. rewrite rec_upd. destruct (aptr_eqb_spec' q a); [subst; reflexivity| reflexivity]. Qed.
+Proof using . ltac2:(PinC.pin_clear []). apply ZINV_ext; [| reflexivity| reflexivity| reflexivity]. intros q. unfold
+  act_st. rewrite rec_upd. destruct (aptr_eqb_spec' q a); [subst; reflexivity| reflexivity]. Qed.
 
 Lemma ZINV_pd an st sc Zs : ZINV st Zs -> ZINV (pd_st an st sc) Zs.
-Proof. intros Z. destruct (pd_st_cases an st sc) as [-> | (a & _ & _ & ->)]; [exact Z| apply ZINV_act; exact Z]. Qed.
+Proof using . ltac2:(PinC.pin_clear [@st]). intros Z. destruct (pd_st_cases an st sc) as [-> | (a & _ & _ & ->)]; [exact
+  Z| apply ZINV_act; exact Z]. Qed.
 
 Lemma ZINV_ctx st f Zs : (forall c, c_init_done (f c) = c_init_done c) -> ZINV st Zs -> ZINV (upd_ctx f st) Zs.
-Proof. intros Hf. apply ZINV_ext; [reflexivity| reflexivity| reflexivity| apply Hf]. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros Hf. apply ZINV_ext; [reflexivity| reflexivity| reflexivity| apply Hf].
+  Qed.
 
 Lemma ZINV_fg_usage st g Zs : ZINV st Zs -> ZINV (fg_usage_st st g) Zs.
-Proof. intros Z. unfold fg_usage_st. destruct (_ <? 48); [apply ZINV_ctx; [intros c; reflexivity|]|]; exact Z. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros Z. unfold fg_usage_st. destruct (_ <? 48); [apply ZINV_ctx; [intros c;
+  reflexivity|]|]; exact Z. Qed.
 
 Lemma ZINV_seq st sc Zs : ZINV st Zs -> ZINV (record_seq sc (step_seq st)) Zs.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st]).
   intros Z. unfold record_seq, step_seq.
   destruct (c_seq (ctx st) =? 255); destruct (sc_in_seq_range sc); repeat (apply ZINV_ctx; [intros c; reflexivity|]); exact Z.
 Qed.
 
 Lemma ZINV_dequeue st h g Zs : ZINV st Zs -> ZINV (dequeue h g st) Zs.
-Proof. apply ZINV_sbl. apply sbl_dequeue. Qed.
+Proof using . ltac2:(PinC.pin_clear []). apply ZINV_sbl. apply sbl_dequeue. Qed.
 
 Lemma ZINV_queue st h g Zs : ZINV st Zs -> ZINV (queue_st h g st) Zs.
-Proof. apply ZINV_sbl. apply sbl_queue. Qed.
+Proof using . ltac2:(PinC.pin_clear []). apply ZINV_sbl. apply sbl_queue. Qed.
 
 Lemma ZINV_grp_del st g p Zs : ZINV st Zs -> hosts st p g -> ZINV (grp_del st g p) (g :: Zs).
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st]).
   intros [Z AI] HB. split; [| exact AI]. intros q b H. change (get_meta_rec (grp_del st g p) q) with (get_meta_rec st q) in H.
   destruct (Z q b H) as [Hq|HI]; [| right; right; exact HI].
   destruct (aptr_eqb_spec' b p).
@@ -1586,14 +1642,15 @@ Proof.
 Qed.
 
 Lemma ZINV_fm st g Zs : ZINV st (g :: Zs) -> ZINV (fm_st st g) Zs.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros [Z AI]. unfold fm_st. apply ZINV_queue. split; [| exact AI].
   intros q b H. rewrite rec_put in H. destruct (aptr_eqb_spec' q g); [subst; cbn in H; discriminate|].
   destruct (Z q b H) as [Hq|[E|HI]]; [left; exact Hq| exfalso; exact (n (eq_sym E))| right; exact HI].
 Qed.
 
 Lemma ZINV_mono st Zs Zs' : ZINV st Zs -> incl Zs Zs' -> ZINV st Zs'.
-Proof. intros [Z AI] HI. split; [| exact AI]. intros q b H. destruct (Z q b H) as [Hq|Hin]; [left; exact Hq| right; exact (HI _ Hin)]. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros [Z AI] HI. split; [| exact AI]. intros q b H. destruct (Z q b H) as
+  [Hq|Hin]; [left; exact Hq| right; exact (HI _ Hin)]. Qed.
 
 
 End CANSEC4.

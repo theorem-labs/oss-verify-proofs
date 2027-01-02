@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revised stack window; recorded proofs re-encoded or written as text where the change reaches them). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 From OSSVerify.Proofs.spirv_tools.spvtools_binary_parser_fuzzer.lib Require BvWfKernel.
 
 From OSSVerify.Proofs.spirv_tools.spvtools_binary_parser_fuzzer.lib Require AW_0Gc.
@@ -168,7 +169,7 @@ Section MallocLarge.
 Proof.
     (* LPS revision repair (#38 / 75d69e00, checker 2c6b6db8).  The recorded KReplay term was
        typed against the pre-revision GAP and model, and the kernel rejects it
-       (an earlier farm round: ":168 Illegal application ... eq_ind_r ... VmMaps
+       (an earlier build-cluster round: ":168 Illegal application ... eq_ind_r ... VmMaps
        (m_vmmaps mo)").  Re-authored as explicit text, ported from
        openssl/echconfiglist_parser As/AS_MallocLarge.v malloc_large_sreach (blob 52db6e791913),
        whose Section MallocLarge and callees (malloc_large_head, alloc_sec_sreach, malloc_ret)

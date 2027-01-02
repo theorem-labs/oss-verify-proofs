@@ -2,6 +2,11 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YFl4.v, with its module paths changed; relocated to fuzz_preset asan-ubsan (pin f8f98a95bc52), map sha256 69a6a2e91fb7, checker port_addr_check.py 39e67a7eb166. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in two places the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same; seven lemmas name the hypotheses of their section that they take, so that their arguments stay the
+   same; slow calls of lia get only the facts that they need. *)
+(* Modified by Theorem Labs, 2026-12: comments on settings of lia say why the lemmas below keep section hypotheses. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -72,11 +77,11 @@ Lemma top_facts : ly_stk_lo ly <= ly_bot ly /\ ly_bot ly < top <= ly_stk_hi ly /
 Proof. pose proof (lo_top ly LY) as (A1 & A2 & A3 & A4 & A5 & A6 & A7). unfold page_aligned in A3. repeat split; try assumption; apply A2. Qed.
 Lemma bot_eq : ly_bot ly = top - kStackSpan. Proof. reflexivity. Qed.
 Lemma T_zone : zone3 T kThreadObjSize.
-Proof.
+Proof using Hpc0 IMG LY bp regs this.
 pose proof (lo_disj ly LY) as HD. unfold static_extents, owned_extents in HD. cbn [pairwise app] in HD.
 destruct HD as (_ & _ & D3 & _).
 pose proof (Forall_inv (Forall_inv_tail (Forall_inv_tail (Forall_inv_tail (Forall_inv_tail (Forall_inv_tail (Forall_inv_tail D3))))))) as X.
-exact (zone3_intro ly T kThreadObjSize IMG ltac:(unfold kThreadObjSize; lia) T_high X).
+exact (zone3_intro ly T kThreadObjSize IMG ltac:(unfold kThreadObjSize; (clear; lia)) T_high X).
 Qed.
 Lemma C_zone : zone3 C 256.
 Proof.
@@ -88,7 +93,8 @@ Qed.
 Ltac zoneTC := pose proof T_zone as TZ; pose proof C_zone as CZ;
 unfold zone3, zone3cases, TFIB_IMG_LO, TFIB_IMG_END, kLowShadowBeg, kHighMemBeg, kThreadObjSize in TZ, CZ.
 Lemma T_off : forall a, T <= a < T + kThreadObjSize -> off_img a.
-Proof. intros a Ha. exact (zone3_off_img T kThreadObjSize a T_zone Ha). Qed.
+Proof using Hpc0 IMG LY bp regs this.
+intros a Ha. exact (zone3_off_img T kThreadObjSize a T_zone Ha). Qed.
 Lemma unw_off : off_img (T + t_unwinding).
 Proof. apply T_off. unfold t_unwinding, kThreadObjSize. lia. Qed.
 Lemma zone_facts :
@@ -130,6 +136,8 @@ Lemma ra0_range : 0 <= ra0 < 2 ^ 64. Proof. exact (rdword_range _ _ _ _ Hra0). Q
 Lemma sp_range : 0 <= sp < 2 ^ 64. Proof. apply u64_range. Qed.
 Ltac evals := rewrite ?EaT, ?EaC, ?EaTOP, ?EaNFP, ?EaRA, ?E2, ?E10, ?E11, ?E12, ?E1.
 #[local] Notation msU0 := (mkst regs (Z_to_bv 64 A_UnwindImpl) mem (seg_rom tfibsegs)).
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma REG0_ok : Forall (region_ok tfibsegs E0 m0) UMEM0.
 Proof.
 zone. pose proof nfp0_range as NR. pose proof ra0_range as RR. pose proof Hpc0 as PR. pose proof sp_range as SR.
@@ -193,7 +201,7 @@ rewrite E2, E10, E12, EaT, EaC. rewrite !unsigned_lit_small by (clear - Z1 Z2 Z4
 zoneTC.
 clear - Z1 Z2 Z3 Z4 Z5 Z6 Z7 Z8 Z9 Z10 Z11 Z12 Z13 Z14 Z15 Z16 Z17 Z18 SR TZ CZ.
 numconst. cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
-repeat split; lia.
+repeat split; (clear - Z16 Z13 Z1 Z12 Z11 Z18 Z10 Z15 Z14 Z2 Z17 CZ TZ Z9; lia).
 Qed.
 Lemma FACTS_ok : facts_ok E0 UF0.
 Proof.
@@ -243,6 +251,8 @@ Definition WSK : list (option nat * Z * Z) := WSKX ++ [(Some aQ, 0, 8)].
 Definition wsk_ok (sk : list (option nat * Z * Z)) (rs : smem) : bool :=
 forallb (fun t => existsb (win_eqb t) sk || (snd t <=? snd (fst t))) (windows rs).
 Definition envU (E : env) : Prop := forall k, (k < 35)%nat -> ew E k = ew E0 k.
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma windows_WINQ : forall E rs a, envU E -> wsk_ok WSK rs = true -> in_wrange E rs a -> WINQ (bv_unsigned (ew E aQ)) a.
 Proof.
 intros E rs a HE Hb Hw. zone.
@@ -273,7 +283,8 @@ try (apply win_eqb_eq in Ht; injection Ht as -> -> ->; cbn [fst snd base_val] in
 - rewrite (HE 2%nat ltac:(lia)), E2 in Hr. clear - Hr. lia.
 - rewrite (HE 10%nat ltac:(lia)), E10, unsigned_lit_small in Hr by (clear - Z1 Z14 Z15 Z18 Z4; numconst; lia). clear - Hr. lia.
 - rewrite (HE 10%nat ltac:(lia)), E10, unsigned_lit_small in Hr by (clear - Z1 Z14 Z15 Z18 Z4; numconst; lia). clear - Hr. lia.
-- rewrite (HE 10%nat ltac:(lia)), E10, unsigned_lit_small in Hr by (clear - Z1 Z14 Z15 Z18 Z4; numconst; lia). clear - Hr. numconst. lia.
+- rewrite (HE 10%nat ltac:((clear; lia))), E10, unsigned_lit_small in Hr by
+(clear - Z1 Z14 Z15 Z18 Z4; numconst; (clear - Z1 Z4 Z14 Z15 Z18; lia)). clear - Hr. numconst. lia.
 - unfold aT in Hr. rewrite (HE 32%nat ltac:(lia)) in Hr. change (ew E0 32) with (ew E0 aT) in Hr. rewrite EaT, unsigned_lit_small in Hr by (clear - Z5 Z6; numconst; lia).
 clear - Hr. lia.
 - discriminate Ht.
@@ -352,6 +363,8 @@ rewrite (seg_rom_none_off (T + t_unwinding) unw_off) in A, B.
 destruct (m' (Z_to_bv 64 (T + t_unwinding))) as [b'|]; [|discriminate B].
 destruct (mem (Z_to_bv 64 (T + t_unwinding))) as [b|]; [|discriminate A]. congruence.
 Qed.
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma exit_ok : forall E ms mat acc,
 st_ok tfibsegs E S_X (restrict Hd ms) -> envU E -> INV (ms_mem ms) acc -> bv_unsigned (ew E aZ) = Z.of_nat (length acc) -> acc = TR ->
 SRr tfibsegs W (mkCfg ms (with_vm_backing (m_vm_lazy md) mat md)) UPOST.
@@ -410,6 +423,8 @@ memv HS 3%nat 0%nat; [rewrite THIS; reflexivity | cbn [sv_denot]; rewrite (HEk 1
 | clear - Z1 Z2 Z17 Z18 Z4; numconst; lia].
 Qed.
 Definition LT35 (j : nat) : bool := (j <? 35)%nat.
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma envU_havoc : forall E k ws, envU E -> (35 <= k)%nat -> envU (havoc E k ws).
 Proof. intros E k ws HE Hk n Hn. rewrite ew_havoc_old by lia. exact (HE n Hn). Qed.
 Lemma agree_pd_havoc : forall E k ws, (35 <= k)%nat -> env_agree_pd LT35 PT E (havoc E k ws).
@@ -426,11 +441,12 @@ apply (mem_ok_agree tfibsegs 35 E E'); [split; [exact HEE | exact HED] | vm_comp
 apply (mem_ok_sub tfibsegs E m (ss_mem ss) LFIX Hsub); [vm_compute; reflexivity | exact HM].
 Qed.
 Lemma O1a_disj : forall E z, envU E -> all_disjoint E (R_O1a z) LFIX.
-Proof.
+Proof using Hbot_bp Hbp_hi Hpc0 Hsp_bp Hsplo Hthis_bp Hthis_sp Hthislo LY R10.
 intros E z HE. zone. pose proof sp_range as SR.
 apply all_disjoint_of_extents. unfold LFIX, UCONST, R_O1a, R_S', R_O1b, R_O2', R_C, R_T1, R_T2', lit1, lit4, lit8, atom8, extent_of_region, B_ASAN_INITED_CELL, B_GOT_0X40, B_GOT_OFF_40_VAL, B_PAGESIZECACHED_CELL, B_TSD_KEY_CELL, B_TSD_KEY_INITED_CELL.
 cbn [map app YP09.r_base YP09.r_lo YP09.r_hi base_val].
-rewrite (HE 10%nat ltac:(lia)), (HE 2%nat ltac:(lia)), E2, E10. unfold aC, aT. rewrite (HE 33%nat ltac:(lia)), (HE 32%nat ltac:(lia)).
+rewrite (HE 10%nat ltac:((clear; lia))), (HE 2%nat ltac:((clear; lia))), E2, E10. unfold aC, aT.
+rewrite (HE 33%nat ltac:((clear; lia))), (HE 32%nat ltac:((clear; lia))).
 change (ew E0 33) with (ew E0 aC). change (ew E0 32) with (ew E0 aT). rewrite EaT, EaC.
 rewrite !unsigned_lit_small by (clear - Z1 Z2 Z4 Z5 Z6 Z7 Z8 Z14 Z15 Z17 Z18; numconst; lia).
 clear - Z1 Z2 Z3 Z4 Z5 Z6 Z7 Z8 Z9 Z10 Z11 Z12 Z13 Z14 Z15 Z16 Z17 Z18 SR.
@@ -524,14 +540,16 @@ unfold bv_wrap, bv_modulus. change (2 ^ Z.of_N 64) with (2 ^ 64). rewrite Z.mod_
 clear - Hsz. f_equal. lia.
 Qed.
 Lemma F_disj : forall E z b, envU E -> bv_unsigned (ew E aB) = b -> bp <= b -> b + 16 <= top -> all_disjoint E (R_F aB) (R_O1a z :: LFIX).
-Proof.
+Proof using Hbot_bp Hbp_hi Hpc0 Hsp_bp Hsplo Hthis_bp Hthis_sp Hthislo LY R10.
 intros E z b HE HB Hb1 Hb2. zone. pose proof sp_range as SR.
 apply all_disjoint_of_extents. unfold LFIX, UCONST, R_F, R_O1a, R_S', R_O1b, R_O2', R_C, R_T1, R_T2', lit1, lit4, lit8, atom8, extent_of_region, B_ASAN_INITED_CELL, B_GOT_0X40, B_GOT_OFF_40_VAL, B_PAGESIZECACHED_CELL, B_TSD_KEY_CELL, B_TSD_KEY_INITED_CELL.
 cbn [map app YP09.r_base YP09.r_lo YP09.r_hi base_val]. rewrite HB.
-rewrite (HE 10%nat ltac:(lia)), (HE 2%nat ltac:(lia)), E2, E10. unfold aC, aT. rewrite (HE 33%nat ltac:(lia)), (HE 32%nat ltac:(lia)), EaT', EaC'.
+rewrite (HE 10%nat ltac:((clear; lia))), (HE 2%nat ltac:((clear; lia))), E2, E10. unfold aC, aT.
+rewrite (HE 33%nat ltac:((clear; lia))), (HE 32%nat ltac:((clear; lia))), EaT', EaC'.
 rewrite !unsigned_lit_small by (clear - Z1 Z2 Z4 Z5 Z6 Z7 Z8 Z14 Z15 Z17 Z18; numconst; lia).
 clear - Z1 Z2 Z3 Z4 Z5 Z6 Z7 Z8 Z9 Z10 Z11 Z12 Z13 Z14 Z15 Z16 Z17 Z18 SR Hb1 Hb2.
-numconst. cbn [zall_disjoint]. unfold zdisj. cbn [fst snd]. repeat split; lia.
+numconst. cbn [zall_disjoint]. unfold zdisj. cbn [fst snd]. repeat split;
+(clear - Hb1 Z15 Z13 Z1 Z12 Hb2 Z3 Z11 Z14 Z10; lia).
 Qed.
 Lemma rdword_above : forall (m : word -> option byte) a v,
 (forall x : word, ~ WIN (bv_unsigned x) -> m x = mem x) -> bp - 16 <= a -> a + 8 <= top ->
@@ -619,14 +637,16 @@ replace (b + -8) with (b - 8) by lia. apply (val_mem_of_rdword tfibsegs). apply 
 - cbn [ss_mem]. apply (F_disj E' _ b HE' UB Hb1 Hb2).
 Qed.
 Lemma Fb_disj : forall E z b, envU E -> bv_unsigned (ew E aB) = b -> bp <= b -> b + 16 <= top -> all_disjoint E (R_Fb aB) (R_O1a z :: LFIX).
-Proof.
+Proof using Hbot_bp Hbp_hi Hpc0 Hsp_bp Hsplo Hthis_bp Hthis_sp Hthislo LY R10.
 intros E z b HE HB Hb1 Hb2. zone. pose proof sp_range as SR.
 apply all_disjoint_of_extents. unfold LFIX, UCONST, R_Fb, R_O1a, R_S', R_O1b, R_O2', R_C, R_T1, R_T2', lit1, lit4, lit8, atom8, extent_of_region, B_ASAN_INITED_CELL, B_GOT_0X40, B_GOT_OFF_40_VAL, B_PAGESIZECACHED_CELL, B_TSD_KEY_CELL, B_TSD_KEY_INITED_CELL.
 cbn [map app YP09.r_base YP09.r_lo YP09.r_hi base_val]. rewrite HB.
-rewrite (HE 10%nat ltac:(lia)), (HE 2%nat ltac:(lia)), E2, E10. unfold aC, aT. rewrite (HE 33%nat ltac:(lia)), (HE 32%nat ltac:(lia)), EaT', EaC'.
+rewrite (HE 10%nat ltac:((clear; lia))), (HE 2%nat ltac:((clear; lia))), E2, E10. unfold aC, aT.
+rewrite (HE 33%nat ltac:((clear; lia))), (HE 32%nat ltac:((clear; lia))), EaT', EaC'.
 rewrite !unsigned_lit_small by (clear - Z1 Z2 Z4 Z5 Z6 Z7 Z8 Z14 Z15 Z17 Z18; numconst; lia).
 clear - Z1 Z2 Z3 Z4 Z5 Z6 Z7 Z8 Z9 Z10 Z11 Z12 Z13 Z14 Z15 Z16 Z17 Z18 SR Hb1 Hb2.
-numconst. cbn [zall_disjoint]. unfold zdisj. cbn [fst snd]. repeat split; lia.
+numconst. cbn [zall_disjoint]. unfold zdisj. cbn [fst snd]. repeat split;
+(clear - Hb1 Z15 Z13 Z1 Z12 Hb2 Z3 Z11 Z14 Z10; lia).
 Qed.
 Definition ELB (E : env) (r b sz : Z) (rg : bvmap 5 word) : env :=
 havoc E 35 [Z_to_bv 64 0; Z_to_bv 64 r; Z_to_bv 64 b; Z_to_bv 64 sz; Z_to_bv 64 (this + 16 + 8 * sz); getr rg 16%bv; getr rg 17%bv].
@@ -650,7 +670,7 @@ assert (ERA : ew E' aRA = Z_to_bv 64 r) by reflexivity.
 assert (EB : ew E' aB = Z_to_bv 64 b) by reflexivity. assert (EZ : ew E' aZ = Z_to_bv 64 sz) by reflexivity.
 assert (EQ : ew E' aQ = Z_to_bv 64 (this + 16 + 8 * sz)) by reflexivity.
 assert (THIS : bv_unsigned (ew E' 10) = this).
-{ rewrite (HE' 10%nat ltac:(lia)), E10. apply unsigned_lit_small. clear - Z1 Z14 Z15 Z18 Z4; numconst; lia. }
+{ rewrite (HE' 10%nat ltac:((clear; lia))), E10. apply unsigned_lit_small. clear - Z1 Z14 Z15 Z18 Z4; numconst; lia. }
 assert (UB : bv_unsigned (ew E' aB) = b) by (rewrite EB; apply unsigned_lit_small; clear - Hb1 Hb2 Z1 Z2 Z3 Z4 Z17; numconst; lia).
 split; [| split; [exact HE' | exact EZ]].
 unfold S_LB, LMEMB. rewrite <- Hpc.
@@ -701,20 +721,22 @@ Qed.
 Lemma Q_disj : forall E z b sz, envU E -> bv_unsigned (ew E aB) = b -> bp <= b ->
 bv_unsigned (ew E aQ) = this + 16 + 8 * sz -> 1 <= sz <= 29 ->
 all_disjoint E R_Q (R_F aB :: R_O1a z :: LFIX).
-Proof.
+Proof using Hbot_bp Hbp_hi Hpc0 Hsp_bp Hsplo Hthis_bp Hthis_sp Hthislo LY R10.
 intros E z b sz HE HB Hb1 HQ Hsz. zone. pose proof sp_range as SR.
 apply all_disjoint_of_extents. unfold LFIX, UCONST, R_Q, R_F, R_O1a, R_S', R_O1b, R_O2', R_C, R_T1, R_T2', lit1, lit4, lit8, atom8, extent_of_region, B_ASAN_INITED_CELL, B_GOT_0X40, B_GOT_OFF_40_VAL, B_PAGESIZECACHED_CELL, B_TSD_KEY_CELL, B_TSD_KEY_INITED_CELL.
 cbn [map app YP09.r_base YP09.r_lo YP09.r_hi base_val]. rewrite HB, HQ.
-rewrite (HE 10%nat ltac:(lia)), (HE 2%nat ltac:(lia)), E2, E10. unfold aC, aT. rewrite (HE 33%nat ltac:(lia)), (HE 32%nat ltac:(lia)), EaT', EaC'.
+rewrite (HE 10%nat ltac:((clear; lia))), (HE 2%nat ltac:((clear; lia))), E2, E10. unfold aC, aT.
+rewrite (HE 33%nat ltac:((clear; lia))), (HE 32%nat ltac:((clear; lia))), EaT', EaC'.
 rewrite !unsigned_lit_small by (clear - Z1 Z2 Z4 Z5 Z6 Z7 Z8 Z14 Z15 Z17 Z18; numconst; lia).
 clear - Z1 Z2 Z3 Z4 Z5 Z6 Z7 Z8 Z9 Z10 Z11 Z12 Z13 Z14 Z15 Z16 Z17 Z18 SR Hb1 Hsz.
-numconst. cbn [zall_disjoint]. unfold zdisj. cbn [fst snd]. repeat split; lia.
+numconst. cbn [zall_disjoint]. unfold zdisj. cbn [fst snd]. repeat split;
+(clear - Hb1 Hsz Z15 Z16 Z1 Z14 Z11 Z18 Z10; lia).
 Qed.
 Lemma st_ok_add_Q : forall E ss ms z b sz acc,
 st_ok tfibsegs E ss (restrict Hd ms) -> ss_mem ss = R_F aB :: R_O1a z :: LFIX -> envU E ->
 bv_unsigned (ew E aB) = b -> bp <= b -> bv_unsigned (ew E aQ) = this + 16 + 8 * sz -> 1 <= sz <= 29 -> INV (ms_mem ms) acc ->
 st_ok tfibsegs E (mkSS (ss_pc ss) (ss_regs ss) (R_Q :: ss_mem ss) (ss_resv ss) (ss_facts ss)) (restrict Hd ms).
-Proof.
+Proof using Hbot_bp Hbp_hi Hpc0 Hsp_bp Hsplo Hthis_bp Hthis_sp Hthislo LY P_this R10.
 intros E ss ms z b sz acc HS Hm HE HB Hb1 HQ Hsz HI. zone.
 apply st_ok_add_region; [exact HS | vm_compute; reflexivity | | rewrite Hm; exact (Q_disj E z b sz HE HB Hb1 HQ Hsz)].
 cbn [ms_mem restrict]. unfold region_ok, R_Q. cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi YP09.r_chunks base_val].
@@ -835,6 +857,8 @@ do_exit HS HE INVa THIS 1%nat acc IL2.
 { cbn [sv_denot]. rewrite EZ, Z.add_0_r. reflexivity. }
 symmetry. exact HTR.
 Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma loop_ok : forall rem acc E ms mat,
 st_ok tfibsegs E S_L (restrict Hd ms) -> envU E -> INV (ms_mem ms) acc ->
 bv_unsigned (ew E aZ) = Z.of_nat (length acc) -> bv_unsigned (ew E aQ) = this + 16 + 8 * Z.of_nat (length acc) ->

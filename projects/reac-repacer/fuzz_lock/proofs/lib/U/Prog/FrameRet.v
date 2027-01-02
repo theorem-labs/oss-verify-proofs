@@ -2,45 +2,37 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Copyright 2026 Theorem Labs *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/Prog/LLVMFuzzerTestOneInput_c.v, with its module paths changed; 150 of its 167 lines of code are new or changed and 50 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
 (* The frame step for a fuzz target that returns 0 or -1, stated for fuzz_lock.ubsan: the text of
    lib/Prog/FrameRet.v (frame_ret_hyp of fuzz_lock.plain) at the UBSan image, as the specification of a change to
    the K2 kit; nothing here is proved about the image.
 
    fuzz_lock's LLVMFuzzerTestOneInput (fuzz_lock.c:181-207, 0x12bbc in fuzz_lock.ubsan) returns -1 when the name
    length is 0 (fuzz_lock.c:191-192) or a name byte is NUL, LF, space, tab or CR (fuzz_lock.c:196-197): 0x12d08
-   `addi a0, zero, -1`. The kit's frame takes a return of 0 only: U/Contract.v lib_post_g has
+   `addi a0, zero, -1`. The kit's frame takes a return of 0 only: Contract.v lib_post_g has
    `getr regs' 10 = Z_to_bv 64 0` and `ll_ret l = 0`, U/FrameAPI.v frame_ubsan binds
-   `LIBK LS pl fs K = K (LL 0 fs [])`, and the driver tree U/Reusable/YO09.v run_shape writes the first call's row
+   `LIBK LS pl fs K = K (LL 0 fs [])`, and the driver tree Reusable/YO09.v run_shape writes the first call's row
    line0 = "0\n" after that call and the rows of the later calls, concat (repeat line0 m), at exit (run_tail).
    The driver writes printf("%d\n", r) for each return value r and exits with status 0 when every call
    returned 0 or -1 (docs/running.md, "Exit statuses").
 
    This file states, in the words of U/FrameAPI.v frame_ubsan, the frame the kit change must prove:
-   - lib_post_gr r is U/Contract.v lib_post_g for the return value r: the return register is the leaf's return,
-     ll_ret l, and ll_ret l = r in place of ll_ret l = 0; lib_post_gr_0_iff: lib_post_gr 0 and lib_post_g are
-     equivalent;
-   - lib_contract_gr ret is U/Contract.v lib_contract_g with lib_post_gr (ret pl) in place of lib_post_g, pl the
-     payload: every call on pl returns ret pl, so every row the driver writes for pl is ret_row (ret pl);
-     lib_contract_gr_0_iff: lib_contract_gr (fun _ => 0) and lib_contract_g are equivalent;
    - frame_ret_hyp is U/FrameAPI.v frame_ubsan for any return function ret with values 0 and -1: the shape binds
      LIBK LS pl fs K = K (LL (ret pl) fs []), and each call is given by lib_contract_gr ret. At
      ret = fun _ => 0 the shape premise is frame_ubsan's by conversion, frame_ret_call_0_iff shows the call
      premise equivalent to frame_ubsan's, and every other conjunct is frame_ubsan's word for word;
-   - the driver rows: ret_row r is printf("%d\n", r) for r in {0, -1} (ret_row_0: it is line0 for 0), and
-     run_shape_r is U/Reusable/YO09.v run_shape with the row ret_row (ll_ret l) in place of line0, after the first
-     call and at exit (run_tail_r); run_shape_r_0: the two agree when every return is 0. The proof of
-     frame_ret_hyp walks the driver against run_shape_r.
+   - the driver rows: ret_row r is printf("%d\n", r) for r in {0, -1}. The proof
+     of frame_ret_hyp walks the driver against run_shape_r.
    The halting statement of fuzz_lock's UBSan build is concluded from frame_ret_hyp, as a hypothesis, in
    U/Prog/Statement.v and U/Prog/LLVMFuzzerTestOneInput_halts.v. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import Contract Img0 FrameAPI.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib Require Import Contract. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import Img0 FrameAPI.
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Lib Require Mem.
 From OSSVerify.reac_repacer.fuzz_lock Require Statements.
 Import ListNotations.
@@ -54,7 +46,6 @@ Context {SH : sink_head} {SK : sink_syms}.
 Let segs := ms_segs B.
 Let MR := aa_MR API.
 
-(* U/Contract.v lib_post_g, with a0 = ll_ret l and ll_ret l = r *)
 Definition lib_post_gr (r : Z) (G : list (Z * Z)) (stk : Z) (L : layout) (A : astate) (regs : bvmap 5 word)
     (mem : word -> option byte) (md : Model) (p n : Z) (b : sbound) (l : lleaf)
     (L' : layout) (A' : astate) (regs' : bvmap 5 word) (mem' : word -> option byte) (md' : Model) : Prop :=
@@ -78,7 +69,6 @@ Definition lib_post_gr (r : Z) (G : list (Z * Z)) (stk : Z) (L : layout) (A : as
   res_ok_slots A' (lib_delta n b) /\
   (forall i, 0 <= i < n -> mbyte segs mem' (p + i) = mbyte segs mem (p + i)).
 
-(* U/Contract.v lib_contract_g, with lib_post_gr (ret pl) *)
 Definition lib_contract_gr (ret : list byte -> Z) (G R : list (Z * Z)) (GI : nat -> (word -> option byte) -> Prop)
     (j : nat) (pc ra empty stk : Z) : Prop :=
   forall L A regs mem md p n pl b (K : lleaf -> TSet),
@@ -108,7 +98,6 @@ Proof.
   rewrite H14. exact H5.
 Qed.
 
-(* every function that meets U/Contract.v lib_contract_g meets lib_contract_gr for the return 0 *)
 Lemma lib_contract_gr_of_g : forall G R GI j pc ra empty stk,
   lib_contract_g B API G R GI j pc ra empty stk -> lib_contract_gr (fun _ => 0) G R GI j pc ra empty stk.
 Proof.
@@ -138,7 +127,6 @@ Proof.
   intros. split; [apply lib_post_g_of_gr0 | apply lib_post_gr_of_g].
 Qed.
 
-(* every function that meets lib_contract_gr for the return 0 meets U/Contract.v lib_contract_g *)
 Lemma lib_contract_g_of_gr0 : forall G R GI j pc ra empty stk,
   lib_contract_gr (fun _ => 0) G R GI j pc ra empty stk -> lib_contract_g B API G R GI j pc ra empty stk.
 Proof.
@@ -169,8 +157,6 @@ Proof. reflexivity. Qed.
 Section D.
 Context {LS : lib_shape}.
 
-(* U/Reusable/YO09.v run_tail and run_shape, with the row of the leaf's return in place of line0: the driver tree
-   the proof of frame_ret_hyp walks, for one to four calls of the fuzz target on the payload pl. *)
 Definition run_tail_r (row : list byte) (m : nat) (fs : Fs) : TSet :=
   match m with O => ex 0 fs | S _ => wr ch_stdout (concat (repeat row m)) (ex 0 fs) end.
 

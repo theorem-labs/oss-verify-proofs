@@ -39,6 +39,7 @@
    headroom, YGcfInstReallocKKeep.arealloc_realizes_cf_k_keep), AMALLOC (fuzz_malloc's wrapper row, the keep form
    YGcfMallocComposeKeep.amalloc_realizes_cf_keep), and AF passed as VrdTop's AFREE as it is, with AU.
    No numeral in this file. *)
+(* Modified by Theorem Labs, 2026-12: four commands that only wrote text are taken out. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -180,7 +181,3 @@ Set Printing Implicit. Unset Printing Notations.
 Check pj_parse_holds_A.
 Check pj_parse_holds_A_tpv.
 Unset Printing Implicit. Set Printing Notations.
-Print Assumptions pj_parse_holds_A.
-Print Assumptions pj_parse_holds_A_tpv.
-Print Assumptions PjParseA_vac.pjz_vac_univ_A.
-Print Assumptions PjParseA_vac.pjz_vac_cw_A.

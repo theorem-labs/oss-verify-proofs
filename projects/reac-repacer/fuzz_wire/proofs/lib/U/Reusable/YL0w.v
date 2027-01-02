@@ -3,19 +3,22 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YL0w.v, with its module paths, addresses and numbers changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the CONFIG_RSEQ-sized auxiliary vector; the launch's ProcInput, mmap base and entry draw; binary addresses; the launch's string area with the exec file name). *)
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YK0k and 5 other modules in place of removed files with the same code; Reusable.YK0h and 13 other modules in place of removed files that only loaded them; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder; other cited places in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 2 comments reworded. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import
-YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0k YK0n YP0n.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import
-YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0f YP04.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YO05 YO00.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0k YK0n
+  YP0m YP0e YP09 YP02 YP0l YP0k YP08 YO05 YO00.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YP0n YP06 YP03 YP0f YP04.
 From OSSVerify.reac_repacer.fuzz_wire.images Require Import Ubsan.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YN3v YH00 YH01 YH03 YN3e YN35 YN3f YN3g YN34 YN3i YN3b YL0v YL0k YL0p.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YM05.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YM05.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
@@ -32,7 +35,7 @@ Variable tid : word.
 Variable rnd : EntryDraw.
 Hypothesis Hsp : valid_sp sp.
 (* The layout facts are now stated over [in_argv inp] rather than over a free [argv]
-   (YP08.v:494), so the two-element argv this section is about arrives as an EQUATION and
+   ([Hva] of common/Reusable/YP08.v), so the two-element argv this section is about arrives as an EQUATION and
    the facts below are rewritten with it. *)
 Hypothesis Hargv : in_argv inp = [a0; path].
 Hypothesis Hva : valid_argv (in_argv inp).
@@ -43,6 +46,8 @@ Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp.
 Hypothesis Hvi : valid_input inp.
 #[local] Notation envp := (in_envp inp).
 #[local] Notation efn := (in_execfn inp).
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem src0_open_failed : forall regs mem model (e : Z),
 0 < e < 4096 ->
 m_halted model = None -> m_vm_lazy model = [] ->
@@ -59,9 +64,9 @@ intros regs mem model e He Hh Hlz Hfd2 Hregs Hmem HG HR.
 unfold runs_main in HR; rewrite Hargv in HR.
 unfold diag, wr, ex, ch_stderr. rewrite msg_cannot_open_eq.
 assert (Hal : (2 <= length (in_argv inp))%nat) by (rewrite Hargv; cbn; lia).
-(* [YP08.layout_facts]'s fourth conjunct is now [z_rand + 16 <= z_strs] (YP08.v:757) and no
+(* [YP08.layout_facts]'s fourth conjunct is now [z_rand + 16 <= z_strs] (common/Reusable/YP08.v) and no
    longer [< 2^63]; conjuncts 6 and 7 carry it on to [ztop <= SP_HI], and [SP_HI] is
-   0x800000000000 = 2^47 (YP08.v:311), so the [unfold] below still hands [lia] a literal
+   0x800000000000 = 2^47 (common/Reusable/YP08.v), so the [unfold] below still hands [lia] a literal
    power-of-two ceiling for every atom in this proof. *)
 pose proof (LF inp mbase sp brk rnd Hsp Hva Hve Hvl Hlau) as L.
 (* Donor YL0v.v:305-307 discharges the over-read ceiling from [STE] with [LF]/[ZAB]. *)

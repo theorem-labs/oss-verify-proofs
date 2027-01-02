@@ -189,7 +189,7 @@ Hypothesis HROM_G : forall a, in_rom segs a -> ~ inG G_fr a.
 Hypothesis ROM_PIN : forall a, in_rom segs a -> Exists (in_zr a) (as_owned_static B) -> rom_pinned segs B a.
 (* discharged by zz_ROMPIN B TS, a working branch
    lib/A/W_LLVMFuzzerTestOneInput_addI.v:131 *)
-(* ---- op_add's own G (W_op_add.v:166-169, FREE-W8.md (sha256 b75e6b922a31; internal record)), and the one conjunct of gx_prog at it that is not a fact of the
+(* ---- op_add's own G (W_op_add.v:166-169, a working note, not in this delivery (sha256 b75e6b922a31; internal record)), and the one conjunct of gx_prog at it that is not a fact of the
    image: the shadow of its globals is readable in every allocator state ---- *)
 Definition G_oa : list (Z * Z) := [(rg_s fr_globals, 384); (A_NFD, 4)] ++ RA_G fr_globals.
 Hypothesis SHV_oa : forall ly S (W : world segs) mem md a n, AR segs B ly S W mem md -> 0 < n ->

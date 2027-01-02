@@ -1,0 +1,160 @@
+schema: oss-verify-proofs build record v1
+entry_point:
+  project: ada-url
+  harness: unicode
+  function: LLVMFuzzerTestOneInput
+  records:
+  - projects/ada-url/project.yaml
+  - projects/ada-url/unicode/harness.yaml
+upstream:
+  name: ada-url
+  repository: https://github.com/ada-url/ada
+  commit: e67544784e8df244a7d999f7423bc8680b9ccdca
+  licence: Apache-2.0 OR MIT
+  patch_count: 0
+  licence_evidence: LICENSE-APACHE (the Apache License 2.0 text) and LICENSE-MIT (the MIT text), with README.md's License
+    section ("This code is made available under the Apache License 2.0 as well as the MIT license."), at e6754478
+oss_fuzz:
+  repository: https://github.com/google/oss-fuzz
+  path: projects/ada-url
+  commit: bd2ce21991a94a362b92fb1bf25f86d5a1a60842
+harness:
+  origin: upstream
+  source:
+    files:
+    - source/unicode.cc
+    from:
+      repository: https://github.com/ada-url/ada
+      commit: e67544784e8df244a7d999f7423bc8680b9ccdca
+      path: fuzz/unicode.cc
+    modified: false
+    licence: NOASSERTION
+port:
+  repository: theorem-labs/oss-verify
+  commit: 010be1d8e98ed9e3e973f8ce8c05e0c7aee9e295
+  path: projects/ada-url
+  tools:
+    commit: ebc7b7f23463ea90c7cae01e0afb0143db7ff06d
+    paths:
+    - src/
+    - seeds/
+    - infra/
+    built: b16966606f21261a398404e3fb2701d35405f479
+    how: 'the build ran oss-verify''s main''s src/, seeds/ and infra/ at this commit on projects/ada-url/ at the commit this
+      record names: tools/enroll/port-commit makes the commit built (oss_verifier.commit in port/manifest.yaml) of the two'
+  asset:
+    file: ada-url-port.tar.zst
+    bytes: 910221
+    sha256: f20873e49b73d8539c9510b3c1ae4d589a9176317c47c24afdb4c57c63f4088c
+  files: port/projects/ada-url/ (the port's files for the project at the commit, less its seed corpora and other binary or
+    derived files, which the port archive carries) and port/manifest.yaml (the manifest of PYTHONPATH=src python3 -P -m oss_verify
+    check --twice, less its host keys)
+  patches: []
+  build_system: build.sh (clang++; each fuzz target is compiled as one translation unit that includes the library's sources,
+    and ada's CMake build is not used)
+  how_to_rebuild: 'as docs/reproducing.md: unpack ada-url-port.tar.zst and, from it, run PYTHONPATH=src python3 -P -m oss_verify
+    check --no-shell --lock <projects/ada-url/unicode/harness.yaml of this repository> ada-url; it builds ada-url at the commit
+    the lock names, on the builder image project.yaml names, and compares each binary'
+toolchain:
+  clang: 20.1.8
+  builder_image: ghcr.io/theorem-labs/oss-fuzz-theorems-toolchain@sha256:6a6b4816865c7ec61801ae0fcab6d9c81a599ffcb20616576a9c668abd8b0a7b
+  images:
+  - ghcr.io/theorem-labs/oss-fuzz-theorems-toolchain@sha256:6a6b4816865c7ec61801ae0fcab6d9c81a599ffcb20616576a9c668abd8b0a7b
+  static_asan:
+    repository: https://github.com/theorem-labs/static-asan
+    commit: b05061352064fa2be1813ac5429149f3de5f057d
+    note: the builder image's static AddressSanitizer, as in the rc.2 records
+binaries:
+- build: plain
+  file: unicode.plain
+  bytes: 657456
+  sha256: 6db906cb593eff8d83849e5fdf42021783aa13e82f2b9204ff3e1b764b731c41
+- build: ubsan
+  file: unicode.ubsan
+  bytes: 718064
+  sha256: d45c2d0d3c3b131d004bfe3297af3c19487859bb41ecc855df029afa6781925f
+- build: asan
+  file: unicode.asan
+  bytes: 1533752
+  sha256: 87cb7358cd39a10e9209cde7f3a07eb9ad8ae6686f43ee762998a4cc06f077ba
+- build: asan-ubsan
+  file: unicode.asan-ubsan
+  bytes: 1596152
+  sha256: ad01080ebe0e0254686e88fb9809ea70bd1ed9c0ef24ee423a2f9f429f251d7a
+binary_asset:
+  file: ada-url-bin.tar.zst
+  bytes: 3611128
+  sha256: 4c9a31c2f6007147e91e44f4486079b565991b87d4e4381fffd8dcb57fe1b5ab
+source_asset:
+  src:
+    file: ada-url-src.tar.zst
+    bytes: 437443
+    sha256: 20a3144496baf03ac11422750be79ce331533e97e57438dacda31e87421fc872
+  src_manifest:
+    file: ada-url-src.MANIFEST.tsv
+    bytes: 5516
+    sha256: b5b918b8839d2779e9ed5bf10ef458b959d2b3424de99089962389c950703441
+rebuild:
+- 'the port''s projects/ada-url/ at 010be1d8 with src/, seeds/ and infra/ of oss-verify''s main at ebc7b7f2 (the commit b1696660
+  port-commit makes of them; oss_verifier.modified: false), PYTHONPATH=src python3 -P -m oss_verify check --twice ada-url
+  on the builder image: all 36 binaries of the 9 harnesses identical in the second build (port/manifest.yaml, rebuild.result
+  identical), with these SHA-256s'
+- ada-url-bin.tar.zst and the source assets packed by tools/enroll/assets.py from those files; every member of ada-url-src.tar.zst
+  is a git blob of an upstream tree its MANIFEST names
+- 'each build''s uninstrumented list in projects/ada-url/unicode/harness.yaml is the base''s, carried from that file at a
+  commit the public repository does not hold, because every build''s SHA-256 equals the one the base pins: the lists the port''s
+  PYTHONPATH=src python3 -P -m oss_verify check --twice made for this build are in port/manifest.yaml'
+licence:
+  components:
+  - component: ada-url
+    files: src/ada.cpp and the src/*.cpp files it includes (checkers, unicode, unicode_percent_encode, serializers, implementation,
+      helpers, url, parser, url_components, url_aggregator, url_pattern, url_pattern_helpers, url_pattern_regex without its
+      std::regex provider, ada_c, and ada_idna), include/ada.h with the headers of include/ada/ and include/ada_c.h, all compiled
+      into the fuzz target, and the fuzz target
+    licence: Apache-2.0 OR MIT
+    evidence: LICENSE-APACHE (the Apache License 2.0 text) and LICENSE-MIT (the MIT text), with README.md's License section
+      ("This code is made available under the Apache License 2.0 as well as the MIT license."), at e6754478
+    texts:
+    - LICENSES/ada-url-LICENSE-APACHE
+    - LICENSES/ada-url-LICENSE-MIT
+  - component: musl libc (static)
+    files: '-'
+    licence: MIT
+    evidence: musl COPYRIGHT; linked in every build
+    texts:
+    - LICENSES/musl-COPYRIGHT
+  - component: 'LLVM runtimes: compiler-rt builtins and libunwind; in ASan builds the sanitizer runtime; libc++ and libc++abi
+      in every build'
+    files: '-'
+    licence: Apache-2.0 WITH LLVM-exception
+    evidence: LICENSE.TXT of compiler-rt, libunwind, libc++ and libc++abi at llvmorg-20.1.8 (87f0227c), as in the rc.2 records;
+      libc++ and libc++abi where a build's link took a member of the toolchain image's libc++.a compiled from libcxx/src/
+      or libcxxabi/src/
+    texts:
+    - LICENSES/llvm-compiler-rt-LICENSE.TXT
+    - LICENSES/llvm-libunwind-LICENSE.TXT
+    - LICENSES/llvm-libcxx-LICENSE.TXT
+    - LICENSES/llvm-libcxxabi-LICENSE.TXT
+  - component: static-asan patches compiled into the ASan runtime and musl
+    files: '-'
+    licence: MIT
+    evidence: LICENSE of theorem-labs/static-asan at b0506135 (MIT for Theorem Labs work; the LLVM and musl code it patches
+      keeps its own licence)
+    texts:
+    - LICENSES/static-asan-LICENSE
+  - component: 'the OSS Verify port''s driver (infra/base-builder/driver/: cli.c, adapter.c and the headers they include,
+      and the seals wrap_getenv.c, wrap_mkstemp.c and wrap_getpid.c), linked into every build'
+    files: '-'
+    licence: MIT OR Apache-2.0
+    evidence: the SPDX-License-Identifier line of each of those files at theorem-labs/oss-verify ebc7b7f
+    texts:
+    - LICENSES/oss-verify-MIT.txt
+    - LICENSES/oss-verify-LICENSE
+  not_in_binaries: []
+  source_bundle:
+  - file: ada-url-src.tar.zst
+    sha256: 20a3144496baf03ac11422750be79ce331533e97e57438dacda31e87421fc872
+  - file: ada-url-src.MANIFEST.tsv
+    sha256: b5b918b8839d2779e9ed5bf10ef458b959d2b3424de99089962389c950703441
+  - file: ada-url-port.tar.zst
+    sha256: f20873e49b73d8539c9510b3c1ae4d589a9176317c47c24afdb4c57c63f4088c

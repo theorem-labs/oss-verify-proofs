@@ -725,12 +725,19 @@ Section PairClean.
   Qed.
 
   (* openat (56): Checks/Sys/Fs/Open.v:507-513 and the bodies at :110-481; the effect is a
-     return and the pathname copy-in only. *)
+     return and the pathname copy-in only.  An accepted call is an accepted body
+     ([check_copyins_after_ok_iff]), so the copy-in list goes before the walk, and the walk
+     splits the answer of [read_cstr] as a variable.  Both hold a recursion on
+     [path_max] = 4096; left in [H], they make [Qed] slow. *)
   Lemma pcn_openat : forall i dirfd pathp flags eff m m' evs,
     check_openat i dirfd pathp flags eff m = CheckOk m' evs -> pc_nm i m eff m'.
   Proof.
-    intros i dirfd pathp flags [ret ws zs us cs ci] m m' evs H.
-    cbv beta iota zeta delta [check_openat Open.check_openat_body Open.check_openat_resolved
+    intros i dirfd pathp flags [ret ws zs us cs ci] m m' evs H. unfold check_openat in H.
+    destruct (negb (modeled_open_flags flags)); [discriminate H |]. cbv zeta in H.
+    apply (proj1 (check_copyins_after_ok_iff _ _ _ _ _)) in H. destruct H as [_ H].
+    unfold Open.check_openat_body in H.
+    revert H. generalize (read_cstr (in_mem i) pathp). intros r H.
+    cbv beta iota zeta delta [Open.check_openat_resolved
       Open.check_openat_sep Open.check_openat_localtime Open.check_openat_devnull
       Open.check_open_devnull Open.check_openat_urandom Open.check_open_urandom
       Open.check_openat_procfd Open.check_openat_tmp Open.check_openat_read

@@ -438,7 +438,7 @@ destruct (mrestrict H' m' (Z_to_bv 64 z)) as [b'|] eqn:Mb'; [discriminate|].
 rewrite Hr in E2. discriminate.
 Qed.
 
-(* ---- (3) the entry state of a function whose prologue is `addi sp, sp, -f` (port-fm FMW_K.v:36-68 over afn_pre_x) ---- *)
+(* ---- (3) the entry state of a function whose prologue is `addi sp, sp, -f` (a Theorem Labs lane FMW_K.v:36-68 over afn_pre_x) ---- *)
 Definition smak_fstk (f : Z) : YP09.region := YP09.mkRegion (Some 2%nat) (- f) 0 (- f) 0 [].
 Definition smak_facts : facts := mkFacts [(2%nat, mkAF (2 ^ 46) (2 ^ 47) 4)] [] [].
 Definition smak_ss0 (pc f : Z) : sstate := mkSS pc sr_atoms [smak_fstk f] None smak_facts.
@@ -487,7 +487,7 @@ Qed.
 End e.
 
 
-(* ---- the alloc.c ledger across memory that agrees below YM05.alloc_ceiling (port-fm FMW_K.v:103-117 fm_glob_below, over
+(* ---- the alloc.c ledger across memory that agrees below YM05.alloc_ceiling (a Theorem Labs lane FMW_K.v:103-117 fm_glob_below, over
    PRH_Base's prh_ledger at image A's PrhImg prh_img_A): the statics are image bytes, every harness head lies in a live
    allocator block, and both are below YM05.alloc_ceiling (AR_laws_x's blocks law) ---- *)
 Section l. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {cp : CfParams}.

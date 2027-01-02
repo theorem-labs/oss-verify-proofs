@@ -2,8 +2,15 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGjo.v (file sha256 73004c015aa5) onto omx-clap-core/fuzz_preset's asan-ubsan image (unstripped fuzz_preset.asan-ubsan, sha256 3b5e1a099b53); module paths changed; its 15 image addresses moved by code-verified function pairs (17 port_addr_check 16f8a030c869 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py); no other numeral changed. *)
-(* Modified by Theorem Labs, 2026-10-29: c-asan's c5 change to this file, (file sha256 73004c015aa5) -> (file sha256 c9b2a7e2d70b), applied by a 3-way merge; no numeral of the changed lines names an image address. *)
+(* Modified by Theorem Labs, 2026-10-29: a Theorem Labs lane's c5 change to this file, (file sha256 73004c015aa5) -> (file sha256 c9b2a7e2d70b), applied by a 3-way merge; no numeral of the changed lines names an image address. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in four places the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same; two lemmas name the hypotheses of their section that they take, so that their arguments stay the
+   same; the tactic off_by tries off_T, the lemma that mostly fits, first and with only the facts that it needs; slow
+   calls of lia get only the facts that they need. *)
+(* Modified by Theorem Labs, 2026-12: settings of lia that change no proof removed; comments on settings of lia say why
+   the lemmas below keep section hypotheses. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -72,6 +79,8 @@ Variables (W : world tfibsegs) (ly : alayout).
 Variables (regs0 : bvmap 5 word) (mem0 : word -> option byte) (md0 : Model) (n : Z) (tr : list Z).
 Variables (idx res j0 j1 j2 j3 j4 j5 j6 j7 j8 j9 i1 i2 i3 : Z).
 Variable mb : Z.
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Let sp0 : Z := bv_unsigned (getr regs0 2).
 Let SOv : Z := bv_unsigned (getr regs0 13).
 Let BPv : Z := bv_unsigned (getr regs0 12).
@@ -213,7 +222,9 @@ Local Abbreviation off_NB := (@AGjm.off_NB _ ly LY IMG).
 Local Abbreviation off_SB := (@AGjm.off_SB _ ly LY IMG).
 Local Abbreviation off_shadow := (@AGjm.off_shadow ly regs0 tr idx res mb Htrlen Hidx).
 Ltac off_by tac :=
-first [ apply off_img_high; tac | apply off_T; tac | apply off_C; tac | apply off_Q; tac | apply off_NB; tac | apply off_SB; tac
+first [ apply off_T; match goal with H : _ <= _ < _ |- _ => clear - H end; unfold kThreadObjSize; lia
+| apply off_img_high; tac | apply off_T; tac | apply off_C; tac | apply off_Q; tac | apply off_NB; tac | apply off_SB;
+tac
 | apply map_off_img; tac | apply off_shadow; tac
 | unfold off_img; unfold TFIB_IMG_LO; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; tac ].
 Local Abbreviation DZONE := (@AGjm.DZONE ly).
@@ -463,7 +474,7 @@ pose proof map_facts as (M1 & M2 & _). pose proof map_zoneN as MZ. pose proof si
 unfold in_win in Hx. cbn [In] in Ht.
 ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, ASAN_CEIL, kPtrArrayResv, kMaxNumChunks, SEC_NMAX, sHAV, aQS, aMAP in *.
 clear - HE Hx Ht F9 F10 M1 M2 Z8 HI NR MZ.
-destruct Ht as [<-|[<-|[]]]; cbn [fst snd base_val] in Hx; rewrite HE in Hx by zlia.
+destruct Ht as [<-|[<-|[]]]; cbn [fst snd base_val] in Hx; rewrite HE in Hx by (clear; zlia).
 + rewrite EaQS in Hx. unfold w64 in Hx. unfold QSv in *. rewrite unsigned_lit_small in Hx by zlia. left. zlia.
 + rewrite EaMAP in Hx. unfold w64 in Hx. rewrite unsigned_lit_small in Hx by zlia. right. zlia.
 Qed.
@@ -497,7 +508,10 @@ pose proof map_facts as (M1 & M2 & _ & _ & _ & _ & _ & _ & _ & _ & _ & SM1 & SM2
 pose proof Hidx as HI. pose proof Nrange as NR. pose proof BSLv_range as HB. pose proof (lo_top ly LY) as (_ & _ & _ & _ & _ & _ & T7). pose proof (lo_stk_ceil ly LY) as SC.
 destruct Hsp as (S1 & _ & S3 & _). destruct Hmap_apart as (MT & _ & _ & MQ & _). unfold zdisjoint in MT, MQ. cbn [fst snd] in MT, MQ.
 clear - Ha Hw F1 F2 F9 F10 M1 M2 SM1 SM2 Z8 HI NR HB T7 SC S1 S3 MT MQ MZ Hinst.
-ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, WIN1S, WIN1P, WINT, WINI, QSv, kHighMemBeg, kHighShadowBeg, kHighShadowEnd, ASAN_CEIL, kThreadObjSize, kPtrArrayResv, kMaxNumChunks, SEC_NMAX, AFSTACK, t_unwinding, o_sec_reserved, o_sec_sorted, o_sec_stats, o_sec_mutex, o_comb_stats in *. unfold T, Qb in *. zlia.
+ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, WIN1S, WIN1P, WINT, WINI, QSv, kHighMemBeg, kHighShadowBeg,
+kHighShadowEnd, ASAN_CEIL, kThreadObjSize, kPtrArrayResv, kMaxNumChunks, SEC_NMAX, AFSTACK, t_unwinding, o_sec_reserved,
+o_sec_sorted, o_sec_stats, o_sec_mutex, o_comb_stats in *. unfold T, Qb in *.
+clear - Hinst Ha Hw F1 F9 MZ HI HB SC S1 MT MQ; zlia.
 Qed.
 Lemma runs_not_stack : forall a, (mb + 6144 <= a < mb + MSv) \/ (SMv <= a < SMv + MSv / 8) -> ~ (sp0 - AFSTACK <= a < sp0).
 Proof.
@@ -533,7 +547,7 @@ let lo := fst (fst r) in let hi := snd (fst r) in let v := snd r in
 Definition cut (d e : Z) (sh : list (Z * Z * Z)) : list (Z * Z * Z) := flat_map (cut1 d e) sh.
 Lemma cut_sound : forall m m' d e sh,
 (forall a, 0 <= a < 2 ^ 64 -> ~ (d <= a < e) -> m' (w64 a) = m (w64 a)) -> Forall run_ok sh -> Forall (brun m) sh -> Forall (brun m') (cut d e sh).
-Proof.
+Proof using DPOST Hidx Hinst Hmap Hres Htrlen Nrange S ly mem0.
 intros m m' d e sh FR OK H. pose proof map_facts as (M1 & M2 & _ & _ & _ & _ & _ & _ & _ & _ & _ & SM1 & SM2 & _). pose proof map_zoneN as MZ.
 unfold cut. apply Forall_flat_map. apply Forall_forall. intros r Hr.
 pose proof (proj1 (Forall_forall _ _) H r Hr) as BR. pose proof (proj1 (Forall_forall _ _) OK r Hr) as RO. unfold run_ok in RO.
@@ -541,18 +555,24 @@ unfold cut1. destruct r as [[lo hi] v]. cbn [fst snd] in *.
 assert (A64 : forall a, lo <= a < hi -> 0 <= a < 2 ^ 64) by (intros a Ha; clear - Ha RO M1 M2 SM1 SM2 MZ; ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, kHighShadowBeg, kHighShadowEnd, ASAN_CEIL in *; zlia).
 clear M1 M2 SM1 SM2 RO. apply Forall_app. split.
 - destruct (lo <? d) eqn:E1; [|apply Forall_nil]. apply Z.ltb_lt in E1. apply Forall_cons; [|apply Forall_nil].
-intros a Ha. cbn [fst snd] in Ha. rewrite FR by (try apply A64; zlia). apply BR. cbn [fst snd]. zlia.
+intros a Ha. cbn [fst snd] in Ha. rewrite FR by (try apply A64; (clear - Ha; zlia)). apply BR. cbn [fst snd].
+clear - Ha; zlia.
 - destruct (e <? hi) eqn:E2; [|apply Forall_nil]. apply Z.ltb_lt in E2. apply Forall_cons; [|apply Forall_nil].
-intros a Ha. cbn [fst snd] in Ha. rewrite FR by (try apply A64; zlia). apply BR. cbn [fst snd]. zlia.
+intros a Ha. cbn [fst snd] in Ha. rewrite FR by (try apply A64; (clear - Ha; zlia)). apply BR. cbn [fst snd].
+clear - Ha; zlia.
 Qed.
 Lemma cut_ok : forall d e sh, Forall run_ok sh -> Forall run_ok (cut d e sh).
-Proof.
+Proof using DPOST Hidx Hinst Hres Htrlen S ly mem0.
 clearP. intros d e sh H. unfold cut. apply Forall_flat_map. apply Forall_forall. intros r Hr.
 pose proof (proj1 (Forall_forall _ _) H r Hr) as OK. unfold cut1, run_ok in *. destruct r as [[lo hi] v]. cbn [fst snd] in *.
 apply Forall_app. split.
-- destruct (lo <? d) eqn:E1; [|apply Forall_nil]. apply Z.ltb_lt in E1. apply Forall_cons; [cbn [fst snd]; zlia | apply Forall_nil].
-- destruct (e <? hi) eqn:E2; [|apply Forall_nil]. apply Z.ltb_lt in E2. apply Forall_cons; [cbn [fst snd]; zlia | apply Forall_nil].
+- destruct (lo <? d) eqn:E1; [|apply Forall_nil]. apply Z.ltb_lt in E1.
+apply Forall_cons; [cbn [fst snd]; (clear - OK; zlia) | apply Forall_nil].
+- destruct (e <? hi) eqn:E2; [|apply Forall_nil]. apply Z.ltb_lt in E2.
+apply Forall_cons; [cbn [fst snd]; (clear - OK; zlia) | apply Forall_nil].
 Qed.
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma at_S_memsetS : forall (Wy : world tfibsegs) md X sh ss W' c' (k : nat) (ed el : sv) (d len vb retpc : Z),
 at_S Wy md X (PS Wy sh) ss W' c' -> ss_resv ss = None -> ss_pc ss = tfib_A_musl_memset -> (sHAV <= k)%nat ->
 ss_atoms_lt k ss = true -> no_cdata (ss_mem ss) = true ->
@@ -576,7 +596,8 @@ eapply (SRr_mono tfibsegs W' c' _ _
 Hlen (proj1 Hd) (proj2 Hd) Hrpc Hrpc' Hvb _ HEXT H64 _)).
 { intros W2 c2 _ HA. eapply at_S_weaken; [exact HA | intros a [Ha|Ha]; [exact Ha | exact (HX a Ha)] | intros m Hm; exact Hm]. }
 Unshelve.
-- intros m MEQ (HB & HM & HSH & HRs) a Ha. destruct Hplace as [[P1 P2]|[P1 P2]]; [apply HM; zlia | apply HSH; zlia].
+- intros m MEQ (HB & HM & HSH & HRs) a Ha. destruct Hplace as [[P1 P2]|[P1 P2]];
+[apply HM; (clear - P1 P2 Ha; zlia) | apply HSH; (clear - P1 P2 Ha; zlia)].
 - intros m m' MEQ (HB & HM & HSH & HRs) FR FILL.
 assert (FR' : forall a, 0 <= a < 2 ^ 64 -> ~ (d <= a < d + len) -> m' (w64 a) = m (w64 a)).
 { intros a Ha Hna. apply FR. unfold w64. rewrite unsigned_lit_small by exact Ha. exact Hna. }
@@ -587,7 +608,8 @@ assert (RP : forall a, (mb + 6144 <= a < mb + MSv) \/ (SMv <= a < SMv + MSv / 8)
 assert (A64 : 0 <= a < 2 ^ 64) by (clear - Hrng M1 M2 SM1 SM2 MZ; ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, kHighShadowBeg, kHighShadowEnd, ASAN_CEIL in *; zlia).
 destruct (Z_lt_le_dec a d) as [L|GE].
 - exists b. exact (eq_trans (FR' a A64 ltac:(zlia)) Hb).
-- destruct (Z_lt_le_dec a (d + len)) as [L2|GE2]; [exists (Z_to_bv 8 vb); exact (FILL' a ltac:(zlia)) | exists b; exact (eq_trans (FR' a A64 ltac:(zlia)) Hb)]. }
+- destruct (Z_lt_le_dec a (d + len)) as [L2|GE2]; [exists (Z_to_bv 8 vb); exact (FILL' a ltac:((clear - GE L2; zlia))) |
+exists b; exact (eq_trans (FR' a A64 ltac:((clear - GE2; zlia))) Hb)]. }
 split; [|split; [|split]].
 + intros i Hi. eapply val_mem_frame; [|exact (HB i Hi)]. intros kk Hkk. pose proof tr_length as LEN.
 pose proof (lo_top ly LY) as (_ & _ & _ & T4 & _ & _ & _). pose proof Hbp as (B1 & B2 & _). pose proof (u64_range (getr regs0 12)) as U12.
@@ -642,33 +664,42 @@ destruct Hsp as (S1 & _ & S3 & _). destruct Hmap_apart as (MT & MC & _ & MQ & _ 
 pose proof (u64_range (getr regs0 2)) as U2.
 destruct (skel_cases pb b lo hi wlo whi Hs) as [(-> & A1 & A2)|[(-> & A1 & A2)|[(-> & A1 & A2)|[(-> & A1 & A2)|[(-> & A1 & A2)|[(-> & A1 & A2)|[(-> & A1 & A2)|[(-> & A1 & A2)|[(-> & A1 & A2)|(Epb & -> & A1 & A2)]]]]]]]]]; cbn [base_val].
 - clear - Hplace A1 A2 M1 SM1 MZ. unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, kHighShadowBeg in *. zlia.
-- rewrite (HE 2%nat ltac:(unfold sHAV; zlia)), E2. pose proof (runs_not_stack) as RS.
+- rewrite (HE 2%nat ltac:(unfold sHAV; (clear; zlia))), E2. pose proof (runs_not_stack) as RS.
 destruct Hplace as [[P1 P2]|[P1 P2]].
 + clear - P1 P2 A1 A2 MS S1 S3 U2 Z8 MZ. unfold AFSTACK in *. unfold sp0 in *. destruct MS as [MS|MS]; [right; zlia | left; zlia].
 + right. clear - P1 P2 A1 A2 SM1 SM2 T7 S1 U2 MZ. unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighShadowEnd, kHighMemBeg, AFSTACK in *. unfold sp0 in *. zlia.
-- rewrite (HE 32%nat ltac:(unfold sHAV; zlia)), EaT. unfold w64. rewrite unsigned_lit_small by (clear - F1 F2 MZ; numconst; try unfold T in *; zlia).
+- rewrite (HE 32%nat ltac:(unfold sHAV; (clear; zlia))), EaT. unfold w64.
+rewrite unsigned_lit_small by (clear - F1 F2 MZ; numconst; try unfold T in *; zlia).
 clear - Hplace A1 A2 MT F1 F2 M1 M2 SM1 SM2 MZ. ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, kHighShadowBeg, kHighShadowEnd, ASAN_CEIL, kThreadObjSize in *. try unfold T in *.
 destruct Hplace as [[P1 P2]|[P1 P2]]; [destruct MT as [MT|MT]; [right; zlia | left; zlia] | zlia ].
-- rewrite (HE 33%nat ltac:(unfold sHAV; zlia)), EaC. unfold w64. rewrite unsigned_lit_small by (clear - F7 F8 MZ; ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, ASAN_CEIL in *; zlia).
+- rewrite (HE 33%nat ltac:(unfold sHAV; (clear; zlia))), EaC. unfold w64.
+rewrite unsigned_lit_small by (clear - F7 F8 MZ; ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, ASAN_CEIL
+in *; zlia).
 clear - Hplace A1 A2 MC F7 F8 M1 M2 SM1 SM2 MZ. ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, kHighShadowBeg, kHighShadowEnd, ASAN_CEIL, kCtxMapSize in *.
 destruct Hplace as [[P1 P2]|[P1 P2]]; [destruct MC as [MC|MC]; [right; zlia | left; zlia] | zlia ].
-- unfold aMAP. rewrite (HE 45%nat ltac:(unfold sHAV; zlia)), EaMAP. unfold w64. rewrite unsigned_lit_small by (clear - M1 M2 Z8 MZ; ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, ASAN_CEIL in *; zlia).
+- unfold aMAP. rewrite (HE 45%nat ltac:(unfold sHAV; (clear; zlia))), EaMAP. unfold w64.
+rewrite unsigned_lit_small by (clear - M1 M2 Z8 MZ; ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg,
+ASAN_CEIL in *; zlia).
 clear - Hplace A1 A2 M1 M2 SM1 SM2 Z8 MZ. ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, kHighShadowBeg, kHighShadowEnd, ASAN_CEIL in *. zlia.
-- unfold aQS. rewrite (HE 52%nat ltac:(unfold sHAV; zlia)), EaQS. unfold w64. unfold QSv in *. rewrite unsigned_lit_small by (clear - F9 F10 HI MZ; ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, ASAN_CEIL, kPtrArrayResv, kMaxNumChunks in *; try unfold Qb in *; zlia).
+- unfold aQS. rewrite (HE 52%nat ltac:(unfold sHAV; (clear; zlia))), EaQS. unfold w64. unfold QSv in *.
+rewrite unsigned_lit_small by (clear - F9 F10 HI MZ; ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg,
+ASAN_CEIL, kPtrArrayResv, kMaxNumChunks in *; try unfold Qb in *; zlia).
 clear - Hplace A1 A2 MQ F9 F10 HI M1 M2 SM1 SM2 MZ. ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, kHighShadowBeg, kHighShadowEnd, ASAN_CEIL, kPtrArrayResv, kMaxNumChunks in *. try unfold Qb in *.
 destruct Hplace as [[P1 P2]|[P1 P2]]; [destruct MQ as [MQ|MQ]; [right; zlia | left; zlia] | zlia ].
-- unfold aBSL. rewrite (HE 55%nat ltac:(unfold sHAV; zlia)), EaBSL. unfold w64. rewrite unsigned_lit_small by (clear - HB Hinst MZ; zlia).
+- unfold aBSL. rewrite (HE 55%nat ltac:(unfold sHAV; (clear; zlia))), EaBSL. unfold w64.
+rewrite unsigned_lit_small by (clear - HB Hinst MZ; zlia).
 clear - Hplace A1 A2 HB Hinst M1 SM1 MZ. unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, kHighShadowBeg in *. zlia.
-- unfold aINST. rewrite (HE 11%nat ltac:(unfold sHAV; zlia)), E11. left.
+- unfold aINST. rewrite (HE 11%nat ltac:(unfold sHAV; (clear; zlia))), E11. left.
 clear - Hplace A1 A2 Hinst M1 SM1 MZ. unfold INSTv, zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, kHighShadowBeg in *. zlia.
-- unfold aSO. rewrite (HE 13%nat ltac:(unfold sHAV; zlia)), E13. pose proof Hso as (O1 & O2 & _).
+- unfold aSO. rewrite (HE 13%nat ltac:(unfold sHAV; (clear; zlia))), E13. pose proof Hso as (O1 & O2 & _).
 destruct Hplace as [[P1 P2]|[P1 P2]].
 + clear - P1 P2 A1 A2 MS S1 O1 O2 MZ. unfold AFSTACK, SOv, sp0 in *. destruct MS as [MS|MS]; [right; zlia | left; zlia].
 + right. clear - P1 P2 A1 A2 SM1 SM2 T7 S1 O1 MZ. unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighShadowEnd, kHighMemBeg, AFSTACK, SOv, sp0 in *. zlia.
-- unfold aPBS. rewrite (HE 66%nat ltac:(unfold sHAV; zlia)), EaPB. unfold w64. rewrite PB in *.
+- unfold aPBS. rewrite (HE 66%nat ltac:(unfold sHAV; (clear; zlia))), EaPB. unfold w64. rewrite PB in *.
 pose proof size_facts as (_ & _ & Z3 & Z4 & _ & _ & Z7 & _ & _ & Z10 & _).
-assert (HND : 8 * (N8D / 8) <= N8D) by (apply Z.mul_div_le; zlia). assert (HM : N8D / 8 + 1024 <= MSv / 8) by (apply Z.div_le_lower_bound; zlia).
-pose proof (Z.div_pos N8D 8 ltac:(zlia) ltac:(zlia)) as DP.
+assert (HND : 8 * (N8D / 8) <= N8D) by (apply Z.mul_div_le; zlia).
+assert (HM : N8D / 8 + 1024 <= MSv / 8) by (apply Z.div_le_lower_bound; (clear - Z3 Z4 Z7 Z10; zlia)).
+pose proof (Z.div_pos N8D 8 ltac:((clear - Z4; zlia)) ltac:((clear; zlia))) as DP.
 rewrite unsigned_lit_small by (clear - SM1 SM2 HND HM DP MZ; unfold kHighShadowBeg, kHighShadowEnd in *; zlia).
 specialize (Hpb Epb). clear - Hplace Hpb A1 A2 M1 M2 SM1 SM2 HND HM DP MZ. ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, kHighShadowBeg, kHighShadowEnd, ASAN_CEIL in *. zlia.
 Qed.
@@ -682,24 +713,37 @@ pose proof Hidx as HI. pose proof Nrange as NR. pose proof BSLv_range as HB. pos
 destruct Hsp as (S1 & _ & S3 & _). pose proof (u64_range (getr regs0 2)) as U2.
 destruct (skel_cases pb b lo hi wlo whi Hs) as [(-> & A1 & A2)|[(-> & A1 & A2)|[(-> & A1 & A2)|[(-> & A1 & A2)|[(-> & A1 & A2)|[(-> & A1 & A2)|[(-> & A1 & A2)|[(-> & A1 & A2)|[(-> & A1 & A2)|(Epb & -> & A1 & A2)]]]]]]]]]; cbn [base_val] in Ha.
 - clear - Ha A1 A2 MZ. zlia.
-- rewrite (HE 2%nat ltac:(unfold sHAV; zlia)), E2 in Ha. clear - Ha A1 A2 S1 S3 T4 T7 U2 MZ. unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, kHighMemEnd, AFSTACK in *. unfold sp0 in *. zlia.
-- rewrite (HE 32%nat ltac:(unfold sHAV; zlia)), EaT in Ha. unfold w64 in Ha. rewrite unsigned_lit_small in Ha by (clear - F1 F2 MZ; numconst; try unfold T in *; zlia).
+- rewrite (HE 2%nat ltac:(unfold sHAV; (clear; zlia))), E2 in Ha. clear - Ha A1 A2 S1 S3 T4 T7 U2 MZ.
+unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, kHighMemEnd, AFSTACK in *. unfold sp0 in *. zlia.
+- rewrite (HE 32%nat ltac:(unfold sHAV; (clear; zlia))), EaT in Ha. unfold w64 in Ha.
+rewrite unsigned_lit_small in Ha by (clear - F1 F2 MZ; numconst; try unfold T in *; zlia).
 clear - Ha A1 A2 F1 F2 MZ. ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, ASAN_CEIL, kThreadObjSize in *. try unfold T in *. zlia.
-- rewrite (HE 33%nat ltac:(unfold sHAV; zlia)), EaC in Ha. unfold w64 in Ha. rewrite unsigned_lit_small in Ha by (clear - F7 F8 MZ; ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, ASAN_CEIL in *; zlia).
+- rewrite (HE 33%nat ltac:(unfold sHAV; (clear; zlia))), EaC in Ha. unfold w64 in Ha.
+rewrite unsigned_lit_small in Ha by (clear - F7 F8 MZ; ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg,
+ASAN_CEIL in *; zlia).
 clear - Ha A1 A2 F7 F8 MZ. ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, ASAN_CEIL in *. zlia.
-- unfold aMAP in Ha. rewrite (HE 45%nat ltac:(unfold sHAV; zlia)), EaMAP in Ha. unfold w64 in Ha. rewrite unsigned_lit_small in Ha by (clear - M1 M2 Z8 MZ; ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, ASAN_CEIL in *; zlia).
+- unfold aMAP in Ha. rewrite (HE 45%nat ltac:(unfold sHAV; (clear; zlia))), EaMAP in Ha. unfold w64 in Ha.
+rewrite unsigned_lit_small in Ha by (clear - M1 M2 Z8 MZ; ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg,
+ASAN_CEIL in *; zlia).
 clear - Ha A1 A2 M1 M2 Z8 MZ. ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, ASAN_CEIL in *. zlia.
-- unfold aQS in Ha. rewrite (HE 52%nat ltac:(unfold sHAV; zlia)), EaQS in Ha. unfold w64 in Ha. unfold QSv in *. rewrite unsigned_lit_small in Ha by (clear - F9 F10 HI MZ; ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, ASAN_CEIL, kPtrArrayResv, kMaxNumChunks in *; try unfold Qb in *; zlia).
+- unfold aQS in Ha. rewrite (HE 52%nat ltac:(unfold sHAV; (clear; zlia))), EaQS in Ha. unfold w64 in Ha.
+unfold QSv in *. rewrite unsigned_lit_small in Ha by (clear - F9 F10 HI MZ; ceil; unfold zone3, TFIB_IMG_LO,
+kLowShadowBeg, kHighMemBeg, ASAN_CEIL, kPtrArrayResv, kMaxNumChunks in *; try unfold Qb in *; zlia).
 clear - Ha A1 A2 F9 F10 HI MZ. ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, ASAN_CEIL, kPtrArrayResv, kMaxNumChunks in *. try unfold Qb in *. zlia.
-- unfold aBSL in Ha. rewrite (HE 55%nat ltac:(unfold sHAV; zlia)), EaBSL in Ha. unfold w64 in Ha. rewrite unsigned_lit_small in Ha by (clear - HB Hinst MZ; zlia).
+- unfold aBSL in Ha. rewrite (HE 55%nat ltac:(unfold sHAV; (clear; zlia))), EaBSL in Ha. unfold w64 in Ha.
+rewrite unsigned_lit_small in Ha by (clear - HB Hinst MZ; zlia).
 clear - Ha A1 A2 HB Hinst MZ. zlia.
-- unfold aINST in Ha. rewrite (HE 11%nat ltac:(unfold sHAV; zlia)), E11 in Ha. pose proof (u64_range (getr regs0 11)) as U11.
+- unfold aINST in Ha. rewrite (HE 11%nat ltac:(unfold sHAV; (clear; zlia))), E11 in Ha.
+pose proof (u64_range (getr regs0 11)) as U11.
 clear - Ha A1 A2 U11 Hinst. unfold INSTv in *. zlia.
-- unfold aSO in Ha. rewrite (HE 13%nat ltac:(unfold sHAV; zlia)), E13 in Ha. pose proof Hso as (O1 & O2 & _). pose proof (u64_range (getr regs0 13)) as U13.
+- unfold aSO in Ha. rewrite (HE 13%nat ltac:(unfold sHAV; (clear; zlia))), E13 in Ha. pose proof Hso as (O1 & O2 & _).
+pose proof (u64_range (getr regs0 13)) as U13.
 clear - Ha A1 A2 O1 O2 U13 T4. unfold kHighMemEnd, SOv in *. zlia.
-- unfold aPBS in Ha. rewrite (HE 66%nat ltac:(unfold sHAV; zlia)), EaPB in Ha. unfold w64 in Ha. rewrite PB in Ha.
-assert (HND : 8 * (N8D / 8) <= N8D) by (apply Z.mul_div_le; zlia). assert (HM : N8D / 8 + 1024 <= MSv / 8) by (apply Z.div_le_lower_bound; zlia).
-pose proof (Z.div_pos N8D 8 ltac:(zlia) ltac:(zlia)) as DP.
+- unfold aPBS in Ha. rewrite (HE 66%nat ltac:(unfold sHAV; (clear; zlia))), EaPB in Ha. unfold w64 in Ha.
+rewrite PB in Ha.
+assert (HND : 8 * (N8D / 8) <= N8D) by (apply Z.mul_div_le; zlia).
+assert (HM : N8D / 8 + 1024 <= MSv / 8) by (apply Z.div_le_lower_bound; (clear - Z3 Z4 Z7 Z10; zlia)).
+pose proof (Z.div_pos N8D 8 ltac:((clear - Z4; zlia)) ltac:((clear; zlia))) as DP.
 rewrite unsigned_lit_small in Ha by (clear - SM1 SM2 HND HM DP MZ; unfold kHighShadowBeg, kHighShadowEnd in *; zlia).
 clear - Ha A1 A2 SM1 SM2 HND HM DP MZ. unfold kHighShadowBeg, kHighShadowEnd in *. zlia.
 Qed.
@@ -719,6 +763,8 @@ forallb (fun r => skel_okb pb (skel r)) (ss_mem ss) = true ->
 forall (E' : env), env_agree sHAV E0 E' ->
 forall r a, In r (ss_mem ss) -> base_val E' (YP09.r_base r) + YP09.r_lo r <= a < base_val E' (YP09.r_base r) + YP09.r_hi r -> 0 <= a < 2 ^ 64.
 Proof. intros pb ss Hb E' HE r a Hr Ha. exact (skel_u64 E' pb r a HE (proj1 (forallb_forall _ _) Hb r Hr) Ha). Qed.
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition WIN1R (a : Z) : Prop := WIN1P a \/ (mb <= a < mb + 6144).
 Definition WSKEL1R : list (option nat * Z * Z) := WSKEL1P ++ [(Some aMAP, 0, 6144)].
 Lemma WIN1R_WIN1S : forall a, WIN1R a -> WIN1S a.
@@ -789,6 +835,8 @@ split.
 - intros m m' d len Hplace FR HQ a Ha. apply (apresent_same (w_H Wy) m); [|exact (HQ a Ha)]. apply FR. rewrite (U64 a Ha). intros Hin.
 clear - Ha Hin Hplace MQ HI F9 F10 M1 SM1 SM2 Z8 MZ. ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, QSv, kHighMemBeg, kHighShadowBeg, kHighShadowEnd, ASAN_CEIL, kPtrArrayResv, kMaxNumChunks in *. try unfold Qb in *. zlia.
 Qed.
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma at_S_memsetSR : forall (Wy : world tfibsegs) md X sh R ss W' c' (k : nat) (ed el : sv) (d len vb retpc : Z),
 at_S Wy md X (PSR Wy sh R) ss W' c' -> rstable R -> ss_resv ss = None -> ss_pc ss = tfib_A_musl_memset -> (sHAV <= k)%nat ->
 ss_atoms_lt k ss = true -> no_cdata (ss_mem ss) = true ->
@@ -812,7 +860,8 @@ eapply (SRr_mono tfibsegs W' c' _ _
 Hlen (proj1 Hd) (proj2 Hd) Hrpc Hrpc' Hvb _ HEXT H64 _)).
 { intros W2 c2 _ HA. eapply at_S_weaken; [exact HA | intros a [Ha|Ha]; [exact Ha | exact (HX a Ha)] | intros m Hm; exact Hm]. }
 Unshelve.
-- intros m MEQ [(HB & HM & HSH & HRs) HQ] a Ha. destruct Hplace as [[P1 P2]|[P1 P2]]; [apply HM; zlia | apply HSH; zlia].
+- intros m MEQ [(HB & HM & HSH & HRs) HQ] a Ha. destruct Hplace as [[P1 P2]|[P1 P2]];
+[apply HM; (clear - P1 P2 Ha; zlia) | apply HSH; (clear - P1 P2 Ha; zlia)].
 - intros m m' MEQ [HP HQ] FR FILL. split; [|exact (RM m m' d len Hplace FR HQ)].
 assert (FR' : forall a, 0 <= a < 2 ^ 64 -> ~ (d <= a < d + len) -> m' (w64 a) = m (w64 a)).
 { intros a Ha Hna. apply FR. unfold w64. rewrite unsigned_lit_small by exact Ha. exact Hna. }
@@ -824,7 +873,8 @@ assert (RP : forall a, (mb + 6144 <= a < mb + MSv) \/ (SMv <= a < SMv + MSv / 8)
 assert (A64 : 0 <= a < 2 ^ 64) by (clear - Hrng M1 M2 SM1 SM2 MZ; ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, kHighShadowBeg, kHighShadowEnd, ASAN_CEIL in *; zlia).
 destruct (Z_lt_le_dec a d) as [L|GE].
 - exists b. exact (eq_trans (FR' a A64 ltac:(zlia)) Hb).
-- destruct (Z_lt_le_dec a (d + len)) as [L2|GE2]; [exists (Z_to_bv 8 vb); exact (FILL' a ltac:(zlia)) | exists b; exact (eq_trans (FR' a A64 ltac:(zlia)) Hb)]. }
+- destruct (Z_lt_le_dec a (d + len)) as [L2|GE2]; [exists (Z_to_bv 8 vb); exact (FILL' a ltac:((clear - GE L2; zlia))) |
+exists b; exact (eq_trans (FR' a A64 ltac:((clear - GE2; zlia))) Hb)]. }
 split; [|split; [|split]].
 + intros i Hi. eapply val_mem_frame; [|exact (HB i Hi)]. intros kk Hkk. pose proof tr_length as LEN.
 pose proof (lo_top ly LY) as (_ & _ & _ & T4 & _ & _ & _). pose proof Hbp as (B1 & B2 & _). pose proof (u64_range (getr regs0 12)) as U12.

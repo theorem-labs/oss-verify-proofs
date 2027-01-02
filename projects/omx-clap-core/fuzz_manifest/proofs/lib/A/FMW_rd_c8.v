@@ -30,7 +30,9 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
-(* ---- pure facts (fm's model, ManifestModel; the step lemmas of lib/Prog/readings_scan.v:189-274 restated) ---- *)
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
+(* ---- pure facts (fm's model, ManifestModel; the step lemmas of lib/Prog/readings_scan.v:201-286 restated) ---- *)
 Lemma c8_find_first : forall (l : list Z) c j, FMH_Rt.first_at l c j -> find_idx (fun x => x =? c) l = Some j.
 Proof.
 induction l as [|x l IH]; intros c j (Hj & Hn & Hni); cbn [length] in Hj; [lia|].

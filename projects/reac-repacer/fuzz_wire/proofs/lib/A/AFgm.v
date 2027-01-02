@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFgm.v at theorem-labs/oss-verify-proofs@6b32741d849a into libreac/fuzz_knock, with its module paths changed, A/AWalkFw0 imported for A/AB1v and its addresses moved to libreac/fuzz_knock's ASan build; the image bounds cited from lib/Reusable/YImgTop.v, and the NB / SB facts stated with KnBlockExt.nb_ext / sb_ext for fuzz_knock's depot model, whose StackDepot blocks are mapped at the first Put. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/A/AFgm.v (donor image sha256 61768cf4739b), with its module paths changed, A/AB1v imported for A/AWalkFw0 and its addresses moved to reac-repacer/fuzz_wire's ASan build; the tactics numconst and off_by, and the image-bound proof steps, which do not unfold YImgTop.IMG_LO / IMG_TOP (this unit's lib/Reusable/YImgTop.v makes them parsing-only notations for numbers), taken from proofs/libreac/fuzz_grant/lib/A/AFgm.v. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -37,6 +39,8 @@ Variables (regs0 : bvmap 5 word) (mem0 : word -> option byte) (md0 : Model) (ch 
 Variables (p nn hb1 : Z) (q : qcache) (j1 j2 j3 : Z).
 Variable ii : bool.
 Variable mat0 : list word.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Let sp0 : Z := bv_unsigned (getr regs0 2).
 Let T : Z := ly_T ly.
 Let SB : Z := ly_space ly.

@@ -2,7 +2,7 @@
       [ins_h] synchronisation through [fill_window].
 
     OWNER: q5-emitter (zlib z-repro campaign, 2026-08-19).  G4/W2 of the Q5
-    plan; design in WALK-DESIGN.md.
+    plan; design in a working note, not in this delivery.
 
     TRUST BOUNDARY: pure Gallina, image-INDEPENDENT.
 

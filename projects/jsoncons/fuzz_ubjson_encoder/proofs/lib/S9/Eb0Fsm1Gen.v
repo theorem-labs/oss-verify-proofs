@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require BvWfKernel.
 
@@ -7,7 +8,7 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
 From OSSVerify.jsoncons.fuzz_ubjson_encoder.images Require Import AsanUbsan.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import PropExec CatExec CatSim SeqExec StepTac Hoare StoreOk WalkTac MmapSim RefMemcpyLib MemSplit As0StepLib Eb0RegionPoisoned Eb0AsanMemset Eb0AsanMemcpy Eb0StrlenIcpt Eb0TlsGetAddr Eb0FakeStack1 Eb0FakeStackGC Eb0Fsm1Core.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.PropExec S8.CatExec S8.CatSim S8.SeqExec S8.StepTac S8.Hoare S8.StoreOk S8.WalkTac S8.MmapSim S8.RefMemcpyLib S8.MemSplit S8.As0StepLib S9.Eb0RegionPoisoned S9.Eb0AsanMemset S9.Eb0AsanMemcpy S9.Eb0StrlenIcpt S9.Eb0TlsGetAddr S9.Eb0FakeStack1 S9.Eb0FakeStackGC S9.Eb0Fsm1Core.
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import Eb0_code_r48448_48dd8 Eb0_code_r4dae8_4daec.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

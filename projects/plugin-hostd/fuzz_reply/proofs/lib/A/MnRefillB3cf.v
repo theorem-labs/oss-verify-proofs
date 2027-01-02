@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Theorem Labs, 2026-10-30 (ReallocPrimary.CfW, lane W, cf refill re-base, B3 half; base a working branch on the
+(* Theorem Labs, 2026-10-30 (a Theorem Labs lane, lane W, cf refill re-base, B3 half; base a working branch on the
    cf layer): MnRefillB3cf, the B3 top of the cf refill, the cf twin of MnRefillB3.v (this tree's copy, = c5).
    A hand port of MnRefillB3.v (its mechanical part scripted outside the tree): imports the B3 cf
    twins YFk5cf..YFkmcf; RI+68 is the junk atom rJEX = 55 of YFkpcf with value jex, so the B3 atoms are 56..69.

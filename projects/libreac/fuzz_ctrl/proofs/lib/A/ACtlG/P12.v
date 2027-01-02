@@ -131,7 +131,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.AB1v A.AE2k A.Img0 A.ACfn 
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.AsanRT A.AsanRTFacts A.ACtlCut A.ACtlCutP.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgBridge A.ProgWorldVisFrame.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ShadowRwOn A.ACtlRtC A.ProgWorld A.ProgWorldCtlRtC.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.SlotModel A.Prog.ImgBounds.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.SlotModel B.Prog.ImgBounds.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Prog.RcIdentModel Prog.RcKind.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.reac_ctrl_kind_name_c.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.Seg.P12 A.Prog.Seg.P12F.
@@ -161,7 +161,7 @@ Module SF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg.P12F.
 Module SP := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg.P12.
 Module LPE := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.PropExec.
 Module RKN := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog.RcKind.
-Module IMB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.ImgBounds.
+Module IMB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog.ImgBounds.
 (* LPS's register reader (LinuxProcessSemantics.Riscv.Sem.reg_get), which Regs6ss.mkR_of and the _F runs'
    explicit mkR maps are written over; loaded through lib/Lib/Regs6ss. *)
 Module RSem := LinuxProcessSemantics.Riscv.Sem.

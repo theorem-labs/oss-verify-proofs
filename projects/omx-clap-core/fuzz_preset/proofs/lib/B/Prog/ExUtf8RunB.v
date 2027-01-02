@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* RELOCATED B -> B' (h-pre-b3's #102 row, 2026-10-29): the walk (OLD
+(* RELOCATED B -> B' (a Theorem Labs lane's #102 row, 2026-10-29): the walk (OLD
    pin f8f98a95, unstripped twin 3b5e1a09) moved to the #102 pin B' (asan-ubsan d663f82d7f48, unstripped twin
    c90d4fa54d43, facts) by alreloc c4338d099cfb8025, on int102 with the kit.
    ex_string, ex_hex4 and ex_utf8 have equal instruction words on B and B' up to pc-relative fields,
@@ -34,7 +34,7 @@
        the slow block's blt is taken since (x & 7) < k), both from the token obligation `range_addressable (rd_of m)
        SHADOW_OFF (o + i) 1` (saddr_ok's two disjuncts) that the run of exu_i_<arm>_<zone> leaves and exu_ob
        discharges from the premise range_addressable o n.
-   REUSED (rule 24; proof-index v5 16:10Z / lemma index 16:30Z: ex_utf8 has no released proof; a census-1 cold/*
+   REUSED (rule 24; proof-index v5 16:10Z / lemma index 16:30Z: ex_utf8 has no released proof; a census-1 working-branch
    sweep found the earlier B walk lib/B/Prog/ExUtf8B.v + lib/A/Prog/ExUtf8W.v,
    which proves ex_utf8 under afn_pre_x with o inside a live block and an older engine (AR_laws_x without HL): its
    image-free helpers are PORTED below (exu_arm1..4, exu_low_byte_mod .. exu_garr8_cons, exu_srlw16_U, exu_c3, the entry
@@ -44,6 +44,9 @@
    Numerals: 16 (LENGTH: the frame), 1 .. 4 (LENGTH: the UTF-8 byte counts), 127 / 2047 / 65535 / 2 ^ 21 (WORD: the arm
    bounds of the code), 512, 8 (DERIVED: shadow granule arithmetic), 665680 / 702200 (DERIVED: VAL (A_OBJ 0) / (A_OBJ 12)
    by vm_compute), 2 ^ 44, 2 ^ 46, 2 ^ 47, 2 ^ 64 (LENGTH: address-space widths). *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia get only the facts that they need. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -64,7 +67,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.B Require Import Img0 Listin
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require PjGrammar.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.B.Prog Require Import ExsB_Callee.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YI5b.
-(* the PLAIN build's sink head must never fill SK here (YC1fP.v:24-34): every SK below is passed explicitly *)
+(* the PLAIN build's sink head must never fill SK here (YC1fP.v:25-35): every SK below is passed explicitly *)
 #[global] Remove Hints YI5b.src0_sink_head : typeclass_instances.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
@@ -74,6 +77,8 @@ Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(tr
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the model's four arms (ExUtf8W.v u8_arm1..4) ---- *)
 Lemma exu_arm1 : forall cp, 0 <= cp < 128 -> PjGrammar.utf8 cp = [cp].
 Proof. intros cp H. unfold PjGrammar.utf8. rewrite (proj2 (Z.ltb_lt _ _) (proj2 H)). reflexivity. Qed.
@@ -119,7 +124,7 @@ Ltac exu_lia :=
   unfold EXU_Z1, EXU_Z2, EXU_Z3, EXU_Z4, exu_zin, EXU_STK in *; cbn [fst snd] in *;
   unfold kLowShadowBeg, kHighMemBeg, SHADOW_OFF in *; lia.
 
-(* ---- image-free helpers, ported from ExUtf8W.v (there from h-verbs-1's put_utf8_xw.v) ---- *)
+(* ---- image-free helpers, ported from ExUtf8W.v (there from a Theorem Labs lane's put_utf8_xw.v) ---- *)
 Lemma exu_low_byte_mod : forall u n k, 0 <= u -> (k < n)%nat ->
   Z_to_bv 8 (Z.shiftr (u mod 2 ^ (8 * Z.of_nat n)) (8 * Z.of_nat k)) = Z_to_bv 8 (Z.shiftr u (8 * Z.of_nat k)).
 Proof.
@@ -671,7 +676,8 @@ Ltac exu_core nn lo hi zlo zhi :=
       | vm_compute; reflexivity
       | vm_compute; reflexivity
       | vm_compute; reflexivity
-      | first [rewrite exu_arm1 by lia | rewrite exu_arm2 by lia | rewrite exu_arm3 by lia | rewrite exu_arm4 by lia];
+      | first [rewrite exu_arm1 by (clear - Hcp; lia) | rewrite exu_arm2 by (clear - Hcp; lia)
+        | rewrite exu_arm3 by (clear - Hcp; lia) | rewrite exu_arm4 by (clear - Hcp; lia)];
         reflexivity
       | exact Hra
       | exact HJ

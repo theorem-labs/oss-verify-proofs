@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: the kit of check_refusal's ASan walk (plugin-hostd/fuzz_command, 0x87f08), in the form of proofs/cgif/cgif_file_fuzzer/lib/A/ACbk.v (wcb_entry) and A/AChc.v: the symbolic entry state with the GOT words of g_rec and g_quitting, the two read fields of g_rec and the word g_quitting, the shadow entries that make the three inline checks vanish, and the seed lemma; plus the transport of the read-only facts across the function's own frame writes. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/check_refusal_s1.v, with its module paths and module names changed; 291 of its 372 lines of code are new or changed and 152 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The image-B port of lib/A/Prog/check_refusals.v: the ASan + UBSan walk
    of check_refusals on image B of reac-pw/fuzz_segconf (fuzz_segconf.asan-ubsan, BASE + AF_check_refusals =
    0x8736c, 64 instructions, 16-byte frame, no call, 4 inline checks of 4-byte loads, 1 UBSan trap branch), against
@@ -53,8 +54,8 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YA0n YA0o YCbm Y
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YG00 YG0a YG01.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0f YG0n YG0d YCbq.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YM05.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import
-PaTable PaSym PaStep PaRun PaShadow PaJournal SegSyms SegList SegPa SegPaLib PaDenot PaSB PaLibG.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import
+A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow B.Prog.PaJournal B.Prog.SegSyms B.Prog.SegList B.Prog.SegPa B.Prog.SegPaLib B.Prog.PaDenot B.Prog.PaSB B.Prog.PaLibG.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require SegModel.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require seg_spec.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Mem.

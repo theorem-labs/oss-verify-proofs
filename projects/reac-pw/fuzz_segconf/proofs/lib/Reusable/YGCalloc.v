@@ -5,17 +5,18 @@
    proofs/cgif/cgif_file_fuzzer/lib/YCbp.v), at the calloc contract of lib/Reusable/YGCalloc.v. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_decode/lib/Reusable/YCbpCalloc.v; 108 of its 127 lines of code are new or changed and 117 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 5 line numbers in comments corrected. *)
 (* The runtime contract of the ASan interceptor of calloc, as a THIN CALLER WALK over the runtime's
    Allocator::Allocate contract, in the core form of cgif_file_fuzzer's malloc contract and malloc CALL RULE
    (Reusable/YG0d.v:253-260 amalloc_realizes over :243-252 malloc_leaf and :225-233 acall_pre;
-   Reusable/YC5d.v:56-70 amalloc04_rule, the form a walk consumes; the world-indexed Reusable/YA0n.v:34 SRr
-   through Reusable/YG0d.v:67 amreal, Reusable/YG0n.v:489 AR and Reusable/YG0n.v:17 aview).
+   Reusable/YC5d.v:56-70 amalloc04_rule, the form a walk consumes; the world-indexed Reusable/YA0n.v:37 SRr
+   through Reusable/YG0d.v:67 amreal, Reusable/YG0n.v:510 AR and Reusable/YG0n.v:19 aview).
 
    cgif's allocator model has malloc and free but no calloc (its plain and ubsan calloc lemmas are vacuous:
-   lib/YN33.v:18, lib/UN33.v:18; lib/A names only the symbol address, A/AB1w.v:479 tfib_A_calloc), so this
+   lib/YN33.v:18, lib/UN33.v:18; lib/A names only the symbol address, A/AB1w.v:474 tfib_A_calloc), so this
    contract is new.  It is written once and unit-generically: the malloc tree, the call precondition, the
    realization relation, the leaves, the trace universe, the stack-buffer predicate, the journal, the kept-frame
-   predicate and the meter are Section Variables, as c-asan's realloc kit abstracts its own
+   predicate and the meter are Section Variables, as a Theorem Labs lane's realloc kit abstracts its own
    (proofs/cgif/cgif_rgb_fuzzer/lib/ReallocP.v: segs, B, U,
    mt, cpre, rpre, areal, rleaf, mleaf), so a second unit instantiates the same text at its own model.
    [*_cgif] below instantiates what can be instantiated from this unit's lib/Reusable today: YG00.malloc,
@@ -29,8 +30,8 @@
        aallocate_realizesP alloc_pc -> acalloc_realizesP pc pc0
 
    the interceptor's prologue, the unwind, the argument marshalling, the zero fill and the epilogue, over an
-   abstract Allocate.  When c-asan's frame-generic Allocate statement (milestone M1 of
-   origin/cold/c-asan-realloc-primary) lands, [aallocate_realizesP] is replaced by it: nothing else in this file
+   abstract Allocate.  When a Theorem Labs lane's frame-generic Allocate statement (milestone M1 of
+   a working branch) lands, [aallocate_realizesP] is replaced by it: nothing else in this file
    changes, because every consumer takes it as that one hypothesis.  At 2026-10-28 21:05Z that branch carries the
    realloc P forms (ReallocP.v) and no Allocate statement, so the shape below is this lane's, measured from the
    two call sites that reach Allocate in this image (asan_malloc A 0x31218, asan_calloc A 0x31c24): the allocator
@@ -92,7 +93,7 @@
    facts, st_nev < EV_MAX, chain_pre, the trace in the universe and the meter, and the call precondition it
    rests on (YG0d.v:225-233 acall_pre) adds only AR, aregime and qmeter.  The meta region enters one level up,
    in the program contract and the frame invariant (A/ACfn.v:45 and :56 tfib_lib_pre_x / tfib_lib_post_x,
-   A/AD1u.v:61 FINV), and is carried across a site by ameta_inv_kept (A/ACh1.v:310).  For this chain it is also
+   A/AD1u.v:66 FINV), and is carried across a site by ameta_inv_kept (A/ACh1.v:310).  For this chain it is also
    unreachable: every call the three functions make is to TryAsanInitFromRtl, GetMallocContextSize,
    StackTrace::GetCurrentPc, BufferedStackTrace::UnwindImpl, asan_calloc, Allocator::Allocate,
    AllocatorMayReturnNull, SetErrnoToENOMEM, ReportCallocOverflow or DlSymAllocator::Callocate, and the only
@@ -150,7 +151,7 @@ Definition CF_CALLOC : Z := 0.
    the contract needs no fact about the bytes of a secondary (freshly mapped) block. *)
 Definition PRIM_MAX : Z := 64512.
 (* The contract also takes the unit's call depth [cdepth]: the distance from the wrapper's entry sp down to
-   Allocate's entry sp (the wrapper's frame plus asan_calloc's).  c-asan's Allocate statement asks
+   Allocate's entry sp (the wrapper's frame plus asan_calloc's).  A Theorem Labs lane's Allocate statement asks
    ly_bot ly < sp at Allocate's entry (YGAlloc.v alloc_pre), and the unit's call precondition gives that bound
    only at the wrapper's entry, so the claim carries `ly_bot ly + cdepth < sp`, which the program-level caller
    discharges per call site (cgif carries the same per-call bound at its program level, A/ACjy.v:211 Hbot). *)
@@ -174,7 +175,7 @@ Variable areal : forall R : Type, itree astate R -> world segs -> config -> (R -
    adds only the zero conjunct. *)
 Variable aleaf : alayout -> astate -> world segs -> bvmap 5 word -> (word -> option byte) -> Model ->
 Z -> sptr * astate -> world segs -> config -> Prop.
-(* The parameters of c-asan's frame-generic Allocate statement (lib/Reusable/YGAlloc.v, this unit's by-path copy
+(* The parameters of a Theorem Labs lane's frame-generic Allocate statement (lib/Reusable/YGAlloc.v, this unit's by-path copy
    of proofs/cgif/cgif_file_fuzzer/lib/AllocG.v at the frozen), in its order:
    the allocator relation over the instance, the addresses the allocator owns, the premise on state and size, the
    size and live-byte bounds, the extra post on the state, and the allocator's out-of-memory byte.  cgif's
@@ -188,7 +189,7 @@ Variable lmax : Z.
 Variable lpost : astate -> Prop.
 Variable oomb : Z.
 
-(* The Allocate contract this walk consumes is c-asan's frozen primary-size statement, copied by path into
+(* The Allocate contract this walk consumes is a Theorem Labs lane's frozen primary-size statement, copied by path into
    lib/Reusable/YGAlloc.v and applied to the parameters above: [YGAlloc.aalloc_prim_realizes segs B (fun tr _ => In tr
    U) mt ARX AOX rpre nmax lmax lpost alloc_pc oomb ALLOC_ALIGN AT_FROM_MALLOC CF_CALLOC] (every n <= PRIM_MAX, the
    only sizes [acalloc_of_allocateP] passes, since cmax <= PRIM_MAX; the trace premise is the frozen statement's
@@ -325,7 +326,7 @@ areal _ (YG00.ret PNull S) W
 End p.
 
 (* The instantiation at this unit's own allocator model and predicates (cgif_file_fuzzer's, in lib/Reusable).
-   [sbuf] stays a parameter (c-asan's M1 fixes the BufferedStackTrace's shape), and the call rule's journal, kept
+   [sbuf] stays a parameter (a Theorem Labs lane's M1 fixes the BufferedStackTrace's shape), and the call rule's journal, kept
    and meter stay parameters until the unit's walk layer (YCbq, YC5d) is relocated beside these files. *)
 Section q.
 Variable segs : list Segment.

@@ -1,6 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the model's channel reader that fdchan asks for beside the descriptor (cs_ok's co_rdr, proved at the launch)); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: the PROOF of runqm_cf_A (lib/A/PresetD2eA.v, lane CwRunqm's RUNQM: the driver's arm from
    the payload malloc to the loop head). Nothing in this file is a proof of a function (rule 24: the composition /
    driver layer of a port).
@@ -8,7 +11,7 @@
    FOR BYTE, with no proof change (a Theorem Labs lane, the parent's order 2026-10-29): PresetD2eA.v keeps the header,
    sections 0-2 (the P8 driver leaf iface_room_at_driver, the leaf type run_QM_tfa_cf and the statement runqm_cf_A),
    so that the driver composition (lib/A/PresetD1pAPf.v) can cite the statement without this proof. The import block
-   below is PresetD2eA.v's own (its lines 33-66), then PresetD2eA itself and its local CfParams instance (its :166).
+   below is PresetD2eA.v's own (its lines 33-67), then PresetD2eA itself and its local CfParams instance (its :167).
    memnorm (a Theorem Labs lane MnPrefix, 2026-10-29): CwSites' tail_at_pinv_A ends with memnorm of the full overlay, and the
    loop body PresetD1rA.loop_L_cf_A takes `YAkMemnorm.memnorm tfibsegs (ms_mem ms)` at the loop head. The proof
    carries it: the payload malloc keeps it (malloc_leaf_cf's last conjunct), pc_run / pl_run are re-run by their
@@ -130,7 +133,7 @@ apply List.in_or_app. right. right. left. reflexivity. }
 pose proof (Hdj _ Hz) as D. unfold zdisjoint in D. lia.
 Qed.
 
-(* Lane CwLoopA's lemmas over ARcf (lib/A/PresetD1rAx.v, AD1y.v:101 / :309, YCe5.v:322 / :1518, AD25.v:685 / :694),
+(* Lane CwLoopA's lemmas over ARcf (lib/A/PresetD1rAx.v, AD1y.v:101 / :309, YCe5.v:324 / :1518, AD25.v:686 / :695),
    at this image, with a8's AR_laws_ok_cf. *)
 Lemma AR_after_run_w : forall ly S Hp (W : world tfibsegs) E rs (mem mem' : word -> option byte) md mat,
 ARcf tfibsegs B ly S Hp W mem md ->
@@ -553,7 +556,7 @@ Hsp Hargv Hva Hve Hvl Hlau Hvi Hvfs HNRi Hlk ltac:(unfold dlen; lia)).
 + left. split; [reflexivity | exact HIMG5].
 + exact HRO5.
 + exact HFI5.
-(* the loop head's memnorm (PresetD1rA.v:142), from pl_run_mn's post *)
+(* the loop head's memnorm (PresetD1rA.v:144), from pl_run_mn's post *)
 + exact HMN5.
 (* #102: the loop's stack invariant, carried from the tail *)
 + exact HUP5.

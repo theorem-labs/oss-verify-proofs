@@ -5,6 +5,12 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import Img0.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Spec Require Import StrFun.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import PjIn strlen_c bcmp_c literal_c.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Open Scope Z_scope.
 
 Local Ltac cur_mem := lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mm _) => mm end.
@@ -84,7 +90,7 @@ Proof.
     do 11 step.
     release_frame FR ST (bv_unsigned sp).
     apply evt_done. do 16 eexists. split; [reflexivity|].
-    split; [eapply munch_weaken; [|exact MU]; intros z Hz; cbn [outside] in Hz |- *; tauto|].
+    split; [eapply munch_weaken; [|exact MU]; intros z Hz; cbn [outside] in Hz |- *; clear - Hz; tauto|].
     split; [exact WM|]. split; [exact MI|]. split; [exact ST|].
     right. split; [intros [Hl _]; lia|]. split; [reflexivity|]. split; [exact MU|exact PJx].
   - apply Z.ltb_ge in HC.
@@ -116,14 +122,14 @@ Proof.
       do 11 step.
       release_frame FR ST (bv_unsigned sp).
       apply evt_done. do 16 eexists. split; [reflexivity|].
-      split; [eapply munch_weaken; [|exact MU]; intros z Hz; cbn [outside] in Hz |- *; tauto|].
+      split; [eapply munch_weaken; [|exact MU]; intros z Hz; cbn [outside] in Hz |- *; clear - Hz; tauto|].
       split; [exact WM|]. split; [exact MI|]. split; [exact ST|].
       right. split; [intros [_ Hf]; apply HZ, VRZ; exact Hf|]. split; [reflexivity|]. split; [exact MU|exact PJy].
     + apply negb_false_iff, Z.eqb_eq in HZ. apply VRZ in HZ.
       pose proof (pj_in_ok_store_p rsegs _ _ _ _ _ _ _ PJy) as HSq.
       let mm := cur_mem in
       assert (MUf : munch [(bv_unsigned sp + -64, bv_unsigned sp); (q, q + 8); (v, v + 4)] m mm)
-        by (eapply munch_weaken; [|exact MU]; intros z Hz; cbn [outside] in Hz |- *; tauto).
+        by (eapply munch_weaken; [|exact MU]; intros z Hz; cbn [outside] in Hz |- *; clear - Hz; tauto).
       step. step. step.
       let mm := cur_mem in remember mm as m2 eqn:Hm2.
       assert (PJ2 : pj_in_ok rsegs m2 q text len (p + Z.of_nat (length cw)) d txt)

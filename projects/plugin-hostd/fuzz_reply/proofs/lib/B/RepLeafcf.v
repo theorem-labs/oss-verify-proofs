@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/RepLeafcf.v (cf refill round 3; file sha256 02ac722d5bcf) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 5 image addresses moved by function pairs the comparison kit cmpkit 86da41d3ef68 calls the same code (strictcmp3 65688e94214a, by funcpair_reply 6963bc4a94fc on the cgif twin ce511d541cda; 5 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the pair, each data one a pc-relative target of both paired functions; 0 code pcs the tool read as sizes, by the pair); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10-30 (a Theorem Labs lane, RepF1Top / RepF1Leaf): the LEAF of PopulateFreeArray's class-full report arm.
    The section header is YFkbcf.v:10-387 VERBATIM (so YFkmcf's own section variables line up by name).
    [leaf_G_fail] instantiates YFkmcf.LEAF_G at the degenerate "populate returned false" parameters
@@ -50,7 +51,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG0dcf
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require YFkbcf YFkjcf YFkmcf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YGcfXsMapped YGcfXs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import RepArmD RepArmcf.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require MemnormT RepVisLcf RepModelcf RepKcf.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require B.MemnormT A.RepVisLcf B.RepModelcf B.RepKcf.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Ltac ceil := try (let H := fresh "CR" in let H2 := fresh "CR" in pose proof (proj1 (@YG0f.ASAN_CEIL_range _)) as H; pose proof H as H2; unfold YG0f.ASAN_CEIL in H2).

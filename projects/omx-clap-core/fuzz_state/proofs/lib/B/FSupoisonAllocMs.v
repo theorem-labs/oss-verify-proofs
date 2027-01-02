@@ -11,6 +11,8 @@
 (* The trace premises follow S0: Htr is areq_ok S (KDepot tr) in the depot and grant sections (as AFju / AFk0) and tr_admit (as_universe B) S tr in malloc_secU_walk and malloc_secU (as AFio.malloc_sec); the grant leaves get the trace length (tr_admit_len); the depot id bound after the insertion is 20482. *)
 (* Modified by Theorem Labs, 2026-10: image-B port (fuzz_state.asan-ubsan, sha256 5ac5ce0954f87e2d) of lib/A/FSupoisonAllocMs.v: each lib/A donor is its lib/B twin (AFxx -> YFxx, ABxx -> YBxx, AExx -> YExx), the kit is lib/B/FSupoisonAllocR / Rf / Rt, every statement is over B's tfibsegs (lib/B/YB1v.v); the constant cells' low shadow band ends at 0x800b3844, the bound of B's own abs_cell checks (lib/B/YFju.v:584, YFix.v:288); the walk's stations are named (PC_PS_*, PC_AL_*, PC_LMA_0BC, PC_IM_RET, PC_UNWIND, PC_MMAP_ECALL, CSTAT16 / CSTAT24). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the NULL hint and page-aligned size of the malloc grant; the reservation tail past the image's reservations at the pointer-array commit). *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -45,8 +47,8 @@ Local Set Warnings "-abstract-large-number".
 Local Set Warnings "-notation-for-abbreviation".
 Open Scope Z_scope.
 (* Constants kept from the A template are image-independent; each is verbatim in a B donor: the thread-object words
-   T + 2784 .. 2904 (lib/B/YFio.v:141-144), the frame offsets 2128 / 2120 / 2112 / 133 / 266 (YFjh.v:470, 568, 565, 494,
-   499) and 2272 / 142 / 264 (YFju.v:629, 790, 786), the ecall bound 0x7ffffff0 (YFjh.v:324), 64513 (YFio.v:75),
+   T + 2784 .. 2904 (lib/B/YFio.v:141-144), the frame offsets 2128 / 2120 / 2112 / 133 / 266 (YFjh.v:474, 572, 569, 498,
+   503) and 2272 / 142 / 264 (YFju.v:629, 790, 786), the ecall bound 0x7ffffff0 (YFjh.v:326), 64513 (YFio.v:75),
    131072 (YFjz.v:1012), the tree's spin ids 12 / 13 / 14 (labels 449860 / 460508 / 469488; YFk0.v:1036, 1033, 1032), 20482 (YFju.v:686),
    6144 (YFjz.v:673), 768 (YFjz.v:840), 222 (YFjs.v:488), 120 (YFjj.v:563), 4095 (YFjs.v:447); 247 is FSupoison's
    user-poison byte (lib/A/FSupoison.v:33). *)
@@ -996,8 +998,8 @@ intros Hh m m' V a Hv. destruct (FSP.in_ush UP (bv_unsigned (Z_to_bv 64 a))) eqn
 Qed.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* The seed: YFjx.v:496 SEED_ok at the unpoisoned memory (presence and junk words moved there), then moved back to   *)
-(* the real memory by its region condition (seed_regions_off_ush). seg0U is YFjh.v:456 seg0 with this seed.        *)
+(* The seed: YFjx.v:501 SEED_ok at the unpoisoned memory (presence and junk words moved there), then moved back to   *)
+(* the real memory by its region condition (seed_regions_off_ush). seg0U is YFjh.v:460 seg0 with this seed.        *)
 (* ---------------------------------------------------------------------------------------------------------------- *)
 Lemma SEED_okU : st_ok tfibsegs E0 S0 (restrict (w_H W) (YK11.mkst regs0 (w64 PC_WRAP_MALLOC) mem0 (YK11.seg_rom tfibsegs))).
 Proof.
@@ -1293,7 +1295,7 @@ repeat constructor.
 Qed.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* The mmap node: YFjs.v:512 nodeS; its AR premise is AR of the unpoisoned memory (it reads only the ledger, the     *)
+(* The mmap node: YFjs.v:513 nodeS; its AR premise is AR of the unpoisoned memory (it reads only the ledger, the     *)
 (* model and the Wf of the abstract state from it).                                                                   *)
 (* ---------------------------------------------------------------------------------------------------------------- *)
 Lemma nodeSU : forall {RT : Type} (sN : astate) (K : Z -> itree astate RT) (Q : RT -> world tfibsegs -> config -> Prop) (c1 : config),
@@ -1434,7 +1436,7 @@ intros e len a Hin Ha Hhi O. apply (FAR.apresent_of_unpoison (w_H W) UP mem0 a O
 Qed.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* YFk0.v Section f: the ENOMEM leaf refuseSU (YFk0.v:797 refuseS) and QLEAFU, the any-U form of YFk0.v QLEAF.     *)
+(* YFk0.v Section f: the ENOMEM leaf refuseSU (YFk0.v:798 refuseS) and QLEAFU, the any-U form of YFk0.v QLEAF.     *)
 (* ---------------------------------------------------------------------------------------------------------------- *)
 Local Abbreviation S1 := (@YFk0.S1 S).
 Local Abbreviation sec_body := (@YFk0.sec_body n).
@@ -2333,7 +2335,7 @@ End f.
 End d.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* malloc_secU: lib/B/YFio.v:178 malloc_sec, from FSupoisonU.acall_preU, with the twins above. The junk words come    *)
+(* malloc_secU: lib/B/YFio.v:179 malloc_sec, from FSupoisonU.acall_preU, with the twins above. The junk words come    *)
 (* from AR of the unpoisoned memory at bytes off UP (junk_atU); the presence and the frame-pointer chain from the      *)
 (* kit (stack_present_real, chain_pre_real).                                                                          *)
 (* ---------------------------------------------------------------------------------------------------------------- *)

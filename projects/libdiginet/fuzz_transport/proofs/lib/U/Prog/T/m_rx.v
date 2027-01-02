@@ -1,16 +1,18 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder; 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: named hypotheses take the place of assumption, which compared whole memories; a
+   Strategy line has the functions that read and write the list of bytes unfolded last in a comparison of terms. *)
 (* The walk of m_rx in the ubsan image, against m_rx_c.v. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Sem Fpu.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib Require Import Tac Arr Bytes.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U Require Import Img0.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Spec Require Import StrFun.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require Import StrFun DgnSpec.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Prog Require Import bcmp_c memcpy_c.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require Import TWorld TWorldLemmas TWorldMem TImg TSess0 TCb.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require Import DgnSpec.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Prog.T Require Import TImgU WMem TContract.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Prog.T Require Import spec_read_frame_c host_offset_c
-  desk_named_c m_set_c m_wake_c m_maybe_online_c m_tick_c m_rx_c.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Prog.T Require Import TImgU WMem TContract spec_read_frame_c
+  host_offset_c desk_named_c m_set_c m_wake_c m_maybe_online_c m_tick_c m_rx_c.
 Import ListNotations.
 Open Scope Z_scope.
 
@@ -147,7 +149,7 @@ Proof.
   cbv beta zeta. reflexivity.
 Qed.
 
-(* ---- spec_read_frame (DgnSpec.v:227-250) ---- *)
+(* ---- spec_read_frame (common/Spec/DgnSpec.v) ---- *)
 
 Lemma mr_lor_range : forall a b k, 0 <= k -> 0 <= a < 2 ^ k -> 0 <= b < 2 ^ k -> 0 <= Z.lor a b < 2 ^ k.
 Proof.
@@ -682,6 +684,8 @@ Proof.
   mr_unf. mr_push L. reflexivity.
 Qed.
 
+(* The names below are unfolded last when two terms are compared: without this lists of bytes are computed first. *)
+Local Strategy 1000 [upd put sub s32_at].
 Theorem m_rx_holds : bcmp_contract -> memcpy_contract -> spec_read_frame_contract -> host_offset_contract ->
   desk_named_contract -> m_set_contract -> m_wake_contract -> m_maybe_online_contract -> m_tick_contract ->
   m_rx_contract.
@@ -837,12 +841,12 @@ Proof.
       eapply evt_cut;
       [ eapply SRF with (p := tf_addr fr) (len := n) (fp := bv_unsigned sp + -120) (lo := lo) (B := B)
           (fr := tf_bytes fr);
-        [ reflexivity | reflexivity | reflexivity | exact Hp | eassumption | lia | exact NW
+        [ reflexivity | reflexivity | reflexivity | exact Hp | exact BF | lia | exact NW
         | Z.div_mod_to_equations; lia | rewrite Hsp; lia | eassumption
         | destruct OWn; [left|right]; lia
         | unfold off_window; rewrite Hsp; destruct OWn; [left|right]; lia
-        | rewrite Hsp; Z.div_mod_to_equations; lia | rewrite Hsp; eassumption | rewrite Hsp; lia
-        | unfold w_off_stack; rewrite Hsp; lia | eassumption | eassumption ]
+        | rewrite Hsp; Z.div_mod_to_equations; lia | rewrite Hsp; exact ST | rewrite Hsp; lia
+        | unfold w_off_stack; rewrite Hsp; lia | exact MI | exact WM ]
       | wk_post_call sg mm ]
   end.
   mr_names. rename POST into SFc. rewrite Hsp in STc.

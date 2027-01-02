@@ -26,8 +26,8 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0n YG0d YCbq Y
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YM05 YI16.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require YG0q.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import SegPgBase SegABase.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import
-PaTable SegSyms SegList SegPa SegPaLib PaLibF SegObj SegGlob SegInstB.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import
+A.Prog.PaTable B.Prog.SegSyms B.Prog.SegList B.Prog.SegPa B.Prog.SegPaLib B.Prog.PaLibF B.Prog.SegObj B.Prog.SegGlob B.Prog.SegInstB.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require RtString RtSeg.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import
 check_segments_c check_declared_c check_knock_refused_c reac_segconf_role_file_c reac_segconf_role_c

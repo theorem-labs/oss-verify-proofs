@@ -1,6 +1,6 @@
 From Stdlib Require Import ZArith List Bool Lia.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import
-  YK11 YM05 YM02 YO0i YO0f YO0g YO0x YO0d YO05 YO0j YO0m YO0o YO03 YO04.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import
+  U.Reusable.YK11 U.Reusable.YM05 U.Reusable.YM02 A.Reusable.YO0i A.Reusable.YO0f U.Reusable.YO0g U.Reusable.YO0x U.Reusable.YO0d U.Reusable.YO05 U.Reusable.YO0j U.Reusable.YO0m U.Reusable.YO0o U.Reusable.YO03 U.Reusable.YO04.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U Require Import
   AllocSI AllocGS AllocMB AllocMalloc AllocFree AllocMallocMB AllocFreeMB AllocSlots AllocRoom.
 Import ListNotations.

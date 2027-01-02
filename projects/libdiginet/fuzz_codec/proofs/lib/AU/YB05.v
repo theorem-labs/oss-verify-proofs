@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: generated for libdiginet/fuzz_codec image B: the donor plan relocated to this image (a Theorem Labs tool + remap of cgif_file_fuzzer.asan-ubsan -> fuzz_codec.asan-ubsan, itabranges whole-text rule: 1 range (0x30c84, 110521 words)) with the measured tail inserted (plantail.py probef + insert --replace-tail: 41 XMemset nodes, x_memset 0x97834, before every PRun [main 0x804fc]); the plan the collected pass 2 ran. Image: the pinned fuzz_codec.asan-ubsan, sha256 73109e32e77beff294d41ae6f16d607479ad1884485781b322645e6f8afa99c3. *)
+(* Modified by Theorem Labs, 2026-12: [startup_plan_tfib_ranges] is taken out, because the start-up run reads the
+   table of YB01rb.v now. *)
 (* Read from: fuzz_codec.asan-ubsan (libdiginet/fuzz_codec asan-ubsan) sha256 73109e32e77beff294d41ae6f16d607479ad1884485781b322645e6f8afa99c3; unstripped twin sha256 43feeaa314a42fe569b4443c710a74561e9077e617f7412cc54fbf4a6557b266 *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List.
@@ -5942,4 +5944,3 @@ PRun []
 (startup_plan_tfib_band20_arm))
 (startup_plan_tfib_band20)))))))))))
 (startup_plan_tfib_tospin21))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))).
-Definition startup_plan_tfib_ranges : list (Z * nat) := [(0x30c84, 110521%nat)]%Z.

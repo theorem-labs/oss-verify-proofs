@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 (* fuzz_socket (netlink.h:72-87) on image A (fuzz_link.asan 0x821cc, 196 bytes; listing
    (internal path) (internal record, sha256 c29851f5d96a)): the fake socket(). It hands out
    NL_FD = 7, or fails once with the errno the input chose. The three arguments are dead. The plain contract is
@@ -21,7 +24,7 @@
      +0x84  lw a1, 0x218 = opened;  +0x90 sw 1, 0x214 (open := 1);  +0x94 sw opened + 1, 0x218;  +0x98 a0 := 7
      +0x9c..+0xb0  restore, pop, ret.
    0x40000 + 0x20c = 262668 = NK_SOCKET_ERRNO, + 0x214 = NK_OPEN, + 0x218 = NK_OPENED, + 0x220 = NK_MISUSE
-   (link_spec.v:711-716).
+   (link_spec.v:713-718).
 
    Which instruction needs which premise:
    - the journal, gp/tp, ret_ok (apre): the frame stores +0x04..+0x10 (inside [sp - K, sp)); +0xb0 ret.
@@ -46,10 +49,10 @@
    What does NOT carry over from the plain text:
    - errno in the write set. The plain Wr has (errno_at regs, errno_at regs + 4). On image A the write set is also
      the premise `ajw`, which no byte of errno meets (errno is an image byte outside LA_G, outside the window, in no
-     block and no frame); the journal (Reusable/YCbq.v:359) and `akept` (link_amem.v) already except
+     block and no frame); the journal (Reusable/YCbq.v) and `akept` (link_amem.v) already except
      [as_errno B, as_errno B + 4) in their image clauses, so the store needs no write-set entry.
    - `frame_apart_gnl regs 32` (link-a/form/FORM.md (internal record, sha256 13aeff774164) section 1a): the window is on
-     the real stack above alloc_ceiling (`astk_ok`, YCbq.v:330-332) and g_nl is an image byte.
+     the real stack above alloc_ceiling (`astk_ok`, YCbq.v) and g_nl is an image byte.
    - `errno_at regs` (tp - 164) is restated as `as_errno B` with the premise tying the two.
 
    Satisfiability witness (a run; lib/A/Prog/kernel_witness.v `fuzz_socket_apre_sat` closes the function-specific part):

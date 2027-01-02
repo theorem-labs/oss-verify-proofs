@@ -322,8 +322,8 @@ Lemma cls_rng_img : forall W : world Img.rsegs, LEF.rng (PB.RNG_W (w_H W)) 0x100
 Proof.
   intros W. apply PB.rng_of_visible.
   apply (PB.range_visible_sub _ _ _ _ _ (PB.img_vis_W W));
-    unfold OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.ImgBounds.IMG_LO,
-      OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.ImgBounds.IMG_HI; lia.
+    unfold OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog.ImgBounds.IMG_LO,
+      OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog.ImgBounds.IMG_HI; lia.
 Qed.
 
 (* Stretch A, lifted: classify's entry 0x831b8 to reac_ctrl_parse's entry 0x83578 (ra = 0x83200). *)

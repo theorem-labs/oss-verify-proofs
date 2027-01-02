@@ -21,7 +21,7 @@
    interceptor, ARU form), FS_AMEMCPY_A (__asan_memcpy, ARU form), FS_FUZZ_MALLOC_A (fuzz_malloc_spec; no CTX binder
    since stage 1 of the fold, owner 05:00Z / a Theorem Labs lane 05:11Z).
    Rule 24: no released ASan proof of fuzz_strdup exists (a Theorem Labs lane's proof-index lookup, 2026-10-28T21:12Z);
-   lemma names grepped on origin/main, ossv/recipes, ossv/candidates, release/pau-projects-recipes: none of this
+   lemma names grepped on origin/main, working branches: none of this
    file's or FSW_strkit.v's names exist there. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.

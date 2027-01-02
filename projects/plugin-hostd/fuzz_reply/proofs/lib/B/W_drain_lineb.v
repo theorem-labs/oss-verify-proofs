@@ -3360,7 +3360,7 @@ Ltac lb_awr2_x := apply awr_ok_x_cons; [|apply awr_ok_x_cons; [|apply awr_ok_x_n
   cbn [lb_frame_region YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi]; let a := fresh "a" in let Ha := fresh "Ha" in
   intros a Ha; exfalso; clear - Ha; lia.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) section 0): LINEB at a world relation R.  dr_lineb_stmt_x / DLS_x / DLN_x / DGS_x /
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) section 0): LINEB at a world relation R.  dr_lineb_stmt_x / DLS_x / DLN_x / DGS_x /
    DLC_x / LCORE_x / DMEM_x / dPOST_x -> their R twins (W_drain_cx_x.v, W_drain_lineb_cx.v), ajournal_gx_x ->
    ajournal_gx_xR .. R, SRr SEGS -> SRrG SEGS R, the runs and the branch -> their SRrG forms (W_journal_x.v
    paj_run_x_xG / paj_run_to_x_xG, W_kit.v paj_branch_xR), the three string sites -> W_sites_x.v aj_gx_entry_at_xR (the

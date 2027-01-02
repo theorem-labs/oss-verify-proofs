@@ -90,13 +90,14 @@ def _commit(repo, ref):
 def _functions(references, of, base_tables):
     """{"build", "name", "class", "lines"} of each classified function that references (contracts.contract_keys) name,
     once each: a resolved reference's symbol, and an unresolved one's identifier resolved through the base's identifiers
-    (base_tables(), contracts.symbol_tables), never read as a name.  of is {(build, name): classify.Row}."""
+    (base_tables(), contracts.symbol_tables), never read as a name.  of is {(build, name): classify.Row}, by the name
+    symbols.label gives a row."""
     out, seen = [], set()
     for ref in references:
         name = ref["name"]
         if ref["status"] == "unresolved":
             row, _sized = symbols.resolve(base_tables().get(ref["build"]), ref["written"])
-            name = None if row is None else row.name
+            name = None if row is None else symbols.label(row)
         r = of.get((ref["build"], name))
         if r is not None and (ref["build"], name) not in seen:
             seen.add((ref["build"], name))
@@ -133,8 +134,11 @@ def report(root, unit, base, head):
     base, head = _commit(root, base), _commit(root, head)
     ids = contracts.fact_ids(root, [unit], (base, head))
     before, after = contracts.load_facts(root, base, ids[unit, base]), contracts.load_facts(root, head, ids[unit, head])
-    rows = [(b, r) for b in names.BUILD_MODULE if b in before or b in after
-            for r in classify.classify(before[b][2] if b in before else [], after[b][2] if b in after else [])]
+    none = (None, None, None, [])   # stands in for a build that load_facts leaves out, as it has no fact at a commit
+    rows = []
+    for b in (b for b in names.BUILD_MODULE if b in before or b in after):
+        (_, _, old_sha256, old), (_, _, new_sha256, new) = before.get(b, none), after.get(b, none)
+        rows += [(b, r) for r in classify.classify(old, new, old_sha256 == new_sha256)]
     counts = dict.fromkeys(classify.CLASSES, 0)
     for _b, r in rows:
         counts[r.cls] += 1
@@ -142,12 +146,15 @@ def report(root, unit, base, head):
     gone = sorted(set(contracts.contract_files(root, unit, base)) - set(got))
     if not got and not gone and not before and not after:
         raise ValueError("%s has no symbol fact and no contract file at %s or %s" % (unit, base, head))
-    # each function by (build, name): the one the head has under that name, else the base's
+    # each function by (build, name), its name as symbols.label gives it: the one the head has under that name, else
+    # the base's
     of = {}
     for b, r in rows:
-        for n in r.names:
-            if r.head is not None or (b, n) not in of:
-                of[b, n] = r
+        for s in (x for x in (r.base, r.head) if x is not None):
+            for n in r.names:
+                key = b, symbols.label(s._replace(name=n))
+                if s is r.head or key not in of:
+                    of[key] = r
     blob = keys.object_ids(root, ["%s:%s" % (c, f) for f in got for c in (base, head)])
     lazy = {}
 

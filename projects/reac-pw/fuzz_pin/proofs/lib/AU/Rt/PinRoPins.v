@@ -16,7 +16,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require Import YK04 YA0i YA0
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0v YG0n YG0d.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require Import YI04 YI00 YM05.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import YB1v YF0m.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt Require Import StrncmpView.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.Rt.StrncmpView.
 Import ListNotations.
 Local Open Scope Z_scope.
 

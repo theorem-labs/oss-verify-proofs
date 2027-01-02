@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: L4_step works out the round assignment by assignment, with the new tactic
+   round_step; the lemma trip_flat, which no proof uses, is taken out. *)
 
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import ZIface DeflateState Trees HuffTree HuffHeap.
@@ -333,16 +335,21 @@ Let HP3 := arr_set (arr_set (arr_set HP2 (HM0 - 1) n) (HM0 - 2) m_) 1 node.
 Let DP' := arr_set DP node (wrap8 (dmax DP n m_ + 1)).
 Definition trip : deflate_state := pqdownheap (W6 FC' DL' HP3 (HL - 1) (HM0 - 2) DP') t 1.
 
-Lemma trip_flat : trip = W6 FC' DL' (ds_heap trip) (HL - 1) (HM0 - 2) DP'.
-Proof. unfold trip. apply pq_flat. Qed.
+(** One assignment of a round of the loop: its value in normal form, then put in. *)
+Local Ltac round_step tac :=
+  lazymatch goal with |- (let x := ?v in @?b x) = ?r =>
+    let e := fresh "E" in
+    eassert (e : v = _) by (autorewrite with btupd; tac);
+    change (b v = r); rewrite e; clear e; cbv beta
+  end.
 
 Lemma L4_step : forall f,
   build_tree_loop4 (Datatypes.S f) (W6 FC DL HP HL HM0 DP) t node =
     if 2 <=? HL - 1 then build_tree_loop4 f trip t (node + 1) else trip.
 Proof.
-  intros f. cbn [build_tree_loop4]. unfold SMALLEST. autorewrite with btupd.
-  rewrite (pq_flat FC DL (arr_set HP 1 (arr_get HP HL)) (HL - 1) HM0 DP).
-  fold HP1. fold HP2. autorewrite with btupd.
+  intros f. cbv beta iota delta [build_tree_loop4 SMALLEST].
+  do 3 round_step ltac:(exact (eq_refl _)). round_step ltac:(apply pq_flat). fold HP1. fold HP2.
+  do 13 round_step ltac:(exact (eq_refl _)). cbv zeta.
   unfold trip. subst n m_ FC' DL' HP3 DP'. fold HP1. fold HP2.
   rewrite pqdownheap_heap_len, bt_heap_len. unfold dmax.
   replace (HM0 - 1 - 1) with (HM0 - 2) by lia. reflexivity.

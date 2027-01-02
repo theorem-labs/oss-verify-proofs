@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YB1n.v, with its module paths changed; its addresses are still cgif_file_fuzzer.asan's. *)
-(* Modified by Theorem Labs, 2026-10-29: route R1 (h-hpreset-7; merged here) edits this file: SINV0 in the two cs_ok statements is applied to TSEGS as its new first argument, and the last step of tfib_startup_T1 destructs co_sinv's now four-part conjunction and rebuilds the three-part one instead of using it directly. A re-relocation from cgif must re-apply it. *)
+(* Modified by Theorem Labs, 2026-10-29: route R1 (a Theorem Labs lane; merged here) edits this file: SINV0 in the two cs_ok statements is applied to TSEGS as its new first argument, and the last step of tfib_startup_T1 destructs co_sinv's now four-part conjunction and rebuilds the three-part one instead of using it directly. A re-relocation from cgif must re-apply it. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack; the start-up certificate per CONFIG_RSEQ flag with states computed in the build). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.

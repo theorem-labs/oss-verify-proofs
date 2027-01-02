@@ -1,14 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Theorem Labs, 2026-10: fuzz_preset, image A' (#102 asan pin 1be0f53d96cb9d6c): INSTANCE WITNESSES for the image
-   premises of piece 5's ev_number (S8aNumber.v), per the unit ruling of c-omx-hpreset 16:45Z (every Section hypothesis
+   premises of piece 5's ev_number (S8aNumber.v), per the unit ruling of a Theorem Labs lane 16:45Z (every Section hypothesis
    that asserts a fact ABOUT THE IMAGE has a lemma closed by computation at the real instance beside it), and
    ev_number_A, ev_number at the real image-A instance (PI := prh_img_A, cp := CfParams_preset, B any asyms with
    TfibSyms B) with every image premise discharged. What stays a premise of ev_number_A is not an image fact: LAWS
    (AR_laws_x of the allocator instance), HOFFB / HOFFF / HBLK32 / HAMEM8 (allocator-layout laws of the ARx instance,
    discharged where ARx := ARcf) and the call texts CPY / CMP / BCMP (their row owners).
    Witnesses: HIMG (prh_img_A's ex_value frame, vm_compute), HHEAD (CfParams_preset's cf_head = 16), Htp / Herrno /
-   Hown (h-verbs-1's lib/A/Prog/strtod_row_sat.v strtod_sat_tp_A / strtod_sat_errno_A / strtod_sat_owned_A, computed
+   Hown (a Theorem Labs lane's lib/A/Prog/strtod_row_sat.v strtod_sat_tp_A / strtod_sat_errno_A / strtod_sat_owned_A, computed
    at image A's record AD2l.TfibB, carried to B by TfibSyms' ts_tp / ts_errno / ts_owned: TfibB's fields are TFIB_TP,
    TFIB_ERRNO and Tfib_owned_static), HPST (S1ImgA.v pst_in_img_A, and the seven statics avoid errno by computation),
    HGOTC (the A' binding's const cell, AE22.v canary_cell_in: Tfib_const_abs row 169 by computation, A_GOT_CANARY =

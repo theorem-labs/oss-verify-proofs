@@ -36,10 +36,10 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Spec Require Import Verbs St
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import strcspn_c VerbsFacts RecFacts RecModel RecInv.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtString.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym PaStep PaShadow PaRun PaJournal PaCall PaArt PaDenot.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaShadow A.Prog.PaRun A.Prog.PaJournal B.Prog.PaCall B.Prog.PaArt A.Prog.PaDenot.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YG0q.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdSyms CmdList CmdAddr CmdPa CmdPaLib CmdObj CmdRo CmdBase CmdRep CmdZsh CmdChk PaNoChain.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdAddr B.Prog.CmdPa B.Prog.CmdPaLib B.Prog.CmdObj B.Prog.CmdRo A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdZsh B.Prog.CmdChk B.Prog.PaNoChain.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require CmdRecBase CmdRecCells CmdRecImg PaLibH.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import is_instance_verb_s1 is_instance_verb_c.
 Import ListNotations.
@@ -133,8 +133,8 @@ Variable MT : ameter_ops.
 #[local] Notation RLO := CMD_RLO.
 #[local] Notation RHI := CMD_RHI.
 
-(* The record hypotheses this walk needs and the statement does not carry (RULING-STMT.md §1): HB, TL and IMG. The
-   record facts are a Theorem Labs lane's base lemmas over `SEGS B LAWS HB` (RULING-STMT.md §2.1): the 20 image ranges the two
+(* The record hypotheses this walk needs and the statement does not carry (a working note, not in this delivery, §1): HB, TL and IMG. The
+   record facts are a Theorem Labs lane's base lemmas over `SEGS B LAWS HB` (a working note, not in this delivery, §2.1): the 20 image ranges the two
    wrappers read (the two separator strings and the 18 format literals, 19 of them with a partial last granule,
    which CmdZsh.v's cmd_addressable_in does not reach) come from CmdRecBase.cmd_aread_ok_chk, whose two boolean
    checkers compute to true for every one of them (iiv_img_ok); the token's word tail (a heap string: its last word

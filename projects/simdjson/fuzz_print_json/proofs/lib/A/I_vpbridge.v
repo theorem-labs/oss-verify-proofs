@@ -1,13 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
 From OSSVerify.Proofs.simdjson.fuzz_print_json.lib.AS Require Import ShapeAlg.
 From OSSVerify.Proofs.simdjson.fuzz_print_json.lib.Lib Require Import ITree Nodes Decode RzCPS.
 From OSSVerify.Proofs.simdjson.fuzz_print_json.lib.Spec Require Import Prelim Monad Stdio Canon.
-From OSSVerify.Proofs.simdjson.fuzz_print_json.lib.P Require Import Printf_stdio_iface Printf_pieces Printf_bridge.
+From OSSVerify.Proofs.simdjson.fuzz_print_json.lib Require Import P.Printf_stdio_iface U.Printf_pieces P.Printf_bridge.
 From OSSVerify.Proofs.simdjson.fuzz_print_json.lib.A Require Import RT_iface X_bridge X_bridge2.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

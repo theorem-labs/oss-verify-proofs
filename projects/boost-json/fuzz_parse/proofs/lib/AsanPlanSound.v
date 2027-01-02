@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: recorded proofs written out as text, the launch's channel reader. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 
@@ -285,11 +286,11 @@ Record cs_ok (E : env) (cs : acs) (R : bvmap 5 word) (FULL : word -> option byte
       WAS A FIELD HERE and is REMOVED, restoring [cs_ok] to the 30 fields this unit's
       recorded proofs were built against.
       CAUSE, measured over two whole-unit rounds rather than argued.
-        a farm round (31 fields) died at AsanNodesMmLib.v:1881 with
+        a build-cluster round (31 fields) died at AsanNodesMmLib.v:1881 with
           Anomaly "decompose_lambda_n_decls: not enough declarations"
         and ABSENTED 118 files -- every StartupCert, the whole Main cone, all 11 Top/*
         and Theorems.v, every one of them behind that single error.
-        a farm round folded the fact into [co_res] as a conjunct (30
+        a build-cluster round folded the fact into [co_res] as a conjunct (30
         fields again) and the Anomaly became
           :1891 chars 30786-30790  Illegal application: The term "CS_OK" of type ...
       Those five characters are the TAIL of the 30,785-character blob at :1881, so that
@@ -798,7 +799,7 @@ Proof.
   (* Ported, statement and proof, from the shared branch's plain-text twin
      projects/openssl/echconfiglist_parser/proofs/lib/AsanPlanSound.v (12-field ACS, same
      [vis_add_ref] spine).  boost-json's own [vis_add] is the [bc] form, so the proof goes
-     through [vis_add_eq] exactly as the donor does.  The four fields a farm round had
+     through [vis_add_eq] exactly as the donor does.  The four fields a build-cluster round had
      enumerated as the real work -- co_know, co_abytes, co_minv, co_zero -- are the four
      bullets at the end; every other field is a plain copy of [cs]'s. *)
   intros E cs b n k cs2 R FULL model Hv HC HKk.

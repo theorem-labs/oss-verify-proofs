@@ -28,6 +28,8 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope bv_scope.
 Open Scope Z_scope.
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* the head's eight one-byte chunks (n >> 8k) read back as the 8-byte value n *)
 Lemma head_byte_ok : forall E (m : word -> option byte) base k e v,
   YP09.chunk_ok tfibsegs E m base (YP09.mkChunk k (CVal 1 e)) -> sv_denot E e = Z_to_bv 64 v -> 0 <= v < 2 ^ 64 ->
@@ -133,7 +135,8 @@ assert (HS : st_ok tfibsegs E ss_fmm
     + apply (region_ok_stack tfibsegs E _ 2 (spZ regs) (-16)); [exact Usp | lia | lia |].
       intros a Ha. apply apresent_writable. apply Hpres. lia.
     + unfold region_ok, got_region. cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi YP09.r_chunks base_val].
-      unfold A_GOT_shadow. split; [lia|]. split; [lia|]. split; [intros o Ho; lia|]. constructor; [|constructor].
+      unfold A_GOT_shadow. split; [lia|]. split; [lia|]. split; [intros o Ho; (clear - Ho; lia)|].
+      constructor; [|constructor].
       apply (chunk_ok_val tfibsegs E _ 0 0x99c98 8 (SLit A_shadow_glob) A_shadow_glob);
         [reflexivity | unfold A_shadow_glob; lia | cbn; lia | rewrite Z.add_0_l; exact (val_mem_of_rdword _ _ _ _ Kgot)].
     + unfold region_ok, bcell_region. cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi YP09.r_chunks base_val].
@@ -378,8 +381,8 @@ srr_branch_with tbl_fmm_ok HS.
     - rewrite P10. exact Ec39.
     - rewrite P11. reflexivity.
     - split; [apply Forall_cons; [|apply Forall_nil] | split; [constructor | exact I]].
-      cbn [fst snd]. split; [lia|]. split; [lia|]. split; [reflexivity|].
-      exists res, (n + 16). split; [exact Hin3|]. split; [lia|]. rewrite Hrq. lia.
+      cbn [fst snd]. split; [(clear - Hr16; lia)|]. split; [lia|]. split; [reflexivity|].
+      exists res, (n + 16). split; [exact Hin3|]. split; [lia|]. rewrite Hrq. clear - Hn1; lia.
     - exact Hin3.
     - lia.
     - rewrite Hrq. lia. }
@@ -394,12 +397,12 @@ srr_branch_with tbl_fmm_ok HS.
   assert (K5 : forall a, 0 <= a < 2 ^ 64 -> (a < SHADOW_OFF \/ (kHighMemBeg <= a /\ ~ (spZ regs - 96 <= a < spZ regs - 32))) ->
     aview tfibsegs (w_H W2) mem5 a = aview tfibsegs (w_H W2) (ms_mem ms4) a).
   { intros a Ha Hw. unfold SHADOW_OFF in Hw. apply Heq5; [exact Ha | rewrite Usp4; unfold PO_WIN; lia |].
-    unfold shadow_addr, SHADOW_OFF. lia. }
+    unfold shadow_addr, SHADOW_OFF. clear - Hn1 C1 C3 Hrceil HRES Hw; lia. }
   assert (Happ : res + (n + 16) <= SHADOW_OFF \/ kHighMemBeg <= res).
   { unfold in_app, kLowShadowBeg, ASAN_CEIL in Hrapp. unfold SHADOW_OFF. lia. }
   assert (VH5 : val_mem tfibsegs (mrestrict (w_H W2) mem5) res 8 n).
   { apply (YCbq.val_mem_kept tfibsegs (w_H W2) (w_H W2) (ms_mem ms4) mem5 res 8 n); [|exact VH].
-    intros k Hk. cbn in Hk. apply K5; lia. }
+    intros k Hk. cbn in Hk. apply K5; (clear - Hn1 C1 Hr4096 Hrceil Hk Hceil Hslo FFS Happ; lia). }
   destruct HK as (K1 & K2 & K3 & K4 & K5' & K6).
   assert (TR : forall a, (G_FAIL <= a < G_FAIL + 8 \/ G_LIVE <= a < G_LIVE + 8 \/ G_PEAK <= a < G_PEAK + 8 \/
       G_COUNT <= a < G_COUNT + 8) -> aview tfibsegs (w_H W2) mem5 a = aview tfibsegs (w_H W) (ms_mem ms2) a).
@@ -414,7 +417,7 @@ srr_branch_with tbl_fmm_ok HS.
     destruct Ha as [Ha|[Ha|[Ha|Ha]]];
       [apply (fma_not_owned_static B 0x9e260 0x9e268 a HB) | apply (fma_not_owned_static B 0x5d4700 0x5d4708 a HB)
       | apply (fma_not_owned_static B 0x5d4720 0x5d4728 a HB) | apply (fma_not_owned_static B 0x5d4740 0x5d4748 a HB)];
-      first [vm_compute; reflexivity | lia]. }
+      lazymatch goal with |- _ = true => vm_compute; reflexivity | |- _ => clear - Ha; lia end. }
   assert (TRv : forall g v, (g = G_FAIL \/ g = G_LIVE \/ g = G_PEAK \/ g = G_COUNT) ->
     val_mem tfibsegs (mrestrict (w_H W) (ms_mem ms2)) g 8 v -> val_mem tfibsegs (mrestrict (w_H W2) mem5) g 8 v).
   { intros g v Hg Hv. apply (YCbq.val_mem_kept tfibsegs (w_H W) (w_H W2) (ms_mem ms2) mem5 g 8 v); [|exact Hv].
@@ -422,7 +425,7 @@ srr_branch_with tbl_fmm_ok HS.
   assert (TRf : forall a v, spZ regs - 32 <= a -> a + 8 <= spZ regs ->
     val_mem tfibsegs (mrestrict (w_H W2) (ms_mem ms4)) a 8 v -> val_mem tfibsegs (mrestrict (w_H W2) mem5) a 8 v).
   { intros a v H1 H2 Hv. apply (YCbq.val_mem_kept tfibsegs (w_H W2) (w_H W2) (ms_mem ms4) mem5 a 8 v); [|exact Hv].
-    intros k Hk. cbn in Hk. apply K5; lia. }
+    intros k Hk. cbn in Hk. apply K5; (clear - Hceil Hslo Hshi H47 C1 FFS H1 H2 Hk C3; lia). }
   (* the callee-saved registers own does not save (gp, tp, s2 .. s11) still hold the entry values *)
   assert (HPr : forall r, acallee_saved r -> r <> 2 -> r <> 8 -> r <> 9 ->
     getr regs5 (Z_to_bv 5 r) = getr regs (Z_to_bv 5 r)).
@@ -432,7 +435,7 @@ srr_branch_with tbl_fmm_ok HS.
       r = 26 \/ r = 27) by (unfold acallee_saved in Hr; lia).
     destruct Hrr as [->|[->|[->|[->|[->|[->|[->|[->|[->|[->|[->| ->]]]]]]]]]]];
     match goal with |- context [sr_get ?srs ?rr] => let v := eval vm_compute in (sr_get srs rr) in change (sr_get srs rr) with v end;
-    cbn [sv_denot]; rewrite Eco by lia; rewrite HEE;
+    cbn [sv_denot]; rewrite Eco by (clear; lia); rewrite HEE;
     match goal with |- context [ew (Ereg regs ?ex) ?k] =>
       rewrite (ew_Ereg_nat regs ex k (Z_to_bv 5 (Z.of_nat k)) eq_refl) end;
     rewrite Z.add_0_r, Z_to_bv_bv_unsigned; reflexivity. }

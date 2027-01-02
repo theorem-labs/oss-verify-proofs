@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/P2.v; 358 of its 400 lines of code are new or changed and 354 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/A2.v; 91 of its 142 lines of code are new or changed and 349 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* PROVENANCE (lead condition 4). Image A = fuzz_ctrl.asan, libreac v1.9.0:
    pinned (internal path)
    sha256 aac16e1fe72899697a16d67dbff08390c1096be98a2fab183e80ce995135704d (unstripped
@@ -26,11 +27,11 @@
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import Mem Frame.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require MState Regs6ss RegisterBridge.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL Require Import Exec Step Tac Cells Bytes.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Tk.UL.Exec B.Tk.UL.Step B.Tk.UL.Tac B.Tk.UL.Cells B.Tk.UL.Bytes.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.AW Require Import SmLib.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTInv AsanRTFacts PContract MemNorm AsanLift.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import KindBGlue.
@@ -45,7 +46,7 @@ Import ListNotations.
 Import YK11.
 Open Scope Z_scope.
 
-Module UE := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Exec.
+Module UE := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Exec.
 Module LEx := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Exec.
 (* A2.v's statements are the UL engine's: UL Exec.evt over UL MState.MS, with UL Mem's le8 (checked by Locate in
    this file's import context, where StepF's Require Export rebinds the bare names to lib.Lib's). StepF steps
@@ -88,8 +89,8 @@ Context {fx : FPState}.
 (* ---- a2_real_evt (A2.v:184), the real-stack arm 0x80f54-0x80f88 (a0 = 0). The one access is the probe store at
    0x80f7c into [A - 4096, A - 4088), the region the run's own ULMem.wr_at premise names. ---- *)
 Lemma a2_real_evt_F : forall (RNG : ExecF.footprint) regs mem A,
-  OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 2 = Z_to_bv 64 A ->
-  OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 10 = Z_to_bv 64 0 ->
+  OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 2 = Z_to_bv 64 A ->
+  OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 10 = Z_to_bv 64 0 ->
   0x5fe000 <= A - 4096 -> A < 2 ^ 63 -> A mod 32 = 0 ->
   LMem.wr_at rsegs mem (A - 4096) 8 ->
   ExecF.rng RNG (A - 4096) 8 ->
@@ -103,7 +104,7 @@ Lemma a2_real_evt_F : forall (RNG : ExecF.footprint) regs mem A,
     (LMS.MS (Regs6ss.mkR_of regs) fp_regs (Z_to_bv 64 0x80f54) fp_csr None mem (LPE.seg_rom rsegs)).
 Proof.
   intros RNG regs mem A Hr2 Hr10 HA1 HA2 HAm Hwr RPR.
-  pose proof (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Mem.wr_at_store_ok rsegs mem (A - 4096) 8 0 8 Hwr
+  pose proof (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Mem.wr_at_store_ok rsegs mem (A - 4096) 8 0 8 Hwr
     ltac:(lia) ltac:(lia)) as HS.
   rewrite Z.add_0_r in HS.
   rewrite mkR_of_expand. rewrite Hr2, Hr10.
@@ -134,7 +135,7 @@ Qed.
 (* ---- a2_side_evt (A2.v:221), the side-stack arm 0x80f54-0x80f88 (a0 = r <> 0): mv s5,a0 ; j ; mv s6,s5 ;
    bnez s5 (taken). Register-only, no memory access, so no rng premise. ---- *)
 Lemma a2_side_evt_F : forall (RNG : ExecF.footprint) regs mem r,
-  OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 10 = Z_to_bv 64 r ->
+  OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 10 = Z_to_bv 64 r ->
   bv_eqb (Z_to_bv 64 r) (Z_to_bv 64 0) = false ->
   ExecF.evtF rsegs RNG
     (fun ms => exists R pc' mem', ms = LMS.MS R fp_regs pc' fp_csr None mem' (LPE.seg_rom rsegs) /\
@@ -158,23 +159,23 @@ Qed.
 Lemma a2_real_evt_of_F : forall regs mem A,
   getr regs 2 = Z_to_bv 64 A -> getr regs 10 = Z_to_bv 64 0 ->
   0x5fe000 <= A - 4096 -> A < 2 ^ 63 -> A mod 32 = 0 ->
-  OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Mem.wr_at rsegs mem (A - 4096) 8 ->
+  OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Mem.wr_at rsegs mem (A - 4096) 8 ->
   UE.evt rsegs (fun ms => exists R pc' mem',
-     ms = OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.MS R fp_regs pc' fp_csr None mem'
+     ms = OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.MS R fp_regs pc' fp_csr None mem'
        (seg_rom rsegs) /\
      pc' = Z_to_bv 64 0x80f88 /\
-     mem' = write_to_mem mem (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Mem.wa (A - 4096))
-     (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Mem.le8 (Z_to_bv 64 0)) /\
+     mem' = write_to_mem mem (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Mem.wa (A - 4096))
+     (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Mem.le8 (Z_to_bv 64 0)) /\
      getr R 2 = Z_to_bv 64 (A - 3136) /\ getr R 22 = Z_to_bv 64 (A - 3136) /\ getr R 21 = Z_to_bv 64 0 /\
      getr R 3 = getr regs 3 /\ getr R 4 = getr regs 4 /\ getr R 8 = getr regs 8 /\ getr R 9 = getr regs 9 /\
      getr R 23 = getr regs 23 /\ getr R 24 = getr regs 24 /\ getr R 26 = getr regs 26)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.MS (Regs6ss.mkR_of regs) fp_regs
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.MS (Regs6ss.mkR_of regs) fp_regs
        (Z_to_bv 64 0x80f54) fp_csr None mem (seg_rom rsegs)).
 Proof.
   intros regs mem A Hr2 Hr10 HA1 HA2 HAm Hwr.
   apply (a2F_evtF_evt ExecF.RNG_all).
   (* A2.v's MS and lib.Lib's are the same record by delta (A3.v:90 ms_ul_lib); the twin states the latter. *)
-  change OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.MS with LMS.MS.
+  change OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.MS with LMS.MS.
   apply (a2_real_evt_F ExecF.RNG_all regs mem A); try assumption.
   apply ExecF.rng_all; lia.
 Qed.
@@ -182,17 +183,17 @@ Qed.
 Lemma a2_side_evt_of_F : forall regs mem r,
   getr regs 10 = Z_to_bv 64 r -> bv_eqb (Z_to_bv 64 r) (Z_to_bv 64 0) = false ->
   UE.evt rsegs (fun ms => exists R pc' mem',
-     ms = OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.MS R fp_regs pc' fp_csr None mem'
+     ms = OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.MS R fp_regs pc' fp_csr None mem'
        (seg_rom rsegs) /\
      pc' = Z_to_bv 64 0x80f88 /\ mem' = mem /\ getr R 22 = Z_to_bv 64 r /\ getr R 21 = Z_to_bv 64 r /\
      getr R 2 = getr regs 2 /\ getr R 3 = getr regs 3 /\ getr R 4 = getr regs 4 /\ getr R 8 = getr regs 8 /\
      getr R 9 = getr regs 9 /\ getr R 23 = getr regs 23 /\ getr R 24 = getr regs 24 /\ getr R 26 = getr regs 26)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.MS (Regs6ss.mkR_of regs) fp_regs
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.MS (Regs6ss.mkR_of regs) fp_regs
        (Z_to_bv 64 0x80f54) fp_csr None mem (seg_rom rsegs)).
 Proof.
   intros regs mem r Hr10 E.
   apply (a2F_evtF_evt ExecF.RNG_all).
-  change OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.MS with LMS.MS.
+  change OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.MS with LMS.MS.
   apply (a2_side_evt_F ExecF.RNG_all regs mem r); assumption.
 Qed.
 

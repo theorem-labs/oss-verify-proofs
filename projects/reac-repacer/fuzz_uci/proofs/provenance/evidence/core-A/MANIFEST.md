@@ -7,10 +7,10 @@ repository is named by its sha256.
 
 | file | role |
 |---|---|
-| `run.sh` | the relocation run of record: port_core 0e4e065eab9f moves fuzz_grant's released lib (origin/ossv/recipes 25e3d17bdb50) onto fuzz_uci.asan, then `header_rule.py` rewrites the comments of WORK/stage-out; its WORK/stage-out/A files equal the lib's relocated lib/A files byte for byte (status 3: the one expected `rename-new-undeclared` row) |
+| `run.sh` | the relocation run of record: port_core 0e4e065eab9f moves fuzz_grant's released lib onto fuzz_uci.asan, then `header_rule.py` rewrites the comments of WORK/stage-out; its WORK/stage-out/A files equal the lib's relocated lib/A files byte for byte (status 3: the one expected `rename-new-undeclared` row) |
 | `header_rule.py` | the header rule as a post-step: undates every `Modified by <name>, <date>:` notice, turns an absolute path to a repository file into a repository-relative one, refuses a comment that still names a host path, an agent, a date or a lane branch; rewrites Rocq comments only (also run by the start-up layer's writers, provenance/startup-gen/A) |
 | `overrides.tsv` | run.sh's `--override` rows (file, donor line, old value, new value), each group with its measured reason |
-| `zero-shadow-forallb.patch` | run.sh's `--patch`: the Tfib_zero_shadow case splits become forallb checks (libreac/fuzz_decode's patch, commit 1148f2311f8, re-cut against this run's stage-out) |
+| `zero-shadow-forallb.patch` | run.sh's `--patch`: the Tfib_zero_shadow case splits become forallb checks (libreac/fuzz_decode's patch, re-cut against this run's stage-out) |
 | `cell-lookup.patch` | run.sh's `--patch`: the AFim / AFin const-cell lookups by index become cell_lookup_In (libreac/fuzz_decode's patch, re-cut) |
 | `ad1q-shape.patch` | run.sh's `--patch`: A/AD1q.v takes fuzz_uci's own plain-side lib_shape instance checksum_shape (lib/ZTraceSpec.v) in place of fuzz_grant's grant_shape |
 | `core-files-uci.txt` | run.sh's `--files`: port_core 0e4e065eab9f's core-files.txt minus YI0j, YO08 and the leaf walks A/AE2r, AE6t, AE6u, AE6v, AE2s, AE2z (functions fuzz_uci.asan does not link) |
@@ -29,7 +29,7 @@ each pin before it runs.
 
 | file | role |
 |---|---|
-| `v10-donor-lines.tsv` | v10 global_settings 439f8e3bd463 over lib/ of a8fc5eedae69: every settings row in a file this core adds, with the identical line of its released donor file and that file's line number |
+| `v10-donor-lines.tsv` | v10 global_settings 439f8e3bd463 over lib/ of a commit: every settings row in a file this core adds, with the identical line of its released donor file and that file's line number |
 
 The one UNMEASURED core line of v10: `lib/Reusable/YG0f.v:89` `Arguments shadow_addr _ : simpl never.` = fuzz_grant's
 released `lib/Reusable/YG0f.v:88` (a donor line, unchanged by the relocation).

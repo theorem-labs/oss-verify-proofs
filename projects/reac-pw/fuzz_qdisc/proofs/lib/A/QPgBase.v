@@ -6,7 +6,7 @@
    proofs/libreac/fuzz_knock/lib/A/APgBase.v, with its module paths changed:
    lines 18-46 are taken as they stand (in_roP, arodata_okP, ro_below_ofl, ro_spares, arodata_ok_journalP);
    lines 47-63 (afobj and apost_base) are left out, because fuzz_qdisc's harness takes no fake-stack frame and
-   hands its callees no object -- its two callees take their arguments in registers only (h-small-a3).
+   hands its callees no object -- its two callees take their arguments in registers only (a Theorem Labs lane).
    rule 24 (reuse): no function is proved here; this file carries the image-independent read-only-data
    predicate the three qdisc contracts are stated over. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)

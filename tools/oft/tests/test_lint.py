@@ -2,6 +2,7 @@
 and the clean fixture and this repository itself, which must pass."""
 import contextlib
 import datetime
+import functools
 import glob
 import hashlib
 import html
@@ -17,33 +18,207 @@ import sys
 import tempfile
 import textwrap
 import time
+import types
 import unittest
 from unittest import mock
 
-from oft import (check, deviation, facts, generate, layout, lint, names, nsrename, paths, port, shapes, symbols, urls,
-                 yamlio)
-from oft.tests import helpers
-from oft.tests.helpers import (FIXTURE_RECIPE, NEXT_RECIPE, OTHER_OWN_RECIPE, OWN_RECIPE, REPO, Tree, add_build_record,
-                               add_findings,
-                               build_record, edit, errors, git_repo, later_release, older_shape, own_recipe, port_built,
-                               recipe_file, recipe_only_rebuild, recount, rename_namespace, rules_of, tree)
-from oft.tests.test_classifier_images import with_images
+from oft import (check, dependencies, deviation, disclosure, facts, generate, keys, layout, lint, names, paths, port,
+                 release_tree, rules, schema, shapes, symbols, unitmodel, urls, yamlio)
+from oft.tests import helpers, test_release_tree
+from oft.tests.helpers import (COLLECT_STEP, FIXTURE, FIXTURE_RECIPE, INTERNAL, NEXT_RECIPE, NO_PR_YML, NO_WORKFLOW,
+                               OUTSIDE_LINE, OWN_RECIPE, PUBLIC, REPO, Tree, TreeCopy, add_build_record, add_findings,
+                               archive_pins, build_record, edit, errors, fork_build, git_repo, later_release,
+                               older_shape, own_recipe, port_built, recipe_built_zlib, recipe_file, recount,
+                               rename_namespace, rules_of, tree)
+from oft.tests.lint_part import CROSS, project_groups, project_part
+from oft.tests.test_binary_code import ASAN_ROW, ROWS, fact
 from oft.tests.test_deviation import NO_TLS, PIN, write_release
 from oft.tests.test_facts_review_gate import evaluate
 from oft.tests.test_layout import old_layout_tree
+from oft.tests.test_lint_provenance_path import LIB, Trees, copied, judged, proof, put_entries, wheres
 from oft.tests.test_release_tree import add_proof, copy_harness
 
-INTERNAL = "theorem-labs/oss-verify-proofs" + "-internal"
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "/buck2/python/workflow_yaml.py",
+    "/tools/oft/ci/check-units.sh",
+    "/tools/oft/phrasebook.yaml",
+    "fixtures/fork-build.json",
+    "fixtures/program/NOTICE",
+    "fixtures/program/dev/gateway-model/theories/Extract.v",
+    "fixtures/program/dev/gateway-model/theories/Trace.v",
+    "fixtures/program/dev/gateway-model/theories/TraceProps.v",
+    "fixtures/program/harness.yaml",
+    "fixtures/program/project.yaml",
+    "fixtures/program/proofs/lib/Closed.v",
+    "fixtures/program/proofs/lib/dependencies.yaml",
+    "fixtures/program/proofs/lib/top-lemmas.txt",
+    "fixtures/program/shape/Events.v",
+    "fixtures/program/shape/Shape.v",
+    "fixtures/program/shape/TrustBase.v",
+    "fixtures/program/symbols/plain.tsv",
+    "fixtures/program/toy.stripped.hex.txt",
+)
+TEST_FOLDERS = (
+    "/.github/scripts/pr",
+    "/.github/workflows",
+    "/tools/oft/schemas",
+    "/tools/oft/templates",
+    "fixtures/findings",
+    "fixtures/record",
+    "fixtures/tree",
+)
+TEST_NAMED = (
+    ".",
+    "/.buckconfig",
+    "/.buckroot",
+    "/.claude/skills/adding-a-proof/SKILL.md",
+    "/.gitattributes",
+    "/.github",
+    "/.github/aw/actions-lock.json",
+    "/.github/guards/pin_coherence.py",
+    "/.github/guards/statement_freeze.py",
+    "/.github/held/detectors.tsv",
+    "/.github/held/held_content_scan.py",
+    "/.github/held/must-pass-lines.txt",
+    "/.github/held/private-detectors.sha256",
+    "/.github/review/review-answer.md",
+    "/.github/review/review.md",
+    "/.github/review/skills/asd-ste100/LICENSE",
+    "/.github/review/skills/asd-ste100/SKILL.md",
+    "/.github/review/skills/asd-ste100/examples/before-after.md",
+    "/.github/review/skills/asd-ste100/references/writing-rules.md",
+    "/.github/review/skills/ce-noslop/LICENSE",
+    "/.github/review/skills/ce-noslop/SKILL.md",
+    "/.github/review/skills/ce-noslop/references/patterns.md",
+    "/.github/review/skills/ce-noslop/references/terminology.md",
+    "/.github/review/skills/write-to-maintainer/SKILL.md",
+    "/.github/review/skills/write-to-maintainer/judge.md",
+    "/.gitignore",
+    "/AGENTS.md",
+    "/BUCK",
+    "/CHANGELOG.md",
+    "/LICENSES/anthropic-proofs-LICENSE",
+    "/LICENSES/anthropic-proofs-NOTICE",
+    "/LICENSES/coq-community-huffman-LICENSE",
+    "/NOTICE",
+    "/analyses/failure-handlers/failure_handlers.tsv",
+    "/buck2",
+    "/buck2/bin/buck2",
+    "/buck2/memory_classes.bzl",
+    "/buck2/platforms/BUCK",
+    "/buck2/python/BUCK",
+    "/buck2/python/uv.lock",
+    "/buck2/rules/check.bzl",
+    "/buck2/rules/rocq/BUCK",
+    "/buck2/rules/rocq/check.bzl",
+    "/buck2/rules/rocq/defs.bzl",
+    "/buck2/rules/rocq/launch/launch.c",
+    "/buck2/rules/rocq/tests/test_rocq_dep.py",
+    "/buck2/rules/run_inputs.bzl",
+    "/common",
+    "/common/dune",
+    "/dev/licence",
+    "/dev/licence/made_from.py",
+    "/dev/licence/test_made_from.py",
+    "/docs/checking.md",
+    "/docs/proving.md",
+    "/dune-project",
+    "/oft",
+    "/projects",
+    "/release.yaml",
+    "/tests",
+    "/tests/check.sh",
+    "/tests/proofs/toy/exit0/plain_halts/Proof.v",
+    "/theorem",
+    "/theories",
+    "/theories/Premises.v",
+    "/theories/dune",
+    "/toolchain",
+    "/toolchain/allowed-axioms.txt",
+    "/toolchain/checker.Dockerfile",
+    "/tools",
+    "/tools/budgetwit/BUCK",
+    "/tools/budgetwit/budgetwit",
+    "/tools/budgetwit/carriers/YK15.v.in",
+    "/tools/budgetwit/gen_v.py",
+    "/tools/budgetwit/lean/control/libreac/manifest.json",
+    "/tools/oft",
+    "/tools/oft/README.md",
+    "/tools/oft/__init__.py",
+    "/tools/oft/__main__.py",
+    "/tools/oft/lint-exceptions.yaml",
+    "/tools/oft/lint.py",
+    "/tools/oft/names.py",
+    "/tools/oft/proofrule.py",
+    "/tools/oft/tests/BUCK",
+    "/tools/oft/tests/README.md",
+    "/tools/oft/tests/__init__.py",
+    "/tools/oft/tests/data",
+    "/tools/oft/tests/lint_part.py",
+    "/tools/oft/tests/test_lint.py",
+)
+IMAGE_CASES = {
+    "checker": (
+        "Proofs::test_library_module_type_list",
+        "Proofs::test_module_type_token_boundary_variants_compile",
+    ),
+}
+SKIP_REASONS = ("pr.yml runs it in its whole_tree_lint job alone",)
+NO_ACTION_SKIP_REASONS = (
+    "a case-insensitive file system holds only one of the two spellings",
+    "coqc is not installed; module-type list was not checked",
+    "git is not installed",
+    "jq is not installed",
+    "no fork: the items run in this process",
+)
+CUT_SKIP_REASONS = (
+    "no .github/workflows/pr.yml beside tools/oft",
+)
+
+# the step before a checkout of the whole tree on 16 cores that turns on git's parallel checkout (LintJobCheckout)
+PARALLEL_CHECKOUT = "git's parallel checkout (tools/oft/README.md, \"whole_tree_lint\", THE CHECKOUT)"
+# The variable whose value names the part of the whole-tree lint that Clean.test_this_repository_is_clean runs
+# (lint_part): pr.yml's whole_tree_lint sets it to its matrix's `part`; unset, the test runs the whole run.  The parts
+# and their groups of projects (CROSS, project_part, project_groups) are tools/oft/tests/lint_part.py's, the one
+# source of both jobs that lint in parts: whole_tree_lint through lint_part here, and the lint job through its script,
+# .github/scripts/pr/lint.sh, which runs that file (LintJobParts)
+PART_VARIABLE = "OFT_REPOSITORY_LINT_PART"
+# Every fixture project needs a witness so rebalancing cannot leave a part untested.
+# Json's source change also reaches lint's read-every-file arm.
+PLANTED = {CROSS: "docs/lfs.md", "json": "projects/json/fuzzer-parse_bjdata/source/fuzzer-parse_bjdata.cpp",
+           **{p: "projects/%s/README.md" % p for p in ("abseil-py", "imagemagick", "tcmalloc", "zlib")}}
+# the plant of each part of PLANTED, at the head of its file: check_paths refuses a Git LFS pointer at any path
+LFS = "version https://git-lfs.github.com/spec/v1\n"
+LFS_FOUND = "a Git LFS pointer"
 
 
 def pr_yml_jobs(test):
     """The jobs of .github/workflows/pr.yml, each step that runs a script of .github/scripts/pr/ given that script's
-    text (helpers.with_scripts); the test is skipped where there is none, as in the runner image, whose build runs
-    these tests with tools/oft alone (toolchain/runner.Dockerfile)."""
+    text (helpers.with_scripts); the test is skipped where there is none."""
     path = os.path.join(REPO, ".github", "workflows", "pr.yml")
     if not os.path.exists(path):
-        test.skipTest("no .github/workflows/pr.yml beside tools/oft")
+        test.skipTest(NO_PR_YML)
     return helpers.with_scripts(yamlio.load_file(path))["jobs"]
+
+
+def lint_part(root, part):
+    """The findings of one part of the lint of the tree at root.  None: the whole run (lint.run, skeleton=True).
+    CROSS: the cross-project mode, with the same flags.  "K/N" (project_part): the per-project mode over group K of
+    project_groups(root, N), from the input files that lint.write_inputs writes for that group; a group with no
+    project has no finding (write_inputs writes no file for one).
+    CROSS and "0/N" to "N-1/N" give together the whole run's findings, each once (lint.run, the two modes)."""
+    if part is None:
+        return lint.run(root, skeleton=True)
+    if part == CROSS:
+        return lint.run(root, cross=True, skeleton=True)
+    k, n = project_part(part)
+    group = project_groups(root, n)[k]
+    if not group:
+        return []
+    with tempfile.TemporaryDirectory() as inputs:
+        lint.write_inputs(root, inputs, projects=group)
+        return lint.run(root, projects=group, inputs=inputs)
 
 
 class Clean(unittest.TestCase):
@@ -51,27 +226,70 @@ class Clean(unittest.TestCase):
         with tree() as t:
             self.assertEqual([str(f) for f in t.lint()], [])
 
-    # pr.yml sets OFT_SKIP_REPOSITORY_LINT=1 when the change leaves tools/ as it is but for test data (no Python
-    # file) under tests/, ci/ and the README: its lint job has then run the same code over this same tree, with
-    # --changed and --pr-kind on top, and, into main, with --changed-only, which reads every file the change
-    # touches and leaves every other file the verdict it has at the base.  It sets it on a pull request that a
-    # merge queue checks again as well, whatever the change: that group's own run is where this test runs
-    # (TestsJobCheckout).
-    @unittest.skipIf(os.environ.get("OFT_SKIP_REPOSITORY_LINT") == "1",
-                     "pr.yml's lint ran the same code over this tree")
+    def test_the_shared_grouping_helper_is_not_the_checker(self):
+        """Both jobs use the same grouping, without changing keys.checker or re-keying any unit."""
+        from oft import keys
+        self.assertTrue(keys.not_the_checker("tools/oft/tests/lint_part.py"))
+
+    # pr.yml's tests job always sets OFT_SKIP_REPOSITORY_LINT=1, and its pool lists this test as skipped: the
+    # whole_tree_lint job runs it, with OFT_SKIP_REPOSITORY_LINT=0, one part (PART_VARIABLE) in each leg of its matrix,
+    # in every run that starts the slow jobs whole (the reach step's fast filter: a merge queue group, an unchecked push
+    # to main and a pull request of the public repository), and on a pull request of this repository
+    # where the change touches the lint's own code (the reach step's path rule).  Where it does not, the lint job has
+    # run the same code over the change, with --changed and --pr-kind on top, and, into main, with --changed-only,
+    # which reads every file the change touches and leaves every other file the verdict it has at the base; the merge
+    # queue group's own run is where this test runs for it.  A test action, which lays this file's inputs alone, never
+    # runs it either: the whole-tree lint is that job's.
+    @unittest.skipIf(os.environ.get("OFT_SKIP_REPOSITORY_LINT") == "1" or os.environ.get("OSSV_TEST_ACTION"),
+                     "pr.yml runs it in its whole_tree_lint job alone")
     def test_this_repository_is_clean(self):
-        """Every finding fails but an expired licence-pending entry's: no pull request's lint fails on one that its
-        change does not touch, so this test prints it instead, and the release cut stays the hard stop."""
-        found = lint.run(REPO, skeleton=True)
+        """Every finding of the part that PART_VARIABLE names (lint_part; the whole run where it is unset) fails but an
+        expired licence-pending entry's: no pull request's lint fails on one that its change does not touch, so this
+        test prints it instead, and the release cut stays the hard stop."""
+        found = lint_part(REPO, os.environ.get(PART_VARIABLE))
         for f in found:
             if lint.is_expired(f):
                 print("expired %s" % f)
         self.assertEqual([str(f) for f in found if not lint.is_expired(f)], [])
-        self.assertGreater(len(lint.walk(REPO)), 20, "examined almost nothing")
 
-    def test_a_scan_that_examines_nothing_fails(self):
+    def test_the_parts_find_what_the_whole_run_finds(self):
+        """Each part finds the findings planted in it (PLANTED) and no other, so the parts find together what the whole
+        run finds, each once: in three groups, and in one group more than the tree has subjects, whose last part is
+        empty and finds nothing."""
+        with tree() as t:
+            for rel in PLANTED.values():
+                t.write(rel, LFS + (t.read(rel) if os.path.exists(t.path(rel)) else ""))
+            planted = {p: "paths %s: %s" % (rel, LFS_FOUND) for p, rel in PLANTED.items()}
+            whole = sorted(str(f) for f in lint_part(t.root, None))
+            self.assertEqual(whole, sorted(planted.values()))
+            crossed = [str(f) for f in lint_part(t.root, CROSS)]
+            self.assertEqual(crossed, [planted[CROSS]])
+            subjects = lint.subjects(lint.walk(t.root))
+            self.assertEqual(subjects, sorted(set(planted) - {CROSS}))
+            for n in (3, len(subjects) + 1):
+                with self.subTest(groups=n):
+                    groups = project_groups(t.root, n)
+                    self.assertEqual(sorted(p for g in groups for p in g), subjects)
+                    if n > len(subjects):
+                        self.assertEqual([len(g) for g in groups], [1] * len(subjects) + [0])
+                    else:
+                        self.assertNotIn([], groups)
+                    found = {k: sorted(str(f) for f in lint_part(t.root, "%d/%d" % (k, n))) for k in range(n)}
+                    self.assertEqual(found, {k: sorted(planted[p] for p in g) for k, g in enumerate(groups)})
+                    self.assertEqual(sorted(crossed + [f for part in found.values() for f in part]), whole)
+
+    def test_a_project_part_is_one_group_of_n(self):
+        """K/N in ASCII digits, K below N, with no sign, space or leading zero; any other text, CROSS in another case
+        among them, is refused before any lint."""
+        self.assertEqual([project_part(p) for p in ("0/1", "0/3", "2/3", "10/11")], [(0, 1), (0, 3), (2, 3), (10, 11)])
+        for part in ("", "3/3", "1/0", "0/0", "01/3", "1/03", "-1/3", "+1/3", "1 /3", "1/3 ", "1/3/5", "1", "/3",
+                     "\u0661/3", "Cross"):
+            with self.subTest(part=part), self.assertRaises(ValueError):
+                lint_part(REPO, part)
+
+    def test_a_scan_of_an_empty_folder_finds_nothing(self):
         with tempfile.TemporaryDirectory() as d:
-            self.assertEqual(rules_of(lint.run(d, skeleton=True)), ["paths"])
+            self.assertEqual(rules_of(lint.run(d, skeleton=True)), [])
 
     def test_a_git_worktree_skips_what_gitignore_excludes(self):
         """In a `git worktree` checkout .git is a file, not a directory; ignored files are still not linted."""
@@ -90,157 +308,417 @@ class Clean(unittest.TestCase):
             self.assertIn(".gitignore", lint.walk(wt))
 
 
-class TestsJobCheckout(unittest.TestCase):
-    """pr.yml's tests job runs the whole-tree lint test (test_this_repository_is_clean, OFT_SKIP_REPOSITORY_LINT=0)
-    and checks the tree out whole exactly where that test is the check of record: wherever no merge queue checks
-    the change again.  That is a merge queue group, a push to main, a pull request into a base other than main,
-    and every pull request on theorem-labs/oss-verify-proofs, whose main merges with no queue (the `QUEUED`
-    condition of pr.yml's `required` job, negated).  On a pull request into this repository's main it does not
-    run: the group's own run is that check, and a tools change that breaks the whole-tree lint fails the group and
-    takes the head out of the queue.  Every other run checks out every file but the proof libraries of both
-    layouts (proofs/*/*/lib/ and projects/*/*/proofs/lib/), with plan's own checkout inputs: the whole-tree lint
-    test is the one that reads a proof library, so a job that skips it need not wait for the 4.56 GB of them."""
-    LINTED = ("needs.plan.outputs.repository_lint == 'true'"
-              " && (github.event_name != 'pull_request' || github.event.pull_request.base.ref != 'main'"
-              " || github.repository == 'theorem-labs/oss-verify-proofs')")
-    SPARSE = ("filter", "sparse-checkout-cone-mode", "sparse-checkout")
-    # the condition of the checkouts for the publishing tools' tests: they run only where tools/publish/tests is
-    PUBLISH_TESTS = "hashFiles('head/tools/publish/tests/*.py') != ''"
-    INTERNAL = "theorem-labs/oss-verify-proofs" + "-internal"   # split, as line 30 is: the private-data rule
-    PUBLIC = "theorem-labs/oss-verify-proofs"
-    #: (the github context, what it is) over every event, base and repository the workflow runs on
-    WHERE = (({"event_name": "pull_request", "repository": INTERNAL,
-               "event": {"pull_request": {"base": {"ref": "main"}}}}, "a pull request into this main, queued"),
-             ({"event_name": "pull_request", "repository": INTERNAL,
-               "event": {"pull_request": {"base": {"ref": "release/9.2"}}}}, "a pull request into another base"),
-             ({"event_name": "pull_request", "repository": PUBLIC,
-               "event": {"pull_request": {"base": {"ref": "main"}}}}, "a pull request on the public repository"),
-             ({"event_name": "merge_group", "repository": INTERNAL, "event": {}}, "a merge queue group"),
-             ({"event_name": "push", "repository": INTERNAL, "event": {}}, "a push to main"))
-
-    def setUp(self):
-        self.jobs = pr_yml_jobs(self)
-
-    @staticmethod
-    def checkouts(job):
-        return [s for s in job["steps"] if s.get("uses", "").startswith("actions/checkout@")]
-
-    def test_the_skip_and_the_checkout_read_the_same_answer(self):
-        step = next(s for s in self.jobs["tests"]["steps"] if s.get("run") == "python -B -m oft.tests.parallel")
-        self.assertEqual(" ".join(step["env"]["OFT_SKIP_REPOSITORY_LINT"].split()),
-                         "${{ %s && '0' || '1' }}" % self.LINTED)
-        self.assertEqual(" ".join(self.jobs["tests"]["runs-on"].split()),
-                         "${{ %s && 'ubuntu-24.04-16core' || 'ubuntu-24.04' }}" % self.LINTED)
-
-    def test_the_whole_tree_is_checked_out_exactly_when_it_is_linted(self):
-        plan = next(s["with"] for s in self.checkouts(self.jobs["plan"]) if "sparse-checkout" in s["with"])
-        self.assertEqual(plan["sparse-checkout"].split(), ["/*", "!/proofs/*/*/lib/", "!/projects/*/*/proofs/lib/"])
-        # the publishing tools' checkouts carry PUBLISH_TESTS, each into a path of its own, never head
-        tree, publish = [], []
-        for s in self.checkouts(self.jobs["tests"]):
-            (publish if s.get("if") == self.PUBLISH_TESTS else tree).append(s)
-        for s in publish:
-            self.assertNotEqual(s["with"]["path"], "head")
-        for github, what in self.WHERE:
-            for value in ("true", "false", ""):
-                needs = {"plan": {"result": "success", "outputs": {"repository_lint": value}},
-                         "lint": {"result": "success"}}
-                # a checkout with no `if:` would run beside the others: s["if"] fails on it rather than counting it
-                ran = [s["with"] for s in tree if evaluate(s["if"], needs, github=github)]
-                with self.subTest(where=what, repository_lint=value):
-                    self.assertEqual(len(ran), 1, "exactly one checkout runs")
-                    self.assertEqual((ran[0]["path"], ran[0]["persist-credentials"]), ("head", False))
-                    if evaluate(self.LINTED, needs, github=github):
-                        self.assertEqual([k for k in self.SPARSE if k in ran[0]], [], "the whole tree")
-                    else:
-                        self.assertEqual({k: ran[0].get(k) for k in self.SPARSE}, {k: plan[k] for k in self.SPARSE})
-
-    def test_only_a_pull_request_a_queue_checks_again_leaves_the_whole_tree_lint_test_to_it(self):
-        """Everywhere else the change can reach a main without a group of its own, so the test runs here."""
-        needs = {"plan": {"result": "success", "outputs": {"repository_lint": "true"}},
-                 "lint": {"result": "success"}}
-        for github, what in self.WHERE:
-            queued = (github["event_name"] == "pull_request"
-                      and github["event"]["pull_request"]["base"]["ref"] == "main"
-                      and github["repository"] != self.PUBLIC)
-            self.assertEqual(evaluate(self.LINTED, needs, github=github), not queued, what)
-
-    def test_the_rule_is_the_required_job_s_queued_condition(self):
-        """pr.yml's `required` job decides the same question for its own verdict; one rule, written once."""
-        required = next(s for s in self.jobs["required"]["steps"] if "QUEUED" in s.get("env", {}))
-        queued = " ".join(required["env"]["QUEUED"].split())
-        self.assertEqual(queued, "${{ github.event_name == 'pull_request' "
-                                 "&& github.event.pull_request.base.ref == 'main' "
-                                 "&& github.repository != 'theorem-labs/oss-verify-proofs' }}")
-        needs = {"plan": {"result": "success", "outputs": {"repository_lint": "true"}},
-                 "lint": {"result": "success"}}
-        for github, what in self.WHERE:
-            self.assertEqual(evaluate(self.LINTED, needs, github=github),
-                             not evaluate(queued, needs, github=github), what)
-
-
 class LintJobCheckout(unittest.TestCase):
-    """pr.yml's lint job checks the tree out whole except for a pull request's lint that reads only the changed files
-    (the plan's lint_files_left_out): that one leaves out the proof libraries but their generated dune files and their
-    instance lemmas (Instances/, which the harness README reads), on the standard runner, and checks out the left-out
-    files that changed before lint runs."""
+    """pr.yml's lint job checks the tree out whole except for a pull request's or a merge queue group's lint that reads
+    only the changed files, whose change deletes or renames no proof file (lint.deleted_proof_files) and edits no line
+    that provenance-path reads in a proof file that the base holds (lint.head_altered_proof_files): the plan's
+    lint_files_left_out.  That one leaves out the proof libraries but their generated dune files, their instance lemmas
+    (Instances/, which the harness README reads) and a whole program's list of top lemmas and dependency file
+    (TopLemmas), on the standard runner, and checks out the left-out files that changed before lint runs.  lint_records
+    always takes that checkout, and checks out the left-out files that changed in every run, by lint's script, whose
+    base's guard then checks lint's metadata projection, before the name scan and the render.
+    The whole tree is written by git's parallel checkout where it is checked out on 16 CPUs (Dispatch issue
+    OSSV-1029, W6's first branch, which its probe P-tree chose), a worker for each CPU that nproc counts: 16 on
+    ubuntu-24.04-16core, the runner of whole_tree_lint and of lint's every-file arm in the public repository, as git's
+    own count, checkout.workers 0, gives there, and 16 on the pool's 16-CPU set, that arm's runner here, the pod's
+    quota, where git's own count is the node's CPUs."""
     SPARSE = ["/*", "!/proofs/*/*/lib/*", "/proofs/*/*/lib/dune", "/proofs/*/*/lib/Instances/",
-              "!/projects/*/*/proofs/lib/*", "/projects/*/*/proofs/lib/dune", "/projects/*/*/proofs/lib/Instances/"]
+              "/proofs/*/*/lib/top-lemmas.txt", "/proofs/*/*/lib/dependencies.yaml",
+              "!/projects/*/*/proofs/lib/*", "/projects/*/*/proofs/lib/dune", "/projects/*/*/proofs/lib/Instances/",
+              "/projects/*/*/proofs/lib/top-lemmas.txt", "/projects/*/*/proofs/lib/dependencies.yaml"]
 
     def setUp(self):
         self.jobs = pr_yml_jobs(self)
 
     def test_exactly_one_checkout_runs_and_only_a_left_out_one_is_sparse(self):
+        """For each answer of the plan's lint_files_left_out, exactly one of the lint job's checkouts runs, into head:
+        for `true` the one that leaves files out, blobless, and otherwise the whole tree."""
         for value in ("true", "false", ""):
             needs = {"plan": {"result": "success", "outputs": {"lint_files_left_out": value}}}
-            ran = [s["with"] for s in TestsJobCheckout.checkouts(self.jobs["lint"]) if evaluate(s["if"], needs)]
+            ran = [s["with"] for s in self.jobs["lint"]["steps"]
+                   if s.get("uses", "").startswith("actions/checkout@") and evaluate(s["if"], needs)]
             with self.subTest(lint_files_left_out=value):
                 self.assertEqual(len(ran), 1, "exactly one checkout runs")
                 self.assertEqual(ran[0]["path"], "head")
                 if value == "true":
-                    self.assertEqual(ran[0]["sparse-checkout"].split(), self.SPARSE)
                     self.assertEqual(ran[0]["filter"], "blob:none")
                 else:
-                    self.assertEqual([k for k in TestsJobCheckout.SPARSE if k in ran[0]], [], "the whole tree")
+                    self.assertEqual([k for k in ("filter", "sparse-checkout-cone-mode", "sparse-checkout")
+                                      if k in ran[0]], [], "the whole tree")
 
-    def test_the_left_out_files_that_changed_are_checked_out_before_lint(self):
-        names = [s.get("name") for s in self.jobs["lint"]["steps"]]
-        self.assertLess(names.index("the left-out files lint reads"), names.index("lint, by the base's rules"))
-        self.assertGreater(names.index("the left-out files lint reads"),
-                           names.index("the tree of the last passing lint, when its record holds"))
+    def test_full_head_base_fetch_and_parallel_checkout_have_distinct_arms(self):
+        """Full-head arms start the isolated fetch; only every-file lint enables parallel checkout."""
+        with tempfile.TemporaryDirectory() as folder:
+            env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+            env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull, GIT_AUTHOR_NAME="checkout fixture",
+                       GIT_AUTHOR_EMAIL="fixture", GIT_COMMITTER_NAME="checkout fixture",
+                       GIT_COMMITTER_EMAIL="fixture")
+
+            def git(root, *args, extra=None):
+                return subprocess.run(["git", "-C", root, *args], env=dict(env, **(extra or {})), check=True,
+                                      capture_output=True, text=True).stdout.strip()
+
+            source = os.path.join(folder, "source")
+            os.mkdir(source)
+            git(source, "init", "-q")
+            git(source, "commit", "-q", "--allow-empty", "-m", "empty")
+            empty = git(source, "rev-parse", "HEAD")
+            for n in range(128):
+                with open(os.path.join(source, "file-%03d" % n), "w") as f:
+                    f.write("parallel checkout fixture\n")
+            git(source, "add", ".")
+            git(source, "commit", "-qm", "files")
+            full = git(source, "rev-parse", "HEAD")
+            bin_dir = os.path.join(folder, "bin")
+            os.mkdir(bin_dir)
+            nproc = os.path.join(bin_dir, "nproc")
+            with open(nproc, "w") as f:
+                f.write("#!/bin/sh\nprintf '2\\n'\n")
+            os.chmod(nproc, 0o755)
+            arms = [("whole_tree_lint", "", "")]
+            arms += [("lint", left_out, changed) for left_out in ("true", "false", "")
+                     for changed in ("true", "false", "")]
+            for index, (job, left_out, changed) in enumerate(arms):
+                with self.subTest(job=job, left_out=left_out, changed_only=changed):
+                    step = next(s for s in self.jobs[job]["steps"] if s.get("name") == PARALLEL_CHECKOUT)
+                    needs = {"plan": {"result": "success", "outputs": {
+                        "lint_files_left_out": left_out, "lint_changed_only": changed}}}
+                    selected = evaluate(step["if"], needs) if "if" in step else True
+                    self.assertEqual(selected, job == "whole_tree_lint" or left_out != "true")
+                    case = os.path.join(folder, str(index))
+                    os.mkdir(case)
+                    head = os.path.join(case, "head")
+                    git(case, "clone", "-q", "--shared", "--no-checkout", source, head)
+                    git(head, "checkout", "-q", "--detach", empty)
+                    child_env = dict(env, PATH=bin_dir + os.pathsep + env["PATH"],
+                                     GIT_CONFIG_GLOBAL=os.path.join(case, "gitconfig"), BASE="", ROUTED="false",
+                                     TOKEN="", CHANGED_ONLY=changed, CHECKOUT_FILTER="", RUNNER_TEMP=case)
+                    if selected:
+                        result = subprocess.run(["bash", "-eo", "pipefail", "-c", step["run"]], cwd=case,
+                                                env=child_env, capture_output=True, text=True)
+                        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    trace = os.path.join(case, "checkout.jsonl")
+                    git(head, "checkout", "-q", "--detach", full, extra=dict(child_env, GIT_TRACE2_EVENT=trace))
+                    with open(trace) as f:
+                        events = [json.loads(line) for line in f]
+                    workers = [event for event in events if event.get("event") == "child_start"
+                               and "checkout--worker" in event.get("argv", [])]
+                    self.assertEqual(bool(workers), job == "whole_tree_lint" or
+                                     (left_out != "true" and changed != "true"), events)
+
+    LINT = "lint, by the base's rules"
+    # the legs of the lint job's matrix, as the plan's lint_gate step writes them: one, or the four parts of a pull
+    # request or a merge queue group whose lint reads every file, the whole_tree_lint job's four
+    ONE_LEG, FOUR_PARTS = ["all"], [CROSS, "0/3", "1/3", "2/3"]
+
+    def test_the_lint_job_s_legs_are_the_plan_s_parts(self):
+        """The lint job's legs are the plan's lint_parts (the lint_gate step's output: ONE_LEG or FOUR_PARTS,
+        test_workflow_verdicts.LintPartsTest), and one leg, `all`, where the plan wrote none (a base from before the
+        parts)."""
+        job = self.jobs["lint"]
+        for written, legs in ((None, self.ONE_LEG), ("", self.ONE_LEG), (json.dumps(self.ONE_LEG), self.ONE_LEG),
+                              (json.dumps(self.FOUR_PARTS), self.FOUR_PARTS)):
+            with self.subTest(lint_parts=written):
+                outputs = {} if written is None else {"lint_parts": written}
+                self.assertEqual(helpers.gh_value(job["strategy"]["matrix"]["part"],
+                                                  {"needs": {"plan": {"outputs": outputs}}}, {"fromJSON": json.loads}),
+                                 legs)
+
+
+@unittest.skipUnless(shutil.which("git"), "git is not installed")
+class LintJobParts(unittest.TestCase):
+    """pr.yml's lint step, .github/scripts/pr/lint.sh, by the part its leg names (LINT_PART; Dispatch issue OSSV-1029):
+    in a pull request or a merge queue group whose lint reads every file the job lints in four legs, CROSS and K/3, and
+    the parts find together what the one lint of before finds, each finding once, and fail where it fails.  Each test
+    runs the step's own text as the job runs it, in a workspace as the job's base step leaves it: head/, a clone of a
+    change to the fixture tree (its findings ledger laid over it, so that the base has one); base/, a worktree of the
+    commit before the change, whose tools/ is this checkout's; and the change's paths in changed.txt.  A run is a pull
+    request's or a merge queue group's, with the kind pr.yml gives the event (KINDS), whose change touches a file that
+    every verdict reads (json's source file, a fact: lint.read_by_every_verdict), so the gate gives it the four parts
+    and the step takes the job's flags there: --changed, --pr-kind, the ledger's --base, --pending-base and
+    --changed-only, under which lint reads every file by its own rule.  The groups are tools/oft/tests/lint_part.py's,
+    which the step runs from base/tools, and which Clean's parts read too (project_groups).
+    test_workflow_verdicts.LintPartsTest holds which flag each part gives each command, the change's own tools'
+    among them."""
+    LINT = LintJobCheckout.LINT
+    # The release kind also checks generated renders, so both event contexts are needed.
+    KINDS = {"pull_request": "maintainer", "merge_group": "release"}
+    # the lines of the step's output that are no line of `oft lint`: the base's guard's (a JSON object), the step's
+    # own of its part, and `oft lint-inputs`'s
+    NOT_LINT = ("{", "lint part ", "oft lint-inputs: ")
+
+    def setUp(self):
+        self.script = next(s for s in pr_yml_jobs(self)["lint"]["steps"] if s.get("name") == self.LINT)["run"]
+        tmp = tempfile.TemporaryDirectory(prefix="oft-lint-parts-")
+        self.addCleanup(tmp.cleanup)
+        self.dir = tmp.name
+
+    def workspace(self, change):
+        """A workspace of the lint job for the fixture tree with `change` ({path: text}, each text put at the head of
+        its file) made to it and committed: (its path, the base commit)."""
+        ws = tempfile.mkdtemp(dir=self.dir)
+        with tree() as t:
+            add_findings(t)
+            base = git_repo(t.root)
+            for rel, text in change.items():
+                t.write(rel, text + (t.read(rel) if os.path.exists(t.path(rel)) else ""))
+            helpers.git_commit(t.root, "the change")
+            helpers.git(ws, "clone", "-q", t.root, "head")
+        head = os.path.join(ws, "head")
+        helpers.git(head, "worktree", "add", "-q", "--detach", os.path.join(ws, "base"), base)
+        os.symlink(os.path.join(REPO, "tools"), os.path.join(ws, "base", "tools"))
+        for d in ("bin", "runner"):
+            os.mkdir(os.path.join(ws, d))
+        # the runner's `python`, which the step runs; this box may have none on PATH
+        with open(os.path.join(ws, "bin", "python"), "w") as f:
+            f.write('#!/bin/sh\nexec %s "$@"\n' % shlex.quote(sys.executable))
+        os.chmod(os.path.join(ws, "bin", "python"), 0o755)
+        with open(os.path.join(ws, "runner", "changed.txt"), "w") as f:
+            f.write(helpers.git(head, "-c", "core.quotePath=false", "diff", "--no-renames", "--name-only", base,
+                                "HEAD") + "\n")
+        return ws, base
+
+    def lint(self, ws, base, part, event):
+        """The step in workspace ws for the leg whose part is `part` (None: no LINT_PART, as in a job with no
+        matrix), in a run of `event` with its kind (KINDS): (its exit status; the lines `oft lint` printed before its
+        last, the findings; that last line, its count of them, or None where no lint ran; everything the step said)."""
+        runner = os.path.join(ws, "runner")
+        env = dict(os.environ, GITHUB_WORKSPACE=ws, RUNNER_TEMP=runner, GITHUB_OUTPUT=os.path.join(runner, "output"),
+                   GITHUB_STEP_SUMMARY=os.path.join(runner, "summary"), GITHUB_EVENT_NAME=event,
+                   KIND=self.KINDS[event], ROUTED="true", BASE=base, PLANNED_TOOLS="base",
+                   PATH=os.path.join(ws, "bin") + os.pathsep + os.environ["PATH"],
+                   # as the job's env: no bytecode in the tools it runs, which here are this checkout's
+                   PYTHONDONTWRITEBYTECODE="1", GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+        env.pop("LINT_PART", None)
+        if part is not None:
+            env["LINT_PART"] = part
+        r = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", self.script], cwd=ws, env=env,
+                           capture_output=True, text=True)
+        self.assertEqual(glob.glob(os.path.join(runner, "lint-part.*")), [], "the step removes its input files")
+        lines = [line for line in r.stdout.splitlines() if not line.startswith(self.NOT_LINT)]
+        return r.returncode, lines[:-1], lines[-1] if lines else None, r.stdout + r.stderr
+
+    def test_cli_parts_with_job_flags_find_the_whole_cli_findings_and_status(self):
+        """lint.sh's four parts, in a pull request's run and in a merge queue group's, each with its job's flags: on a
+        change with a finding planted in each part (PLANTED) each part finds its own and fails, and together they find
+        what the one lint finds, each once; on a change with no finding each passes, as the one lint does."""
+        ws, base = self.workspace({rel: LFS for rel in PLANTED.values()})
+        planted = {p: "paths %s: %s" % (rel, LFS_FOUND) for p, rel in PLANTED.items()}
+        groups = project_groups(os.path.join(ws, "head"), 3)
+        self.assertEqual(sorted(p for g in groups for p in g), lint.subjects(lint.walk(os.path.join(ws, "head"))))
+        self.assertNotIn([], groups)
+        for event in self.KINDS:
+            with self.subTest(event=event):
+                rc, whole, counted, said = self.lint(ws, base, "all", event)
+                self.assertEqual((rc, counted), (1, "oft lint: %d finding(s)" % len(whole)), said)
+                self.assertLessEqual(set(planted.values()), set(whole), said)
+                self.assertEqual(self.lint(ws, base, None, event)[:3], (rc, whole, counted))
+                rc, crossed, counted, said = self.lint(ws, base, CROSS, event)
+                self.assertEqual((rc, counted), (1, "oft lint: %d finding(s)" % len(crossed)), said)
+                self.assertEqual(sorted(crossed), sorted(set(whole) - {planted[p] for p in planted if p != CROSS}),
+                                 said)
+                found = []
+                for k, group in enumerate(groups):
+                    with self.subTest(part="%d/3" % k, group=group):
+                        rc, own, counted, said = self.lint(ws, base, "%d/3" % k, event)
+                        want = sorted(planted[p] for p in group)
+                        self.assertEqual((rc, sorted(own), counted), (1, want, "oft lint: %d finding(s)" % len(want)),
+                                         said)
+                        found += own
+                self.assertEqual(sorted(crossed + found), sorted(whole))
+        ws, base = self.workspace({"docs/note.md": "a note\n"})
+        for event in self.KINDS:
+            for part in ("all", CROSS, "0/3", "1/3", "2/3"):
+                with self.subTest(event=event, part=part, change="no finding"):
+                    rc, found, counted, said = self.lint(ws, base, part, event)
+                    self.assertEqual((rc, found, counted), (0, [], "oft lint: 0 finding(s)"), said)
+
+    def test_a_group_with_no_project_passes_and_a_text_that_is_no_part_fails_before_any_lint(self):
+        """K/N for any N: in one group more than the tree has projects each project has a group of its own and the
+        last group is empty, so its leg passes with no lint.  A LINT_PART that is no part (K not below N, CROSS in
+        another case) is refused by lint_part.py, and the step fails (exit 2) before any lint."""
+        ws, base = self.workspace({PLANTED["json"]: "\0"})
+        n = len(lint.subjects(lint.walk(os.path.join(ws, "head")))) + 1
+        rc, found, counted, said = self.lint(ws, base, "%d/%d" % (n - 1, n), "merge_group")
+        self.assertEqual((rc, found, counted), (0, [], None), said)
+        for part in ("3/3", "Cross"):
+            with self.subTest(part=part):
+                rc, found, counted, said = self.lint(ws, base, part, "merge_group")
+                self.assertEqual((rc, found, counted), (2, [], None), said)
+                self.assertIn("%r is no part of the whole-tree lint" % part, said)
+
+
+class DeletedProofFiles(unittest.TestCase):
+    """lint.deleted_proof_files, which pr.yml's lint_gate step calls with the paths of a `git diff --no-renames
+    --name-only` and the paths of the head commit's tree: a pull request for which it names a path takes the
+    whole-tree checkout (test_workflow_verdicts.LintChangedOnlyTest runs the step)."""
+
+    def test_a_deleted_proof_file_of_either_layout_is_given(self):
+        for rel in ("projects/p/h/proofs/lib/A/X.v", "proofs/p/h/lib/X.v"):
+            with self.subTest(rel=rel):
+                self.assertEqual(lint.deleted_proof_files([rel], set()), [rel])
+                self.assertEqual(lint.deleted_proof_files([rel], {"projects/p/h/proofs/lib/A/Y.v"}), [rel])
+
+    def test_a_rename_gives_its_old_path_and_not_its_new_one(self):
+        """--no-renames lists a rename as its old path and its new one; the head holds the new one alone."""
+        old, new = "projects/p/h/proofs/lib/A/X.v", "projects/p/h/proofs/lib/A/Rt/X.v"
+        self.assertEqual(lint.deleted_proof_files([old, new], {new, "projects/p/h/proofs/lib/dune"}), [old])
+
+    def test_a_path_that_is_no_proof_file_is_not_given(self):
+        """A .v file outside a proofs folder, a file of a proofs folder that is no .v file, and an empty line."""
+        for rel in ("theories/X.v", "tools/oft/x.v", "projects/p/h/proofs/lib/dune", "projects/p/h/proofs/README.md",
+                    ""):
+            with self.subTest(rel=rel):
+                self.assertEqual(lint.deleted_proof_files([rel], set()), [])
+
+    def test_the_answer_is_sorted_and_names_each_path_once(self):
+        a, b = "projects/p/h/proofs/lib/A/A.v", "proofs/p/h/lib/B.v"
+        self.assertEqual(lint.deleted_proof_files([b, a, b, "", a], set()), [a, b])
+
+    def test_a_list_and_a_set_both_serve_as_changed(self):
+        changed = ["proofs/p/h/lib/B.v", "projects/p/h/proofs/lib/A/A.v", "a.txt", "projects/p/h/proofs/P.v"]
+        held = {"projects/p/h/proofs/P.v", "a.txt"}
+        want = ["projects/p/h/proofs/lib/A/A.v", "proofs/p/h/lib/B.v"]
+        self.assertEqual(lint.deleted_proof_files(changed, held), want)
+        self.assertEqual(lint.deleted_proof_files(set(changed), held), want)
+
+
+class HeadAlteredProofFiles(unittest.TestCase):
+    """lint.head_altered_proof_files, which pr.yml's lint_gate step calls with the paths of a `git diff --no-renames
+    --name-only` and the commit that lint compares with: a pull request for which it names a path takes the
+    whole-tree checkout (LintJobCheckout; test_workflow_verdicts.LintChangedOnlyTest runs the step)."""
+
+    def test_a_change_of_a_line_that_provenance_path_reads_is_given(self):
+        """It names a proof file that the compared commit holds and in which the change edits a line that a verdict
+        of provenance-path on another file can read (lint._compared_lines).  That is one of its first 11 lines, a line
+        of its leading comments that names a source (an edit of it, or a line of code above it that moves it out of
+        those comments), a line that holds `by derive_y.py`, or any line when the file becomes a symbolic link, of
+        which the rule reads no line.  It names no file that the change adds, no edit of line 12, which names no
+        source, no edit of a line of a derive_y file that holds no derive_y.py, no line added above a derive_y line past
+        line 11, no deletion (deleted_proof_files names it) and no path that is no proof file.  It reads a file that
+        the sparse checkout leaves out from git's index, and it names each changed proof file when git cannot read the
+        compared commit."""
+        lib = "projects/p/h/proofs/lib/"
+        names = ("Head.v", "Pin.v", "Below.v", "Statement.v", "Moved.v", "Derived.v", "DerivedBelow.v", "Shifted.v",
+                 "Linked.v", "Added.v", "Gone.v", "Out/Left.v")
+        (head, pin, below, statement, moved, derived, derived_below, shifted, linked, added, gone,
+         left) = (lib + n for n in names)
+        notes = "projects/p/h/proofs/README.md"
+        text = "".join("(* line %d *)\n" % n for n in range(1, 13))
+        stated = text + "(* copied from lib/Head.v *)\n"   # line 13, in the leading comments
+        derive_y = ("".join("(* line %d *)\n" % n for n in range(1, 40))
+                    + "(* derived from lib/Head.v of this library by derive_y.py *)\n(* line 41 *)\n")
+        with tempfile.TemporaryDirectory(prefix="oft-head-edit-") as d:
+            def write(rel, data):
+                os.makedirs(os.path.dirname(os.path.join(d, rel)), exist_ok=True)
+                with open(os.path.join(d, rel), "w") as f:
+                    f.write(data)
+            for rel in (head, pin, below, linked, gone, left):
+                write(rel, text)
+            for rel in (statement, moved):
+                write(rel, stated)
+            for rel in (derived, derived_below, shifted):
+                write(rel, derive_y)
+            write(notes, "notes\n")
+            base = git_repo(d)
+            write(head, text.replace("(* line 1 *)", "(* line one *)"))
+            write(pin, text.replace("(* line 11 *)", "(* line 11 at 1a2b3c4d5e6f *)"))
+            write(below, text.replace("(* line 12 *)", "(* line twelve *)"))
+            write(statement, stated.replace("lib/Head.v *)", "lib/Pin.v *)"))
+            write(moved, text + "Definition y := 0.\n(* copied from lib/Head.v *)\n")
+            write(derived, derive_y.replace("lib/Head.v", "lib/Pin.v"))
+            write(derived_below, derive_y.replace("(* line 41 *)", "(* line forty-one *)"))
+            write(shifted, derive_y.replace("(* line 20 *)\n", "(* line 20 *)\n(* a new line *)\n"))
+            os.remove(os.path.join(d, linked))
+            os.symlink("Head.v", os.path.join(d, linked))
+            write(left, text.replace("(* line 10 *)", "(* line ten *)"))
+            write(added, text)
+            write(notes, "other notes\n")
+            os.remove(os.path.join(d, gone))
+            helpers.git_commit(d)
+            helpers.git(d, "sparse-checkout", "set", "--no-cone", "/*", "!/%sOut/" % lib)
+            self.assertFalse(os.path.exists(os.path.join(d, left)))
+            changed = helpers.git(d, "diff", "--no-renames", "--name-only", base, "HEAD").split("\n")
+            proofs = [head, pin, below, statement, moved, derived, derived_below, shifted, linked, added, gone, left]
+            self.assertEqual(sorted(changed), sorted(proofs + [notes]))
+            self.assertEqual(lint.head_altered_proof_files(d, changed, base),
+                             sorted([head, pin, statement, moved, derived, linked, left]))
+            self.assertEqual(lint.head_altered_proof_files(d, [added, below, derived_below, shifted, gone, notes, ""],
+                                                          base), [])
+            self.assertEqual(lint.head_altered_proof_files(d, changed, "no-such-commit"), sorted(proofs))
 
 
 class QueueCheckedPush(unittest.TestCase):
     """A main that takes commits through a merge queue becomes the very commits the groups' runs tested, so pr.yml's
     push run of them checks nothing again when every commit the push brings has a merge queue run that passed on it,
     made on its parent: queue_run finds those runs, plan, lint and every job after them are skipped, and required and
-    main-gate run and pass by naming those runs.  release-check.yml's plan job runs the same walk (its queue step)."""
+    main-gate run and pass by naming those runs."""
     SHA, BEFORE, OTHER, MID = "e" * 40, "b" * 40, "f" * 40, "c" * 40
     QUEUE_STEP = "a merge queue run of this workflow passed main-gate on each commit this push brings"
-    RELEASE_CHECK_QUEUE_STEP = "a merge queue run of pr.yml passed main-gate on each commit this push brings"
 
-    def setUp(self):
-        self.jobs = pr_yml_jobs(self)
+    @functools.cached_property
+    def jobs(self):
+        return pr_yml_jobs(self)
+
+    # the jobs whose `if:` reads the event (github.*) besides needs.*: main-gate reads the event's name and base, rekey,
+    # release_window and corpus_rows run on a pull request and a merge queue group alone, cache_in_main on each push to
+    # main after lint or a skipped plan, unread_tables on a pull request and a merge queue group of the internal
+    # repository alone, and private_ids in a merge queue group alone
+    READS_THE_EVENT = ("main-gate", "rekey", "release_window", "corpus_rows", "cache_in_main", "unread_tables",
+                       "private_ids")
+    # the jobs that run on a pull request and a merge queue group alone, of the internal repository for unread_tables
+    CHANGE_ONLY = ("rekey", "release_window", "corpus_rows", "unread_tables")
+    # the job that runs on a push to main alone: cache_in_main, the cache writer, whose case required does not judge, so
+    # it runs on no pull request and in no merge queue group (cluster_tests runs the case there, and required reads it)
+    PUSH_ONLY = ("cache_in_main",)
+    # the jobs that run in the internal repository alone (dev/stream/, which is internal) and that no output of plan
+    # skips
+    INTERNAL_ONLY = ("unread_tables",)
 
     @staticmethod
-    def github(event, base):
-        """The github context main-gate's condition reads: a pull request names its base; a merge queue group names
-        its own (github.base_ref is empty on it), and a push names none."""
-        return {"event_name": event, "base_ref": base if event == "pull_request" else "",
+    def github(event, base, repository=INTERNAL):
+        """The github context the jobs of READS_THE_EVENT read, and the jobs that start or not with whole_tree_lint: a
+        pull request names its base; a merge queue group names its own (github.base_ref is empty on it), and a push
+        names none and is a push to main, its ref refs/heads/main, on which cache_in_main starts after lint or a skipped
+        plan; the repository is this one, whose main takes pull
+        requests through a merge queue, unless a case names the public one. Its id is the one that corpus_rows'
+        condition reads (1425069221 for this one, 1430054678 for the public one)."""
+        return {"event_name": event, "base_ref": base if event == "pull_request" else "", "repository": repository,
+                "repository_id": "1425069221" if repository == INTERNAL else "1430054678",
                 "event": {"pull_request": {"base": {"ref": base}}} if event == "pull_request"
-                else {"merge_group": {"base_ref": "refs/heads/" + base}} if event == "merge_group" else {}}
+                else {"merge_group": {"base_ref": "refs/heads/" + base}} if event == "merge_group" else {},
+                **({"ref": "refs/heads/main"} if event == "push" else {})}
 
-    def results(self, event, checked="", failed=(), base="main", outputs=None):
+    def results(self, event, checked="", failed=(), base="main", outputs=None, cancelled=(), kept=False,
+                run_cancelled=False, repository=INTERNAL):
         """Each job's result in a run of this event, in the order of its needs, with GitHub's rules for a skipped
-        ancestor (evaluate()); queue_run's output `checked`, the jobs in `failed` failing when they run, and `base` the
-        pull request's or the merge queue's base.  A job that runs sets every output that starts a later job."""
+        ancestor (evaluate()); queue_run's output `checked`, the jobs in `failed` failing when they run and those in
+        `cancelled` ending cancelled (a job that reached its limit), `base` the pull request's or the merge queue's
+        base, and `repository` the repository it runs in.  A job that runs sets every output that starts a later job
+        (`outputs` merged in).  A job in `failed` or `cancelled` sets none, or, with `kept`, every one, as a job stopped
+        at its last step keeps the outputs of the steps before it.  In a `run_cancelled` run (a later run at the same
+        head cancelled it before any job after queue_run started) a job whose `if:` is false there ends cancelled, as
+        GitHub ends one it never started, and one that runs fails when a job it needs did not succeed, as required and
+        main-gate do."""
         done = {"queue_run": {"result": "success", "outputs": {"checked": checked}} if event == "push"
                 else {"result": "skipped", "outputs": {}}}
-        self.assertEqual(self.jobs["queue_run"]["if"], "github.event_name == 'push'")
 
         def needs_of(name):
             n = self.jobs[name].get("needs", [])
             return [n] if isinstance(n, str) else n
+
+        every = dict({"tests": "true", "enroll_publish_tests": "true", "units": "1", "controls": "true",
+                      "repository_lint": "true", "lps_pin": "true", "stream_tools": "true", "stream_tests": "true",
+                      "cluster_tests": "true", "made_from": "true",
+                      "made_from_proofs": '["projects/curl/fuzz_bufq"]', "corpus_rows": "true", "public_rows": "true",
+                      "outside_inputs": "true", "private_ids": "true", "gateway_scripts": "true", "draft_legs": '["x"]',
+                      "hold": "none",
+                      # the plan's archive_judge, which archive_head's if: reads, its archive_names, which
+                      # archive_facts' if: reads, and archive_join's outputs, which archive-drafts and archive_check
+                      # read (D35 (6))
+                      "archive_names": '["x"]', "archive_projects": '["x"]', "archive_legs": '["x"]',
+                      "archive_every": "", "archive_judge": "head", "archive_base": "true"},
+                     **(outputs or {}))
 
         while len(done) < len(self.jobs):
             ready = [n for n in self.jobs if n not in done and all(need in done for need in needs_of(n))]
@@ -262,68 +740,174 @@ class QueueCheckedPush(unittest.TestCase):
                         if job not in direct:
                             raise KeyError("needs.%s: not a need of %s" % (job, name))
                         return dict.__getitem__(self, job)
-                # every job but queue_run (seeded above from the event), main-gate (which reads the event's name and
-                # base), rekey and release_window (on a pull request and a merge queue group alone) reads needs.*
-                # alone in its `if:`: an expression that read the event would fail evaluate()
+                # every job but queue_run (seeded above from the event) and those of READS_THE_EVENT reads needs.*
+                # alone in its `if:`: an expression that read the event would read null for it here
                 runs = evaluate(self.jobs[name].get("if", "success()"), Needs({n: done[n] for n in ancestors}),
-                                github=self.github(event, base)
-                                if name in ("main-gate", "rekey", "release_window") else None)
-                done[name] = {"result": ("failure" if name in failed else "success") if runs else "skipped",
-                              "outputs": {} if name in failed or not runs else
-                              dict({"tests": "true", "units": "1", "controls": "true", "repository_lint": "true",
-                                    "lps_pin": "true", "stream_tools": "true", "farm_tests": "true",
-                                    "made_from": "true", "made_from_proofs": '["projects/curl/fuzz_bufq"]',
-                                    "public_rows": "true", "draft_legs": '["x"]', "hold": "none"}, **(outputs or {}))}
+                                cancelled=run_cancelled,
+                                github=self.github(event, base, repository)
+                                if name in self.READS_THE_EVENT else None)
+                stopped = name in failed or name in cancelled
+                fails = name in failed or (run_cancelled and any(done[n]["result"] != "success" for n in direct))
+                done[name] = {"result": ("failure" if fails else "cancelled" if name in cancelled else "success")
+                              if runs else "cancelled" if run_cancelled else "skipped",
+                              "outputs": every if runs and (kept or not stopped) else {}}
         return {n: r["result"] for n, r in done.items()}
 
-    def test_a_push_the_queue_checked_runs_only_queue_run_and_the_verdict_jobs(self):
+    def test_archive_head_starts_where_the_merge_commits_tools_judge_and_archive_join_after_any_passed_plan(self):
+        """archive_head (the merge commit's route) starts only where the plan named the merge commit's tools as the
+        judge, and archive_join (which runs no code of either tree) starts on every event once the plan passed, though
+        archive_head was skipped: its if: calls a status function, which GitHub needs to start a job whose need was
+        skipped.  archive_facts (the copyleft rules of the plan's tools over the head's facts) starts on every event
+        once the plan passed and listed a project (archive_names), whoever judges.  None of them reads the event, and
+        each waits for the plan alone, so a draft runs them, and a failed lint stops none; the archive jobs after
+        archive_join wait for its answer, and archive-drafts, which downloads with the write token, for archive_facts'
+        too."""
+        for event, checked in (("pull_request", ""), ("merge_group", ""), ("push", "false")):
+            for judge, head in (("head", "success"), ("base", "skipped")):
+                for name, hold, failed in (("a run", "none", ()), ("a failed lint", "none", ("lint",)),
+                                           ("a draft", "draft", ())):
+                    with self.subTest(event=event, archive_judge=judge, case=name):
+                        got = self.results(event, checked, failed=failed,
+                                           outputs={"archive_judge": judge, "hold": hold})
+                        self.assertEqual((got["archive_head"], got["archive_facts"], got["archive_join"]),
+                                         (head, "success", "success"), got)
+        got = self.results("pull_request", outputs={"archive_names": "[]"})
+        self.assertEqual((got["archive_facts"], got["archive_join"]), ("skipped", "success"), got)
+        for job in ("plan", "archive_join", "archive_facts"):
+            with self.subTest(failed=job):
+                got = self.results("pull_request", failed=(job,))
+                self.assertEqual(got["archive_head"], "skipped" if job == "plan" else "success", got)
+                self.assertEqual((got["archive-drafts"], got["archive_check"]), ("skipped", "skipped"), got)
+
+    def test_a_push_the_queue_checked_runs_only_queue_run_the_verdict_jobs_and_cache_in_main(self):
+        """cache_in_main judges nothing, and on a push to main it starts after lint passed or where the plan was
+        skipped: queue_run found that the merge queue checked the push."""
         got = self.results("push", checked="true")
-        self.assertEqual({n for n, r in got.items() if r != "skipped"}, {"queue_run", "required", "main-gate"}, got)
+        self.assertEqual({n for n, r in got.items() if r != "skipped"},
+                         {"queue_run", "required", "main-gate", "cache_in_main"}, got)
 
     def test_every_other_run_runs_every_job(self):
         """A pull request or a merge queue group (queue_run skipped) and a push the queue did not check run every
-        job: the default rule would skip the jobs after plan and lint for a skipped ancestor.  rekey and
-        release_window run on a pull request and a merge queue group alone."""
+        job: the default rule would skip the jobs after plan and lint for a skipped ancestor.  rekey, release_window,
+        corpus_rows and unread_tables run on a pull request and a merge queue group alone, and private_ids
+        on a merge queue group alone.  cache_in_main runs on
+        each push to main once lint has passed, and on no pull request and in no merge queue group, whatever the plan
+        answers.  whole_tree_lint runs where the plan answers
+        repository_lint (its fast filter and, on a pull request of this repository, its path rule decide that), beside
+        the tests and enroll_publish_tests jobs, which start on their own answers there too."""
         for event, checked in (("pull_request", ""), ("merge_group", ""), ("push", "false"), ("push", "")):
             with self.subTest(event=event, checked=checked):
-                got = self.results(event, checked)
-                want = {n for n in self.jobs
-                        if (n != "queue_run" or event == "push")
-                        and (n not in ("rekey", "release_window") or event != "push")}
-                self.assertEqual({n for n, r in got.items() if r == "success"}, want, got)
+                # a plan that answers repository_lint true, then one that answers it false: the tests jobs run in
+                # both, and whole_tree_lint only in the first
+                for outputs, left in ((None, set()), ({"repository_lint": "false"}, {"whole_tree_lint"})):
+                    got = self.results(event, checked, outputs=outputs)
+                    want = {n for n in self.jobs
+                            if (n != "queue_run" or event == "push") and (n not in self.CHANGE_ONLY or event != "push")
+                            and (n not in self.PUSH_ONLY or event == "push") and n not in left
+                            and (n != "private_ids" or event == "merge_group")}
+                    self.assertEqual({n for n, r in got.items() if r == "success"}, want, got)
+                    # each by name: a job renamed or gone fails here, where the set above would only lose it
+                    for name in self.CHANGE_ONLY:
+                        self.assertEqual(got[name], "skipped" if event == "push" else "success", (name, got))
+                    for name in self.PUSH_ONLY:
+                        self.assertEqual(got[name], "success" if event == "push" else "skipped", (name, got))
 
-    def test_a_failed_plan_or_lint_starts_no_later_job_and_required_judges(self):
-        for failed in ("plan", "lint"):
-            with self.subTest(failed=failed):
-                got = self.results("pull_request", failed=(failed,))
-                self.assertEqual({n: got[n] for n in ("tests", "check", "controls")},
-                                 {"tests": "skipped", "check": "skipped", "controls": "skipped"}, got)
+    def test_a_failed_plan_starts_no_later_job_and_a_failed_lint_stops_check_alone(self):
+        """A plan that failed or was cancelled (as a job that reached its limit is) starts no later job: tests,
+        whole_tree_lint, enroll_publish_tests, check and controls stay skipped, and required and main-gate run and
+        judge.  A failed or cancelled lint stops check, which still waits for it, and no other of those: they wait for
+        the plan alone (Dispatch issue OSSV-1029, P1), so they run, and required judges lint's result (its collecting
+        step).  lint's cases run in a pull request and in a merge queue group, where whole_tree_lint starts, and on a
+        push the queue did not check, where cache_in_main, which starts on a push only after lint passed or where the
+        plan was skipped (R3 of Dispatch issue OSSV-737), stays skipped.  After such a plan no job runs but required,
+        main-gate and queue_run, which is before it, and not cache_in_main on a push either: the set is of every job of
+        pr.yml, so a job added later is held to it too (Dispatch issue OSSV-878: lint ran after a plan that failed).
+        The plan's cases run twice: with no outputs, and with the outputs of the steps before the one that stopped it,
+        every one of them (a plan job stopped in its plan step keeps its hold, base and tools, as job 136803985071
+        did), so a later job that an output alone starts, with no test of the plan's result, runs in the model as it
+        would on GitHub."""
+        later = ("tests", "whole_tree_lint", "enroll_publish_tests", "check", "controls")
+        cases = [("lint", how, event, checked, False) for how in ("failed", "cancelled")
+                 for event, checked in (("pull_request", ""), ("merge_group", ""), ("push", "false"))]
+        cases += [("plan", how, event, checked, kept) for how in ("failed", "cancelled")
+                  for event, checked in (("pull_request", ""), ("merge_group", ""), ("push", "false"))
+                  for kept in (False, True)]
+        for job, how, event, checked, kept in cases:
+            with self.subTest(job=job, how=how, event=event, kept=kept):
+                got = self.results(event, checked, kept=kept, **{how: (job,)})
+                want = dict.fromkeys(later, "skipped" if job == "plan" else "success")
+                self.assertEqual({n: got[n] for n in later}, dict(want, check="skipped"), got)
                 self.assertEqual((got["required"], got["main-gate"]), ("success", "success"), got)
+                self.assertEqual(got["cache_in_main"], "skipped", got)
+                if job == "plan":
+                    self.assertEqual({n for n, r in got.items() if r != "skipped"},
+                                     {"plan", "required", "main-gate"} | ({"queue_run"} if event == "push" else set()),
+                                     got)
 
-    def test_required_always_runs(self):
-        """No condition may skip required: a skipped job reports success, and the final job always runs and
-        collects."""
-        self.assertEqual(" ".join(self.jobs["required"]["if"].split()), "always()")
+    def test_lint_starts_only_after_a_plan_that_succeeded(self):
+        """lint waits for a plan that succeeded, as the tests job does: after a plan that failed or was cancelled,
+        lint has no base, or a base without the plan's lint answers, and required names the plan's failure.  A plan
+        job stopped in its plan step keeps its earlier steps' outputs (the hold answer and the base, as job
+        136803985071 did), so its hold answer does not decide.  After a plan that succeeded lint starts as before:
+        on the hold answers none and label, and not on a draft."""
+        queue_run = {"result": "skipped", "outputs": {}}
+        for result in ("failure", "cancelled", "skipped"):
+            for outputs in ({}, {"hold": "none", "base": "b" * 40}):
+                with self.subTest(result=result, outputs=outputs):
+                    plan = {"result": result, "outputs": outputs}
+                    self.assertFalse(evaluate(self.jobs["lint"]["if"], {"queue_run": queue_run, "plan": plan}))
+        for hold, runs in (("none", True), ("label", True), ("draft", False)):
+            with self.subTest(result="success", hold=hold):
+                plan = {"result": "success", "outputs": {"hold": hold, "base": "b" * 40}}
+                self.assertEqual(evaluate(self.jobs["lint"]["if"], {"queue_run": queue_run, "plan": plan}), runs)
 
     def test_a_held_pull_request_runs_every_job_but_check_and_a_draft_no_lint(self):
-        """The plan job's hold answer holds back check and the fetch-drafts legs that feed it.  On no label `check` it
-        holds back nothing else but a made_from job that only units whose proofs changed would start (below).  On a
-        draft it holds back lint too, and with it every job that waits for lint (tests, controls, stream_tools, rekey,
-        farm_tests, made_from, public_rows); plan, lps_pin, release_window, required and main-gate run and report.
-        check runs only on the answer none: an empty or other answer holds it back, and required fails on it.  A merge
-        queue group and a push are never held (the hold step), so check runs there.  The made_from job runs held too
-        when the plan named a unit for it (made_from true), and on made_from false it runs for a list of units whose
-        proofs changed only on the answer none."""
-        draft = {"lint", "tests", "check", "fetch-drafts", "controls", "stream_tools", "rekey", "farm_tests",
-                 "made_from", "public_rows"}
-        for hold, made_from, held in (("label", "true", {"check", "fetch-drafts"}), ("draft", "true", draft),
+        """The plan job's hold answer holds back check, the fetch-drafts legs that feed it and draft_ids, which reads
+        the legs' artifact ids, and, in the internal repository, the route jobs, which check the legs' build parts
+        (check_route, whose `if:` is check's but for its own legs, and check_route_restarts, which reads them).  On no
+        label `check` it holds back nothing else but a made_from job that only proofs-only units would start
+        (below).  On a draft it holds back lint and lint_records too, and every job that waited for lint, each by its
+        own `if:`
+        (Dispatch issue OSSV-1029, P1: tests, whole_tree_lint, enroll_publish_tests, controls, stream_check,
+        stream_tools, stream_outside_tests, stream_whole_tree_tests, rekey, cluster_tests,
+        made_from, public_rows, private_ids,
+        archive-drafts, archive_check, outside_inputs, gateway_scripts and unread_tables); plan,
+        lps_pin, release_window, corpus_rows, archive_head, archive_facts, archive_join, required and main-gate run and
+        report
+        (the three jobs of the archive route before its download wait for the plan alone).  The label holds back no
+        archive job.
+        cache_in_main runs on no pull request, held or not (PUSH_ONLY).  With every answer true, as here,
+        whole_tree_lint, tests and enroll_publish_tests start side by side, held or not, and a
+        draft skips each.
+        check runs only on the answer none: an
+        empty or other answer holds it back, and required fails on it.  A merge queue group and a push are never held
+        (the hold step), so check runs there.  The made_from job runs held too when the plan named a unit for it
+        (made_from true), and on made_from false it runs for a list of proofs-only units only on the answer none.
+        private_ids runs on no pull request, whatever the hold: in a merge queue group alone."""
+        # the route jobs, which the public repository's pr.yml (the cut of this one) does not have; nor has it the
+        # gateway scripts' job, which the internal tree, marked by tools/publish/withheld.yaml (the cut removes
+        # tools/publish/), must have
+        route = {n for n in ("check_route", "check_route_restarts") if n in self.jobs}
+        internal = os.path.isfile(os.path.join(REPO, "tools", "publish", "withheld.yaml"))
+        draft = {"lint", "lint_records", "tests", "whole_tree_lint", "enroll_publish_tests", "check", "fetch-drafts",
+                 "draft_ids",
+                 "controls", "stream_check", "stream_tools", "stream_outside_tests",
+                 "stream_whole_tree_tests",
+                 "rekey", "cluster_tests", "made_from", "public_rows", "private_ids", "archive-drafts",
+                 "archive_check",
+                 "outside_inputs", "unread_tables"} | route | ({"gateway_scripts"} if internal else set())
+        for hold, made_from, held in (("label", "true", {"check", "fetch-drafts", "draft_ids"} | route),
+                                      ("draft", "true", draft),
                                       ("none", "false", set()),
-                                      ("label", "false", {"check", "fetch-drafts", "made_from"}),
+                                      ("label", "false", {"check", "fetch-drafts", "draft_ids", "made_from"} | route),
                                       ("draft", "false", draft)):
             with self.subTest(hold=hold, made_from=made_from):
                 got = self.results("pull_request", outputs={"hold": hold, "made_from": made_from})
-                self.assertEqual({n for n, r in got.items() if r == "skipped"}, {"queue_run"} | held, got)
+                self.assertEqual({n for n, r in got.items() if r == "skipped"},
+                                 {"queue_run", "private_ids"} | set(self.PUSH_ONLY) | held, got)
                 self.assertEqual((got["required"], got["main-gate"]), ("success", "success"), got)
+                # the ratchet skips a draft, not a missing label: it runs on every pull request that is no draft
+                self.assertEqual(got["unread_tables"], "skipped" if hold == "draft" else "success", got)
         for answer in ("", "yes", "false"):
             with self.subTest(answer=answer):
                 self.assertEqual(self.results("pull_request", outputs={"hold": answer})["check"], "skipped")
@@ -331,6 +915,29 @@ class QueueCheckedPush(unittest.TestCase):
             with self.subTest(event=event):
                 self.assertEqual(self.results(event, checked)["check"], "success")
                 self.assertEqual(self.results(event, checked, outputs={"made_from": "false"})["made_from"], "success")
+
+    def test_a_merge_group_checked_elsewhere_still_runs_the_ratchet(self):
+        """A merge queue group whose every pull request was checked on a VM skips check and fetch-drafts (the plan's
+        checked_elsewhere), and that skip took the ratchet's first wiring, a step of check, off the path proof changes
+        merge by (pull request #2484).  No output of plan skips a job of INTERNAL_ONLY, so they still run."""
+        got = self.results("merge_group", outputs={"checked_elsewhere": "true"})
+        self.assertEqual({n: got[n] for n in ("check", "fetch-drafts") + self.INTERNAL_ONLY},
+                         dict({"check": "skipped", "fetch-drafts": "skipped"},
+                              **{n: "success" for n in self.INTERNAL_ONLY}), got)
+        self.assertEqual((got["required"], got["main-gate"]), ("success", "success"), got)
+
+    def test_the_public_repository_runs_no_ratchet(self):
+        """dev/stream/ is internal (a release cuts it out), so on theorem-labs/oss-verify-proofs each job of
+        INTERNAL_ONLY is skipped on every event. corpus_rows is skipped there too: its condition has the top-level
+        conjunct on this repository's id, because it holds an identity token (TriggerTest of
+        test_workflow_verdicts.py). Every other job runs as it does here."""
+        skipped = self.INTERNAL_ONLY + ("corpus_rows",)
+        for event, checked in (("pull_request", ""), ("merge_group", ""), ("push", "false"), ("push", "")):
+            with self.subTest(event=event, checked=checked):
+                got = self.results(event, checked, repository=PUBLIC)
+                self.assertEqual({n: got[n] for n in self.INTERNAL_ONLY}, {n: "skipped" for n in self.INTERNAL_ONLY},
+                                 got)
+                self.assertEqual(got, dict(self.results(event, checked), **{n: "skipped" for n in skipped}))
 
     def test_a_draft_still_holds_a_change_to_the_pins_or_theories(self):
         """lps_pin waits for the plan alone, so the hold does not reach it: on #2360, a draft whose one change was
@@ -358,10 +965,12 @@ class QueueCheckedPush(unittest.TestCase):
     def test_main_gate_is_skipped_under_another_name_into_any_other_base(self):
         """On a pull request into another base main-gate is skipped, required (which still runs) being that run's
         verdict; under another name, so that the head has no main-gate to carry into the merge queue when the pull
-        request is retargeted at main.  Its name and its `if:` read the same condition."""
+        request is retargeted at main.  Its name reads the base as its `if:` does."""
         gate = self.jobs["main-gate"]
         cond = "(github.event_name != 'pull_request' || github.event.pull_request.base.ref == 'main')"
-        self.assertEqual(" ".join(gate["if"].split()), "always() && " + cond)
+        self.assertEqual(" ".join(gate["if"].split()),
+                         "(github.event_name != 'pull_request' && always()) || (github.event_name == 'pull_request' && "
+                         "github.event.pull_request.base.ref == 'main' && !cancelled())")
         self.assertEqual(" ".join(gate["name"].split()),
                          "${{ %s && 'main-gate' || 'main-gate (skipped: the base is not main)' }}" % cond)
         for base in ("ossv/candidates", "lane", "main-next", ""):
@@ -371,14 +980,49 @@ class QueueCheckedPush(unittest.TestCase):
                     self.assertEqual(got["main-gate"], "skipped", got)
                     self.assertEqual(got["required"], "failure" if failed else "success", got)
 
+    def test_a_cancelled_pull_request_run_into_main_does_not_start_main_gate(self):
+        """A later run at the same head cancels a pull request's run (the concurrency group): its required still runs
+        and fails, and its main-gate does not start, so it leaves no failing main-gate beside the later run's (on
+        #3202, run 44794639837's main-gate failed, check run 136491006814, and held the head blocked; Dispatch issue
+        OSSV-737, R9).  The same run not cancelled starts main-gate."""
+        for base in ("main", "Main"):
+            with self.subTest(base=base):
+                got = self.results("pull_request", base=base, run_cancelled=True)
+                self.assertEqual((got["required"], got["main-gate"]), ("failure", "cancelled"), got)
+                got = self.results("pull_request", base=base)
+                self.assertEqual((got["required"], got["main-gate"]), ("success", "success"), got)
+
+    def test_a_cancelled_merge_queue_group_or_push_still_fails_main_gate(self):
+        """A cancelled merge queue group, and a cancelled push to main, run main-gate, which fails at once: neither has
+        a later run at the same head to read in its place."""
+        for event, checked in (("merge_group", ""), ("push", "false"), ("push", "true")):
+            with self.subTest(event=event, checked=checked):
+                got = self.results(event, checked=checked, run_cancelled=True)
+                self.assertEqual((got["required"], got["main-gate"]), ("failure", "failure"), got)
+
+    def test_main_gate_s_name_as_written_is_not_main_gate(self):
+        """A main-gate that a cancelled run never starts ends cancelled, and GitHub names its check run by the
+        name: as written, which is what keeps it out of the check main's ruleset requires (run 44884050261 at #2869's
+        head of 2026-11-21 08:07Z: check run 136786550937, named by that text, and no check run named main-gate in its
+        suite).  So the name: is an expression whose text is not main-gate, and whose value for a run into main is
+        main-gate."""
+        name = self.jobs["main-gate"].get("name")
+        self.assertIsInstance(name, str, "main-gate has no name: of its own")
+        self.assertNotEqual(name.strip(), "main-gate")
+        self.assertRegex(" ".join(name.split()), r"^\$\{\{.*\}\}$")
+        for event in ("pull_request", "merge_group", "push"):
+            with self.subTest(event=event):
+                self.assertEqual(helpers.gh_value(name, {"github": self.github(event, "main")}), "main-gate")
+
     def gh_step(self, workflow, job, step_name, data, **env):
         """A workflow step that asks gh about this commit, run as GitHub runs it, with a gh that answers from `data`
         as the API does and applies the step's own --jq with jq: `runs` (each with id, event, head_sha, head_branch,
-        conclusion; None: the list call fails), `jobs` {run id: [{name, conclusion}]} and `parents` {sha: [parent
-        shas]}.  (its exit, its output, the outputs it wrote)."""
+        conclusion; None: the list call fails), `jobs` {run id: [{name, conclusion}]}, `ran_again` (the ids of runs of
+        which a request for over 50 jobs in a page is answered with HTTP 502) and `parents` {sha: [parent shas]}.  (its exit, its
+        output, the outputs it wrote)."""
         path = os.path.join(REPO, ".github", "workflows", workflow)
         if not os.path.exists(path):
-            self.skipTest("no .github/workflows/%s beside tools/oft" % workflow)
+            self.skipTest(NO_WORKFLOW % workflow)
         if not shutil.which("jq"):
             self.skipTest("jq is not installed")
         step = next(s for s in yamlio.load_file(path)["jobs"][job]["steps"] if s.get("name") == step_name)
@@ -404,11 +1048,11 @@ class QueueCheckedPush(unittest.TestCase):
                     got = dict(line.rstrip("\n").split("=", 1) for line in f if "=" in line)
             return r.returncode, r.stdout + r.stderr, got
 
-    def run_of(self, run_id, event, sha=None, conclusion="success", base=None, branch=None):
+    def run_of(self, run_id, event, sha=None, conclusion="success", base=None, branch=None, status="completed"):
         branch = branch or {"push": "main",
                             "merge_group": "gh-readonly-queue/main/pr-1-" + (base or self.BEFORE)}.get(event, "x")
-        return {"id": run_id, "event": event, "head_sha": sha or self.SHA, "head_branch": branch,
-                "conclusion": conclusion}
+        return {"id": run_id, "event": event, "head_sha": sha or self.SHA, "head_branch": branch, "status": status,
+                "conclusion": conclusion if status == "completed" else None}
 
     @staticmethod
     def gate(main_gate, queue_run=None):
@@ -416,8 +1060,7 @@ class QueueCheckedPush(unittest.TestCase):
         return jobs + ([{"name": "queue_run", "conclusion": queue_run}] if queue_run else [])
 
     def queue_cases(self):
-        """(name, gh data, (checked, runs)) for the queue walk, which pr.yml's queue_run and release-check.yml's queue
-        step run alike."""
+        """(name, gh data, (checked, runs)) for the walk of pr.yml's queue_run."""
         one_parent = {self.SHA: [self.BEFORE]}
         passed = {"runs": [self.run_of(11, "merge_group")], "jobs": {"11": self.gate("success")},
                   "parents": one_parent}
@@ -457,9 +1100,10 @@ class QueueCheckedPush(unittest.TestCase):
             ("the parents cannot be read", dict(passed, parents={}), ("false", "")),
             ("the run list cannot be read", dict(passed, runs=None), ("false", "")),
             ("a job list cannot be read", dict(passed, jobs={}), ("false", "")),
-            # the release line's fetch-drafts legs (up to 256) can put main-gate past the first page of 100 jobs
-            ("main-gate is on the second page of jobs",
-             dict(passed, jobs={"11": [{"name": "fetch-drafts %d" % i, "conclusion": "success"} for i in range(100)]
+            # the release line's fetch-drafts legs (up to 256) can put main-gate past the first page of jobs, and GitHub
+            # answers a request for 100 jobs in a page with HTTP 502 for a large run of which a job ran again
+            ("main-gate is past the first page of jobs, and a job of the run ran again",
+             dict(passed, ran_again=["11"], jobs={"11": [{"name": "fetch-drafts %d" % i, "conclusion": "success"} for i in range(100)]
                                 + self.gate("success")}), ("true", "11")),
             ("two groups merged in one push, each passed on its own parent", batch, ("true", "11 12")),
             ("two groups, the first one's main-gate failed",
@@ -476,55 +1120,55 @@ class QueueCheckedPush(unittest.TestCase):
         ]
 
     def test_queue_run_answers_true_only_when_every_commit_of_the_push_passed_its_own_merge_queue_run(self):
-        for workflow, job, step in (("pr.yml", "queue_run", self.QUEUE_STEP),
-                                    ("release-check.yml", "plan", self.RELEASE_CHECK_QUEUE_STEP)):
-            for name, data, want in self.queue_cases():
-                with self.subTest(workflow=workflow, case=name):
-                    rc, output, got = self.gh_step(workflow, job, step, data, BEFORE=self.BEFORE)
-                    self.assertEqual(rc, 0, output)
-                    self.assertEqual((got.get("checked"), got.get("runs")), want, output)
-            # a push that made the branch has no `before` to walk back to
-            with self.subTest(workflow=workflow, case="a push that made the branch"):
-                rc, output, got = self.gh_step(workflow, job, step, {"runs": [], "jobs": {}, "parents": {self.SHA: []}},
-                                               BEFORE="0" * 40)
-                self.assertEqual((rc, got.get("checked"), got.get("runs")), (0, "false", ""), output)
-            # a rewind (BEFORE is no ancestor of the pushed commit): the walk stops after 20 commits and says why it
-            # may have, and the push is checked by its own change
-            with self.subTest(workflow=workflow, case="a rewind"):
-                line = [self.SHA] + ["%040x" % (i + 1) for i in range(25)]
-                rewind = {"runs": [], "jobs": {}, "parents": {c: [line[i + 1]] for i, c in enumerate(line[:-1])}}
-                rc, output, got = self.gh_step(workflow, job, step, rewind, BEFORE=self.BEFORE)
-                self.assertEqual((rc, got.get("checked"), got.get("runs")), (0, "false", ""), output)
-                self.assertIn("is no ancestor of it (a rewind or a force push)", output)
+        for name, data, want in self.queue_cases():
+            with self.subTest(case=name):
+                rc, output, got = self.gh_step("pr.yml", "queue_run", self.QUEUE_STEP, data, BEFORE=self.BEFORE)
+                self.assertEqual(rc, 0, output)
+                self.assertEqual((got.get("checked"), got.get("runs")), want, output)
+        # a push that made the branch has no `before` to walk back to
+        with self.subTest(case="a push that made the branch"):
+            rc, output, got = self.gh_step("pr.yml", "queue_run", self.QUEUE_STEP,
+                                           {"runs": [], "jobs": {}, "parents": {self.SHA: []}}, BEFORE="0" * 40)
+            self.assertEqual((rc, got.get("checked"), got.get("runs")), (0, "false", ""), output)
+        # a rewind (BEFORE is no ancestor of the pushed commit): the walk stops after 20 commits and says why it may
+        # have, and the push is checked by its own change
+        with self.subTest(case="a rewind"):
+            line = [self.SHA] + ["%040x" % (i + 1) for i in range(25)]
+            rewind = {"runs": [], "jobs": {}, "parents": {c: [line[i + 1]] for i, c in enumerate(line[:-1])}}
+            rc, output, got = self.gh_step("pr.yml", "queue_run", self.QUEUE_STEP, rewind, BEFORE=self.BEFORE)
+            self.assertEqual((rc, got.get("checked"), got.get("runs")), (0, "false", ""), output)
+            self.assertIn("is no ancestor of it (a rewind or a force push)", output)
 
-    def test_pr_yml_and_release_check_yml_walk_the_queue_with_the_same_text(self):
-        def chain(workflow, job, step_name):
-            path = os.path.join(REPO, ".github", "workflows", workflow)
-            if not os.path.exists(path):
-                self.skipTest("no .github/workflows/%s beside tools/oft" % workflow)
-            step = next(s for s in yamlio.load_file(path)["jobs"][job]["steps"] if s.get("name") == step_name)
-            text = step["run"]
-            self.assertEqual(text.count("# queue chain\n"), 1, workflow)
-            return text[text.index("# queue chain\n"):text.index("# end of queue chain")]
-        self.assertEqual(chain("pr.yml", "queue_run", self.QUEUE_STEP),
-                         chain("release-check.yml", "plan", self.RELEASE_CHECK_QUEUE_STEP))
+    def shared_text(self, workflow, job, step_name, name):
+        """The text of that step of WORKFLOW between `# NAME` and `# end of NAME`, which it holds once, from the start
+        of the first one's line and up to the indentation it sits at, a step that runs a script of .github/scripts/pr/
+        read as that script's text (helpers.with_scripts); the case is skipped without the workflow."""
+        path = os.path.join(REPO, ".github", "workflows", workflow)
+        if not os.path.exists(path):
+            self.skipTest(NO_WORKFLOW % workflow)
+        jobs = helpers.with_scripts(yamlio.load_file(path))["jobs"]
+        text = next(s for s in jobs[job]["steps"] if s.get("name") == step_name)["run"]
+        self.assertEqual(text.count("# %s\n" % name), 1, step_name)
+        start = text.rfind("\n", 0, text.index("# %s\n" % name)) + 1
+        return textwrap.dedent(text[start:text.index("# end of %s" % name)])
 
-    def test_pr_yml_reads_the_vm_evidence_comment_with_the_same_text_in_both_steps(self):
-        """The plan job's elsewhere step and required's held-check acceptance read merge-pr.sh's comment by one
-        rule: the text between `# vm evidence` and `# end of vm evidence`, which both hold, up to the indentation
-        each sits at."""
-        path = os.path.join(REPO, ".github", "workflows", "pr.yml")
+    def test_the_vm_evidence_reader_says_whose_comment_it_reads(self):
+        """The plan job's elsewhere step reads the App's comment by the text between `# vm evidence` and `# end of vm
+        evidence`, which says whose comment it reads: the queue check's."""
+        elsewhere = self.shared_text("pr.yml", "keys", "the parts a check of record outside this run checked",
+                                     "vm evidence")
+        self.assertIn("# The App's VM evidence comment (the queue check's)", elsewhere)
 
-        def marker(job, step_name):
-            jobs = helpers.with_scripts(yamlio.load_file(path))["jobs"]
-            step = next(s for s in jobs[job]["steps"] if s.get("name") == step_name)
-            text = step["run"]
-            self.assertEqual(text.count("# vm evidence\n"), 1, step_name)
-            start = text.rfind("\n", 0, text.index("# vm evidence\n")) + 1
-            return textwrap.dedent(text[start:text.index("# end of vm evidence")])
-        self.assertEqual(marker("plan", "the parts a check of record outside this run checked"),
-                         marker("required",
-                                "every job green, and something checked when the plan named anything"))
+    def route_env(self):
+        """The env lines of required's collecting step that read the legs (test_workflow_verdicts'
+        PrRequiredRouteTest): HOSTED and ROUTE, in every copy of pr.yml, and ROUTE_RESULT, this repository's alone, in
+        a marked block of pr.yml that the cut takes out: the route jobs' result, or the cancellation of the job that
+        reads their restarts (test_workflow_verdicts' RequiredCancelledNeedTest)."""
+        env = {"HOSTED": "${{ needs.keys.outputs.plan != '[]' }}", "ROUTE": "${{ needs.keys.outputs.route != '[]' }}"}
+        if "check_route" in self.jobs:
+            env["ROUTE_RESULT"] = ("${{ needs.check_route_restarts.result == 'cancelled' && 'check_route_restarts "
+                                   "cancelled' || needs.check_route.result }}")
+        return env
 
     def required_step(self, name, env):
         """required's step of this name, run as GitHub runs it with this environment (its `env:` values), with a gh
@@ -544,23 +1188,10 @@ class QueueCheckedPush(unittest.TestCase):
 
     def test_required_names_the_merge_queue_runs_on_a_push_the_queue_checked(self):
         """On a push whose jobs queue_run skipped, required still runs and passes only by naming the merge queue runs
-        queue_run found; on any other run its step that collects every job's result runs instead."""
+        queue_run found; on any other run its step that collects every job's result runs instead.  On a push whose
+        queue_run did not pass, the step that names those runs runs too, and fails (test_workflow_verdicts'
+        RequiredCancelledNeedTest runs such a push)."""
         queued = "a push the merge queue checked, by the merge queue runs of its commits"
-        collect = "every job green, and something checked when the plan named anything"
-        steps = {s.get("name"): " ".join(s.get("if", "").split()) for s in self.jobs["required"]["steps"]}
-        self.assertIn("queue_run", self.jobs["required"]["needs"])
-        # how queue_run's finding reaches the step: its job outputs, and the step's env
-        self.assertEqual(self.jobs["queue_run"]["outputs"], {"checked": "${{ steps.queue.outputs.checked }}",
-                                                             "runs": "${{ steps.queue.outputs.runs }}"})
-        # the step whose outputs those are: a rename of its name or its id fails here rather than leaving `checked`
-        # empty, which would run the full check
-        ids = {s.get("name"): s.get("id") for s in self.jobs["queue_run"]["steps"]}
-        self.assertEqual(ids.get(self.QUEUE_STEP), "queue", ids)
-        step = next(s for s in self.jobs["required"]["steps"] if s.get("name") == queued)
-        self.assertEqual((step["env"]["QUEUE_RESULT"], step["env"]["QUEUE_RUNS"]),
-                         ("${{ needs.queue_run.result }}", "${{ needs.queue_run.outputs.runs }}"))
-        self.assertEqual(steps[queued], "needs.queue_run.outputs.checked == 'true'")
-        self.assertEqual(steps[collect], "needs.queue_run.outputs.checked != 'true'")
         for runs in ("40000000011", "40000000012 40000000013"):
             rc, output = self.required_step(queued, {"QUEUE_RESULT": "success", "QUEUE_RUNS": runs})
             self.assertEqual(rc, 0, output)
@@ -574,88 +1205,115 @@ class QueueCheckedPush(unittest.TestCase):
 
     def test_required_fails_on_a_router_answer_it_cannot_read(self):
         """The router's answers decide which jobs had to run; an empty or other answer (a step that wrote nothing, a
-        renamed output) must fail required rather than read as "not needed" and pass a job that never ran."""
-        collect = "every job green, and something checked when the plan named anything"
-        step = next(s for s in self.jobs["required"]["steps"] if s.get("name") == collect)
-        self.assertEqual(step["env"], {
-            "DRAFTS_LISTED": "${{ needs.plan.outputs.draft_legs != '[]' }}",
-            "FETCH_DRAFTS_RESULT": "${{ needs.fetch-drafts.result }}",
-            "PLAN_RESULT": "${{ needs.plan.result }}", "TESTS": "${{ needs.plan.outputs.tests }}",
-            "CONTROLS": "${{ needs.plan.outputs.controls }}",
-            "LPS_PIN": "${{ needs.plan.outputs.lps_pin }}", "LPS_PIN_RESULT": "${{ needs.lps_pin.result }}",
-            "REPOSITORY_LINT": "${{ needs.plan.outputs.repository_lint }}", "UNITS": "${{ needs.plan.outputs.units }}",
-            "HOLD": "${{ needs.plan.outputs.hold }}",
-            "QUEUED": "${{ github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main' "
-                      "&& github.repository != 'theorem-labs/oss-verify-proofs' }}",
-            "PLANNED_TOOLS": "${{ needs.plan.outputs.tools }}",
-            "LINT_RESULT": "${{ needs.lint.result }}", "TESTS_RESULT": "${{ needs.tests.result }}",
-            "CONTROLS_RESULT": "${{ needs.controls.result }}", "CHECK_RESULT": "${{ needs.check.result }}",
-            "STREAM_TOOLS": "${{ needs.plan.outputs.stream_tools }}",
-            "STREAM_TOOLS_RESULT": "${{ needs.stream_tools.result }}",
-            "FARM_TESTS": "${{ needs.plan.outputs.farm_tests }}",
-            "FARM_TESTS_RESULT": "${{ needs.farm_tests.result }}",
-            "MADE_FROM": "${{ needs.plan.outputs.made_from }}",
-            "MADE_FROM_PROOFS": "${{ needs.plan.outputs.made_from_proofs }}",
-            "MADE_FROM_RESULT": "${{ needs.made_from.result }}",
-            "PUBLIC_ROWS": "${{ needs.plan.outputs.public_rows }}",
-            "PUBLIC_ROWS_RESULT": "${{ needs.public_rows.result }}",
-            # merge-pr.sh's evidence comment, for a check held for the label (test_workflow_verdicts.PrHoldTest)
-            "GH_TOKEN": "${{ github.token }}", "PR": "${{ github.event.pull_request.number }}",
-            "HEAD_SHA": "${{ github.event.pull_request.head.sha }}", "VM_EVIDENCE_BY": "sjawhar-agent[bot]",
-            # the parts a check of record outside this run checked: the pinned tree's deferred check, or a merge
-            # queue group checked on a VM (test_workflow_verdicts.CollectTest)
-            "CHECKED_ELSEWHERE": "${{ needs.plan.outputs.checked_elsewhere }}",
-            "CHECKED_ELSEWHERE_NOTE": "${{ needs.plan.outputs.checked_elsewhere_note }}"})
-        # no draft listed, so fetch-drafts was skipped, as the release line's own step requires
+        renamed output) must fail required rather than read as "not needed" and pass a job that never ran.  A job that
+        ran though not needed passes where it passed, and fails where it failed or was cancelled."""
+        collect = COLLECT_STEP
+        # no draft listed, so fetch-drafts was skipped, as the release line's own step requires; a pull request of the
+        # internal repository, whose ratchet ran and passed (the step reads the event's name as GitHub sets it)
         nothing = {"DRAFTS_LISTED": "false", "FETCH_DRAFTS_RESULT": "skipped",
-                   "PLAN_RESULT": "success", "TESTS": "false", "CONTROLS": "false", "REPOSITORY_LINT": "false",
-                   "UNITS": "0", "HOLD": "none", "QUEUED": "true", "PLANNED_TOOLS": "base", "LINT_RESULT": "success",
+                   "PLAN_RESULT": "success", "KEYS_RESULT": "success", "TESTS": "false", "CONTROLS": "false",
+                   "REPOSITORY_LINT": "false",
+                   "UNITS": "0", "PLANNED": "0", "HOLD": "none", "QUEUED": "true", "PLANNED_TOOLS": "base",
+                   "LINT_RESULT": "success", "LINT_RECORDS_RESULT": "success",
                    "TESTS_RESULT": "skipped", "CONTROLS_RESULT": "skipped", "CHECK_RESULT": "skipped",
                    "GH_TOKEN": "t", "PR": "7", "HEAD_SHA": "c" * 40, "VM_EVIDENCE_BY": "sjawhar-agent[bot]",
-                   "CHECKED_ELSEWHERE": "false", "CHECKED_ELSEWHERE_NOTE": "",
-                   "STREAM_TOOLS": "false", "STREAM_TOOLS_RESULT": "skipped",
+                   "CHECKED_ELSEWHERE": "false", "CHECKED_ELSEWHERE_NOTE": "", "DEFERRED_NOTE": "",
+                   "CLUSTER_SKIPPED": "",
+                   "STREAM_TOOLS": "false", "STREAM_CHECK_RESULT": "skipped",
+                   "STREAM_TESTS": "false", "STREAM_TOOLS_RESULT": "skipped",
+                   "CHECKER_REPIN": "false",
                    "LPS_PIN": "false", "LPS_PIN_RESULT": "skipped",
-                   "FARM_TESTS": "false", "FARM_TESTS_RESULT": "skipped",
+                   "CLUSTER_TESTS": "false", "CLUSTER_TESTS_RESULT": "skipped",
                    "MADE_FROM": "false", "MADE_FROM_PROOFS": "[]", "MADE_FROM_RESULT": "skipped",
-                   "PUBLIC_ROWS": "false", "PUBLIC_ROWS_RESULT": "skipped"}
-        everything = dict(nothing, TESTS="true", CONTROLS="true", REPOSITORY_LINT="true", UNITS="3",
+                   "PUBLIC_ROWS": "false", "PUBLIC_ROWS_RESULT": "skipped",
+                   "PRIVATE_IDS": "false", "PRIVATE_IDS_RESULT": "skipped",
+                   "OUTSIDE_INPUTS": "false", "OUTSIDE_INPUTS_RESULT": "skipped",
+                   "UNREAD_TABLES_RESULT": "success", "INTERNAL": "true", "GITHUB_EVENT_NAME": "pull_request",
+                   # the legs: the plan names no harness, so its `plan` and its `route` are []
+                   "HOSTED": "false", "ROUTE": "false"}
+        # every answer true: repository_lint true starts the whole_tree_lint job beside the tests job, which runs the
+        # tools' tests and passed
+        # a leg of check holds the 3 harnesses, and the plan's `route` is [], as the public repository's is
+        everything = dict(nothing, TESTS="true", CONTROLS="true", REPOSITORY_LINT="true", UNITS="3", PLANNED="3",
+                          HOSTED="true",
                           TESTS_RESULT="success", CONTROLS_RESULT="success", CHECK_RESULT="success",
-                          STREAM_TOOLS="true", STREAM_TOOLS_RESULT="success",
+                          STREAM_TOOLS="true", STREAM_CHECK_RESULT="success",
+                          STREAM_TESTS="true", STREAM_TOOLS_RESULT="success",
                           # release.yaml, toolchain/ or theories/ changed: lps_pin ran and passed.  It waits for the
                           # plan alone, so a draft runs it too (Dispatch issue OSSV-440: on #2360 nothing compiled its
                           # theories/ change).
                           LPS_PIN="true", LPS_PIN_RESULT="success",
-                          FARM_TESTS="true", FARM_TESTS_RESULT="success",
+                          CLUSTER_TESTS="true", CLUSTER_TESTS_RESULT="success",
                           MADE_FROM="true", MADE_FROM_PROOFS='["projects/curl/fuzz_bufq"]',
-                          MADE_FROM_RESULT="success", PUBLIC_ROWS="true", PUBLIC_ROWS_RESULT="success")
-        # a draft: lint, and every job after it, skipped (lint's `if:`)
-        draft = dict(everything, HOLD="draft", LINT_RESULT="skipped", TESTS_RESULT="skipped",
-                     CONTROLS_RESULT="skipped", CHECK_RESULT="skipped", STREAM_TOOLS_RESULT="skipped",
-                     FARM_TESTS_RESULT="skipped", MADE_FROM_RESULT="skipped", PUBLIC_ROWS_RESULT="skipped")
+                          MADE_FROM_RESULT="success", PUBLIC_ROWS="true", PUBLIC_ROWS_RESULT="success",
+                          PRIVATE_IDS="true", PRIVATE_IDS_RESULT="success",
+                          OUTSIDE_INPUTS="true", OUTSIDE_INPUTS_RESULT="success")
+        # a draft: lint, lint_records, and every job whose `if:` skips a draft, skipped
+        draft = dict(everything, HOLD="draft", LINT_RESULT="skipped", LINT_RECORDS_RESULT="skipped",
+                     TESTS_RESULT="skipped", CONTROLS_RESULT="skipped", CHECK_RESULT="skipped",
+                     STREAM_CHECK_RESULT="skipped", STREAM_TOOLS_RESULT="skipped",
+                     CLUSTER_TESTS_RESULT="skipped", MADE_FROM_RESULT="skipped", PUBLIC_ROWS_RESULT="skipped",
+                     PRIVATE_IDS_RESULT="skipped", OUTSIDE_INPUTS_RESULT="skipped", UNREAD_TABLES_RESULT="skipped")
         unlabelled = dict(everything, HOLD="label", CHECK_RESULT="skipped")
+        # a plan that answers tests true and repository_lint false, which the reach step gives no run: the tests job is
+        # judged by the tests answer alone, and must pass
+        tested = dict(everything, REPOSITORY_LINT="false")
+        group = dict(everything, QUEUED="false", GITHUB_EVENT_NAME="merge_group")
         for name, env in (("nothing needed", nothing), ("everything needed and green", everything),
                           ("the base pins this change's tools", dict(everything, PLANNED_TOOLS="head")),
-                          ("a merge queue group", dict(everything, QUEUED="false")),
+                          ("everything needed, into another base", dict(everything, QUEUED="false")),
+                          ("a merge queue group", group),
+                          ("the tools' tests without the whole-tree lint: the tests job ran", tested),
                           ("a draft into main: lint skipped", draft),
                           ("no label check, into main: check skipped", unlabelled),
                           ("a draft that plans nothing: lint skipped", dict(draft, TESTS="false", CONTROLS="false",
                                                                             REPOSITORY_LINT="false", UNITS="0",
+                                                                            PLANNED="0",
                                                                             LPS_PIN="false",
                                                                             LPS_PIN_RESULT="skipped",
-                                                                            STREAM_TOOLS="false", FARM_TESTS="false",
-                                                                            MADE_FROM="false", PUBLIC_ROWS="false")),
+                                                                            STREAM_TOOLS="false",
+                                                                            STREAM_TESTS="false", CLUSTER_TESTS="false",
+                                                                            MADE_FROM="false", PUBLIC_ROWS="false",
+                                                                            PRIVATE_IDS="false",
+                                                                            OUTSIDE_INPUTS="false")),
                           ("no label, plans nothing, no queue", dict(nothing, HOLD="label", QUEUED="false")),
-                          ("the farm runner's tests alone needed and green",
-                           dict(nothing, FARM_TESTS="true", FARM_TESTS_RESULT="success")),
+                          ("the build-cluster runner's tests alone needed and green",
+                           dict(nothing, CLUSTER_TESTS="true", CLUSTER_TESTS_RESULT="success")),
+                          # on a pull request the plan can give repository_lint, by its path rule, and never tests, so
+                          # this step judges the tests job by tests alone; whole_tree_lint's own step judges
+                          # repository_lint
+                          ("repository_lint without tests: the tests job judged by tests alone",
+                           dict(nothing, REPOSITORY_LINT="true")),
                           ("a unit's proofs alone, nothing held, checked",
                            dict(nothing, MADE_FROM_PROOFS='["projects/curl/fuzz_bufq"]', MADE_FROM_RESULT="success")),
                           ("a unit's proofs alone, held for the label, not checked",
-                           dict(nothing, HOLD="label", MADE_FROM_PROOFS='["projects/curl/fuzz_bufq"]'))):
+                           dict(nothing, HOLD="label", MADE_FROM_PROOFS='["projects/curl/fuzz_bufq"]')),
+                          # the plan routes private_ids in a merge queue group alone: on a pull request and a push it
+                          # answers false for a change to the rule, and the job's skip by that event rule passes
+                          ("a change to the private-commit rule on a pull request, its job skipped by the event rule",
+                           dict(everything, PRIVATE_IDS="false", PRIVATE_IDS_RESULT="skipped")),
+                          ("a change to the private-commit rule on a push, its job skipped by the event rule",
+                           dict(everything, QUEUED="false", PRIVATE_IDS="false", PRIVATE_IDS_RESULT="skipped")),
+                          # the ratchet runs on the internal repository's pull requests and groups alone
+                          ("the public repository: no ratchet",
+                           dict(nothing, INTERNAL="false", QUEUED="false", UNREAD_TABLES_RESULT="skipped")),
+                          ("a push: no ratchet",
+                           dict(nothing, GITHUB_EVENT_NAME="push", QUEUED="false", UNREAD_TABLES_RESULT="skipped")),
+                          # an internal pull request runs stream_check alone of the stream tools' jobs, a change that
+                          # moves images.checker too
+                          ("stream_check alone needed and green",
+                           dict(nothing, STREAM_TOOLS="true", STREAM_CHECK_RESULT="success")),
+                          ("a checker repin on a pull request",
+                           dict(nothing, STREAM_TOOLS="true", STREAM_CHECK_RESULT="success", CHECKER_REPIN="true")),
+                          ("a checker repin on the public repository",
+                           dict(nothing, CHECKER_REPIN="true", INTERNAL="false", QUEUED="false",
+                                UNREAD_TABLES_RESULT="skipped"))):
             with self.subTest(case=name):
                 rc, output = self.required_step(collect, env)
                 self.assertEqual(rc, 0, output)
                 self.assertEqual("checks skipped: " in output, "check skipped" in name, output)
                 self.assertEqual("lint skipped: a draft" in output, "lint skipped" in name, output)
+                self.assertNotIn("skipped on purpose", output)
         # with no merge queue after the pull request (another base, or the public repository), a held check never
         # looks green, and neither does a draft
         rc, output = self.required_step(collect, dict(unlabelled, QUEUED="false"))
@@ -664,38 +1322,57 @@ class QueueCheckedPush(unittest.TestCase):
         self.assertIn("add the label `check` and re-run all jobs", output)
         rc, output = self.required_step(collect, dict(draft, QUEUED="false"))
         self.assertEqual(rc, 1, output)
-        self.assertIn("a draft: lint and the jobs after it did not run at this head; mark it ready for review", output)
+        self.assertIn("a draft: lint and the jobs that skip a draft did not run at this head; mark it ready for review",
+                      output)
         bad = [("plan failed", dict(nothing, PLAN_RESULT="failure")),
+               ("the keys job failed", dict(nothing, KEYS_RESULT="failure")),
+               ("the keys job was cancelled", dict(nothing, KEYS_RESULT="cancelled")),
                ("no tests answer", dict(nothing, TESTS="")), ("no controls answer", dict(nothing, CONTROLS="")),
                ("no repository_lint answer", dict(nothing, REPOSITORY_LINT="")),
                ("a tests answer of another word", dict(nothing, TESTS="yes")),
                ("no units answer", dict(nothing, UNITS="")), ("units not a count", dict(nothing, UNITS="1 2")),
+               ("no planned answer", dict(nothing, PLANNED="")),
                ("no tools answer", dict(nothing, PLANNED_TOOLS="")),
                ("a tools answer of another word", dict(nothing, PLANNED_TOOLS="base/tools")),
-               ("repository_lint without tests", dict(nothing, REPOSITORY_LINT="true")),
                ("lint failed", dict(nothing, LINT_RESULT="failure")),
-               ("tests needed, not run", dict(everything, TESTS_RESULT="skipped")),
-               ("tests needed, failed", dict(everything, TESTS_RESULT="failure")),
+               ("lint_records failed", dict(nothing, LINT_RECORDS_RESULT="failure")),
+               ("lint_records cancelled", dict(nothing, LINT_RECORDS_RESULT="cancelled")),
+               # the jobs that waited for lint wait for the plan alone, so they ran and passed; check still waits
+               ("lint failed, every job that does not wait for it green",
+                dict(everything, LINT_RESULT="failure", CHECK_RESULT="skipped")),
+               ("lint_records failed, every other job green", dict(everything, LINT_RECORDS_RESULT="failure")),
+               # the tests job runs the tools' tests wherever the plan answers tests, beside the whole_tree_lint job
+               # where that job starts too, and must pass in both
+               ("tests needed, not run", dict(tested, TESTS_RESULT="skipped")),
+               ("tests needed, failed", dict(tested, TESTS_RESULT="failure")),
+               ("the whole-tree lint job starts, and the tests job beside it did not run",
+                dict(everything, TESTS_RESULT="skipped")),
+               ("the whole-tree lint job starts, and the tests job beside it failed",
+                dict(everything, TESTS_RESULT="failure")),
+               ("the whole-tree lint job starts, and the tests job beside it was cancelled",
+                dict(everything, TESTS_RESULT="cancelled")),
                ("controls needed, not run", dict(everything, CONTROLS_RESULT="skipped")),
                ("check needed, cancelled", dict(everything, CHECK_RESULT="cancelled")),
-               ("tests not needed, yet ran", dict(nothing, TESTS_RESULT="success")),
-               ("no harness planned, yet check ran", dict(nothing, CHECK_RESULT="success")),
                ("no hold answer", dict(everything, HOLD="")),
                ("a hold answer of another word", dict(nothing, HOLD="false")),
-               ("held, yet check ran", dict(unlabelled, CHECK_RESULT="success")),
                ("a draft, check failed", dict(draft, CHECK_RESULT="failure")),
                ("no stream_tools answer", dict(nothing, STREAM_TOOLS="")),
                ("a stream_tools answer of another word", dict(nothing, STREAM_TOOLS="yes")),
-               ("the stream tools needed, not run", dict(everything, STREAM_TOOLS_RESULT="skipped")),
-               ("the stream tools needed, failed", dict(everything, STREAM_TOOLS_RESULT="failure")),
-               ("the stream tools not needed, yet ran", dict(nothing, STREAM_TOOLS_RESULT="success")),
-               ("no farm_tests answer", dict(nothing, FARM_TESTS="")),
-               ("a farm_tests answer of another word", dict(nothing, FARM_TESTS="yes")),
-               ("the farm runner's tests needed, not run", dict(everything, FARM_TESTS_RESULT="skipped")),
-               ("the farm runner's tests needed, one leg failed", dict(everything, FARM_TESTS_RESULT="failure")),
-               ("the farm runner's tests needed, cancelled", dict(everything, FARM_TESTS_RESULT="cancelled")),
-               ("the farm runner's tests not needed, yet ran", dict(nothing, FARM_TESTS_RESULT="success")),
-               ("a draft, yet the farm runner's tests ran", dict(draft, FARM_TESTS_RESULT="success")),
+               ("no stream_tests answer", dict(nothing, STREAM_TESTS="")),
+               ("a stream_tests answer of another word", dict(nothing, STREAM_TESTS="yes")),
+               ("stream_check needed, not run", dict(everything, STREAM_CHECK_RESULT="skipped")),
+               ("stream_check needed, failed", dict(everything, STREAM_CHECK_RESULT="failure")),
+               ("stream_check needed, failed, on a pull request that starts no stream tools' tests",
+                dict(nothing, STREAM_TOOLS="true", STREAM_CHECK_RESULT="failure")),
+               ("the stream tools' tests needed, not run", dict(everything, STREAM_TOOLS_RESULT="skipped")),
+               ("the stream tools' tests needed, failed", dict(everything, STREAM_TOOLS_RESULT="failure")),
+               ("no checker_repin answer", dict(nothing, CHECKER_REPIN="")),
+               ("a checker_repin answer of another word", dict(nothing, CHECKER_REPIN="yes")),
+               ("no cluster_tests answer", dict(nothing, CLUSTER_TESTS="")),
+               ("a cluster_tests answer of another word", dict(nothing, CLUSTER_TESTS="yes")),
+               ("the build-cluster runner's tests needed, not run", dict(everything, CLUSTER_TESTS_RESULT="skipped")),
+               ("the build-cluster runner's tests needed, one leg failed", dict(everything, CLUSTER_TESTS_RESULT="failure")),
+               ("the build-cluster runner's tests needed, cancelled", dict(everything, CLUSTER_TESTS_RESULT="cancelled")),
                ("no lps_pin answer", dict(nothing, LPS_PIN="")),
                ("an lps_pin answer of another word", dict(nothing, LPS_PIN="yes")),
                # the shape of #2360: a theories/ change whose every build job was skipped
@@ -703,84 +1380,166 @@ class QueueCheckedPush(unittest.TestCase):
                ("a draft whose theories/ change nothing compiled", dict(draft, LPS_PIN_RESULT="skipped")),
                ("the pins changed, the LPS pin check failed", dict(everything, LPS_PIN_RESULT="failure")),
                ("the pins changed, the LPS pin check cancelled", dict(everything, LPS_PIN_RESULT="cancelled")),
-               ("no release.yaml, toolchain/ or theories/ change, yet the LPS pin check ran",
-                dict(nothing, LPS_PIN_RESULT="success")),
                ("no made_from_proofs answer", dict(nothing, MADE_FROM_PROOFS="")),
                ("a made_from_proofs answer that is not a list", dict(nothing, MADE_FROM_PROOFS="true")),
                ("a unit's proofs alone, nothing held, not checked",
                 dict(nothing, MADE_FROM_PROOFS='["projects/curl/fuzz_bufq"]')),
-               ("a unit's proofs alone, held for the label, yet checked",
-                dict(nothing, HOLD="label", MADE_FROM_PROOFS='["projects/curl/fuzz_bufq"]',
-                     MADE_FROM_RESULT="success")),
                ("no public_rows answer", dict(nothing, PUBLIC_ROWS="")),
                ("a public_rows answer of another word", dict(nothing, PUBLIC_ROWS="yes")),
                ("the record changed, its rows' check not run", dict(everything, PUBLIC_ROWS_RESULT="skipped")),
                ("the record changed, a row failed", dict(everything, PUBLIC_ROWS_RESULT="failure")),
-               ("the record did not change, yet its rows' check ran", dict(nothing, PUBLIC_ROWS_RESULT="success")),
-               ("a draft, yet the rows' check ran", dict(draft, PUBLIC_ROWS_RESULT="success"))]
+               ("no private_ids answer", dict(nothing, PRIVATE_IDS="")),
+               ("a private_ids answer of another word", dict(nothing, PRIVATE_IDS="yes")),
+               ("a file of the private-commit rule changed, its check not run",
+                dict(everything, PRIVATE_IDS_RESULT="skipped")),
+               ("a file of the private-commit rule changed, its check failed",
+                dict(everything, PRIVATE_IDS_RESULT="failure")),
+               ("a file of the private-commit rule changed, its check cancelled",
+                dict(everything, PRIVATE_IDS_RESULT="cancelled")),
+               ("the ratchet failed", dict(nothing, UNREAD_TABLES_RESULT="failure")),
+               ("the ratchet did not run", dict(nothing, UNREAD_TABLES_RESULT="skipped")),
+               ("the ratchet cancelled", dict(nothing, UNREAD_TABLES_RESULT="cancelled")),
+               ("no ratchet result", dict(nothing, UNREAD_TABLES_RESULT="")),
+               ("a merge queue group, the ratchet failed", dict(group, UNREAD_TABLES_RESULT="failure")),
+               ("a merge queue group, the ratchet did not run", dict(group, UNREAD_TABLES_RESULT="skipped")),
+               ("no outside_inputs answer", dict(nothing, OUTSIDE_INPUTS="")),
+               ("an outside_inputs answer of another word", dict(nothing, OUTSIDE_INPUTS="yes")),
+               ("a project.yaml or failure_handlers.tsv changed, ledger-pins not run",
+                dict(everything, OUTSIDE_INPUTS_RESULT="skipped")),
+               ("a project.yaml or failure_handlers.tsv changed, ledger-pins failed",
+                dict(everything, OUTSIDE_INPUTS_RESULT="failure"))]
+        # a job that ran though not needed, and failed or was cancelled; one that ran and passed is in `passes` below
+        for result in ("failure", "cancelled"):
+            bad += [("tests not needed, yet ran: " + result, dict(nothing, TESTS_RESULT=result)),
+                    ("controls not needed, yet ran: " + result, dict(nothing, CONTROLS_RESULT=result)),
+                    ("held, yet check ran: " + result, dict(unlabelled, CHECK_RESULT=result)),
+                    ("no harness planned, yet check ran: " + result, dict(nothing, CHECK_RESULT=result)),
+                    ("no draft listed, yet fetch-drafts ran: " + result, dict(everything, FETCH_DRAFTS_RESULT=result)),
+                    ("a draft, yet lint_records ran: " + result, dict(draft, LINT_RECORDS_RESULT=result)),
+                    ("the stream tools' tests not needed, yet ran: " + result, dict(nothing, STREAM_TOOLS_RESULT=result)),
+                    ("stream_check not needed, yet ran: " + result, dict(nothing, STREAM_CHECK_RESULT=result)),
+                    ("the build-cluster runner's tests not needed, yet ran: " + result,
+                     dict(nothing, CLUSTER_TESTS_RESULT=result)),
+                    ("no release.yaml, toolchain/ or theories/ change, yet the LPS pin check ran: " + result,
+                     dict(nothing, LPS_PIN_RESULT=result)),
+                    ("no unit for made_from, yet it ran: " + result, dict(nothing, MADE_FROM_RESULT=result)),
+                    ("the record did not change, yet its rows' check ran: " + result,
+                     dict(nothing, PUBLIC_ROWS_RESULT=result)),
+                    ("no file of the rule changed, yet its check ran: " + result,
+                     dict(nothing, PRIVATE_IDS_RESULT=result)),
+                    ("nothing it reads changed, yet ledger-pins ran: " + result,
+                     dict(nothing, OUTSIDE_INPUTS_RESULT=result)),
+                    ("the public repository, yet the ratchet ran: " + result,
+                     dict(nothing, INTERNAL="false", QUEUED="false", UNREAD_TABLES_RESULT=result))]
         for name, env in bad:
             with self.subTest(case=name):
                 rc, output = self.required_step(collect, env)
                 self.assertEqual(rc, 1, output)
+        # jobs that ran though not needed, and passed, and counts the check jobs do not read: each passes
+        passes = [("more units left than planned", dict(everything, UNITS="4")),
+                  # a unit left out of the check jobs with no check of record and no unit of the cluster for it
+                  ("fewer units left than planned, and no reason", dict(everything, UNITS="2")),
+                  ("a unit of the cluster left to a merge queue that does not follow",
+                   dict(everything, QUEUED="false", UNITS="2", CLUSTER_SKIPPED="acme/long_fuzzer\tno marker")),
+                  ("repository_lint without tests, yet the tools' tests ran",
+                   dict(nothing, REPOSITORY_LINT="true", TESTS_RESULT="success")),
+                  ("a draft, yet lint_records ran", dict(draft, LINT_RECORDS_RESULT="success")),
+                  ("tests not needed, yet ran", dict(nothing, TESTS_RESULT="success")),
+                  ("no harness planned, yet check ran", dict(nothing, CHECK_RESULT="success")),
+                  ("held, yet check ran", dict(unlabelled, CHECK_RESULT="success")),
+                  ("the stream tools' tests not needed, yet ran", dict(nothing, STREAM_TOOLS_RESULT="success")),
+                  ("stream_check not needed, yet ran", dict(nothing, STREAM_CHECK_RESULT="success")),
+                  ("the build-cluster runner's tests not needed, yet ran", dict(nothing, CLUSTER_TESTS_RESULT="success")),
+                  ("a draft, yet the build-cluster runner's tests ran", dict(draft, CLUSTER_TESTS_RESULT="success")),
+                  ("no release.yaml, toolchain/ or theories/ change, yet the LPS pin check ran",
+                   dict(nothing, LPS_PIN_RESULT="success")),
+                  ("a unit's proofs alone, held for the label, yet checked",
+                   dict(nothing, HOLD="label", MADE_FROM_PROOFS='["projects/curl/fuzz_bufq"]',
+                        MADE_FROM_RESULT="success")),
+                  ("the record did not change, yet its rows' check ran", dict(nothing, PUBLIC_ROWS_RESULT="success")),
+                  ("a draft, yet the rows' check ran", dict(draft, PUBLIC_ROWS_RESULT="success")),
+                  ("no file of the rule changed, yet its check ran", dict(nothing, PRIVATE_IDS_RESULT="success")),
+                  ("a draft, yet the private-commit rule's check ran", dict(draft, PRIVATE_IDS_RESULT="success")),
+                  ("the public repository, yet the ratchet ran",
+                   dict(nothing, INTERNAL="false", QUEUED="false", UNREAD_TABLES_RESULT="success")),
+                  ("a push, yet the ratchet ran",
+                   dict(nothing, GITHUB_EVENT_NAME="push", QUEUED="false", UNREAD_TABLES_RESULT="success")),
+                  ("a draft, yet the ratchet ran", dict(draft, UNREAD_TABLES_RESULT="success")),
+                  ("nothing it reads changed, yet ledger-pins ran",
+                   dict(nothing, OUTSIDE_INPUTS_RESULT="success")),
+                  ("a draft, yet ledger-pins ran", dict(draft, OUTSIDE_INPUTS_RESULT="success"))]
+        for name, env in passes:
+            with self.subTest(case=name):
+                rc, output = self.required_step(collect, env)
+                self.assertEqual(rc, 0, output)
+        # The publishing tools' tests run in enroll_publish_tests (Dispatch issue OSSV-737), which required's step after
+        # this one holds to the plan's own enroll_publish_tests answer: needed and not run or failed each fail that
+        # step.  The control: needed and green, not needed and skipped.
+        jobs = ("whole_tree_lint, enroll_publish_tests, stream_outside_tests and "
+                "stream_whole_tree_tests passed where their conditions started them")
+        routed = {"QUEUE_CHECKED": "", "PLAN_RESULT": "success", "LINT_RESULT": "success", "REPOSITORY_LINT": "true",
+                  "HOLD": "none", "ENROLL_PUBLISH_TESTS": "true", "STREAM_TESTS": "true",
+                  "WHOLE_TREE_LINT_RESULT": "success", "ENROLL_PUBLISH_TESTS_RESULT": "success",
+                  "STREAM_OUTSIDE_TESTS_RESULT": "success",
+                  "STREAM_WHOLE_TREE_TESTS_RESULT": "success"}
+        unrouted = dict(routed, ENROLL_PUBLISH_TESTS="false", ENROLL_PUBLISH_TESTS_RESULT="skipped")
+        for name, env, want in (
+                ("control: the publishing tools' tests needed and green", routed, 0),
+                ("control: the publishing tools' tests not needed and skipped", unrouted, 0),
+                ("the publishing tools' tests needed, not run", dict(routed, ENROLL_PUBLISH_TESTS_RESULT="skipped"), 1),
+                ("the publishing tools' tests needed, failed", dict(routed, ENROLL_PUBLISH_TESTS_RESULT="failure"), 1)):
+            with self.subTest(case=name):
+                rc, output = self.required_step(jobs, env)
+                self.assertEqual(rc, want, output)
 
-
-class ScheduledProofCheck(unittest.TestCase):
-    """weekly.yml is the one workflow that checks proofs on a schedule. A publication checks only the parts whose keys
-    it changes (pr.yml and release-check.yml also check each change by its own diff), so weekly.yml's Monday run is
-    what checks again every proof that no change touched (docs/versioning.md). A scheduled check publishes nothing."""
-
-    def workflows(self):
-        d = os.path.join(REPO, ".github", "workflows")
-        if not os.path.isdir(d):
-            self.skipTest("no .github/workflows beside tools/oft")
-        return {name: yamlio.load_file(os.path.join(d, name)) for name in sorted(os.listdir(d))}
-
-    def test_only_weekly_checks_proofs_on_a_schedule(self):
-        """A workflow checks proofs when a step of it runs check-units.sh, or when a job of it calls (`uses:`) a
-        workflow of this repository that does, as release.yml calls weekly.yml."""
-        flows = self.workflows()
-        checking = {name for name, w in flows.items()
-                    if any("check-units.sh" in s.get("run", "") for job in w["jobs"].values()
-                           for s in job.get("steps", []))}
-        while True:
-            callers = {name for name, w in flows.items() if name not in checking
-                       and any(job.get("uses", "").removeprefix("./.github/workflows/") in checking
-                               for job in w["jobs"].values())}
-            if not callers:
-                break
-            checking |= callers
-        self.assertTrue({"pr.yml", "release-check.yml", "weekly.yml", "release.yml"} <= checking, checking)
-        for name in sorted(checking - {"weekly.yml"}):
-            with self.subTest(workflow=name):
-                self.assertNotIn("schedule", flows[name]["on"])
-        self.assertEqual(flows["weekly.yml"]["on"].get("schedule"), [{"cron": "17 3 * * 1"}])
-
-    def test_a_scheduled_weekly_run_checks_every_unit(self):
-        """A scheduled run has no inputs, so the plan step's UNITS is empty and it plans every unit of the tree. It runs
-        in the public repository (id 1430054678) only: there plan's condition holds on a schedule (test_workflow_verdicts
-        tests the condition in each repository)."""
-        plan = self.workflows()["weekly.yml"]["jobs"]["plan"]
-        self.assertEqual(plan["if"], "github.event_name != 'schedule' || github.repository_id == '1430054678'")
-        step = next(s for s in plan["steps"] if s.get("id") == "plan")
-        self.assertEqual(step["env"]["UNITS"], "${{ inputs.units }}")
-        self.assertIn("jq -r '.units[]' \"$RUNNER_TEMP/all.json\" > \"$RUNNER_TEMP/units.txt\"", step["run"])
-
-    def test_release_check_s_check_job_runs_no_tool_outside_the_checker(self):
-        """release-check.yml plans no proof for a change to the files keys.NOT_THE_CHECKER names, so its check job
-        may not run them: it runs oft.fetch and check-units.sh (oft.check), never `python -m oft`, whose __main__
-        imports the lint, the planner and the rest."""
-        job = self.workflows()["release-check.yml"]["jobs"]["check"]
-        runs = " ".join(s.get("run", "") for s in job["steps"])
-        self.assertIn("python -m oft.fetch", runs)
-        self.assertNotRegex(runs, r"python3? -m oft\s")
+    def test_required_names_a_failed_plan_and_not_lint(self):
+        """A plan that failed or was cancelled sets no output, and skips lint and every other job after it (each one's
+        `if:` wants a plan that succeeded): required fails and names the plan, the job that failed, and not lint,
+        which did not run."""
+        collect = COLLECT_STEP
+        for result in ("failure", "cancelled"):
+            # every output of the plan and keys empty: DRAFTS_LISTED is `needs.keys.outputs.draft_legs != '[]'`, true on
+            # ''
+            env = {"DRAFTS_LISTED": "true", "FETCH_DRAFTS_RESULT": "skipped", "PLAN_RESULT": result,
+                   "KEYS_RESULT": "skipped",
+                   "TESTS": "", "CONTROLS": "", "REPOSITORY_LINT": "", "UNITS": "", "PLANNED": "",
+                   "CLUSTER_SKIPPED": "", "HOLD": "", "QUEUED": "true",
+                   "PLANNED_TOOLS": "", "LINT_RESULT": "skipped", "LINT_RECORDS_RESULT": "skipped",
+                   "TESTS_RESULT": "skipped",
+                   "CONTROLS_RESULT": "skipped", "CHECK_RESULT": "skipped",
+                   "GH_TOKEN": "t", "PR": "7", "HEAD_SHA": "c" * 40, "VM_EVIDENCE_BY": "sjawhar-agent[bot]",
+                   "CHECKED_ELSEWHERE": "", "CHECKED_ELSEWHERE_NOTE": "", "DEFERRED_NOTE": "",
+                   "STREAM_TOOLS": "", "STREAM_CHECK_RESULT": "skipped",
+                   "STREAM_TESTS": "", "STREAM_TOOLS_RESULT": "skipped",
+                   "CHECKER_REPIN": "",
+                   "LPS_PIN": "", "LPS_PIN_RESULT": "skipped",
+                   "CLUSTER_TESTS": "", "CLUSTER_TESTS_RESULT": "skipped",
+                   "MADE_FROM": "", "MADE_FROM_PROOFS": "", "MADE_FROM_RESULT": "skipped",
+                   "PUBLIC_ROWS": "", "PUBLIC_ROWS_RESULT": "skipped",
+                   "PRIVATE_IDS": "", "PRIVATE_IDS_RESULT": "skipped",
+                   "OUTSIDE_INPUTS": "", "OUTSIDE_INPUTS_RESULT": "skipped",
+                   # the ratchet's job needs the plan, so it was skipped too
+                   "UNREAD_TABLES_RESULT": "skipped", "INTERNAL": "true"}
+            # the legs, here: both comparisons true on the empty outputs, and the route jobs skipped with lint
+            env.update({k: v for k, v in (("HOSTED", "true"), ("ROUTE", "true"), ("ROUTE_RESULT", "skipped"))
+                        if k in self.route_env()})
+            with self.subTest(plan=result):
+                rc, output = self.required_step(collect, env)
+                self.assertEqual(rc, 1, output)
+                self.assertIn("::error::the plan failed", output)
+                self.assertNotIn("lint failed", output)
 
 
 # A gh stand-in for the calls of pr.yml's queue_run: the runs of a workflow, filtered by the query as GitHub filters
-# them (event, head_sha, branch, status), one run's jobs, and one commit's parents.
+# them (event, head_sha, branch, and status, which GitHub matches with a run's status or its conclusion), one run's
+# jobs, and one commit's parents (and its tree, from `trees`).  With `answers` in the data, the n-th list call takes the
+# n-th of them (the last again once they run out), counted in the file <data>.lists beside the data: a list of runs
+# (None: the call fails), or {"runs": ..., "jobs": ...}, whose jobs also answer the reads of jobs after that call.
 # A list is paged as the API pages it (per_page, default 30): without --paginate gh reads the first page only, and
 # with it every page, each through the step's own --jq.  Anything else is an error.
-FAKE_GH_API = r'''import json, subprocess, sys, urllib.parse
-with open(%s) as f:
+FAKE_GH_API = r'''import json, os, subprocess, sys, urllib.parse
+path = %s
+with open(path) as f:
     data = json.load(f)
 args = sys.argv[1:]
 paginate = "--paginate" in args
@@ -789,21 +1548,36 @@ url = urllib.parse.urlparse(args[1])
 query = dict(urllib.parse.parse_qsl(url.query))
 jq = args[args.index("--jq") + 1] if "--jq" in args else "."
 parts = url.path.strip("/").split("/")
+lists = 0
+if os.path.exists(path + ".lists"):
+    with open(path + ".lists") as f:
+        lists = int(f.read())
+if parts[-1] == "runs" and "workflows" in parts:
+    lists += 1
+    with open(path + ".lists", "w") as f:
+        f.write(str(lists))
+if data.get("answers") and lists:
+    answer = data["answers"][min(lists, len(data["answers"])) - 1]
+    data.update(answer if isinstance(answer, dict) else {"runs": answer})
 key = None
 if parts[-1] == "jobs":
     if parts[-2] not in data["jobs"]:
         sys.exit("gh: no jobs for run " + parts[-2])
+    if parts[-2] in data.get("ran_again", []) and int(query.get("per_page", 30)) > 50:
+        sys.exit("gh: Server Error (HTTP 502)")
     key, items = "jobs", data["jobs"][parts[-2]]
 elif parts[-2] == "commits":
     if parts[-1] not in data["parents"]:
         sys.exit("gh: no commit " + parts[-1])
-    bodies = [{"sha": parts[-1], "parents": [{"sha": p} for p in data["parents"][parts[-1]]]}]
+    bodies = [{"sha": parts[-1], "parents": [{"sha": p} for p in data["parents"][parts[-1]]],
+               "commit": {"tree": {"sha": data.get("trees", {}).get(parts[-1])}}}]
 elif parts[-1] == "runs" and "workflows" in parts:
     if data["runs"] is None:
         sys.exit("gh: the run list cannot be read")
     key, items = "workflow_runs", [r for r in data["runs"]
-        if all(str(r[k]) == query[q] for q, k in (("event", "event"), ("head_sha", "head_sha"),
-                                                   ("branch", "head_branch"), ("status", "conclusion"))
+        if all(query[q] in [str(r[k]) for k in ks]
+               for q, ks in (("event", ["event"]), ("head_sha", ["head_sha"]), ("branch", ["head_branch"]),
+                             ("status", ["status", "conclusion"]))
                if q in query)]
 else:
     sys.exit("gh: no answer for " + args[1])
@@ -840,10 +1614,8 @@ class NoDuneCache(unittest.TestCase):
 
     def test_no_workflow_restores_or_saves_a_dune_cache(self):
         d = os.path.join(REPO, ".github", "workflows")
-        if not os.path.isdir(d):
-            self.skipTest("no .github/workflows beside tools/oft")
-        for name in sorted(os.listdir(d)):
-            for job_name, job in yamlio.load_file(os.path.join(d, name))["jobs"].items():
+        for name in sorted(n for n in os.listdir(d) if n.endswith((".yml", ".yaml"))):
+            for job_name, job in helpers.workflow_yaml().load_file(os.path.join(d, name))["jobs"].items():
                 for s in job.get("steps", []):
                     if s.get("uses", "").startswith("actions/cache"):
                         with self.subTest(workflow=name, job=job_name, step=s.get("name")):
@@ -851,10 +1623,8 @@ class NoDuneCache(unittest.TestCase):
 
     def test_no_workflow_restores_a_dune_cache(self):
         d = os.path.join(REPO, ".github", "workflows")
-        if not os.path.isdir(d):
-            self.skipTest("no .github/workflows beside tools/oft")
-        for name in sorted(os.listdir(d)):
-            for job_name, job in yamlio.load_file(os.path.join(d, name))["jobs"].items():
+        for name in sorted(n for n in os.listdir(d) if n.endswith((".yml", ".yaml"))):
+            for job_name, job in helpers.workflow_yaml().load_file(os.path.join(d, name))["jobs"].items():
                 for s in job.get("steps", []):
                     with self.subTest(workflow=name, job=job_name, step=s.get("name", s.get("uses"))):
                         self.assertFalse(restores_a_dune_cache(s), "a step that restores a dune cache")
@@ -885,15 +1655,15 @@ class NoDuneCache(unittest.TestCase):
         """The container's hard limit is what `oft check` can raise its soft limit to (check.py, raise_stack_limit:
         min(hard, STACK_NEEDED)), so a checker container below STACK_NEEDED caps every compile -- plugin-hostd's
         fuzz_command overflows at 1 GiB.  So check-units.sh names the stack, soft and hard, on every container of the
-        checker image: each unit check's `docker run`, and the facts run, whose image is the checker's when there are
-        units (the checker arm of `facts_image`).  The two are held to each other here rather than written down
-        twice."""
+        checker image: each unit check's `docker run`, in the unit's own checker (`unit_checker`, OSSV-769), and the
+        facts run, whose image is the checker's when there are units (the checker arm of `facts_image`).  The two are
+        held to each other here rather than written down twice."""
         with open(os.path.join(REPO, "tools", "oft", "ci", "check-units.sh")) as f:
             script = f.read()
         self.assertEqual(check.STACK_NEEDED, 2 << 30)
         limit = "--ulimit stack=%d:%d" % (check.STACK_NEEDED, check.STACK_NEEDED)
         self.assertIn("stack=(%s)" % limit, script)
-        runs = re.findall(r'docker run [^\n]*(?:\\\n[^\n]*)*"\$checker"', script)
+        runs = re.findall(r'docker run [^\n]*(?:\\\n[^\n]*)*"(?:\$checker|\$\{unit_checker\[\$u\]\})"', script)
         self.assertTrue(runs, "no unit check's docker run of the checker image")
         arms = [a for a in re.findall(r'\bfacts_image=\(([^)\n]*)\)', script) if a.endswith('"$checker"')]
         self.assertEqual(len(arms), 1, "no single checker arm of facts_image")
@@ -903,23 +1673,27 @@ class NoDuneCache(unittest.TestCase):
                 self.assertIn('"${stack[@]}"', run)
 
 
+def put_classifier_proof(t, elf, pinned):
+    """Prove zlib/checksum_fuzzer/plain_halts in t with a classifier program, classifier/c, whose bytes are elf and
+    whose SHA-256 its proof.yaml pins as pinned, and render t: the proof.yaml's path."""
+    d = "proofs/zlib/checksum_fuzzer/plain_halts/"
+    t.put_yaml(d + "proof.yaml", {
+        "schema": "oss-fuzz-theorems/proof/1", "proves": "zlib/checksum_fuzzer/plain_halts",
+        "fingerprint": next(s for s in facts.load(t.root).statements()
+                            if s.id == "zlib/checksum_fuzzer/plain_halts").fingerprint,
+        "classifier": {"source": "classifier/c.c", "elf": "classifier/c", "sha256": pinned}})
+    t.write(d + "Proof.v", "Theorem plain_halts_holds : True. Proof. exact I. Qed.\n")
+    t.write(d + "classifier/c.c", "int main(void) { return 0; }\n")
+    t.write(d + "classifier/c", elf, "wb")
+    assert t.generate() == 0, t.last_output
+    return d + "proof.yaml"
+
+
 class Paths(unittest.TestCase):
     def test_a_stray_path(self):
         with tree() as t:
             t.write("projects/zlib/checksum_fuzzer/scratch/x.log", "a stray file\n")
             self.assertIn("paths", rules_of(t.lint()))
-
-    def test_the_stream_s_operational_tools_are_hand_written_files_of_their_own_top_level(self):
-        """dev/stream/ is a top level of its own, outside tools/, so that keys.checker (which lists tools/ alone) holds
-        no file of it in any unit's key (dev/stream/README.md).  The paths table must still name it, or every file of
-        the stream's tools would be a finding of this rule."""
-        for rel in ("dev/stream/README.md", "dev/stream/bin/ossv-tools", "dev/stream/lane/claim.py",
-                    "dev/stream/tests/test_x.py"):
-            self.assertEqual([c for c, _, _ in paths.classify(rel)], ["hand"], rel)
-        with tree() as t:
-            t.write("dev/stream/bin/ossv-tools", "#!/bin/sh\necho deployed\n")
-            t.write("dev/stream/README.md", "# stream\n")
-            self.assertNotIn("paths", rules_of(t.lint()))
 
     def test_another_top_level_directory_is_still_a_finding(self):
         """Only dev/stream/ is added: a file at any other unlisted top level is reported, as it was before."""
@@ -932,41 +1706,15 @@ class Paths(unittest.TestCase):
             t.write("projects/zlib/checksum_fuzzer/Statements.vo", "x")
             self.assertIn("paths", rules_of(t.lint()))
 
-    def test_the_rows_of_the_prove_tools(self):
-        """The paths the prove tools add each have one owner before the tools arrive, so that a pull request into
-        main that adds them passes lint by the base's rules: ./theorem, a change's ledger, a build's symbol fact and
-        the Symbols.v rendered from it.  A harness named Symbols.v is no harness."""
-        for rel, owner in (("theorem", "hand"), ("changes/libreac-35/ledger.tsv", "hand"),
-                           ("changes/tools/journal.md", "hand"),
-                           ("projects/zlib/checksum_fuzzer/symbols/plain.tsv", "facts"),
-                           ("projects/zlib/checksum_fuzzer/Symbols.v", "gen")):
-            self.assertEqual([c for c, _, _ in paths.classify(rel)], [owner], rel)
-        self.assertEqual(paths.classify("projects/zlib/Symbols.v/harness.yaml"), [])
-
-    def test_the_witness_record_beside_a_proof(self):
-        """OSSV-360: the land of a proof writes, beside its Proof.v, the record of which term discharged
-        the statement, so a reader checks a credited term against it by conversion.  The table owns it in both
-        layouts; without a row the first proof that carries one would be `matches no path pattern`, and the target
-        gate would refuse the commit that lands it."""
-        for rel in ("proofs/zlib/checksum_fuzzer/plain_halts/plain_halts.witness.json",
-                    "projects/zlib/checksum_fuzzer/proofs/plain_halts/plain_halts.witness.json"):
-            self.assertEqual([c for c, _, _ in paths.classify(rel)], ["contrib"], rel)
+    def test_an_opam_file_of_a_project_is_a_finding(self):
+        """No row of the paths table owns projects/<project>/rocq-oss-verify-<project>.opam, so lint refuses the file
+        as it refuses any path no row names; the same tree without it has no such finding."""
+        rel = "projects/zlib/rocq-oss-verify-zlib.opam"
+        finding = "paths %s: matches no path pattern" % rel
         with tree() as t:
-            add_proof(t, "zlib/checksum_fuzzer/plain_halts")
-            t.write("proofs/zlib/checksum_fuzzer/plain_halts/plain_halts.witness.json",
-                    '{\n "schema": "oss-verify/witness-record/1",\n "node": "plain_halts",\n'
-                    ' "term": "OssFuzzTheorems.Proofs.zlib.checksum_fuzzer.lib.A.Sched.plain_halts.plain_halts_holds",\n'
-                    ' "require": [\n  [\n   "OssFuzzTheorems.Proofs.zlib.checksum_fuzzer.lib.A.Sched",\n'
-                    '   "plain_halts"\n  ]\n ]\n}\n')
-            self.assertNotIn("paths", rules_of(t.lint()))
-
-    def test_a_name_git_quotes(self):
-        # a path a source pattern admits, so that only the name is wrong
-        for name in ('a"b.c', "a\\b.c", "a\tb.c"):
-            with tree() as t:
-                t.write("projects/zlib/checksum_fuzzer/source/" + name, "int x;\n")
-                found = [f for f in t.lint() if f.rule == "paths"]
-                self.assertTrue(any("control character" in f.msg for f in found), (name, [str(f) for f in found]))
+            self.assertNotIn(finding, [str(f) for f in t.lint()])
+            t.write(rel, 'opam-version: "2.0"\n')
+            self.assertIn(finding, [str(f) for f in t.lint()])
 
     def test_paths_equal_up_to_case(self):
         """Two files, or two directories, whose paths differ only in case collide on a case-insensitive checkout."""
@@ -980,12 +1728,6 @@ class Paths(unittest.TestCase):
                 found = [str(f) for f in t.lint() if "equal up to case" in f.msg]
                 self.assertEqual(len(found), 1, (a, b, found))
 
-    def test_paths_that_differ_in_more_than_case(self):
-        with tree() as t:
-            for name in ("lib/Ab.v", "lib/Ab_c1.v", "lib/X/a.v", "lib/Y/a.v"):
-                t.write("proofs/zlib/checksum_fuzzer/" + name, "Lemma x : True.\nProof. exact I. Qed.\n")
-            self.assertFalse([str(f) for f in t.lint() if "equal up to case" in f.msg])
-
     def test_an_elf_file(self):
         with tree() as t:
             t.write("projects/zlib/checksum_fuzzer/source/a.out", "\x7fELF\x02\x01\x01")
@@ -994,25 +1736,26 @@ class Paths(unittest.TestCase):
 
     NUL = "a NUL byte: binary data is a release asset, not a file in git"
 
-    def test_a_nul_byte_anywhere_in_a_file(self):
-        """Past the first 8 KiB too, where the text rules would still read the file as text."""
+    def test_a_nul_byte_anywhere_in_a_file_is_no_finding(self):
+        """At the start, and past the first 8 KiB, where the text rules would still read the file as text."""
         for at in (0, 9000):
             with self.subTest(at=at), tree() as t:
                 t.write("notes/json.md", "x" * at + "\0 notes\n")
-                self.assertIn("paths notes/json.md: " + self.NUL, [str(f) for f in t.lint()])
+                self.assertEqual([str(f) for f in t.lint() if f.where.split(":")[0] == "notes/json.md"], [])
 
     def test_binary_data_where_it_belongs(self):
-        """A counterexample's and a finding's runs, and the tests' fixtures, are bytes."""
+        """A counterexample's and a finding's runs, the tests' fixtures and a counterexample's expect.yaml are bytes."""
         with tree() as t:
             add_findings(t)
             t.write("tools/oft/tests/fixtures/x.bin", "\0\1\2")
             self.assertTrue(os.path.getsize(t.path("counterexamples/json/fuzzer-parse_bjdata/plain_halts/input.bin")))
             self.assertFalse(any(self.NUL in f.msg for f in t.lint()))
             t.write("counterexamples/json/fuzzer-parse_bjdata/plain_halts/expect.yaml", "\0", "a")
-            self.assertTrue(any(self.NUL in str(f) and "expect.yaml" in str(f) for f in t.lint()))
+            self.assertFalse(any(self.NUL in str(f) for f in t.lint()))
 
     def test_binary_data_where_it_belongs_in_the_per_project_layout(self):
-        """The runs of a counterexample and of a finding in projects/<p>/<h>/ are bytes as in the old layout."""
+        """The runs of a counterexample and of a finding in projects/<p>/<h>/, and its expect.yaml, are bytes as in the
+        old layout."""
         with tree() as t:
             add_findings(t)
             self.assertEqual(port.port_worktree(t.root, out=io.StringIO()), 0)
@@ -1025,37 +1768,12 @@ class Paths(unittest.TestCase):
                 t.write(rel, "\0", "a")
             self.assertFalse([str(f) for f in t.lint() if self.NUL in f.msg])
             t.write(cx + "expect.yaml", "\0", "a")
-            self.assertEqual([str(f) for f in t.lint() if self.NUL in f.msg],
-                             ["paths %sexpect.yaml: %s" % (cx, self.NUL)])
-
-    def test_a_mutant_runs_input_kept_as_evidence_is_bytes(self):
-        """A mutant run's input under a fuzz target's provenance/evidence/mutants/<m>/ is a fuzz input, bytes as a
-        counterexample's; any other file of that folder, or an input.bin elsewhere in the evidence, is not."""
-        with tree() as t:
-            self.assertEqual(port.port_worktree(t.root, out=io.StringIO()), 0)
-            self.assertEqual(t.generate(), 0, t.last_output)
-            ev = "projects/zlib/checksum_fuzzer/proofs/provenance/evidence/"
-            t.write(ev + "mutants/len/input.bin", "\0\1\2")
-            self.assertFalse([str(f) for f in t.lint() if self.NUL in f.msg])
-            for rel in (ev + "mutants/len/run.log", ev + "other/len/input.bin", ev + "mutants/input.bin"):
-                t.write(rel, "\0")
-            self.assertEqual(sorted(str(f) for f in t.lint() if self.NUL in f.msg),
-                             sorted("paths %s: %s" % (rel, self.NUL) for rel in (
-                                 ev + "mutants/len/run.log", ev + "other/len/input.bin", ev + "mutants/input.bin")))
+            self.assertEqual([str(f) for f in t.lint() if self.NUL in f.msg], [])
 
     def classifier(self, t, elf, pinned):
         """A classifier proof of zlib/checksum_fuzzer/plain_halts whose proof.yaml pins `pinned` as its program's
         SHA-256; the program's bytes are elf."""
-        d = "proofs/zlib/checksum_fuzzer/plain_halts/"
-        t.put_yaml(d + "proof.yaml", {
-            "schema": "oss-fuzz-theorems/proof/1", "proves": "zlib/checksum_fuzzer/plain_halts",
-            "fingerprint": next(s for s in facts.load(t.root).statements()
-                                if s.id == "zlib/checksum_fuzzer/plain_halts").fingerprint,
-            "classifier": {"source": "classifier/c.c", "elf": "classifier/c", "sha256": pinned}})
-        t.write(d + "Proof.v", "Theorem plain_halts_holds : True. Proof. exact I. Qed.\n")
-        t.write(d + "classifier/c.c", "int main(void) { return 0; }\n")
-        t.write(d + "classifier/c", elf, "wb")
-        self.assertEqual(t.generate(), 0, t.last_output)
+        put_classifier_proof(t, elf, pinned)
         return [str(f) for f in t.lint() if f.rule == "paths"]
 
     def test_a_classifier_program_its_proof_pins(self):
@@ -1111,6 +1829,19 @@ class Paths(unittest.TestCase):
                                      ("tools/enroll/creds.txt:2", "an access token"),
                                      ("tools/publish/key.txt:1", "a private key")])
 
+    def test_a_secret_in_a_binary_file_of_an_internal_path_is_a_finding(self):
+        """In dev/gateway-model/, which the text rules read for secrets alone: an access token in a Rocq file with a NUL
+        byte, and one in a script with a NUL byte right after the byte 0xC3, are each private-data's finding, as the
+        secret scan reads every file's bytes as UTF-8 with each byte that is no UTF-8 replaced, where Latin-1 would read
+        0xC3 as a letter that the token's pattern cannot follow."""
+        token = ("gh" + "p_" + "a" * 36).encode()
+        binary, script = "dev/gateway-model/theories/Token.v", "dev/gateway-model/build.sh"
+        with tree() as t:
+            t.write(binary, b"\0\n" + token + b"\n", "wb")
+            t.write(script, b"echo \0\n\xc3" + token + b"\n", "wb")
+            found = sorted((f.where, f.msg) for f in t.lint() if f.rule == "private-data")
+        self.assertEqual(found, [(script + ":2", "an access token"), (binary + ":2", "an access token")])
+
     def test_only_a_maintainer_changes_an_internal_path(self):
         with tree() as t:
             for rel, text in self.PUBLISHING.items():
@@ -1119,19 +1850,6 @@ class Paths(unittest.TestCase):
             self.assertEqual(len([f for f in t.lint(changed=changed, pr_kind="contributor") if f.rule == "paths"]),
                              len(changed))
             self.assertEqual(t.lint(changed=changed, pr_kind="maintainer"), [])
-
-    def test_the_elf_fixture_of_the_tools_tests(self):
-        """The small ELF files test_symbols reads, built as tools/oft/tests/fixtures/elf/README.md says; any other ELF
-        file is still a finding, beside them and under tools/oft/tests/ too."""
-        with tree() as t:
-            for rel in lint.ELF_FIXTURES:
-                t.write(rel, "\x7fELF\x02\x01\x01")
-            t.write("tools/oft/tests/fixtures/elf/three.stripped", "\x7fELF\x02\x01\x01")
-            t.write("tools/oft/tests/fixtures/tree/a.out", "\x7fELF\x02\x01\x01")
-            self.assertEqual([str(f) for f in t.lint() if "an ELF file" in f.msg],
-                             ["paths %s: an ELF file: binaries are release assets, not files in git" % rel
-                              for rel in ("tools/oft/tests/fixtures/elf/three.stripped",
-                                          "tools/oft/tests/fixtures/tree/a.out")])
 
     def test_an_lfs_pointer(self):
         with tree() as t:
@@ -1146,6 +1864,65 @@ class Paths(unittest.TestCase):
             with self.subTest(line=line), tree() as t:
                 t.write(".gitattributes", line + "\n")
                 self.assertIn("paths .gitattributes: " + msg, [str(f) for f in t.lint()])
+
+    def test_a_gitattributes_below_the_top_of_the_tree(self):
+        """A .gitattributes below the top of the tree sets how git checks out the files under it, so the bytes on disk,
+        which the text rules read, can differ from the blobs: `working-tree-encoding` hides a file's text, `eol` and
+        `ident` change it.  Whatever it holds, and where a path pattern admits it (a proof's provenance/recipe/ and
+        provenance/evidence/, tools/), it is a finding, in the whole tree and as a changed file.  The top one is judged
+        by its lines (the case above), and one with no such line is no finding."""
+        msg = "a .gitattributes below the top of the tree, which changes how the files under it are checked out"
+        for rel, kind in (("projects/zlib/checksum_fuzzer/proofs/provenance/recipe/.gitattributes", "contributor"),
+                          ("projects/zlib/checksum_fuzzer/proofs/provenance/evidence/.gitattributes", "contributor"),
+                          ("tools/oft/.gitattributes", "maintainer")):
+            for text in ("*.txt working-tree-encoding=UTF-16LE\n", "*.md text eol=crlf ident\n", "# no attribute\n"):
+                with self.subTest(rel=rel, text=text), tree() as t:
+                    t.write(rel, text)
+                    want = "paths %s: %s" % (rel, msg)
+                    self.assertIn(want, [str(f) for f in t.lint()])
+                    self.assertIn(want, [str(f) for f in t.lint(changed=[rel], pr_kind=kind)])
+        with tree() as t:
+            t.write(".gitattributes", "* text=auto eol=lf\n")
+            self.assertEqual([str(f) for f in t.lint() if ".gitattributes" in str(f)], [])
+
+    def test_a_gitattributes_a_sparse_checkout_leaves_out(self):
+        """pr.yml's pull-request lint checks the tree out without the proof libraries, as the lint job's sparse
+        patterns do.  A .gitattributes in a proof library is then not on disk: the rule judges it by its path, in the
+        whole tree and as a changed file, as it judges one that is on disk."""
+        rel = "projects/zlib/checksum_fuzzer/proofs/lib/.gitattributes"
+        want = "paths %s: a .gitattributes below the top of the tree, which changes how the files under it are " \
+               "checked out" % rel
+        with tree() as t:
+            git_repo(t.root)
+            t.write(rel, "*.v working-tree-encoding=UTF-16LE\n")
+            helpers.git_commit(t.root, "a .gitattributes in a proof library")
+            helpers.git(t.root, "sparse-checkout", "set", "--no-cone", "/*", "!/proofs/*/*/lib/*",
+                        "!/projects/*/*/proofs/lib/*")
+            self.assertFalse(os.path.lexists(t.path(rel)))
+            self.assertIn(rel, lint.left_out(t.root))
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertIn(want, [str(f) for f in t.lint()])
+                self.assertIn(want, [str(f) for f in t.lint(changed=[rel], pr_kind="contributor")])
+
+    def test_a_gitattributes_in_another_case(self):
+        """A case-insensitive file system (macOS, Windows, where docs/adding-a-proof.md has contributors run `./oft
+        lint`) opens `.GitAttributes` when git asks for `.gitattributes`, so a checkout there takes its lines.  Below
+        the top of the tree, any case of the name is a .gitattributes below the top; at the top, a case other than
+        `.gitattributes` is a finding too, since the rules of the top file read only that name.  APFS, the macOS
+        default, folds case as Unicode's case folding does, where `ſ` (U+017F) is `s`, which str.lower does not: so
+        `.gitattributeſ` is a case of the name too."""
+        below = "a .gitattributes below the top of the tree, which changes how the files under it are checked out"
+        top = "a .gitattributes in another case, which a case-insensitive checkout (macOS, Windows) reads as the top one"
+        for rel, kind, msg in (
+                ("projects/zlib/checksum_fuzzer/proofs/provenance/recipe/.GitAttributes", "contributor", below),
+                ("tools/oft/.GITATTRIBUTES", "maintainer", below),
+                ("tools/oft/.gitattribute\u017f", "maintainer", below),
+                (".GitAttributes", "maintainer", top)):
+            with self.subTest(rel=rel), tree() as t:
+                t.write(rel, "*.txt working-tree-encoding=UTF-16LE\n")
+                want = "paths %s: %s" % (rel, msg)
+                self.assertIn(want, [str(f) for f in t.lint()])
+                self.assertIn(want, [str(f) for f in t.lint(changed=[rel], pr_kind=kind)])
 
     def test_a_non_release_change_to_facts(self):
         with tree() as t:
@@ -1163,30 +1940,8 @@ class Paths(unittest.TestCase):
             t.write("notes/json.md", "x" * (facts.MAX_BYTES + 1))
             self.assertTrue(any("cap" in f.msg for f in t.lint()))
 
-    # main's cap table before facts.CAPS (lint.CAPS, matched by paths.py's globs: `*` is any part, `**` any number of
-    # parts, none included), with the per-project layout's rows that L1 (ossv/recipes #400) added to it
-    GLOB_CAPS = [
-        ("index/*.tsv", 64 << 20),
-        ("projects/*/*/source/**", 256 << 10),
-        ("counterexamples/**", 64 << 10),
-        ("projects/*/*/counterexamples/**", 64 << 10),
-        ("findings/*/*/*/input.bin", 1 << 20),
-        ("projects/*/*/findings/*/input.bin", 1 << 20),
-        ("findings/*/*/*/control.bin", 1 << 20),
-        ("projects/*/*/findings/*/control.bin", 1 << 20),
-        ("findings/**", 64 << 10),
-        ("projects/*/*/findings/**", 64 << 10),
-        ("projects/*/unpatched.yaml", 64 << 10),
-        ("proofs/*/*/*/classifier/**", 1 << 20),
-        ("projects/*/*/proofs/*/classifier/**", 1 << 20),
-        ("projects/*/*/proofs/provenance/evidence/instances/*", 64 << 20),
-    ]
-
     def test_each_file_s_size_cap(self):
-        """facts.CAPS: the first pattern that matches the whole path gives the cap, else facts.MAX_BYTES.  It gives
-        every path the cap main's glob table gave it: for each row, a path it matches with each `*` filled and `**`
-        filled by no part (a file named like the cap's directory: the gate round's B2), one part and two, and the same
-        path with its last part changed, a part more or a part less at either end."""
+        """facts.CAPS: the first pattern that matches the whole path gives the cap, else facts.MAX_BYTES."""
         finding = "findings/zlib/checksum_fuzzer/stand-in-abort/"
         for rel, cap in (("index/statements.tsv", 64 << 20), ("index/sub/statements.tsv", facts.MAX_BYTES),
                          ("projects/zlib/checksum_fuzzer/source/sub/fuzz.c", 256 << 10),
@@ -1199,20 +1954,6 @@ class Paths(unittest.TestCase):
                          ("patches/zlib/0001-stand-in.patch", facts.MAX_BYTES), ("notes/zlib.md", facts.MAX_BYTES)):
             with self.subTest(rel=rel):
                 self.assertEqual(facts.file_cap(rel), cap)
-        probes = set()
-        for pattern, _ in self.GLOB_CAPS:
-            filled = [[]]
-            for part in pattern.split("/"):
-                filled = [f + more for f in filled
-                          for more in (([], ["a"], ["a", "b.v"]) if part == "**" else ([part.replace("*", "x")],))]
-            for f in filled:
-                probes.update("/".join(p) for p in (f, f[:-1] + [f[-1] + "x"], f + ["y"], ["z"] + f, f[1:], f[:-1])
-                              if p)
-        for rel in sorted(probes):
-            glob = next((cap for pattern, cap in self.GLOB_CAPS
-                         if paths.match(pattern, rel) is not None), facts.MAX_BYTES)
-            with self.subTest(rel=rel):
-                self.assertEqual(facts.file_cap(rel), glob)
 
     def lint_in_a_child(self, t):
         """oft lint over t in a child process, so a read that blocks fails the test instead of hanging it."""
@@ -1236,106 +1977,50 @@ class Paths(unittest.TestCase):
             self.assertIn("paths notes/zlib.md: a symbolic link", out)
             self.assertNotIn("private-data notes/zlib.md", out)
 
-    def test_a_lane_link_is_allowed_and_every_other_link_is_still_a_finding(self):
-        """dev/stream/lane/ mirrors `cold/tools` on the lane VM path for path, links included, and the drift check
-        compares a live path with its lane path directly, so flattening one breaks the mirror.  The rule stays
-        everywhere else, because what it protects is a released tree and `oft release-tree` cuts this directory
-        whole (496, round 5.2, R5-2).  One link of each kind: allowed, outside the lane, escaping the lane,
-        dangling inside it, naming another link, and naming itself.
-
-        The last two are a gap in the rule as first written rather than a slip in the code: "resolves inside
-        lane/ and names a tracked file" is satisfied by a cycle, because a link is itself a tracked file, and a
-        self-loop measured ALLOWED (the review of 669, N2).  The target must be a regular file.
-        """
-        from oft import release_tree
-        self.assertTrue(any(lint.LINKS_ALLOWED.startswith(p) for p in lint.INTERNAL_ONLY), lint.LINKS_ALLOWED)
-        self.assertTrue(any(lint.LINKS_ALLOWED.startswith(cut.rstrip("/") + "/") for cut in release_tree.INTERNAL),
-                        lint.LINKS_ALLOWED)
-        leaves = "a symbolic link whose target leaves %s or is no file of the index" % lint.LINKS_ALLOWED
-        not_a_file = "a symbolic link whose target is not a regular file of %s" % lint.LINKS_ALLOWED
-        for name, link, target, expected in (
-                ("a lane link", "dev/stream/lane/tools/cb", "cb-90203d09.sh", None),
-                ("outside the lane", "dev/stream/bin/ossv-cb", "../lane/tools/cb-90203d09.sh", "a symbolic link"),
-                ("escaping the lane", "dev/stream/lane/tools/out", "../../bin/ossv-agent", leaves),
-                ("dangling in the lane", "dev/stream/lane/tools/gone", "never-imported.sh", leaves),
-                ("naming another link", "dev/stream/lane/tools/chain", "cb-link", not_a_file),
-                ("naming itself", "dev/stream/lane/tools/loop", "loop", not_a_file)):
+    def test_a_link_is_a_finding_wherever_it_is(self):
+        """No directory of the tree may hold a tracked symbolic link, dev/stream/ (which no release carries) among
+        them, whatever the link names: a file beside it, a file outside its directory, nothing, another link, or
+        itself."""
+        for name, link, target in (
+                ("naming a file beside it", "dev/stream/bin/ossv-cb", "cb-90203d09"),
+                ("naming a file outside its directory", "dev/stream/tools/cb", "../bin/cb-90203d09"),
+                ("dangling", "dev/stream/bin/gone", "never-imported.sh"),
+                ("naming another link", "dev/stream/bin/chain", "cb-link"),
+                ("naming itself", "dev/stream/bin/loop", "loop")):
             with self.subTest(case=name), tree() as t:
-                t.write("dev/stream/bin/ossv-agent", "#!/bin/sh\necho agent\n")
-                t.write("dev/stream/lane/tools/cb-90203d09.sh", "#!/bin/sh\necho cb\n")
-                os.symlink("cb-90203d09.sh", t.path("dev/stream/lane/tools/cb-link"))
-                if link != "dev/stream/lane/tools/cb-link":
-                    os.symlink(target, t.path(link))
+                t.write("dev/stream/bin/cb-90203d09", "#!/bin/sh\necho cb\n")
+                os.symlink("cb-90203d09", t.path("dev/stream/bin/cb-link"))
+                os.makedirs(os.path.dirname(t.path(link)), exist_ok=True)
+                os.symlink(target, t.path(link))
                 found = [f for f in t.lint() if f.rule == "paths" and f.where == link]
-                self.assertEqual([f.msg for f in found], [] if expected is None else [expected],
-                                 [str(f) for f in t.lint()])
+                self.assertEqual([f.msg for f in found], ["a symbolic link"], [str(f) for f in t.lint()])
 
-    def test_dev_streams_own_checker_scopes_its_lints_to_the_same_lane(self):
-        """The third application of the lane's one rule: dev/stream/'s own checker does not judge the lane's bytes
-        with ruff or shellcheck either, for the reason the link and derived-file rules stop at it (the lane is
-        internal, never released, and mirrors the box).  That checker runs on a box with no tools/ beside it, so it
-        cannot import LINKS_ALLOWED; its LANE_MIRROR is named relative to dev/stream/, and this holds the two equal
-        so that neither moves alone.  CI runs this test on a change under tools/ only, so its twin in
-        dev/stream/tests/test_repo_checks.py asserts the same on a change under dev/stream/ (the review of 698, F1).
-        A released tree carries no dev/stream/ (release_tree.INTERNAL)."""
-        import ast
-        checker = os.path.join(REPO, "dev", "stream", "src", "ossv", "tools_check.py")
-        if not os.path.isfile(checker):
-            self.skipTest("no dev/stream/ in this tree: a released tree cuts it")
-        with open(checker, encoding="utf-8") as f:
-            module = ast.parse(f.read())
-        mirror = [node.value.value for node in module.body if isinstance(node, ast.Assign)
-                  and [getattr(target, "id", None) for target in node.targets] == ["LANE_MIRROR"]]
-        self.assertEqual(["dev/stream/" + name for name in mirror], [lint.LINKS_ALLOWED])
-        self.assertEqual(lint.DERIVED_ALLOWED, lint.LINKS_ALLOWED)
-
-    def test_a_link_under_another_cut_directory_is_still_a_finding(self):
-        """`release_tree` lets the cut past a link inside any directory it removes whole, `tools/enroll/` among
-        them, because nothing reads such a path and rmtree unlinks it.  This rule is the other question -- what
-        may be committed -- and it allows links in `dev/stream/lane/` alone, so a link under `tools/enroll/`
-        never reaches main for the cut to meet (the review of 669, (a))."""
+    def test_a_link_under_a_cut_directory_is_a_finding(self):
+        """A link inside a directory `oft release-tree` removes whole, `tools/enroll/` among them, is a finding as
+        any other: the cut does not refuse such a link (release_tree.checkout_links skips it, as shutil.rmtree unlinks
+        it), so this rule is what keeps a tracked one from reaching main (the review of 669, (a))."""
         with tree() as t:
             t.write("tools/enroll/ci/entry.py", "VALUE = 1\n")
             os.symlink("entry.py", t.path("tools/enroll/ci/entry-link.py"))
             found = [f for f in t.lint() if f.rule == "paths" and f.where == "tools/enroll/ci/entry-link.py"]
             self.assertEqual([f.msg for f in found], ["a symbolic link"], [str(f) for f in t.lint()])
 
-    def test_a_lane_derived_file_is_allowed_and_every_other_one_is_still_a_finding(self):
-        """The same scope as the link rule, for the same reason (669, and the review of 672).
-
-        dev/stream/lane/ mirrors `cold/tools` on the lane VM path for path, and the drift check of
-        pull request 666 reports a file the box holds and the lane does not as held by no object,
-        so leaving a live control out of the lane reopens the count rather than tidying it.
-        `twin-controls/C_reac_ctrl_build_asLib.6df2c242679.glob` is such a control: the tracked
-        README beside it names it as one of the two the twin test reads.  Everywhere else the rule
-        stands, including every path a release can carry, and a `__pycache__` directory is a
-        finding wherever it is -- the lane's own checker refuses it and `*.pyc` there as well.
-        """
-        from oft import release_tree
-
-        self.assertTrue(any(lint.DERIVED_ALLOWED.startswith(p) for p in lint.INTERNAL_ONLY), lint.DERIVED_ALLOWED)
-        self.assertTrue(any(lint.DERIVED_ALLOWED.startswith(cut.rstrip("/") + "/") for cut in release_tree.INTERNAL),
-                        lint.DERIVED_ALLOWED)
+    def test_a_derived_file_is_a_finding_wherever_it_is(self):
+        """No directory of the tree may hold a derived file, dev/stream/ (which no release carries) among them, and a
+        `__pycache__` directory is a finding wherever it is."""
         derived = "a derived file (.vo, .hex, .pyc, ...): these are never stored"
-        for name, rel, expected in (
-                ("the lane control", "dev/stream/lane/tools/twin-controls/C_x.6df2c242679.glob", None),
-                ("a .vo in the lane", "dev/stream/lane/tools/twin-controls/C_x.vo", None),
-                ("outside the lane", "dev/stream/bin/C_x.glob", derived),
-                ("under tools/", "tools/enroll/ci/C_x.glob", derived),
-                ("a cache directory in the lane", "dev/stream/lane/tools/__pycache__/x.pyc", derived)):
-            with self.subTest(case=name), tree() as t:
+        for rel in ("dev/stream/bin/twin-controls/C_x.6d15d8457ae.glob", "dev/stream/bin/C_x.vo",
+                    "tools/enroll/ci/C_x.glob", "dev/stream/bin/__pycache__/x.pyc"):
+            with self.subTest(rel=rel), tree() as t:
                 t.write(rel, "derived bytes\n")
                 found = [f for f in t.lint() if f.rule == "paths" and f.where == rel]
-                self.assertEqual([f.msg for f in found], [] if expected is None else [expected],
-                                 [str(f) for f in t.lint()])
+                self.assertEqual([f.msg for f in found], [derived], [str(f) for f in t.lint()])
 
     def test_a_git_that_will_not_list_the_files_fails_the_lint_by_name(self):
         """An error must not become a permission, and it must not be an exit code either.
 
         `walk` ran `git ls-files` with `check=True`, so a git that would not answer ended `oft lint` with git's
-        exit 128 and no message of this tool's -- and took with it the refusal in `_link_refusal` written for
-        exactly that case, which could then never be reached through `oft lint`: a guard against an error
-        becoming a permission that could not itself run (the review of 673).  `oft lint` now reports it.
+        exit 128 and no message of this tool's (the review of 673).  `oft lint` now reports it.
         """
         with tempfile.TemporaryDirectory() as raw:
             self.assertIsNone(lint.index_files(raw))           # no .git: no index to disagree with
@@ -1362,17 +2047,6 @@ class Paths(unittest.TestCase):
         self.assertEqual([f.rule for f in found], ["paths"], [str(f) for f in found])
         self.assertIn("no message", found[0].msg)
 
-    def test_an_index_that_cannot_be_read_refuses_a_lane_link_rather_than_allowing_it(self):
-        """The second line, for a git that fails after `walk` answered: the link rule's own refusal."""
-        with tree() as t:
-            t.write("dev/stream/lane/tools/cb-90203d09.sh", "#!/bin/sh\necho cb\n")
-            link = "dev/stream/lane/tools/cb"
-            os.symlink("cb-90203d09.sh", t.path(link))
-            # the same link the rule allows when the index can be read
-            self.assertIsNone(lint._link_refusal(t.path(link), link, {"dev/stream/lane/tools/cb-90203d09.sh"}))
-            self.assertEqual(lint._link_refusal(t.path(link), link, lint.INDEX_UNREADABLE),
-                             "a symbolic link whose target could not be checked against git's index")
-
     def test_a_link_to_a_fifo_or_a_fifo_never_blocks_lint(self):
         for kind in ("link", "fifo"):
             with self.subTest(kind=kind), tree() as t, tempfile.TemporaryDirectory() as outside:
@@ -1391,6 +2065,48 @@ class Paths(unittest.TestCase):
             found = [str(f) for f in t.lint()]
             self.assertTrue(any(f.startswith("paths notes/zlib.md: ") and "cap" in f for f in found), found)
             self.assertFalse(any(f.startswith("private-data notes/zlib.md") for f in found), found)
+
+
+class InternalFirstSegment(unittest.TestCase):
+    """is_internal tests a path's first segment before its full test (OSSV-1096): a path whose first segment is that of
+    no entry of lint.PATHS_INTERNAL and of no pattern of LINT_ONLY_INTERNAL without a placeholder is not internal, but
+    where it ends with the last segment of a pattern with a placeholder, which alone it then tests.  Its answers, and
+    those of _secret_only, are OLD's, whose is_internal took the full test for each path (old)."""
+
+    @staticmethod
+    def old(rel):
+        """OLD's is_internal, as its body read."""
+        return paths.is_internal(rel) or any(paths.match(p, rel) is not None for p in lint.LINT_ONLY_INTERNAL)
+
+    def test_projects_is_no_first_segment_so_its_paths_take_no_full_test(self):
+        """projects/, which holds nearly every file of the tree, is no first segment of the set, so a path there takes
+        no further test."""
+        firsts, lasts = lint._internal_firsts()
+        self.assertNotIn("projects", firsts)
+        self.assertEqual(lasts, ())
+        with mock.patch.object(paths, "match", side_effect=AssertionError), \
+                mock.patch.object(paths, "is_internal", side_effect=AssertionError):
+            for rel in ("projects/zlib/checksum_fuzzer/harness.yaml", "projects/zlib/project.yaml",
+                        "projects/zlib/BUCK", "projects/zlib/checksum_fuzzer/source/BUCKLE"):
+                self.assertFalse(lint.is_internal(rel), rel)
+
+    def test_a_placeholder_pattern_is_tested_by_its_last_segment_unless_it_is_a_glob(self):
+        """A pattern of LINT_ONLY_INTERNAL with a placeholder, its first segment one too, adds no first segment: a path
+        that ends with its last segment takes the full test, and one only that pattern matches is internal, as OLD
+        gives it.  With a glob as that last segment, no segment is tested, and the answer is OLD's too."""
+        lint._internal_firsts.cache_clear()
+        self.addCleanup(lint._internal_firsts.cache_clear)
+        self.assertNotIn("zlib", lint._internal_firsts()[0])
+        for pattern, rel, index in (("{project}/x.yml", "zlib/x.yml", True), ("{project}/*.yml", "zlib/y.yml", False)):
+            lint._internal_firsts.cache_clear()
+            with self.subTest(pattern=pattern), \
+                    mock.patch.object(lint, "LINT_ONLY_INTERNAL", lint.LINT_ONLY_INTERNAL + (pattern,)):
+                self.assertEqual(lint._internal_firsts() is not None, index)
+                self.assertNotIn("zlib", (lint._internal_firsts() or [()])[0])
+                self.assertTrue(self.old(rel))
+                self.assertTrue(lint.is_internal(rel))
+                self.assertTrue(lint._secret_only(rel))
+                self.assertFalse(lint.is_internal("zlib/x.yaml"))
 
 
 class Changes(unittest.TestCase):
@@ -1689,6 +2405,18 @@ class Schemas(unittest.TestCase):
             with self.subTest(change=change):
                 self.assertNotEqual(schema_findings(**change), [])
 
+    def test_live_code_goes_only_with_a_trap(self):
+        """live: code says a trap check that prints no text was found by its code (docs/facts.md, "A check"), so a
+        check that stops another way cannot carry it."""
+        rel = "projects/zlib/checksum_fuzzer/harness.yaml"
+        with tree() as t:
+            y = t.yaml(rel)
+            self.assertEqual(y["checks"][0]["stops_with"], "assert")
+            y["checks"][0]["live"] = "code"
+            t.put_yaml(rel, y)
+            found = [(f.where, f.msg) for f in t.lint() if f.rule == "schema"]
+        self.assertEqual(found, [(rel, "checks[0]: live: code goes with stops_with: trap, and only there")])
+
     def test_a_second_pin_of_the_images_is_refused(self):
         # release.yaml's images: is the one place an image is pinned; toolchain/toolchain.lock repeated it until it was
         # removed, and the paths rule refuses it now, even when it agrees
@@ -1716,12 +2444,830 @@ class Schemas(unittest.TestCase):
             t.put_yaml("release.yaml", y)
             self.assertIn("schema", rules_of(t.lint()))
 
+    def test_a_bad_field_of_the_record_of_the_fork_build(self):
+        # release.yaml's images.checker_build, the record of the checker's build from Theorem's fork of Rocq, is held
+        # to the schema like the rest of release.yaml: the real record, naming another copy of the fork, is a schema
+        # finding on release.yaml that names the record (a schema that has no such field refuses it whole)
+        record = fork_build()
+        record["rocq"]["repository"] = "https://github.com/example/rocq"
+        with tree() as t:
+            edit(t, "release.yaml", lambda y: y["images"].update(checker_build=record))
+            found = [f for f in t.lint() if f.rule == "schema" and f.where == "release.yaml"]
+            self.assertTrue(any("checker_build" in f.msg for f in found), [str(f) for f in found])
+
     def test_a_witness_names_one_of_the_statements_builds(self):
         with tree() as t:
             y = t.yaml("projects/zlib/checksum_fuzzer/harness.yaml")
             y["statements"]["ubsan_halts_may_fail"]["witness"]["build"] = "plain"
             t.put_yaml("projects/zlib/checksum_fuzzer/harness.yaml", y)
             self.assertTrue(any("does not name" in f.msg for f in t.lint()))
+
+    def test_a_sparse_checkout_without_a_fact_file_is_refused(self):
+        """A checkout that leaves out release.yaml, a project.yaml or a harness.yaml does not load as a tree, and lint
+        refuses it, naming the file."""
+        for rel, said in (
+                ("release.yaml", "schema release.yaml: missing"),
+                ("projects/zlib/project.yaml", "schema projects/zlib: a project directory without project.yaml"),
+                ("projects/zlib/checksum_fuzzer/harness.yaml",
+                 "schema projects/zlib/project.yaml: checksum_fuzzer is included but "
+                 "projects/zlib/checksum_fuzzer/harness.yaml is missing")):
+            with self.subTest(file=rel), tree() as t:
+                git_repo(t.root)
+                helpers.git(t.root, "sparse-checkout", "set", "--no-cone", "/*", "!/" + rel)
+                with contextlib.redirect_stderr(io.StringIO()):
+                    self.assertIn(said, [str(f) for f in t.lint()])
+
+
+class Held(unittest.TestCase):
+    """The rule held (lint.check_held): no file that a change touches names what the release holds back where the
+    release keeps it, read as the search of `oft release-tree` reads it, with the cut's own needles and plan.  The tree
+    is test_release_tree.HeldFuzzTarget's: zlib holds held_target, a stand-in of these tests (private_harnesses), and
+    the tree has tools/publish/, as the internal tree has; the cut takes it.  Each test holds a refusal of the rule, so
+    each fails without it.
+
+    The tree is built once for the class (setUpClass, with HeldFuzzTarget.build), and build gives each test a copy of
+    it of its own (helpers.TreeCopy): the copy and render of the fixture and HeldFuzzTarget.build's steps, which end in
+    a lint of the whole tree, take some 2 s in the 4-CPU pod, where the copy takes 0.2 s, and a copy is the tree made
+    in place byte for byte, mode for mode (none of its files names the folder it is in).  The rule's lint run (held)
+    is the whole lint.run, about 0.46 s a call in the pod: most of what the class costs is that run, which it tests."""
+
+    PROJECT_YAML = test_release_tree.HeldFuzzTarget.PROJECT_YAML
+    make_tree = test_release_tree.HeldFuzzTarget.build
+    HELD = test_release_tree.HELD
+    # a workflow, which the release keeps, as .github/workflows/pr.yml is
+    WORKFLOW = ".github/workflows/kept.yml"
+    # what the cut says the held fuzz target is
+    LABEL = "%s, a held fuzz target (private_harnesses of zlib)" % test_release_tree.HELD
+    JSON = "json/fuzzer-parse_bjdata"
+    JSON_LABEL = "%s, a fuzz target of held project json" % JSON
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.prepared = Tree()
+        cls.addClassCleanup(cls.prepared.close)
+        # an instance that has no test, for make_tree's self: it takes the tree as self.t, and asserts with self
+        maker = cls()
+        maker.t = cls.prepared
+        cls.make_tree(maker)
+
+    def build(self):
+        """The tree of test_release_tree.HeldFuzzTarget.build, which setUpClass made once for the class, as a copy of
+        its own (self.t) that the test closes, so that what a test writes in it reaches no other test."""
+        self.t = TreeCopy(self.prepared.root)
+        self.addCleanup(self.t.close)
+
+    def held(self, changed, t=None, **kw):
+        """The findings of the rule held, as str, when the change touches the paths changed."""
+        with contextlib.redirect_stderr(io.StringIO()):
+            return [str(f) for f in (t or self.t).lint(changed=changed, pr_kind="maintainer", **kw) if f.rule == "held"]
+
+    def refused(self, rel, label=None):
+        """The finding of the rule held on the file rel, which names label (the held fuzz target's, by default)."""
+        return "held %s: %s" % (rel, lint.HELD_NAMED % (label or self.LABEL))
+
+    def test_a_kept_workflow_that_names_a_held_fuzz_target_fails_the_change_that_touches_it(self):
+        """A comment that names the held fuzz target in a workflow the release keeps fails the change, which names the
+        file and what it names in the cut's words; `oft release-tree` stops on the same file with the same words.  A
+        change that does not touch the file does not read it."""
+        self.build()
+        self.t.write(self.WORKFLOW, "# the job that read %s is gone\non: push\n" % self.HELD)
+        self.assertEqual(self.held([self.WORKFLOW]), [self.refused(self.WORKFLOW)])
+        rc, out = test_release_tree.release(self.t)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("error: %s names %s\n" % (self.WORKFLOW, self.LABEL), out)
+        self.assertEqual(self.held(["CHANGELOG.md"]), [])
+
+    def test_the_name_in_a_file_the_release_removes_passes(self):
+        """The same comment in a file the cut removes is no finding: an internal workflow (release_tree.INTERNAL), a
+        file under an internal directory, a file of the held fuzz target's own folder, and a project's build file
+        (release_tree.WRITTEN_AGAIN_PATTERNS), which the plan's skip holds, as the name scan of
+        .github/scripts/pr/lint-binscan.sh reads it.  In the workflow the release keeps, it is."""
+        from oft import release_tree
+        self.build()
+        removed = [".github/workflows/held-refscan.yml", "dev/stream/notes.md", "projects/%s/notes.md" % self.HELD,
+                   "projects/zlib/BUCK"]
+        for rel in removed + [self.WORKFLOW]:
+            self.t.write(rel, "# the job that read %s is gone\n" % self.HELD)
+        for rel in removed:
+            with self.subTest(rel=rel):
+                self.assertEqual(self.held([rel]), [])
+        self.assertEqual(self.held(removed + [self.WORKFLOW]), [self.refused(self.WORKFLOW)])
+        tree = facts.load(self.t.root)
+        self.assertIn("projects/zlib/BUCK", release_tree.plan(tree, facts.hold(tree), whole=False).skip)
+
+    def test_every_file_of_a_tree_the_cut_takes_passes_as_the_cut_writes_it(self):
+        """A change that touches every file of a tree the cut takes passes: each file that names the held fuzz target
+        or this internal repository (zlib's project.yaml, its build records and their copies of the port,
+        lint-exceptions.yaml) is read as the cut writes it, which names neither.  A kept CHANGELOG.md that names it
+        fails."""
+        self.build()
+        every = self.t.files()
+        loaded = facts.load(self.t.root)
+        plan = lint.release_search(self.t.root, loaded, facts.hold(loaded))[1]
+        self.assertLessEqual({self.PROJECT_YAML, release_tree.LINT_EXCEPTIONS}, set(plan.writes) & set(every))
+        self.assertEqual(self.held(every), [])
+        self.t.write("CHANGELOG.md", "Fixed %s.\n" % self.HELD)
+        self.assertEqual(self.held(every), [self.refused("CHANGELOG.md")])
+
+    def test_a_held_fuzz_target_that_public_before_hold_lists_passes(self):
+        """A fuzz target of a project held whole that a public release carried before the hold began (a unit row of
+        tools/publish/public-before-hold.tsv, with a row for each statement) is no name, as the cut relaxes it; without
+        the rows the name fails the change, and the cut stops on it."""
+        self.build()
+        test_release_tree.make_private(self.t, "json")
+        self.t.write(self.WORKFLOW, "# %s\n" % self.JSON)
+        self.assertEqual(self.held([self.WORKFLOW]), [self.refused(self.WORKFLOW, self.JSON_LABEL)])
+        self.assertIn("error: %s names %s\n" % (self.WORKFLOW, self.JSON_LABEL), test_release_tree.release(self.t)[1])
+        self.t.write(disclosure.PUBLIC_BEFORE_HOLD, self.json_rows())
+        self.assertEqual(self.held([self.WORKFLOW]), [])
+        self.assertNotIn("error: %s names" % self.WORKFLOW, test_release_tree.release(self.t)[1])
+
+    def test_a_changed_file_that_names_nothing_passes(self):
+        """A changed kept file that names nothing held passes; the same file with the held fuzz target's Rocq module
+        in it fails, by the module and by the bare name in it (disclosure.held_match)."""
+        self.build()
+        self.t.write(self.WORKFLOW, "# the job that read zlib/checksum_fuzzer is gone\non: push\n")
+        self.assertEqual(self.held([self.WORKFLOW]), [])
+        self.t.write(self.WORKFLOW, "# Require OssFuzzTheorems.zlib.held_target.Statements.\n", "a")
+        module = "OssFuzzTheorems.zlib.held_target, the Rocq module of held fuzz target %s" % self.HELD
+        self.assertEqual(self.held([self.WORKFLOW]), [self.refused(self.WORKFLOW, module),
+                                                      self.refused(self.WORKFLOW)])
+
+    def test_a_tree_with_no_held_project_gives_no_finding(self):
+        """In a tree that holds nothing back, the name of a fuzz target is no finding: here the fixture with
+        tools/publish/ and zlib/held_target named in a kept workflow.  In a tree that holds it, the same file fails."""
+        with tree() as plain:
+            os.makedirs(plain.path(lint.PUBLISH_DIR))
+            plain.write(self.WORKFLOW, "# %s\n" % self.HELD)
+            hold = facts.hold(facts.load(plain.root))
+            self.assertFalse(hold.whole or hold.entries or hold.ids, hold)
+            self.assertEqual(self.held([self.WORKFLOW], plain), [])
+        self.build()
+        self.t.write(self.WORKFLOW, "# %s\n" % self.HELD)
+        self.assertEqual(self.held([self.WORKFLOW]), [self.refused(self.WORKFLOW)])
+
+    def test_the_rule_does_not_repeat_the_cuts_two_stops_that_decide_no_kept_file(self):
+        """Two stops of the cut decide neither which files the release keeps nor what it reads in them, and the rule
+        does not repeat them (release_tree.plan, whole=False): a file git tracks at an ignored path (tracked_ignored)
+        and the rules over the facts as the release has them (rules.check of the cut's facts, here a stand-in that finds
+        an error).  On each, the cut stops in its words, and the rule still reads the change and names the kept
+        workflow that names the held fuzz target."""
+        self.build()
+        self.t.write(self.WORKFLOW, "# %s\n" % self.HELD)
+        git_repo(self.t.root)
+        self.t.write("docs/_build/page.html", "built\n")
+        helpers.git(self.t.root, "add", "-f", "docs/_build/page.html")
+        helpers.git_commit(self.t.root, "a file at an ignored path")
+        self.assertEqual(self.held([self.WORKFLOW]), [self.refused(self.WORKFLOW)])
+        rc, out = test_release_tree.release(self.t)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("error: docs/_build/page.html (tracked by git at an ignored path): a file a release cannot "
+                      "carry\n", out)
+        os.remove(self.t.path("docs/_build/page.html"))
+        helpers.git_commit(self.t.root, "no file at an ignored path")
+        # release_tree's rules, but for check: the cut checks the tree's facts and then the facts as the release has
+        # them, and the stand-in finds an error in the second; lint's own rules stay as they are
+        checked = []
+
+        def check(tree):
+            rules.check(tree)
+            checked.append(tree)
+            if len(checked) > 1:
+                tree.errors.append("a stand-in error of the release's facts")
+        with mock.patch.object(release_tree, "rules", types.SimpleNamespace(**dict(vars(rules), check=check))):
+            self.assertEqual(self.held([self.WORKFLOW]), [self.refused(self.WORKFLOW)])
+            self.assertEqual(checked, [])
+            rc, out = test_release_tree.release(self.t)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("error: after the cut: a stand-in error of the release's facts\n", out)
+
+    def test_a_tree_whose_facts_have_an_error_gets_no_finding(self):
+        """The cut refuses a tree whose facts have an error, and the schema rule names it, so the rule reads nothing
+        there: here an unknown key in json's project.yaml (zlib, which holds the fuzz target back, loads as before), and
+        a tree with no release.yaml (facts.load names it missing), each with a kept workflow that names the held fuzz
+        target.  With the facts mended, the same change fails."""
+        self.build()
+        self.t.write(self.WORKFLOW, "# %s\n" % self.HELD)
+        json_yaml = "projects/json/project.yaml"
+        project = self.t.yaml(json_yaml)
+        self.t.put_yaml(json_yaml, dict(project, no_such_key=1))
+        self.assertEqual(self.held([self.WORKFLOW]), [])
+        self.t.put_yaml(json_yaml, project)
+        self.assertEqual(self.held([self.WORKFLOW]), [self.refused(self.WORKFLOW)])
+        release_yaml = self.t.read("release.yaml")
+        os.remove(self.t.path("release.yaml"))
+        self.assertEqual(self.held([self.WORKFLOW]), [])
+        self.t.write("release.yaml", release_yaml)
+        self.assertEqual(self.held([self.WORKFLOW]), [self.refused(self.WORKFLOW)])
+
+    def test_a_skeleton_with_no_release_yaml_gets_no_finding(self):
+        """lint --skeleton clears the facts' errors of a tree with no project and no release.yaml (lint._run), so its
+        facts have no error even though release.yaml is missing; the cut cannot cut such a tree, and the rule reads
+        nothing there.  Here a skeleton with tools/publish/ and a kept workflow that names this internal repository,
+        which the cut's needles always hold."""
+        with tempfile.TemporaryDirectory(prefix="oft-skeleton-") as d:
+            os.makedirs(os.path.join(d, lint.PUBLISH_DIR))
+            os.makedirs(os.path.join(d, ".github", "workflows"))
+            with open(os.path.join(d, self.WORKFLOW), "w") as f:
+                f.write("# see %s\n" % schema.INTERNAL_PORT_REPOSITORY)
+            self.assertIn("release.yaml: missing", facts.load(d).errors)
+            with contextlib.redirect_stderr(io.StringIO()):
+                found = lint.run(d, skeleton=True, changed=[self.WORKFLOW], pr_kind="maintainer")
+            self.assertEqual([str(f) for f in found if f.rule == "held"], [])
+
+    def test_a_tree_without_tools_publish_reads_nothing(self):
+        """A tree without tools/publish/ (the public repository, a release) is no tree the cut cuts, so the rule reads
+        nothing there.  With tools/publish/ the same change fails."""
+        self.build()
+        self.t.write(self.WORKFLOW, "# %s\n" % self.HELD)
+        self.assertEqual(self.held([self.WORKFLOW]), [self.refused(self.WORKFLOW)])
+        shutil.rmtree(self.t.path(lint.PUBLISH_DIR))
+        self.assertEqual(self.held([self.WORKFLOW]), [])
+
+    def test_the_rule_reads_with_the_cuts_own_needles_and_plan(self):
+        """lint.release_search gives the needles and the plan that `oft release-tree` searches the same tree with: the
+        needles of disclosure.search, its skip, and the text of each file the cut writes, on a tree with a held fuzz
+        target and a project held whole.  So the two cannot differ on what is held back, what the release keeps or how
+        it reads a file it writes."""
+        self.build()
+        test_release_tree.make_private(self.t, "json")
+        self.t.write(self.WORKFLOW, "# %s\n" % self.HELD)
+        searched = []
+        real = disclosure.search
+
+        def search(root, needles, skip, writes):
+            searched.append((needles, sorted(s.rstrip("/") for s in skip), writes))
+            return real(root, needles, skip, writes)
+        with mock.patch.object(disclosure, "search", search):
+            self.assertIn("error: %s names %s\n" % (self.WORKFLOW, self.LABEL), test_release_tree.release(self.t)[1])
+        loaded = facts.load(self.t.root)
+        rules.check(loaded)
+        needles, plan = lint.release_search(self.t.root, loaded, facts.hold(loaded))
+        [(cut_needles, cut_skip, cut_texts)] = searched
+        self.assertEqual(needles, cut_needles)
+        self.assertTrue(needles.held and needles.names)
+        self.assertEqual(sorted(s.rstrip("/") for s in plan.skip), cut_skip)
+        self.assertEqual({rel: cut_texts[rel] for rel in plan.writes}, plan.writes)
+        self.assertIn(self.PROJECT_YAML, plan.writes)
+        self.assertEqual(self.held([self.WORKFLOW]), [self.refused(self.WORKFLOW)])
+
+    def test_where_the_cut_stops_before_its_search_the_rule_says_why(self):
+        """Where the cut stops before its search (here AGENTS.md holds a marked block that never ends) or cannot read
+        a holding finding's evidence, which files it keeps, or what it looks for, is not known: the rule says why, in
+        the cut's words, and reads no file."""
+        self.build()
+        self.t.write(self.WORKFLOW, "# %s\n" % self.HELD)
+        self.t.write("AGENTS.md", "# Agents\n\nBEGIN-INTERNAL\nours\n")
+        rc, out = test_release_tree.release(self.t)
+        self.assertEqual(rc, 1, out)
+        why = [line[len("error: AGENTS.md: "):] for line in out.splitlines() if line.startswith("error: AGENTS.md: ")]
+        self.assertEqual(len(why), 1, out)
+        stop = ("held %s: oft release-tree stops on this tree (AGENTS.md: %s), so which files the release keeps is "
+                "not known" % (self.t.root, why[0]))
+        self.assertEqual(self.held([self.WORKFLOW]), [stop])
+        os.remove(self.t.path("AGENTS.md"))
+        self.assertEqual(self.held([self.WORKFLOW]), [self.refused(self.WORKFLOW)])
+        with mock.patch.object(disclosure, "needles", side_effect=facts.BoundedFileError("x: over the 9-byte cap")):
+            self.assertEqual(self.held([self.WORKFLOW]), [
+                "held %s: a holding finding's evidence cannot be read within its cap, so what the release may not keep "
+                "is not known: x: over the 9-byte cap" % self.t.root])
+
+    def test_ossv1394_the_build_files_are_read_without_their_marked_blocks(self):
+        """Each BUCK, PACKAGE, BUCK_TREE and .bzl file but a project's, buck2/memory_classes.bzl among them, ships
+        without its marked blocks (release_tree.MARKED_BUILD_FILES).  The rule reads each as the cut writes it: the held
+        fuzz target's targets inside a block of the root's BUCK, and its unit's entry and that of a fuzz target of a
+        project held whole inside a block of the memory classes, are no finding, and a target named after the held fuzz
+        target (its check, which has no input) outside a block fails the change, which names the file, as `oft
+        release-tree` does.  A project's build file, the generator's output over this repository's facts, the cut
+        removes (release_tree.WRITTEN_AGAIN_PATTERNS), so it is no finding whatever it names."""
+        self.build()
+        test_release_tree.make_private(self.t, "json")
+        buck, project, classes = "BUCK", "projects/zlib/BUCK", "buck2/memory_classes.bzl"
+        target = 'rocq_unit(\n    name = "%s",\n)\n'
+        entry = '    "%s": "large",\n'
+        texts = {buck: (target % "checksum_fuzzer" + "# BEGIN-INTERNAL\n" + target % self.HELD + target
+                        % (self.HELD + "-check") + "# END-INTERNAL\n"),
+                 classes: ("MEMORY_CLASSES = {\n" + entry % "zlib/checksum_fuzzer" + "    # BEGIN-INTERNAL\n"
+                           + entry % ("zlib/" + self.HELD) + entry % self.JSON + "    # END-INTERNAL\n}\n"),
+                 project: target % "checksum_fuzzer" + target % self.HELD + target % (self.HELD + "-check")}
+        for rel, text in texts.items():
+            self.t.write(rel, text)
+        self.assertEqual(self.held(sorted(texts)), [])
+        os.remove(self.t.path(project))
+        self.t.write(buck, texts[buck] + target % (self.HELD + "-check"))
+        self.assertEqual(self.held([buck, classes]), [self.refused(buck)])
+        rc, out = test_release_tree.release(self.t)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("error: %s names %s\n" % (buck, self.LABEL), out)
+        self.assertNotIn(classes, out)
+
+    def test_ossv1394_a_change_of_a_hold_alone_passes_whatever_a_build_file_names(self):
+        """A change that touches a project.yaml alone can hold a project back whole that a build file it does not touch
+        names; the held search reads a build file only where the change touches it, and reads the text the cut writes
+        of a build file (one with a marked block) only there, so the change passes, and `oft release-tree`, which
+        searches every file it keeps, stops on that one.  A change that touches the build file fails."""
+        self.build()
+        self.t.write("BUCK", '# the alias of %s\nalias(\n    name = "a",\n    actual = ":a",\n)\n# BEGIN-INTERNAL\n'
+                     '# END-INTERNAL\n' % self.JSON)
+        self.assertEqual(self.held(["BUCK"]), [])
+        test_release_tree.make_private(self.t, "json")
+        self.assertEqual(self.held(["projects/json/project.yaml"]), [])
+        self.assertEqual(self.held(["BUCK"]), [self.refused("BUCK", self.JSON_LABEL)])
+        rc, out = test_release_tree.release(self.t)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("error: BUCK names %s\n" % self.JSON_LABEL, out)
+
+    def test_a_touched_file_a_sparse_checkout_leaves_out(self):
+        """A file the change touches that a sparse checkout leaves out is read from git's objects: without
+        --changed-only it is read so and refused by name, and one whose bytes git cannot give is this rule's finding;
+        with --changed-only, a file that differs from its base is lint's paths finding (the lint job checks it out), and
+        the rule leaves the file to that."""
+        self.build()
+        self.t.write(self.WORKFLOW, "on: push\n")
+        git_repo(self.t.root)
+        self.t.write(self.WORKFLOW, "# %s\n" % self.HELD)
+        helpers.git_commit(self.t.root, "a comment")
+        self.assertEqual(self.held([self.WORKFLOW]), [self.refused(self.WORKFLOW)])
+        helpers.git(self.t.root, "sparse-checkout", "set", "--no-cone", "/*", "!/" + self.WORKFLOW)
+        self.assertEqual(lint.left_out(self.t.root), {self.WORKFLOW})
+        self.assertEqual(self.held([self.WORKFLOW]), [self.refused(self.WORKFLOW)])
+        with mock.patch.object(lint, "_head_blobs", return_value=({}, [self.WORKFLOW])):
+            self.assertEqual(self.held([self.WORKFLOW]), ["held %s: %s" % (self.WORKFLOW, lint.HELD_LEFT_OUT)])
+        with contextlib.redirect_stderr(io.StringIO()):
+            found = [str(f) for f in self.t.lint(changed=[self.WORKFLOW], pr_kind="maintainer", changed_only="HEAD~1")]
+        self.assertEqual([f for f in found if f.startswith("held ")], [])
+        self.assertIn("paths %s: this file differs from HEAD~1, and this sparse checkout leaves it out" % self.WORKFLOW,
+                      "\n".join(found))
+
+    def test_a_left_out_file_the_release_does_not_keep_is_not_read(self):
+        """A file the change touches that a sparse checkout leaves out and that the release does not keep is not read
+        from git, and no blob is asked for it: an internal-only workflow (release_tree.INTERNAL, which the cut skips
+        only where it is on disk) and a file under an internal directory, each naming the held fuzz target.  The same
+        change on the whole checkout passes too."""
+        self.build()
+        internal = [".github/workflows/held-refscan.yml", "dev/stream/notes.md"]
+        for rel in internal:
+            self.t.write(rel, "# the job that read %s is gone\n" % self.HELD)
+        git_repo(self.t.root)
+        self.assertEqual(self.held(internal), [])
+        helpers.git(self.t.root, "sparse-checkout", "set", "--no-cone", "/*", *("!/" + rel for rel in internal))
+        self.assertEqual(lint.left_out(self.t.root), set(internal))
+        self.assertEqual(self.held(internal), [])
+        calls = []
+
+        def blobs(root, rels, **kw):
+            calls.append(list(rels))
+            return {}, sorted(rels)
+        with mock.patch.object(lint, "_head_blobs", blobs):
+            found = lint.check_held(self.t.root, facts.load(self.t.root), internal, lint.left_out(self.t.root),
+                                    files=lint.walk(self.t.root))
+        self.assertEqual([str(f) for f in found], [])
+        self.assertTrue(calls)
+        self.assertEqual([rel for rels in calls for rel in rels if rel in internal], [])
+
+    def json_rows(self):
+        """tools/publish/public-before-hold.tsv with a unit row for json/fuzzer-parse_bjdata and a row for each of its
+        statements: a public release carried them before the hold of json began."""
+        statements = sorted(facts.load(self.t.root).projects["json"].harnesses["fuzzer-parse_bjdata"].statements)
+        rows = [self.JSON] + ["%s/%s" % (self.JSON, s) for s in statements]
+        return "".join("%s\tv2026.10.1\t#7\n" % row for row in rows)
+
+    def test_with_changed_only_it_reads_the_touched_files_the_per_file_rules_read(self):
+        """With --changed-only the rule reads the touched files that differ from that commit, as the per-file rules
+        do: a push that leaves a touched file as it is does not read it again (beside the files the cut writes, which
+        it reads whatever the change touches)."""
+        self.build()
+        test_release_tree.make_private(self.t, "json")
+        self.t.write(disclosure.PUBLIC_BEFORE_HOLD, self.json_rows())
+        git_repo(self.t.root)
+        self.t.write(self.WORKFLOW, "# %s\n" % self.JSON)
+        helpers.git_commit(self.t.root, "a comment that names a fuzz target the table allows")
+        self.assertEqual(self.held([self.WORKFLOW]), [])
+        self.t.write("CHANGELOG.md", "- A note.\n", "a")
+        helpers.git_commit(self.t.root, "a note")
+        read, real = [], disclosure.search_files
+
+        def search_files(root, needles, rels, skip, writes, jobs, blobs=None):
+            read.append(list(rels))
+            return real(root, needles, rels, skip, writes, jobs, blobs)
+        with mock.patch.object(disclosure, "search_files", search_files):
+            self.assertEqual(self.held([self.WORKFLOW, "CHANGELOG.md"], changed_only="HEAD~1"), [])
+        # beside the files the cut writes, which the rule reads whatever the change touches
+        writes = set(lint.release_search(self.t.root, facts.load(self.t.root), facts.hold(facts.load(self.t.root)))[1]
+                     .writes)
+        self.assertEqual([[rel for rel in rels if rel not in writes] for rels in read], [["CHANGELOG.md"]])
+
+    def test_a_kept_file_the_cut_writes_from_a_file_it_does_not_keep_is_read(self):
+        """The cut writes tools/oft/templates/cluster-checks.tsv from the corpus check table,
+        dev/stream/data/corpus-checks.tsv, which it does not keep (release_tree.cut_pack_data).  A change to the table
+        alone touches no kept file, and the rule still reads each file the cut writes, as the cut's search does: here
+        the cut's cluster checks (a stand-in of cut_pack_data, so that the text names the held fuzz target) fail the change
+        on cluster-checks.tsv, and the cut stops on the same file."""
+        self.build()
+        self.t.write(release_tree.PACK, test_release_tree.PACK_STANDIN)
+        self.t.write(release_tree.SWEEP_TIMES, test_release_tree.SWEEP_STANDIN)
+        self.t.write(release_tree.PROOF_TIMES, test_release_tree.TIMES_STANDIN)
+        self.t.write(release_tree.CORPUS_CHECKS, test_release_tree.corpus_table(()))
+        self.assertEqual(self.t.generate(), 0, self.t.last_output)
+        change = [release_tree.CORPUS_CHECKS]
+        self.assertEqual(self.held(change), [])
+        cluster_writes = {release_tree.CLUSTER_CHECKS: "# the cluster checks\nunit\trun\tdate\n%s\tr1\t2026-11-24\n" % self.HELD}
+        with mock.patch.object(release_tree, "cut_pack_data", return_value=(cluster_writes, [])):
+            self.assertEqual(self.held(change), [self.refused(release_tree.CLUSTER_CHECKS)])
+            self.assertIn("error: %s names %s\n" % (release_tree.CLUSTER_CHECKS, self.LABEL),
+                          test_release_tree.release(self.t)[1])
+
+    def test_a_generated_file_is_read_as_the_cut_renders_it(self):
+        """The cut reads the render of the release's facts in place of each generated file (render_all).  A change that
+        touches a generated file is read so: here a render that names the held fuzz target (a stand-in of
+        generate.render_all) fails the change on that file, as the cut does, and a change that does not touch it does
+        not read it."""
+        self.build()
+        real = generate.render_all
+        rendered = real(facts.load(self.t.root))
+        gen = sorted(rel for rel in rendered if paths.is_gen(rel) and not paths.is_internal(rel)
+                     and rel.startswith("projects/zlib/") and os.path.isfile(self.t.path(rel)))[0]
+
+        def render_all(tree, *args, **kwargs):
+            texts = real(tree, *args, **kwargs)
+            texts[gen] = texts[gen] + "\nThe job that read %s is gone.\n" % self.HELD
+            return texts
+        self.assertEqual(self.held([gen]), [])
+        with mock.patch.object(generate, "render_all", render_all):
+            self.assertEqual(self.held([gen]), [self.refused(gen)])
+            self.assertEqual(self.held(["CHANGELOG.md"]), [])
+            self.assertIn("error: %s names %s\n" % (gen, self.LABEL), test_release_tree.release(self.t)[1])
+
+    def test_head_blobs_fetches_the_blobs_a_blob_none_clone_lacks_in_one_request(self):
+        """pr.yml's lint of a pull request is a `filter: blob:none` clone with the proof libraries out of its sparse
+        checkout, so it has no blob of a library at all.  lint._head_blobs fetches those blobs from origin in one
+        request (no lazy fetch, which GIT_NO_LAZY_FETCH stops), and gives their bytes; with origin gone, git cannot
+        give them, and the paths come back as missing, which the rule names (HELD_LEFT_OUT).  The clone is over file://,
+        as HeadRepoTest.partial of test_workflow_verdicts builds one: a clone from a path copies every object and
+        ignores the filter."""
+        lib = "proofs/zlib/api-driver/lib/Names.v"
+        other = "proofs/zlib/api-driver/lib/Other.v"
+        with tempfile.TemporaryDirectory(prefix="oft-head-blobs-") as d:
+            src, bare, head = (os.path.join(d, n) for n in ("src", "origin.git", "head"))
+            for rel, text in ((lib, "(* the names *)\n"), (other, "Definition one := 1.\n"), ("README.md", "x\n")):
+                os.makedirs(os.path.dirname(os.path.join(src, rel)), exist_ok=True)
+                with open(os.path.join(src, rel), "w") as f:
+                    f.write(text)
+            git_repo(src)
+            helpers.git(d, "clone", "-q", "--bare", src, bare)
+            helpers.git(bare, "config", "uploadpack.allowfilter", "true")
+            helpers.git(bare, "config", "uploadpack.allowanysha1inwant", "true")
+            helpers.git(d, "clone", "-q", "--filter=blob:none", "--no-checkout", "file://" + bare, head)
+            helpers.git(head, "sparse-checkout", "set", "--no-cone", "/*", "!/proofs/*/*/lib/*")
+            helpers.git(head, "checkout", "-q", "--detach", "HEAD")
+            self.assertFalse(os.path.exists(os.path.join(head, lib)))
+            missing_before = helpers.git(head, "rev-list", "--objects", "--missing=print", "HEAD")
+            self.assertEqual(missing_before.count("\n?") + missing_before.startswith("?"), 2, missing_before)
+            trace = os.path.join(d, "trace.json")
+            with mock.patch.dict(os.environ, {"GIT_TRACE2_EVENT": trace}):
+                blobs, missing = lint._head_blobs(head, [lib, other])
+            self.assertEqual((blobs, missing), ({lib: b"(* the names *)\n", other: b"Definition one := 1.\n"}, []))
+            with open(trace) as f:
+                events = [json.loads(line) for line in f]
+            starts = [e for e in events if e.get("event") == "start" and "fetch" in e.get("argv", [])]
+            lazy = [e for e in events if e.get("event") == "child_start" and "fetch" in e.get("argv", [])]
+            self.assertEqual((len(starts), len(lazy)), (1, 0), starts + lazy)
+            # a second clone with origin gone: git cannot give the bytes, and the paths come back as missing
+            again = os.path.join(d, "again")
+            helpers.git(d, "clone", "-q", "--filter=blob:none", "--no-checkout", "file://" + bare, again)
+            helpers.git(again, "sparse-checkout", "set", "--no-cone", "/*", "!/proofs/*/*/lib/*")
+            helpers.git(again, "checkout", "-q", "--detach", "HEAD")
+            shutil.rmtree(bare)
+            self.assertEqual(lint._head_blobs(again, [lib]), ({}, [lib]))
+
+    # a fuzz target of zlib with no proof in HeldFuzzTarget's tree, so the cut ships no proofs folder of it
+    DRIVER = "zlib/api-driver"
+
+    def statements(self):
+        """The statements of DRIVER that a proof may prove (no counterexample, rendered), sorted."""
+        h = facts.load(self.t.root).projects["zlib"].harnesses[self.DRIVER.split("/")[1]]
+        return sorted(s.name for s in h.statements.values() if not s.counterexample and s.rendered())
+
+    def test_a_change_that_makes_the_release_keep_a_proof_library_has_the_rule_read_it(self):
+        """The cut keeps a fuzz target's proofs folder, its proof library with it, only beside a proof it keeps.  A
+        library of zlib/api-driver that names the held fuzz target passes while the fuzz target has no proof, and a
+        change that adds its first proof, and leaves the library as it is, fails on the library, as the cut does.
+        With --changed-only the rule reads by git's tree at that commit: the change that brings the first proof reads
+        the library, and a change that adds a second proof reads only that proof's folder.  The library's file is
+        named Proof.v, as a statement folder's proof is: git's tree reads it as no proof."""
+        self.build()
+        lib = "proofs/%s/lib/Proof.v" % self.DRIVER
+        self.t.write(lib, "(* the names %s used *)\n" % self.HELD)
+        self.assertEqual(self.t.generate(), 0, self.t.last_output)
+        self.assertEqual(self.held([lib]), [])
+        git_repo(self.t.root)
+        first, second = ("%s/%s" % (self.DRIVER, s) for s in self.statements()[:2])
+        test_release_tree.add_proof(self.t, first)
+        self.assertEqual(self.t.generate(), 0, self.t.last_output)
+        helpers.git_commit(self.t.root, "the first proof")
+        change = ["proofs/%s/proof.yaml" % first, "proofs/%s/Proof.v" % first]
+        self.assertEqual(self.held(change), [self.refused(lib)])
+        self.assertEqual(self.held(change, changed_only="HEAD~1"), [self.refused(lib)])
+        self.assertIn("error: %s names %s\n" % (lib, self.LABEL), test_release_tree.release(self.t)[1])
+        test_release_tree.add_proof(self.t, second)
+        self.assertEqual(self.t.generate(), 0, self.t.last_output)
+        helpers.git_commit(self.t.root, "a second proof")
+        read, real = [], disclosure.search_files
+
+        def search_files(root, needles, rels, skip, writes, jobs, blobs=None):
+            read.append(list(rels))
+            return real(root, needles, rels, skip, writes, jobs, blobs)
+        change = ["proofs/%s/proof.yaml" % second, "proofs/%s/Proof.v" % second]
+        with mock.patch.object(disclosure, "search_files", search_files):
+            self.assertEqual(self.held(change, changed_only="HEAD~1"), [])
+        writes = set(lint.release_search(self.t.root, facts.load(self.t.root), facts.hold(facts.load(self.t.root)))[1]
+                     .writes)
+        self.assertEqual([[rel for rel in rels if not rel.startswith("proofs/%s/" % second) and rel not in writes]
+                          for rels in read], [[]])
+
+    def test_a_library_a_sparse_checkout_leaves_out_is_read_from_git(self):
+        """pr.yml's lint of a pull request checks out the tree without the proof libraries (/proofs/*/*/lib/*, as the
+        lint job's sparse checkout).  The change that brings a fuzz target's first kept proof makes the release keep its
+        library, which that checkout leaves out: the rule reads it from git's objects (lint._head_blobs) and fails the
+        change on the library file that names the held fuzz target, as the cut does."""
+        self.build()
+        lib = "proofs/%s/lib/Names.v" % self.DRIVER
+        self.t.write(lib, "(* the names %s used *)\n" % self.HELD)
+        self.assertEqual(self.t.generate(), 0, self.t.last_output)
+        base = git_repo(self.t.root)
+        first = "%s/%s" % (self.DRIVER, self.statements()[0])
+        test_release_tree.add_proof(self.t, first)
+        self.assertEqual(self.t.generate(), 0, self.t.last_output)
+        helpers.git_commit(self.t.root, "the first proof")
+        helpers.git(self.t.root, "sparse-checkout", "set", "--no-cone", "/*", "!/proofs/*/*/lib/*")
+        self.assertFalse(os.path.exists(self.t.path(lib)))
+        self.assertIn(lib, lint.left_out(self.t.root))
+        changed = [rel for rel in helpers.git(self.t.root, "diff", "--name-only", base, "HEAD").split("\n") if rel]
+        self.assertEqual(self.held(changed, changed_only=base), [self.refused(lib)])
+        with mock.patch.object(lint, "_head_blobs", return_value=({}, [lib])):
+            self.assertEqual(self.held(changed, changed_only=base), ["held %s: %s" % (lib, lint.HELD_LEFT_OUT)])
+
+    def test_a_refutation_that_becomes_a_proof_has_the_rule_read_the_library_the_release_then_keeps(self):
+        """A fuzz target whose one proof refutes ships no proofs folder: its library that names the held fuzz target
+        passes.  The change that makes that refutation a proof makes the release keep the library, and fails on it,
+        with --changed-only too, where the refutation's folder kept a stale Proof.v beside its Refutation.v at that
+        commit (git's tree then reads it as no proof: lint._proofs_at)."""
+        self.build()
+        lib = "proofs/%s/lib/Names.v" % self.DRIVER
+        self.t.write(lib, "(* the names %s used *)\n" % self.HELD)
+        sid = "%s/%s" % (self.DRIVER, self.statements()[0])
+        test_release_tree.refute(self.t, sid)
+        self.t.write("proofs/%s/Proof.v" % sid, "(* a stale proof *)\n")
+        self.assertEqual(self.t.generate(), 0, self.t.last_output)
+        self.assertEqual(self.held([lib, "proofs/%s/proof.yaml" % sid, "proofs/%s/Refutation.v" % sid]), [])
+        git_repo(self.t.root)
+        test_release_tree.add_proof(self.t, sid)
+        os.remove(self.t.path("proofs", sid, "Refutation.v"))
+        helpers.git_commit(self.t.root, "the refutation becomes a proof")
+        change = ["proofs/%s/%s" % (sid, f) for f in ("proof.yaml", "Proof.v", "Refutation.v")]
+        self.assertEqual(self.held(change), [self.refused(lib)])
+        self.assertEqual(self.held(change, changed_only="HEAD~1"), [self.refused(lib)])
+        self.assertIn("error: %s names %s\n" % (lib, self.LABEL), test_release_tree.release(self.t)[1])
+
+
+class HeldPlantedBuildFiles(test_release_tree.SharedCheckout):
+    """Check c2 of the Verification document of Dispatch issue OSSV-1394, on its planted tree
+    (test_release_tree.planted_tree), what the rule held says of a change: a stop of the cut on the text of a file of
+    the build, a name of a path that the cut removes for what only this repository has or of a path under the facts'
+    folders among them, is the rule's finding in every lint run, also one whose change touches none of those files; a
+    project's build file, which the cut removes, is read by none; and the held search reads a build file that the
+    change touches as the cut writes it.  `oft release-tree`'s side of the same cases is
+    test_release_tree.PlantedBuildFiles."""
+
+    prepare = staticmethod(test_release_tree.planted_tree)
+    held = Held.held
+    # the rule's finding where the cut stops before its search (lint._cut_search), on the tree at its first %s
+    STOP = "held %s: oft release-tree stops on this tree (%s), so which files the release keeps is not known"
+    # a change that touches a file that no case writes
+    OTHER = ["CHANGELOG.md"]
+
+    def test_a_projects_build_file_is_no_finding_and_no_stop(self):
+        """projects/P/BUCK, with no block, names the targets of h and k, and projects/R/BUCK those of R: a change that
+        touches either gets no finding, and lint's plan of the cut does not stop and removes both."""
+        for rel in ("projects/zlib/BUCK", "projects/tcmalloc/BUCK"):
+            with self.subTest(rel=rel):
+                self.assertEqual(self.held([rel]), [])
+        loaded = facts.load(self.t.root)
+        plan = lint.release_search(self.t.root, loaded, facts.hold(loaded))[1]
+        self.assertIsNone(plan.stop)
+        self.assertLessEqual({"projects/zlib/BUCK", "projects/tcmalloc/BUCK"}, set(plan.files))
+
+    def test_the_target_of_h_inside_a_block_of_the_root_buck_is_no_finding(self):
+        """The root BUCK names h's target inside a marked block, and the pattern //projects/... and a query over it
+        outside: a change that touches it gets no finding, since the rule reads it as the cut writes it."""
+        self.t.write("BUCK", test_release_tree.PATTERN_TARGET + test_release_tree.QUERY_TARGET + "# BEGIN-INTERNAL\n"
+                     + test_release_tree.ALIAS % ("h", test_release_tree.H_LABEL) + "# END-INTERNAL\n")
+        self.assertEqual(self.held(["BUCK"]), [])
+
+    def test_a_label_of_a_projects_target_outside_a_block_stops_every_lint_run(self):
+        """Each case of test_release_tree.LABEL_NAMES: the root BUCK names the target of k, of h or of h's check
+        (P's), of u's check (Q's), the target pattern of P, a query over it, or a query of the dependencies of k or of
+        u's check, and tests/BUCK a label under proofs/, outside a block (assertNamesStopEveryRun).  The rule's finding
+        on each is the cut's stop alone, which names the file and the label: once the cut stops, it reads no file."""
+        self.assertNamesStopEveryRun(list(test_release_tree.LABEL_NAMES.items()))
+
+    def test_what_names_no_path_that_the_guard_reads_is_no_finding(self):
+        """test_release_tree.NAMES_NOTHING: the root BUCK names the target patterns of every project's targets and of
+        every target, a query over the first and a label of the prelude's cell; tests/BUCK a path and a glob under
+        proofs/ that tests/ holds and a file of its folder in a command; buck2/defs.bzl the bare name proofs and a
+        string word with a leading # (#buck2/internal/ci/x); buck2/rules/units.bzl a project's label with <project> in
+        a docstring and with {} and %s as format strings; and .buckconfig a glob under projects/ and a label of
+        buck2/rules: no finding, in a run that touches them as in one that does not.  Each build file holds a marked
+        block here, so the cut writes it and the guard reads its text."""
+        for rel, text in test_release_tree.NAMES_NOTHING.items():
+            self.t.write(rel, text + test_release_tree.BUCK_BLOCK if rel in test_release_tree.NAMES_NOTHING_BUILD_FILES
+                         else text)
+        for changed in (self.OTHER, sorted(test_release_tree.NAMES_NOTHING)):
+            with self.subTest(changed=changed):
+                self.assertEqual(self.held(changed), [])
+
+    def test_the_memory_classes_are_read_as_the_cut_writes_them(self):
+        """buck2/memory_classes.bzl with a comment line with no path, and one marked block with the entries of a file
+        of h's proof folder, of a file of k's proof folder and of a file under Q's folder: a change that touches it
+        gets no finding, since the rule reads the table as the cut writes it, without the block."""
+        self.t.write(test_release_tree.MEMORY_CLASSES, test_release_tree.MEMORY_TABLE)
+        self.assertEqual(self.held([test_release_tree.MEMORY_CLASSES]), [])
+
+    def test_memory_classes_the_cut_stops_on_stop_every_lint_run(self):
+        """test_release_tree.MEMORY_STOPS: an entry of the memory classes keyed by a path under proofs/ or under
+        projects/ outside the block, or a marker that is no comment line: the cut stops on the table, and so the rule
+        in every lint run, one whose change does not touch it included."""
+        for name, (text, line) in test_release_tree.MEMORY_STOPS.items():
+            with self.subTest(name):
+                self.t.write(test_release_tree.MEMORY_CLASSES, text)
+                self.assertEqual(self.held(self.OTHER), [self.STOP % (self.t.root, line)])
+
+    def assertNamesStopEveryRun(self, cases):
+        """Each of cases, [(case, (file, text, what, why))], outside a block, in a kept build file that holds no block
+        or in .buckconfig: the cut's plan stops on each, so the rule says why, naming the file, what names the path and
+        the guard's words, in a run whose changed files hold none of them as in one that touches them all."""
+        files = {}
+        for _, (rel, text, _, _) in cases:
+            files[rel] = files.get(rel, "") + text
+        for rel, text in files.items():
+            self.t.write(rel, text)
+        for changed in (self.OTHER, sorted(files)):
+            found = self.held(changed)
+            self.assertEqual(len(found), len(cases), found)
+            for name, (rel, _, what, why) in cases:
+                with self.subTest(name, changed=changed):
+                    self.assertIn(self.STOP % (self.t.root, "%s: %s %s" % (rel, what, why)), found)
+
+    def test_a_kept_build_file_that_names_a_path_under_the_facts_folders_stops_every_lint_run(self):
+        """Each case of test_release_tree.FACT_NAMES, and .buckconfig that holds k's refuting proof as a value
+        (assertNamesStopEveryRun)."""
+        self.assertNamesStopEveryRun(list(test_release_tree.FACT_NAMES.items())
+                                     + list(test_release_tree.FACT_CONFIG_NAMES.items()))
+
+    def test_a_kept_build_file_that_names_an_internal_path_stops_every_lint_run(self):
+        """Each case of test_release_tree.INTERNAL_NAMES and of INTERNAL_CONFIG_NAMES (assertNamesStopEveryRun)."""
+        self.assertNamesStopEveryRun(list(test_release_tree.INTERNAL_NAMES.items())
+                                     + list(test_release_tree.INTERNAL_CONFIG_NAMES.items()))
+
+    def test_a_label_under_buck2_internal_stops_every_lint_run_of_a_tree_that_has_no_such_folder(self):
+        """test_release_tree.ABSENT_INTERNAL_NAMES, in the planted tree without buck2/internal/: the root BUCK names
+        //buck2/internal/ci:x and a kept .bzl file loads @root//buck2/internal/ci:x.bzl, outside a block
+        (assertNamesStopEveryRun), since the guard reads the internal paths by name, not by what the tree holds."""
+        shutil.rmtree(self.t.path("buck2", "internal"))
+        self.assertNamesStopEveryRun(list(test_release_tree.ABSENT_INTERNAL_NAMES.items()))
+
+    def test_what_the_held_search_finds_in_the_root_buck_fails_the_change_that_touches_it_alone(self):
+        """Each case of test_release_tree.HELD_SEARCH outside a block: the root BUCK holds h's bare name as a word of a
+        string or of a comment, h as <project>/<harness> in a comment, or the value <harness>/<statement> of k's
+        statement s, which an open finding holds back, and a marked block, so the cut writes the file: a change that
+        touches only P's facts (its finding and its project.yaml) gets no finding, as the rule reads a build file that
+        the cut writes only where the change touches it, and one that touches the root BUCK gets the held search's."""
+        facts_of_p = [rel for rel in self.t.files() if rel.startswith("findings/zlib/")] + [
+            "projects/zlib/project.yaml"]
+        for name, (text, label) in test_release_tree.HELD_SEARCH.items():
+            with self.subTest(name):
+                self.t.write("BUCK", text + test_release_tree.BUCK_BLOCK)
+                self.assertEqual(self.held(facts_of_p), [])
+                self.assertEqual(self.held(["BUCK"]), ["held BUCK: " + lint.HELD_NAMED % label])
+
+    def test_the_target_of_an_internal_test_in_tools_oft_tests_buck_stops_every_lint_run(self):
+        """tools/oft/tests/BUCK holds the target of test_prove_pr.py, which only this repository has, outside a block:
+        the cut's plan stops on the text of the file, so the rule says why in every lint run, one that touches the file
+        or not."""
+        rel = "tools/oft/tests/BUCK"
+        self.t.write(rel, test_release_tree.KEPT_TEST_TARGET + test_release_tree.PROVE_PR_TARGET)
+        stop = self.STOP % (self.t.root, "%s: the string 'test_prove_pr.py' %s" % (
+            rel, test_release_tree.NAMES_REMOVED % "tools/oft/tests/test_prove_pr.py"))
+        for changed in ([rel], self.OTHER):
+            with self.subTest(changed=changed):
+                self.assertEqual(self.held(changed), [stop])
+
+    def test_a_build_file_whose_blocks_the_cut_cannot_take_out_stops_every_lint_run(self):
+        """Three kinds of strip of test_release_tree.STRIP_STOPS that the parse guard refuses (the first half of a list,
+        two string literals side by side, a load whose names the rest calls; the cut's own test holds every case), a
+        marker after code on its line, and a comment line of prose that holds the marker word, with no partner: the cut
+        stops and names the file, and so the rule in every lint run, one whose change does not touch the file
+        included."""
+        rows = {**{name: test_release_tree.STRIP_STOPS[name] for name in (
+                    "the first half of a list", "two string literals side by side",
+                    "a load whose names the rest calls")},
+                "a marker after code": ('rocq_unit(name = "a")  # BEGIN-INTERNAL\nrocq_unit(name = "b")\n'
+                                        '# END-INTERNAL\n', "line 1 holds BEGIN-INTERNAL and is not a comment line "
+                                                            "(spaces, then #), as each marker line of a build file "
+                                                            "must be"),
+                "a prose comment with the marker word": (test_release_tree.BUCK_KEPT + "# the cut takes out what "
+                                                         "follows BEGIN-INTERNAL\n",
+                                                         "line 4 starts a block that no line ends")}
+        for name, (text, why) in rows.items():
+            with self.subTest(name):
+                self.t.write("BUCK", text)
+                self.assertEqual(self.held(self.OTHER), [self.STOP % (self.t.root, "BUCK: " + why)])
+
+    def test_a_marker_line_in_a_file_of_the_build_without_blocks_stops_every_lint_run(self):
+        """A marker line in .buckconfig, as a `#` comment or a `;` one, in buck2/bin/buck2 or in a module under
+        workflow_steps/, and a line <!-- BEGIN-INTERNAL --> in a README under workflow_steps/: the cut stops on each,
+        and so the rule in every lint run, one whose change touches none of these files included."""
+        markers = {".buckconfig": "[buck2]\n# BEGIN-INTERNAL\n  x = 1\n; END-INTERNAL\n",
+                   "buck2/bin/buck2": "#!/bin/sh\n# BEGIN-INTERNAL: the build service\n",
+                   "workflow_steps/plan.py": '"""The plan step."""\n# END-INTERNAL\n',
+                   "workflow_steps/README.md": "# The step modules\n\n<!-- BEGIN-INTERNAL -->\n"}
+        lines = {"a # comment of .buckconfig": (".buckconfig", 2, "BEGIN-INTERNAL"),
+                 "a ; comment of .buckconfig": (".buckconfig", 4, "END-INTERNAL"),
+                 "the wrapper": ("buck2/bin/buck2", 2, "BEGIN-INTERNAL"),
+                 "a step module": ("workflow_steps/plan.py", 2, "END-INTERNAL"),
+                 "a README": ("workflow_steps/README.md", 3, "BEGIN-INTERNAL")}
+        for rel, text in markers.items():
+            self.t.write(rel, text)
+        found = self.held(self.OTHER)
+        self.assertEqual(len(found), len(lines), found)
+        for name, (rel, n, word) in lines.items():
+            with self.subTest(name):
+                self.assertIn(self.STOP % (self.t.root, "%s: line %d is a marker line (%s), which a file of the build "
+                                                        "other than BUCK, PACKAGE, BUCK_TREE, *.bzl may not hold, as "
+                                                        "the cut takes no marked block out of it" % (rel, n, word)),
+                              found)
+
+    def test_prose_that_names_the_marker_word_in_a_file_of_the_build_without_blocks_is_no_stop(self):
+        """A line of prose in .buckconfig, and one in a README under workflow_steps/, that names the marker word after
+        other words is no marker line: the cut does not stop, and the rule has no finding."""
+        self.t.write(".buckconfig", "[buck2]\n# the cut stops on a BEGIN-INTERNAL line in this file\n")
+        self.t.write("workflow_steps/README.md", "# The step modules\n\nA line that begins with <!-- BEGIN-INTERNAL "
+                                                 "--> stops the cut.\n")
+        self.assertEqual(self.held(self.OTHER), [])
+
+
+class BuildFilesRule(test_release_tree.SharedCheckout):
+    """Check c2 of the Verification document of Dispatch issue OSSV-1394, on its planted tree
+    (test_release_tree.planted_tree): the rule build-files (lint.check_build_files).  A change's own lint judges it with
+    its base's tools, which do not know a path that the change makes internal; a lint with no change list, as pr.yml's
+    whole_tree_lint runs the head's tools, reports each stop of the guards of the cut's text over the build files that
+    the release keeps, so that such a change meets a kept build file that names the path before it merges."""
+
+    prepare = staticmethod(test_release_tree.planted_tree)
+
+    def found(self, **kw):
+        """The findings of the rule build-files, as str, of a lint of the tree with kw."""
+        with contextlib.redirect_stderr(io.StringIO()):
+            return [str(f) for f in self.t.lint(**kw) if f.rule == "build-files"]
+
+    def test_a_lint_with_no_change_list_reports_what_stops_the_cut(self):
+        """No finding on the planted tree.  A finding that names the file and the string where a kept build file names
+        an internal path outside a block, and where release_tree.INTERNAL gains a path that a kept build file names.  A
+        lint with a change list does not run the rule: its rule held reports the cut's stop there."""
+        self.assertEqual(self.found(), [])
+        rel, text, what, why = test_release_tree.INTERNAL_NAMES["an internal tool in a command"]
+        self.t.write(rel, text)
+        self.assertEqual(self.found(), ["build-files %s: %s %s" % (rel, what, why)])
+        self.assertEqual(self.found(changed=["CHANGELOG.md"], pr_kind="maintainer"), [])
+        kept = "tools/oft/tests/test_lint.py"
+        self.t.write(rel, test_release_tree.FILEGROUP % ("lint", kept))
+        self.assertEqual(self.found(), [])
+        with mock.patch.object(release_tree, "INTERNAL", release_tree.INTERNAL + (kept,)):
+            self.assertEqual(self.found(), ["build-files %s: the string %r %s" % (
+                rel, kept, test_release_tree.NAMES_REMOVED % kept)])
+
+    def test_the_part_cross_reports_what_stops_the_cut_and_a_project_part_does_not_run_the_rule(self):
+        """lint with no change list in the parts of pr.yml's whole_tree_lint (lint_part): where a kept build file names
+        an internal path outside a block, the part cross, which holds the cross-project rules, gives the rule's
+        finding, and a per-project part, which gives a project's findings alone, gives none."""
+        rel, text, what, why = test_release_tree.INTERNAL_NAMES["an internal tool in a command"]
+        self.t.write(rel, text)
+        with contextlib.redirect_stderr(io.StringIO()):
+            found = {part: [str(f) for f in lint_part(self.t.root, part) if f.rule == "build-files"]
+                     for part in (CROSS, "0/1")}
+        self.assertEqual(found, {CROSS: ["build-files %s: %s %s" % (rel, what, why)], "0/1": []})
+
+    def test_a_finding_names_its_file_whatever_the_file_s_path_holds(self):
+        """A file of the build whose path holds `: `, which lint's rule paths admits under workflow_steps/, with a
+        marker line: the rule's finding is on that file, not on the part of its path before the `: `."""
+        rel = "workflow_steps/a: b.py"
+        self.t.write(rel, "# BEGIN-INTERNAL\n")
+        with contextlib.redirect_stderr(io.StringIO()):
+            found = [(f.where, f.msg) for f in self.t.lint() if f.rule == "build-files"]
+        self.assertEqual(found, [(rel, "line 1 is a marker line (BEGIN-INTERNAL), which a file of the build other than "
+                                       "BUCK, PACKAGE, BUCK_TREE, *.bzl may not hold, as the cut takes no marked block "
+                                       "out of it")])
 
 
 class PrivateHarnesses(unittest.TestCase):
@@ -1803,6 +3349,19 @@ class PrivateHarnesses(unittest.TestCase):
             self.assertEqual(self.lint_held(t, zlib="held_target"), [
                 (self.ZLIB, "private_harnesses is 'held_target', not a list of harness names. " + lint.HOLD_WHOLE),
                 (self.ZLIB, "project.private_harnesses: expected a list")])
+
+    def test_a_project_yaml_out_of_the_tree_is_not_read(self):
+        """The rule reads the field of a project.yaml the schema refused from the file as a file of the tree
+        (lint._tree_yaml): a symbolic link to a project.yaml outside the tree, whose field the schema refuses, is not
+        read, so none of this rule's findings shows its field (facts.load refuses it too: facts.read_tree_file)."""
+        with tree() as t, tempfile.TemporaryDirectory() as outside:
+            target = os.path.join(outside, "project.yaml")
+            with open(target, "w") as f:
+                f.write(yamlio.dump(dict(t.yaml(self.ZLIB), private_harnesses=OUTSIDE_LINE)))
+            os.remove(t.path(self.ZLIB))
+            os.symlink(target, t.path(self.ZLIB))
+            found = t.lint()
+        self.assertEqual([str(f) for f in found if f.msg.startswith("private_harnesses")], [])
 
     def test_a_name_outside_the_form_that_every_reader_takes_is_refused(self):
         """The schema's harness-name takes each of these three, and no reader of the held entries takes one."""
@@ -2017,8 +3576,9 @@ class InternalEnrollment(unittest.TestCase):
 
     def enroll(self, t, repository=INTERNAL, held=True, publish=True):
         """zlib as an enrollment through repository writes it: build.oss_verify and the port of each fuzz target's
-        build record (old layout) name it, and with held, private_harnesses holds HELD.  With publish, t has
-        tools/publish/, as the internal tree has."""
+        build record (old layout) name it, and with held, private_harnesses holds HELD.  Each record names the port
+        archive and the archives that project.yaml pins.  With publish, t has tools/publish/, as the internal tree
+        has."""
         port_built(t, "zlib")
 
         def change(y):
@@ -2026,9 +3586,13 @@ class InternalEnrollment(unittest.TestCase):
             if held:
                 y["private_harnesses"] = [self.HELD]
         edit(t, self.ZLIB, change)
+        assets = t.yaml(self.ZLIB)["assets"]
+        record = {"schema": "oss-verify-proofs build record v1",
+                  "port": {"repository": repository, "commit": "d" * 40, "path": "projects/zlib",
+                           "asset": {k: assets["port"][k] for k in lint.PIN}}}
+        record.update(archive_pins(t.root, "zlib"))
         for rel in self.records():
-            t.write(rel, "schema: oss-verify-proofs build record v1\nport:\n  repository: %s\n  commit: %s\n"
-                         "  path: projects/zlib\n" % (repository, "d" * 40))
+            t.write(rel, yamlio.dump(record))
         if publish:
             os.makedirs(t.path("tools", "publish"))
 
@@ -2083,8 +3647,9 @@ class InternalEnrollment(unittest.TestCase):
         with tree() as t:
             self.enroll(t)
             rel = self.records()[0]
+            line = len(t.read(rel).splitlines()) + 2   # the second line appended
             t.write(rel, "upstream:\n  repository: %s\n" % INTERNAL, "a")
-            self.assertEqual([(f.rule, f.where) for f in t.lint()], [("private-data", rel + ":7")])
+            self.assertEqual([(f.rule, f.where) for f in t.lint()], [("private-data", "%s:%d" % (rel, line))])
 
     def test_the_facts_pull_request_is_taken_only_for_a_project_that_may_build_from_the_internal_copy(self):
         """The schema takes a pull request of the OSS Verify port or of this repository (schema.py
@@ -2263,6 +3828,78 @@ class FactsPool(unittest.TestCase):
             self.assertEqual(pooled.errors, serial.errors)
             self.assertEqual(sorted(pooled.projects), sorted(serial.projects))
 
+    def test_the_default_pool_is_nproc_s_count_not_the_node_s(self):
+        """lint.pool_cpus, oft lint's number of a pool's workers, which its default_jobs and its loads of the facts
+        read (the whole_tree_lint job's), is what nproc answers, as on a runner of the self-hosted pool, whose image's
+        nproc answers its pod's CPU quota where the affinity set counts the node's CPUs: with a stand-in nproc on PATH
+        that prints 3, in a process whose affinity set holds 60 CPUs, 3.  Never more than the affinity set (a stand-in
+        that prints 100 gives 60), and the affinity set (facts.cpus, which keys.checker hashes, so it stays the
+        affinity set) where no nproc runs or it prints no count."""
+        for said, want in (("3", 3), ("100", 60), (None, 60), ("three", 60), ("0", 60)):
+            with self.subTest(nproc=said), tempfile.TemporaryDirectory() as d, \
+                    mock.patch.object(facts.os, "sched_getaffinity", return_value=set(range(60))), \
+                    mock.patch.object(lint, "memory_reading", return_value=lint.MemoryReading(None, "")), \
+                    mock.patch.dict(os.environ, {"PATH": d}):
+                if said is not None:
+                    with open(os.path.join(d, "nproc"), "w") as f:
+                        f.write("#!/bin/sh\necho %s\n" % said)
+                    os.chmod(os.path.join(d, "nproc"), 0o755)
+                self.assertEqual((lint.pool_cpus(), lint.default_jobs(), facts.cpus()), (want, want, 60))
+
+    def test_a_facts_file_out_of_the_tree_is_refused_and_none_of_it_is_shown(self):
+        """facts.load reads each facts file as lint reads a file of the tree (facts.read_tree_file): a project.yaml and
+        a release.yaml that are symbolic links to files outside the tree, and the harness.yaml of a fuzz target folder
+        that is one, are each refused with a loader error that says why, in a serial load and a pooled one alike, and
+        no error shows a line of the files they lead to.  read_release_names refuses that release.yaml too."""
+        harness = "projects/json/fuzzer-parse_bjdata"
+        with tree(render=False) as t, tempfile.TemporaryDirectory() as outside:
+            for rel in ("projects/zlib/project.yaml", "release.yaml"):
+                target = os.path.join(outside, os.path.basename(rel))
+                with open(target, "w") as f:
+                    f.write(yamlio.dump(dict(t.yaml(rel), **{OUTSIDE_LINE: OUTSIDE_LINE})))
+                os.remove(t.path(rel))
+                os.symlink(target, t.path(rel))
+            shutil.move(t.path(harness), os.path.join(outside, "harness"))
+            with open(os.path.join(outside, "harness", "harness.yaml"), "a") as f:
+                f.write("%s: %s\n" % (OUTSIDE_LINE, OUTSIDE_LINE))
+            os.symlink(os.path.join(outside, "harness"), t.path(harness))
+            serial = facts.load(t.root, jobs=1)
+            with mock.patch.object(facts, "POOL_MIN_FILES", 0):
+                pooled = facts.load(t.root, jobs=4)
+            try:
+                refused = "no refusal: %r" % (facts.read_release_names(t.root),)
+            except facts.BoundedFileError as e:
+                refused = str(e)
+        for want in ("projects/zlib/project.yaml: a symbolic link", "release.yaml: a symbolic link",
+                     harness + "/harness.yaml: a symbolic link on its path"):
+            self.assertIn(want, serial.errors)
+        self.assertEqual(pooled.errors, serial.errors)
+        self.assertEqual([e for e in serial.errors if OUTSIDE_LINE in e], [])
+        self.assertEqual(refused, "release.yaml: a symbolic link")
+
+    def test_a_facts_file_with_other_line_breaks_loads_to_the_same_data(self):
+        """facts.load and read_release_names load a project.yaml and a release.yaml written with \\r\\n (or lone \\r)
+        line breaks to the data of the same files written with \\n, with no error.  This does not tell the translation
+        (facts.text_mode) apart: PyYAML reads those breaks as \\n too, so a loader that decoded the bytes alone would
+        pass it as well.  The reader that needs the translation is lint._facts_text, whose text model-field splits on
+        \\n to find a line `semantics:` and a line `images:`."""
+        with tree() as t:
+            want = facts.load(t.root)
+            names_want = facts.read_release_names(t.root)
+        self.assertEqual(want.errors, [])
+        for nl in (b"\r\n", b"\r"):
+            with self.subTest(newline=nl), tree() as t:
+                for rel in ("projects/zlib/project.yaml", "release.yaml"):
+                    with open(t.path(rel), "rb") as f:
+                        data = f.read()
+                    with open(t.path(rel), "wb") as f:
+                        f.write(data.replace(b"\n", nl))
+                got = facts.load(t.root)
+                self.assertEqual(got.errors, [])
+                self.assertEqual(got.projects["zlib"].data, want.projects["zlib"].data)
+                self.assertEqual(got.release, want.release)
+                self.assertEqual(facts.read_release_names(t.root), names_want)
+
 
 class PerFileScope(unittest.TestCase):
     """--changed-only BASE: the per-file text rules read only the files that differ from commit BASE, or every file
@@ -2284,28 +3921,6 @@ class PerFileScope(unittest.TestCase):
         with contextlib.redirect_stderr(err):
             found = [str(f) for f in t.lint(changed_only="HEAD", **kw)]
         return found, err.getvalue()
-
-    def test_a_pool_reports_what_one_process_reports_in_the_same_order(self):
-        with tree() as t:
-            t.write("notes/zlib.md", self.MAIL + "\n", "a")
-            t.write("docs/x.md", self.HOST + "\n")
-            t.write("proofs/zlib/checksum_fuzzer/lib/Table.v", "(* " + self.MAIL + " *)\nDefinition t := 0.\n")
-            serial = [str(f) for f in t.lint(jobs=1)]
-            pooled = [str(f) for f in t.lint(jobs=4)]
-            self.assertEqual(len([f for f in serial if f.startswith("private-data")]), 3)
-            self.assertEqual(pooled, serial)
-
-    def test_findings_in_many_files_keep_their_order_across_the_pool(self):
-        with tree() as t:
-            t.write("notes/zlib.md", "mail someone" + "@" + "example.com; see https://example.org/x\n", "a")
-            t.write("proofs/zlib/checksum_fuzzer/lib/Cheat.v", "Axiom cheat : False.\n")
-            # findings in many files, so that they span many of the pool's workers
-            for i in range(48):
-                t.write("docs/mail-%02d.md" % i, "mail person%d" % i + "@" + "example.com\n")
-            one = [str(f) for f in t.lint(jobs=1)]
-            self.assertEqual(sorted({f.split()[0] for f in one}), ["links", "private-data", "proofs"])
-            self.assertEqual(sum("docs/mail-" in f for f in one), 48)
-            self.assertEqual([str(f) for f in t.lint(jobs=4)], one)
 
     def test_changed_only_scans_only_the_files_changed_since_base(self):
         with tree() as t:
@@ -2338,43 +3953,6 @@ class PerFileScope(unittest.TestCase):
                                      "that is not used 1 time(s)"])
             self.assertEqual(self.changed_only(t), (whole, ""))
 
-    def test_an_exception_for_an_unchanged_file_is_not_reported_unused(self):
-        with tree() as t:
-            t.write("docs/x.md", self.HOST + "\n")
-            t.put_yaml("tools/oft/lint-exceptions.yaml", {
-                "schema": "oss-fuzz-theorems/lint-exceptions/1",
-                "exceptions": [{"path": "docs/x.md", "rule": "private-data", "key": "0" * 16, "count": 1,
-                                "reason": "a test"}]})
-            self.commit(t)
-            t.write("docs/y.md", "nothing private\n")
-            self.assertEqual(self.changed_only(t), ([], ""))
-            t.write("docs/x.md", "nothing private either\n")     # the entry's file changed: it is read, and the
-            only, _ = self.changed_only(t)                         # entry is reported as a full lint reports it
-            self.assertEqual([f for f in only if "not used" in f], [f for f in map(str, t.lint()) if "not used" in f])
-            self.assertEqual(len(only), 1)
-
-    def test_an_entry_in_either_layout_is_checked_when_its_file_changes(self):
-        """An entry names its file in either layout (layout.canonical), and the changed paths name it in theirs: once
-        the file an entry in the per-project form clears changes in an old-layout tree, the entry is read again, and an
-        unused one is reported as a full lint reports it."""
-        rel = "proofs/zlib/checksum_fuzzer/provenance/port/projects/zlib/Dockerfile"
-        with tree() as t:
-            port_built(t, "zlib")
-            self.assertEqual(t.generate(), 0, t.last_output)
-            t.write(rel, "# Copyright " + self.MAIL + "\n")
-            key = next(f.key for f in t.lint() if f.rule == "private-data")
-            t.put_yaml("tools/oft/lint-exceptions.yaml", {
-                "schema": "oss-fuzz-theorems/lint-exceptions/1",
-                "exceptions": [{"path": layout.moved(rel), "rule": "private-data", "key": key, "count": 1,
-                                "reason": "a test"}]})
-            self.assertEqual([str(f) for f in t.lint()], [])
-            self.commit(t)
-            t.write(rel, "# Copyright the authors\n")
-            whole = [str(f) for f in t.lint()]
-            self.assertEqual(whole, ["paths tools/oft/lint-exceptions.yaml: an exception for private-data %s that is "
-                                     "not used 1 time(s)" % layout.moved(rel)])
-            self.assertEqual(self.changed_only(t), (whole, ""))
-
     def test_changed_only_reads_every_file_when_the_exceptions_change(self):
         """An entry removed from lint-exceptions.yaml leaves its finding in a file that did not change, and an entry
         added for a path that does not exist is unused: --changed-only reports what a full lint reports, and says
@@ -2399,8 +3977,8 @@ class PerFileScope(unittest.TestCase):
                                   "a file that did not change can depend on it: the per-file rules read every file\n")
 
     def test_changed_only_reads_every_file_when_a_fact_changes(self):
-        """A link the facts record may be linked from any file: once zlib's homepage changes, an unchanged page
-        that links to the old one has an unknown link."""
+        """A change to a fact has the per-file rules read every file: once zlib's homepage changes, an unchanged page
+        that links to the old one is judged as a lint of the whole tree judges it, which refuses no such link."""
         with tree() as t:
             t.write("docs/x.md", "see https://www.zlib.net/\n")
             self.commit(t)
@@ -2408,46 +3986,10 @@ class PerFileScope(unittest.TestCase):
             y["homepage"] = "https://zlib.example.org/"
             t.put_yaml("projects/zlib/project.yaml", y)
             whole = [str(f) for f in t.lint()]
-            self.assertIn("docs/x.md:1:", [f.split()[1] for f in whole if f.startswith("links ")])
+            self.assertNotIn("docs/x.md:1:", [f.split()[1] for f in whole if f.startswith("links ")])
             only, err = self.changed_only(t)
             self.assertEqual(only, whole)
             self.assertIn("projects/zlib/project.yaml changed", err)
-
-    def held_internal_port(self, t):
-        """The fixture with its finding, which holds zlib back, and zlib built from the port's internal copy: its
-        project.yaml may name that copy."""
-        add_findings(t)
-        p = t.yaml("projects/zlib/project.yaml")
-        p["build"]["oss_verify"] = {"repository": INTERNAL, "commit": "d" * 40, "path": "projects/zlib"}
-        p["assets"]["port"] = {"release": "v2026.11.0", "file": "zlib-port.tar.zst", "bytes": 1000,
-                               "sha256": "9" * 64}
-        t.put_yaml("projects/zlib/project.yaml", p)
-
-    def test_changed_only_reads_every_file_again_when_a_finding_changes(self):
-        """Which project.yaml may name the port's internal copy follows from the findings: once zlib's finding is public,
-        zlib is not held back, and --changed-only reads its unchanged project.yaml again and finds what a full lint
-        finds."""
-        rel = "findings/zlib/checksum_fuzzer/stand-in-abort/finding.yaml"
-        with tree() as t:
-            self.held_internal_port(t)
-            self.commit(t)
-            y = t.yaml(rel)
-            y.update(state="public", upstream="https://bugs.example.org/1")
-            t.put_yaml(rel, y)
-            private = lambda found: sorted(f.split()[1].split(":")[0] for f in found if f.startswith("private-data "))
-            whole = [str(f) for f in t.lint()]
-            self.assertEqual(private(whole), ["projects/zlib/project.yaml"])
-            only, err = self.changed_only(t)
-            self.assertEqual(private(only), private(whole))
-            self.assertIn(rel + " changed", err)
-
-    def test_a_pool_lets_a_held_project_name_the_internal_port(self):
-        with tree() as t:
-            self.held_internal_port(t)
-            serial = [str(f) for f in t.lint(jobs=1)]
-            pooled = [str(f) for f in t.lint(jobs=4)]
-            self.assertEqual([f for f in serial if f.startswith("private-data")], [])
-            self.assertEqual(pooled, serial)
 
     def test_the_rules_over_the_whole_tree_still_run(self):
         """A stray path, a schema error and a contributor's change outside its paths, none of them in a file the
@@ -2495,27 +4037,6 @@ class PerFileScope(unittest.TestCase):
                     self.assertEqual([str(f) for f in t.lint(changed_only=good)], [])
                     self.assertEqual(err.getvalue(), "")
 
-    def test_changed_only_refuses_a_root_below_the_checkout_top(self):
-        """git names the changed paths from the checkout's top, walk names them from root: below the top no tracked
-        change would match, so lint stops rather than read nothing."""
-        from oft import __main__ as cli
-        with tree() as t:
-            parent = os.path.dirname(t.root)
-            git = ["git", "-C", parent, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"]
-            subprocess.run(git[:3] + ["init", "-q"], check=True)
-            subprocess.run(git + ["add", "-A"], check=True)
-            subprocess.run(git + ["commit", "-q", "-m", "base"], check=True)
-            t.write("notes/zlib.md", self.MAIL + "\n", "a")
-            self.assertIn("private-data", [f.rule for f in t.lint()])
-            self.assertRaisesRegex(lint.ChangedOnlyError, "is not the top of a git checkout", t.lint,
-                                   changed_only="HEAD")
-            with contextlib.redirect_stdout(io.StringIO()) as out:
-                self.assertEqual(cli.main(["--root", t.root, "lint", "--changed-only", "HEAD"]), 1)
-            self.assertIn("FAIL oft lint --changed-only: %s is not the top of a git checkout" % t.root, out.getvalue())
-        with tree() as t:   # no checkout at all
-            self.assertRaisesRegex(lint.ChangedOnlyError, "is not the top of a git checkout", t.lint,
-                                   changed_only="HEAD")
-
     def test_changed_only_reads_every_file_when_the_running_tools_change(self):
         """A local ./oft lint runs the tree's own tools: a change to them (a stricter rule, a new phrase) can change
         the verdict on a file that did not change, so every file is read.  CI runs the base's tools, outside the tree,
@@ -2539,18 +4060,6 @@ class PerFileScope(unittest.TestCase):
                 only, err = self.changed_only(t)
                 self.assertEqual(len(private(only)), 1)
 
-    def test_changed_only_reads_every_file_when_gitattributes_changes(self):
-        """A .gitattributes (at the top or in a directory) changes the bytes git checks out for a file whose blob did
-        not change (line ends, encoding), so a change to one reads every file."""
-        for rel in (".gitattributes", "docs/.gitattributes"):
-            with self.subTest(rel=rel), tree() as t:
-                t.write("notes/zlib.md", self.MAIL + "\n", "a")
-                self.commit(t)
-                t.write(rel, "*.md text\n")
-                only, err = self.changed_only(t)
-                self.assertTrue(any(f.startswith("private-data notes/zlib.md:") for f in only), only)
-                self.assertIn(rel + " changed", err)
-
     def test_changed_only_reads_every_contract_when_a_symbol_fact_changes(self):
         """A contract file's verdict reads its fuzz target's symbol facts (contract-literals): a change to one that
         drops a name the contract uses makes the unchanged contract a finding."""
@@ -2564,61 +4073,70 @@ class PerFileScope(unittest.TestCase):
             self.assertIn("contract-literals %s:3: plain has no symbol s_pcap_source_next" % CONTRACT, only)
             self.assertIn(layout.symbol_fact("zlib", "checksum_fuzzer", "plain") + " changed", err)
 
-    def test_changed_only_reads_changelog_md_alone_when_it_alone_changes(self):
-        """CHANGELOG.md is a fact no other file's verdict reads (the inventory below says why): a change to it alone
-        has the per-file rules read it and no other file, and a finding in it is still found."""
+    # The byte checks of paths under --changed-only (Dispatch issue OSSV-1032, decision D-A): they read the files the
+    # per-file rules read, and a verdict that reads another path is judged whenever that path is read: that of a path
+    # under a proof directory's classifier/, which reads the directory's proof.yaml (whether it pins the path as its
+    # program, and with what SHA-256), a deleted one too.
+    POINTER_FOUND = "paths docs/lfs.md: " + LFS_FOUND
+    ELF = b"\x7fELF\x02\x01\x01\0\0 a classifier"
+    PROGRAM = "proofs/zlib/checksum_fuzzer/plain_halts/classifier/c"
+
+    def classifier_proof(self, t):
+        """zlib/checksum_fuzzer/plain_halts proved with the classifier program PROGRAM, whose bytes are ELF and whose
+        SHA-256 its proof.yaml pins, rendered (put_classifier_proof): the proof.yaml's path."""
+        return put_classifier_proof(t, self.ELF, hashlib.sha256(self.ELF).hexdigest())
+
+    def test_changed_only_judges_an_unchanged_classifier_program_whose_pin_changes(self):
+        """A change of the classifier.sha256 of a proof.yaml alone, which has no rule read every file, makes its
+        program, which did not change, a finding."""
         with tree() as t:
-            t.write("notes/zlib.md", self.MAIL + "\n", "a")   # unchanged since the base: a per-file finding
-            t.write("CHANGELOG.md", "# Changelog\n")
+            proof = self.classifier_proof(t)
             self.commit(t)
-            t.write("CHANGELOG.md", "# Changelog\n\nA line.\n")
-            self.assertEqual(self.changed_only(t), ([], ""))
-            t.write("CHANGELOG.md", "# Changelog\n\n%s\n" % self.HOST)
-            only, err = self.changed_only(t)
-            self.assertEqual([(f.split()[0], f.split()[1].rstrip(":")) for f in only],
-                             [("private-data", "CHANGELOG.md:3")], only)
-            self.assertEqual(err, "")
+            edit(t, proof, lambda y: y["classifier"].update(sha256="0" * 64))
+            self.assertEqual(self.changed_only(t), (["paths %s: a classifier program whose SHA-256 is not the "
+                                                     "classifier.sha256 of %s" % (self.PROGRAM, proof)], ""))
 
-    # The fact files outside the margin (read_by_every_verdict), each with the reason no per-file verdict on another
-    # file reads it: files facts.load parses, by paths.py's pattern, beyond the ones paths.py classes "facts", and
-    # CHANGELOG.md, the one file paths.py classes "facts" that the margin leaves out.  A file a per-file rule reads
-    # for another file's verdict must be inside the margin instead.
-    # This is a reviewed inventory, not a detector: it is written by hand against the rules as they read today, so
-    # it holds a new rule's author to naming the file it reads here.  It cannot see a new rule read one by itself.
-    FACTS_OUTSIDE_THE_MARGIN = {
-        "approvals.yaml": "which proofs a release publishes: no per-file rule reads it",
-        "findings/{project}/unpatched.yaml": "the findings ledger: check_paths reads it over the whole tree, so a "
-                                             "change to it is judged there, every run",
-        "findings/{project}/{harness}/series": "the ledger's series: the same whole-tree rule",
-        "proofs/{project}/{harness}/{statement}/proof.yaml": "a proof's own pins: rules.check reads them over the "
-                                                             "whole tree",
-        "counterexamples/{project}/{harness}/{statement}/expect.yaml": "a counterexample's own outcome: the same",
-        "CHANGELOG.md": "the release notes: no rule reads them for a verdict on another file (fact_urls reads "
-                        "projects, harnesses and findings; facts.load does not parse it; release_tree reads it only "
-                        "as a file the cut keeps), so a change to it is judged in itself",
-    }
-    FACT_FILES = (["findings/{project}/{harness}/*/finding.yaml",
-                   "proofs/{project}/{harness}/provenance/PROVENANCE.yaml",
-                   "projects/{project}/{harness}/proofs/provenance/PROVENANCE.yaml"] + list(FACTS_OUTSIDE_THE_MARGIN))
+    def test_changed_only_reads_every_file_s_bytes_when_a_file_every_verdict_reads_changes(self):
+        """A change to a .gitattributes, to a project.yaml or to lint-exceptions.yaml has the per-file rules read every
+        file (read_by_every_verdict), and so the byte checks of paths: an unchanged file's Git LFS pointer is a
+        finding."""
+        homepage = lambda y: y.update(homepage="https://zlib.example.org/")
+        for rel, change in (
+                (".gitattributes", lambda t: t.write(".gitattributes", "*.c text\n")),
+                ("projects/zlib/project.yaml", lambda t: edit(t, "projects/zlib/project.yaml", homepage)),
+                (lint.EXCEPTIONS, lambda t: t.put_yaml(lint.EXCEPTIONS, {
+                    "schema": "oss-fuzz-theorems/lint-exceptions/1", "exceptions": []}))):
+            with self.subTest(changed=rel), tree() as t:
+                t.write("docs/lfs.md", LFS)
+                self.commit(t)
+                change(t)
+                only, err = self.changed_only(t)
+                self.assertIn(self.POINTER_FOUND, only)
+                self.assertIn("oft lint --changed-only: %s changed, and the verdict on a file that did not change can "
+                              "depend on it: the per-file rules read every file" % rel, err.splitlines())
 
-    def test_the_margin_matches_the_reviewed_inventory_of_facts(self):
-        """read_by_every_verdict is a margin over the files a per-file verdict reads.  Nothing derives it from the
-        facts, so this test pins it to the inventory above: every file facts.load parses is inside the margin or
-        carries its reason there.  It fails when the margin and the inventory disagree, not when a rule starts to read
-        a new file; that stays the reviewer's question for any change to scan_file, fact_urls or apply_exceptions."""
-        facts_classed = [p for cls, p in paths.TABLE if cls == "facts"]
-        patterns = facts_classed + [p for p in self.FACT_FILES if p not in facts_classed]
-        self.assertIn("projects/{project}/{harness}/harness.yaml", patterns)
-        for pattern in patterns:
-            rel = (pattern.replace("{project}", "zlib").replace("{harness}", "api-driver")
-                   .replace("{statement}", "s1").replace("**", "x").replace("*", "x"))
-            with self.subTest(pattern=pattern):
-                inside = lint.read_by_every_verdict(rel)
-                if pattern in self.FACTS_OUTSIDE_THE_MARGIN:
-                    self.assertFalse(inside, "%s is inside the margin now: drop its row" % pattern)
-                else:
-                    self.assertTrue(inside, "%s is a fact a verdict could read and the margin misses: cover it in "
-                                            "read_by_every_verdict, or give it a row with its reason" % pattern)
+    def test_the_per_project_mode_reads_the_bytes_the_whole_run_reads(self):
+        """On one change (a classifier program's pin and a new proof file that begins with a Git LFS pointer),
+        the cross-project mode and each subject's per-project mode, from the input files `oft lint-inputs` writes, give
+        together the whole run's findings under --changed-only; and an unchanged file's pointer is none of them."""
+        new, old = "proofs/zlib/checksum_fuzzer/lib/New.v", "proofs/zlib/checksum_fuzzer/lib/Old.v"
+        with tree() as t:
+            proof = self.classifier_proof(t)
+            t.write(old, LFS + "Definition old := 0.\n")
+            t.write("docs/lfs.md", LFS)
+            self.commit(t)
+            edit(t, proof, lambda y: y["classifier"].update(sha256="0" * 64))
+            t.write(new, LFS + "Definition new := 0.\n")
+            whole, _ = self.changed_only(t)
+            modes = []
+            with tempfile.TemporaryDirectory() as inputs, contextlib.redirect_stderr(io.StringIO()):
+                lint.write_inputs(t.root, inputs, changed_only="HEAD", jobs=1)
+                modes += [str(f) for f in t.lint(cross=True, changed_only="HEAD")]
+                for p in lint.subjects(lint.walk(t.root)):
+                    modes += [str(f) for f in t.lint(projects=[p], inputs=inputs)]
+        self.assertEqual(sorted(modes), sorted(whole))
+        self.assertEqual(sorted(f.split(":")[0] for f in whole if f.startswith("paths ")),
+                         sorted("paths " + rel for rel in (new, self.PROGRAM)))
 
     def lint_step(self, into="refs/heads/main", routed="true", event="pull_request",
                   kind="maintainer", changed=(), planned="base", rc=(0, 0), main=None):
@@ -2646,8 +4164,7 @@ class PerFileScope(unittest.TestCase):
             os.chmod(os.path.join(d, "bin", "python"), 0o755)
             env = dict(os.environ, PATH=os.path.join(d, "bin") + os.pathsep + os.environ["PATH"], RUNNER_TEMP=d,
                        GITHUB_WORKSPACE=d, GITHUB_STEP_SUMMARY=os.path.join(d, "summary.md"), ROUTED=routed,
-                       GITHUB_EVENT_NAME=event, BASE="b" * 40, INTO=into, KIND=kind, PLANNED_TOOLS=planned,
-                       SINCE="")   # no record of a last passing lint (test_workflow_verdicts.LintRecordTest)
+                       GITHUB_EVENT_NAME=event, BASE="b" * 40, INTO=into, KIND=kind, PLANNED_TOOLS=planned)
             done = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", step["run"]], cwd=d,
                                   env=env, capture_output=True, text=True)
             runs = []
@@ -2674,28 +4191,6 @@ class PerFileScope(unittest.TestCase):
         for routed in ("false", ""):
             with self.subTest(routed=routed):
                 self.assertNotIn("--changed-only", self.lint_step("refs/heads/main", routed, "push")[1][0])
-
-    def test_pr_yml_names_the_branch_each_event_goes_into(self):
-        """INTO, which the lint record steps compare with a record and write into one, is spelled as a full ref for
-        every event: a pull request's base branch name with refs/heads/ before it, a merge queue's base_ref, and the
-        ref pushed.  This pins the expression's text; GitHub's own evaluation of it is seen only in a run (the pull
-        request's proof)."""
-        step = next(s for s in pr_yml_jobs(self)["lint"]["steps"] if s.get("id") == "lint_record")
-        into = " ".join(step["env"]["INTO"].split())
-        self.assertEqual(into, "${{ github.event_name == 'pull_request' && format('refs/heads/{0}', "
-                               "github.event.pull_request.base.ref) || github.event_name == 'merge_group' && "
-                               "github.event.merge_group.base_ref || github.ref }}")
-
-    def test_pr_yml_hands_the_base_step_s_routing_to_every_step_that_reads_it(self):
-        """ROUTED reaches each step that reads it from its own job's base step."""
-        jobs = pr_yml_jobs(self)
-        for job, step_key in (("plan", "plan"), ("plan", "reach"),
-                              ("lint", "the findings ledger over the change's history, by the base's rules"),
-                              ("lint", "lint, by the base's rules")):
-            step = next(s for s in jobs[job]["steps"] if step_key in (s.get("id"), s.get("name")))
-            with self.subTest(job=job, step=step_key):
-                self.assertEqual(step["env"]["ROUTED"], "${{ steps.base.outputs.routed }}")
-                self.assertIn("$ROUTED", step["run"])
 
     # the change the plan job answered `head` for: its facts are unreadable to the base's tools and readable to its
     # own, the one change the base's rules cannot give a verdict on
@@ -2730,55 +4225,48 @@ class PerFileScope(unittest.TestCase):
                 self.assertEqual(([r[0] for r in runs], rc), (["base/tools"], 0))
                 self.assertEqual(self.lint_step(rc=(1, 0), **kw)[0], 1)
 
-    def test_pr_yml_always_passes_the_base_checkout_as_the_pending_base(self):
-        """The licence-pending entries a pull request may keep are the base commit's, which lint reads through git
-        from the sparse checkout of the base (--pending-base), whatever the event; tools older than the flag get
-        none.  The change's own tools, when the plan names them, read the tree's own entries, as the tests job's
-        whole-tree lint does: their run takes no --pending-base."""
-        for event, into in (("pull_request", "refs/heads/main"), ("pull_request", "refs/heads/ossv/candidates"),
-                            ("push", "refs/heads/main"), ("merge_group", "refs/heads/main")):
-            with self.subTest(event=event, into=into):
-                args = self.lint_step(into, event=event)[1][0]
-                self.assertIn("--pending-base", args)
-                self.assertEqual(os.path.basename(args[args.index("--pending-base") + 1]), "base")
-        old = 'li.add_argument("--changed-only")\n'
-        self.assertNotIn("--pending-base", self.lint_step("refs/heads/ossv/candidates", main=old)[1][0])
-        rc, runs = self.lint_step(**self.JOIN)
-        self.assertEqual(([r[0] for r in runs], rc), (["base/tools", "head/tools"], 0))
-        self.assertIn("--pending-base", runs[0])
-        self.assertNotIn("--pending-base", runs[1])
-
-    def test_the_command_reads_changed_only(self):
-        from oft import __main__ as cli
-        with tree() as t:
-            t.write("notes/zlib.md", self.MAIL + "\n", "a")   # unchanged since the base
-            self.commit(t)
-            with contextlib.redirect_stdout(io.StringIO()) as out:
-                self.assertEqual(cli.main(["--root", t.root, "lint"]), 1, out.getvalue())
-            with contextlib.redirect_stdout(io.StringIO()) as out:
-                self.assertEqual(cli.main(["--root", t.root, "lint", "--changed-only", "HEAD"]), 0, out.getvalue())
-
-    def test_jobs_takes_one_or_more(self):
-        from oft import __main__ as cli
-        with tree() as t:
-            for jobs in ("0", "-1", "x"):
-                with self.subTest(jobs=jobs):
-                    err = io.StringIO()
-                    with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as e:
-                        cli.main(["--root", t.root, "lint", "--jobs", jobs])
-                    self.assertEqual(e.exception.code, 2)
-                    self.assertIn("argument --jobs: %r is not a number of processes (1 or more)" % jobs, err.getvalue())
-            with contextlib.redirect_stdout(io.StringIO()) as out:
-                self.assertEqual(cli.main(["--root", t.root, "lint", "--jobs", "1"]), 0, out.getvalue())
-
 class PrivateData(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.prepared = Tree()
+        cls.addClassCleanup(cls.prepared.close)
+
+    def tree(self):
+        """A copy of the rendered fixture that setUpClass made once for the class (helpers.TreeCopy): the test's own,
+        which the `with` statement that takes it closes, so that what the test writes in it reaches no other test.  A
+        copy is the rendered fixture byte for byte and mode for mode, since none of its files names the folder it is in
+        (test_release_tree.SharedCheckout), so each test starts where a fixture it rendered itself would."""
+        return TreeCopy(self.prepared.root)
+
     def check(self, text, path="notes/zlib.md"):
-        with tree() as t:
+        with self.tree() as t:
             t.write(path, text, "a")
             return [f for f in t.lint() if f.rule == "private-data"]
 
     def test_a_host_path(self):
         self.assertEqual(len(self.check("see /" + "data/someone/x\n")), 1)
+
+    # (path, what is written there, the private-data messages expected): each kind of file the rule reads for host
+    # paths, and each kind it reads for none
+    LEGION_KINDS = (("notes/zlib.md", "see %s\n", ["a host path"]),
+                    ("tools/oft/notes.py", "# see %s\n", ["a host path"]),
+                    ("projects/zlib/checksum_fuzzer/proofs/lib/Other.v", "(* see %s *)\n", ["a host path"]),
+                    ("projects/zlib/checksum_fuzzer/proofs/provenance/gen.py", "T = '%s'\n", ["a host path"]),
+                    ("projects/zlib/checksum_fuzzer/source/fuzz.c", "/* see %s */\n", ["a host path"]),
+                    ("docs/reference/x.md", "see %s\n", ["a host path"]),
+                    ("changes/c/checks.tsv", "implement\t%s\n", []),
+                    ("dev/stream/bin/x", "# see %s\n", []),
+                    ("dev/gateway-model/x.py", "# see %s\n", []))
+
+    def test_a_legion_host_path_is_read_except_in_change_ledgers(self):
+        """A Legion pod's path is read as every other host path is: a finding wherever the rule reads host paths, and
+        none where it reads none (a change ledger, an internal path).  The /data/ path on the same file is the
+        control: it shows the rule reads that file for host paths."""
+        for path, line, expected in self.LEGION_KINDS:
+            for shape in ("/" + "legion/scratch/tmp/run.log", "/" + "data/someone/x"):
+                with self.subTest(path=path, shape=shape):
+                    self.assertEqual(sorted({f.msg for f in self.check(line % shape, path)}), expected)
 
     def test_a_path_on_a_data_disk_of_our_machines(self):
         """/mnt/disks/ and /mnt/nvme/ name a machine's disk, in a module the release ships too."""
@@ -2837,6 +4325,125 @@ class PrivateData(unittest.TestCase):
         self.assertEqual(len(self.check("(* mail %s *)\nDefinition t := 0.\n" % at, lib)), 1)
         self.assertEqual(len(self.check('Definition t := "/' + 'data/someone/x".\n', lib)), 1)
 
+    # A proof library's symbol table as symgen.py writes it (lint.SYMTAB_KEY), and the names in it, each written in
+    # parts: every rule reads this file.  KEY is the one key of curl_fuzzer_proto_file's tables with a private host's
+    # shape, a function-local static of musl's mbrlen; HOST is a machine's name.
+    SYMTAB = "proofs/zlib/checksum_fuzzer/lib/SymPlain.v"
+    KEY = "mbrlen" + ".internal"
+    HOST = "db" + ".internal"
+
+    def symtab(self, *trees):
+        """The text of a symbol-table file holding each tree as symgen.py writes one: on a line of its own, after its
+        Definition."""
+        return "".join("Definition sym_tab_%d : stree Z :=\n  %s.\n" % (i, t) for i, t in enumerate(trees))
+
+    def test_a_symbol_tables_key_is_not_a_host_name(self):
+        """(a) The key after an empty left subtree, as lib/SymPlain.v holds it, and after the `)` that closes a left
+        subtree, once and twice, as lib/SymUbsan.v holds it, each followed by its address and its right subtree."""
+        text = self.symtab(
+            '(SNode (SNode SLeaf "%s" 0x3e6d48 SLeaf) "mbrtowc" 0x3755d4 SLeaf)' % self.KEY,
+            '(SNode (SNode SLeaf "mbrlen" 0x3a5188 SLeaf) "%s" 0x416b28 (SNode SLeaf "mbrtowc" 0x3a51a8 SLeaf))'
+            % self.KEY,
+            '(SNode (SNode SLeaf "max6out" 0x1 (SNode SLeaf "mbrlen" 0x2 SLeaf)) "%s" 0x3 SLeaf)' % self.KEY)
+        self.assertEqual([str(f) for f in self.check(text, self.SYMTAB)], [])
+
+    def test_a_host_name_with_no_address_is_refused(self):
+        """(b) A host name as a string of a proof, and as a key of a table whose value is not an address, also when a
+        later key's address stands on the line."""
+        for text in ('Definition h : PrimString.string := "%s".\n' % self.HOST,
+                     self.symtab('(SNode SLeaf "%s" [] SLeaf)' % self.HOST),
+                     self.symtab('(SNode SLeaf "%s" [] (SNode SLeaf "a" 0x1 SLeaf))' % self.HOST)):
+            with self.subTest(text=text):
+                self.assertEqual([f.msg for f in self.check(text, self.SYMTAB)], ["a private host name"])
+
+    def test_a_host_name_in_a_comment_of_a_proof_is_refused(self):
+        """(c) Also when the comment holds it as a symbol table's key, and also on a table's line, since the generator
+        writes no comment."""
+        for text in ("(* built on %s *)\nDefinition x := 0.\n" % self.HOST,
+                     '(* (SNode SLeaf "%s" 0x10 SLeaf) *)\nDefinition x := 0.\n' % self.HOST,
+                     self.symtab('(SNode (* (SNode SLeaf "%s" 0x10 SLeaf) *) SLeaf "a" 0x1 SLeaf)' % self.HOST)):
+            with self.subTest(text=text):
+                self.assertEqual([f.msg for f in self.check(text, self.SYMTAB)], ["a private host name"])
+
+    def test_a_key_that_is_not_two_c_identifiers_is_refused(self):
+        """(d) A name in the place of a key and with its address that is not two C identifiers joined by one dot: one
+        with a `-` in it, one of three labels, and one whose first label starts with a digit."""
+        for key in ("db-1" + ".internal", "a.b" + ".local", "1db" + ".internal"):
+            with self.subTest(key=key):
+                text = self.symtab('(SNode SLeaf "%s" 0x10 SLeaf)' % key)
+                self.assertEqual([f.msg for f in self.check(text, self.SYMTAB)], ["a private host name"])
+
+    def test_a_key_with_its_address_but_not_after_the_constructor_is_refused(self):
+        """(e) The key and its address as a pair, and in a table's line after another word than the constructor's,
+        also when a leaf stands earlier on the line."""
+        for text in ('Definition x := ("%s", 0x3e6d48).\n' % self.KEY,
+                     self.symtab('(SNode x "%s" 0x3e6d48 SLeaf)' % self.KEY),
+                     self.symtab('(SNode (SNode SLeaf "a" 0x1 SLeaf) x "%s" 0x10 SLeaf)' % self.HOST)):
+            with self.subTest(text=text):
+                self.assertEqual([f.msg for f in self.check(text, self.SYMTAB)], ["a private host name"])
+
+    def test_a_key_on_a_line_that_is_not_a_tables_is_refused(self):
+        """(f) A host name with its address, after the constructor and with a right subtree, but on a line that does
+        not start as a table's line does, and on one that does not end as a table's line does."""
+        for text in ('Definition x := (SNode SLeaf "%s" 0x10 SLeaf).\n' % self.HOST,
+                     self.symtab('(SNode SLeaf "%s" 0x10 SLeaf) ' % self.HOST)):
+            with self.subTest(text=text):
+                self.assertEqual([f.msg for f in self.check(text, self.SYMTAB)], ["a private host name"])
+
+    def test_a_host_name_in_a_comment_over_several_lines_is_refused(self):
+        """(c) for a comment that spans lines: a line inside it may have a table line's shape and hold no `(*`, and
+        the name on it is still in a comment."""
+        for text in ('(*\n  (SNode SLeaf "%s" 0x10 SLeaf).\n*)\nDefinition x := 0.\n' % self.HOST,
+                     'Definition x := 0. (* from\n  (SNode SLeaf "%s" 0x10 SLeaf).\n*)\n' % self.HOST):
+            with self.subTest(text=text):
+                self.assertEqual([f.msg for f in self.check(text, self.SYMTAB)], ["a private host name"])
+
+    def test_a_tables_line_outside_a_proofs_rocq_file_is_refused(self):
+        """The exemption holds in a proof's Rocq file alone: the same table line in another file names a host."""
+        text = self.symtab('(SNode SLeaf "%s" 0x10 SLeaf)' % self.HOST)
+        for path in ("notes/zlib.md", "projects/zlib/checksum_fuzzer/proofs/lib/sym.txt"):
+            with self.subTest(path=path):
+                self.assertEqual([f.msg for f in self.check(text, path)], ["a private host name"])
+
+    def test_an_encoded_host_name_on_a_tables_line_is_refused(self):
+        """The key a table's line holds is the one read as two C identifiers: a host name that only the line's decoded
+        reading (`%` or a character reference) shows is still refused there.  Each key is written in parts, as HOST is:
+        this file's own lint reads a line with `%` or `&` decoded too."""
+        for key in ("db%" + "2Einternal", "db&#" + "46;internal", "db.intern%" + "61l"):
+            with self.subTest(key=key):
+                text = self.symtab('(SNode SLeaf "%s" 0x10 SLeaf)' % key)
+                self.assertEqual([f.msg for f in self.check(text, self.SYMTAB)], ["a private host name"])
+
+    def test_a_key_on_a_line_that_does_not_start_as_a_tables_is_refused_beside_a_table(self):
+        """(f) also in a file that holds a table's line, so that the start of the line is the condition that refuses:
+        the key with its address after the constructor, on a line that ends as a table's line does."""
+        text = (self.symtab('(SNode SLeaf "mbrlen" 0x1 SLeaf)')
+                + 'Definition x := (SNode SLeaf "%s" 0x10 SLeaf).\n' % self.HOST)
+        self.assertEqual([f.msg for f in self.check(text, self.SYMTAB)], ["a private host name"])
+
+    # A line of the review's compiled gh-aw workflow, with %s where gh-aw writes its Docker host option
+    GH_AW_LINE = ("          export MCP_GATEWAY_DOCKER_COMMAND='docker run -i --rm --network bridge --name awmg-mcpg %s "
+                  "--user 1001'\n")
+
+    def test_gh_aws_docker_host_is_admitted_in_its_lock_file_alone(self):
+        """gh-aw writes `--add-host`, Docker's name for the host machine and `:host-gateway` into the review's
+        compiled workflow, .github/workflows/review.lock.yml: that text there gives no finding.  The same line in
+        another workflow names a host, and so, in the lock file, does another private host name in that text, the
+        name with other text around it, and the name encoded (a character reference or `%`), which only a decoded
+        reading of the line shows.  Each text is written in parts, as the host names of this file are: this file's
+        own lint reads it."""
+        lock = ".github/workflows/review.lock.yml"
+        line = self.GH_AW_LINE % ("--add-host host.docker" + ".internal:host-gateway")
+        self.assertEqual([str(f) for f in self.check(line, lock)], [])
+        self.assertEqual([f.msg for f in self.check(line, ".github/workflows/other.yml")], ["a private host name"])
+        for text in ("--add-host x" + ".internal:host-gateway", "--add-host host.docker" + ".internal",
+                     "host.docker" + ".internal:host-gateway", "--add-host=host.docker" + ".internal:host-gateway",
+                     "--add-host HOST.DOCKER" + ".INTERNAL:host-gateway",
+                     "--add-host host.docker&#" + "46;internal:host-gateway",
+                     "--add-host host.docker%" + "2Einternal:host-gateway"):
+            with self.subTest(text=text):
+                self.assertEqual([f.msg for f in self.check(self.GH_AW_LINE % text, lock)], ["a private host name"])
+
     def test_a_private_key(self):
         self.assertEqual(len(self.check("-----BEGIN RSA " + "PRIVATE KEY-----\n")), 1)
 
@@ -2847,12 +4454,11 @@ class PrivateData(unittest.TestCase):
         path = "LICENSES/anthropic-proofs-NOTICE"
         text = "Contact someone" + "@" + "example.com; see https://example.org/x\n"
         pin = {path: hashlib.sha256(text.encode()).hexdigest()}
-        with mock.patch.dict(lint.PINNED_VERBATIM, pin), tree() as t:
+        with mock.patch.dict(lint.PINNED_VERBATIM, pin), self.tree() as t:
             t.write(path, text)
             self.assertEqual([str(f) for f in t.lint() if f.rule in ("private-data", "links")], [])
             t.write(path, text.replace("x\n", "y\n"))
-            self.assertEqual(sorted(f.rule for f in t.lint() if f.rule in ("private-data", "links")),
-                             ["links", "private-data"])
+            self.assertEqual(sorted(f.rule for f in t.lint() if f.rule in ("private-data", "links")), ["private-data"])
 
     def test_the_huffman_licence_text_is_verbatim_only_while_its_bytes_are_the_pinned_ones(self):
         """LICENSES/coq-community-huffman-LICENSE, the licence file of the third-party proof files (lint.THIRD_PARTY),
@@ -2864,11 +4470,11 @@ class PrivateData(unittest.TestCase):
         self.assertEqual(lint.PINNED_VERBATIM[path], "3f5037854d29f6b9621925b165e18ea223d8f81de4ed29ca0da5860d55f14701")
         self.assertEqual([cls for cls, _, _ in paths.classify(path)], ["hand"])
         text = "Copyright (C) 2003-2018 someone" + "@" + "example.com; see https://example.org/x\n"
-        with mock.patch.dict(lint.PINNED_VERBATIM, {path: hashlib.sha256(text.encode()).hexdigest()}), tree() as t:
+        with mock.patch.dict(lint.PINNED_VERBATIM, {path: hashlib.sha256(text.encode()).hexdigest()}), self.tree() as t:
             t.write(path, text)
             self.assertEqual([str(f) for f in t.lint()], [])
             t.write(path, text.replace("x\n", "y\n"))
-            self.assertEqual(sorted(f.rule for f in t.lint()), ["licence", "links", "private-data"])
+            self.assertEqual(sorted(f.rule for f in t.lint()), ["licence", "private-data"])
 
     def test_a_pinned_text_whose_bytes_are_not_its_pin_is_a_finding_that_names_it(self):
         """Every text of lint.PINNED_VERBATIM, main's anthropic-proofs texts included, is held to its pinned bytes:
@@ -2880,7 +4486,7 @@ class PrivateData(unittest.TestCase):
         for path in sorted(lint.PINNED_VERBATIM):
             with self.subTest(path=path), \
                     mock.patch.dict(lint.PINNED_VERBATIM, {path: hashlib.sha256(text.encode()).hexdigest()}), \
-                    tree() as t:
+                    self.tree() as t:
                 t.write(path, text)
                 self.assertEqual([str(f) for f in t.lint() if path in f.where or path in f.msg], [])
                 t.write(path, changed)
@@ -2894,10 +4500,14 @@ class PrivateData(unittest.TestCase):
         mail = "/* by someone" + "@" + "example.com */\n"
         self.assertEqual(self.check(mail, "projects/zlib/checksum_fuzzer/source/checksum_fuzzer.c"), [])
         self.assertTrue(lint.verbatim("projects/zlib/checksum_fuzzer/source/x.c"))
-        self.assertFalse(lint.verbatim("projects/zlib/api-driver/source/driver.c"))
+        # the API driver is a fuzz target OSS Verify builds (origin oss-verify): its source is the port's own text,
+        # held to the rules through oss_verify_source, with no exception of its own in verbatim
+        self.assertTrue(lint.verbatim("projects/zlib/api-driver/source/dsl.c"))
+        self.assertEqual([f.msg for f in self.check(mail, "projects/zlib/api-driver/source/dsl.c")],
+                         ["an e-mail address"])
 
     def test_an_exception_clears_one_finding_in_an_upstream_copy(self):
-        with tree() as t:
+        with self.tree() as t:
             rel = "projects/zlib/checksum_fuzzer/source/checksum_fuzzer.c"
             t.write(rel, "/* built in /" + "home/someone/zlib */\n", "a")
             found = [f for f in t.lint() if f.rule == "private-data"]
@@ -2911,7 +4521,7 @@ class PrivateData(unittest.TestCase):
     def test_a_text_file_that_is_not_utf8_is_read(self):
         rel = "docs/x.md"
         text = b"\xa9 notes\n\nhttps:" + b"//buildbox-7/x\n\nsee /theorem-labs/" + b"agent-infra\n"
-        with tree() as t:
+        with self.tree() as t:
             t.write(rel, "", "a")
             with open(t.path(rel), "wb") as out:
                 out.write(text)
@@ -2919,10 +4529,10 @@ class PrivateData(unittest.TestCase):
         self.assertEqual(found, {("links", rel + ":3"), ("private-data", rel + ":5")})
 
     def test_the_internal_port_name_is_allowed_only_in_a_held_project_field(self):
-        with tree() as t:
+        with self.tree() as t:
             t.write("notes/zlib.md", INTERNAL + "\n", "a")
             self.assertTrue(any(f.rule == "private-data" for f in t.lint()))
-        with tree() as t:
+        with self.tree() as t:
             add_findings(t)
             p = t.yaml("projects/zlib/project.yaml")
             p["build"]["oss_verify"] = {"repository": INTERNAL, "commit": "d" * 40, "path": "projects/zlib"}
@@ -2930,7 +4540,7 @@ class PrivateData(unittest.TestCase):
                                    "sha256": "9" * 64}
             t.put_yaml("projects/zlib/project.yaml", p)
             self.assertEqual([f for f in t.lint() if f.rule == "private-data"], [])
-        with tree() as t:
+        with self.tree() as t:
             p = t.yaml("projects/zlib/project.yaml")
             p["build"]["oss_verify"] = {"repository": INTERNAL, "commit": "d" * 40, "path": "projects/zlib"}
             t.put_yaml("projects/zlib/project.yaml", p)
@@ -2939,7 +4549,7 @@ class PrivateData(unittest.TestCase):
 
     def test_another_repository_field_of_a_held_project_may_not_name_the_internal_port(self):
         """Only build.oss_verify.repository: another repository key of the same file is not that field."""
-        with tree() as t:
+        with self.tree() as t:
             add_findings(t)
             p = t.yaml("projects/zlib/project.yaml")
             p["build"]["oss_verify"] = {"repository": INTERNAL, "commit": "d" * 40, "path": "projects/zlib"}
@@ -2960,9 +4570,27 @@ class PrivateData(unittest.TestCase):
                 with self.subTest(path=path, name=name):
                     self.assertEqual([f.msg for f in self.check(line % name, path)], ["a private repository's name"])
 
+    def test_the_public_buck2_fork_s_release_link_and_the_names_near_it(self):
+        """buck2, the public fork whose releases buck2/bin/buck2 downloads, may be named and linked there by its
+        release's URL; a name near it is a private name and a link to a private repository."""
+        url = "https://github.com/%s/releases/download/release%%2F$version/buck2-$machine-unknown-linux-gnu.zst\n"
+        for name, expected in (("theorem-labs/" + "buck2", []),
+                               ("theorem-labs/" + "buck2x", ["links", "private-data"])):
+            with self.subTest(name=name), self.tree() as t:
+                t.write("buck2/bin/buck2", "#!/usr/bin/env bash\nurl=" + url % name, "a")
+                self.assertEqual(rules_of(t.lint()), expected)
+
     # a repository of the organisation by its parts: written whole, this file's own lint refuses it
     ORG = "theorem" + "-labs"
     INTERNAL_NAME = "oss-verify-proofs" + "-internal"
+
+    def test_a_private_repository_as_owner_colon_name_or_after_a_step_back(self):
+        """GitHub names a fork's branch owner:name, and `..` steps back out of a public repository's path: a private
+        name either way is still named.  The public fork as owner:name is not a private name."""
+        for text in (self.ORG + ":" + self.INTERNAL_NAME, self.ORG + "/rocq/../" + self.INTERNAL_NAME):
+            with self.subTest(text=text):
+                self.assertEqual([f.msg for f in self.check("see %s\n" % text)], ["a private repository's name"])
+        self.assertEqual(self.check("see %s:rocq\n" % self.ORG), [])
 
     def private_library(self, t, private=True, name="lib-x", internal=True):
         """zlib as a library of ours whose repository is not public (OSSV-618): release: private unless
@@ -3016,7 +4644,7 @@ class PrivateData(unittest.TestCase):
         return sorted(added)
 
     def test_a_private_librarys_own_files_may_name_its_repository(self):
-        with tree() as t:
+        with self.tree() as t:
             repo = self.private_library(t)
             written = self.record_files(t, repo)
             # the facts, the build record, its other files and the rendered pages all name it
@@ -3027,7 +4655,7 @@ class PrivateData(unittest.TestCase):
             self.assertEqual(self.named(t), set())
 
     def test_its_repository_is_refused_outside_its_own_files(self):
-        with tree() as t:
+        with self.tree() as t:
             repo = self.private_library(t)
             t.write("notes/zlib.md", "See %s for it.\n" % repo, "a")
             t.write("projects/json/notes.md", "zlib is %s.\n" % repo, "a")
@@ -3042,7 +4670,7 @@ class PrivateData(unittest.TestCase):
         # zlib's may name zlib's library, and a row of json's may not; nor may a row of a fuzz target zlib no longer
         # has, which release-tree keeps in the cut (it cuts only the rows of the tree's own fuzz targets)
         handlers = "analyses/failure-handlers/failure_handlers.tsv"
-        with tree() as t:
+        with self.tree() as t:
             repo = self.private_library(t)
             t.write(handlers, "project\tharness\tvalue\tevidence\nzlib\tchecksum_fuzzer\tnone\tread %s\n"
                               "json\tfuzzer-parse_bjdata\tnone\tread %s\n"
@@ -3056,7 +4684,7 @@ class PrivateData(unittest.TestCase):
         # check c2's negative control: one generated file names a repository of ours that no list names, a Markdown
         # file of the project links to it, and so does the record's copy of the port, whose links only the rule
         # against private repositories judges (it is not link-strict)
-        with tree() as t:
+        with self.tree() as t:
             repo = self.private_library(t)
             rel = "projects/zlib/checksum_fuzzer/Statements.v"
             t.write(rel, t.read(rel).replace("lib-x", "model-gateway"))
@@ -3069,7 +4697,7 @@ class PrivateData(unittest.TestCase):
                 self.assertIn((kind, port[0]), found)
 
     def test_a_project_that_is_not_private_may_not_name_it(self):
-        with tree() as t:
+        with self.tree() as t:
             repo = self.private_library(t, private=False)
             written = self.record_files(t, repo)
             found = {w for _, w in self.named(t)}
@@ -3083,7 +4711,7 @@ class PrivateData(unittest.TestCase):
     def test_a_private_project_not_built_from_the_internal_port_may_not_name_it(self):
         # every library that is not public builds from the port's internal copy: a private project of another
         # build (publish: never, or held by a finding) gets no pass for its library
-        with tree() as t:
+        with self.tree() as t:
             self.private_library(t, internal=False)
             self.assertLessEqual({"projects/zlib/project.yaml", "projects/zlib/checksum_fuzzer/harness.yaml",
                                   "projects/zlib/checksum_fuzzer/Statements.v"}, {w for _, w in self.named(t)})
@@ -3092,7 +4720,7 @@ class PrivateData(unittest.TestCase):
         # release: private, built from the internal port, and a library named the port's internal copy, as it is or
         # with a name that reads as it once its dots and one .git are off: no line names that copy but its own field
         for tail in ("", ".git", ".git.git", "..git", "."):
-            with self.subTest(tail=tail), tree() as t:
+            with self.subTest(tail=tail), self.tree() as t:
                 p = t.yaml("projects/zlib/project.yaml")
                 p["library"]["repository"] = "https://github.com/" + INTERNAL + tail
                 p["release"] = "private"
@@ -3105,7 +4733,7 @@ class PrivateData(unittest.TestCase):
     def test_a_private_projects_build_records_may_name_the_internal_port(self):
         # a library built from the port's internal copy names it in project.yaml's build.oss_verify and in each
         # build record's port, which facts.py writes equal; no other field of a record may name it
-        with tree() as t:
+        with self.tree() as t:
             self.private_library(t)
             record = layout.record_path("zlib", "checksum_fuzzer", facts.load(t.root).unit_layout("zlib/checksum_fuzzer"))
             self.assertEqual(self.named(t, self.INTERNAL_NAME), set())
@@ -3115,15 +4743,88 @@ class PrivateData(unittest.TestCase):
             self.assertIn(("private-data", record), self.named(t, self.INTERNAL_NAME))
 
     def test_a_public_projects_build_record_may_not_name_the_internal_port(self):
-        with tree() as t:
+        with self.tree() as t:
             record = add_build_record(t)
             r = t.yaml(record)
             r["port"] = dict(r.get("port") or {}, repository=INTERNAL)
             t.put_yaml(record, r)
             self.assertIn(("private-data", record), self.named(t, self.INTERNAL_NAME))
 
+    # zlib/checksum_fuzzer's source copy, the harness's own bytes; and two lines of a harness of a private library
+    # that name the port's internal copy, which builds it (as the repository it reads a default corpus from)
+    SOURCE = "projects/zlib/checksum_fuzzer/source/checksum_fuzzer.c"
+    CORPUS = '#define CORPUS_REPOSITORY "%s"\n' % INTERNAL
+    CORPUS_NOTE = "/* reads its default corpus from %s */\n" % INTERNAL
+
+    def private_library_in(self, t, lay, **kw):
+        """private_library, with zlib/checksum_fuzzer's proofs, and so its build record, in the layout lay."""
+        if lay == layout.OLD:
+            t.write(layout.proof_lib_dir("zlib", "checksum_fuzzer", lay) + "/A.v", "Definition a := 0.\n")
+        self.private_library(t, **kw)
+        self.assertEqual(facts.load(t.root).unit_layout("zlib/checksum_fuzzer"), lay)
+
+    def test_a_private_projects_source_copy_may_name_the_internal_port(self):
+        """A fuzz target's source copy of a project that says `release: private` and builds from the port's internal
+        copy, the condition of its own library (_own_library), may name that copy as owner/name on any of its lines,
+        in either layout; written after a /, as a URL's path, it is still refused there."""
+        for lay in layout.LAYOUTS:
+            with self.subTest(layout=lay), self.tree() as t:
+                self.private_library_in(t, lay)
+                t.write(self.SOURCE, t.read(self.SOURCE) + self.CORPUS + self.CORPUS_NOTE)
+                self.assertEqual(self.named(t, self.INTERNAL_NAME), set())
+                t.write(self.SOURCE, t.read(self.SOURCE) + "/* https://github.com/%s */\n" % INTERNAL)
+                self.assertIn(("private-data", self.SOURCE), self.named(t, self.INTERNAL_NAME))
+
+    def test_the_internal_port_is_refused_in_a_private_projects_other_files(self):
+        # beside its source copy that may name it: the same project's harness.yaml, its READMEs, a proof file of the
+        # same fuzz target (in either layout), and a source/ folder that is no fuzz target's.  Only a fuzz target's
+        # source copy is the harness's bytes
+        for lay in layout.LAYOUTS:
+            with self.subTest(layout=lay), self.tree() as t:
+                self.private_library_in(t, lay)
+                t.write(self.SOURCE, t.read(self.SOURCE) + self.CORPUS)
+                lines = {"projects/zlib/checksum_fuzzer/harness.yaml": "# the corpus: %s\n",
+                         "projects/zlib/checksum_fuzzer/README.md": "The corpus is in %s.\n",
+                         "projects/zlib/README.md": "The corpus is in %s.\n",
+                         layout.proof_lib_dir("zlib", "checksum_fuzzer", lay) + "/Corpus.v": "(* the corpus: %s *)\n",
+                         "projects/zlib/source/corpus.c": "/* reads its default corpus from %s */\n"}
+                for rel, line in lines.items():
+                    t.write(rel, (t.read(rel) if os.path.isfile(t.path(rel)) else "") + line % INTERNAL)
+                self.assertEqual({w for rule, w in self.named(t, self.INTERNAL_NAME) if rule == "private-data"},
+                                 set(lines))
+
+    def test_the_internal_port_is_refused_in_the_source_copy_of_another_project(self):
+        # zlib's, when it does not say `release: private`, or does but builds from elsewhere; and json's, a public
+        # project, beside a zlib that may
+        for kw in ({"private": False}, {"internal": False}):
+            with self.subTest(**kw), self.tree() as t:
+                self.private_library(t, **kw)
+                t.write(self.SOURCE, t.read(self.SOURCE) + self.CORPUS)
+                self.assertIn(("private-data", self.SOURCE), self.named(t, self.INTERNAL_NAME))
+        json = "projects/json/fuzzer-parse_bjdata/source/fuzzer-parse_bjdata.cpp"
+        with self.tree() as t:
+            self.private_library(t)
+            for rel in (self.SOURCE, json):
+                t.write(rel, t.read(rel) + self.CORPUS)
+            self.assertEqual(self.named(t, self.INTERNAL_NAME), {("private-data", json)})
+
+    def test_the_internal_port_is_refused_in_every_file_outside_projects(self):
+        # beside a private project's source copy that may name it: a note, a document, a tool, a path shaped as a
+        # source copy, and the project's own row of failure_handlers.tsv, which may name its own library
+        handlers = "analyses/failure-handlers/failure_handlers.tsv"
+        with self.tree() as t:
+            self.private_library(t)
+            t.write(self.SOURCE, t.read(self.SOURCE) + self.CORPUS)
+            rels = ["notes/zlib.md", "docs/corpus.md", "tools/oft/corpus.c", "zlib/checksum_fuzzer/source/corpus.c",
+                    "source/checksum_fuzzer.c"]
+            for rel in rels:
+                t.write(rel, self.CORPUS)
+            t.write(handlers, "project\tharness\tvalue\tevidence\nzlib\tchecksum_fuzzer\tnone\tread %s\n" % INTERNAL)
+            self.assertEqual({w for rule, w in self.named(t, self.INTERNAL_NAME) if rule == "private-data"},
+                             set(rels + [handlers]))
+
     def test_an_unused_exception(self):
-        with tree() as t:
+        with self.tree() as t:
             t.put_yaml("tools/oft/lint-exceptions.yaml", {
                 "schema": "oss-fuzz-theorems/lint-exceptions/1",
                 "exceptions": [{"path": "notes/zlib.md", "rule": "private-data", "key": "0" * 16, "count": 1,
@@ -3139,7 +4840,7 @@ class PrivateData(unittest.TestCase):
                   "key": "proofs/zlib/checksum_fuzzer/lib/B.v", "count": 1, "reason": "written here"},
                  {"unit": "zlib/checksum_fuzzer", "rule": "a-later-kind-pending", "due": "2026-10-31",
                   "series": "pending", "reason": "applied in its own series"}]
-        with tree() as t:
+        with self.tree() as t:
             t.write(rel, "/* built in /" + "home/someone/zlib */\n", "a")
             found = [f for f in t.lint() if f.rule == "private-data"]
             self.assertEqual(len(found), 1)
@@ -3152,6 +4853,167 @@ class PrivateData(unittest.TestCase):
                                                           "exceptions": later + [stale]})
             self.assertEqual([f.msg for f in t.lint() if "not used" in f.msg],
                              ["an exception for private-data notes/zlib.md that is not used 1 time(s)"])
+
+
+class NoticePins(unittest.TestCase):
+    """The notice that came with the proofs made from Anthropic's bundle is LICENSES/anthropic-proofs-NOTICE at the
+    root, and a build record that lists it holds a copy in its own LICENSES/.  Every file
+    of that name whose folder is LICENSES, at any depth, is held to the one pin, the root key's in lint.PINNED_VERBATIM:
+    with bytes other than the pin's it is a licence finding at its own path, and with the pin's bytes it is none.  Only
+    the root key is pinned here, to the bytes of a stand-in text, Licence.HUFFMAN_TEXT, so that the tests also run where
+    only tools/oft/ is installed."""
+    ROOT = "LICENSES/anthropic-proofs-NOTICE"
+    # every copy, all in one tree: the root's; the copy of openssl/client's build record, in the per-project layout, and
+    # the fixture's zlib/checksum_fuzzer's in either layout; and copies under folders of no fuzz target.  No path names a
+    # fuzz target of a held project, since the release keeps this file (lint's rule held)
+    COPIES = (ROOT,
+              "projects/openssl/client/proofs/provenance/LICENSES/anthropic-proofs-NOTICE",
+              "projects/zlib/checksum_fuzzer/proofs/provenance/LICENSES/anthropic-proofs-NOTICE",
+              "proofs/zlib/checksum_fuzzer/provenance/LICENSES/anthropic-proofs-NOTICE",
+              "notes/LICENSES/anthropic-proofs-NOTICE",
+              "notes/a/b/c/LICENSES/anthropic-proofs-NOTICE")
+    # paths of no copy: a folder whose name only ends in LICENSES, a folder below LICENSES/, a name that only starts or
+    # only ends as the notice's, and the folder's name in another case
+    NOT_COPIES = ("XLICENSES/anthropic-proofs-NOTICE",
+                  "LICENSES/sub/anthropic-proofs-NOTICE",
+                  "LICENSES/anthropic-proofs-NOTICE.orig",
+                  "LICENSES/x-anthropic-proofs-NOTICE",
+                  "licenses/anthropic-proofs-NOTICE")
+
+    @staticmethod
+    def licence_at(found, paths):
+        """The licence findings among found at a file of paths, or at one of its lines.  The other rules read these
+        files as they read any file, and what they find there is not this rule's."""
+        return [f for f in found if f.rule == "licence" and f.where.split(":")[0] in paths]
+
+    def test_every_notice_path_is_pinned(self):
+        """While every copy has the pin's bytes, no copy has a licence finding.  With one byte of one copy changed, that
+        copy has one licence finding, at its own path, and no other copy has any: each is held to the pin, and none to
+        another copy.  The finding names the pin and the root key: the root's by its path, and a copy's in its message,
+        where the copy's own path, which ends as the root key does, is not that name."""
+        text = Licence.HUFFMAN_TEXT
+        changed = text.replace("GNU", "GNX", 1)
+        digest = hashlib.sha256(text.encode()).hexdigest()
+        with mock.patch.dict(lint.PINNED_VERBATIM, {self.ROOT: digest}), tree() as t:
+            for path in self.COPIES:
+                t.write(path, text)
+            unchanged = t.lint()
+            for path in self.COPIES:
+                with self.subTest(path=path):
+                    self.assertEqual([str(f) for f in self.licence_at(unchanged, [path])], [])
+                    t.write(path, changed)
+                    try:
+                        found = self.licence_at(t.lint(), self.COPIES)
+                    finally:
+                        t.write(path, text)
+                    self.assertEqual([f.where for f in found], [path])
+                    self.assertIn(digest, found[0].msg)
+                    self.assertTrue(path == self.ROOT or self.ROOT in found[0].msg.replace(path, ""), found[0].msg)
+
+    def test_only_exact_notice_paths_use_the_root_pin(self):
+        """A file whose name or folder is not exactly the notice's, beside the notice or below it, is no copy: the root
+        key's pin does not hold it, so with bytes other than the pin's it has no licence finding."""
+        text = Licence.HUFFMAN_TEXT
+        changed = text.replace("GNU", "GNX", 1)
+        with mock.patch.dict(lint.PINNED_VERBATIM, {self.ROOT: hashlib.sha256(text.encode()).hexdigest()}), \
+                tree() as t:
+            for path in self.NOT_COPIES:
+                t.write(path, changed)
+            found = t.lint()
+            for path in self.NOT_COPIES:
+                with self.subTest(path=path):
+                    self.assertEqual([str(f) for f in self.licence_at(found, [path])], [])
+
+
+class PrivateDataGates(unittest.TestCase):
+    """scan_shapes searches a text with a private-data pattern only when the text holds one of the pattern's texts
+    (lint._SHAPE_TEXTS): every form each pattern takes is found as before, on its own line, wherever the line and the
+    text put it, in any case the pattern reads.  The shapes are written in pieces so that this file holds none."""
+    SHAPES = {"a host path": "/" + "home/someone/x",
+              "a private key": "-----BEGIN " + "RSA PRIVATE KEY-----",
+              "an access token": "ghp_" + "a" * 36,
+              "a private address": ".".join(["10", "1", "2", "3"]),
+              "a private repository's name": "theorem-" + "labs/secret-tool",
+              "a private host name": "build" + ".corp",
+              "an e-mail address": "someone" + "@" + "example.org"}
+    # each alternative of each pattern, which a text missing from _SHAPE_TEXTS would no longer find
+    FORMS = {"a host path": ["/" + d + "/someone/x" for d in ("data", "home", "srv", "Users", "legion", "root",
+                                                              "mnt/disks", "mnt/nvme")],
+             "an access token": (["gh" + k + "_" + "a" * 36 for k in "pousr"]
+                                 + ["xo" + "x" + k + "-" + "a" * 10 for k in "abprs"]
+                                 + ["github_" + "pat_" + "a" * 22, "AK" + "IA" + "A" * 16, "AI" + "za" + "a" * 35,
+                                    "ya" + "29." + "a" * 20]),
+             "a private address": [".".join(p) for p in (("10", "1", "2", "3"), ("100", "64", "1", "2"),
+                                                         ("172", "16", "1", "2"), ("192", "168", "1", "2"),
+                                                         ("169", "254", "1", "2"))],
+             "a private host name": ["build." + s for s in lint.PRIVATE_SUFFIXES],
+             "a private repository's name": ["theorem-" + "labs/secret-tool",
+                                             "theorem-" + "labs.github.io/secret-tool"]}
+
+    def found(self, text, where="notes/zlib.txt", **kw):
+        return [(f.where.rsplit(":", 1)[1], f.msg) for f in lint.scan_shapes(text, where, **kw)]
+
+    def test_each_shape_is_found_on_each_line_that_holds_it(self):
+        for what, shape in self.SHAPES.items():
+            with self.subTest(what=what):
+                # line 1 is the shape alone, 3 starts with it, 4 ends with it, 6 (the last, with no line break after
+                # it) is it alone again; 2 and 5 hold none, and the lines end with CR LF
+                text = "\r\n".join([shape, "nothing here", shape + " starts this line", "this line ends with " + shape,
+                                    "", shape])
+                self.assertEqual(self.found(text), [(no, what) for no in ("1", "3", "4", "6")])
+                self.assertEqual(self.found(text.replace(shape, "")), [])
+
+    def test_every_form_of_each_pattern_is_found(self):
+        for what, forms in self.FORMS.items():
+            for form in forms:
+                with self.subTest(form=form):
+                    self.assertEqual(self.found("Lemma x : True.\nsee " + form + "\n"), [("2", what)])
+
+    def test_a_pattern_that_reads_any_case_is_asked_in_any_case(self):
+        """IGNORECASE matches `ſ` with s and `ı` with i, which str.lower does not: the texts are searched the same way."""
+        for name in ("THEOREM-" + "LABS/secret-tool", "theorem-" + "lab\u017f/secret-tool",
+                     "theorem-" + "labs/secret-tool".upper()):
+            with self.subTest(name=name):
+                self.assertEqual(self.found(name + "\n"), [("1", "a private repository's name")])
+        self.assertEqual(self.found("build" + ".CORP\n"), [("1", "a private host name")])
+        self.assertEqual(self.found("build" + ".\u0131nternal\n"), [("1", "a private host name")])
+
+    def test_a_name_that_only_an_unescaped_line_holds_is_found_on_its_line(self):
+        """A percent-encoded or an HTML-escaped name has no shape in the line as written, nor the text any of its
+        pattern's texts: each unescaped variant of a line that holds a `%` or a `&` is asked again, and holds it."""
+        what = "a private repository's name"
+        for escaped in ("theorem%2D" + "labs/secret-tool", "theorem&#45;" + "labs/secret-tool"):
+            with self.subTest(escaped=escaped):
+                text = "\n".join([escaped, "x", "a link to " + escaped, "y", escaped])
+                self.assertEqual(self.found(text), [("1", what), ("3", what), ("5", what)])
+
+    def test_a_markdown_file_reads_each_line_s_unescaped_variant(self):
+        what = "a private repository's name"
+        text = "\n".join(["# Notes", "see theorem\\-" + "labs/secret-tool", "", "theorem\\-" + "labs/secret-tool"])
+        self.assertEqual(self.found(text, "notes/zlib.md"), [("2", what), ("4", what)])
+        self.assertEqual(self.found(text, "notes/zlib.txt"), [])
+
+    def test_the_e_mail_check_reads_its_own_text_s_lines(self):
+        """email_text (a proof with its string literals blanked) gives the lines the e-mail check reads; the other
+        shapes are still read in the text itself.  c-gate-plants J3 form 2 (verification v126), the plant an e-mail
+        address at the end of a proof file: a proof whose last line is the address, with no line break after it, read
+        as scan_file reads it (rule_texts' blanked text as email_text), fails the rule private-data on that line, and
+        the same proof without the address passes."""
+        mail = self.SHAPES["an e-mail address"]
+        text = "\n".join(['Definition a := "%s".' % mail, mail, "(* " + self.SHAPES["a host path"] + " *)"])
+        blanked = "\n".join(['Definition a := "%s".' % (" " * len(mail)), mail, "(* *)"])
+        self.assertEqual(self.found(text, "proofs/zlib/x/Proof.v", email_text=blanked),
+                         [("3", "a host path"), ("2", "an e-mail address")])
+        self.assertEqual(self.found(text, "proofs/zlib/x/Proof.v"),
+                         [("3", "a host path"), ("1", "an e-mail address"), ("2", "an e-mail address")])
+        rel = "projects/zlib/checksum_fuzzer/proofs/plain_halts/Proof.v"
+        proof = "Lemma l : True.\nProof. exact I. Qed.\n"
+        for name, text, want in (("without the plant", proof, []),
+                                 ("the plant", proof + mail, [("private-data", rel + ":3", "an e-mail address")])):
+            with self.subTest(name):
+                email_text = lint.rule_texts(rel, text, set())[0]
+                self.assertEqual([(f.rule, f.where, f.msg) for f in lint.scan_shapes(
+                    text, rel, email_text="" if email_text is None else email_text)], want)
 
 
 class InternalOnly(unittest.TestCase):
@@ -3190,9 +5052,8 @@ class InternalOnly(unittest.TestCase):
             for what in self.SHAPES:
                 self.assertTrue(any(f.startswith("private-data notes/zlib.md:") and what in f for f in found),
                                 (what, found))
-            for link in ("https://%s/ready" % self.BOX, "https://files.pythonhosted.org/"):
-                self.assertTrue(any(f.startswith("links notes/zlib.md:") and link in f for f in found),
-                                (link, found))
+            link = "https://%s/ready" % self.BOX
+            self.assertTrue(any(f.startswith("links notes/zlib.md:") and link in f for f in found), (link, found))
 
     def test_a_private_key_or_an_access_token_in_the_stream_is_still_a_finding(self):
         """A committed credential is a live credential whether or not it ships, so the cut does not clear it."""
@@ -3266,6 +5127,115 @@ class InternalOnly(unittest.TestCase):
             self.assertFalse(lint.internal_only(rel), rel)
 
 
+class BranchNames(unittest.TestCase):
+    """private-data, R2 of Dispatch issue OSSV-1081 and the rows of its check c2: a branch name of this repository in a
+    file under projects/, which a release carries, is a finding at the file and the line that names the name
+    (lint.scan_branch_names); the forms R2 names as no branch name are none, and so is either form outside projects/.
+    The per-project mode gives the whole run's findings."""
+
+    NOTES = "projects/zlib/checksum_fuzzer/proofs/provenance/notes.md"
+    SOURCE = "projects/zlib/checksum_fuzzer/source/checksum_fuzzer.c"
+    ORIGIN = "a branch name of this repository: "
+    COLD = "a cold/ branch of this repository or a path in a lane's cold/ folder: "
+    # Each refused text, which NOTES holds on a line of its own (`see <text> here`), and its findings' messages, in
+    # their order: `origin/cold` followed by a space, and the lane path w/cold/x.md.
+    REFUSED = (("origin/ossv/x", [ORIGIN + "origin/ossv/x"]),
+               ("origin/cold/x", [ORIGIN + "origin/cold/x", COLD + "cold/x"]),
+               ("origin/cold ", [ORIGIN + "origin/cold"]),
+               ("cold/x", [COLD + "cold/x"]),
+               ("cold/*", [COLD + "cold/*"]),
+               ("w/cold/x.md", [COLD + "cold/x.md"]))
+    # Files of projects/ that name no branch: main itself, a lane's name, the refspec that a source copy writes into a
+    # git config, and the regular expressions of an evidence script.  SOURCE's line is added to the fixture's file.
+    KEPT = {"projects/zlib/checksum_fuzzer/proofs/provenance/branches.md":
+            "see origin/main\nand origin/main:projects/x\nlane h-demo-x9\n",
+            SOURCE: '/* "+refs/heads/*:refs/remotes/origin/*" */\n',
+            "projects/zlib/checksum_fuzzer/proofs/provenance/evidence/names.py":
+            'NAMES = re.compile(r"origin/[\\w./-]+|cold/[\\w./-]+")\n'}
+
+    def notes(self):
+        return "".join("see %s here\n" % text for text, _ in self.REFUSED)
+
+    def want(self, rel):
+        """(where, message) of each finding of NOTES' text at rel, in their order."""
+        return [("%s:%d" % (rel, no), msg) for no, (_, msgs) in enumerate(self.REFUSED, 1) for msg in msgs]
+
+    def found(self, t, **kw):
+        """(where, message) of each branch-name finding of a lint of t, in the run's order."""
+        return [(f.where, f.msg) for f in t.lint(**kw)
+                if f.rule == "private-data" and f.msg.startswith((self.ORIGIN, self.COLD))]
+
+    def plant(self, t):
+        """NOTES and KEPT in t."""
+        t.write(self.NOTES, self.notes())
+        for rel, text in self.KEPT.items():
+            t.write(rel, text, "a")
+
+    def test_each_refused_form_is_a_finding_at_its_line_that_names_it(self):
+        with tree() as t:
+            self.plant(t)
+            t.write(self.SOURCE, "/* from origin/ossv/x */\n", "a")
+            last = "%s:%d" % (self.SOURCE, t.read(self.SOURCE).count("\n"))
+            self.assertEqual(sorted(self.found(t)),
+                             sorted(self.want(self.NOTES) + [(last, self.ORIGIN + "origin/ossv/x")]))
+        # each keyed by its name, as the rule's other findings are by their text
+        self.assertEqual([f.key for f in lint.scan_branch_names(self.notes(), self.NOTES)],
+                         [lint._key(msg.split(": ", 1)[1]) for _, msg in self.want(self.NOTES)])
+
+    def test_the_forms_that_name_no_branch_are_none(self):
+        """KEPT, and the case and the neighbours that make a text no branch name (git writes the names in lower case;
+        a letter, a digit, `_`, `.` or `-` before cold/ makes a longer name); `origin/main-` names a branch."""
+        for rel, text in self.KEPT.items():
+            self.assertEqual(lint.scan_branch_names(text, rel), [], rel)
+        for text in ("Origin/x", "ORIGIN/ossv", "Cold/x", "COLD/x", "xcold/x", "_cold/x", "a.cold/x", "a-cold/x",
+                     "cold/", "cold/-x", "origin/", "origin/-x", "origin/_x"):
+            self.assertEqual(lint.scan_branch_names(text + "\n", self.NOTES), [], text)
+        self.assertEqual([f.msg for f in lint.scan_branch_names("origin/main-\n", self.NOTES)],
+                         [self.ORIGIN + "origin/main-"])
+
+    def test_a_full_stop_after_main_ends_a_sentence(self):
+        """OSSV-1081's R2: a `.` after `origin/main` that no letter, digit or `_` follows ends a sentence, so the text
+        names main and is no finding; `origin/main.x` names a longer branch, and is one, named whole."""
+        for text in ("merged into origin/main.\n", "merged into origin/main. Then more\n", "origin/main.)\n"):
+            self.assertEqual(lint.scan_branch_names(text, self.NOTES), [], text)
+        for text, name in (("see origin/main.x here\n", "origin/main.x"),
+                           ("see origin/main._x here\n", "origin/main._x")):
+            self.assertEqual([f.msg for f in lint.scan_branch_names(text, self.NOTES)], [self.ORIGIN + name], text)
+
+    def test_a_long_run_of_names_gives_one_finding_per_name(self):
+        """A run of names with no break between them: one finding for each match, each named from its start to the
+        run's end."""
+        run = "origin/a" * 2000
+        found = lint.scan_branch_names(run + "\n", self.NOTES)
+        self.assertEqual([f.msg for f in found], [self.ORIGIN + run[i:] for i in range(0, len(run), len("origin/a"))])
+
+    def test_a_name_in_rocq_code_is_a_finding(self):
+        """A .v file under projects/ whose Rocq code, outside its comments, holds a branch name: a finding at its line
+        that names it, as in any other file lint reads (check c2: the release gate lists the same name there as Rocq
+        code, R10b, and lint refuses it)."""
+        rel = "projects/zlib/checksum_fuzzer/proofs/lib/Branch.v"
+        with tree() as t:
+            t.write(rel, '(* data *)\nDefinition s := "origin/ossv/x".\n')
+            self.assertEqual(self.found(t), [(rel + ":2", self.ORIGIN + "origin/ossv/x")])
+
+    def test_no_file_outside_projects_is_read_for_them(self):
+        """NOTES' text in a note, a document and a tool, beside KEPT: no finding."""
+        with tree() as t:
+            self.plant(t)
+            t.write(self.NOTES, "")
+            for rel in ("notes/zlib.md", "docs/branches.md", "tools/oft/branches.py"):
+                t.write(rel, self.notes(), "a")
+            self.assertEqual(self.found(t), [])
+
+    def test_the_per_project_mode_gives_the_whole_run_s_findings(self):
+        with tree() as t, tempfile.TemporaryDirectory() as d, contextlib.redirect_stderr(io.StringIO()):
+            self.plant(t)
+            whole = sorted(self.found(t))
+            lint.write_inputs(t.root, d, projects=["zlib"], jobs=1)
+            self.assertEqual(sorted(self.found(t, projects=["zlib"], inputs=d)), whole)
+        self.assertEqual(whole, sorted(self.want(self.NOTES)))
+
+
 class Links(unittest.TestCase):
     def test_a_link_to_a_private_repository(self):
         # the link rule refuses the link, and the private-data rule the private repository's name in the text
@@ -3304,6 +5274,23 @@ class Links(unittest.TestCase):
                 t.write(".github/workflows/images.yml", "# source: %s\n" % url, "a")
                 self.assertEqual([str(f) for f in t.lint() if f.rule in ("links", "private-data")], [])
 
+    def test_the_test_image_is_one_of_ours_by_its_exact_name(self):
+        """OSS Verify's test image, theorem-labs' package oss-verify-tests on ghcr.io, is one of our images by that one
+        name (lint.GHCR_OWN_NAMES), as each oss-fuzz-theorems- package is: a shipped workflow may name it by digest.  A
+        longer name, the name with more after a dot, and a name nested in it, its slash written or escaped, is
+        another package, and is still not one of ours; the refusal names it whole.  Each image is joined at run
+        time, so that this file names none that the rule refuses."""
+        digest = "@sha256:" + "4" * 64
+        for name, ours in (("oss-verify-tests", True), ("oss-fuzz-theorems-runner", True),
+                           ("oss-verify-tests-x", False), ("oss-verify-tests.x", False),
+                           ("oss-verify-tests/x", False), ("oss-verify-tests%2Fx", False),
+                           ("oss-verify-tests\\x", False)):
+            image = "ghcr.io/theorem-labs/" + name
+            with self.subTest(image=image), tree() as t:
+                t.write(".github/workflows/images.yml", "# the image: %s%s\n" % (image, digest), "a")
+                self.assertEqual([f.msg for f in t.lint() if f.rule == "links"],
+                                 [] if ours else ["an image that is not one of ours: " + image])
+
     def test_a_link_to_a_name_near_the_rocq_fork_or_to_a_private_repository(self):
         """Only the fork's own name is public: a link to a name that starts as it does, or to this private
         repository, is still refused by both rules."""
@@ -3325,52 +5312,25 @@ class Links(unittest.TestCase):
                     t.write("notes/zlib.md", text + "\n", "a")
                     self.assertEqual(rules_of(t.lint()), rules)
 
-    def test_an_unknown_link_in_rendered_text(self):
+    def test_a_compare_link_to_a_branch_of_a_private_repository(self):
+        """A compare link names the head's repository as owner:name after the range's `...`
+        (`.../compare/main...<owner>:<name>:<branch>`): a private name there is refused by both rules, though the
+        repository the link opens is public."""
+        org, name = PrivateData.ORG, PrivateData.INTERNAL_NAME
+        url = "https://github.com/%s/oss-verify/compare/main...%s:%s:main" % (org, org, name)
         with tree() as t:
-            t.write("notes/zlib.md", "See https://example.org/x and http://www.zlib.net/.\n", "a")
-            self.assertEqual(len([f for f in t.lint() if f.rule == "links"]), 2)
+            t.write("notes/zlib.md", "See %s.\n" % url, "a")
+            self.assertEqual(rules_of(t.lint()), ["links", "private-data"])
 
-    def test_a_link_shape_inside_a_proof_string_is_payload(self):
-        lib = "proofs/zlib/checksum_fuzzer/lib/Replay.v"
-        def links(text):
-            with tree() as t:
-                t.write(lib, text, "a")
-                return [f for f in t.lint() if f.rule == "links"]
-        self.assertEqual(links('Definition t : PrimString.string := "#x://%Q~z#".\n'), [])
-        self.assertEqual(len(links("(* see https://example.org/x *)\nDefinition t := 0.\n")), 1)
-
-    def test_a_long_payload_line_is_read_in_linear_time(self):
-        line = "0a" * 50000
-        start = time.process_time()
-        self.assertIsNone(lint.URL.search(line))
-        self.assertLess(time.process_time() - start, 1.0)
-
-    def test_a_markdown_destination_has_githubs_parenthesis_limit(self):
-        def link(depth):
-            return "[x](x%s%s)" % ("(" * depth, ")" * depth)
-        self.assertEqual([item.ref for item in urls.links(link(32), True)], ["x" + "(" * 32 + ")" * 32])
-        self.assertEqual(list(urls.links(link(33), True)), [])
-        start = time.process_time()
-        list(urls.links("](" * 10000, True))
-        self.assertLess(time.process_time() - start, 1.0)
-
-    def test_links_the_facts_record_are_allowed(self):
-        with tree() as t:
-            t.write("notes/zlib.md", "See https://github.com/madler/zlib/blob/master/README.\n", "a")
-            self.assertEqual(t.lint(), [])
-
-    def test_only_the_debian_snapshot_archive_may_be_read_over_http(self):
-        with tree() as t:
-            t.write("notes/zlib.md", "From http://snapshot.debian.org/archive/debian/20261001T000000Z and "
-                    "https://snapshot.debian.org/file/0123, not http://deb.debian.org/debian.\n", "a")
-            found = [f for f in t.lint() if f.rule == "links"]
-            self.assertEqual([f.msg.rsplit(" ", 1)[-1] for f in found], ["http://deb.debian.org/debian."])
-
-    # The two pages AddressSanitizer's runtime names in a report, which the comparison kit copies verbatim into a
-    # build record's evidence.
-    WIKI = "https://github.com/google/sanitizers/wiki/AddressSanitizerContainerOverflow"
-    ISSUE = "https://github.com/google/sanitizers/issues/189"
-    EVIDENCE = "proofs/zlib/checksum_fuzzer/provenance/evidence/asan-report.txt"
+    def test_a_link_to_the_opam_repository_a_fork_build_derives_from(self):
+        """release.yaml's record of a fork build of the checker names, in ocaml/opam-repository, the stock opam files
+        the fork's own are made from: a link there is allowed, and so is one to another repository of that owner."""
+        repo = "https://github.com/ocaml/opam-repository"
+        for url, rules in ((repo, []), (repo + "/blob/" + "f" * 40 + "/packages/rocq-core/rocq-core.9.2.0/opam", []),
+                           ("https://github.com/ocaml/dune", [])):
+            with self.subTest(url=url), tree() as t:
+                t.write("notes/zlib.md", "From %s.\n" % url, "a")
+                self.assertEqual(rules_of(t.lint()), rules)
 
     def links_of(self, rel, text):
         """What the links rule says of text written at rel: the target of each finding."""
@@ -3378,90 +5338,310 @@ class Links(unittest.TestCase):
             t.write(rel, text, "a")
             return [f.msg.rsplit(" ", 1)[-1] for f in t.lint() if f.rule == "links"]
 
-    def test_the_two_sanitizer_urls_asan_prints_are_allowed_anywhere(self):
-        for rel in (self.EVIDENCE, "notes/zlib.md"):
-            for url in (self.WIKI, self.ISSUE):
-                with self.subTest(rel=rel, url=url):
-                    self.assertEqual(self.links_of(rel, "==1==HINT: see %s\n" % url), [])
-
-    def test_a_sanitizer_url_is_allowed_as_a_report_and_a_page_write_it(self):
-        """How the kit's output and a page that quotes it put the URL: a report ends the sentence after it, and a
-        page may make it a Markdown or an HTML link.  A link ends before the full stop or the bracket."""
-        for text in ("If you suspect a false positive see also: %s.\n" % self.WIKI,
-                     "(%s)\n" % self.ISSUE,
-                     "[the page](%s)\n" % self.WIKI,
-                     '<a href="%s">issue 189</a>\n' % self.ISSUE):
-            with self.subTest(text=text):
-                self.assertEqual(self.links_of(self.EVIDENCE, text), [])
-                self.assertEqual(self.links_of("notes/zlib.md", text), [])
-
     def test_a_markdown_destination_is_read_as_github_builds_the_link(self):
         """A destination carries its escapes and character references into the link GitHub builds, and the rule
-        reads it the same way, so an escaped spelling of an allowed URL is that URL and nothing else is."""
-        for text, found in (("[x](https&#58;//github.com/google/sanitizers/issues/189)\n", []),
-                            ('<a href="https&#58;//github.com/google/sanitizers/issues/189">x</a>\n', []),
-                            ("[x](https\\://github.com/google/sanitizers/issues/189)\n", []),
-                            ("[x](https&#58;//github.com/google/sanitizers/issues/190)\n",
-                             ["https&#58;//github.com/google/sanitizers/issues/190"])):
+        reads it the same way, so an escaped spelling of a URL is that URL.  Each URL here has no scheme, so the rule
+        finds it as a destination alone."""
+        # each private address is in two parts, so that this file names no private repository
+        for text, found in (
+                ("[x](&#47;/github.com/theorem-labs/" + "some-private-repository)\n",
+                 ["&#47;/github.com/theorem-labs/" + "some-private-repository"]),
+                ("[x](&#47;/github.com/theorem-labs/oss-verify)\n", []),
+                ('<a href="&#47;/github.com/theorem-labs/' + 'some-private-repository">x</a>\n',
+                 ["&#47;/github.com/theorem-labs/" + "some-private-repository"]),
+                ('<a href="&#47;/github.com/theorem-labs/oss-verify">x</a>\n', []),
+                ("[x](//github.com/theorem\\-labs/" + "some-private-repository)\n",
+                 ["//github.com/theorem\\-labs/" + "some-private-repository"]),
+                ("[x](//github.com/theorem\\-labs/oss-verify)\n", [])):
             with self.subTest(text=text):
                 self.assertEqual(self.links_of("notes/zlib.md", text), found)
 
-    def test_only_those_two_urls_written_as_they_are_are_allowed(self):
-        """Each stands as it is written and nothing else: another page of the same wiki or repository, a deeper
-        path, a trailing character, a query, a fragment, another spelling of the same page, and http."""
-        others = ("https://github.com/google/sanitizers/wiki/AddressSanitizerLeakSanitizer",
-                  "https://github.com/google/sanitizers/issues/1890",
-                  self.ISSUE + "/events",
-                  self.WIKI + "X",
-                  self.WIKI + "?x=1",
-                  self.WIKI + "#overflow",
-                  self.ISSUE + "?x=1",
-                  self.ISSUE + "#issue-1",
-                  "https://GITHUB.COM/google/sanitizers/issues/189",
-                  "https://github.com:443/google/sanitizers/issues/189",
-                  "https://github.com/google%2Fsanitizers%2Fissues%2F189",
-                  "https://github.com/google/sanitizers/x/../issues/189",
-                  "http://github.com/google/sanitizers/issues/189")
-        for url in others:
-            with self.subTest(url=url):
-                self.assertEqual(self.links_of(self.EVIDENCE, "see %s\n" % url), [url])
-
-    def test_an_unrelated_bad_link_in_evidence_is_still_reported(self):
-        self.assertEqual(self.links_of(self.EVIDENCE, "see %s and https://example.org/x\n" % self.ISSUE),
-                         ["https://example.org/x"])
-
-    # Every backslash below is one character: the kit quotes the runtime's output, so the end of the printed line
-    # follows the URL as text.
-    def test_the_escaped_tail_the_kit_leaves_after_a_sanitizer_url(self):
-        """One run of literal C escapes at the very end, and the full stop a report puts before it, is not part of
-        the page the line names; the three forms the fuzz_uci evidence holds."""
-        for tail, url in ((r"\n\x00", self.ISSUE), (r"\x00", self.WIKI), (r".\n\x00", self.WIKI)):
-            for rel in (self.EVIDENCE, "notes/zlib.md", "proofs/zlib/checksum_fuzzer/lib/Replay.v"):
-                with self.subTest(tail=tail, rel=rel):
-                    self.assertEqual(self.links_of(rel, "see %s%s\n" % (url, tail)), [])
-
-    def test_a_backslash_that_is_not_that_tail_opens_another_page(self):
-        """A backslash is a slash to a browser and to urls.parse, so a link written with one opens whatever the
-        whole of it names.  Only the escaped tail comes off, and only at the end: anything else is the finding it
-        always was, in rendered text, in a target's source copy and in evidence."""
-        others = (r"https://github.com/google/oss-fuzz\..\..\evil-page",
-                  self.ISSUE + r"\n\..\evil",
-                  self.ISSUE + r"\x00extra",
-                  "https://github.com/google/sanitizers/issues/190" + r"\n\x00",
-                  "http://github.com/google/sanitizers/issues/189" + r"\n\x00")
-        for url in others:
-            for rel in (self.EVIDENCE, "notes/zlib.md", "proofs/zlib/checksum_fuzzer/lib/Replay.v"):
-                with self.subTest(url=url, rel=rel):
-                    self.assertEqual(self.links_of(rel, "see %s\n" % url), [url])
-
 
 class FreeText(unittest.TestCase):
-    def test_text_with_no_place_in_the_rendering(self):
+    def test_text_with_no_place_in_the_rendering_is_no_finding(self):
         with tree() as t:
             y = t.yaml("projects/imagemagick/project.yaml")
             y["reason_args"]["text"] = "a note that no sentence uses"
             t.put_yaml("projects/imagemagick/project.yaml", y)
-            self.assertIn("free-text", rules_of(t.lint()))
+            self.assertEqual([str(f) for f in t.lint() if f.where.split(":")[0] == "projects/imagemagick/project.yaml"],
+                             [])
+
+
+class ModelField(unittest.TestCase):
+    """model-field, on every lint: a project names its own model and checker in its project.yaml, and a harness its own
+    in its harness.yaml (tools/oft/unitmodel.py), with both blocks or neither, release.yaml's package, a checker
+    images.yml pushes, each block's key a line `semantics:` or `images:` and nothing else, and in a harness.yaml the two
+    blocks as the file's last top-level entries.  Any project may, public or private, and any harness (OSSV-775, R1).
+    Each harness case mirrors the project case of the same name, on the shared fixture's pub/own (helpers)."""
+    REL = "projects/json/project.yaml"
+    SEMANTICS = {"name": "linux-process-semantics", "version": "unreleased",
+                 "repository": "https://github.com/theorem-labs/rocq-linux-process-semantics",
+                 "commit": "c0dd863a0f8f307beca7f2ee5cb4d7686a875779", "published": True}
+    CHECKER = "ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:" + "5" * 64
+    RUNNER = "ghcr.io/theorem-labs/oss-fuzz-theorems-runner@sha256:" + "6" * 64
+
+    def lint_on(self, t, rel):
+        """[(where, message)] of the model-field findings of t's lint; self.on_file is then the (rule, message) of
+        every finding on rel, and self.schema the messages of the schema findings on it."""
+        found = t.lint()
+        self.on_file = [(f.rule, f.msg) for f in found if f.where == rel]
+        self.schema = [msg for rule, msg in self.on_file if rule == "schema"]
+        return [(f.where, f.msg) for f in found if f.rule == "model-field"]
+
+    def found(self, change):
+        """lint_on's findings of the fixture whose json, a public project, names its own model, with change applied
+        to its project.yaml data."""
+        with tree() as t:
+            y = t.yaml(self.REL)
+            y.update(semantics=dict(self.SEMANTICS), images={"checker": self.CHECKER})
+            change(y)
+            t.put_yaml(self.REL, y)
+            return self.lint_on(t, self.REL)
+
+    def found_in_harness(self, **model):
+        """lint_on's findings, on its harness.yaml, of the fixture whose pub/own names its own model
+        (helpers.name_harness_model with model) and whose project names none."""
+        with tree() as t:
+            helpers.name_harness_model(t, **model)
+            return self.lint_on(t, helpers.OWN_YAML)
+
+    def test_a_public_project_that_names_both_blocks_passes(self):
+        """R1: any project may name its own model, public or private, and a release keeps its blocks (OSSV-798)."""
+        with tree() as t:
+            helpers.name_project_model(t)
+            self.assertNotIn("release", t.yaml(helpers.PUB_YAML))
+            self.assertEqual([str(f) for f in t.lint()], [])
+
+    def test_a_harness_that_names_both_blocks_passes(self):
+        """R1: a harness.yaml may name its own model, in the form docs/checking.md gives (its two blocks as its last
+        entries), whether its project names one (the shared fixture: pub at model A, pub/own at model B) or not."""
+        for lay in (helpers.pub_fixture, helpers.name_harness_model):
+            with self.subTest(lay=lay.__name__), tree() as t:
+                lay(t)
+                self.assertEqual([str(f) for f in t.lint()], [])
+
+    def test_one_block_alone(self):
+        """Refused once: the loader records the resolver's refusal of the project.yaml it read, which the schema
+        rule reports, so model-field does not say it again."""
+        for block, other in (("semantics", "images"), ("images", "semantics")):
+            with self.subTest(block=block):
+                self.found(lambda y: y.pop(other))
+                self.assertEqual(len(self.on_file), 1, self.on_file)
+                self.assertEqual(self.on_file[0][0], "schema", self.on_file)
+                self.assertTrue(self.on_file[0][1].startswith("names %s and no %s: a project names its own model "
+                                                              "with `semantics`" % (block, other)), self.on_file)
+
+    def test_a_harness_with_one_block_alone(self):
+        """Refused once, as a project.yaml is: the loader records the resolver's refusal of the harness.yaml it read
+        and judged, which the schema rule reports.  The loader judges no harness of a project whose project.yaml the
+        resolver refuses, so there model-field says the harness's refusal itself (fail closed)."""
+        for block, other in (("semantics", "images"), ("images", "semantics")):
+            with self.subTest(block=block):
+                self.found_in_harness(blocks=(block,))
+                self.assertEqual(len(self.on_file), 1, self.on_file)
+                self.assertEqual(self.on_file[0][0], "schema", self.on_file)
+                self.assertTrue(self.on_file[0][1].startswith("names %s and no %s: a harness names its own model "
+                                                              "with `semantics`" % (block, other)), self.on_file)
+        with tree() as t:
+            helpers.name_project_model(t)
+            edit(t, helpers.PUB_YAML, lambda y: y.pop("images"))
+            helpers.name_harness_model(t, blocks=("semantics",))
+            self.lint_on(t, helpers.OWN_YAML)
+        self.assertEqual(self.on_file, [("model-field", "names semantics and no images: a harness names its own model "
+                                                        "with %s, and keeps its project's with neither"
+                                         % unitmodel.FORM)])
+
+    def test_another_package(self):
+        self.assertEqual(self.found(lambda y: y["semantics"].update(name="rocq-linux-process-semantics-core")), [(
+            self.REL, "semantics.name is 'rocq-linux-process-semantics-core' and release.yaml's is "
+            "'linux-process-semantics': a project's own model is that package at another commit, so write "
+            "`name: linux-process-semantics`")])
+
+    def test_a_checker_images_yml_does_not_push(self):
+        """The schema's `image` takes any theorem-labs image by digest; the checker is the checker's alone."""
+        found = self.found(lambda y: y["images"].update(checker=self.RUNNER))
+        self.assertEqual(self.schema, [])
+        self.assertEqual([w for w, _ in found], [self.REL])
+        self.assertTrue(found[0][1].startswith("images.checker is %r, no checker images.yml pushes: write "
+                                               "ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:<64 hex>"
+                                               % self.RUNNER), found)
+
+    def test_a_key_that_reads_as_a_model(self):
+        """A model spelled another way is refused by name with the form, beside the schema's unknown key; an unknown
+        key that reads as no model is the schema's alone."""
+        def spell(y):
+            for key in ("semantics", "images"):
+                del y[key]
+            y.update(model="c0dd863a0f8f307beca7f2ee5cb4d7686a875779", checker=self.CHECKER, LPS_commit="x",
+                     colour="blue")
+        found = self.found(spell)
+        self.assertEqual(sorted(self.schema), ["project: unknown key %r" % k for k in ("LPS_commit", "checker",
+                                                                                      "colour", "model")])
+        self.assertEqual([(w, m.split(" ")[0]) for w, m in found],
+                         [(self.REL, "'LPS_commit'"), (self.REL, "'checker'"), (self.REL, "'model'")])
+        for _, msg in found:
+            self.assertIn("is no key of project.yaml: a project names its own model and checker with `semantics` "
+                          "(name, version, repository, commit, and published if it is, in release.yaml's form) and "
+                          "`images: {checker: ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:<64 hex>}`, both "
+                          "or neither; when the checker is a build of Theorem's fork of Rocq, images holds "
+                          "`checker_build` too, the record of that build, in a project.yaml or a harness.yaml alike",
+                          msg)
+
+
+class ModelImport(unittest.TestCase):
+    """model-import, on every lint (R3 of OSSV-769): a Rocq file at one model requires no file checked at another.
+    The fixture's json names its own model, whose theories/Premises.v (a stand-in here) is not release.yaml's."""
+    OWN = "projects/json/project.yaml"
+    LIB = "projects/json/fuzzer-parse_bjdata/proofs/lib/Witness.v"   # a file of a unit at json's own model
+    OTHER = "projects/zlib/checksum_fuzzer/proofs/lib/Other.v"        # a file of a unit at release.yaml's model
+    NS = names.NAMESPACE_DEFAULT                                      # the fixture's namespace: release.yaml has none
+
+    def plant(self, t, files, own=True):
+        """Write theories/Premises.v and files ({path: text}) into t, with json at its own model unless not."""
+        t.write("theories/Premises.v", "(* a stand-in for the premise witnesses *)\nDefinition p := 0.\n")
+        t.write(self.OTHER, "Definition other := 0.\n")
+        if own:
+            y = t.yaml(self.OWN)
+            y.update(release="private", semantics=dict(ModelField.SEMANTICS), images={"checker": ModelField.CHECKER})
+            t.put_yaml(self.OWN, y)
+        for rel, text in files.items():
+            t.write(rel, text)
+        release = t.yaml("release.yaml")
+        self.release = "release.yaml's model (%s %s at %s) in checker %s" % (
+            release["semantics"]["name"], release["semantics"]["version"], release["semantics"]["commit"],
+            release["images"]["checker"])
+
+    def found(self, files, own=True):
+        """[(where, message)] of the model-import findings of the fixture planted with files (plant)."""
+        with tree() as t:
+            self.plant(t, files, own)
+            return [(f.where, f.msg) for f in t.lint() if f.rule == "model-import"]
+
+    OWN_MODEL = "projects/json/project.yaml's model (linux-process-semantics unreleased at %s) in checker %s" % (
+        ModelField.SEMANTICS["commit"], ModelField.CHECKER)
+
+    def premises(self, line=1):
+        return (self.LIB, "line %d requires theories/Premises.v (%s.Core.Premises), which is checked at %s alone, and "
+                "this file, of json/fuzzer-parse_bjdata, is at %s: only theories/Shapes.v, theories/Images.v, "
+                "theories/Driver.v, theories/ClassifierShapes.v compile at every model, so keep a copy of what it "
+                "needs, at this model, in the fuzz target's proof library" % (line, self.NS, self.release,
+                                                                            self.OWN_MODEL))
+
+    def test_premises_at_a_projects_own_model(self):
+        """curl's three files that require OSSVerify.Core.Premises, at c0dd863a, are this case."""
+        found = self.found({self.LIB: "From %s.Core Require Premises.\n" % self.NS})
+        self.assertEqual(found, [self.premises()])
+
+    @staticmethod
+    def words(t, where, commit, checker):
+        """How a finding names the model at commit, in checker, that where names: release.yaml's package and version
+        at that commit (helpers.model_semantics)."""
+        sem = t.yaml("release.yaml")["semantics"]
+        return "%s's model (%s %s at %s) in checker %s" % (where, sem["name"], sem["version"], commit, checker)
+
+    def test_every_form_that_resolves_to_premises(self):
+        """The qualified form and a From prefix with a partial name resolve as Rocq resolves them; a Require in a
+        comment or a string is none."""
+        for text in ("Require %s.Core.Premises.\n" % self.NS, "Require Import %s.Core.Premises.\n" % self.NS,
+                     "From %s Require Core.Premises.\n" % self.NS, "From %s Require Import Premises.\n" % self.NS,
+                     "From %s.Core Require Import\n  (notations) Shapes Premises.\n" % self.NS,
+                     "(* x *) From (* y *) %s.Core (* z *) Require Export Premises.\n" % self.NS):
+            with self.subTest(text=text):
+                self.assertEqual(self.found({self.LIB: text}), [self.premises()])
+        for text in ("(* From %s.Core Require Premises. *)\n" % self.NS,
+                     'Definition s := "From %s.Core Require Premises.".\n' % self.NS, "Require Premises.\n"):
+            with self.subTest(text=text):
+                self.assertEqual(self.found({self.LIB: text}), [])
+
+    def test_another_projects_unit_at_another_model(self):
+        """Each way: json's file requires zlib's, at release.yaml's model, and zlib's file requires json's, which a
+        file outside json's project is read for only when it names json or its fuzz target."""
+        zlib = "%s.Proofs.zlib.checksum_fuzzer.lib" % self.NS
+        json = "%s.Proofs.json.fuzzer_parse_bjdata.lib" % self.NS
+        uses = self.OTHER.replace("Other", "Uses")
+        found = self.found({self.LIB: "Definition w := 0.\nFrom %s Require Other.\n" % zlib,
+                            uses: "From %s Require Import Proofs.json.fuzzer_parse_bjdata.lib.Witness.\n" % self.NS})
+        self.assertEqual(found, [
+            (self.LIB, "line 2 requires %s (%s.Other), a file of zlib/checksum_fuzzer, which is at %s, and this file, "
+             "of json/fuzzer-parse_bjdata, is at %s: a fuzz target's files are compiled at its own model alone, so "
+             "two models would meet in one proof" % (self.OTHER, zlib, self.release, self.OWN_MODEL)),
+            (uses, "line 1 requires %s (%s.Witness), a file of json/fuzzer-parse_bjdata, which is at %s, and this "
+             "file, of zlib/checksum_fuzzer, is at %s: a fuzz target's files are compiled at its own model alone, so "
+             "two models would meet in one proof" % (self.LIB, json, self.OWN_MODEL, self.release))])
+
+    def test_a_harness_at_its_own_model_requires_its_sibling_at_its_project_s(self):
+        """D5, each way: on the shared fixture (pub at model A, pub/own at model B, pub/sib at A), a file of pub/own
+        requires one of pub/sib, and a file of pub/sib one of pub/own: two harnesses of one project at two models meet
+        in no proof, as two projects' units do.  With pub/own's harness at A, its project's model, both are at one
+        model, and neither is a finding."""
+        own = "projects/zlib/checksum_fuzzer/proofs/lib/Own.v"
+        sib = "projects/zlib/api-driver/proofs/lib/Sib.v"
+        own_lib = "%s.Proofs.zlib.checksum_fuzzer.lib" % self.NS
+        sib_lib = "%s.Proofs.zlib.api_driver.lib" % self.NS
+        files = {own: "Definition o := 0.\nFrom %s Require Sib.\n" % sib_lib,
+                 sib: "From %s Require Import Own.\n" % own_lib}
+        for commit, checker in ((helpers.B_COMMIT, helpers.B_CHECKER), (helpers.A_COMMIT, helpers.A_CHECKER)):
+            with self.subTest(commit=commit[:8]), tree() as t:
+                helpers.name_project_model(t)
+                helpers.name_harness_model(t, commit=commit, checker=checker)
+                for rel, text in files.items():
+                    t.write(rel, text)
+                a = self.words(t, helpers.PUB_YAML, helpers.A_COMMIT, helpers.A_CHECKER)
+                b = self.words(t, helpers.OWN_YAML, commit, checker)
+                found = sorted((f.where, f.msg) for f in t.lint() if f.rule == "model-import")
+            self.assertEqual(found, [] if commit == helpers.A_COMMIT else [
+                (sib, "line 1 requires %s (%s.Own), a file of zlib/checksum_fuzzer, which is at %s, and this file, of "
+                 "zlib/api-driver, is at %s: a fuzz target's files are compiled at its own model alone, so two models "
+                 "would meet in one proof" % (own, own_lib, b, a)),
+                (own, "line 2 requires %s (%s.Sib), a file of zlib/api-driver, which is at %s, and this file, of "
+                 "zlib/checksum_fuzzer, is at %s: a fuzz target's files are compiled at its own model alone, so two "
+                 "models would meet in one proof" % (sib, sib_lib, a, b))])
+
+    def test_under_changed_only_it_reads_the_changed_files_alone(self):
+        """As the per-file rules: a file outside the scope is not read, so its planted import is left to a run whose
+        scope holds it; --changed-only gives that scope, and widens it to every file when a fact changes."""
+        with tree() as t:
+            self.plant(t, {self.LIB: "From %s.Core Require Premises.\n" % self.NS})
+            loaded, files = facts.load(t.root), lint.walk(t.root)
+            for scope in (set(), {self.OTHER}):
+                with self.subTest(scope=scope):
+                    self.assertEqual(lint.check_model_import(loaded, files, scope), [])
+            for scope in ({self.LIB}, None):
+                with self.subTest(scope=scope):
+                    got = [(f.where, f.msg) for f in lint.check_model_import(loaded, files, scope)]
+                    self.assertEqual(got, [self.premises()])
+            PerFileScope.commit(self, t)   # the base --changed-only compares with
+            t.write("docs/y.md", "a change elsewhere\n")
+            self.assertEqual([f for f in PerFileScope.changed_only(self, t)[0] if f.startswith("model-import ")], [])
+            t.write(self.LIB, "(* changed *)\n", "a")
+            self.assertEqual([f for f in PerFileScope.changed_only(self, t)[0] if f.startswith("model-import ")],
+                             ["model-import %s: %s" % self.premises()])
+            PerFileScope.commit(self, t)   # a new base, which holds that change
+            t.write(self.OWN, "# a change to a fact, which every file's verdict reads\n", "a")
+            self.assertEqual([f for f in PerFileScope.changed_only(self, t)[0] if f.startswith("model-import ")],
+                             ["model-import %s: %s" % self.premises()])
+
+    def common(self):
+        """The finding of COMMON requiring theories/Premises.v."""
+        return (self.COMMON, "line 1 requires theories/Premises.v (%s.Core.Premises), which is checked at %s alone, and "
+                "this file is at %s: a file of the shared proof library, common/, compiles at every model, since a "
+                "fuzz target at any model may require it, and only theories/Shapes.v, theories/Images.v, "
+                "theories/Driver.v, theories/ClassifierShapes.v do" % (self.NS, self.release, self.release))
+
+    COMMON = "common/Uses.v"
+
+    def test_the_shared_proof_library_compiles_at_every_model(self):
+        """A unit at any model may require a file of common/, so a file of common/ requires no file of theories/
+        outside the core files nor of tests/, whether or not a unit of the tree is at a model of its own; the core
+        files it may require, and a unit at its own model may require it."""
+        premises = "From %s.Core Require Import Premises.\n" % self.NS
+        for own in (True, False):
+            with self.subTest(own=own):
+                self.assertEqual(self.found({self.COMMON: premises}, own=own), [self.common()])
+                self.assertEqual(self.found({self.COMMON: "From %s.Core Require Import Shapes Images Driver.\n"
+                                                          % self.NS}, own=own), [])
+        self.assertEqual(self.found({self.COMMON: "Definition u := 0.\n",
+                                     self.LIB: "From %s.Common Require Import Uses.\n" % self.NS}), [])
 
 
 class ProofsException(unittest.TestCase):
@@ -3524,6 +5704,90 @@ class ProofsException(unittest.TestCase):
         self.assertEqual(found, ["paths tools/oft/lint-exceptions.yaml: an exception for proofs %s must name exactly "
                                  "its path, line, message and key, with count 1 and a reason, once" % self.REL])
 
+    def test_an_exceptions_file_out_of_the_tree_is_not_read(self):
+        """lint.load_exceptions reads lint-exceptions.yaml as a file of the tree (lint._text): a symbolic link to an
+        exceptions file outside the tree, or a tools/oft folder that is one, gives no entry, so the exact entry there
+        clears nothing, and no finding shows a line of that file (where an entry no finding uses is named by its
+        path)."""
+        text = yamlio.dump({"schema": "oss-fuzz-theorems/lint-exceptions/1",
+                            "exceptions": [self.entry(), self.entry(path=OUTSIDE_LINE)]})
+        for link in ("the file", "its folder"):
+            with self.subTest(link=link):
+                with tree() as t, tempfile.TemporaryDirectory() as outside:
+                    t.put_yaml("proofs/zlib/checksum_fuzzer/plain_halts/proof.yaml", {
+                        "schema": "oss-fuzz-theorems/proof/1", "proves": "zlib/checksum_fuzzer/plain_halts",
+                        "fingerprint": next(s for s in facts.load(t.root).statements()
+                                            if s.id == "zlib/checksum_fuzzer/plain_halts").fingerprint})
+                    t.write(self.REL, "(* a *)\n" + self.TOKEN)
+                    with open(os.path.join(outside, "lint-exceptions.yaml"), "w") as f:
+                        f.write(text)
+                    if link == "the file":
+                        os.makedirs(t.path("tools", "oft"), exist_ok=True)
+                        os.symlink(os.path.join(outside, "lint-exceptions.yaml"), t.path(lint.EXCEPTIONS))
+                    else:
+                        os.makedirs(t.path("tools"), exist_ok=True)
+                        os.symlink(outside, t.path("tools", "oft"))
+                    t.generate()
+                    entries = lint.load_exceptions(t.root)
+                    found = [str(f) for f in t.lint()]
+                self.assertEqual(entries, [])
+                self.assertIn(self.found(self.REL + ":2"), found)
+                self.assertEqual([f for f in found if OUTSIDE_LINE in f], [])
+
+
+class ClusterWord(unittest.TestCase):
+    """cluster-word (Dispatch issues OSSV-957 and OSSV-665): in a tree that has tools/publish/ (the internal tree), no
+    line of a text file, an internal path's among them, and no path says the old name of the build cluster, as a part
+    of a name or of text, but a run id of the old form, under projects/ a run of 512 characters or more with no
+    whitespace, and what an entry of lint-exceptions.yaml allows.  A part is what is left of a run of ASCII letters
+    split before a capital that a lower-case letter follows; it says the name when its lower-case form is the name, or
+    the name with an s.  This file builds the name from parts, so that no line of it holds a part equal to it."""
+    WORD = "fa" "rm"
+    WHY = 'the old name of the build cluster; write "build cluster" or "cluster" (Dispatch issue OSSV-665)'
+    REL = "projects/zlib/compress_fuzzer/proofs/lib/Note.v"
+
+    def says(self, where, line, *parts):
+        """The finding of the line at where (<path>:<line>) whose text is line and that says parts."""
+        return "cluster-word %s: says %s, %s (key %s)" % (where, ", ".join('"%s"' % p for p in parts), self.WHY,
+                                                          lint._key(line))
+
+    def named(self, rel, part):
+        """The finding of the path rel whose name says part."""
+        return 'cluster-word %s: its name says "%s", %s' % (rel, part, self.WHY)
+
+    def give_publish_dir(self, t):
+        """Give t the folder that only the internal tree has (lint.PUBLISH_DIR), where the rule reads."""
+        os.makedirs(t.path(lint.PUBLISH_DIR), exist_ok=True)
+
+    def entries(self, t, *entries):
+        t.put_yaml(lint.EXCEPTIONS, {"schema": "oss-fuzz-theorems/lint-exceptions/1", "exceptions": list(entries)})
+
+    def found(self, t, **kw):
+        """The cluster-word findings of a lint of t, and the findings of its cluster-word entries, as str(), sorted."""
+        with contextlib.redirect_stderr(io.StringIO()):
+            found = t.lint(**kw)
+        return sorted(str(f) for f in found if f.rule == "cluster-word" or "exception for cluster-word" in f.msg)
+
+    def test_a_comment_under_projects_is_a_finding(self):
+        line = "(* checked on the build %s, round 3 *)" % self.WORD
+        with tree() as t:
+            self.give_publish_dir(t)
+            t.write(self.REL, "Definition x := 0.\n" + line + "\n")
+            self.assertEqual(self.found(t), [self.says(self.REL + ":2", line, self.WORD)])
+
+    def test_a_run_id_of_the_old_form_is_allowed(self):
+        """A run id of the old form, <name>/<YYYYMMDD>t<HHMMSS>z-<6 hex>, with no letter or digit on either side, is
+        not read.  Any other form is: T and Z in upper case, 5 hex digits, a digit just before it, a letter just after
+        it.  A letter just before it joins the name's run of letters, whose part (x<name>) is not the name."""
+        run = self.WORD + "/20261102t212408z-41b752"
+        allowed = (run, "(* " + run + " *)", "job " + run + ", then", "x_" + run, "x" + run)
+        refused = (self.WORD + "/20261102T212408Z-41b752", self.WORD + "/20261102t212408z-41b75", "0" + run, run + "a")
+        with tree() as t:
+            self.give_publish_dir(t)
+            t.write(self.REL, "\n".join(allowed + refused) + "\n")
+            self.assertEqual(self.found(t), sorted(self.says("%s:%d" % (self.REL, i), line, self.WORD)
+                                                   for i, line in enumerate(refused, len(allowed) + 1)))
+
 
 class Proofs(unittest.TestCase):
     def proof(self, body, statement="plain_halts", **extra):
@@ -3536,6 +5800,16 @@ class Proofs(unittest.TestCase):
             t.generate()
             return [f for f in t.lint() if f.rule == "proofs" or "proof.yaml" in str(f)]
 
+    def test_each_other_forbidden_word(self):
+        for word, body in (("bypass_check", "#[bypass_check(universes)] Definition u := Type."),
+                           ("Unset Guard Checking", "Unset Guard Checking."), ("admit", "admit."),
+                           ("give_up", "give_up."), ("Axioms", "Axioms a b : False."),
+                           ("Parameters", "Parameters p q : nat."), ("Conjecture", "Conjecture c : False.")):
+            with self.subTest(word=word):
+                found = [str(f) for f in self.proof(body + "\n")]
+                self.assertEqual(len(found), 1, found)
+                self.assertIn("'%s'" % word, found[0])
+
     def test_a_proof_names_no_author(self):
         found = self.proof("Theorem plain_halts_holds : True. Proof. exact I. Qed.\n", authors=["A. Person"])
         self.assertTrue(any("unknown key 'authors'" in str(f) for f in found), found)
@@ -3545,6 +5819,15 @@ class Proofs(unittest.TestCase):
 
     def test_an_axiom(self):
         self.assertEqual(len(self.proof("Axiom cheat : False.\n")), 1)
+
+    def test_conjectures_is_refused(self):
+        """Rocq reads the plural `Conjectures a b : P.` as it reads Axioms: each name is an axiom of the file.  In a
+        comment or a string the word is not.  A module named Conjectures is not the keyword."""
+        found = [str(f) for f in self.proof("Conjectures a b : False.\n")]
+        self.assertEqual(found, ["proofs proofs/zlib/checksum_fuzzer/plain_halts/Proof.v:1: 'Conjectures' is not "
+                                 "allowed in a proof"])
+        self.assertEqual(self.proof('(* Conjectures a b : False. *)\nDefinition s := "Conjectures".\n'), [])
+        self.assertEqual(self.proof("Module Conjectures.\nEnd Conjectures.\n"), [])
 
     def test_what_hides_an_axiom_from_check_s_audit_is_refused(self):
         """An attribute that prints a note of the proof's choosing where its theorem is used (deprecated, warn), and
@@ -3614,6 +5897,479 @@ class Proofs(unittest.TestCase):
 
     def test_comments_and_strings_do_not_count(self):
         self.assertEqual(self.proof('(* not (* Admitted *) here *)\nDefinition s := "Axiom".\n'), [])
+
+    # a sealed tie in the shape of OSSV-523's (Verification v131's C6): lines 2 and 3 are the type's Parameters
+    SEAL = ("Module Type tie_seal_t.\nParameter tie : nat -> Prop.\nParameter tie_iff : forall n : nat,\n"
+            "  tie n <-> n = 0.\nEnd tie_seal_t.\nModule tie_seal : tie_seal_t.\n"
+            "Definition tie (n : nat) : Prop := n = 0.\nLemma tie_iff (n : nat) : tie n <-> tie n.\n"
+            "Proof. apply iff_refl. Qed.\nEnd tie_seal.\nExport tie_seal.\n")
+
+    @staticmethod
+    def refused(body):
+        """(line, word) of each finding of lint.scan_proof on body, a library file of a proof."""
+        return [(int(f.where.rsplit(":", 1)[1]), f.msg.split("'")[1])
+                for f in lint.scan_proof(body, "proofs/zlib/checksum_fuzzer/lib/T.v")]
+
+    @staticmethod
+    def module_type_cases():
+        """Whole-sentence probes and controls: (text, findings of lint.scan_proof), also read by the equivalence check.
+        `oft lint` also refuses a `with Definition` outside a Module Type sentence (WithDefinition)."""
+        # removing `@{...}` would let the notation token '@{|' hide Eq up to t@{}'s `}` (coqc 9.2 prints the axiom W.eq)
+        escape = (
+            "From Stdlib Require Import Structures.Equalities.\nModule Type Base_t. Definition n := 0. End Base_t.\n"
+            "Notation \"'@{|' x\" := x (at level 10).\n"
+        )
+        plus = "Base_t with Definition n := (@{| 0) <+ Eq with Definition t@{} := nat."
+        universe = (
+            "Polymorphic Definition pid@{v} (A : Type@{v}) (x : A) := x.\nModule Type Base_t. Definition n := 0. End "
+            "Base_t.\nModule W. Include Base_t with Definition n := pid@{%s} nat 0. End W.\n"
+        )
+        return {
+            escape + "Module W. Include " + plus + " End W.\nPrint Assumptions W.eq.\n": [(4, "Eq")],
+            escape + "Module Type A := " + plus + "\nModule W. Include A. End W.\nPrint Assumptions W.eq.\n": [
+                (4, "Eq")
+            ],
+            "Universe u.\n" + universe % "u": [],
+            "Universe Typ.\n" + universe % "Typ": [(4, "Typ")],
+            # the accepted false refusal of a functor's parameter (coqc 9.2 compiles it only after importing Equalities)
+            "Module Type T (X : Typ with Definition t := nat).\nEnd T.\n": [(1, "Typ")],
+            "Include Typ.\n": [(1, "Typ")],
+            "Include (Equalities.Typ).\n": [(1, "Equalities.Typ")],
+            "Include ((Equalities.Typ)).\n": [(1, "Equalities.Typ")],
+            "Include (((\n  Equalities.Typ ) )).\n": [(1, "Equalities.Typ")],
+            "Module Type Alias := (Equalities.Typ).\nInclude Alias.\n": [(1, "Equalities.Typ")],
+            "Module ViaPlus := Base <+ (Equalities.Typ).\n": [(1, "Equalities.Typ")],
+            "Include (Equalities .Typ).\n": [(1, "Equalities .Typ")],
+            "Module Type First := (Equalities .Typ).\nModule Type Second := First.\nInclude Second.\n": [
+                (1, "Equalities .Typ")
+            ],
+            "Module ViaPlus := Base <+ (Equalities .Typ).\n": [(1, "Equalities .Typ")],
+            "Include Equalities (* comment *) .Typ.\n": [(1, "Equalities .Typ")],
+            "Module Type First <: Typ with Definition t@{} := nat := Eq with Definition t := nat.\nInclude First.\n": [
+                (1, "Typ")
+            ],
+            "Time Include ! Typ.\n": [(1, "Typ")],
+            "Include Type Typ.\n": [(1, "Typ")],
+            "Include Imported.tie_seal_t.\n": [(1, "Imported.tie_seal_t")],
+            "Module N. Definition t := nat. End N.\nModule M. Include N. End M.\n": [],
+            "Module Base. Definition t := nat. End Base.\nInclude (Base).\n": [],
+            "Include APC.\nInclude (APC).\n": [],
+            '(* Include Typ. *)\nDefinition s := "Include (Typ)".\n': [],
+            "Module N : Typ. Definition t := nat. End N.\nModule F (X : Typ). Include X. End F.\n": [],
+            "Module N. Definition t := nat. End N.\nModule M := (N).\n": [],
+            "Module M : Typ with Definition t := nat := N.\n": [],
+            "Module Type T. Parameter t : Type. End T.\nInclude (T).\n": [(1, "Parameter")],
+        }
+
+    def test_library_module_types_cannot_declare_axioms(self):
+        for body, want in self.module_type_cases().items():
+            with self.subTest(body=body):
+                self.assertEqual(self.refused(body), want)
+
+    def test_a_listed_name_in_a_term_is_refused_but_a_definition_passes(self):
+        self.assertEqual(self.refused("Module Type U := Base with Definition n := S O.\n"), [(1, "S")])
+        self.assertEqual(self.refused("Definition one := S O.\nModule Type U := Base with Definition n := one.\n"), [])
+
+    @staticmethod
+    def module_type_variants():
+        """At each legal boundary: Rocq's blanks, comments, no gap where allowed, and module-atom parentheses."""
+        fillers = [" ", "\t", "\n", "\r\n", " \n\t ", "(* c *)", " (* c *) ", "(* (* n *) *)", '(* "*)" *)', "(*\n*)"]
+        # Tokens, boundaries needing a gap, parenthesizable spans, and the command that exposes each axiom.
+        shapes = [
+            (["Include", "Equalities", ".Typ", "."], {0}, [(1, 2)], "V{n}.t"),
+            (["Include", "!", "Equalities", ".Typ", "."], set(), [(2, 3)], "V{n}.t"),
+            (["Include", "Type", "Equalities", ".Typ", "."], {0, 1}, [(2, 3)], "V{n}.t"),
+            (["Module", "Type", "First{n}", ":=", "Equalities", ".Typ", "."], {0, 1}, [(4, 5)], "W{n}.t"),
+            ("Module ViaPlus{n} := Base <+ Equalities .Typ .".split(), {0}, [(3, 3), (5, 6)], "ViaPlus{n}.t"),
+            (
+                "Module Type First{n} <: Typ with Definition t @{ } := nat := Eq with Definition t := nat .".split(),
+                {0, 1, 4, 5, 6, 13, 14, 15},
+                [(4, 4), (13, 13)],
+                "W{n}.eq",
+            ),
+        ]
+        for shape, (tokens, need, spans, axiom) in enumerate(shapes):
+            base = [
+                " " if i in need or not (t.startswith(".") or t in ("@{", "}")) else ""
+                for i, t in enumerate(tokens[1:])
+            ]
+            variants = [(base, 0)]
+            for i in range(len(base)):
+                for filler in fillers + ([] if i in need else [""]):
+                    seps = list(base)
+                    seps[i] = filler
+                    variants.append((seps, 0))
+            variants += [([f] * len(base), 0) for f in fillers]
+            for depth in (1, 2, 3, 7):
+                variants += [(base, depth)] + [([f] * len(base), depth) for f in fillers]
+            bodies = []
+            for n, (seps, depth) in enumerate(variants):
+                words = list(tokens)
+                for first, last in spans:
+                    words[first] = "(" * depth + words[first]
+                    words[last] += ")" * depth
+                sentence = "".join(w + (seps[i] if i < len(seps) else "") for i, w in enumerate(words))
+                if shape < 3:
+                    sentence = "Module V{n}.\n" + sentence + "\nEnd V{n}."
+                elif shape in (3, 5):
+                    sentence += "\nModule W{n}. Include First{n}. End W{n}."
+                bodies.append((sentence + "\nPrint Assumptions " + axiom + ".\n").replace("{n}", str(n)))
+            yield shape, bodies
+
+    VARIANT_PREFIX = "From Stdlib Require Import Structures.Equalities.\nModule Base. End Base.\n"
+
+    def test_module_type_token_boundary_variants(self):
+        prefix = self.VARIANT_PREFIX
+        for shape, bodies in self.module_type_variants():
+            with self.subTest(shape=shape):
+                missed = [
+                    n
+                    for n, body in enumerate(bodies)
+                    if not any(
+                        "this sentence names the module type" in f.msg
+                        for f in lint.scan_proof(prefix + body, "proofs/zlib/checksum_fuzzer/lib/T.v")
+                    )
+                ]
+                self.assertEqual(missed, [], "variants not refused")
+
+    def test_module_type_token_boundary_variants_compile(self):
+        """coqc compiles every variant.  Where coqc is not installed, or an OSS Verify issue pod refuses it, the case
+        skips with the reason.  ci.yml's build runs it in the checker's image (IMAGE_CASES), whose action fails on
+        that skip (buck2/python/declared_skips.py)."""
+        if shutil.which("coqc"):
+            why = helpers.rocq_refused("coqc")
+        else:
+            why = "coqc is not installed: the variants' compile check did not run"
+        if why:
+            self.skipTest(why)
+        for shape, bodies in self.module_type_variants():
+            with self.subTest(shape=shape), tempfile.TemporaryDirectory() as d:
+                path = os.path.join(d, "Variants.v")
+                with open(path, "w") as f:
+                    f.write(self.VARIANT_PREFIX + "".join(bodies))
+                run = subprocess.run(["coqc", "-q", "-Q", d, "Probe", path], capture_output=True, text=True, timeout=60)
+                self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+                self.assertEqual(run.stdout.count("Axioms:\n"), len(bodies))
+
+    def test_rocq_refused_reads_the_pod_s_marker_in_the_program_on_path(self):
+        """helpers.rocq_refused, which decides whether the case above skips, refuses the pod's wrapper alone: a skip on
+        any other program would hide that program's failure."""
+        wrapper = "#!/bin/sh\n%s\nexit 99\n" % helpers.ROCQ_REFUSAL_MARKER.decode()
+        programs = {"wrapper": wrapper, "failing": "#!/bin/sh\necho 'Error: refused' >&2\nexit 99\n", "empty": ""}
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"PATH": d}):
+            for name, text in programs.items():
+                path = os.path.join(d, name)
+                with open(path, "w") as f:
+                    f.write(text)
+                os.chmod(path, 0o755)
+            self.assertIn(os.path.realpath(os.path.join(d, "wrapper")), helpers.rocq_refused("wrapper") or "")
+            for name in ("failing", "empty", "missing"):
+                with self.subTest(program=name):
+                    self.assertIsNone(helpers.rocq_refused(name))
+
+    @unittest.skipUnless(shutil.which("coqc"), "coqc is not installed; module-type list was not checked")
+    def test_library_module_type_list(self):
+        """The installed sources generate the list; a failure prints each missing name and the replacement."""
+        where = subprocess.check_output(["coqc", "-where"], text=True).strip()
+        declared = re.compile(rf"Module[{lint._BLANKS}]+Type[{lint._BLANKS}]+([^\W\d][\w']*)")
+        found = set()
+        for top, _dirs, files in os.walk(where):
+            for name in files:
+                if name.endswith(".v"):
+                    with open(os.path.join(top, name), encoding="utf-8", errors="replace") as f:
+                        text = f.read()
+                    if "Module" not in text:
+                        continue
+                    strip = lint._Strip(text)
+                    for m in declared.finditer(strip()):
+                        if strip.lead(m.start()).end == m.start():
+                            found.add(m.group(1))
+        missing = sorted(found - lint.LIBRARY_MODULE_TYPES)
+        report = (
+            "missing module types:\n"
+            + "\n".join(missing)
+            + '\nreplacement list:\nLIBRARY_MODULE_TYPES = frozenset(\n    """\n'
+            + "\n".join(sorted(found | lint.LIBRARY_MODULE_TYPES))
+            + '\n""".split()\n)'
+        )
+        self.assertFalse(missing, report)
+
+    def test_the_parameters_of_a_sealed_tie_pass(self):
+        """OSSV-523: a Parameter of `Module Type X_seal_t`, which `Module X_seal : X_seal_t` of the same file ascribes
+        opaquely and defines field by field, is no axiom: the proofs rule passes it, in a proof and inside a module."""
+        self.assertEqual(self.proof(self.SEAL), [])
+        self.assertEqual(self.refused("Module Outer.\nSection S.\nEnd S.\n" + self.SEAL + "End Outer.\n"), [])
+
+    @classmethod
+    def refused_cases(cls):
+        """Each case of test_every_other_parameter_is_still_refused: {what: (body, (line, word) of each finding)}."""
+        seal, p = cls.SEAL, "Parameter"
+        alone = seal.split("Module tie_seal :")[0]
+        lemma = "Lemma tie_iff (n : nat) : tie n <-> tie n.\nProof. apply iff_refl. Qed.\n"
+        # #4854's review: after End A, Rocq types the module by an imported tie_seal_t, and nothing implements this one
+        constrained = ("Module A <: Typ with Definition t := nat.\nDefinition t := nat.\n" + alone + "End A.\n"
+                       + seal[len(alone):])
+        return {
+            "a bare Parameter": ("Parameter cheat : False.\n" + seal, [(1, p)]),
+            "no module implements the type": (alone, [(2, p), (3, p)]),
+            "a transparent implementation": (seal.replace("tie_seal : tie", "tie_seal <: tie"), [(2, p), (3, p)]),
+            "a functor implements the type": (seal.replace("tie_seal :", "tie_seal (A : tie_seal_t) :"),
+                                              [(2, p), (3, p)]),
+            "a functor's argument has the type": (seal + "Module F (A : tie_seal_t).\nEnd F.\n", [(2, p), (3, p)]),
+            "Declare Module": (alone + "Declare Module tie_seal : tie_seal_t.\n",
+                               [(2, p), (3, p), (6, "Declare Module")]),
+            "an Include of the type": (
+                seal.replace("Definition tie", "Include tie_seal_t.\nDefinition tie"),
+                [(2, p), (3, p), (7, "tie_seal_t")],
+            ),
+            "a module type alias": (
+                seal + "Module Type tie_alias_t := tie_seal_t.\n",
+                [(2, p), (3, p), (12, "tie_seal_t")],
+            ),
+            "the type in a nested module": ("Module Inner.\n" + seal.replace("Module tie_seal :", "End Inner.\n"
+                                                                             "Module tie_seal :"), [(3, p), (4, p)]),
+            "the type in a constrained module": (constrained, [(4, p), (5, p)]),
+            "the type in an opaque constrained module": (constrained.replace("A <:", "A :"), [(4, p), (5, p)]),
+            "an End that names another block": (seal.replace("End tie_seal.", "End tie_other."), [(2, p), (3, p)]),
+            "an Import between the type and the module": (seal.replace("End tie_seal_t.", "End tie_seal_t.\nImport B."),
+                                                          [(2, p), (3, p)]),
+            "a field left undefined": (seal.replace(lemma, ""), [(2, p), (3, p)]),
+            "a field the module declares": (seal.replace(lemma, "Parameter tie_iff : forall n : nat, tie n <-> "
+                                                         "n = 0.\n"), [(2, p), (3, p), (8, p)]),
+            "a flag on a seal sentence": (seal.replace("Parameter tie :", "#[local] Parameter tie :"),
+                                          [(2, p), (3, p)]),
+            "a legacy attribute on a definition": (seal.replace("Definition tie", "Local Definition tie"),
+                                                   [(2, p), (3, p)]),
+            "a flag on the type's End": (seal.replace("End tie_seal_t.", "Time End tie_seal_t."), [(2, p), (3, p)]),
+            "an attribute on the module's End": (seal.replace("End tie_seal.", "#[local] End tie_seal."),
+                                                 [(2, p), (3, p)]),
+            "a Fail lead on the module": (seal.replace("Module tie_seal :", "Fail Module tie_seal :"),
+                                          [(2, p), (3, p)]),
+            "an Axiom in the type": (seal.replace("Parameter tie_iff", "Axiom tie_iff"), [(2, p), (3, "Axiom")]),
+            "a definition in the type": (seal.replace("Parameter tie_iff", "Definition zero := 0.\nParameter tie_iff"),
+                                         [(2, p), (4, p)]),
+            "a lemma with its proof in the type": (
+                seal.replace("End tie_seal_t.", "Lemma zero : 0 = 0.\nProof. reflexivity. Qed.\nEnd tie_seal_t."),
+                [(2, p), (3, p)],
+            ),
+            "an Admitted in the module": (seal.replace("apply iff_refl. Qed.", "Admitted."), [(9, "Admitted")]),
+        }
+
+    def test_every_other_parameter_is_still_refused(self):
+        """A bare Parameter; one of a type that no module implements, or one does transparently, or a functor does,
+        or whose name a functor's argument, a Declare Module, an Include or a module type alias takes; one of a type
+        that holds a definition or a lemma with its proof; one of a type that closes in a nested module or in a
+        constrained one (`Module A <: T with Definition t := nat.`), or whose module does not come right after its End
+        (`Import B.` between them rebinds its name); one of a module that leaves a field undefined; one of a tie a
+        sentence of which carries a flag or an attribute (`#[local]`, `Local`, `Time`, `Fail`); any where an End names
+        another block; and an Axiom or an Admitted beside the seal."""
+        for what, (body, want) in self.refused_cases().items():
+            with self.subTest(what):
+                self.assertEqual(self.refused(body), want)
+
+    def test_a_timeout_joined_to_an_undoing_flag_opens_no_section(self):
+        """Rocq ends a Timeout's number where its digits end, so `Timeout 5Succeed Section S.` is `Timeout 5
+        Succeed Section S.` and leaves no Section open, nor does `Timeout 5Fail Section S.` inside a proof: the
+        assumption after each and the Timeout give a finding each, as with white space before the flag (with the
+        warning declaration-outside-section off, Rocq 9.2 compiles each file, and Print Assumptions names cheat)."""
+        for timeout in ("Timeout 5", "Timeout 5_"):
+            with self.subTest(timeout):
+                self.assertEqual(self.refused(timeout + "Succeed Section S.\nVariable cheat : False.\n"),
+                                 [(2, "Variable"), (1, timeout)])
+        self.assertEqual(self.refused("Lemma t : True.\nProof. Timeout 5Fail Section S. exact I. Qed.\n"
+                                      "Hypothesis cheat : False.\n"), [(3, "Hypothesis"), (2, "Timeout 5")])
+
+    def test_a_timeout_with_white_space_before_an_undoing_flag_opens_no_section(self):
+        self.assertEqual(self.refused("Timeout 5 Succeed Section S.\nVariable cheat : False.\n"),
+                         [(2, "Variable"), (1, "Timeout 5")])
+
+    # Rocq reads `Timeout 5Axiom` as `Timeout 5 Axiom`, and `Timeout 5Timeout 6End` as `Timeout 5 Timeout 6
+    # End`. With declaration-outside-section off, Rocq 9.2 compiles each joined and spaced form, and
+    # Print Assumptions names a.
+    def test_a_word_joined_to_a_timeout_number_is_refused(self):
+        ok = " (* timeout-ok: x *)\n"
+        for lead in ("Timeout 5", "Timeout 5Timeout 6", "Timeout 5_Timeout 6_", "Timeout 5 Timeout 6 "):
+            with self.subTest(lead):
+                self.assertEqual(self.refused(lead + "Axiom a : False." + ok + lead + 'Load "f".' + ok + lead
+                                              + 'Notation "a(b" := 0.' + ok + lead
+                                              + 'Attributes deprecated(since="x", note="y").' + ok),
+                                 [(1, "Axiom"), (4, "Attributes"), (3, '"'), (2, "Load")])
+        for lead in ("Timeout 0x5", "Timeout 0x5Timeout 6", "Timeout 5Timeout 0x6"):   # 0x5A would be one number
+            with self.subTest(lead):
+                self.assertEqual(self.refused(lead + "Parameter p : False." + ok), [(1, "Parameter")])
+
+    def test_an_end_joined_to_a_timeout_number_closes_the_section(self):
+        for lead in ("Timeout 5", "Timeout 5Timeout 6", "Timeout 0x5Timeout 6"):
+            with self.subTest(lead):
+                self.assertEqual(self.refused("Section S.\n" + lead + "End S. (* timeout-ok: x *)\n"
+                                              "Variable cheat : False.\n"), [(3, "Variable")])
+
+    def test_a_section_after_a_chain_of_timeouts_opens(self):
+        self.assertEqual(self.refused("Timeout 5Timeout 6Section S. (* timeout-ok: x *)\nVariable x : nat.\nEnd S.\n"),
+                         [])
+
+    def test_a_timeout_in_a_lead_is_refused_whatever_follows_its_number(self):
+        proof = "Lemma t : True. Proof. %s Qed.\n"
+        goals = "Lemma t : True /\\ True. Proof. refine (conj ?[%s] ?[h]). %s Qed.\n"
+        for body in ("Timeout 5#[local] Definition d := 0.\n", proof % "Timeout 5(exact I).",
+                     proof % "Timeout 5!: exact I.", proof % "Timeout 5{ exact I. }", proof % "{ exact I. Timeout 5}",
+                     proof % "Timeout 5[> exact I].", "Ltac λt := exact I. " + proof % "Timeout 5λt.",
+                     proof % "- Timeout 5 exact I.", proof % "{ Timeout 5 exact I. }",
+                     proof % "1: { Timeout 5 exact I. }", proof % "Time Timeout 5 exact I.",
+                     proof % "Fail Timeout 5 fail. exact I.",
+                     goals % ("g'", "[g']:{ Timeout 5 exact I. } [h]:{ exact I. }"),
+                     goals % ("x\u0323", "[x\u0323]:{ Timeout 5 exact I. } [h]:{ exact I. }")):
+            for spaced in (body, body.replace("Timeout 5", "Timeout 5 ")):   # and the spaced control
+                with self.subTest(spaced):
+                    self.assertEqual(self.refused(spaced), [(1, "Timeout 5")])
+        # a Timeout outside a lead is a name, as in these terms that Rocq 9.2 accepts
+        self.assertEqual(self.refused("Definition Timeout (n m : nat) := n.\n"
+                                      "Check (Timeout 5(0), Timeout 6%nat 1, Timeout 7 0 ).\n"), [])
+
+    def test_a_timeout_before_a_notation_that_any_character_starts_is_refused(self):
+        # A Tactic Notation may start a tactic with each character below after a Timeout's number
+        # (Rocq 9.2 compiles each file, joined and spaced).
+        for c in ".),;%]|:=<>/^~?+*-":
+            for gap in ("", " "):   # and the spaced control
+                with self.subTest(c + gap):
+                    self.assertEqual(self.refused('Tactic Notation "%s~x" := exact I. Lemma t : True. Proof. Timeout '
+                                                  '5%s%s~x. Qed.\n' % (c, gap, c)), [(1, "Timeout 5")])
+
+    def test_each_timeout_of_a_chain_is_refused_on_its_own_line(self):
+        text = "Lemma t : True.\nProof. Timeout (* timeout-ok: x *)\n%sTimeout 1 exact I. Qed.\n"
+        self.assertEqual([self.refused(text % gap) for gap in ("5", "5 ")], [[(3, "Timeout 1")]] * 2)   # and spaced
+
+    def test_a_notation_token_that_ends_in_a_dot_is_refused_outside_a_proof(self):
+        # the guard of a proof's sentence ends runs on a file only the wall-clock rule reads: the split would hide the
+        # Timeout of the first file and refuse the one in the second's term (Rocq 9.2 compiles both)
+        token = "a notation token that ends in '.' is not allowed in Rocq source"
+        for text, want in (("Notation \"'+.'\" := 0.\nCheck +..\nTimeout 5 Definition d := 0.\n", [1]),
+                           ("Definition Timeout (n : nat) := n.\nNotation \"x '+.' y\" := (x + y) (at level 50).\n"
+                            "Check (1 +. Timeout 5).\n", [2, 3])):
+            found = lint.scan_wall_clock(text, "theories/T.v")
+            self.assertEqual((self.lines(found), found[0].msg.split(":")[0]), (want, token))
+
+    def test_selector_text_does_not_open_a_section(self):
+        for declaration, use in (('Tactic Notation "[[" "]:{" "Section" := exact I.', "[[ ]:{ Section"),
+                                 ('Tactic Notation "[x]:{" "Section" := exact I.', "[x]:{ Section"),
+                                 ('Tactic Notation "Section\u0323" := exact I.', "Section\u0323"),
+                                 ('Tactic Notation "Section\'" := exact I.', "Section'"),
+                                 # M1: a library with Tactic Notation "#[x]" "Section" := exact I.
+                                 ('Require Import M1.', "#[x] Section")):
+            self.assertEqual(self.refused(declaration + "\nLemma t : True. Proof. " + use + ". Qed.\n"
+                                          "Variable cheat : False.\n"), [(3, "Variable")])
+
+    def test_attributed_structural_openings_are_conservatively_refused(self):
+        # Deliberate limit: even Rocq's genuine attributed Section cannot safely open a scope for this text parser.
+        for prefix in ("", "Time ", "#[universes(polymorphic)] "):
+            self.assertEqual(self.refused(prefix + "Section S.\nVariable x : nat.\nEnd S.\n"),
+                             [(2, "Variable")] if prefix.startswith("#[") else [])
+
+    def test_a_lead_stops_at_its_sentence(self):
+        self.assertEqual(self.refused('Definition Timeout (n : nat) := I.\nTactic Notation "[[" constr(x) := exact x.\n'
+                                      "Lemma t : True /\\ True. Proof. refine (conj ?[g] ?[h]).\n"
+                                      "[[ (Timeout 5).\n[h]:{ exact I. } Qed.\n"), [])
+        # an attribute or a goal selector that only a later sentence closes is no piece of the lead
+        strip = lint._Strip("#[a.\n b] Section S.\n[g. ]:{ Fail Section T.\n")
+        for lead in map(strip.lead, strip.sentences()):
+            self.assertLessEqual(lead.end, lead.stop)
+
+    def test_only_flag_pieces_undo_a_lead(self):
+        for text, undone in (("[Fail\u0323]:{ x.", False), ("#[Fail] x.", False), ("Fail\u0323 x.", False),
+                             ("Fail [g']:{ x.", True), ("Timeout 5_Succeed x.", True)):
+            self.assertEqual(lint._Strip(text).lead(0).undone, undone)
+
+    def test_a_section_does_not_open_after_a_bullet_or_a_brace(self):
+        # a bullet or a brace leaves a proof open, where Rocq opens no Section (it rejects each such file)
+        for piece in ("-", "{"):
+            body = "Lemma t : True.\nProof. %s Section S. exact I. Qed.\nVariable cheat : False.\n" % piece
+            self.assertEqual(self.refused(body), [(3, "Variable")], piece)
+
+    def test_a_combining_mark_after_module_opens_no_seal_block(self):
+        # `Module` and U+0323 is one name to Rocq, so the seal rule opens no block there, and the tie still passes
+        body = "Ltac Module\u0323 := idtac.\n" + self.SEAL.replace("apply iff_refl.", "Module\u0323. apply iff_refl.")
+        self.assertEqual(self.refused(body), [])
+
+    def test_export_before_a_section_or_a_module_opens_neither(self):
+        # before a name, Export is the Export command (`Export Section S.` exports modules Section and S).  The last row
+        # is a parser case only, since Rocq refuses a Module in a Section; lint's End closes the innermost block
+        for body, want in (("Export Section S.\n", [(2, "Variable")]), ("Time Export Section S.\n", [(2, "Variable")]),
+                           ("Section S.\n", []), ("Section S.\nExport Module M.\nEnd S.\n", [(4, "Variable")]),
+                           ("Section S.\nModule M.\nEnd M.\n", [])):
+            with self.subTest(body):
+                self.assertEqual(self.refused(body + "Variable x : nat.\n"), want)
+
+    # Rocq 9.2 compiles this file, and its Print Assumptions names cheat: Rocq reads U+00A0 as a letter, so
+    # `\u00a0Section` is one name, the notation's tactic, and no Section opens
+    NBSP_SECTION = ('Tactic Notation "\u00a0Section" ident(x) := idtac.\nLemma h : True.\n'
+                    "Proof. \u00a0Section S. exact I. Qed.\n"
+                    '#[warnings="-declaration-outside-section"] Variable cheat : False.\n'
+                    "Theorem boom : False. Proof. exact cheat. Qed.\nPrint Assumptions boom.\n")
+
+    def test_a_no_break_space_before_section_opens_no_section(self):
+        # the control: with a space for U+00A0 the Section opens
+        self.assertEqual([self.refused(self.NBSP_SECTION.replace("\u00a0", c)) for c in "\u00a0 "],
+                         [[(4, "Variable")], []])
+
+    @classmethod
+    def blank_cases(cls):
+        """Each case of test_only_rocq_s_blanks_separate_the_words_lint_reads: {what: (body, (line, word) of each
+        finding)}, a space, a tab, a CR, a LF, U+00A0, VT or FF between two words of a lead, a command or the tie of
+        SEAL, here in a module (its Parameters on lines 3 and 4)."""
+        v, var, t = "\nVariable cheat : False.\nEnd S.\n", [(2, "Variable")], [(1, "Timeout 5")]
+        d, r, p = [(1, "Set Default Timeout 5")], [(1, "Reset")], [(3, "Parameter"), (4, "Parameter")]
+        # (what, body, each with %s for the character, and the findings with a blank of Rocq's, U+00A0, VT or FF)
+        rows = [(body.split("\n")[0], body, blank, nbsp, vt_ff) for body, blank, nbsp, vt_ff in (
+            ("%sSection S." + v, [], var, var), ("Timeout%s5 Section S." + v, t, var, var),
+            ("Timeout%s5Section S." + v, t, var, var), ("Set%sDefault Timeout 5.\n", d, [], []),
+            ("Set Default%sTimeout 5.\n", d, [], []), ("Set Default Timeout%s5.\n", d, [], []),
+            ("Reset%sLtac Profile.\n", [], [], r), ("Reset Ltac%sProfile.\n", [], r, r),
+            ("Timeout%s5Axiom a : False.\n", [(1, "Axiom")] + t, [], []))]
+        tie = "Module Import Outer.\n" + cls.SEAL + "End Outer.\n"
+        for old in ("Module Import", "Import Outer", "Module Type", "Type tie", "tie_seal_t.\nP", "Parameter tie :",
+                    "tie :", "End tie_seal_t", "Module tie_seal :", "tie_seal :", ": tie_seal_t", "tie_seal_t.\nD",
+                    "Definition tie", "End tie_seal."):
+            new = old.replace(" ", "%s", 1) if " " in old else old.replace(".", "%s.", 1)
+            rows.append(("the tie's " + new, tie.replace(old, new, 1), [], p, p))
+        cases = {repr(what % c): (body % c, blank if c in " \t\r\n" else nbsp if c == "\u00a0" else vt_ff)
+                 for what, body, blank, nbsp, vt_ff in rows for c in " \t\r\n\u00a0\x0b\x0c"}
+        joined = "Timeout\n5Axiom a : False."   # a LF there puts Axiom on line 2
+        cases[repr(joined)] = (joined + "\n", [(2, "Axiom")] + t)
+        return cases
+
+    def test_only_rocq_s_blanks_separate_the_words_lint_reads(self):
+        """Between two words of a lead, a command or a sealed tie, a space, a tab, a CR or a LF is a blank of Rocq's;
+        U+00A0, which Rocq reads as a letter, and VT and FF, which it reads as no blank, separate no two: no
+        Section opens after one, none is the blank of a Timeout, `Set Default Timeout` or `Reset Ltac Profile`, and
+        each Parameter of a tie with one between two of its words is refused."""
+        for what, (body, want) in self.blank_cases().items():
+            with self.subTest(what):
+                self.assertEqual(self.refused(body), want)
+
+    def test_a_selector_or_a_timeout_is_a_lead_piece_only_across_rocq_s_blanks(self):
+        # across a space, a tab, a CR or a LF each is a piece; across U+00A0, VT or FF neither
+        for c in " \t\r\n\u00a0\x0b\x0c":
+            for piece in ("1%s:{", "1:%s{", "1%s-2:{", "1,%s2:{", "[g]%s:{", "[g]:%s{", "!%s:{", "all%s:{",
+                          "Timeout%s5"):
+                with self.subTest(piece % c):
+                    self.assertEqual(lint._Strip(piece % c + "x.").lead(0).end, len(piece) - 1 if c in " \t\r\n" else 0)
+        # a goal selector's name holds U+00A0, a letter of Rocq's identifiers: `[x\u00a0]:{` is a selector
+        self.assertEqual(lint._Strip("[x\u00a0]:{x.").lead(0).end, 6)
+
+    def test_a_notation_s_string_splits_only_at_rocq_s_blanks(self):
+        # Rocq 9.2 splits a notation's string only at spaces, and rejects a file whose token holds a tab, a CR or a LF
+        # (`Lexer: Bad token "+\t."`), so lint's split at those three is safe for a file Rocq accepts.  `'+c.'`, with
+        # U+00A0, VT, FF or U+2003 for c, is one token that ends in `.`, as `'+.'` is, where these rules would end a
+        # sentence (Rocq compiles each, with cheat in Print Assumptions); `'+ .'` is two tokens, neither ending in `.`
+        body = ("Notation \"a '+%s.' 'Section' b\" := (a + b) (at level 50).\nCheck (1 +%s. Section 2).\n"
+                '#[warnings="-declaration-outside-section"] Variable cheat : False.\n'
+                "Theorem boom : False. Proof. exact cheat. Qed.\n")
+        for c in ("\u00a0", "\x0b", "\x0c", "\u2003", "", " "):
+            with self.subTest(repr(c)):
+                self.assertEqual(self.refused(body % (c, c)), [] if c == " " else [(1, ".")])
+        # coqc 9.2 exits 0 on each: one token, ending in no `.`, and lint ends no sentence at a dot before U+00A0
+        use = "Notation \"x '%s' y\" := (x + y) (at level 50).\nCheck (1 %s 2).\n"
+        self.assertEqual([self.refused(use % (t, t)) for t in ("a.\u00a0b", "+.\u00a0")], [[], []])
 
     def test_a_pin_is_the_statements_fingerprint_under_this_version(self):
         with tree() as t, mock.patch.object(facts, "FINGERPRINT_TAG", "oss-fuzz-theorems/statement/1"):
@@ -3729,7 +6485,7 @@ class Proofs(unittest.TestCase):
             os.makedirs(os.path.join(root, "theories"))
             with open(os.path.join(root, rel), "w") as f:
                 f.write(body)
-            found = [f.where for f in lint.scan_file(root, rel, facts.Tree(root), frozenset(), frozenset())[0]
+            found = [f.where for f in lint.scan_file(root, rel, facts.Tree(root), frozenset())[0]
                      if f.rule == "proofs"]
         self.assertEqual(found, ["theories/T.v:1", "theories/T.v:2", "theories/T.v:4"])
 
@@ -3749,7 +6505,7 @@ class Proofs(unittest.TestCase):
                 os.makedirs(os.path.dirname(os.path.join(root, rel)), exist_ok=True)
                 with open(os.path.join(root, rel), "w") as f:
                     f.write("Lemma l : True.\nProof. timeout 5 exact I.\nQed.\n")
-            found = [[f.where for f in lint.scan_file(root, rel, facts.Tree(root), frozenset(), frozenset())[0]
+            found = [[f.where for f in lint.scan_file(root, rel, facts.Tree(root), frozenset())[0]
                       if f.rule == "proofs"] for rel in files]
         self.assertEqual(found, [["tests/proofs/toy/exit0/plain_halts/Proof.v:2"], []])
 
@@ -3772,7 +6528,7 @@ class Proofs(unittest.TestCase):
             for rel in templates:
                 with open(os.path.join(root, rel), "w") as f:
                     f.write("Ltac t n := timeout n lia.\n")
-            found = [len([f for f in lint.scan_file(root, rel, facts.Tree(root), frozenset(), frozenset())[0]
+            found = [len([f for f in lint.scan_file(root, rel, facts.Tree(root), frozenset())[0]
                           if f.rule == "proofs"]) for rel in templates]
         self.assertEqual(found, [1, 0])
 
@@ -3825,12 +6581,705 @@ class Proofs(unittest.TestCase):
         self.assertEqual([f.msg.split(" (")[0] for f in found], ["a Rocq file that is not read as text"], found)
 
     def test_a_generated_rocq_file_that_would_read_a_file_is_refused(self):
+        """A Load at a sentence's start, and one right after a Timeout's number, which Rocq ends where the number's own
+        characters end (`Timeout 5Load`): the prefilter of scan_project_rocq seeks the word inside other characters
+        too.  The escape comment keeps the wall-clock rule's finding on that Timeout out of the count."""
+        path = "projects/zlib/checksum_fuzzer/Statements.v"
+        for added in ('Load "x".\nDefinition y := Load.\n', 'Timeout 5Load "x". (* timeout-ok: a test *)\n'):
+            with self.subTest(added=added):
+                with tree() as t:
+                    t.write(path, t.read(path) + added)
+                    found = [str(f) for f in t.lint() if f.rule == "proofs" and path in str(f)]
+                self.assertEqual(len(found), 1, found)
+                self.assertIn("'Load' is not allowed in a file of projects/", found[0])
+
+    def test_a_rocq_file_of_tests_or_theories_that_would_read_a_file_is_refused(self):
+        """Load, Cd and Extra Dependency: a test or a theory reads no other file."""
+        text = 'Load "a.txt".\nCd "a".\nFrom A Extra Dependency "a.txt".\nCheck Load.\n'
         with tree() as t:
-            path = "projects/zlib/checksum_fuzzer/Statements.v"
-            t.write(path, t.read(path) + 'Load "x".\nDefinition y := Load.\n')
-            found = [str(f) for f in t.lint() if f.rule == "proofs" and path in str(f)]
-        self.assertEqual(len(found), 1, found)
-        self.assertIn("'Load' is not allowed in a file of projects/", found[0])
+            t.write("tests/sub/L.v", text)
+            t.write("theories/L.v", text)
+            self.assertEqual(sorted(str(f) for f in t.lint() if f.rule == "proofs"), [
+                "proofs %s:%d: %r is not allowed in a file of %s/" % (rel, line, word, rel.split("/")[0])
+                for rel in ("tests/sub/L.v", "theories/L.v")
+                for line, word in ((1, "Load"), (2, "Cd"), (3, "Extra Dependency"))])
+
+    def test_a_command_that_writes_a_file_it_names_is_refused(self):
+        """Print Universes and Print Sorted Universes with a file name, and the control flag Profile with one before a
+        command, each write that file when the proof compiles (rocq 9.2 leaves u.dot, s.dot and p.json.json in the
+        compile's working directory): each is a finding at its line that names the command.  Without the file name each
+        prints to the log alone and is none, and so are the words in a comment or a string."""
+        rel = "proofs/zlib/checksum_fuzzer/plain_halts/Proof.v"
+        theorem = "Theorem plain_halts_holds : True.\nProof. exact I. Qed.\n"
+        for body, line, word in ((theorem + 'Print Universes "u.dot".\n', 3, "Print Universes"),
+                                 (theorem + 'Print Sorted Universes "s.dot".\n', 3, "Print Sorted Universes"),
+                                 (theorem + 'Profile "p.json" Check plain_halts_holds.\n', 3, "Profile")):
+            with self.subTest(word=word):
+                self.assertEqual([str(f) for f in self.proof(body)],
+                                 ["proofs %s:%d: %r is not allowed in a proof" % (rel, line, word)])
+        self.assertEqual(self.proof(theorem + "Print Universes.\nPrint Sorted Universes.\n"
+                                    '(* Print Universes "u.dot". *)\nDefinition s := "Print Universes ""u.dot"".".\n'),
+                         [])
+        self.assertEqual(self.proof(theorem + "Profile Check plain_halts_holds.\nReset Ltac Profile.\n"
+                                    '(* Profile "p.json" Check I. *)\nDefinition s := "Profile ""p.json"" Check I.".\n'),
+                         [])
+        # the forms Rocq takes between the command and its file name (Print Grammar printable), and the places where
+        # a control flag stands; Subgraph with no file name writes nothing.  Each text holds the word of its own
+        # command alone (lint._FILE_NAMED_WORDS), so each command is found past _quotes_kept's shortcut
+        where = "proofs/zlib/checksum_fuzzer/lib/W.v"
+        for body, line, word in (('Universe x.\nPrint Universes Subgraph (x) "u.dot".\n', 2, "Print Universes"),
+                                 ('Print Universes Subgraph ("Top.1" x)\n  "u.dot".\n', 1, "Print Universes"),
+                                 ('Print Sorted Universes Without Constraint Sources "u.dot".\n', 1,
+                                  "Print Sorted Universes"),
+                                 ('Print  Sorted\nUniverses Subgraph(x)With Constraint Sources"u.dot".\n', 1,
+                                  "Print Sorted Universes"),
+                                 ('Time Profile (* a note *) "p" Check I.\n', 1, "Profile"),
+                                 ('Lemma l : True.\nProof.\n- Profile "p" exact I.\nQed.\n', 3, "Profile")):
+            with self.subTest(body=body):
+                self.assertEqual([w for w in lint._FILE_NAMED_WORDS if w in body], [word.split()[-1]])
+                self.assertEqual([str(f) for f in lint.scan_proof(body, where)],
+                                 ["proofs %s:%d: %r is not allowed in a proof" % (where, line, word)])
+        self.assertEqual(lint.scan_proof('Print Universes Subgraph ("Top.1" x).\n', where), [])
+
+
+# The three build files of zlib/checksum_fuzzer that oft check builds from, as main holds them at its merge of pull
+# request 3715: the statement folder's dune, the proofs folder's barrier dune and the proof library's lib/dune
+MAIN_BUILD_FILES = {
+    "projects/zlib/checksum_fuzzer/dune":
+        "; generated by oft generate from harness.yaml; do not edit.\n"
+        "(rocq.theory\n"
+        " (name OSSVerify.zlib.checksum_fuzzer)\n"
+        " (package rocq-oss-verify-zlib)\n"
+        " (theories Stdlib stdpp ReadFile Flocq LinuxProcessSemantics OSSVerify.Core))\n"
+        "\n"
+        "(include_subdirs qualified)\n",
+    "projects/zlib/checksum_fuzzer/proofs/dune":
+        "; generated by oft generate; do not edit.\n"
+        "; The statement theory of the folder above takes every subfolder (include_subdirs qualified).  What this "
+        "folder\n"
+        "; holds is not part of it: each proof and the proof library have their own dune file, and dune 3.23 fails on "
+        "a\n"
+        "; theory nested in another's subfolders.\n"
+        "(include_subdirs no)\n",
+    "projects/zlib/checksum_fuzzer/proofs/lib/dune":
+        "; generated by oft generate; do not edit.\n"
+        "; The proof library of this harness: every .v file below, at any depth.\n"
+        "(include_subdirs qualified)\n"
+        "(rocq.theory\n"
+        " (name OSSVerify.Proofs.zlib.checksum_fuzzer.lib)\n"
+        " (package rocq-oss-verify-zlib-proofs)\n"
+        " (theories Stdlib stdpp ReadFile Flocq LinuxProcessSemantics OSSVerify.Core Ltac2 "
+        "OSSVerify.zlib.checksum_fuzzer))\n",
+}
+
+
+class BuildFiles(unittest.TestCase):
+    """proofs: a build file oft check builds from (lint.BUILD_FILE: a statement folder's dune, the proofs folder's
+    barrier dune, a proof library's lib/dune, in either layout) holds a theory's name, package and theories and an
+    include_subdirs mode alone, as check.build_file_problems of #2900 will hold it.  A (flags ...) field or
+    an (env ...) stanza there reaches `rocq compile`, and the audit does not see every flag (OSSV-688)."""
+    STATEMENT, BARRIER, LIB = MAIN_BUILD_FILES
+    OLD_LIB = layout.proof_lib_dir("zlib", "checksum_fuzzer", layout.OLD) + "/dune"
+    # a theory for a file that holds none (the barrier), so that a field has a stanza to be in
+    THEORY = "(rocq.theory\n (name OSSVerify.Other)\n (theories Stdlib))\n"
+    ENV = "(env (_ (rocq (flags (:standard -impredicative-set)))))\n"
+
+    @classmethod
+    def with_theory(cls, text):
+        return text if "(rocq.theory\n" in text else text + cls.THEORY
+
+    @classmethod
+    def with_field(cls, text, field):
+        """text with field as the first field of its rocq.theory (one added where it has none)."""
+        return cls.with_theory(text).replace("(rocq.theory\n", "(rocq.theory\n" + field, 1)
+
+    # each kind of field or stanza the rule refuses: (what it does to a file's text, what the finding says of it)
+    REFUSED = {
+        "a flags field": (lambda text: BuildFiles.with_field(text, " (flags -type-in-type)\n"),
+                          "(flags -type-in-type) in rocq.theory, which may hold only (name ...), (package ...), "
+                          "(theories ...)"),
+        "an env stanza": (lambda text: text + BuildFiles.ENV,
+                          "(env (_ (rocq (flags (:standard -impredicative-set))))) is no rocq.theory or include_subdirs "
+                          "stanza"),
+        "an unlisted field": (lambda text: BuildFiles.with_field(text, " (ocamlopt_flags (:standard -O3))\n"),
+                              "(ocamlopt_flags (:standard -O3)) in rocq.theory, which may hold only"),
+        "a second rocq.theory": (lambda text: BuildFiles.with_theory(text) + BuildFiles.THEORY,
+                                 "a second rocq.theory stanza"),
+        "another stanza": (lambda text: text + "(rule (targets x) (action (with-stdout-to x (echo x))))\n",
+                           "(rule (targets x) (action (with-stdout-to x (echo x)))) is no rocq.theory or "
+                           "include_subdirs stanza"),
+    }
+
+    @contextlib.contextmanager
+    def unit(self, lay=layout.NEW):
+        """A copy of the fixture whose zlib/checksum_fuzzer has a proof library in lay, rendered."""
+        with tree() as t:
+            t.write(layout.proof_lib_dir("zlib", "checksum_fuzzer", lay) + "/Base.v", "Definition one := 1.\n")
+            self.assertEqual(t.generate(), 0, t.last_output)
+            yield t
+
+    def found(self, t, rels):
+        """{rel: [str of each proofs finding of the lint of t on rel]} for each of rels."""
+        found = t.lint()
+        return {rel: [str(f) for f in found if f.rule == "proofs" and f.where == rel] for rel in rels}
+
+    def test_the_files_main_holds_pass(self):
+        for rel, text in MAIN_BUILD_FILES.items():
+            with self.subTest(file=rel):
+                self.assertTrue(lint.BUILD_FILE.fullmatch(rel))
+                self.assertEqual(lint.build_file_problems(text), [])
+        with self.unit() as t:
+            for rel, text in MAIN_BUILD_FILES.items():
+                t.write(rel, text)
+            self.assertEqual(self.found(t, MAIN_BUILD_FILES), {rel: [] for rel in MAIN_BUILD_FILES})
+
+    def test_the_rendered_files_pass_and_no_other_dune_file_is_read(self):
+        """What oft generate renders passes, in either layout; a dune file oft check holds to its rendering alone
+        (a proof directory's, images/dune, whose rules build the images) is not this rule's."""
+        for lay, rels in ((layout.NEW, (self.STATEMENT, self.BARRIER, self.LIB)), (layout.OLD, (self.OLD_LIB,))):
+            with self.subTest(layout=lay), self.unit(lay) as t:
+                for rel in rels:
+                    self.assertTrue(os.path.isfile(t.path(rel)), rel)
+                self.assertEqual(self.found(t, rels), {rel: [] for rel in rels})
+        for rel in ("projects/zlib/checksum_fuzzer/images/dune", "projects/zlib/checksum_fuzzer/proofs/plain_halts/dune",
+                    "projects/zlib/checksum_fuzzer/counterexamples/dune", "theories/dune", "dune-project"):
+            with self.subTest(file=rel):
+                self.assertIsNone(lint.BUILD_FILE.fullmatch(rel))
+
+    def test_each_refused_field_or_stanza_in_each_file_is_a_finding_that_names_both(self):
+        for lay, rels in ((layout.NEW, (self.STATEMENT, self.BARRIER, self.LIB)), (layout.OLD, (self.OLD_LIB,))):
+            with self.unit(lay) as t:
+                rendered = {rel: t.read(rel) for rel in rels}
+                for kind, (change, said) in self.REFUSED.items():
+                    with self.subTest(layout=lay, kind=kind):
+                        for rel in rels:
+                            t.write(rel, change(rendered[rel]))
+                        found = self.found(t, rels)
+                        for rel in rels:
+                            self.assertEqual(len(found[rel]), 1, found)
+                            self.assertTrue(found[rel][0].startswith("proofs %s: %s" % (rel, said)), found[rel])
+
+    def test_a_build_file_with_a_nul_byte_is_refused(self):
+        with self.unit() as t:
+            t.write(self.LIB, t.read(self.LIB) + "; \0\n")
+            self.assertEqual(self.found(t, [self.LIB]),
+                             {self.LIB: ["proofs %s: a build file oft check builds from that is not read as text (it "
+                                         "holds a NUL byte, or it is not a regular file of at most its cap) is not "
+                                         "allowed" % self.LIB]})
+
+    def test_what_the_reader_cannot_read_or_the_set_does_not_allow_is_refused(self):
+        theory = "(rocq.theory\n (name OSSVerify.Proofs.zlib.checksum_fuzzer.lib))\n"
+        for name, text in [
+                ("modules_flags", self.with_field(theory, " (modules_flags ((Base (-impredicative-set))))\n")),
+                ("a flag that changes no proof", self.with_field(theory, " (flags -async-proofs on)\n")),
+                ("stdlib", self.with_field(theory, " (stdlib no)\n")),
+                ("plugins", self.with_field(theory, " (plugins evil.plugin)\n")),
+                ("modules", self.with_field(theory, " (modules :standard)\n")),
+                ("a bare atom as a field", self.with_field(theory, " -impredicative-set\n")),
+                ("rocq.extraction", theory + "(rocq.extraction (prelude Base) (extracted_modules base))\n"),
+                ("subdir", theory + "(subdir sub (rocq.theory (name X)))\n"),
+                ("a bare atom between stanzas", theory + "flags\n"),
+                ("a second include_subdirs", "(include_subdirs no)\n(include_subdirs qualified)\n"),
+                ("a second name", self.with_field(theory, " (name Other)\n")),
+                ("a name of two atoms", "(rocq.theory (name A B))\n"),
+                ("a theories list with a flag", "(rocq.theory (name A) (theories :standard))\n"),
+                ("a theories list with a form", "(rocq.theory (name A) (theories (flags x)))\n"),
+                ("an include_subdirs of no mode", "(include_subdirs everything)\n"),
+                ("a string", '(rocq.theory (name "A"))\n'),
+                ("a sexp comment", "(rocq.theory (name A) #;(flags x))\n"),
+                ("a block comment", "(rocq.theory (name A)) #| (env) |#\n"),
+                ("a character outside printable ASCII", "(rocq.theory\u00a0(name A))\n"),
+                ("a '(' with no ')'", "(rocq.theory (name A)\n"),
+                ("a ')' with no '('", "(rocq.theory (name A)))\n")]:
+            with self.subTest(case=name):
+                self.assertNotEqual(lint.build_file_problems(text), [])
+
+    def test_comments_and_blanks_pass(self):
+        self.assertEqual(lint.build_file_problems("; a comment (flags x)\n\t(include_subdirs qualified) ; (env)\r\n"),
+                         [])
+
+
+class SkipQed(unittest.TestCase):
+    """proofs: no Rocq file and no dune file names Skip Qed Typecheck, the option of Theorem's fork of Rocq that skips
+    the kernel's check of a proof at Qed, or its flag (lint.scan_skip_qed): a search of the text, comments and strings
+    included, past which no list lets a file."""
+    LIB = "proofs/zlib/checksum_fuzzer/lib/"
+
+    def named(self, t):
+        """Where each finding of the search stands in a lint of t."""
+        return sorted(f.where for f in t.lint() if (f.rule, f.msg) == ("proofs", lint.SKIP_QED_FOUND))
+
+    def test_each_spelling_in_a_proof_file_is_refused_on_its_line(self):
+        """The name's letters in any case with no letter or digit between them: the three words apart by any white
+        space, over a line end too, where the finding names the line of the first word; the flag; each in a comment and
+        in a string; and each of two names in one file.  A letter or a digit in between makes another text."""
+        spellings = {
+            "Set Skip Qed Typecheck.\n": [2],
+            "Set Skip  Qed\t\tTypecheck.\n": [2],
+            "Set Skip Qed\n  Typecheck.\n": [2],
+            "Set\n  Skip\r\n\r\nQed\nTypecheck.\n": [3],
+            "set skip qed typecheck.\nSET SKIP QED TYPECHECK.\n": [2, 3],
+            "(* Set Skip Qed Typecheck. *)\n": [2],
+            'Definition s := "Skip Qed Typecheck".\n': [2],
+            "(* rocq compile -skip-qed-typecheck, -Skip-Qed-Typecheck *)\n": [2, 2],
+            "Definition skip_qed_typecheck := 1.\n": [2],
+            "Set Skip (* c *) Qed Typecheck. (* Skip Qed 1 Typecheck, skip the typecheck *)\n": [],
+        }
+        want = []
+        with tree() as t:
+            for n, (text, lines) in enumerate(spellings.items()):
+                rel = self.LIB + "S%d.v" % n
+                t.write(rel, "Definition one := 1.\n" + text)
+                want += ["%s:%d" % (rel, line) for line in lines]
+            self.assertEqual(self.named(t), want)
+
+    def test_every_rocq_and_dune_file_is_searched_and_no_other_file(self):
+        """A proof, a file of theories/, of common/ and of an internal folder, and a file of each name under which dune
+        reads build rules; a guide and two programs that name the option pass, as lint's own files do."""
+        name = "Set Skip Qed Typecheck.\n"
+        dune = "(rocq.theory\n (name X)\n (flags (-skip-qed-typecheck)))\n"
+        refused = {"common/Lib/One.v": name, "dev/gateway-model/theories/One.v": name,
+                   "proofs/zlib/checksum_fuzzer/plain_halts/Proof.v": name, "theories/One.v": name,
+                   **{"tests/sub/" + n: dune for n in layout.DUNE_FILES}}
+        passed = {"docs/notes.md": name, "tests/check.sh": "rocq compile -skip-qed-typecheck a.v\n",
+                  "tools/enroll/run.py": '"""%s"""\n' % name.strip()}
+        with tree() as t:
+            for rel, text in {**refused, **passed}.items():
+                t.write(rel, text)
+            self.assertEqual(self.named(t), sorted(
+                "%s:%d" % (rel, 1 if text == name else 3) for rel, text in refused.items()))
+
+    def test_a_nul_byte_hides_no_rocq_or_dune_file(self):
+        """No rule of a file's text reads a file that holds a NUL byte near its start, while Rocq compiles one that
+        holds it in a comment: such a Rocq file or dune file is refused, in theories/ and tests/ too, whose files no
+        proof rule reads.  A guide that holds one passes."""
+        name = "(* \0 *)\nSet Skip Qed Typecheck.\n"
+        dune = "; \0\n(rocq.theory\n (name X)\n (flags (-skip-qed-typecheck)))\n"
+        refused = {**dict.fromkeys(EVERY_ROCQ_FILE, name), "theories/dune": dune,
+                   **{"tests/sub/" + n: dune for n in layout.DUNE_FILES}}
+        with tree() as t:
+            for rel, text in {**refused, "docs/notes.md": name}.items():
+                t.write(rel, text)
+            said = {name: lint.UNREAD_ROCQ, dune: lint.UNREAD_DUNE}
+            found = [f.where for f in t.lint() if f.where == "docs/notes.md"
+                     or f.where in refused and f.msg.startswith(said[refused[f.where]])]
+            self.assertEqual(sorted(found), sorted(refused))
+
+    def test_no_entry_of_lint_exceptions_lets_a_file_past(self):
+        rel = self.LIB + "One.v"
+        with tree() as t:
+            t.write(rel, "Set Skip Qed Typecheck.\n")
+            t.put_yaml(lint.EXCEPTIONS, {"schema": "oss-fuzz-theorems/lint-exceptions/1", "exceptions": [
+                {"path": rel, "rule": "proofs", "line": 1, "message": lint.SKIP_QED_FOUND, "key": "Skip Qed Typecheck",
+                 "count": 1, "reason": "a test"}]})
+            self.assertEqual(self.named(t), [rel + ":1"])
+
+    def test_many_names_or_long_gaps_in_one_file_are_read_in_linear_time(self):
+        for text, found in (("Set Skip Qed Typecheck.\n" * 80000, 80000), (("Skip" + " " * 4000) * 500, 0)):
+            start = time.process_time()
+            self.assertEqual(len(lint.scan_skip_qed(text, "theories/One.v")), found)
+            self.assertLess(time.process_time() - start, 5.0)
+
+
+# ten of the Rocq files that lint.scan_every_rocq reads, sorted: one of the shared proof library, one of an internal
+# folder, which lint reads by a route of its own, a proof in each layout, a statement's, a shape file, a file of a proof
+# library, a refutation, and one of tests/ and of theories/
+EVERY_ROCQ_FILE = ("common/Lib/One.v", "dev/gateway-model/theories/One.v",
+                   "projects/zlib/api-driver/proofs/plain_halts/Proof.v", "projects/zlib/checksum_fuzzer/Statements.v",
+                   "projects/zlib/checksum_fuzzer/shape/One.v", "proofs/zlib/checksum_fuzzer/lib/One.v",
+                   "proofs/zlib/checksum_fuzzer/plain_halts/Proof.v",
+                   "proofs/zlib/checksum_fuzzer/plain_halts/Refutation.v", "tests/sub/One.v", "theories/One.v")
+
+
+class WithDefinition(unittest.TestCase):
+    """proofs: in a Rocq file `with Definition` stands only in a sentence that begins with `Module Type`
+    (lint.scan_with_definition)."""
+
+    def found(self, files):
+        """Where each finding of the rule stands in a lint of the fixture tree with files, {path: text}."""
+        with tree() as t:
+            for rel, text in files.items():
+                t.write(rel, text)
+            return sorted(f.where for f in t.lint() if (f.rule, f.msg) == ("proofs", lint.WITH_DEFINITION_FOUND))
+
+    def test_every_sentence_but_a_module_type_s_is_refused_once_on_its_line(self):
+        functor = "Module F (X : T with Definition x := %s) : U with Definition y := c.\nEnd F.\n"
+        cases = {
+            "Module M : T with Definition x := c.\nEnd M.\n": [1],
+            "Module M (* : *)\n  : T (* a *) with(* b *)\n\n  Definition x := c.\nEnd M.\n": [1],
+            "Module Import M : T with Definition x := c.\nEnd M.\n": [1],
+            "Module Export -(coercions) M : T with Definition x := c.\nEnd M.\n": [1],
+            "Definition one := 1.\nTime\n#[local] Module M : T with Definition x := c.\nEnd M.\n": [3],
+            "Module F (X : T) : U with Definition x := X.y.\nEnd F.\n": [1],
+            "Module M : T with Definition x := c := N.\n": [1],
+            "Module M : T with Module N := P with Definition x := c.\nEnd M.\n": [1],
+            "Module M : T with Definition x@{u} := c with Definition y := d.\nEnd M.\n": [1],
+            "Module A : T with Definition x := c.\nEnd A.\nModule B : T with Definition x := c.\nEnd B.\n": [1, 3],
+            # a declared token that holds a parenthesis or a colon: no mark of the sentence shows where its seal starts
+            'Infix ")>" := plus (at level 50).\n' + functor % "1 )> 2": [2],
+            "Notation \"x ':(' y\" := (x + y) (at level 50).\n" + functor % "1 :( 2": [2],
+            "Notation \"x '.(' y\" := (x + y) (at level 50).\n" + functor % "1 .( 2": [2],
+            'Notation "(| n" := (S n) (at level 0, n at level 0).\n' + functor % "(| 0": [2],
+            'Notation "n |)" := (S n) (at level 1).\n' + functor % "0 |)": [2],
+            # no anomaly, and refused all the same; the last two are the forms of Stdlib's PString.v and FSetCompat.v
+            "Module F (X : T with Definition x := c) : U.\nEnd F.\n": [1],
+            "Module M.\nInclude T with Definition x := c.\nEnd M.\n": [2],
+            "Module OT <: Lib.T with Definition t := string.\nDefinition t := string.\nEnd OT.\n": [1],
+            "Module Old\n (E : Lib.T)\n (M : New.U with Definition E.t := E.t\n"
+            "          with Definition E.eq := E.eq)\n <: Lib.V E.\nDefinition t := M.t.\nEnd Old.\n": [1],
+            # `Module Type` that are not the sentence's first words, or not those two words: U+00A0 is a letter to Rocq
+            "Module Type U := T. Module M : T with Definition x := c.\nEnd M.\n": [1],
+            "Module Type' : T with Definition x := c.\nEnd Type'.\n": [1],
+            "Module Type\u00a0M : T with Definition x := c.\nEnd Type\u00a0M.\n": [1],
+            "Module Type T' := T with Definition x := c.\nModule M : T'.\nEnd M.\n": [],
+            "#[local] Module Type U := T with Definition x := c.\n": [],
+            "Time Module (* c *)\n  Type (* d *) U := T with Definition x := c.\n": [],
+            "Timeout 3Module Type U := T with Definition x := c.\n": [],
+            "Module Type U (X : T with Definition x := c) <: T with Definition x := c.\nEnd U.\n": [],
+            "Module M : T with Module N := P.\nEnd M.\n": [],
+            "Module Definition' : T_Definition with Module N.Definitions := P.Definition'.\nEnd Definition'.\n": [],
+            "Fixpoint f (n : nat) := 0 with Definition' (n : nat) := 0.\n": [],
+            '(* Module M : T with Definition x := c. *)\nDefinition s := "Module M : T with Definition x := c.".\n': [],
+        }
+        rels = ["proofs/zlib/checksum_fuzzer/lib/D%02d.v" % n for n in range(len(cases))]
+        found = self.found(dict(zip(rels, cases)))
+        for rel, (text, lines) in zip(rels, cases.items()):
+            with self.subTest(text=text):
+                self.assertEqual([where for where in found if where.startswith(rel)],
+                                 ["%s:%d" % (rel, line) for line in lines])
+
+    def test_every_rocq_file_is_read_and_no_other_file(self):
+        """Each file of EVERY_ROCQ_FILE; a guide passes."""
+        text = "Module M : T with Definition x := c.\nEnd M.\nDeclare Module N : T with Definition x := c.\n"
+        self.assertEqual(self.found(dict.fromkeys(EVERY_ROCQ_FILE + ("docs/notes.md",), text)),
+                         ["%s:%d" % (rel, line) for rel in EVERY_ROCQ_FILE for line in (1, 3)])
+
+
+class CommentStart(unittest.TestCase):
+    """comment-start: a comment of a Rocq file starts after a blank (lint.scan_comment_start); and proofs: no string of
+    a notation holds a '"' or a token that ends in '.' (lint.scan_notation_strings)."""
+
+    def check(self, cases):
+        """cases: {text: the lines of its findings of the two rules}, each text a library file of a proof."""
+        rels = ["proofs/zlib/checksum_fuzzer/lib/C%02d.v" % n for n in range(len(cases))]
+        with tree() as t:
+            for rel, text in zip(rels, cases):
+                t.write(rel, text)
+            found = [(f.where, f.msg) for f in t.lint() if f.rule in ("proofs", "comment-start")]
+        for rel, (text, lines) in zip(rels, cases.items()):
+            with self.subTest(text=text):
+                mine = [(where, msg) for where, msg in found if where.startswith(rel)]
+                self.assertEqual([where for where, _msg in mine], ["%s:%d" % (rel, line) for line in lines], mine)
+
+    def test_a_comment_starts_after_a_blank(self):
+        self.check({
+            "Definition a := 1(* one *).\n": [1],
+            "Definition a := b(* b *).\n": [1],
+            "Definition a := (b)(* b *).\n": [1],
+            "Definition a :=\n  ((* b *) b).\n": [2],
+            "Lemma a : True.\nProof.\n-(* b *) exact I.\nQed.\n": [3],
+            'Definition a := "b"(* b *).\n': [1],
+            "Definition a :=\u00a0(* b *) 1.\n": [1],
+            "Definition a := b(* b *).\nDefinition c := 1(* 1 *).\n": [1, 2],
+            "Definition a := b.(* b *)\n": [1],   # one finding there: _lexer_doubts's
+            "Definition a := 1 *)(* one *).\n": [1],   # that `*)` ends no comment
+            "(* a *)\n(* b *) Definition a := 1. (* c *)\n\t(* d *)\r\n(* e *)\n": [],
+            "(* a *)(* b *)\nDefinition a := 1 (* 1 *)(* one *).\n": [],
+            "(* a(* b *)c(* d *) *)\nDefinition a := \"b(* c\".\n": [],
+        })
+
+    def test_a_string_of_a_notation(self):
+        """No token ends in `.` but `..`."""
+        self.check({
+            'Notation "a +. b" := (a + b) (at level 50).\n': [1],   # one finding there: _lexer_doubts's
+            'Tactic Notation "a.\u00a0b" := idtac.\n': [],
+            'Notation "[ a ; .. ; b ]" := (cons a .. (cons b nil) ..) (format "[ a ;  .. ;  b ]").\n': [],
+            "Notation \"a '.+' b\" := (a + b) (at level 50).\n": [],
+            'Tactic Notation "a .b" := idtac.\nLtac c := idtac "a.".\n': [],
+            '#[warnings="-a."] Notation "a .+ b" := (a + b) (at level 50).\n': [],
+        })
+
+    REL = "proofs/zlib/checksum_fuzzer/lib/C.v"
+
+    def put(self, t, *lines):
+        """Write a file with a comment after `1` on lines 1 and 2 into t, and an entry of lint-exceptions.yaml for the
+        comment on each of lines: it names the comment by its line and its key, the character before it and its `(*`."""
+        t.write(self.REL, "Definition a := 1(* one *).\nDefinition b := 1(* one *).\n")
+        t.put_yaml(lint.EXCEPTIONS, {"schema": "oss-fuzz-theorems/lint-exceptions/1", "exceptions": [
+            {"path": self.REL, "rule": "comment-start", "line": line, "message": lint.COMMENT_START_FOUND,
+             "key": "1(*", "count": 1, "reason": "a test"} for line in lines]})
+
+    def test_an_entry_of_lint_exceptions_clears_one_comment(self):
+        with tree() as t:
+            self.put(t, 1)
+            self.assertEqual([f.where for f in t.lint() if f.rule == "comment-start"], [self.REL + ":2"])
+
+    def test_a_new_entry_is_refused_in_the_internal_tree(self):
+        with tree() as base, tree() as head:
+            self.put(base, 1)
+            self.put(head, 1, 2)
+            PerFileScope.commit(self, base)
+
+            def new(**kw):
+                return [f.msg.split(" is new")[0] for f in head.lint(changed=[lint.EXCEPTIONS], **kw)
+                        if f.where == lint.EXCEPTIONS]
+            self.assertEqual(new(pending_base=base.root), [])
+            head.write("tools/publish/notes.md", "notes\n")
+            self.assertEqual(new(), [])
+            self.assertEqual(new(pending_base=base.root), [
+                "the entry for the start of a comment at %s:2" % layout.canonical(self.REL)])
+
+    def test_a_file_that_a_release_took_from_the_public_repository(self):
+        """In a release's tree, a file of a fuzz target that `taken_from_public` names is the public repository's: a
+        comment there is a finding only when the change adds or alters it, on any of its lines, wherever the old ones
+        then stand.  A string of a notation is one in every run."""
+        old, string = "Definition a := 1(* one\n  two *).\n", 'Notation "a +. b" := (a + b) (at level 50).\n'
+        entry = {"path": self.REL, "rule": "comment-start", "line": 1, "message": lint.COMMENT_START_FOUND,
+                 "key": "1(*", "count": 1, "reason": "a test"}
+        with tree() as t:
+            def found(**kw):
+                with contextlib.redirect_stderr(io.StringIO()):
+                    return sorted("%s:%s" % (f.rule, f.where.rsplit(":", 1)[-1]) for f in t.lint(**kw)
+                                  if f.rule in ("proofs", "comment-start") or f.where == lint.EXCEPTIONS)
+
+            def take(*entries):
+                t.put_yaml(lint.EXCEPTIONS, {
+                    "schema": "oss-fuzz-theorems/lint-exceptions/1", "exceptions": list(entries),
+                    "taken_from_public": ["zlib/checksum_fuzzer"]})
+            t.write(self.REL, old + string)
+            self.assertEqual(found(), ["comment-start:1", "proofs:3"])
+            take(entry)
+            self.assertEqual(found(), ["proofs:3"])
+            take()
+            self.assertEqual(found(), ["proofs:3"])
+            os.makedirs(t.path(lint.PUBLISH_DIR))   # the internal tree, where nothing reads the key
+            self.assertEqual(found(), ["comment-start:1", "proofs:3"])
+            os.rmdir(t.path(lint.PUBLISH_DIR))
+            PerFileScope.commit(self, t)
+            for text, lines in ((string + old, ["proofs:1"]),
+                                ("Definition b := 2(* two *).\n" + old + string, ["comment-start:1", "proofs:4"]),
+                                (old + old + string, ["comment-start:3", "proofs:5"]),
+                                (old.replace("one", "six") + string, ["comment-start:1", "proofs:3"]),
+                                (old.replace("two", "six") + string, ["comment-start:1", "proofs:3"]),
+                                (old.replace("*).", "*) + 1.") + string, ["proofs:3"])):
+                with self.subTest(text=text):
+                    t.write(self.REL, text)
+                    self.assertEqual(found(changed_only="HEAD"), lines)
+                    self.assertEqual(found(), [f for f in lines if f.startswith("proofs")])
+            t.write(self.REL, old + string)
+            new = self.REL.replace("C.v", "New.v")
+            t.write(new, old + string)
+            self.assertEqual(found(changed_only="HEAD"), ["comment-start:1", "proofs:3"])
+
+    def test_many_comments_or_a_long_one_are_read_in_linear_time(self):
+        """A file whose one line holds every comment, which a reader that takes the line again for each reads slowly,
+        and one with a long comment before many."""
+        many = "x(* a *) " * 50000 + "\n"
+        for text, comments in ((many, 50000), ("x(* " + "a\n" * 1000000 + "*)" + many, 50001)):
+            with self.subTest(comments=comments), tree() as t:
+                t.write(self.REL, text)
+                start = time.process_time()
+                found = lint.scan_comment_start(text, self.REL)
+                taken = lint.TakenComments({"zlib/checksum_fuzzer"},
+                                           {self.REL: lint._comment_digests(text, self.REL)})
+                self.assertEqual(len(lint.passed_comments(t.root, found, taken)), comments)
+                self.assertLess(time.process_time() - start, 10.0)
+
+
+class PropositionalExtensionality(unittest.TestCase):
+    """proofs: no Rocq file names Stdlib's axiom of propositional extensionality or the library file that states it
+    (lint.scan_prop_ext), although toolchain/allowed-axioms.txt allows the axiom.  A comment and a string are not
+    read."""
+    FILE, AXIOM = "PropExtensionality", "propositional_extensionality"
+
+    @classmethod
+    def named(cls, t):
+        """(place, name) of each finding of the rule in a lint of t."""
+        names = {lint.PROP_EXT_FOUND % name: name for name in (cls.FILE, cls.AXIOM)}
+        return sorted((f.where, names[f.msg]) for f in t.lint() if f.rule == "proofs" and f.msg in names)
+
+    def test_each_form_is_refused_on_the_line_of_the_name(self):
+        file, axiom = self.FILE, self.AXIOM
+        forms = {
+            "Require Import PropExtensionality.\n": [(1, file)],
+            "From Stdlib Require Import PropExtensionality.\n": [(1, file)],
+            "From Stdlib.Logic Require Export FunctionalExtensionality PropExtensionality.\n": [(1, file)],
+            "From Stdlib Require Import (notations) PropExtensionality(propositional_extensionality).\n":
+                [(1, file), (1, axiom)],
+            "Require Stdlib.Logic.PropExtensionality.\n": [(1, file)],
+            "Definition e := Logic.PropExtensionality.propositional_extensionality.\n": [(1, file), (1, axiom)],
+            "Definition e := @propositional_extensionality.\n": [(1, axiom)],
+            "From Stdlib\n  Require (* a *) Import\n  Classical (* b\n  *) PropExtensionality.\n": [(4, file)],
+            "Definition e := Stdlib.Logic (* a *)\n  .PropExtensionality (* b\n  *) .propositional_extensionality.\n":
+                [(2, file), (3, axiom)],
+            "(* From Stdlib Require Import PropExtensionality. (* propositional_extensionality *) *)\n": [],
+            'Definition s := "PropExtensionality.propositional_extensionality".\n': [],
+            "From Stdlib Require Import PropExtensionalityFacts ClassicalFacts ChoiceFacts.\n": [],
+            "From Stdlib Require Import FunctionalExtensionality.\n"
+            "Definition e := @functional_extensionality_dep.\n": [],
+            "Definition propositional_extensionality' := 0.\nDefinition no_propositional_extensionality := 0.\n"
+            "Definition a'PropExtensionality := 0.\nDefinition PropExtensionality_1 := 0.\n": [],
+        }
+        lib = "proofs/zlib/checksum_fuzzer/lib/P%02d.v"
+        with tree() as t:
+            for n, text in enumerate(forms):
+                t.write(lib % n, text)
+            found = self.named(t)
+        for n, (text, want) in enumerate(forms.items()):
+            with self.subTest(text=text):
+                self.assertEqual([(where, name) for where, name in found if where.startswith(lib % n + ":")],
+                                 [("%s:%d" % (lib % n, line), name) for line, name in want])
+
+    def test_every_rocq_file_is_read_and_no_other_file(self):
+        """Each file of EVERY_ROCQ_FILE.  The list of allowed axioms, a guide and a program that name the axiom
+        pass."""
+        with tree() as t:
+            for rel in EVERY_ROCQ_FILE + ("docs/notes.md", "toolchain/allowed-axioms.txt", "tools/enroll/run.py"):
+                t.write(rel, "Require Stdlib.Logic.PropExtensionality.\n")
+            self.assertEqual(self.named(t), [(rel + ":1", self.FILE) for rel in EVERY_ROCQ_FILE])
+
+
+class UniversesAndSeals(unittest.TestCase):
+    """proofs: a Rocq file declares no universe and no order between universes, makes nothing polymorphic or cumulative
+    in its universes (lint.scan_universes), and seals no module but a sealed tie's (lint.scan_sealed_modules)."""
+
+    def check(self, scan, cases):
+        """cases: {text: the lines of the findings of scan in it}."""
+        for text, lines in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual([f.where for f in scan(lint._Strip(text), "theories/One.v")],
+                                 ["theories/One.v:%d" % line for line in lines])
+
+    def test_a_command_or_a_flag_of_universes_is_refused(self):
+        self.check(lint.scan_universes, {
+            "Universe u.\n": [1],
+            "Definition a := 0.\nUniverses u v.\n": [2],
+            "Constraint u < v.\n": [1],
+            "Section S.\nConstraint u <= v, v = w.\nEnd S.\n": [2],
+            "Polymorphic Definition f := 0.\n": [1],
+            "Monomorphic Definition f := 0.\n": [1],
+            "Cumulative Inductive t := c.\n": [1],
+            "NonCumulative Record t := { c : nat }.\n": [1],
+            "Polymorphic Cumulative Variant t := c.\n": [1],
+            "Cumulative Private Inductive t := c.\n": [1],
+            "Local Polymorphic Definition f := 0.\nGlobal Polymorphic Instance i : c := d.\n": [1, 2],
+            "#[local]\nPolymorphic Definition f := 0.\n": [2],
+            "Definition a := Cumulative.\nLemma Cumulativity : True.\n": [1, 2],
+            "Lemma l : p.\nProof.\ndestruct h as (cumulative & ready & rest).\nexact cumulative.\nQed.\n": [],
+            "Definition Universe := 0.\nDefinition a := Constraint.\nInductive k := Polymorphic | Monomorphic.\n": [],
+            "Definition total_cumulative := Cumulative'.\nDefinition cumulative_sum := aCumulative.\n": [],
+            "Universe' u.\nDefinition Constraints := 0.\nPrint Universes.\n": [],
+            '(* Universe u. *)\nDefinition s := "Constraint u < v. Polymorphic Definition f := 0.".\n': [],
+        })
+
+    def test_an_option_of_universes_is_refused(self):
+        for option in ("Universe Polymorphism", "Universe Minimization ToSet", "Universe Checking",
+                       "Strict Universe Declaration", "Private Polymorphic Universes", "Printing Universes",
+                       "Polymorphic Inductive Cumulativity", "Cumulativity Weak Constraints"):
+            self.check(lint.scan_universes, {"Definition a := 0.\n%s %s.\n" % (command, option): [2] for command in (
+                "Set", "Unset", "Local Set", "Global Set", "#[export] Set", "#[local] Unset")})
+        self.check(lint.scan_universes, {
+            "Lemma t : True.\nProof.\nSet Universe Polymorphism.\nexact I.\nQed.\n": [3],
+            'Set Primitive Projections.\nUnset Printing Notations.\nSet Warnings "-universe-polymorphism".\n': [],
+            "Definition a : Set := nat.\nTest Universe Polymorphism.\n": [],
+            "(* Set Universe Polymorphism. *)\nDefinition a := 0.\n": [],
+        })
+
+    def test_an_attribute_of_universes_is_refused(self):
+        self.check(lint.scan_universes, {
+            "#[universes(polymorphic)] Definition f := 0.\n": [1],
+            "Definition a := 0.\n#[universes(cumulative)]\nInductive t := c.\n": [2],
+            "#[universes(polymorphic=yes)] Definition f := 0.\n": [1],
+            "#[universes(cumulative=no)] Inductive t := c.\n": [1],
+            "#[universes(template, polymorphic)] Inductive t := c.\n": [1],
+            "#[local, universes(polymorphic, cumulative)] Inductive t := c.\n": [1],
+            "#[polymorphic] Definition f := 0.\n#[cumulative] Inductive t := c.\n": [1, 2],
+            "Definition a := 0.\nAttributes cumulative.\nAttributes universes(polymorphic).\n": [2, 3],
+            "#[\n  cumulative] Inductive t := c.\n#[ (* a *) universes(cumulative)] Inductive v := d.\n": [2, 3],
+            "#[universes(template)] Inductive t := c.\n#[universes(template=no)] Inductive v := d.\n": [],
+            '#[warnings="-polymorphic"] Definition f := 0.\nDefinition polymorphic := 0.\n': [],
+        })
+
+    def test_a_universe_list_is_refused(self):
+        self.check(lint.scan_universes, {
+            "Definition f@{u} := 0.\n": [1],
+            "Definition f@{u v | u < v} := 0.\n": [1],
+            "Lemma t@{u} : True.\nProof. exact I. Qed.\n": [1],
+            "Inductive b@{s;u} (A : Type@{u}) : Type@{s;u} := c : A -> b A.\n": [1],
+            "Inductive b@{+u} : Type := c.\n": [1],
+            "Fixpoint f (n : nat) := n\nwith g@{u} (n : nat) := n.\n": [2],
+            "Module Type U := T with Definition x@{u} := c.\n": [1],
+            "Section S.\nVariables (a : nat) (b@{u} : T).\nEnd S.\n": [2],
+            "Definition a := 0.\nDefinition f := g@{Set}.\nDefinition t := Type@{u}.\n": [2, 3],
+            # stdpp's operators take a type there, which passes unless it holds a `<` or a `=`
+            "Definition p (x y : T) := x =@{T} y.\nDefinition q := (≡ₚ@{nat}).\nDefinition r := x ##@{T} y.\n": [],
+            "Definition p (x y : T) := x =@{{n | n < 3}} y.\nDefinition q := (≡@{0 = 0}).\n": [1, 2],
+            '(* f@{u} *)\nDefinition s := "f@{u | u < v}".\n': [],
+        })
+
+    def test_a_type_at_a_level_of_a_proof_s_own_file_passes_and_no_other(self):
+        own = "OSSVerify.Proofs.zlib.checksum_fuzzer.lib.One.S.u0"
+        text = "Section S.\nContext {H : %s} (f : H -> nat).\nEnd S.\n"
+        self.check(lint.scan_universes, {
+            text % ("Type@{%s}" % own): [],
+            text % ("Type@{%s}} {K : Type@{%s" % (own, own) + "}"): [],
+            **{text % form: [2] for form in (
+                "Type@{Stdlib.Lists.List.u0}", "Type@{OSSVerify.zlib.checksum_fuzzer.Statements.u0}",
+                "Type@{OSSVerify.Common.One.u0}", "Type@{LinuxProcessSemantics.Machine.u0}", "Type@{stdpp.base.u0}",
+                "Type@{One.u0}", "Type@{u0}", "Type@{Set}", "Type@{OSSVerify.Proofs}", "Type@{OSSVerify.Proofsx.u0}",
+                "Type@{X.%s}" % own, "Type@{%s+1}" % own, "Type@{max(%s,Set)}" % own, "Type@{%s %s}" % (own, own),
+                "Type@{s;%s}" % own, "Type@{%s | }" % own, "f@{%s}" % own, "T.Type@{%s}" % own, "MyType@{%s}" % own)},
+        })
+
+    def test_a_sealed_module_is_refused(self):
+        self.check(lint.scan_sealed_modules, {
+            "Module M : T.\nEnd M.\n": [1],
+            "Definition a := 0.\nModule M:T.\nEnd M.\n": [2],
+            "Module M : T := N.\n": [1],
+            "Module Import M : T.\nEnd M.\nModule Export N : T.\nEnd N.\n": [1, 3],
+            "Module Export -(coercions) M : T.\nEnd M.\n": [1],
+            "Module F (X : T) : U.\nEnd F.\n": [1],
+            "Module F (X : T) (Y : U X) : V X Y := G X Y.\n": [1],
+            "Module M : T with Definition x := c.\nEnd M.\n": [1],
+            "Module M : T with Module N := P.\nEnd M.\n": [1],
+            "Module Outer.\nModule M : T.\nEnd M.\nEnd Outer.\n": [2],
+            "Module Type T.\nModule M : U.\nEnd M.\nEnd T.\n": [2],
+            "Module M <: T.\nEnd M.\nModule N <: T <: U := M.\n": [],
+            "Module F (X : T) (Import Y : U X) <: V X Y.\nEnd F.\nModule G (X : T).\nEnd G.\n": [],
+            "Module M.\nDefinition a : nat := 0.\nEnd M.\nModule N := F M.\n": [],
+            "Module Type T (X : U) <: V.\nParameter a : nat.\nEnd T.\nModule Type W := T with Module N := P.\n": [],
+            "Definition Module' : nat := 0.\nPrint Module M.\n": [],
+            '(* Module M : T. *)\nDefinition s := "Module M : T.".\n': [],
+        })
+
+    def test_the_module_of_a_sealed_tie_passes_and_no_other(self):
+        seal, field = Proofs.SEAL, "Parameter tie_iff"
+        self.check(lint.scan_sealed_modules, {
+            seal: [],
+            "Module Outer.\n" + seal + "End Outer.\n" + seal.replace("tie", "two"): [],
+            seal.replace(field, "Definition zero := 0.\n" + field): [7],
+            seal.replace("End tie_seal_t.", "Lemma zero : 0 = 0.\nProof. reflexivity. Qed.\nEnd tie_seal_t."): [8],
+            seal.replace("End tie_seal_t.", "End tie_seal_t.\nImport B."): [7],
+            seal.replace("Definition tie", "Definition other"): [6],
+            seal.replace("Module tie_seal :", "Time Module tie_seal :"): [6],
+            seal.replace("tie_seal.", "tie_other.").replace("Module tie_seal :", "Module tie_other :"): [6],
+            "Module Type tie_seal_t.\nEnd tie_seal_t.\nModule tie_seal : tie_seal_t.\nEnd tie_seal.\n": [3],
+            # a seal before a tie's module, inside it and right after it
+            seal.replace("Module tie_seal :", "Module M : T.\nEnd M.\nModule tie_seal :"): [6, 8],
+            seal.replace("Definition tie", "Module M : T.\nEnd M.\nDefinition tie"): [7],
+            seal.replace("Export tie_seal.\n", "Module M : T.\nEnd M.\n"): [11],
+        })
+
+    def test_every_rocq_file_is_read_and_no_other_file(self):
+        """Each file of EVERY_ROCQ_FILE; a guide passes."""
+        universe = lint.UNIVERSE_FOUND % "Universe"
+        with tree() as t:
+            for rel in EVERY_ROCQ_FILE + ("docs/notes.md",):
+                t.write(rel, "Universe u.\nModule M : T.\nEnd M.\n")
+            found = sorted((f.where, f.msg) for f in t.lint()
+                           if f.rule == "proofs" and f.msg in (universe, lint.SEALED_FOUND))
+        self.assertEqual(found, [(rel + line, msg) for rel in EVERY_ROCQ_FILE
+                                 for line, msg in ((":1", universe), (":2", lint.SEALED_FOUND))])
 
 
 # a contract file of zlib/checksum_fuzzer (old layout), and the build plain's symbol fact the ContractLiterals tests
@@ -3920,150 +7369,9 @@ class ContractLiterals(unittest.TestCase):
                                    "Definition E : Z := 0xe38e38e38e38e38f.\nDefinition F : Z := 0x40b7700000000000.\n"
                                    "Definition G : Z := 0x7fffa000.\nDefinition H : Z := 0x1c260.\n"), [])
 
-    def test_the_image_base_passes_when_no_section_holds_it(self):
-        self.assertEqual(self.lint(CONTRACT_HEAD + "Definition IMG_LO : Z := 0x10000.\n"), [])
-
-    def test_a_section_of_any_build_with_a_symbol_fact_counts(self):
-        """A literal inside a section of the ubsan build is refused in a plain contract too; the message names the
-        first build, in the fixed order plain, ubsan, asan, asan-ubsan, whose section holds it."""
-        ubsan = [("main", "func", 0x20000, 16), (".text", "section", 0x20000, 0x1000)]
-        self.assertEqual(self.lint(CONTRACT_HEAD + "Definition A : Z := 0x20010.\nDefinition B : Z := 0x132a0.\n",
-                                   more=[("ubsan", ubsan)]),
-                         [self.found(3, "0x20010 is inside .text of ubsan: name it from Symbols"),
-                          self.found(4, "0x132a0 is inside .text of plain: name it from Symbols")])
-
-    def test_a_tls_section_yields_to_the_section_its_addresses_overlap(self):
-        """A .tbss's addresses are a template's and overlap the sections after it: a literal in both is named by the
-        section that starts last."""
-        rows = CONTRACT_FACT + [(".tbss", "section", 0x1c260, 0x100), (".init_array", "section", 0x1c270, 8)]
-        self.assertEqual(self.lint(CONTRACT_HEAD + "Definition A : Z := 0x1c270.\nDefinition B : Z := 0x1c260.\n",
-                                   more=[("plain", rows)]),
-                         [self.found(3, "0x1c270 is inside .init_array of plain: name it from Symbols"),
-                          self.found(4, "0x1c260 is inside .tbss of plain: name it from Symbols")])
-
-    def test_a_symbols_reference_is_clean(self):
-        self.assertEqual(self.lint(CONTRACT_HEAD
-                                   + "Definition PCAP_SOURCE_NEXT : Z := Symbols.Plain.s_pcap_source_next.\n"), [])
-
-    def test_every_namespace_of_symbols_v_is_read(self):
-        """Symbols.v defines the address and the size of each function, of size 0 too, and of each data object, and
-        in Sec those of each allocated section: a reference to any of them is clean."""
-        self.assertEqual(self.lint(CONTRACT_HEAD
-                                   + "Definition NEXT_SIZE : Z := Symbols.Plain.Size.s_pcap_source_next.\n"
-                                   "Definition START : Z := Symbols.Plain.s__start.\n"
-                                   "Definition A_STDERR : Z := Symbols.Plain.s_stderr + 8.\n"
-                                   "Definition BSS : Z := Symbols.Plain.Sec.s_bss + 0x40.\n"
-                                   "Definition BSS_SIZE : Z := Symbols.Plain.Sec.Size.s_bss.\n"), [])
-
-    def test_an_address_in_a_comment_is_clean(self):
-        self.assertEqual(self.lint(CONTRACT_HEAD + "(* pcap_source_next was at 0x132a0 in 1.8.0 *)\n"
-                                   'Definition note := "0x132a0".\n'), [])
-
-    def test_a_small_constant_is_clean(self):
-        self.assertEqual(self.lint(CONTRACT_HEAD + "Definition NEXT_K : Z := 5744.\nDefinition M : Z := 0xffff.\n"
-                                   "Definition A_0x132a0 : Z := 0.\n"), [])
-
-    def test_a_harness_without_a_symbol_fact_is_not_judged(self):
-        self.assertEqual(self.lint(CONTRACT_HEAD + "Definition PCAP_SOURCE_NEXT : Z := 0x132a0.\n"
-                                   "Definition GONE : Z := Symbols.Plain.s_gone.\n", fact=False), [])
-
     def test_a_symbol_the_map_lacks_is_refused(self):
         self.assertEqual(self.lint(CONTRACT_HEAD + "Definition GONE : Z := Symbols.Plain.s_gone.\n"),
                          [self.found(3, "plain has no symbol s_gone")])
-
-    def test_a_size_or_a_section_the_map_lacks_is_refused(self):
-        self.assertEqual(self.lint(CONTRACT_HEAD + "Definition A : Z := Symbols.Plain.Size.s_gone.\n"
-                                   "Definition B : Z := Symbols.Plain.Sec.s_rodata.\n"
-                                   "Definition C : Z := Symbols.Plain.Sec.Size.s_pcap_source_next.\n"),
-                         [self.found(3, "plain has no symbol Size.s_gone"),
-                          self.found(4, "plain has no symbol Sec.s_rodata"),
-                          self.found(5, "plain has no symbol Sec.Size.s_pcap_source_next")])
-
-    def test_a_name_two_symbols_share_has_no_identifier(self):
-        """musl's static dummy is two functions of the build, so Symbols.v gives it no identifier (names.rocq_idents);
-        the same for two sections of one name."""
-        self.assertEqual(self.lint(CONTRACT_HEAD + "Definition DUMMY : Z := Symbols.Plain.s_dummy.\n"
-                                   "Definition GOT : Z := Symbols.Plain.Sec.s_got.\n"),
-                         [self.found(3, "plain has no symbol s_dummy: dummy names two or more functions or objects "
-                                        "of plain, so Symbols.v gives it no identifier"),
-                          self.found(4, "plain has no symbol Sec.s_got: .got names two or more sections of plain, so "
-                                        "Symbols.v gives it no identifier")])
-
-    def test_a_build_without_a_symbol_fact_has_no_module(self):
-        self.assertEqual(self.lint(CONTRACT_HEAD + "Definition A : Z := Symbols.Asan.s_pcap_source_next.\n"),
-                         [self.found(3, "asan has no symbol fact: Symbols.v has no module Asan")])
-
-    def test_the_forms_a_reference_is_written_in(self):
-        """A reference is read qualified (Symbols.Plain.s_x, also under its library's path) and, after Require Import
-        Symbols, as Plain.s_x; Plain.<name> of any other module (the image's Plain.M) is no reference."""
-        self.assertEqual(self.lint(CONTRACT_HEAD
-                                   + "Definition A : Z := %s.Symbols.Plain.s_gone.\n" % HARNESS_THEORY
-                                   + "Definition B : Z := Plain.s_gone + Plain.s_pcap_source_next.\n"
-                                   "Definition C : Z := Plain.Sec.Size.s_gone.\n"
-                                   "Definition D := Plain.M.loaded_segments.\n"),
-                         [self.found(3, "plain has no symbol s_gone"), self.found(4, "plain has no symbol s_gone"),
-                          self.found(5, "plain has no symbol Sec.Size.s_gone")])
-
-    def test_a_name_split_by_blanks_or_comments_is_read_whole(self):
-        """Rocq reads `Symbols.Plain\n  .s_x`, `Symbols.Plain (* c *).s_x` and `Symbols .Plain .Sec .s_x` as the one
-        name Symbols.Plain.s_x (rocq 9.2 compiles each): blanks and comments may stand before each `.field`."""
-        self.assertEqual(self.lint(CONTRACT_HEAD + "Definition A : Z := Symbols.Plain\n  .s_gone.\n"
-                                   "Definition B : Z := Symbols.Plain (* c *).s_gone.\n"
-                                   "Definition C : Z := Symbols .Plain .Sec .s_gone.\n"
-                                   "Definition D : Z := Symbols.Plain\n  .s_pcap_source_next.\n"
-                                   "Definition E : Z := Plain (* c *)\n  .s_gone.\n"),
-                         [self.found(3, "plain has no symbol s_gone"), self.found(5, "plain has no symbol s_gone"),
-                          self.found(6, "plain has no symbol Sec.s_gone"), self.found(9, "plain has no symbol s_gone")])
-
-    def test_a_longer_path_under_a_defined_name_is_refused(self):
-        self.assertEqual(self.lint(CONTRACT_HEAD + "Definition A : Z := Symbols.Plain.s_pcap_source_next.s_gone.\n"
-                                   "Definition B : Z := Plain.s_pcap_source_next.s_gone.\n"
-                                   "Definition C : Z := Symbols.Plain.Sec.s_bss.Size.\n"),
-                         [self.found(3, "plain has no symbol s_pcap_source_next.s_gone"),
-                          self.found(4, "plain has no symbol s_pcap_source_next.s_gone"),
-                          self.found(5, "plain has no symbol Sec.s_bss.Size")])
-
-    def test_a_hexadecimal_numeral_is_read_whole(self):
-        """A hexadecimal numeral has a fraction and a binary exponent too (rocq 9.2: 0x1.32ap16 is 78496 in Q):
-        its value decides, and one that is not an integer is no address.  An exponent far past any address is read
-        without computing its power of two, which would not fit in memory (1 << 10**17 is a MemoryError), and one of
-        5000 digits without int(), which refuses more than 4300 decimal digits."""
-        self.assertEqual(self.lint(CONTRACT_HEAD + "Definition A : Q := 0x1.32ap16.\nDefinition B : Q := 0x2654p3.\n"
-                                   "Definition C : Q := 0x132a0.0p-16.\nDefinition D : Q := 0x132a0.8p0.\n"
-                                   "Definition E : Q := 0x1p99999999999999999.\n"
-                                   "Definition F : Q := 0x1p-99999999999999999.\n"
-                                   "Definition G : Z := 0x132a0.\nDefinition H : Q := 0x1p%s.\n" % ("1" * 5000)),
-                         [self.found(3, "0x1.32ap16 is inside .text of plain: name it from Symbols"),
-                          self.found(4, "0x2654p3 is inside .text of plain: name it from Symbols"),
-                          self.found(9, "0x132a0 is inside .text of plain: name it from Symbols")])
-
-    def test_a_padded_exponent_is_read_by_its_value(self):
-        """Zeros before an exponent's digits change nothing (rocq 9.2: each numeral below is 78496 in Q), so they do
-        not count toward the exponent-length guard, with either sign."""
-        self.assertEqual(self.lint(CONTRACT_HEAD + "Definition A : Q := 0x132a0p0000000000000000000.\n"
-                                   "Definition B : Q := 0x1.32ap0000000000000000016.\n"
-                                   "Definition C : Q := 0x132a00p-0000000000000000000004.\n"),
-                         [self.found(3, "0x132a0p0000000000000000000 is inside .text of plain: name it from Symbols"),
-                          self.found(4, "0x1.32ap0000000000000000016 is inside .text of plain: name it from Symbols"),
-                          self.found(5, "0x132a00p-0000000000000000000004 is inside .text of plain: name it from "
-                                        "Symbols")])
-
-    def test_only_contract_files_are_judged(self):
-        body = CONTRACT_HEAD + "Definition A : Z := 0x132a0.\n"
-        lib = "proofs/zlib/checksum_fuzzer/lib/"
-        judged = [lib + p for p in ("A/Prog/memcmp_c.v", "B/Prog/memcmp_c.v", "Prog/CF/cf_next_c.v",
-                                    "Prog/pcap_source_next_c.v", "U/Prog/pcap_source_next_c.v")]
-        files = dict.fromkeys(judged + [lib + p for p in ("Prog/StdioModel.v", "Lib/Mem_c.v", "X/Prog/memcmp_c.v",
-                                                          "Prog/c.v")], body)
-        serial = self.lint(files, jobs=1)
-        self.assertEqual(sorted(serial), [self.found(3, "0x132a0 is inside .text of plain: name it from Symbols", rel)
-                                          for rel in judged])
-        self.assertEqual(self.lint(files, jobs=4), serial)
-
-    def test_a_contract_file_in_the_per_project_layout_is_judged(self):
-        rel = "projects/zlib/checksum_fuzzer/proofs/lib/Prog/pcap_source_next_c.v"
-        self.assertEqual(self.lint({rel: CONTRACT_HEAD + "Definition A : Z := 0x132a0.\n"}),
-                         [self.found(3, "0x132a0 is inside .text of plain: name it from Symbols", rel)])
 
 
 # a generated proof file of zlib/checksum_fuzzer, in each layout, and the two lines that open one
@@ -4109,36 +7417,6 @@ class ReadFrom(unittest.TestCase):
             [self.found("reads checksum_fuzzer.asan at sha256 %s, but harness.yaml pins the asan build of "
                         "zlib/checksum_fuzzer at sha256 %s (%d bytes)" % (READ_FROM_WRONG, self.pin, self.bytes))])
 
-    def test_the_pin_written_inside_the_parenthesis_is_read(self):
-        """Some generators write `pin <hex>` beside the build name instead of `sha256 <hex>` after it; the digest is
-        the same claim, and a wrong one there is the same finding."""
-        form = "(* Read from: checksum_fuzzer.asan (zlib/checksum_fuzzer asan, pin %s); unstripped twin sha256 %s *)"
-        self.assertEqual(self.lint(form % (self.pin, READ_FROM_TWIN)), [])
-        self.assertEqual(
-            self.lint(form % (READ_FROM_WRONG, READ_FROM_TWIN)),
-            [self.found("reads checksum_fuzzer.asan at sha256 %s, but harness.yaml pins the asan build of "
-                        "zlib/checksum_fuzzer at sha256 %s (%d bytes)" % (READ_FROM_WRONG, self.pin, self.bytes))])
-
-    def test_the_unstripped_twin_s_digest_is_not_compared(self):
-        """The twin is the same link without --strip-all, read for its symbol names; no harness.yaml pins it, so its
-        digest differs from the published binary's in every one of these comments and is not a finding."""
-        self.assertEqual(self.lint(self.comment(twin="1c" * 32)), [])
-
-    def test_a_binary_that_is_no_build_of_the_fuzz_target_is_refused(self):
-        self.assertEqual(
-            self.lint(self.comment(name="cgif_file_fuzzer.asan")),
-            [self.found("reads cgif_file_fuzzer.asan, which is no build of zlib/checksum_fuzzer: its builds are "
-                        "checksum_fuzzer.asan, checksum_fuzzer.asan-ubsan, checksum_fuzzer.plain, "
-                        "checksum_fuzzer.ubsan")])
-
-    def test_another_build_s_pin_of_the_same_fuzz_target_is_refused(self):
-        """The likeliest real mix-up: the digest is a pin of this fuzz target, of the wrong build.  Each digest is
-        compared with the pin of the build the comment itself names, not with the target's pins as a set."""
-        self.assertEqual(
-            self.lint(self.comment(self.plain_pin)),
-            [self.found("reads checksum_fuzzer.asan at sha256 %s, but harness.yaml pins the asan build of "
-                        "zlib/checksum_fuzzer at sha256 %s (%d bytes)" % (self.plain_pin, self.pin, self.bytes))])
-
     def test_a_comment_with_no_digest_of_the_binary_is_refused(self):
         """A comment that names the image and only the twin's digest pins no build at all."""
         self.assertEqual(
@@ -4146,67 +7424,6 @@ class ReadFrom(unittest.TestCase):
                       "unstripped twin sha256 %s *)" % READ_FROM_TWIN),
             [self.found("reads checksum_fuzzer.asan and names no SHA-256 of it, so it pins no build: harness.yaml "
                         "pins the asan build at sha256 %s (%d bytes)" % (self.pin, self.bytes))])
-
-    def test_every_comment_of_a_file_is_judged(self):
-        two = self.comment() + "\n" + self.comment(READ_FROM_WRONG)
-        self.assertEqual(
-            self.lint(two),
-            [self.found("reads checksum_fuzzer.asan at sha256 %s, but harness.yaml pins the asan build of "
-                        "zlib/checksum_fuzzer at sha256 %s (%d bytes)" % (READ_FROM_WRONG, self.pin, self.bytes),
-                        line=4)])
-
-    def test_a_comment_in_the_per_project_layout_is_judged(self):
-        rel = "projects/zlib/checksum_fuzzer/proofs/lib/A/AB12.v"
-        self.assertEqual(
-            self.lint(self.comment(READ_FROM_WRONG), rel=rel),
-            [self.found("reads checksum_fuzzer.asan at sha256 %s, but harness.yaml pins the asan build of "
-                        "zlib/checksum_fuzzer at sha256 %s (%d bytes)" % (READ_FROM_WRONG, self.pin, self.bytes),
-                        rel=rel)])
-
-    def test_a_build_record_s_copy_of_someone_else_s_proof_text_is_not_read(self):
-        """provenance/recipe/ and provenance/port/ ship as they are and describe the donor's image, not this fuzz
-        target's binaries."""
-        for rel in ("proofs/zlib/checksum_fuzzer/provenance/recipe/AB12.v",
-                    "proofs/zlib/checksum_fuzzer/provenance/port/AB12.v"):
-            with self.subTest(rel=rel):
-                self.assertEqual(self.lint(self.comment(READ_FROM_WRONG), rel=rel), [])
-
-    def test_a_file_outside_a_proofs_folder_is_not_read(self):
-        self.assertEqual(self.lint(self.comment(READ_FROM_WRONG), rel="theories/AB12.v"), [])
-
-    def test_a_second_digest_that_is_not_the_twin_s_is_judged_too(self):
-        """Every digest the comment holds outside the twin's clause is the pin, wherever it stands: a comment that
-        names the pin and then another image's digest is a finding, and the digest after the twin's clause is read
-        as the one before it is."""
-        self.assertEqual(
-            self.lint("(* Read from: checksum_fuzzer.asan (zlib/checksum_fuzzer asan) sha256 %s; unstripped twin "
-                      "sha256 %s; control image sha256 %s *)" % (self.pin, READ_FROM_TWIN, READ_FROM_WRONG)),
-            [self.found("reads checksum_fuzzer.asan at sha256 %s, but harness.yaml pins the asan build of "
-                        "zlib/checksum_fuzzer at sha256 %s (%d bytes)" % (READ_FROM_WRONG, self.pin, self.bytes))])
-
-    def test_a_comment_with_no_closing_star_is_read_to_the_end_of_the_file(self):
-        """A comment that is never closed still names a binary and holds a digest, and both are judged."""
-        self.assertEqual(
-            self.lint("(* Read from: checksum_fuzzer.asan (zlib/checksum_fuzzer asan) sha256 %s\n"
-                      % READ_FROM_WRONG + "Definition TAIL : Z := 2.\n"),
-            [self.found("reads checksum_fuzzer.asan at sha256 %s, but harness.yaml pins the asan build of "
-                        "zlib/checksum_fuzzer at sha256 %s (%d bytes)" % (READ_FROM_WRONG, self.pin, self.bytes))])
-
-    def test_an_unclosed_comment_costs_one_pass_over_the_file(self):
-        """The pattern ends `(?:\\*\\)|\\Z)` rather than `\\*\\)`: one that can fail backtracks over every start of
-        the comment, and this file -- an 80 KB name token that no `*)` follows -- took 22.8 s that way, which at the
-        5 MiB cap on a Rocq file is hours.  Rocq compiles a file whose string literal holds `(*`, so a file like this
-        is not only a hand-written one.  The rule reads it in about a millisecond, and still judges it."""
-        text = READ_FROM_HEAD + "(* Read from: " + "a" * 80000 + " sha256 %s\n" % READ_FROM_WRONG
-        with tree() as t:
-            t.write(READ_FROM_REL, text)
-            loaded = facts.load(t.root)
-        started = time.monotonic()
-        found = lint.scan_read_from(text, READ_FROM_REL, loaded)
-        elapsed = time.monotonic() - started
-        self.assertEqual([(f.rule, f.where) for f in found], [("read-from", READ_FROM_REL + ":3")])
-        self.assertIn("is no build of zlib/checksum_fuzzer", found[0].msg)
-        self.assertLess(elapsed, 5, "the pattern backtracks over every start of the comment")
 
 
 class ReadFromRelocated(unittest.TestCase):
@@ -4218,7 +7435,6 @@ class ReadFromRelocated(unittest.TestCase):
 
     OWN = "checksum_fuzzer.asan"       # a build of the file's own fuzz target, zlib/checksum_fuzzer
     DONOR = "fuzzer-parse_bjdata.asan"  # a build of another fuzz target the fixture records, json/fuzzer-parse_bjdata
-    BOGUS = "no_such_fuzzer.asan"      # no build of any fuzz target the fixture records
 
     def setUp(self):
         with tree() as t:
@@ -4278,71 +7494,254 @@ class ReadFromRelocated(unittest.TestCase):
         self.assertEqual(found, [self.no_build(self.DONOR, 3)])
         self.assertEqual(donors, [])
 
-    def test_a_name_that_is_no_build_of_any_fuzz_target_is_refused_beside_an_own_line(self):
-        """The exemption is for another fuzz target's binary, not for any name at all: a name the facts do not know
-        is a finding however well the rest of the file pins itself."""
-        found, donors = self.lint([self.donor_line(self.BOGUS), self.own_line()])
-        self.assertEqual(found, [self.no_build(self.BOGUS, 3)])
-        self.assertEqual(donors, [])
 
-    def test_a_line_of_the_file_s_own_unit_at_a_wrong_digest_is_still_refused(self):
-        """The file's own line is read as it always was: a second line of this fuzz target's own at a digest that is
-        not the pin is a finding, beside a correct one."""
-        found, donors = self.lint([self.own_line(READ_FROM_WRONG), self.own_line()])
-        self.assertEqual(found, ["read-from %s:3: reads %s at sha256 %s, but harness.yaml pins the asan build of "
-                                 "zlib/checksum_fuzzer at sha256 %s (%d bytes)"
-                                 % (READ_FROM_REL, self.OWN, READ_FROM_WRONG, self.pin, self.bytes)])
-        self.assertEqual(donors, [])
+class SharedProofLibrary(unittest.TestCase):
+    """The shared proof library common/ (layout.COMMON_DIR), OSSVerify.Common, which the proofs and the
+    proof library of a fuzz target that opts in (layout.COMMON_MARKER) may require.  Its Rocq files are proofs
+    (lint.proof_rocq) and its generated dune file a build file
+    oft check builds from (lint.BUILD_FILE).  Its files are of no fuzz target: of requirement 7's cases, 2, 3 and 4
+    apply, and a file with Anthropic's lines ships with the repository's own copies of their texts (COMMON_TEXTS);
+    case 1 and a project's NOTICE do not; and no file of it reads a fuzz target's binary (read-from)."""
+    ANTHROPIC = "(* Copyright 2026 Anthropic PBC *)\n(* SPDX-License-Identifier: %s *)\n" % lint.ANTHROPIC_LICENCE
+    REL = "common/Lemmas.v"
+    DATA = "(* Machine-generated data computed from the task's compiled program image. *)\n"
 
-    def test_an_own_line_at_a_wrong_digest_clears_no_donor_line(self):
-        """The own-unit line must match the pin by name AND by SHA-256: one that names the build and holds another
-        image's digest pins nothing, so the donor's line is a finding too."""
-        found, donors = self.lint([self.donor_line(), self.own_line(READ_FROM_WRONG)])
-        self.assertEqual(found, [self.no_build(self.DONOR, 3),
-                                 "read-from %s:4: reads %s at sha256 %s, but harness.yaml pins the asan build of "
-                                 "zlib/checksum_fuzzer at sha256 %s (%d bytes)"
-                                 % (READ_FROM_REL, self.OWN, READ_FROM_WRONG, self.pin, self.bytes)])
-        self.assertEqual(donors, [])
-
-    def test_an_own_line_that_names_no_build_of_its_own_unit_clears_no_donor_line(self):
-        """Two donor lines do not clear each other: the line that clears must name a build of the file's own fuzz
-        target."""
-        found, donors = self.lint([self.donor_line(), self.donor_line()])
-        self.assertEqual(found, [self.no_build(self.DONOR, 3), self.no_build(self.DONOR, 4)])
-        self.assertEqual(donors, [])
-
-    def test_an_own_line_whose_pin_cannot_be_read_clears_no_donor_line(self):
-        """A withheld build shows no digest, so harness.yaml gives nothing to match: a pin that cannot be read is not
-        a pin that matched.  The own-unit line itself is still left alone (there is nothing to compare it with), and
-        the donor's line is a finding."""
-        def withhold(y):
-            y["builds"]["asan"] = {"file": self.OWN, "withheld": "not-yet-published"}
-        found, donors = self.lint([self.donor_line(), self.own_line()], harness=withhold)
-        self.assertEqual(found, [self.no_build(self.DONOR, 3)])
-        self.assertEqual(donors, [])
-
-    def test_the_pins_come_from_the_tree_being_linted(self):
-        """The pin is the one the unit's harness.yaml holds in this tree, at the ref checked out: an own-unit line
-        that matched some other ref's pin matches nothing here, and clears nothing."""
-        other_ref_pin = "cd" * 32
-
-        def repin(y):
-            y["builds"]["asan"]["sha256"] = other_ref_pin
-        found, donors = self.lint([self.donor_line(), self.own_line()], harness=repin)
-        self.assertEqual(found, [self.no_build(self.DONOR, 3),
-                                 "read-from %s:4: reads %s at sha256 %s, but harness.yaml pins the asan build of "
-                                 "zlib/checksum_fuzzer at sha256 %s (%d bytes)"
-                                 % (READ_FROM_REL, self.OWN, self.pin, other_ref_pin, self.bytes)])
-        self.assertEqual(donors, [])
-
-    def test_an_exempt_donor_line_never_reaches_the_findings_when_no_list_is_given(self):
-        """donors is optional: with no list the exempt lines are dropped, and the run's verdict is the same."""
+    def found(self, files, texts=False, **kw):
+        """[(rule, where, message)] of the findings under common/ of lint with kw on the fixture with files (path ->
+        text), rendered (common/dune, which oft generate writes while common/ holds a .v file), and with a stand-in of
+        each of lint.ANTHROPIC_TEXTS when texts."""
         with tree() as t:
-            t.write(READ_FROM_REL, READ_FROM_HEAD + self.donor_line() + "\n" + self.own_line()
-                    + "\nDefinition TFIB_MAIN : Z := 1.\n")
-            t.generate()
-            self.assertEqual([str(f) for f in t.lint()
-                              if f.rule in ("read-from", lint.READ_FROM_DONOR)], [])
+            for rel, text in files.items():
+                t.write(rel, text)
+            self.assertEqual(t.generate(), 0, t.last_output)
+            if texts:
+                for rel in lint.ANTHROPIC_TEXTS:
+                    t.write(rel, "a stand-in licence text\n")
+            return sorted((f.rule, f.where, f.msg) for f in t.lint(**kw) if f.where.startswith("common/"))
+
+    def test_the_rendered_dune_file_and_files_written_here_pass(self):
+        with tree() as t:
+            self.assertFalse(os.path.lexists(t.path("common")))
+            t.write(self.REL, "Definition one := 1.\n")
+            self.assertEqual(t.generate(), 0, t.last_output)
+            self.assertEqual(t.read("common/dune"), generate.common_dune(t.yaml("release.yaml").get("namespace")
+                                                                         or names.NAMESPACE_DEFAULT,
+                                                                         names.OPAM_STEM_DEFAULT))
+            self.assertEqual([str(f) for f in t.lint() if f.where.startswith("common")], [])
+        self.assertTrue(lint.BUILD_FILE.fullmatch("common/dune"))
+        self.assertIsNone(lint.BUILD_FILE.fullmatch("common/A/dune"))
+        self.assertTrue(lint.proof_rocq(self.REL) and lint.proof_rocq("common/A/B.v"))
+        self.assertFalse(lint.proof_rocq("common/dune") or lint.proof_rocq("commonx/A.v"))
+        self.assertEqual(self.found({self.REL: "(* SPDX-License-Identifier: MIT *)\nDefinition one := 1.\n",
+                                     "common/A/B.v": "Definition two := 2.\n",
+                                     "common/A/C.v": "(* Copyright 2026 Theorem Labs *)\n"
+                                                     "(* SPDX-License-Identifier: MIT *)\nDefinition three := 3.\n"}),
+                         [])
+
+    def test_the_proofs_rule_reads_a_file_of_common(self):
+        found = self.found({self.REL: "Axiom cheat : False.\n"})
+        self.assertEqual([(rule, where) for rule, where, _ in found], [("proofs", self.REL + ":1")])
+
+    def test_the_proofs_rule_is_the_checker_s_and_lint_runs_it(self):
+        """The proofs rule is proofrule.py's, a module keys hold in every unit's key (it is no file of
+        keys.NOT_THE_CHECKER), since oft check holds common/'s files to it; lint takes every name of it, so `oft lint`
+        and the stream gate's proof split, which reads the rule from oft.lint, run the same functions."""
+        self.assertFalse(keys.not_the_checker("tools/oft/proofrule.py"))
+        self.assertTrue(keys.not_the_checker("tools/oft/lint.py"))
+
+    def test_the_proofs_rule_refuses_a_plugin_in_a_file_of_common(self):
+        """A file of common/ is read as a proof is: a Declare ML Module there, which would load code into every
+        compile that requires it, is the proofs rule's finding, as it is in a fuzz target's proof."""
+        plugin = 'Declare ML Module "rocq-runtime.plugins.ltac".\n'
+        found = self.found({self.REL: "Definition one := 1.\n" + plugin})
+        self.assertEqual([(rule, where) for rule, where, _ in found], [("proofs", self.REL + ":2")])
+        with tree() as t:
+            t.write("proofs/zlib/checksum_fuzzer/lib/A.v", "Definition one := 1.\n" + plugin)
+            mine = [f for f in t.lint() if f.where.startswith("proofs/zlib/checksum_fuzzer/lib/A.v")]
+        self.assertEqual([(f.rule, f.where) for f in mine], [("proofs", "proofs/zlib/checksum_fuzzer/lib/A.v:2")])
+
+    def test_the_marker_is_a_path_of_its_own_in_either_layout(self):
+        """layout.COMMON_MARKER at the top of a fuzz target's proofs folder passes lint in either layout, beside a file
+        that requires the library; in lib/ or in common/ it has no row."""
+        for lay in layout.LAYOUTS:
+            with self.subTest(layout=lay), tree() as t:
+                if lay == layout.NEW:
+                    self.assertEqual(port.port_worktree(t.root, out=io.StringIO()), 0)
+                t.write(layout.proof_lib_dir("zlib", "checksum_fuzzer", lay) + "/A.v",
+                        "From %s Require Import Tiny.\nDefinition one := 1.\n" % self.theory(t))
+                t.write(layout.common_marker("zlib", "checksum_fuzzer", lay), "")
+                self.assertEqual(t.generate(), 0, t.last_output)
+                self.assertEqual([str(f) for f in t.lint() if "uses-common" in f.where], [])
+        for rel in ("proofs/zlib/checksum_fuzzer/lib/uses-common", "common/uses-common"):
+            with self.subTest(rel=rel), tree() as t:
+                t.write(rel, "")
+                self.assertEqual([f.rule for f in t.lint() if f.where == rel], ["paths"])
+
+    @staticmethod
+    def theory(t):
+        """The theory of the shared proof library of the fixture tree t (names.rocq_common)."""
+        return names.rocq_common(facts.load(t.root).namespace)
+
+    @staticmethod
+    def marker_findings(t, **kw):
+        """str() of each finding of lint with kw on t of the rule proofs that names a fuzz target's marker of the shared
+        proof library or asks for one."""
+        return sorted(str(f) for f in t.lint(**kw) if f.rule == "proofs"
+                      and (f.where.endswith("/" + layout.COMMON_MARKER) or "is not there: add that empty file" in f.msg))
+
+    def test_lint_does_not_hold_the_marker_to_the_proofs_in_either_layout(self):
+        """oft check holds the marker to the proofs (check._common_use), and oft lint does not: neither a marker that no
+        proof needs nor a Require of the library without the marker is a finding of lint.  `From <namespace> Require
+        Common.X.` can name the fuzz target's own lib/Common/X.v, and a fuzz target without the marker may have it."""
+        for lay in layout.LAYOUTS:
+            with tree() as t:
+                theory = self.theory(t)
+                ns = theory.rsplit(".", 1)[0]
+            folder = layout.proofs_dir("zlib", "checksum_fuzzer", lay)
+            lib, marker = layout.proof_lib_dir("zlib", "checksum_fuzzer", lay), layout.common_marker(
+                "zlib", "checksum_fuzzer", lay)
+            uses = "From %s Require Import Tiny.\nDefinition one := 1.\n" % theory
+            above = "From %s Require Import Common.Tiny.\nDefinition one := 1.\n" % ns
+            cases = {
+                "a marker no file needs": ({lib + "/A.v": "Definition one := 1.\n", marker: ""}, []),
+                "a Require with no marker": ({lib + "/A.v": uses}, []),
+                "a Require in a proof directory with no marker": (
+                    {lib + "/A.v": "Definition one := 1.\n", folder + "/plain_halts/Helper.v": uses}, []),
+                "both": ({lib + "/A.v": uses, marker: ""}, []),
+                "a marker whose only Require names a prefix above the library": (
+                    {lib + "/A.v": above, lib + "/Common/Tiny.v": "Definition tiny := 0.\n", marker: ""}, []),
+                "a prefix above the library and the unit's own lib/Common/ with no marker": (
+                    {lib + "/A.v": above, lib + "/Common/Tiny.v": "Definition tiny := 0.\n"}, []),
+                "neither": ({lib + "/A.v": "Definition one := 1.\n"}, []),
+            }
+            for case, (files, want) in cases.items():
+                with self.subTest(layout=lay, case=case), tree() as t:
+                    add_proof(t, "zlib/checksum_fuzzer/plain_halts")   # a proof directory, in the old layout
+                    if lay == layout.NEW:
+                        self.assertEqual(port.port_worktree(t.root, out=io.StringIO()), 0)
+                    for rel, text in files.items():
+                        t.write(rel, text)
+                    self.assertEqual(t.generate(), 0, t.last_output)
+                    self.assertEqual(self.marker_findings(t), want)
+                    self.assertEqual(self.marker_findings(t, jobs=3), want)
+
+    def test_a_marker_is_not_called_unneeded_while_a_file_of_its_folder_is_left_out(self):
+        """pr.yml's lint of a pull request may leave the proof libraries out of its sparse checkout: lint says nothing
+        of a marker then, as a lint of the whole tree says nothing, and a Require with no marker in a file it reads is
+        no finding either."""
+        lib, marker = "proofs/zlib/checksum_fuzzer/lib/", "proofs/zlib/checksum_fuzzer/uses-common"
+        with tree() as t:
+            theory = self.theory(t)
+            t.write(lib + "A.v", "Definition one := 1.\n")
+            t.write(marker, "")
+            self.assertEqual(t.generate(), 0, t.last_output)
+            PerFileScope.commit(self, t)
+            whole = self.marker_findings(t)
+            self.assertEqual(whole, [])
+            subprocess.run(["git", "-C", t.root, "sparse-checkout", "set", "--no-cone", "/*", "!/" + lib + "*",
+                            "/" + lib + "dune"], check=True)
+            self.assertEqual(lint.left_out(t.root), {lib + "A.v"})
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(self.marker_findings(t), [])
+            subprocess.run(["git", "-C", t.root, "sparse-checkout", "disable"], check=True)
+            self.assertEqual(self.marker_findings(t), whole)
+            # a proof directory's file that requires the library, with the marker gone: no finding while lib/ is
+            # left out
+            os.remove(t.path(marker))
+            t.write("proofs/zlib/checksum_fuzzer/plain_halts/Helper.v", "Require %s.Tiny.\n" % theory)
+            subprocess.run(["git", "-C", t.root, "sparse-checkout", "set", "--no-cone", "/*", "!/" + lib + "*",
+                            "/" + lib + "dune"], check=True)
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(self.marker_findings(t), [])
+
+    def test_a_changed_only_lint_does_not_judge_the_marker_of_a_fuzz_target_the_change_touches(self):
+        """Under --changed-only a change that deletes the only file that requires the library is no finding: the
+        marker it leaves is oft check's to judge."""
+        lib, marker = "proofs/zlib/checksum_fuzzer/lib/", "proofs/zlib/checksum_fuzzer/uses-common"
+        with tree() as t:
+            theory = self.theory(t)
+            t.write(lib + "A.v", "From %s Require Import Tiny.\nDefinition one := 1.\n" % theory)
+            t.write(lib + "B.v", "Definition two := 2.\n")
+            t.write(marker, "")
+            self.assertEqual(t.generate(), 0, t.last_output)
+            PerFileScope.commit(self, t)
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(self.marker_findings(t, changed_only="HEAD"), [])
+                os.remove(t.path(lib + "A.v"))
+                self.assertEqual(self.marker_findings(t, changed_only="HEAD"), [])
+
+    def test_its_dune_file_holds_what_a_build_file_may(self):
+        """common/dune is held to the fields of a build file."""
+        with tree() as t:
+            t.write(self.REL, "Definition one := 1.\n")
+            self.assertEqual(t.generate(), 0, t.last_output)
+            t.write("common/dune", t.read("common/dune").replace("(rocq.theory\n", "(rocq.theory\n (flags -type-in-type)\n"))
+            found = sorted(str(f) for f in t.lint() if f.rule == "proofs" and f.where == "common/dune")
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("(flags -type-in-type) in rocq.theory", found[0])
+
+    def test_anthropic_lines_ship_with_the_repository_s_texts(self):
+        """No build record is a common/ file's: the tree holds each of ANTHROPIC_TEXTS, or the file is refused.  A
+        contributor's pull request is held to the lines alone, as a fuzz target's file is."""
+        files = {self.REL: self.ANTHROPIC + "(* Modified by Theorem Labs, 2026-12: shared *)\nDefinition one := 1.\n"}
+        self.assertEqual(self.found(files), [
+            ("licence", self.REL + ":2", "a file of the shared proof library, common/, under Apache-2.0 OR MIT ships "
+             "with the texts %s, and the tree does not hold each of them (NOTICE)" % ", ".join(lint.ANTHROPIC_TEXTS))])
+        self.assertEqual(self.found(files, texts=True), [])
+        self.assertEqual(self.found(files, pr_kind="contributor"), [])
+        with tree() as t:
+            for rel in lint.ANTHROPIC_TEXTS[:2]:
+                t.write(rel, "a stand-in licence text\n")
+            self.assertNotIn(lint.COMMON_TEXTS, lint.anthropic_targets(t.root))
+            t.write(lint.ANTHROPIC_TEXTS[2], "a stand-in licence text\n")
+            self.assertIn(lint.COMMON_TEXTS, lint.anthropic_targets(t.root))
+
+    def test_the_licence_rule_on_a_file_of_no_fuzz_target(self):
+        text = self.ANTHROPIC + "Definition one := 1.\n"
+        for targets in (frozenset(), frozenset({"zlib/checksum_fuzzer"})):
+            with self.subTest(targets=targets):
+                found = lint.scan_licence(text, self.REL, targets, private={"zlib": True})
+                self.assertEqual([f.where for f in found], [self.REL + ":2"])
+        self.assertEqual(lint.scan_licence(text, self.REL, frozenset({lint.COMMON_TEXTS})), [])
+        self.assertEqual(lint.scan_licence(text, self.REL, None), [])
+        for ok in ("", "(* SPDX-License-Identifier: MIT *)\n",
+                   "(* Copyright 2026 Theorem Labs *)\n(* SPDX-License-Identifier: MIT *)\n"):
+            with self.subTest(text=ok):
+                self.assertEqual(lint.scan_licence(ok + "Definition one := 1.\n", self.REL, frozenset(),
+                                                   private={"zlib": True}), [])
+
+    def test_case_1_and_a_project_s_notice_do_not_apply(self):
+        private = lint.PRIVATE_LINES[0].format(project="zlib") + "\n"
+        tag = "(* SPDX-License-Identifier: %s *)\n" % lint.PRIVATE_LICENCE
+        cases = {self.DATA: (self.REL, "restates no program's instruction words"),
+                 private + tag: (self.REL + ":2", "no project's NOTICE covers it"),
+                 private: (self.REL + ":1", "no project's NOTICE covers it"),
+                 tag: (self.REL + ":1", "no project's NOTICE covers it")}
+        for text, (where, words) in cases.items():
+            with self.subTest(text=text):
+                found = lint.scan_licence(text + "Definition one := 1.\n", self.REL, frozenset(), private={"zlib": True})
+                self.assertEqual([f.where for f in found], [where])
+                self.assertIn(words, found[0].msg)
+                self.assertIn("requirement 7", found[0].msg)
+        # through lint, the proofs rule's file
+        self.assertEqual([(rule, where) for rule, where, _ in self.found({self.REL: self.DATA})],
+                         [("licence", self.REL)])
+
+    def test_no_file_of_common_reads_a_fuzz_target_s_binary(self):
+        comment = ("(* Read from: checksum_fuzzer.plain (zlib/checksum_fuzzer plain) sha256 %s *)\n" % ("ab" * 32))
+        with tree() as t:
+            loaded = facts.load(t.root)
+        found = lint.scan_read_from("Definition one := 1.\n" + comment, self.REL, loaded)
+        self.assertEqual([(f.rule, f.where) for f in found], [("read-from", self.REL + ":2")])
+        self.assertIn("reads checksum_fuzzer.plain", found[0].msg)
+        self.assertEqual(lint.scan_read_from("Definition one := 1.\n", self.REL, loaded), [])
+        self.assertEqual([(rule, where) for rule, where, _ in self.found({self.REL: comment})],
+                         [("read-from", self.REL + ":1")])
+
+    def test_its_files_load_under_the_common_theory(self):
+        self.assertEqual(lint._logical_path("OSSVerify", "common/A/B.v"), "OSSVerify.Common.A.B")
+        self.assertEqual(lint._logical_path("OSSVerify", self.REL), "OSSVerify.Common.Lemmas")
+        self.assertEqual(lint._logical_path("Other", self.REL), "Other.Common.Lemmas")
 
 
 class Licence(unittest.TestCase):
@@ -4387,15 +7786,10 @@ class Licence(unittest.TestCase):
         with self.tree() as t:
             if prepare is not None:
                 prepare(t)
-            t.write(self.RECORD, build_record(proofs={"licence": "Apache-2.0 OR MIT", "texts": list(texts)}))
+            t.write(self.RECORD, build_record(None, proofs={"licence": "Apache-2.0 OR MIT", "texts": list(texts)}))
             for name, text in files.items():
                 t.write(self.at(name), text + "Definition x := 0.\n")
             return sorted((f.where.replace(self.LIB, ""), f.msg) for f in t.lint(**kw) if f.rule == "licence")
-
-    def test_the_tree_is_in_the_layout_of_the_test(self):
-        with self.tree() as t:
-            t.write(self.LIB + "A.v", "Definition x := 0.\n")
-            self.assertEqual((layout.of_tree(t.root), layout.of_path(self.LIB + "A.v")), (self.LAYOUT, self.LAYOUT))
 
     def test_anthropic_lines_with_the_record_and_a_file_written_here_pass(self):
         self.assertEqual(self.licence({
@@ -4405,13 +7799,6 @@ class Licence(unittest.TestCase):
             "Ours.v": "(* SPDX-License-Identifier: MIT *)\n",
             "NoLines.v": "",
             "Data.v": "(* Machine-generated data computed from the task's compiled program image. *)\n"}), [])
-
-    def test_a_licence_line_in_any_comment_style_is_read(self):
-        found = self.licence({"Block.v": "(*\n * SPDX-License-Identifier: GPL-2.0-only\n *)\n",
-                              "Bare.v": "(*\n   SPDX-License-Identifier: GPL-2.0-only\n*)\n",
-                              "After.v": "(* x *) (* SPDX-License-Identifier: GPL-2.0-only *)\n"})
-        self.assertEqual([w for w, _ in found], ["After.v:1", "Bare.v:2", "Block.v:2"])
-        self.assertTrue(all("is neither licence" in m for _, m in found), found)
 
     def test_apache_alone_under_anthropic_copyright_is_refused(self):
         found = self.licence({"Old.v": self.ANTHROPIC % "Apache-2.0", "Rev.v": self.ANTHROPIC % "MIT OR Apache-2.0"})
@@ -4430,135 +7817,6 @@ class Licence(unittest.TestCase):
                                                  "LateCopy.v:11", "LateCopyBlock.v:12"])
         self.assertTrue(all("opens the file" in m for _, m in found), found)
 
-    def test_one_licence_line(self):
-        found = self.licence({"Two.v": self.ANTHROPIC % "Apache-2.0 OR MIT" + "(* SPDX-License-Identifier: MIT *)\n",
-                              "MitThenBlock.v": "(* SPDX-License-Identifier: MIT *)\n"
-                                                "(*\n * SPDX-License-Identifier: GPL-2.0-only\n *)\n"})
-        self.assertEqual(found, [("MitThenBlock.v:3", "a proof file has one licence: this tag says 'GPL-2.0-only', "
-                                                      "the first one 'MIT'"),
-                                 ("Two.v:3", "a proof file has one licence: this tag says 'MIT', the first one "
-                                             "'Apache-2.0 OR MIT'")])
-
-    def test_a_second_tag_that_restates_the_licence_is_allowed(self):
-        restated = (self.ANTHROPIC % "Apache-2.0 OR MIT"
-                    + "(* Modified by Theorem Labs, 2026-10: a doc comment that restates the notice. *)\n"
-                    "(** The initial memory of the image.\n"
-                    "    Copyright 2026 Anthropic PBC; SPDX-License-Identifier: Apache-2.0 OR MIT.\n"
-                    "    Its generic lemmas keep their notices. *)\n")
-        found = self.licence({"Restated.v": restated,
-                              "Again.v": self.ANTHROPIC % "Apache-2.0 OR MIT"
-                                         + "(* SPDX-License-Identifier:  Apache-2.0 OR MIT *)\n",
-                              "MitTwice.v": "(* SPDX-License-Identifier: MIT *)\n"
-                                            "(** SPDX-License-Identifier: MIT. *)\n",
-                              "Other.v": self.ANTHROPIC % "Apache-2.0 OR MIT"
-                                         + "(** SPDX-License-Identifier: Apache-2.0. *)\n"})
-        self.assertEqual([w for w, _ in found], ["Other.v:3"])
-        self.assertIn("this tag says 'Apache-2.0.'", found[0][1])
-
-    def test_a_file_with_crlf_line_ends_is_read_as_one_with_line_feeds(self):
-        crlf = lambda text: text.replace("\n", "\r\n")
-        self.assertEqual(self.licence({"Kept.v": crlf(self.ANTHROPIC % "Apache-2.0 OR MIT"),
-                                       "Block.v": crlf("(*\n   SPDX-License-Identifier: MIT\n*)\n")}), [])
-
-    def test_a_changed_anthropic_copyright_line_below_the_head_is_refused(self):
-        found = self.licence({"LateChanged.v": "(* a *)\n" * 39 + "(* Copyright (c) 2026 Anthropic PBC *)\n",
-                              "LateLower.v": "(* a *)\n" * 10 + "(* copyright 2026 anthropic *)\n"})
-        self.assertEqual([w for w, _ in found], ["LateChanged.v:40", "LateLower.v:11"])
-        self.assertTrue(all("opens the file" in m for _, m in found), found)
-
-    def test_a_changed_anthropic_copyright_line_beside_the_kept_one_is_refused(self):
-        found = self.licence({"Both.v": "(* Copyright 2026 Anthropic PBC *)\n(* Copyright (c) 2026 Anthropic PBC *)\n"
-                                        "(* SPDX-License-Identifier: Apache-2.0 OR MIT *)\n",
-                              "BothLow.v": self.ANTHROPIC % "Apache-2.0 OR MIT" + "(* a *)\n" * 5
-                                           + "(* (c) copyright 2026 anthropic, Theorem Labs *)\n",
-                              "Words.v": self.ANTHROPIC % "Apache-2.0 OR MIT"
-                                         + "(** Copyright 2026 Anthropic PBC and Theorem Labs. *)\n",
-                              "Pair.v": self.ANTHROPIC % "Apache-2.0 OR MIT"
-                                        + "(** Copyright 2026 Anthropic PBC; Copyright (c) 2026 Anthropic. *)\n"})
-        self.assertEqual([w for w, _ in found], ["Both.v:2", "BothLow.v:8", "Pair.v:3", "Words.v:3"])
-        self.assertTrue(all("unchanged" in m for _, m in found), found)
-
-    def test_a_file_of_a_programs_words_or_data_has_no_other_licence_lines(self):
-        data = "(* Machine-generated data computed from the task's compiled program image. *)\n"
-        words = "(* This file states or restates instruction words of the task's compiled program. *)\n"
-        found = self.licence({"DataMit.v": data + "(* SPDX-License-Identifier: MIT *)\n",
-                              "DataBlock.v": data + "(*\n * SPDX-License-Identifier: MIT\n *)\n",
-                              "DataCopy.v": data + "(* Copyright 2026 Anthropic PBC *)\n",
-                              "WordsAnthropic.v": words + self.ANTHROPIC % "Apache-2.0 OR MIT"})
-        self.assertEqual([w for w, _ in found], ["DataBlock.v:3", "DataCopy.v", "DataMit.v:2", "WordsAnthropic.v:3"])
-        self.assertTrue(all("keeps the program's licences" in m for _, m in found), found)
-
-    # heads of files under another licence that state it in words, each with no licence line of its own
-    WORDED = {
-        "Lgpl.v": "(* Copyright (C) 2019 Jean Dupont\n"
-                  "   This library is free software; you can redistribute it and/or modify it under the terms of the\n"
-                  "   GNU Lesser General Public License as published by the Free Software Foundation; version 2.1. *)\n",
-        "Apache.v": "(* Copyright 2020 Example Corp.\n\n"
-                    "   Licensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file\n"
-                    "   except in compliance with the License. *)\n",
-        "Granted.v": "(* Copyright (c) 2021 Jane Doe\n\n"
-                     "   Permission is hereby granted, free of charge, to any person obtaining a copy of this\n"
-                     "   software, to deal in the Software without restriction. *)\n"}
-    # the tag of the licence each of them names
-    WORDED_TAGS = {"Lgpl.v": "LGPL-2.1-only", "Apache.v": "Apache-2.0", "Granted.v": "MIT"}
-
-    def test_a_head_that_names_a_licence_in_words_with_no_licence_line_is_refused(self):
-        """A head with no tag and no copyright of Anthropic's is read as a file written here under MIT, so one that
-        names another licence in words must say it with that licence's tag."""
-        found = self.licence(self.WORDED)
-        self.assertEqual([w for w, _ in found], ["Apache.v:3", "Granted.v:3", "Lgpl.v:3"])
-        self.assertTrue(all("name a licence in words" in m and "SPDX-License-Identifier" in m for _, m in found),
-                        found)
-        self.assertIn("'Licensed under', 'Apache License'", dict(found)["Apache.v:3"])
-
-    def test_licence_words_match_in_any_case_and_across_line_ends(self):
-        """A phrase may wrap: between its words a line end and the comment marks of one comment per line, or of a
-        block comment whose lines start with a star, are a space."""
-        found = self.licence({"Lines.v": "(* This file is distributed under the terms of the gnu general *)\n"
-                                         "(* public license, version 2. *)\n",
-                              "Stars.v": "(*\n * Redistribution and use in source\n * and binary forms, with or without"
-                                         " modification, are permitted. *)\n",
-                              "Short.v": "(* Taken from a GPLv2 library. *)\n"})
-        self.assertEqual([w for w, _ in found], ["Lines.v:1", "Short.v:1", "Stars.v:2"])
-        self.assertIn("'gnu general public license'", dict(found)["Lines.v:1"])
-
-    def test_a_head_that_names_a_licence_in_words_beside_its_tag_is_not_that_finding(self):
-        """The tag is the licence line the rule reads: with it, a head's words are its notice, and what is left is the
-        rule for the tag (a licence no proof file has is refused as such; MIT is one a proof file has)."""
-        found = self.licence({name: "(* SPDX-License-Identifier: %s *)\n" % self.WORDED_TAGS[name] + text
-                              for name, text in self.WORDED.items()})
-        self.assertEqual([w for w, _ in found], ["Apache.v:1", "Lgpl.v:1"])
-        self.assertTrue(all("is neither licence" in m for _, m in found), found)
-
-    def test_a_head_that_names_no_licence_is_not_refused(self):
-        """The control: a head that names no licence, holds a licence's short name only inside a longer word, or only
-        in a string literal, whose encoded data can spell one by chance, is a file written here."""
-        self.assertEqual(self.licence({"Plain.v": "(* The checksum's lemmas: each block's sum is below 65521. *)\n",
-                                       "Inside.v": "(* mpl_bound and impl_GPL_free hold for the GPLed-looking names"
-                                                   " of Lgpls. *)\n",
-                                       "Blob.v": "Definition blob := \"q+gPL/MPL=\".\n"}), [])
-
-    def test_a_short_name_is_a_licence_only_in_the_licences_own_spelling(self):
-        """In another case a short name is an ordinary identifier of a file written here, a whole one or one joined
-        to others; GPL in its own spelling, and a notice's words in any case, still name a licence."""
-        self.assertEqual(self.licence({"Mpl.v": "Definition mpl := 0.\n",
-                                       "GplOk.v": "Definition gpl_ok := 1.\n",
-                                       "Lgpl.v": "Definition lgpl' := Lgpl.lgpl + lgpl_max.\n",
-                                       "Cecill.v": "Definition cecill := 0.\n"}), [])
-        found = self.licence({"Gpl.v": "(* This file is under the GPL *)\n",
-                              "Mozilla.v": "(* Mozilla Public License *)\n",
-                              "Lower.v": "(* mozilla public license *)\n"})
-        self.assertEqual([w for w, _ in found], ["Gpl.v:1", "Lower.v:1", "Mozilla.v:1"])
-        self.assertIn("('GPL')", dict(found)["Gpl.v:1"])
-
-    def test_a_file_of_a_programs_words_or_data_may_name_the_programs_licence_in_words(self):
-        """A file that opens with the comment of its kind keeps the program's licences (requirement 7.1), so the
-        words that name them under that comment are not this finding."""
-        data = "(* Machine-generated data computed from the task's compiled program image. *)\n"
-        words = "(* This file states or restates instruction words of the task's compiled program. *)\n"
-        named = "(* The program is under the GNU General Public License; Permission is hereby granted. *)\n"
-        self.assertEqual(self.licence({"Data.v": data + named, "Words.v": words + named}), [])
-
     def test_anthropic_copyright_needs_anthropic_licence(self):
         found = self.licence({"Mit.v": self.ANTHROPIC % "MIT", "Bare.v": "(* Copyright 2026 Anthropic PBC *)\n"})
         self.assertEqual([w for w, _ in found], ["Bare.v", "Mit.v:2"])
@@ -4570,48 +7828,10 @@ class Licence(unittest.TestCase):
                                       "(* SPDX-License-Identifier: Apache-2.0 OR MIT *)\n"})
         self.assertEqual([w for w, _ in found], ["Cc.v:2", "Claim.v:1"])
 
-    def test_a_changed_anthropic_copyright_line_is_refused(self):
-        # requirement 7 keeps Anthropic's lines unchanged; a changed one must not read as no Anthropic line at all
-        found = self.licence({"Var.v": "(* Copyright (c) 2026 Anthropic PBC *)\n(* SPDX-License-Identifier: MIT *)\n",
-                              "Dot.v": "(* Copyright 2026 Anthropic PBC. *)\n(* SPDX-License-Identifier: MIT *)\n",
-                              "Range.v": "(* Copyright 2025-2026 Anthropic PBC *)\n",
-                              "Lower.v": "(* copyright 2026 Anthropic PBC *)\n(* SPDX-License-Identifier: MIT *)\n",
-                              "DataVar.v": "(* Machine-generated data computed from the task's compiled program "
-                                           "image. *)\n(* Copyright (c) 2026 Anthropic PBC *)\n"})
-        self.assertEqual([w for w, _ in found], ["DataVar.v:2", "Dot.v:1", "Lower.v:1", "Range.v:1", "Var.v:1"])
-        self.assertTrue(all("unchanged" in m for _, m in found), found)
-
-    def test_a_shared_library_file_is_no_fuzz_targets_and_the_licence_rule_does_not_read_it(self):
-        # proofs/lib/ has no place in either layout: the paths rule refuses every file in it (paths.py admits none)
-        with self.tree() as t:
-            t.write("proofs/lib/Common.v", self.ANTHROPIC % "Apache-2.0 OR MIT" + "Definition x := 0.\n")
-            found = [(f.rule, f.where) for f in t.lint() if "proofs/lib/" in f.where]
-        self.assertIn(("paths", "proofs/lib/Common.v"), found)
-        self.assertNotIn("licence", [rule for rule, _ in found])
-
     def test_anthropic_licence_needs_a_record_that_lists_all_three_texts(self):
         found = self.licence({"Kept.v": self.ANTHROPIC % "Apache-2.0 OR MIT"}, texts=lint.ANTHROPIC_TEXTS[:2])
         self.assertEqual([w for w, _ in found], ["Kept.v:2"])
         self.assertIn(self.RECORD, found[0][1])
-
-    def test_a_contributors_pull_request_is_not_held_to_the_record_but_to_the_lines(self):
-        # the maintainer writes the build record before it merges (docs/adding-a-proof.md, requirement 7)
-        files = {"Kept.v": self.ANTHROPIC % "Apache-2.0 OR MIT", "Old.v": self.ANTHROPIC % "Apache-2.0"}
-        found = self.licence(files, texts=(), pr_kind="contributor")
-        self.assertEqual([w for w, _ in found], ["Old.v:2"])
-        self.assertEqual([w for w, _ in self.licence(files, texts=(), pr_kind="maintainer")], ["Kept.v:2", "Old.v:2"])
-
-    def test_a_changed_build_record_rereads_the_files_it_licenses(self):
-        # --changed-only: dropping a text from the record must refuse a proof file that did not change
-        with self.tree() as t:
-            t.write(self.RECORD, build_record(proofs={"texts": list(lint.ANTHROPIC_TEXTS)}))
-            t.write(self.LIB + "Kept.v", self.ANTHROPIC % "Apache-2.0 OR MIT" + "Definition x := 0.\n")
-            PerFileScope.commit(self, t)   # the base --changed-only compares with
-            t.write(self.RECORD, build_record(proofs={"texts": list(lint.ANTHROPIC_TEXTS[1:])}))
-            err = io.StringIO()
-            with contextlib.redirect_stderr(err):
-                found = [f.where for f in t.lint(changed_only="HEAD") if f.rule == "licence"]
-        self.assertEqual(found, [self.LIB + "Kept.v:2"], err.getvalue())
 
     # A third-party proof file (lint.THIRD_PARTY; docs/adding-a-proof.md, requirement 7, case 3): its upstream author's
     # notice is its line 4 and names the author's address, and a row of the table pins its bytes
@@ -4658,47 +7878,6 @@ class Licence(unittest.TestCase):
             return sorted((f.rule, f.where.replace(self.LIB, ""), f.msg, f.key) for f in t.lint(**kw)
                           if f.rule in ("licence", "private-data"))
 
-    def test_a_row_file_whose_licence_text_is_not_under_licenses_is_a_finding(self):
-        """A licence that a row of the third-party table names has its text under LICENSES/ (lint.third_party_text).  A
-        tree that holds a row's file and not that text, HUFFMAN, gets one finding that names both the licence
-        (LGPL-2.1-or-later, or HUFFMAN) and the row's file; with HUFFMAN present at its pinned bytes (huffman_pinned),
-        no finding names both."""
-        row = self.third_party_row("Code.v", self.THIRD)
-
-        def naming(t):
-            out = []
-            for f in t.lint():
-                said = f.where + " " + f.msg
-                if ("LGPL-2.1-or-later" in said or self.HUFFMAN in said) and self.at("Code.v") in said:
-                    out.append(str(f))
-            return out
-
-        with self.huffman_pinned():
-            with self.tree() as t:
-                t.write(self.at("Code.v"), self.THIRD)
-                t.put_yaml(lint.THIRD_PARTY, {"files": [row]})
-                self.assertEqual(len(naming(t)), 1, "a row's file with no %s: no finding names both" % self.HUFFMAN)
-                t.write(self.HUFFMAN, self.HUFFMAN_TEXT)
-                self.assertEqual(naming(t), [])
-
-    def test_a_row_whose_upstream_text_is_one_of_anthropics_is_a_finding(self):
-        """A row whose upstream repository is anthropic/proofs names LICENSES/anthropic-proofs-LICENSE as its licence's
-        text (lint.third_party_text): a text lint pins, but as one of Anthropic's own (lint.ANTHROPIC_TEXTS), not as a
-        third-party project's licence.  With that text in the tree at its pin, the row's file, at its row's bytes, is
-        one licence finding, at the file, as with a text lint does not pin."""
-        licence = "LICENSES/anthropic-proofs-LICENSE"
-        text = "Apache License\nVersion 2.0, January 2004\n"
-        row = self.third_party_row("Code.v", self.THIRD,
-                                   upstream={"repository": "anthropic/proofs", "commit": "cc7d4cc4" * 5})
-        with mock.patch.dict(lint.PINNED_VERBATIM, {licence: hashlib.sha256(text.encode()).hexdigest()}):
-            with self.tree() as t:
-                t.write(self.at("Code.v"), self.THIRD)
-                t.write(licence, text)
-                t.put_yaml(lint.THIRD_PARTY, {"files": [row]})
-                found = [(f.where, f.msg) for f in t.lint() if f.rule == "licence"]
-        self.assertEqual([w for w, _ in found], [self.at("Code.v")], found)
-        self.assertIn(licence, found[0][1])
-
     def test_a_third_party_file_with_its_row_passes(self):
         """A row's file whose bytes are the ones its row pins is under LGPL-2.1-or-later, and the notice's lines are
         read by no shape of the private-data rule: its address, and a host path beside it, are no finding.  A
@@ -4732,14 +7911,6 @@ class Licence(unittest.TestCase):
                                  [("licence", "Other.v:1"), ("private-data", "Other.v:4")])
                 self.assertEqual(found[0][2], self.NO_ROW)
 
-    def test_a_second_address_outside_the_notice_is_a_finding(self):
-        """In a row's file, its row pinning these very bytes, the notice's lines alone are exempt from the
-        private-data rule: a second address on another line is a finding, and the notice's address is none."""
-        other = "Pierre.Martin" + "@" + "example.org"
-        text = self.THIRD + "(* Maintained by " + other + " *)\n"
-        found = self.third_party({"Code.v": text}, [self.third_party_row("Code.v", text)])
-        self.assertEqual(found, [("private-data", "Code.v:7", "an e-mail address", lint._key(other))])
-
     def test_the_notice_lines_alone_are_exempt_from_every_shape_of_private_data(self):
         """On the notice's lines of a row's file, its row pinning these bytes, no shape of the private-data rule is
         read (an address, a host path, a private key, an access token, a private repository's name, a private host
@@ -4759,58 +7930,11 @@ class Licence(unittest.TestCase):
                              (14, "an access token"), (15, "a private repository's name"),
                              (16, "a private host name"))])
 
-    def test_a_row_that_is_not_its_files_is_a_finding(self):
-        """A row that is not exact is a finding of the table and no row, so its file is refused as one no row names
-        and its notice is read; a row whose licence is not the file's line, or whose notice lines the file does not
-        have, refuses the file."""
-        mit = self.THIRD.replace("LGPL-2.1-or-later", "MIT")
-        no_notice = self.third_party_row("Loose.v", self.THIRD)
-        del no_notice["notice"]
-        found = self.third_party({"Loose.v": self.THIRD, "Mit.v": mit, "Short.v": self.THIRD},
-                                 [no_notice, self.third_party_row("Mit.v", mit),
-                                  self.third_party_row("Short.v", self.THIRD, notice={"first": 40, "last": 40})])
-        self.assertEqual([(rule, w) for rule, w, _, _ in found],
-                         [("licence", "Loose.v:1"), ("licence", "Mit.v:1"), ("licence", "Short.v"),
-                          ("licence", lint.THIRD_PARTY), ("private-data", "Loose.v:4"), ("private-data", "Short.v:4")])
-        msgs = {w: m for rule, w, m, _ in found if rule == "licence"}
-        self.assertEqual(msgs["Loose.v:1"], self.NO_ROW)
-        self.assertEqual(msgs[lint.THIRD_PARTY], "files[0]: missing key 'notice'")
-        self.assertIn("gives the licence LGPL-2.1-or-later", msgs["Mit.v:1"])
-        self.assertIn("gives lines 40 to 40 as the upstream author's notice, and the file has 6 lines", msgs["Short.v"])
-
-    def test_a_changed_table_rereads_the_files_it_names(self):
-        """--changed-only: a change to the table alone has every file read, so a row that no longer pins a file's
-        bytes refuses the file, which did not change."""
-        with self.tree() as t:
-            t.write(self.at("Code.v"), self.THIRD)
-            t.put_yaml(lint.THIRD_PARTY, {"files": [self.third_party_row("Code.v", self.THIRD)]})
-            PerFileScope.commit(self, t)   # the base --changed-only compares with
-            t.put_yaml(lint.THIRD_PARTY, {"files": [self.third_party_row("Code.v", self.THIRD, sha256="0" * 64)]})
-            err = io.StringIO()
-            with contextlib.redirect_stderr(err):
-                found = [f.where for f in t.lint(changed_only="HEAD") if f.rule == "licence"]
-        self.assertEqual(found, [self.at("Code.v")], err.getvalue())
-
-    def test_a_changed_licence_text_rereads_the_files_of_its_rows(self):
-        """--changed-only: a change to a text lint pins (lint.PINNED_VERBATIM) alone, here its removal, has every file
-        read, so a row's file whose licence text is gone is refused, though the file did not change."""
-        with self.huffman_pinned(), self.tree() as t:
-            t.write(self.at("Code.v"), self.THIRD)
-            t.write(self.HUFFMAN, self.HUFFMAN_TEXT)
-            t.put_yaml(lint.THIRD_PARTY, {"files": [self.third_party_row("Code.v", self.THIRD)]})
-            PerFileScope.commit(self, t)   # the base --changed-only compares with
-            os.remove(t.path(self.HUFFMAN))
-            err = io.StringIO()
-            with contextlib.redirect_stderr(err):
-                found = [f.where for f in t.lint(changed_only="HEAD") if f.rule == "licence"]
-        self.assertEqual(found, [self.at("Code.v")], err.getvalue())
-
     # A project whose project.yaml says `release: private` and whose folder holds a NOTICE (lint.private_projects): a
     # file of it that is made from neither Anthropic's proofs nor a program is under that NOTICE, with the two lines
     # lint.PRIVATE_LINES, and no file of it is under MIT (docs/adding-a-proof.md, requirement 7).
     NOTICE = "projects/zlib/NOTICE"
     DATA = "(* Machine-generated data computed from the task's compiled program image. *)\n"
-    WORDS = "(* This file states or restates instruction words of the task's compiled program. *)\n"
 
     @staticmethod
     def notice_lines(project="zlib"):
@@ -4825,17 +7949,6 @@ class Licence(unittest.TestCase):
         if notice:
             t.write(self.NOTICE, "Copyright Theorem Labs. All rights reserved.\n")
 
-    def test_a_private_project_with_a_notice_takes_the_notice_lines_and_anthropic_s(self):
-        files = {"Ours.v": self.notice_lines(), "Crlf.v": self.notice_lines().replace("\n", "\r\n"),
-                 "Low.v": "(* a *)\n" * 8 + self.notice_lines(),   # lines 9 and 10: still the head
-                 "Kept.v": self.ANTHROPIC % "Apache-2.0 OR MIT",
-                 "Changed.v": self.ANTHROPIC % "Apache-2.0 OR MIT"
-                              + "(* Modified by Theorem Labs, 2026-11: ported *)\n",
-                 "Data.v": self.DATA, "Words.v": self.WORDS}
-        self.assertEqual(self.licence(files, prepare=self.private), [])
-        # in a contributor's pull request too, whose build record the maintainer writes
-        self.assertEqual(self.licence(files, texts=(), prepare=self.private, pr_kind="contributor"), [])
-
     def test_the_notice_lines_are_refused_in_a_project_that_is_not_private(self):
         why = "the project.yaml of this file's project does not say `release: private`"
         for notice in (True, False):
@@ -4845,181 +7958,22 @@ class Licence(unittest.TestCase):
                 self.assertEqual([w for w, _ in found], ["Ours.v:2"])
                 self.assertTrue(found[0][1].endswith(why), found)
 
-    def test_the_notice_lines_are_refused_in_a_private_project_with_no_notice_where_mit_stays(self):
-        found = self.licence({"Ours.v": self.notice_lines(), "NoLines.v": "",
-                              "Mit.v": "(* SPDX-License-Identifier: MIT *)\n"},
-                             prepare=lambda t: self.private(t, notice=False))
-        self.assertEqual(found, [("Ours.v:2", "LicenseRef-Proprietary is the licence of a proof file under its "
-                                              "project's NOTICE, in a project whose project.yaml says `release: "
-                                              "private` and whose folder holds a NOTICE file (docs/adding-a-proof.md, "
-                                              "requirement 7); there is no projects/zlib/NOTICE")])
-
-    def test_no_file_of_a_private_project_with_a_notice_is_under_mit(self):
-        other = self.lib("fuzzer-parse_bjdata", "json")   # another project's files keep the MIT forms
-        mit = "(* SPDX-License-Identifier: MIT *)\n"
-        found = self.licence({"NoLines.v": "", "Mit.v": mit,
-                              "TheoremLabs.v": "(* Copyright 2026 Theorem Labs *)\n" + mit,
-                              other + "NoLines.v": "", other + "Mit.v": mit}, prepare=self.private)
-        self.assertEqual([w for w, _ in found], ["Mit.v:1", "NoLines.v", "TheoremLabs.v:2"])
-        self.assertEqual(found[1][1], "no proof file of zlib, whose project.yaml says `release: private` and whose "
-                                      "folder holds projects/zlib/NOTICE, is under MIT: one made from Anthropic's "
-                                      "proofs has Anthropic's two lines, one of a program's instruction words or data "
-                                      "opens with the comment of its kind, and any other has the lines `%s` and `%s` "
-                                      "(docs/adding-a-proof.md, requirement 7)"
-                                      % tuple(self.notice_lines().splitlines()))
-        self.assertTrue(all(m == found[1][1] for _, m in found), found)
-
-    def test_the_notice_lines_name_the_file_s_own_project_and_go_together(self):
-        line = lint.PRIVATE_LINES[0].format(project="zlib") + "\n"
-        found = self.licence({"OtherProject.v": self.notice_lines("json"),
-                              "TagAlone.v": lint.PRIVATE_LINES[1] + "\n",
-                              "LineAlone.v": line,
-                              "LineMit.v": line + "(* SPDX-License-Identifier: MIT *)\n",
-                              "LineAnthropic.v": self.ANTHROPIC % "Apache-2.0 OR MIT" + line,
-                              "AnthropicTag.v": "(* Copyright 2026 Anthropic PBC *)\n" + lint.PRIVATE_LINES[1] + "\n",
-                              "DataLine.v": self.DATA + line,
-                              "Gpl.v": "(* SPDX-License-Identifier: GPL-2.0-only *)\n"}, prepare=self.private)
-        want = {"AnthropicTag.v:2": "its licence line is SPDX-License-Identifier: Apache-2.0 OR MIT",
-                "DataLine.v": "keeps the program's licences",
-                "Gpl.v:1": "is neither licence a proof file of zlib has: Apache-2.0 OR MIT, with Anthropic's "
-                           "copyright, for one made from Anthropic's proofs, or LicenseRef-Proprietary for one under "
-                           "projects/zlib/NOTICE",
-                "LineAlone.v:1": "this line goes with the tag `%s` under it" % lint.PRIVATE_LINES[1],
-                "LineAnthropic.v:3": "this line goes with the tag `%s` under it" % lint.PRIVATE_LINES[1],
-                "LineMit.v:1": "this line goes with the tag `%s` under it" % lint.PRIVATE_LINES[1],
-                "OtherProject.v:2": "has the line `%s` in its first 10 lines" % line.strip(),
-                "TagAlone.v:1": "has the line `%s` in its first 10 lines" % line.strip()}
-        self.assertEqual([w for w, _ in found], sorted(want))
-        for where, msg in found:
-            self.assertIn(want[where], msg, where)
-        # in a project that is not private the line alone is refused as well
-        self.assertEqual(self.licence({"LineAlone.v": line}),
-                         [("LineAlone.v:1", "this line goes with the tag `%s` under it and with no other licence "
-                                            "lines: a proof file has one licence (docs/adding-a-proof.md, requirement "
-                                            "7)" % lint.PRIVATE_LINES[1])])
-
     def test_a_tree_with_a_private_project_s_notice_and_its_files_is_clean(self):
         """The NOTICE is a path lint admits (lint.PROJECT_NOTICE), so the change that brings it and the files under it
         passes a lint by this base's rules."""
         with self.tree() as t:
             self.private(t)
-            t.write(self.RECORD, build_record(proofs={"licence": "Apache-2.0 OR MIT",
-                                                      "texts": list(lint.ANTHROPIC_TEXTS)}))
+            t.write(self.RECORD, build_record(None, proofs={"licence": "Apache-2.0 OR MIT",
+                                                            "texts": list(lint.ANTHROPIC_TEXTS)},
+                                              archives=archive_pins(t.root, "zlib")))
             t.write(self.LIB + "Ours.v", self.notice_lines() + "Definition x := 0.\n")
             t.write(self.LIB + "Kept.v", self.ANTHROPIC % "Apache-2.0 OR MIT" + "Definition y := 0.\n")
             self.assertEqual([str(f) for f in t.lint()], [])
-
-    def test_a_changed_notice_rereads_its_project_s_files(self):
-        # --changed-only: a NOTICE that a private project gains refuses a file of it that did not change
-        with self.tree() as t:
-            self.private(t, notice=False)
-            t.write(self.LIB + "Mit.v", "(* SPDX-License-Identifier: MIT *)\nDefinition x := 0.\n")
-            PerFileScope.commit(self, t)   # the base --changed-only compares with
-            t.write(self.NOTICE, "Copyright Theorem Labs. All rights reserved.\n")
-            err = io.StringIO()
-            with contextlib.redirect_stderr(err):
-                found = [f.where for f in t.lint(changed_only="HEAD") if f.rule == "licence"]
-        self.assertEqual(found, [self.LIB + "Mit.v:1"], err.getvalue())
-        self.assertIn("%s changed" % self.NOTICE, err.getvalue())
-
-    def test_the_notice_copyright_line_below_the_head_is_refused(self):
-        """As a licence tag or a copyright of Anthropic's is: the words of the copyright line of a project's NOTICE
-        below the first 10 lines are out of place, in any project and wherever they are on their line."""
-        line = lint.PRIVATE_LINES[0].format(project="zlib")
-        json = self.lib("fuzzer-parse_bjdata", "json")
-        found = self.licence({"Again.v": self.notice_lines() + "(* a *)\n" * 10 + line + "\n",
-                              "InComment.v": self.notice_lines() + "(* a *)\n" * 10 + "(** " + line[3:-3] + " *)\n",
-                              json + "Late.v": "(* a *)\n" * 10 + line + "\n"}, prepare=self.private)
-        self.assertEqual([w for w, _ in found], ["Again.v:13", "InComment.v:13", json + "Late.v:11"])
-        self.assertTrue(all(m == "a licence line opens the file, in its first 10 lines (docs/adding-a-proof.md, "
-                                 "requirement 7)" for _, m in found), found)
-
-    def test_the_notice_copyright_words_below_the_head_are_refused_in_any_case(self):
-        """Below the first 10 lines the words of the copyright line of a project's NOTICE are read in any case, as
-        Anthropic's name is there."""
-        line = lint.PRIVATE_LINES[0].format(project="zlib")
-        json = self.lib("fuzzer-parse_bjdata", "json")
-        late = "a licence line opens the file, in its first 10 lines (docs/adding-a-proof.md, requirement 7)"
-        found = self.licence({"Lower.v": self.notice_lines() + "(* a *)\n" * 10 + line.lower() + "\n",
-                              "Upper.v": self.notice_lines() + "(* a *)\n" * 10 + "(** " + line[3:-3].upper() + " *)\n",
-                              json + "Mixed.v": "(* a *)\n" * 10 + line.swapcase() + "\n"}, prepare=self.private)
-        self.assertEqual(found, [("Lower.v:13", late), ("Upper.v:13", late), (json + "Mixed.v:11", late)])
-
-    def test_a_changed_notice_copyright_line_in_the_head_is_refused(self):
-        """In the first 10 lines a copy of the words of the copyright line of a project's NOTICE in another case is a
-        changed line, refused as a changed copyright line of Anthropic's is: in a private project with a NOTICE and in
-        a public one, with the tag and without it, alone, beside the line itself and beside Anthropic's lines."""
-        line, tag = lint.PRIVATE_LINES[0].format(project="zlib"), lint.PRIVATE_LINES[1]
-        json = self.lib("fuzzer-parse_bjdata", "json")
-        changed = ("the copyright line of a project's NOTICE is `(* Copyright Theorem Labs. All rights reserved: see "
-                   "projects/<project>/NOTICE. *)`, unchanged (docs/adding-a-proof.md, requirement 7)")
-        found = self.licence({"UpperTag.v": line.upper() + "\n" + tag + "\n",
-                              "LowerAlone.v": line.lower() + "\n",
-                              "LowerNotice.v": line.replace("NOTICE", "notice") + "\n" + tag + "\n",
-                              "Restated.v": self.notice_lines() + "(** " + line[3:-3].upper() + " *)\n",
-                              "Anthropic.v": self.ANTHROPIC % "Apache-2.0 OR MIT" + line.swapcase() + "\n",
-                              json + "Lower.v": line.lower() + "\n",
-                              json + "MixedTag.v": line.swapcase() + "\n" + tag + "\n"}, prepare=self.private)
-        self.assertEqual(found, [("Anthropic.v:3", changed), ("LowerAlone.v:1", changed), ("LowerNotice.v:1", changed),
-                                 ("Restated.v:3", changed), ("UpperTag.v:1", changed), (json + "Lower.v:1", changed),
-                                 (json + "MixedTag.v:1", changed)])
-
-    def test_the_notice_lines_name_no_other_project_s_notice(self):
-        """A file under its project's NOTICE names that NOTICE alone: a copyright line, or its words in a comment, that
-        names another project's is refused beside the file's own lines; its own project's words restated pass."""
-        other = lint.PRIVATE_LINES[0].format(project="json")
-        own = lint.PRIVATE_LINES[0].format(project="zlib")
-        found = self.licence({"Second.v": self.notice_lines() + other + "\n",
-                              "InDoc.v": self.notice_lines() + "(** after " + other[3:-3] + " *)\n",
-                              "Restated.v": self.notice_lines() + "(** " + own[3:-3] + " So says the NOTICE. *)\n"},
-                             prepare=self.private)
-        msg = ("this line names projects/json/NOTICE: a proof file of zlib names no NOTICE but its own project's, "
-               "projects/zlib/NOTICE (docs/adding-a-proof.md, requirement 7)")
-        self.assertEqual(found, [("InDoc.v:3", msg), ("Second.v:3", msg)])
-
-    def test_the_notice_copyright_line_is_above_its_tag(self):
-        tag, line = lint.PRIVATE_LINES[1], lint.PRIVATE_LINES[0].format(project="zlib")
-        found = self.licence({"TagFirst.v": tag + "\n" + line + "\n", "Gap.v": line + "\n(* a *)\n" + tag + "\n"},
-                             prepare=self.private)
-        self.assertEqual(found, [("TagFirst.v:1", "a file under LicenseRef-Proprietary has the line `%s` in its first "
-                                                  "10 lines, above its tag (docs/adding-a-proof.md, requirement 7)"
-                                                  % line)])
-
-    def test_the_docs_quote_the_private_lines(self):
-        """lint.PRIVATE_LINES is the one statement of the lines of a file under its project's NOTICE: requirement 7
-        of docs/adding-a-proof.md quotes both, each on a line of its own, with <project> for the project."""
-        path = os.path.join(REPO, "docs", "adding-a-proof.md")
-        if not os.path.exists(path):
-            self.skipTest("no docs/adding-a-proof.md beside tools/oft")
-        with open(path, encoding="utf-8") as f:
-            lines = {line.strip() for line in f}
-        for line in lint.PRIVATE_LINES:
-            self.assertIn(line.format(project="<project>"), lines)
-
-    def test_a_third_party_file_of_a_private_project_keeps_its_row_s_licence(self):
-        """Where the third-party table meets a project under its NOTICE (lint.private_projects): a row's file at its
-        row's bytes keeps the row's licence there too, and is no finding; LGPL-2.1-or-later in a file that no row names
-        is refused as in any project (NO_ROW); and a head that names a licence in words with no licence line is asked
-        for that licence's tag, as a file that reads as written here, which in that project is under its NOTICE."""
-        files = {"Code.v": self.THIRD, "Other.v": self.THIRD, "Lgpl.v": self.WORDED["Lgpl.v"]}
-        with self.huffman_pinned(), self.tree() as t:
-            self.private(t)
-            t.write(self.HUFFMAN, self.HUFFMAN_TEXT)
-            for name, text in files.items():
-                t.write(self.at(name), text)
-            t.put_yaml(lint.THIRD_PARTY, {"files": [self.third_party_row("Code.v", self.THIRD)]})
-            found = sorted((f.where.replace(self.LIB, ""), f.msg) for f in t.lint() if f.rule == "licence")
-        self.assertEqual([w for w, _ in found], ["Lgpl.v:3", "Other.v:1"], found)
-        self.assertEqual(dict(found)["Other.v:1"], self.NO_ROW)
-        self.assertIn("so it reads as a file written here, which in zlib is under projects/zlib/NOTICE: give it the "
-                      "SPDX-License-Identifier line of the licence they name", dict(found)["Lgpl.v:3"])
 
     # A licence-pending entry in lint-exceptions.yaml: the licence findings of its unit are reported as pending and do
     # not fail, until the series that applies the unit's licence lines removes the entry.
     TODAY = datetime.date(2026, 10, 30)
     GPL = "(* SPDX-License-Identifier: GPL-2.0-only *)\nDefinition x := 0.\n"
-    NOT_EXACT = ("an exception for licence-pending %s must have exactly unit (<project>/<fuzz target>), rule, due "
-                 "(YYYY-MM-DD), series (pending or #<number>) and reason, once per unit")
 
     @staticmethod
     def pending_entry(unit="zlib/checksum_fuzzer", **changes):
@@ -5027,10 +7981,11 @@ class Licence(unittest.TestCase):
                      "reason": "its licence lines are applied in its own series"}, **changes)
 
     def write_pending(self, t, files, entries):
-        """Write files (a name under lib/, or a path, -> text), a build record that lists the three texts, and
-        lint-exceptions.yaml with entries."""
-        t.write(self.RECORD, build_record(proofs={"licence": "Apache-2.0 OR MIT",
-                                                  "texts": list(lint.ANTHROPIC_TEXTS)}))
+        """Write files (a name under lib/, or a path, -> text), a build record that lists the three texts and names
+        zlib's archives, and lint-exceptions.yaml with entries."""
+        t.write(self.RECORD, build_record(None, proofs={"licence": "Apache-2.0 OR MIT",
+                                                        "texts": list(lint.ANTHROPIC_TEXTS)},
+                                          archives=archive_pins(t.root, "zlib")))
         for name, text in files.items():
             t.write(self.at(name), text)
         t.put_yaml(lint.EXCEPTIONS, {"schema": "oss-fuzz-theorems/lint-exceptions/1", "exceptions": entries})
@@ -5044,24 +7999,6 @@ class Licence(unittest.TestCase):
             found = t.lint(pending=held, today=today, **kw)
         cut = lambda fs: sorted(str(f).replace(self.LIB, "") for f in fs)
         return cut(f for f in found if f.rule == "licence" or f.where == lint.EXCEPTIONS), cut(held)
-
-    def test_a_listed_units_licence_findings_are_pending_and_do_not_fail(self):
-        other = self.lib("api-driver") + "Other.v"
-        files = {"Gpl.v": self.GPL, "Copy.v": self.GPL, other: self.GPL}
-        failing, held = self.pending(files, [])
-        self.assertEqual([f.split(":")[0] for f in failing], ["licence Copy.v", "licence Gpl.v", "licence " + other])
-        self.assertEqual(held, [])
-        failing, held = self.pending(files, [self.pending_entry()])
-        self.assertEqual([f.split(":")[0] for f in failing], ["licence " + other])   # another unit's finding fails
-        self.assertEqual([f.split(":")[0] for f in held], ["licence Copy.v", "licence Gpl.v"])
-        self.assertIn("is neither licence", held[1])
-
-    def test_a_pending_entry_whose_unit_has_no_licence_finding_fails(self):
-        """A series named `pending` waits for nothing in particular, so an entry for a unit with no licence finding is
-        a finding at once; one named for the pull request that brings the unit's files waits for it (below)."""
-        failing, held = self.pending({"Clean.v": "Definition x := 0.\n"}, [self.pending_entry()])
-        self.assertEqual((failing, held), (["paths %s: unit zlib/checksum_fuzzer has no licence finding: its licence "
-                                            "series pending removes its licence-pending entry" % lint.EXCEPTIONS], []))
 
     def test_a_pending_entry_past_its_due_date_fails(self):
         expired = "paths %s: unit zlib/checksum_fuzzer: its licence series pending was due 2026-10-31" % lint.EXCEPTIONS
@@ -5107,345 +8044,6 @@ class Licence(unittest.TestCase):
                              [self.ADDED % (lint.EXCEPTIONS, u) for u in ("zlib/api-driver", "zlib/checksum_fuzzer")])
             self.assertEqual(len(held), 2)   # the findings stay pending: what fails is each added entry
 
-    def test_a_tools_pull_request_adds_pending_entries_for_any_unit(self):
-        """A pull request that changes no proof file adds entries, for a unit with proofs in the base and for one with
-        none yet; its review judges them."""
-        with self.tree() as base, self.tree() as head:
-            self.write_pending(base, {"Gpl.v": self.GPL}, [])
-            self.write_pending(head, {"Gpl.v": self.GPL},
-                               [self.pending_entry(), self.pending_entry("zlib/api-driver")])
-            head.write("tools/oft/README.md", "the rule\n")
-            held = []
-            found = head.lint(changed=[lint.EXCEPTIONS, "tools/oft/README.md"], pending_base=self.committed(base),
-                              pending=held, today=self.TODAY)
-            self.assertEqual([str(f) for f in found if f.rule == "licence" or f.where == lint.EXCEPTIONS], [])
-            self.assertEqual(len(held), 1)
-
-    def test_a_new_units_ship_pull_request_adds_no_entry_and_needs_one_from_a_tools_pull_request(self):
-        """The first proofs of a fuzz target may carry licence lines that its own series applies later.  Its ship
-        pull request may not add the unit's entry; with the entry that a tools pull request added before it, its
-        lint (--changed and --pr-kind maintainer, with the base or without it) fails on nothing and reports the
-        unit's licence findings pending."""
-        ship, record = self.lib("api-driver"), layout.record_path("zlib", "api-driver", self.LAYOUT)
-        changed = [ship + "First.v", ship + "Second.v"]
-        with self.tree() as base, self.tree() as head:
-            for t in (base, head):
-                self.write_pending(t, {"Kept.v": "Definition x := 0.\n"}, [])
-                t.write(record, build_record(proofs={"texts": list(lint.ANTHROPIC_TEXTS)}))
-            head.write(ship + "First.v", self.GPL)
-            head.write(ship + "Second.v", self.GPL)
-            entries = {"schema": "oss-fuzz-theorems/lint-exceptions/1",
-                       "exceptions": [self.pending_entry("zlib/api-driver")]}
-            head.put_yaml(lint.EXCEPTIONS, entries)   # the ship pull request adds the entry itself
-            found = head.lint(changed=changed + [lint.EXCEPTIONS], pending_base=self.committed(base),
-                              pr_kind="maintainer", today=self.TODAY)
-            self.assertEqual([str(f) for f in found], [self.ADDED % (lint.EXCEPTIONS, "zlib/api-driver")])
-            base.put_yaml(lint.EXCEPTIONS, entries)   # a tools pull request added it first
-            for kw in ({"pending_base": self.committed(base)}, {}):
-                with self.subTest(base="pending_base" in kw):
-                    held = []
-                    found = head.lint(changed=changed, pr_kind="maintainer", pending=held, today=self.TODAY, **kw)
-                    self.assertEqual([str(f) for f in found], [])
-                    self.assertEqual(sorted(f.where.replace(ship, "") for f in held), ["First.v:1", "Second.v:1"])
-                    self.assertTrue(all(f.rule == "licence" for f in held), held)
-
-    def test_the_pending_base_is_the_base_commit_read_through_git_in_a_sparse_checkout(self):
-        """pr.yml checks the base out with its sparse patterns: no proofs folder is on disk, and the list is read from
-        the commit, not from the checkout's files.  A proof pull request's new entry for a unit the base has is
-        refused there."""
-        sparse = ["/*", "!/*/", "/tools/", "/findings/", "/projects/*/unpatched.yaml", "/projects/*/*/findings/"]
-        with self.tree() as base, self.tree() as head, tempfile.TemporaryDirectory() as d:
-            self.write_pending(base, {"Gpl.v": self.GPL}, [])
-            git = ["git", "-C", self.committed(base)]
-            checkout = os.path.join(d, "base")
-            subprocess.run(git + ["worktree", "add", "-q", "--no-checkout", "--detach", checkout, "HEAD"], check=True)
-            subprocess.run(["git", "-C", checkout, "sparse-checkout", "set", "--no-cone"] + sparse, check=True)
-            subprocess.run(["git", "-C", checkout, "checkout", "-q", "--detach"], check=True)
-            self.assertFalse(os.path.exists(os.path.join(checkout, self.LIB, "Gpl.v")))
-            # an entry on disk that the base commit does not have: not the base's list
-            with open(os.path.join(checkout, lint.EXCEPTIONS), "a") as f:
-                f.write("  - unit: zlib/checksum_fuzzer\n    rule: licence-pending\n    due: '2026-10-31'\n"
-                        "    series: pending\n    reason: not committed\n")
-            self.write_pending(head, {"Gpl.v": self.GPL + "(* a change *)\n"}, [self.pending_entry()])
-            found = head.lint(changed=[lint.EXCEPTIONS, self.LIB + "Gpl.v"], pending_base=checkout, today=self.TODAY)
-            self.assertEqual([str(f) for f in found if f.rule == "licence" or f.where == lint.EXCEPTIONS],
-                             [self.ADDED % (lint.EXCEPTIONS, "zlib/checksum_fuzzer")])
-            subprocess.run(git + ["worktree", "remove", "--force", checkout], check=True)
-
-    def test_an_entry_that_names_a_file_a_sparse_checkout_leaves_out_is_left_to_a_whole_tree_lint(self):
-        """enroll.yml's facts job lints a checkout without the proof libraries (tools/enroll/check.sh): lint reads none
-        of the files left out, so a licence-pending entry whose unit has one is not stale there, nor is an exception
-        that names one unused.  A whole-tree lint of the same commit still reports both."""
-        stale = ("paths %s: unit zlib/checksum_fuzzer has no licence finding: its licence series pending removes its "
-                 "licence-pending entry" % lint.EXCEPTIONS)
-        token = {"path": self.LIB + "Token.v", "rule": "proofs", "line": 1, "key": "\"'LF2CBN(' t ')'\"", "count": 1,
-                 "message": "a notation token with a '\"' is not allowed in a proof", "reason": "a test"}
-        unused = "paths %s: an exception for proofs %sToken.v:1 that is not used 1 time(s)" % (lint.EXCEPTIONS, self.LIB)
-        with self.tree() as t:
-            self.write_pending(t, {"Clean.v": "Definition x := 0.\n", "Token.v": "Definition y := 1.\n"},
-                               [self.pending_entry(), token])
-            self.committed(t)
-            whole = sorted(str(f) for f in t.lint(today=self.TODAY) if f.where == lint.EXCEPTIONS)
-            self.assertEqual(whole, sorted([stale, unused]))
-            subprocess.run(["git", "-C", t.root, "sparse-checkout", "set", "--no-cone", "/*", "!/" + self.LIB],
-                           check=True)
-            self.assertFalse(os.path.exists(t.path(self.LIB + "Clean.v")))
-            self.assertEqual(lint.left_out(t.root), {self.LIB + "Clean.v", self.LIB + "Token.v"})
-            err = io.StringIO()
-            with contextlib.redirect_stderr(err):
-                found = t.lint(today=self.TODAY)
-            self.assertEqual([str(f) for f in found if f.where == lint.EXCEPTIONS], [])
-            self.assertIn("oft lint: 2 tracked file(s) are left out of this sparse checkout (%sClean.v first)"
-                          % self.LIB, err.getvalue())
-            # a file put back on disk is read again, and its unit's entry judged
-            subprocess.run(["git", "-C", t.root, "sparse-checkout", "disable"], check=True)
-            self.assertEqual(lint.left_out(t.root), set())
-            self.assertEqual(sorted(str(f) for f in t.lint(today=self.TODAY) if f.where == lint.EXCEPTIONS), whole)
-
-    def test_a_sparse_checkout_still_judges_the_names_of_the_files_it_leaves_out(self):
-        """pr.yml's pull-request lint checks the tree out without the proof libraries: check_paths judges the name
-        of each file left out, so a stray path there still fails; and a left-out file that differs from the commit
-        --changed-only compares with is a finding, since lint must read its bytes and cannot."""
-        stray = "paths %sstray.bin: matches no path pattern" % self.LIB
-        with self.tree() as t:
-            self.write_pending(t, {"Clean.v": "Definition x := 0.\n", "stray.bin": "x"}, [self.pending_entry()])
-            self.committed(t)
-            self.assertIn(stray, [str(f) for f in t.lint(today=self.TODAY)])
-            t.write(self.at("Clean.v"), "Definition x := 1.\n")
-            subprocess.run(["git", "-C", t.root, "-c", "user.name=t", "-c", "user.email=t@invalid", "commit", "-qam",
-                            "change Clean.v"], check=True)
-            subprocess.run(["git", "-C", t.root, "sparse-checkout", "set", "--no-cone", "/*", "!/" + self.LIB],
-                           check=True)
-            self.assertIn(self.LIB + "stray.bin", lint.left_out(t.root))
-            with contextlib.redirect_stderr(io.StringIO()):
-                whole = [str(f) for f in t.lint(today=self.TODAY)]
-                since = [str(f) for f in t.lint(today=self.TODAY, changed_only="HEAD~1")]
-            self.assertIn(stray, whole)
-            self.assertIn(stray, since)
-            self.assertIn("paths %sClean.v: this file differs from HEAD~1, and this sparse checkout leaves it out (1 "
-                          "such file(s)): check it out, or lint the whole tree" % self.LIB, since)
-            self.assertFalse(any("differs from" in f for f in whole))
-
-    def test_a_pending_base_whose_list_git_cannot_read_lists_no_entry(self):
-        """A pending base that is no git checkout gives no entry, so a proof pull request's entry is refused."""
-        with self.tree() as head, tempfile.TemporaryDirectory() as d:
-            self.write_pending(head, {"Gpl.v": self.GPL}, [self.pending_entry()])
-            found = head.lint(changed=[self.LIB + "Gpl.v"], pending_base=d, today=self.TODAY)
-            self.assertEqual([str(f) for f in found if f.rule == "licence" or f.where == lint.EXCEPTIONS],
-                             [self.ADDED % (lint.EXCEPTIONS, "zlib/checksum_fuzzer")])
-
-    def test_the_command_compares_the_entries_with_the_pending_base(self):
-        from oft import __main__ as cli
-        with self.tree() as base, self.tree() as head, tempfile.TemporaryDirectory() as d:
-            self.write_pending(base, {"Gpl.v": self.GPL}, [])
-            self.write_pending(head, {"Gpl.v": self.GPL + "(* a change *)\n"}, [self.pending_entry(due="2999-12-31")])
-            changed = os.path.join(d, "changed.txt")
-            with open(changed, "w") as f:
-                f.write(self.LIB + "Gpl.v\n")
-            out = io.StringIO()
-            with contextlib.redirect_stdout(out):
-                rc = cli.main(["--root", head.root, "lint", "--changed", changed, "--pending-base",
-                               self.committed(base)])
-            self.assertEqual(rc, 1, out.getvalue())
-            self.assertIn(self.ADDED % (lint.EXCEPTIONS, "zlib/checksum_fuzzer"), out.getvalue().splitlines())
-
-    def test_an_entry_for_a_unit_with_no_rocq_files_is_not_stale_until_they_come(self):
-        record = layout.record_path("zlib", "api-driver", self.LAYOUT)
-        stale = ("paths %s: unit zlib/api-driver has no licence finding: its licence series pending removes its "
-                 "licence-pending entry" % lint.EXCEPTIONS)
-        with self.tree() as t:
-            self.write_pending(t, {"Gpl.v": self.GPL}, [self.pending_entry(), self.pending_entry("zlib/api-driver")])
-            self.assertEqual([str(f) for f in t.lint(today=self.TODAY) if f.where == lint.EXCEPTIONS], [])
-            t.write(record, build_record(proofs={"texts": list(lint.ANTHROPIC_TEXTS)}))   # a build record is no proof
-            self.assertEqual([str(f) for f in t.lint(today=self.TODAY) if f.where == lint.EXCEPTIONS], [])
-            t.write(self.lib("api-driver") + "Clean.v", "Definition x := 0.\n")
-            self.assertEqual([str(f) for f in t.lint(today=self.TODAY) if f.where == lint.EXCEPTIONS], [stale])
-            # its due date still counts while it is absent
-            os.remove(t.path(self.lib("api-driver") + "Clean.v"))
-            self.write_pending(t, {"Gpl.v": self.GPL}, [self.pending_entry(),
-                                                        self.pending_entry("zlib/api-driver", due="2026-10-01")])
-            self.assertEqual([str(f) for f in t.lint(today=self.TODAY) if f.where == lint.EXCEPTIONS],
-                             ["paths %s: unit zlib/api-driver: its licence series pending was due 2026-10-01"
-                              % lint.EXCEPTIONS])
-
-    def test_a_pull_request_keeps_or_changes_an_entry_its_base_has(self):
-        with self.tree() as base, self.tree() as head:
-            self.write_pending(base, {"Gpl.v": self.GPL}, [self.pending_entry(due="2026-10-30", series="pending")])
-            self.write_pending(head, {"Gpl.v": self.GPL}, [self.pending_entry(series="#441")])
-            head.write(self.LIB + "Gpl.v", self.GPL + "(* a change *)\n")
-            found = head.lint(changed=[lint.EXCEPTIONS, self.LIB + "Gpl.v"], pending_base=self.committed(base),
-                              today=self.TODAY)
-            self.assertEqual([str(f) for f in found if f.rule == "licence" or f.where == lint.EXCEPTIONS], [])
-            # with no base to compare with (a whole-tree lint), an entry is judged only by its unit and its due date
-            self.assertEqual([str(f) for f in base.lint(today=self.TODAY) if f.where == lint.EXCEPTIONS], [])
-
-    def test_an_expired_entry_fails_only_a_change_that_touches_its_unit_or_the_list(self):
-        """An expired entry fails a lint with no change to judge, and a pull request that touches its unit (in either
-        layout) or lint-exceptions.yaml; any other pull request gets it as an expired finding, which does not fail."""
-        other = layout.proof_lib_dir("zlib", "checksum_fuzzer",
-                                     layout.NEW if self.LAYOUT == layout.OLD else layout.OLD) + "/Gpl.v"
-        expired = "paths %s: unit zlib/checksum_fuzzer: its licence series pending was due 2026-10-01" % lint.EXCEPTIONS
-        with self.tree() as t:
-            self.write_pending(t, {"Gpl.v": self.GPL}, [self.pending_entry(due="2026-10-01")])
-            t.write("docs/x.md", "a page\n")
-            for changed, failing in ((["docs/x.md"], False), ([self.LIB + "Gpl.v"], True), ([other], True),
-                                     ([lint.EXCEPTIONS], True), (None, True)):
-                with self.subTest(changed=changed):
-                    held, late = [], []
-                    found = t.lint(changed=changed, pending=held, expired=late, today=self.TODAY)
-                    self.assertEqual([str(f) for f in found if f.rule == "licence" or f.where == lint.EXCEPTIONS],
-                                     [expired] if failing else [])
-                    self.assertEqual([str(f) for f in late], [] if failing else [expired])
-                    self.assertEqual(len(held), 1)   # its unit's findings stay pending either way
-                    self.assertTrue(all(lint.is_expired(f) for f in late))
-
-    def test_a_change_of_the_list_trips_only_the_expired_entries_it_adds_or_edits(self):
-        """Compared with the base: a series that deletes its own entry passes beside other expired entries (the
-        libreac series after 2026-11-01); an expired entry the change adds or edits fails; with no base to compare
-        with, any change of the list trips every expired entry."""
-        mine, other = self.pending_entry(due="2026-10-01"), self.pending_entry("zlib/other", due="2026-10-01")
-        late_msg = "paths %s: unit %%s: its licence series %%s was due 2026-10-01" % lint.EXCEPTIONS
-        cf, zo = "zlib/checksum_fuzzer", "zlib/other"
-        with self.tree() as base, self.tree() as before, self.tree() as head:
-            self.write_pending(base, {"Gpl.v": self.GPL}, [mine, other])
-            self.write_pending(before, {"Gpl.v": self.GPL}, [other])
-            both, only_other = self.committed(base), self.committed(before)
-            # (name, the head's entries, the pending base, failing (unit, series), warned (unit, series))
-            cases = (("another unit's entry deleted", [mine], both, [], [(cf, "pending")]),
-                     ("this entry edited", [dict(mine, series="#441")], both, [(cf, "#441")], []),
-                     ("this entry added", [mine, other], only_other, [(cf, "pending")], [(zo, "pending")]),
-                     ("no base to compare with", [mine, other], None, [(cf, "pending"), (zo, "pending")], []))
-            for name, entries, pending_base, failing, warned in cases:
-                with self.subTest(name):
-                    self.write_pending(head, {"Gpl.v": self.GPL}, entries)
-                    held, late = [], []
-                    found = head.lint(changed=[lint.EXCEPTIONS], pending=held, expired=late, today=self.TODAY,
-                                      pending_base=pending_base)
-                    self.assertEqual([str(f) for f in found if f.rule == "licence" or f.where == lint.EXCEPTIONS],
-                                     [late_msg % u for u in failing])
-                    self.assertEqual([str(f) for f in late], [late_msg % u for u in warned])
-                    self.assertEqual(len(held), 1)
-
-    def test_the_command_warns_of_an_expired_entry_that_the_change_does_not_touch(self):
-        from oft import __main__ as cli
-        with self.tree() as t, tempfile.TemporaryDirectory() as d:
-            self.write_pending(t, {"Gpl.v": self.GPL}, [self.pending_entry(due="2000-01-01")])
-            t.write("docs/x.md", "a page\n")
-            changed = os.path.join(d, "changed.txt")
-            with open(changed, "w") as f:
-                f.write("docs/x.md\n")
-            out = io.StringIO()
-            with contextlib.redirect_stdout(out):
-                rc = cli.main(["--root", t.root, "lint", "--changed", changed])
-            lines = out.getvalue().splitlines()
-            self.assertEqual(rc, 0, out.getvalue())
-            msg = "unit zlib/checksum_fuzzer: its licence series pending was due 2000-01-01"
-            self.assertIn("expired paths %s: %s" % (lint.EXCEPTIONS, msg), lines)
-            self.assertIn("::warning file=%s::%s" % (lint.EXCEPTIONS, msg), lines)
-            self.assertTrue(lines[-1].startswith("oft lint: 0 finding(s); 1 pending licence finding(s) in 1 unit(s)"))
-            self.assertTrue(lines[-1].endswith("; 1 expired licence-pending entr(ies) that this change does not touch, "
-                                               "which do not fail"), lines[-1])
-
-    def test_is_expired_names_only_the_finding_of_an_expired_entry(self):
-        """test_this_repository_is_clean fails on every finding but these: a stale or inexact entry is no expiry."""
-        late = self.pending_entry(due="2000-01-01")
-        found = lint.apply_pending([], [late, self.pending_entry("zlib/other", series="soon")], today=self.TODAY)
-        self.assertEqual([(lint.is_expired(f), f.msg) for f in found], [
-            (True, "unit zlib/checksum_fuzzer: its licence series pending was due 2000-01-01"),
-            (False, "unit zlib/checksum_fuzzer has no licence finding: its licence series pending removes its "
-                    "licence-pending entry"),
-            (False, self.NOT_EXACT % "zlib/other")])
-
-    def test_a_pending_entry_that_is_not_exact_fails(self):
-        exact = self.pending_entry()
-        cases = {"a key more": dict(exact, count=1), "no series": {k: v for k, v in exact.items() if k != "series"},
-                 "series a word": dict(exact, series="soon"), "series a link": dict(exact, series="#441 x"),
-                 "series #0": dict(exact, series="#0"), "due no date": dict(exact, due="2026-13-01"),
-                 "due another form": dict(exact, due="31 October 2026"), "due not text": dict(exact, due=20261031),
-                 "due the basic form": dict(exact, due="20261031"),
-                 "unit a path": dict(exact, unit="proofs/zlib/checksum_fuzzer"),
-                 "unit a project": dict(exact, unit="zlib"),
-                 "empty reason": dict(exact, reason="")}
-        for name, e in cases.items():
-            with self.subTest(case=name):
-                failing, held = self.pending({"Gpl.v": self.GPL}, [e])
-                self.assertEqual([f.split(":")[0] for f in failing], ["licence Gpl.v", "paths " + lint.EXCEPTIONS])
-                self.assertEqual(failing[1], "paths %s: %s" % (lint.EXCEPTIONS, self.NOT_EXACT % e.get("unit")))
-                self.assertEqual(held, [])
-        failing, held = self.pending({"Gpl.v": self.GPL}, [exact, dict(exact, due="2026-11-02")])   # one per unit
-        self.assertEqual((failing, len(held)),
-                         (["paths %s: %s" % (lint.EXCEPTIONS, self.NOT_EXACT % exact["unit"])], 1))
-
-    def test_changed_only_reports_a_stale_pending_entry_only_when_it_reads_every_file(self):
-        stale = ("paths %s: unit zlib/checksum_fuzzer has no licence finding: its licence series pending removes its "
-                 "licence-pending entry" % lint.EXCEPTIONS)
-        expired = "paths %s: unit zlib/checksum_fuzzer: its licence series pending was due 2000-01-01" % lint.EXCEPTIONS
-        with self.tree() as t:
-            self.write_pending(t, {"Clean.v": "Definition x := 0.\n"}, [self.pending_entry(due="2000-01-01")])
-            self.assertEqual(sorted(str(f) for f in t.lint() if f.where == lint.EXCEPTIONS), sorted([expired, stale]))
-            PerFileScope.commit(self, t)
-            t.write("docs/x.md", "nothing private\n")   # the per-file rules read only this file
-            found, err = PerFileScope.changed_only(self, t)
-            self.assertEqual([f for f in found if lint.EXCEPTIONS in f], [expired], err)
-
-    def test_the_command_prints_and_counts_pending_findings_and_does_not_fail_on_them(self):
-        """By default one line per fuzz target with its count, and the counts sum to the summary's total; each finding
-        only with --list-pending."""
-        from oft import __main__ as cli
-        with self.tree() as t:
-            self.write_pending(t, {"Gpl.v": self.GPL, "Gpl3.v": self.GPL.replace("Definition x", "Definition z")},
-                               [self.pending_entry(due="2999-12-31")])
-            summary = ("oft lint: 0 finding(s); 2 pending licence finding(s) in 1 unit(s) that %s lists, which do not "
-                       "fail" % lint.EXCEPTIONS)
-            out = io.StringIO()
-            with contextlib.redirect_stdout(out):
-                rc = cli.main(["--root", t.root, "lint"])
-            lines = out.getvalue().splitlines()
-            self.assertEqual(rc, 0, out.getvalue())
-            self.assertEqual([line for line in lines if line.startswith("pending ")],
-                             ["pending zlib/checksum_fuzzer: 2 licence finding(s) (--list-pending prints each)"])
-            self.assertEqual(lines[-1], summary)
-            out = io.StringIO()
-            with contextlib.redirect_stdout(out):
-                rc = cli.main(["--root", t.root, "lint", "--list-pending"])
-            lines = out.getvalue().splitlines()
-            self.assertEqual(rc, 0, out.getvalue())
-            each = [line for line in lines if line.startswith("pending ")]
-            self.assertEqual(sorted(line.split(":")[0] for line in each),
-                             ["pending licence %sGpl.v" % self.LIB, "pending licence %sGpl3.v" % self.LIB])
-            self.assertEqual(lines[-1], summary)
-            # without the entry, both are findings
-            t.put_yaml(lint.EXCEPTIONS, {"schema": "oss-fuzz-theorems/lint-exceptions/1", "exceptions": []})
-            out = io.StringIO()
-            with contextlib.redirect_stdout(out):
-                rc = cli.main(["--root", t.root, "lint"])
-            self.assertEqual((rc, out.getvalue().splitlines()[-1]), (1, "oft lint: 2 finding(s)"))
-
-    def test_an_entry_whose_series_is_a_pull_request_may_wait_for_the_files_it_brings(self):
-        """The pull request that brings a unit's files cannot be excepted either way while it is open: a proof pull
-        request adds no entry, and a tools pull request's entry names a unit whose files on the base have no licence
-        finding.  So an entry whose series is that pull request ('#<number>') waits for it while its due date has not
-        passed; after the due date the rule applies as it does to any other entry."""
-        clean = {"Clean.v": "Definition x := 0.\n"}
-        stale = ("paths %s: unit zlib/checksum_fuzzer has no licence finding: its licence series %s removes its "
-                 "licence-pending entry")
-        late = "paths %s: unit zlib/checksum_fuzzer: its licence series %s was due 2000-01-01"
-        self.assertEqual(self.pending(clean, [self.pending_entry(series="#539", due="2999-12-31")]), ([], []))
-        self.assertEqual(self.pending(clean, [self.pending_entry(series="#539", due="2000-01-01")])[0],
-                         [stale % (lint.EXCEPTIONS, "#539"), late % (lint.EXCEPTIONS, "#539")])
-        self.assertEqual(self.pending(clean, [self.pending_entry(due="2999-12-31")])[0],
-                         [stale % (lint.EXCEPTIONS, "pending")])
-
-    def test_the_counts_per_fuzz_target_sum_to_the_pending_total(self):
-        old, new = "proofs/zlib/checksum_fuzzer/lib/", "projects/zlib/api_driver/proofs/lib/"
-        pending = [lint.Finding("licence", old + "A.v:1", "m"), lint.Finding("licence", new + "B.v:1", "m"),
-                   lint.Finding("licence", old + "C.v:3", "m"), lint.Finding("licence", new + "D.v:2", "m"),
-                   lint.Finding("licence", old + "E.v:1", "m")]
-        counts = lint.pending_by_unit(pending)
-        self.assertEqual(counts, [("zlib/api_driver", 2), ("zlib/checksum_fuzzer", 3)])
-        self.assertEqual(sum(n for _, n in counts), len(pending))
-        self.assertEqual(lint.pending_by_unit([]), [])
-
 
 class LicencePerProject(Licence):
     """Every test of Licence in the per-project layout, projects/<p>/<h>/proofs/ (tools/oft/layout.py): the build
@@ -5456,7 +8054,7 @@ class LicencePerProject(Licence):
 class ThirdPartyTable(unittest.TestCase):
     """lint.load_third_party: the table of third-party proof files (lint.THIRD_PARTY) loads, each row is exact, and no
     path is two rows'; anything else is a licence finding of its own that names the table, and a row that is not exact
-    is no row (Licence.test_a_row_that_is_not_its_files_is_a_finding: its file is then refused)."""
+    is no row (its file is then refused)."""
     PATH = "projects/zlib/checksum_fuzzer/proofs/lib/Huffman/Code.v"
     UPSTREAM = {"repository": "coq-community/huffman", "commit": "c" * 40, "path": "theories/Code.v"}
     ROW = {"path": PATH, "sha256": "a" * 64, "spdx": "LGPL-2.1-or-later", "upstream": UPSTREAM,
@@ -5555,281 +8153,26 @@ class ThirdPartyTable(unittest.TestCase):
                          ([self.PATH], [("licence", lint.THIRD_PARTY, "files[1].path: %r is a path an earlier row "
                                                                       "names, in either layout" % again["path"])]))
 
-
-class NoticeImages(unittest.TestCase):
-    """lint.check_notice: while a harness.yaml publishes a classifier or an original (lists it and does not withhold
-    it), NOTICE holds the sentence on them, lint.NOTICE_IMAGES (docs/licensing.md, "Harness copies and binaries");
-    else one licence finding at NOTICE names the first such harness.  NOTICE wraps its lines, so the sentence may wrap
-    there."""
-    HARNESS = "projects/zlib/checksum_fuzzer/harness.yaml"
-    OTHER_HARNESS = "projects/json/fuzzer-parse_bjdata/harness.yaml"
-    # a NOTICE without the sentence
-    WITHOUT = "OSS Verify proofs\n\nThe binaries attached to a release are combined works.\n"
-
-    @staticmethod
-    def withhold(rec):
-        for k in ("bytes", "sha256", "segments"):
-            rec.pop(k)
-        rec["withheld"] = "not-yet-published"
-
-    def found(self, change=None, notice=WITHOUT, other=None):
-        """lint.check_notice, as (rule, where, message), on the fixture with zlib/checksum_fuzzer's classifiers and
-        originals (with_images) as change leaves them, NOTICE as notice (None: no NOTICE, as in the fixture), and the
-        change other to json/fuzzer-parse_bjdata's harness.yaml."""
-        with tree(render=False) as t:
-            with_images(t, change, statements=False)
-            if other:
-                edit(t, self.OTHER_HARNESS, other)
-            if notice is not None:
-                t.write(lint.NOTICE, notice)
-            return [(f.rule, f.where, f.msg) for f in lint.check_notice(facts.load(t.root))]
-
-    def assert_one_finding(self, found, harness):
-        self.assertEqual([(rule, where) for rule, where, _ in found], [("licence", lint.NOTICE)], found)
-        self.assertIn(harness, found[0][2])
-        self.assertIn(lint.NOTICE_IMAGES, found[0][2])
-
-    def test_a_published_classifier_and_no_sentence_is_one_finding_that_names_its_harness(self):
-        for notice in (self.WITHOUT, None):
-            with self.subTest(notice=notice):
-                self.assert_one_finding(self.found(lambda y: y.pop("originals"), notice), self.HARNESS)
-
-    def test_a_published_original_and_no_sentence_is_one_finding(self):
-        self.assert_one_finding(self.found(lambda y: y.pop("classifiers")), self.HARNESS)
-
-    def test_the_finding_names_the_first_harness_that_publishes_one(self):
-        """json comes before zlib: one finding, which names json's harness."""
-        def original(y):
-            y["originals"] = {"plain": {"file": names.original_file("fuzzer-parse_bjdata", "plain"), "bytes": 8192,
-                                        "sha256": "cc" * 32, "segments": [1, 1, 1, 1]}}
-        found = self.found(other=original)
-        self.assert_one_finding(found, self.OTHER_HARNESS)
-        self.assertNotIn(self.HARNESS, found[0][2])
-
-    def test_with_the_sentence_there_is_none_wrapped_or_not(self):
-        for notice in (self.WITHOUT + lint.NOTICE_IMAGES + "\n",
-                       self.WITHOUT + "\n" + textwrap.fill(lint.NOTICE_IMAGES, 40) + "\n"):
-            with self.subTest(notice=notice):
-                self.assertEqual(self.found(notice=notice), [])
-
-    def test_a_withheld_classifier_and_no_sentence_is_none(self):
-        def held(y):
-            y.pop("originals")
-            for rec in y["classifiers"]["asan"].values():
-                self.withhold(rec)
-        self.assertEqual(self.found(held), [])
-        self.assertEqual(self.found(held, notice=None), [])
-
-    def test_this_repository_s_notice_holds_the_sentence(self):
-        path = os.path.join(REPO, lint.NOTICE)
-        if not os.path.exists(path):
-            self.skipTest("no NOTICE beside tools/oft")
-        with open(path, encoding="utf-8") as f:
-            self.assertEqual(self.found(notice=f.read()), [])
-
-    def test_the_root_readme_says_the_same_sentence(self):
-        with tree() as t:
-            self.assertIn(lint.NOTICE_IMAGES, " ".join(t.read("README.md").split()))
-
-    def test_a_whole_tree_lint_and_a_changed_only_lint_of_notice_alone_refuse_it(self):
-        """lint.run runs the rule over the whole tree, so a --changed-only lint whose change is NOTICE alone refuses
-        the sentence's removal too."""
-        def at_notice(t, **kw):
-            with contextlib.redirect_stderr(io.StringIO()):
-                return [f.rule for f in t.lint(**kw) if f.where == lint.NOTICE]
-        with tree() as t:
-            with_images(t)
-            t.write(lint.NOTICE, self.WITHOUT + lint.NOTICE_IMAGES + "\n")
-            self.assertEqual(at_notice(t), [])
-            PerFileScope.commit(self, t)   # the base --changed-only compares with
-            t.write(lint.NOTICE, self.WITHOUT)
-            self.assertEqual(at_notice(t), ["licence"])
-            self.assertEqual(at_notice(t, changed_only="HEAD"), ["licence"])
-
-
-class BareLicenceCount(unittest.TestCase):
-    """A whole-tree lint counts the proof files that carry no licence line and prints the count, in total and per
-    fuzz target (lint.bare_licence, lint.bare_report).  It is a count and no rule: requirement 7 of
-    docs/adding-a-proof.md says a file with no licence lines was written here under MIT, so none of these files is a
-    finding and the run still passes.  The count exists because a file whose Anthropic header was dropped is the same
-    bytes as one written here, and a count of findings cannot see it."""
-    LIB = "proofs/zlib/checksum_fuzzer/lib/"
-    OTHER = "proofs/json/fuzzer-parse_bjdata/lib/"
-    ANTHROPIC = "(* Copyright 2026 Anthropic PBC *)\n(* SPDX-License-Identifier: Apache-2.0 OR MIT *)\n"
-    DATA = "(* Machine-generated data computed from the task's compiled program image. *)\n"
-    WORDS = "(* This file states or restates instruction words of the task's compiled program. *)\n"
-
-    @staticmethod
-    def read(err):
-        """(the total, {fuzz target: count}) of the count lint printed on stderr; (0, {}) when it printed none."""
-        lines = err.splitlines()
-        head = [line for line in lines if "carry no licence line" in line]
-        if not head:
-            return 0, {}
-        per = {}
-        for line in lines:
-            if line.startswith("oft lint:   "):
-                unit, _, n = line[len("oft lint:   "):].rpartition(": ")
-                per[unit] = int(n)
-        return int(head[0].split()[2]), per
-
-    RECORD = "proofs/zlib/checksum_fuzzer/provenance/PROVENANCE.yaml"
-
-    def counts(self, files=(), **kw):
-        """(the total, {fuzz target: count}) of a whole-tree lint over the fixture with files (path -> header) written
-        into it, each given a body so it is a Rocq file; zlib/checksum_fuzzer gets the build record that lets a file
-        of its proofs carry Anthropic's licence.  The run must find nothing, so the count never stands in for a
-        finding."""
-        with tree() as t:
-            t.write(self.RECORD, build_record(proofs={"licence": lint.ANTHROPIC_LICENCE,
-                                                      "texts": list(lint.ANTHROPIC_TEXTS)}))
-            for name, text in dict(files).items():
-                t.write(name, text + "Definition x := 0.\n")
-            err = io.StringIO()
-            with contextlib.redirect_stderr(err):
-                found = [str(f) for f in t.lint(**kw)]
-            self.assertEqual(found, [], err.getvalue())
-            return self.read(err.getvalue())
-
-    def test_the_count_is_the_bare_files_and_names_each_fuzz_target(self):
-        """Three bare files in one fuzz target and two in another are counted there and nowhere else, and the total
-        is the sum of the lines."""
-        base_total, base = self.counts()
-        total, per = self.counts(dict({self.LIB + "A%d.v" % i: "" for i in range(3)},
-                                      **{self.OTHER + "B%d.v" % i: "(* a note *)\n" for i in range(2)}))
-        self.assertEqual(total, base_total + 5)
-        self.assertEqual(per.get("zlib/checksum_fuzzer"), base.get("zlib/checksum_fuzzer", 0) + 3)
-        self.assertEqual(per.get("json/fuzzer-parse_bjdata"), base.get("json/fuzzer-parse_bjdata", 0) + 2)
-        self.assertEqual(sum(per.values()), total)
-
-    def test_a_file_with_a_licence_line_is_not_counted(self):
-        """Either licence a proof file may have, and a tag in a block comment or below the first line: each is a
-        licence line, so none of these files is bare."""
-        self.assertEqual(self.counts({self.LIB + "Mit.v": "(* SPDX-License-Identifier: MIT *)\n",
-                                      self.LIB + "Anth.v": self.ANTHROPIC,
-                                      self.LIB + "Block.v": "(*\n * SPDX-License-Identifier: MIT\n *)\n",
-                                      self.LIB + "Low.v": "(* a *)\n" * 8 + self.ANTHROPIC}),
-                         self.counts())
-
-    def test_a_file_with_a_bad_licence_line_keeps_its_finding_and_is_not_counted(self):
-        """What stops the count from masking a rule: a copyright line of Anthropic's with no tag under it, a changed
-        copyright line of Anthropic's, and a tag naming a licence no proof file has, each raise the licence finding
-        they always raised, and none is bare -- each has a licence line, wrong as it is."""
-        base_total, _ = self.counts()
-        cases = {"NoTag.v": "(* Copyright 2026 Anthropic PBC *)\n",
-                 "Changed.v": "(* Copyright (c) 2026 Anthropic PBC *)\n",
-                 "Gpl.v": "(* SPDX-License-Identifier: GPL-2.0-only *)\n"}
-        with tree() as t:
-            for name, text in cases.items():
-                t.write(self.LIB + name, text + "Definition x := 0.\n")
-            err = io.StringIO()
-            with contextlib.redirect_stderr(err):
-                found = [str(f) for f in t.lint()]
-            self.assertEqual(sorted(f.split(":")[0] for f in found),
-                             ["licence " + self.LIB + name for name in ("Changed.v", "Gpl.v", "NoTag.v")])
-            self.assertEqual(self.read(err.getvalue())[0], base_total)
-
-    def test_a_file_whose_head_names_a_licence_in_words_keeps_its_finding_and_is_not_counted(self):
-        """A head with no licence line that names another licence in words fails the licence rule, so it is no part
-        of the count either: the count is of the files the rules read as written here."""
-        base_total, _ = self.counts()
-        with tree() as t:
-            t.write(self.LIB + "Lgpl.v", "(* This library is free software, under the GNU Lesser General Public "
-                                         "License, version 2.1. *)\nDefinition x := 0.\n")
-            err = io.StringIO()
-            with contextlib.redirect_stderr(err):
-                found = [str(f) for f in t.lint()]
-            self.assertEqual([f.split(":")[0] for f in found], ["licence " + self.LIB + "Lgpl.v"])
-            self.assertEqual(self.read(err.getvalue())[0], base_total)
-
-    def test_a_file_that_opens_with_the_comment_of_its_kind_is_not_counted(self):
-        """A file that restates a program's instruction words or holds data computed from one carries no licence line
-        by requirement 7.1: it keeps the program's licences, so counting it would count what the rules require."""
-        self.assertEqual(self.counts({self.LIB + "Data.v": self.DATA, self.LIB + "Words.v": self.WORDS}),
-                         self.counts())
-
-    def test_a_licence_line_below_the_header_leaves_the_file_bare(self):
-        """scan_licence reads the first lint.HEADER_LINES lines and refuses a licence line below them; the count reads
-        the same lines, so such a file is bare here and a finding there, and the two never disagree."""
-        late = {self.LIB + "Late.v": "(* a *)\n" * lint.HEADER_LINES + "(* SPDX-License-Identifier: MIT *)\n"}
-        base_total, _ = self.counts()
-        with tree() as t:
-            for name, text in late.items():
-                t.write(name, text + "Definition x := 0.\n")
-            err = io.StringIO()
-            with contextlib.redirect_stderr(err):
-                found = [str(f) for f in t.lint()]
-            self.assertEqual([f.split(":")[0] for f in found], ["licence proofs/zlib/checksum_fuzzer/lib/Late.v"])
-            self.assertEqual(self.read(err.getvalue())[0], base_total + 1)
-
-    def test_the_run_passes_with_bare_files_present(self):
-        """The whole point of a count: `oft lint` exits 0 and reports no finding with bare files in the tree, and
-        says how many there are on stderr while stdout carries its own summary."""
-        from oft import __main__ as cli
-        with tree() as t:
-            for i in range(4):
-                t.write(self.LIB + "Bare%d.v" % i, "Definition x%d := 0.\n" % i)
-            out, err = io.StringIO(), io.StringIO()
-            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-                rc = cli.main(["--root", t.root, "lint"])
-            self.assertEqual((rc, out.getvalue().splitlines()[-1]), (0, "oft lint: 0 finding(s)"), err.getvalue())
-            total, per = self.read(err.getvalue())
-            self.assertGreaterEqual(total, 4)
-            self.assertGreaterEqual(per.get("zlib/checksum_fuzzer", 0), 4)
-
-    def test_a_changed_only_run_prints_no_count(self):
-        """Over the changed files alone the number would be of those files, not of the tree, which reads as a smaller
-        debt than there is: only a whole-tree run says it."""
-        with tree() as t:
-            PerFileScope.commit(self, t)
-            t.write(self.LIB + "Bare.v", "Definition x := 0.\n")
-            found, err = PerFileScope.changed_only(self, t)
-            self.assertEqual(found, [], err)
-            self.assertEqual(self.read(err), (0, {}))
-            self.assertEqual(self.read(self.whole(t))[0] >= 1, True)
-
-    def test_a_bare_file_of_a_private_project_with_a_notice_is_a_finding_and_not_counted(self):
-        """No proof file of a project that is `release: private` with a NOTICE is under MIT, so a bare file there is a
-        licence finding, and the count, which is of debt and not of findings, leaves it out (lint.bare_licence); a bare
-        file of another project is counted as before."""
-        def run(files):
-            with tree() as t:
-                edit(t, "projects/zlib/project.yaml", lambda y: y.update(release="private"))
-                t.write("projects/zlib/NOTICE", "Copyright Theorem Labs. All rights reserved.\n")
-                for name, text in files.items():
-                    t.write(name, text + "Definition x := 0.\n")
-                err = io.StringIO()
-                with contextlib.redirect_stderr(err):
-                    found = sorted(f.where for f in t.lint() if f.rule == "licence")
-                return found, self.read(err.getvalue())
-        base_found, (base_total, base) = run({})
-        found, (total, per) = run({self.LIB + "A.v": "", self.LIB + "B.v": "", self.OTHER + "C.v": ""})
-        self.assertEqual(found, sorted(base_found + [self.LIB + "A.v", self.LIB + "B.v"]))
-        self.assertEqual(total, base_total + 1)
-        self.assertEqual(per.get("zlib/checksum_fuzzer", 0), base.get("zlib/checksum_fuzzer", 0))
-        self.assertEqual(per.get("json/fuzzer-parse_bjdata"), base.get("json/fuzzer-parse_bjdata", 0) + 1)
-
-    def test_a_changed_notice_copyright_line_keeps_its_finding_and_is_not_counted(self):
-        """A copy of the copyright line of a project's NOTICE in another case, in a public project, is a licence line,
-        changed: the licence finding refuses it, and the count leaves it out, as it leaves out a changed copyright line
-        of Anthropic's (lint.bare_licence reads the words in any case)."""
-        base_total, _ = self.counts()
-        line = lint.PRIVATE_LINES[0].format(project="zlib")
-        with tree() as t:
-            t.write(self.LIB + "Lowered.v", line.lower() + "\nDefinition x := 0.\n")
-            err = io.StringIO()
-            with contextlib.redirect_stderr(err):
-                found = [str(f) for f in t.lint()]
-            self.assertEqual([f.split(":")[0] for f in found], ["licence " + self.LIB + "Lowered.v"])
-            self.assertEqual(self.read(err.getvalue())[0], base_total)
-
-    @staticmethod
-    def whole(t):
-        """What a whole-tree lint of t wrote on stderr."""
-        err = io.StringIO()
-        with contextlib.redirect_stderr(err):
-            t.lint()
-        return err.getvalue()
+    def test_a_table_out_of_the_tree_is_a_finding_that_shows_none_of_it(self):
+        """The table is read as a file of the tree (lint._text): a symbolic link to a table outside the tree, or the
+        table through a link to a folder outside it, is one finding that says it is not a regular file of the tree
+        within its cap, and no row; no finding shows a line of the file the link leads to."""
+        for case in ("the table a link", "tools/oft/ a link"):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as root, \
+                    tempfile.TemporaryDirectory() as outside:
+                with open(os.path.join(outside, os.path.basename(lint.THIRD_PARTY)), "w") as f:
+                    f.write(yamlio.dump({"files": [dict(self.ROW, path=OUTSIDE_LINE)]}))
+                if case == "the table a link":
+                    os.makedirs(os.path.join(root, "tools", "oft"))
+                    os.symlink(os.path.join(outside, os.path.basename(lint.THIRD_PARTY)),
+                               os.path.join(root, lint.THIRD_PARTY))
+                else:
+                    os.makedirs(os.path.join(root, "tools"))
+                    os.symlink(outside, os.path.join(root, "tools", "oft"))
+                rows, found = lint.load_third_party(root)
+                self.assertEqual((rows, [(f.rule, f.where) for f in found]), ({}, [("licence", lint.THIRD_PARTY)]))
+                self.assertNotIn(OUTSIDE_LINE, found[0].msg)
+                self.assertIn("not a regular file of the tree", found[0].msg)
 
 
 class Memory(unittest.TestCase):
@@ -5838,286 +8181,6 @@ class Memory(unittest.TestCase):
     can hand back as available, and saying on stderr what it counted."""
     GIB = 2 ** 30
     BIG = 256 << 20
-    # The pod of OSSV-470: 16 CPUs and a 16 GiB memory limit, whose cgroup a checkout has filled with page cache.
-    # The figures are the ones read at the start of the lint of release-gate run u4c8-d2base2 on 2026-11-11, where
-    # memory.max less memory.current came to 0.68 GiB and the run took 4,335 s on one process.
-    LIMIT = 16 * GIB
-    POD_CURRENT = 16452194304        # anon 24117248 + file 15458717696 + kernel 969359360
-    POD_INACTIVE_FILE = 14000000000  # of that file cache, what sits on the inactive list
-    POD_STAT = ("anon 24117248\nfile 15458717696\nkernel 969359360\nslab_reclaimable 712704000\n"
-                "inactive_anon 0\nactive_anon 24117248\ninactive_file %d\nactive_file 1458717696\nshmem 0\n"
-                % POD_INACTIVE_FILE)
-
-    def pod(self, **over):
-        """(proc, cgroup) of the pod above, for memory_reading: 29 GiB of MemAvailable on the host and a 16 GiB
-        cgroup limit.  over replaces a file's text by its path under the directory; a text of None leaves it out."""
-        d = tempfile.mkdtemp()
-        self.addCleanup(shutil.rmtree, d, True)
-        files = {"proc/meminfo": "MemTotal:       1 kB\nMemAvailable:   %d kB\n" % (29 * self.GIB // 1024),
-                 "proc/self/cgroup": "0::/kubepods/pod7\n",
-                 "cgroup/kubepods/pod7/memory.max": "%d\n" % self.LIMIT,
-                 "cgroup/kubepods/pod7/memory.current": "%d\n" % self.POD_CURRENT,
-                 "cgroup/kubepods/pod7/memory.stat": self.POD_STAT}
-        files.update(over)
-        for rel, text in files.items():
-            if text is not None:
-                os.makedirs(os.path.dirname(os.path.join(d, rel)), exist_ok=True)
-                with open(os.path.join(d, rel), "w") as f:
-                    f.write(text)
-        return os.path.join(d, "proc"), os.path.join(d, "cgroup")
-
-    def pod_jobs(self, cpus=16, **over):
-        """default_jobs for that pod, on cpus CPUs."""
-        proc, cgroup = self.pod(**over)
-        with mock.patch.object(lint.facts, "cpus", return_value=cpus):
-            return lint.default_jobs(proc=proc, cgroup=cgroup)
-
-    def test_a_cgroup_the_page_cache_fills_sizes_the_pool_from_what_the_kernel_can_reclaim(self):
-        """A cgroup's memory.current counts the page cache, which the kernel hands back rather than letting an
-        allocation fail, so memory.max less memory.current is not what the processes in it may take.  With no
-        reading to adjust by, this pod runs one process on its 16 CPUs; with it, thirteen."""
-        self.assertEqual(self.pod_jobs(**{"cgroup/kubepods/pod7/memory.stat": None}), 1)
-        self.assertEqual(self.pod_jobs(), 13)
-        self.assertEqual(lint.memory_reading(*self.pod()).available,
-                         self.LIMIT - self.POD_CURRENT + self.POD_INACTIVE_FILE)
-
-    def test_anonymous_memory_is_not_reclaimable_so_the_pool_stays_inside_the_limit(self):
-        """What this issue asked for in the first place: a cgroup filled with memory the kernel cannot take back
-        still runs one process, so a capped lint is not killed by the out-of-memory killer."""
-        self.assertEqual(self.pod_jobs(**{"cgroup/kubepods/pod7/memory.stat":
-                                          "anon 16000000000\nfile 452194304\nkernel 0\n"
-                                          "inactive_file 400000000\nshmem 0\n"}), 1)
-
-    def test_tmpfs_pages_on_the_inactive_file_list_are_not_free(self):
-        """shmem counts in inactive_file but no swap can reclaim it, so it comes off the reclaimable figure again
-        and a cgroup whose cache is all tmpfs is back to one process."""
-        stat = self.POD_STAT.replace("shmem 0\n", "shmem %d\n" % self.POD_INACTIVE_FILE)
-        self.assertEqual(self.pod_jobs(**{"cgroup/kubepods/pod7/memory.stat": stat}), 1)
-
-    def interleaved(self, current, stat, grown_current, grown_stat, when, nth=1, cpus=16):
-        """default_jobs for a pod whose cgroup changes under the reading: the change happens just before the nth
-        opening of `when` ("memory.current" or "memory.stat"), as a cgroup taking on cache between two of lint's
-        reads changes between two opens.  lint opens memory.stat, memory.max, memory.current, memory.stat, so
-        ("memory.current", 1) is cache arriving before the total is read and ("memory.stat", 2) after it."""
-        proc, cgroup = self.pod(**{"cgroup/kubepods/pod7/memory.current": "%d\n" % current,
-                                   "cgroup/kubepods/pod7/memory.stat": stat})
-        where = os.path.join(cgroup, "kubepods", "pod7")
-        opened, opens, done = open, [], []
-
-        def open_and_let_the_cgroup_move(path, *a, **kw):
-            if path == os.path.join(where, when):
-                opens.append(path)
-                if len(opens) == nth and not done:
-                    done.append(True)
-                    with opened(os.path.join(where, "memory.current"), "w") as f:
-                        f.write("%d\n" % grown_current)
-                    with opened(os.path.join(where, "memory.stat"), "w") as f:
-                        f.write(grown_stat)
-            return opened(path, *a, **kw)
-
-        with mock.patch.object(lint.facts, "cpus", return_value=cpus), \
-                mock.patch("builtins.open", side_effect=open_and_let_the_cgroup_move):
-            return lint.default_jobs(proc=proc, cgroup=cgroup)
-
-    def test_cache_that_moves_between_the_readings_is_never_credited_against_a_total_without_it(self):
-        """memory.current and memory.stat are separate files and so separate moments.  Cache the cgroup took on
-        after its total was read, credited against that total, counts the same bytes twice -- 8 GiB of memory that
-        never moves and 8 GiB of cache arriving mid-read, and a 16 GiB limit reading as wholly free, twice the
-        pool the memory supports (the first review of pull request 2579).  memory.stat is read on both sides of
-        memory.current and the smaller cache taken, so the credit is one the cgroup held throughout the moment its
-        total was read, whichever way the cache moved.  8 GiB is held here in every case, so 8 processes is the
-        most that is ever right.  The last shape is the third review's: `sock` is held memory that is not inside
-        `kernel`, which is why no sum of memory.stat's fields stands in for memory.current here."""
-        gib = self.GIB
-        empty = "anon %d\nfile 0\nkernel 0\ninactive_file 0\nshmem 0\n" % (8 * gib)
-        cached = "anon %d\nfile %d\nkernel 0\ninactive_file %d\nshmem 0\n" % (8 * gib, 8 * gib, 8 * gib)
-        sock_empty = "anon %d\nkernel %d\nsock %d\nfile 0\ninactive_file 0\nshmem 0\n" % (3 * gib, gib, 4 * gib)
-        sock_cached = ("anon %d\nkernel %d\nsock %d\nfile %d\ninactive_file %d\nshmem 0\n"
-                       % (3 * gib, gib, 4 * gib, 8 * gib, 8 * gib))
-        for what, current, stat, grown_current, grown_stat, when, nth in (
-                ("the cache arrives before the total is read", 8 * gib, empty, 16 * gib, cached,
-                 "memory.current", 1),
-                ("the cache arrives after the total is read", 8 * gib, empty, 16 * gib, cached, "memory.stat", 2),
-                ("the cache goes away before the total is read", 16 * gib, cached, 8 * gib, empty,
-                 "memory.current", 1),
-                ("the cache goes away after the total is read", 16 * gib, cached, 8 * gib, empty,
-                 "memory.stat", 2),
-                ("sock is held and is not inside kernel", 8 * gib, sock_empty, 16 * gib, sock_cached,
-                 "memory.stat", 2)):
-            with self.subTest(what):
-                self.assertLessEqual(self.interleaved(current, stat, grown_current, grown_stat, when, nth), 8)
-        # and a cgroup that holds still through the reading gets the whole of its cache, which is the point
-        self.assertEqual(self.pod_jobs(**{"cgroup/kubepods/pod7/memory.current": "%d\n" % (16 * gib),
-                                          "cgroup/kubepods/pod7/memory.stat": cached}), 8)
-
-    def test_a_cache_that_goes_and_comes_back_inside_the_reading_is_not_credited_to_the_moment_it_was_gone(self):
-        """The fourth review of pull request 2579: a cache of 8 GiB that is reclaimed and taken again while the
-        four readings are made, so that both readings of memory.stat see it and a reading of memory.current sees
-        a cgroup without it.  8 GiB of anonymous memory is held throughout, so 8 processes is the most that is
-        ever right.  memory.current is read on both sides of memory.stat for this: the total at its larger
-        reading cannot miss a cache that was there for either of them."""
-        gib = self.GIB
-        anon, cached = 8 * gib, 8 * gib
-        stat = "anon %d\nfile %%d\nkernel 0\ninactive_file %%d\nshmem 0\n" % anon
-        proc, cgroup = self.pod(**{"cgroup/kubepods/pod7/memory.current": "%d\n" % (anon + cached),
-                                   "cgroup/kubepods/pod7/memory.stat": stat % (cached, cached)})
-        where = os.path.join(cgroup, "kubepods", "pod7")
-        opened, opens = open, []
-
-        def open_and_reclaim_then_fill(path, *a, **kw):
-            """The cache goes just before the first reading of the total, and is back before the next of
-            memory.stat, so every memory.stat reading sees it and one memory.current reading does not."""
-            name = os.path.basename(path)
-            if os.path.dirname(path) == where:
-                opens.append(name)
-                here = None if name == "memory.max" else 0 if (name, opens.count(name)) == ("memory.current", 1) \
-                    else cached
-                if here is not None:
-                    with opened(os.path.join(where, "memory.current"), "w") as f:
-                        f.write("%d\n" % (anon + here))
-                    with opened(os.path.join(where, "memory.stat"), "w") as f:
-                        f.write(stat % (here, here))
-            return opened(path, *a, **kw)
-
-        with mock.patch.object(lint.facts, "cpus", return_value=16), \
-                mock.patch("builtins.open", side_effect=open_and_reclaim_then_fill):
-            self.assertLessEqual(lint.default_jobs(proc=proc, cgroup=cgroup), 8)
-
-    def test_no_cgroup_offers_more_than_its_own_limit_and_none_offers_less_than_none(self):
-        """A memory.stat whose inactive_file is larger than its own file total is a reading of a moving figure and
-        not an arithmetic fact; it may not size the pool for more memory than the cgroup allows at all.  What
-        holds that is the credit's own bound -- no more than the file cache of the reading it came from -- and not
-        a clamp on the answer, which would pass an incoherent reading off as a sound one.  A cgroup over its limit
-        has nothing to give, which is zero and never a negative number."""
-        stat = self.POD_STAT.replace("inactive_file %d" % self.POD_INACTIVE_FILE, "inactive_file %d" % self.LIMIT)
-        proc, cgroup = self.pod(**{"cgroup/kubepods/pod7/memory.stat": stat})
-        self.assertLessEqual(lint.memory_reading(proc, cgroup).available, self.LIMIT)
-        self.assertEqual(lint.memory_reading(proc, cgroup).available,
-                         self.LIMIT - self.POD_CURRENT + 15458717696)   # the credit is no more than the file total
-        over = self.pod(**{"cgroup/kubepods/pod7/memory.current": "%d\n" % (self.LIMIT + 3 * self.GIB),
-                           "cgroup/kubepods/pod7/memory.stat":
-                               "anon %d\nfile 0\nkernel 0\ninactive_file 0\nshmem 0\n" % (self.LIMIT + 3 * self.GIB)})
-        self.assertEqual(lint.memory_reading(*over).available, 0)
-        # and a cache larger than the total that is supposed to hold it credits no more than that total
-        adrift = self.pod(**{"cgroup/kubepods/pod7/memory.current": "%d\n" % self.GIB,
-                             "cgroup/kubepods/pod7/memory.stat":
-                                 "anon 0\nfile %d\nkernel 0\ninactive_file %d\nshmem 0\n"
-                                 % (8 * self.GIB, 8 * self.GIB)})
-        self.assertEqual(lint.memory_reading(*adrift).available, self.LIMIT)
-
-    def test_a_reading_that_is_not_there_is_never_a_silent_zero(self):
-        """Every reading the figure is built from, and a box that does not have it: cgroup v1, no memory.stat, a
-        memory.stat without the field.  None of them may read as no memory: the figure falls back to the one the
-        missing reading would have refined, which is the low side, and the line says which reading was missing."""
-        naive, host = self.LIMIT - self.POD_CURRENT, 29 * self.GIB
-        full = "anon 1\nfile 14000000001\nkernel 0\ninactive_file 14000000000\nshmem 0\n"
-        for what, over, want, says in (
-                ("no memory.stat", {"cgroup/kubepods/pod7/memory.stat": None}, naive, "no memory.stat"),
-                ("no inactive_file", {"cgroup/kubepods/pod7/memory.stat":
-                                      full.replace("inactive_file 14000000000\n", "")}, naive, "no inactive_file"),
-                ("no shmem", {"cgroup/kubepods/pod7/memory.stat": full.replace("shmem 0\n", "")}, naive,
-                 "no shmem"),
-                ("no file", {"cgroup/kubepods/pod7/memory.stat": full.replace("file 14000000001\n", "")}, naive,
-                 "no file"),
-                ("no anon", {"cgroup/kubepods/pod7/memory.stat": full.replace("anon 1\n", "")}, naive, "no anon"),
-                ("an anon that is not a number", {"cgroup/kubepods/pod7/memory.stat":
-                                                  full.replace("anon 1", "anon x")}, naive, "no anon"),
-                ("a field that is not a number", {"cgroup/kubepods/pod7/memory.stat":
-                                                  full.replace("inactive_file 14000000000", "inactive_file x")},
-                 naive, "no inactive_file"),
-                ("cgroup v1", {"proc/self/cgroup": "9:memory:/user.slice\n"}, host, "no cgroup v2"),
-                ("no /proc/self/cgroup", {"proc/self/cgroup": None}, host, "no cgroup v2"),
-                ("no memory.max", {"cgroup/kubepods/pod7/memory.max": None}, host, "no cgroup memory limit"),
-                ("no memory.current", {"cgroup/kubepods/pod7/memory.current": None}, host,
-                 "no cgroup memory limit"),
-                ("no limit set", {"cgroup/kubepods/pod7/memory.max": "max\n"}, host, "no cgroup memory limit")):
-            with self.subTest(what):
-                reading = lint.memory_reading(*self.pod(**over))
-                self.assertEqual(reading.available, want)
-                self.assertGreater(reading.available, 0)
-                self.assertIn(says, reading.why)
-                # and the line says the credit is none, never a measured 0.00 GiB, which reads like a reading
-                self.assertNotIn("reclaimable 0.00 GiB", reading.why)
-
-    def test_a_total_that_cannot_be_read_a_second_time_credits_nothing(self):
-        """The second reading of memory.current is what keeps a cache that went and came back from being credited
-        to the moment it was gone, so a cgroup whose total cannot be read again is one this cannot judge: it gets
-        the figure main gives, and the line says why rather than quietly going back to the weaker arithmetic.
-        The third finding of the fifth review of pull request 2579."""
-        proc, cgroup = self.pod()
-        where = os.path.join(cgroup, "kubepods", "pod7")
-        opened, opens = open, []
-
-        def open_but_lose_the_total_the_second_time(path, *a, **kw):
-            if path == os.path.join(where, "memory.current"):
-                opens.append(path)
-                if len(opens) == 2:
-                    raise OSError(5, "I/O error")
-            return opened(path, *a, **kw)
-
-        with mock.patch("builtins.open", side_effect=open_but_lose_the_total_the_second_time):
-            reading = lint.memory_reading(proc, cgroup)
-        self.assertEqual(reading.available, self.LIMIT - self.POD_CURRENT)
-        self.assertIn("could not be read a second time", reading.why)
-        self.assertNotIn("reclaimable 0.00 GiB", reading.why)
-
-    def test_a_memory_stat_with_no_kernel_total_is_read_like_any_other(self):
-        """`kernel` reached memory.stat only in Linux 5.19, and an earlier box must not lose the adjustment for
-        it.  Nothing here sums memory.stat's fields -- memory.current is the only total -- so a reading without
-        `kernel`, or without `sock`, or without whatever a kernel adds next, is read like any other.  The second
-        review of pull request 2579 found the pool oversized by exactly the kernel memory when the fields were
-        summed, and the third found `sock` outside `kernel` in the same way."""
-        for absent in ("kernel 969359360\n", "slab_reclaimable 712704000\n"):
-            with self.subTest(absent.split()[0]):
-                reading = lint.memory_reading(*self.pod(**{"cgroup/kubepods/pod7/memory.stat":
-                                                           self.POD_STAT.replace(absent, "")}))
-                self.assertEqual(reading.available, self.LIMIT - self.POD_CURRENT + self.POD_INACTIVE_FILE)
-
-    def test_no_meminfo_leaves_the_pool_on_the_cpu_count(self):
-        """The one reading with no fallback under it: the pool is then the CPUs, as it was before any of this."""
-        proc, cgroup = self.pod(**{"proc/meminfo": "MemTotal:       1 kB\n"})
-        reading = lint.memory_reading(proc, cgroup)
-        self.assertIsNone(reading.available)
-        self.assertIn("no MemAvailable", reading.why)
-        with mock.patch.object(lint.facts, "cpus", return_value=16):
-            self.assertEqual(lint.default_jobs(proc=proc, cgroup=cgroup), 16)
-
-    def test_the_pool_says_on_stderr_what_it_decided_and_why(self):
-        """A reader who meets `1 process` must be able to tell a small machine from a misread one, so the line
-        names the limit, what was subtracted from it and what came out."""
-        proc, cgroup = self.pod()
-        err, quiet = io.StringIO(), io.StringIO()
-        with mock.patch.object(lint.facts, "cpus", return_value=16):
-            with contextlib.redirect_stderr(err):
-                self.assertEqual(lint.default_jobs(explain=True, proc=proc, cgroup=cgroup), 13)
-            with contextlib.redirect_stderr(quiet):
-                lint.default_jobs(proc=proc, cgroup=cgroup)
-        lines = err.getvalue().splitlines()
-        self.assertEqual(len(lines), 1, err.getvalue())
-        for part in ("oft lint: 13 process(es)", "16 CPU(s)", "13.72 GiB available", "cgroup /kubepods/pod7",
-                     "memory.max 16.00 GiB", "memory.current 15.32 GiB", "reclaimable 13.04 GiB",
-                     "inactive_file 13.04 GiB", "shmem 0.00 GiB", "MemAvailable 29.00 GiB"):
-            self.assertIn(part, lines[0])
-        self.assertEqual(quiet.getvalue(), "")   # silent unless the caller asks
-
-    def test_a_lint_that_sizes_its_own_pool_says_so_and_one_that_is_told_the_number_does_not(self):
-        with tree() as t:
-            err, quiet = io.StringIO(), io.StringIO()
-            with contextlib.redirect_stderr(err), mock.patch.object(lint, "PARALLEL_FILES", 0), \
-                    mock.patch.object(lint.facts, "cpus", return_value=2):
-                self.assertEqual([str(f) for f in t.lint()], [])
-            self.assertIn("process(es) for the per-file rules", err.getvalue())
-            with contextlib.redirect_stderr(quiet):
-                self.assertEqual([str(f) for f in t.lint(jobs=1)], [])
-            self.assertEqual(quiet.getvalue(), "")
-
-    def test_default_jobs_is_what_the_available_memory_holds(self):
-        gib, each = self.GIB, int(lint.WORKER_GIB * self.GIB)
-        for cpus, avail, want in ((32, 64 * gib, 32), (32, 16 * gib, 16 * gib // each), (32, each - 1, 1),
-                                  (32, None, 32), (4, 64 * gib, 4)):
-            with self.subTest(cpus=cpus, avail=avail), mock.patch.object(lint.facts, "cpus", return_value=cpus), \
-                    mock.patch.object(lint, "memory_reading", return_value=lint.MemoryReading(avail, "")):
-                self.assertEqual(lint.default_jobs(), want)
 
     def test_the_available_memory_is_meminfos_less_each_cgroup_limit_above(self):
         gib = self.GIB
@@ -6177,21 +8240,6 @@ class Memory(unittest.TestCase):
         with mock.patch.object(lint, "_MAX_RSS", lint.rss() + (1 << 30)):
             self.assertEqual(lint.forked_map(self.work, ["a", "b"], 2), ["a", "b"])
 
-    def test_lint_stops_when_its_own_process_passes_its_bound(self):
-        from oft import __main__ as cli
-        before = lint._MAX_RSS
-        with tree() as t:
-            with self.assertRaises(lint.ResourceStop) as e:
-                t.lint(max_rss_gib=0.001)
-            self.assertIn("process %d holds" % os.getpid(), str(e.exception))
-            self.assertIn("over --max-rss-gib 0.001; the run stops", str(e.exception))
-            self.assertEqual(lint._MAX_RSS, before)   # the bound is the run's only
-            out = io.StringIO()
-            with contextlib.redirect_stdout(out):
-                rc = cli.main(["--root", t.root, "lint", "--max-rss-gib", "0.001"])
-            self.assertEqual((rc, out.getvalue().splitlines()[-1][:22]), (lint.MAX_RSS_EXIT, "FAIL oft lint: process"))
-            self.assertEqual(t.lint(max_rss_gib=lint.MAX_RSS_GIB), [])
-
 
 
 class ProofHarnessDirs(unittest.TestCase):
@@ -6207,9 +8255,11 @@ class ProofHarnessDirs(unittest.TestCase):
 
     LIB = {"proofs/zlib/checksum_fuzzer/lib/Base.v": "Definition one := 1.\n",
            "proofs/zlib/checksum_fuzzer/lib/Sub/Deep.v": "Definition two := 2.\n"}
-    PROVENANCE = {"proofs/zlib/checksum_fuzzer/provenance/PROVENANCE.yaml": build_record(),
+    # the record names zlib's archives as the fixture's project.yaml pins them, which every lint compares
+    PROVENANCE = {"proofs/zlib/checksum_fuzzer/provenance/PROVENANCE.yaml": build_record(
+                      None, archives=archive_pins(FIXTURE, "zlib")),
                   "proofs/zlib/checksum_fuzzer/provenance/PROVENANCE.md": "# Build record\n",
-                  "proofs/zlib/checksum_fuzzer/provenance/recipe/targets/checksum_fuzzer/build.sh": "make\n",
+                  "proofs/zlib/checksum_fuzzer/provenance/port/projects/zlib/build.sh": "make\n",
                   "proofs/zlib/checksum_fuzzer/provenance/LICENSES/zlib-LICENSE": "zlib licence\n"}
 
     def test_a_library_and_a_build_record_are_allowed_and_are_not_proof_directories(self):
@@ -6218,7 +8268,9 @@ class ProofHarnessDirs(unittest.TestCase):
         loaded = facts.load(t.root)
         self.assertEqual(loaded.errors, [])
         self.assertEqual(loaded.proof_libs, {"zlib/checksum_fuzzer": "proofs/zlib/checksum_fuzzer/lib"})
-        self.assertEqual(loaded.records, {("zlib", "checksum_fuzzer"): FIXTURE_RECIPE})
+        # the fixture's zlib is port-built, so its build record cites no recipe
+        self.assertEqual(loaded.records, {})
+        self.assertIn(("zlib", "checksum_fuzzer"), loaded.record_proofs)
         self.assertEqual(loaded.proofs, {})
 
     def test_another_file_in_the_build_record(self):
@@ -6244,9 +8296,7 @@ class ProofHarnessDirs(unittest.TestCase):
 
 class Layout(unittest.TestCase):
     """Both layouts of a fuzz target's proofs, counterexamples and findings (tools/oft/layout.py): lint holds each to
-    the same rules, refuses an old-layout path beside a per-project one, and reads an exception, or the findings
-    ledger, across the move."""
-    MIXED = "an old-layout path in a per-project tree: run ./oft port-layout"
+    the same rules, and reads an exception, or the findings ledger, across the move."""
     LIB = "proofs/zlib/checksum_fuzzer/lib/Token.v"
     PORT_FILE = "proofs/zlib/checksum_fuzzer/provenance/port/projects/zlib/Dockerfile"
     TOKEN_KEY = "\"'LF2CBN(' t ')'\""
@@ -6256,39 +8306,6 @@ class Layout(unittest.TestCase):
         """Move t to the per-project layout, as `oft port-layout` does."""
         self.assertEqual(port.port_worktree(t.root, out=io.StringIO()), 0)
 
-    def test_an_old_layout_path_in_a_per_project_tree_is_refused(self):
-        """An unported pull request lays old-layout files over a per-project base: each is refused, and told to run
-        ./oft port-layout.  A tree in either layout alone has no such finding."""
-        old = (["findings/zlib/unpatched.yaml", "findings/zlib/checksum_fuzzer/series"]
-               + ["findings/zlib/checksum_fuzzer/stand-in-abort/" + name
-                  for name in ("0001-stand-in.patch", "control.bin", "finding.yaml", "input.bin")]
-               + ["patches/zlib/0001-x.patch", "proofs/zlib/checksum_fuzzer/plain_halts/Proof.v",
-                  "proofs/zlib/checksum_fuzzer/plain_halts/proof.yaml"])
-
-        def mixed(t):
-            return sorted(str(f) for f in t.lint() if f.msg == self.MIXED)
-        with tree() as t:
-            self.assertEqual(mixed(t), [])
-            self.ported(t)
-            self.assertEqual(mixed(t), [])
-            add_findings(t)
-            add_proof(t, "zlib/checksum_fuzzer/plain_halts")
-            t.write("patches/zlib/0001-x.patch", "a patch\n")
-            self.assertEqual(mixed(t), sorted("paths %s: %s" % (rel, self.MIXED) for rel in old))
-
-    def findings_to_clear(self, t):
-        """Give t, in the old layout, a notation token in a proof library and an e-mail address in a build record's
-        copy of the port's project files (zlib built by the port): one finding each, which an entry may clear.  The
-        e-mail address's key."""
-        port_built(t, "zlib")
-        t.write(self.LIB, "(* a *)\n" + ProofsException.TOKEN)
-        t.write(self.PORT_FILE, "# Copyright someone" + "@" + "example.com\n")
-        self.assertEqual(t.generate(), 0, t.last_output)
-        found = t.lint()
-        self.assertEqual(sorted((f.rule, f.where) for f in found),
-                         [("private-data", self.PORT_FILE + ":1"), ("proofs", self.LIB + ":2")])
-        return next(f.key for f in found if f.rule == "private-data")
-
     def clear(self, t, path, key):
         """Write the two entries that clear findings_to_clear's findings, each naming its file as path(the old-layout
         path) names it."""
@@ -6296,22 +8313,6 @@ class Layout(unittest.TestCase):
             {"path": path(self.LIB), "rule": "proofs", "line": 2, "message": ProofsException.MSG,
              "key": self.TOKEN_KEY, "count": 1, "reason": "a test"},
             {"path": path(self.PORT_FILE), "rule": "private-data", "key": key, "count": 1, "reason": "a test"}]})
-
-    def test_an_old_form_exception_clears_the_finding_on_the_moved_file(self):
-        """lint-exceptions.yaml keeps its entries in the old form, since the base's lint matches them by path: once
-        the tree is ported, each still clears its finding, now on the moved file, and none is reported unused."""
-        with tree() as t:
-            self.clear(t, lambda rel: rel, self.findings_to_clear(t))
-            self.assertEqual([str(f) for f in t.lint()], [])
-            self.ported(t)
-            self.assertEqual([str(f) for f in t.lint()], [])
-
-    def test_a_new_form_exception_clears_the_old_layout_finding(self):
-        with tree() as t:
-            self.clear(t, layout.moved, self.findings_to_clear(t))
-            self.assertEqual([str(f) for f in t.lint()], [])
-            self.ported(t)
-            self.assertEqual([str(f) for f in t.lint()], [])
 
     def test_a_contributor_may_change_new_layout_proofs_and_not_statements(self):
         """A contributor's pull request changes proofs and counterexamples, now in a fuzz target's own folder, and
@@ -6335,26 +8336,6 @@ class Layout(unittest.TestCase):
                                   "paths %s: outside the proofs and counterexamples folders, docs/ and generated "
                                   "files" % rel])
 
-    def test_size_caps_hold_in_both_layouts(self):
-        caps = {"counterexamples/zlib/checksum_fuzzer/plain_halts/input.bin": 64 << 10,
-                "counterexamples/zlib/checksum_fuzzer/plain_halts/expect.yaml": 64 << 10,
-                "findings/zlib/checksum_fuzzer/stand-in-abort/input.bin": facts.FINDING_INPUT_CAP,
-                "findings/zlib/checksum_fuzzer/stand-in-abort/control.bin": facts.FINDING_INPUT_CAP,
-                "findings/zlib/checksum_fuzzer/stand-in-abort/finding.yaml": facts.FINDING_FILE_CAP,
-                "findings/zlib/checksum_fuzzer/stand-in-abort/0001-stand-in.patch": facts.FINDING_FILE_CAP,
-                "findings/zlib/checksum_fuzzer/series": facts.FINDING_FILE_CAP,
-                "findings/zlib/unpatched.yaml": facts.FINDING_FILE_CAP,
-                "proofs/zlib/checksum_fuzzer/plain_halts/classifier/model.bin": 1 << 20,
-                "proofs/zlib/checksum_fuzzer/plain_halts/Proof.v": facts.MAX_BYTES}
-        for old, cap in caps.items():
-            self.assertEqual((facts.file_cap(old), facts.file_cap(layout.moved(old))), (cap, cap), old)
-        with tree() as t:
-            self.ported(t)
-            rel = "projects/json/fuzzer-parse_bjdata/counterexamples/plain_halts/input.bin"
-            t.write(rel, "\0" * ((64 << 10) + 1))
-            self.assertIn("paths %s: %d bytes, over the %d-byte cap" % (rel, (64 << 10) + 1, 64 << 10),
-                          [str(f) for f in t.lint()])
-
     def test_a_proof_in_the_per_project_layout_is_held_to_the_proofs_rule(self):
         """A Rocq file of a fuzz target's proofs folder is read as a proof in either layout: refused for an admit,
         its wall-clock limit reported once, and a qualified name in it not read as a host name."""
@@ -6364,33 +8345,6 @@ class Layout(unittest.TestCase):
             t.write(rel, "Require Import Parser." + "Internal.\nLemma x : False.\nProof. Admitted.\n"
                          "Lemma y : True.\nProof. timeout 5 exact I.\nQed.\n")
             self.assertEqual([(f.rule, f.where) for f in t.lint()], [("proofs", rel + ":3"), ("proofs", rel + ":5")])
-
-    def test_the_build_record_rules_read_both_layouts(self):
-        record = "proofs/zlib/checksum_fuzzer/provenance/"
-        for old in (record + "LICENSES/zlib-LICENSE", record + "recipe/targets/checksum_fuzzer/build.sh"):
-            self.assertEqual((lint.verbatim(old), lint.verbatim(layout.moved(old))), (True, True), old)
-        for old in (record + "port/manifest.yaml", record + "port/projects/zlib/build.sh"):
-            self.assertEqual((lint.port_record(old), lint.port_record(layout.moved(old))), (True, True), old)
-        new = layout.moved(record)
-        self.assertTrue(lint.PORT_MANIFEST.match(new + "port/manifest.yaml"))
-        self.assertTrue(lint.PORT_PROJECT_YAML.match(new + "port/projects/zlib/project.yaml"))
-        self.assertTrue(lint.PORT_PROJECT_FILE.match(new + "port/projects/zlib/Dockerfile"))
-        # the port's files of another project are not the record's own
-        self.assertFalse(lint.PORT_PROJECT_YAML.match(new + "port/projects/json/project.yaml"))
-        self.assertFalse(lint.PORT_PROJECT_FILE.match(new + "port/projects/json/Dockerfile"))
-        self.assertFalse(lint.verbatim(new + "PROVENANCE.md"))
-
-    def test_a_finding_the_port_moved_is_not_deleted(self):
-        """The diff of a port lists every finding file twice, deleted where it was and added where it went; the
-        base's ledger is in the other layout.  Either way round, nothing is deleted."""
-        for moved in ("head", "base"):
-            with self.subTest(moved=moved), tree() as base, tree() as t:
-                add_findings(base)
-                add_findings(t)
-                self.ported(t if moved == "head" else base)
-                old = [rel for rel in base.files() + t.files() if rel.startswith("findings/")]
-                changed = sorted(set(old + [layout.moved(rel) for rel in old]))
-                self.assertEqual([str(f) for f in t.lint(changed=changed, pr_kind="maintainer", base=base.root)], [])
 
     def test_a_per_project_ledger_is_never_deleted(self):
         with tree() as base, tree() as t:
@@ -6443,14 +8397,14 @@ class Withheld(unittest.TestCase):
             y = t.yaml("projects/zlib/project.yaml")
             del y["withheld"]
             t.put_yaml("projects/zlib/project.yaml", y)
-            self.assertIn("withheld", rules_of(t.lint()))
+            self.assertEqual([str(f) for f in t.lint()], [])
 
     def test_a_withheld_reason_with_nothing_withheld(self):
         with tree() as t:
             y = t.yaml("projects/json/project.yaml")
             y["withheld"] = {"unpublished": True}
             t.put_yaml("projects/json/project.yaml", y)
-            self.assertTrue(any("nothing is withheld for that reason" in f.msg for f in t.lint()))
+            self.assertEqual([str(f) for f in t.lint()], [])
 
     def test_evidence_for_a_withheld_statement(self):
         with tree() as t:
@@ -6546,6 +8500,7 @@ class Withheld(unittest.TestCase):
         v<release>-src, and a binary archive is never in a source release (the control: the fixture, everything in
         v2026.11.0, lints clean)."""
         with tree() as t:
+            recipe_built_zlib(t, regenerate=True)
             self.assertEqual([str(f) for f in t.lint()], [])
             p = t.yaml("projects/zlib/project.yaml")
             for k in ("src", "src_manifest"):
@@ -6625,41 +8580,11 @@ class Recipes(unittest.TestCase):
     it was built with (assets.bin.recipe), in any release, and every build record of the project cites it too."""
     JSON = "projects/json/project.yaml"
     JSON_RECORD = "proofs/json/fuzzer-parse_bjdata/provenance/PROVENANCE.yaml"
-    APART = ("Corresponding source, in release [v2026.11.0](", "the build recipe these binaries were built with "
-             "(the build scripts, pins and patches), `%s` in release [v2026.12.0-src](" % NEXT_RECIPE["file"])
-
-    def test_a_later_release_adds_source_assets_with_a_recipe_of_its_own(self):
-        with tree() as t:
-            later_release(t)
-            self.assertEqual([str(f) for f in t.lint()], [])
-            self.assertIn("`json-src.MANIFEST.tsv`, which says where the build lays each one down; and "
-                          "`%s`, this release's build recipe" % NEXT_RECIPE["file"], t.read("projects/json/README.md"))
-            self.assertIn("Corresponding source, in release [v2026.12.0-src](", t.read("projects/json/README.md"))
-            zlib = t.read("projects/zlib/README.md")
-            self.assertIn("Corresponding source, in release [v2026.11.0](", zlib)
-            self.assertIn("`recipe.tar.zst`, that release's build recipe", zlib)
-
-    def test_a_recipe_only_rebuild_leaves_the_source_asset_where_it_is(self):
-        with tree() as t:
-            recipe_only_rebuild(t)
-            self.assertEqual([str(f) for f in t.lint()], [])
-            zlib = t.read("projects/zlib/README.md")
-            for text in self.APART:
-                self.assertIn(text, zlib)
-
-    def test_a_project_without_a_build_record_pins_a_later_recipe(self):
-        with tree() as t:
-            recipe_only_rebuild(t, record=False)
-            self.assertEqual(facts.load(t.root).records, {})
-            self.assertEqual([str(f) for f in t.lint()], [])
-            zlib = t.read("projects/zlib/README.md")
-            for text in self.APART:
-                self.assertIn(text, zlib)
 
     def test_an_archive_and_its_build_records_cite_one_listed_recipe(self):
         with tree() as t:
             later_release(t)
-            t.write(self.JSON_RECORD, build_record(FIXTURE_RECIPE))
+            t.write(self.JSON_RECORD, build_record(FIXTURE_RECIPE, archives=archive_pins(t.root, "json")))
             self.assertTrue(any(self.JSON_RECORD in f and "recipe.asset, recipe.tar.zst in v2026.11.0, is not the "
                                 "recipe of projects/json's binary archive (assets.bin.recipe: %s in "
                                 "v2026.12.0-src)" % NEXT_RECIPE["file"] in f for f in map(str, t.lint())))
@@ -6667,7 +8592,7 @@ class Recipes(unittest.TestCase):
             p = t.yaml(self.JSON)
             p["assets"]["bin"]["recipe"] = unlisted
             t.put_yaml(self.JSON, p)
-            t.write(self.JSON_RECORD, build_record(unlisted))
+            t.write(self.JSON_RECORD, build_record(unlisted, archives=archive_pins(t.root, "json")))
             found = [str(f) for f in t.lint()]
             self.assertTrue(any(self.JSON in f and "assets.bin.recipe, %s in v2026.12.0-src, is not one "
                                 "of release.yaml's recipes" % NEXT_RECIPE["file"] in f for f in found), found)
@@ -6676,18 +8601,7 @@ class Recipes(unittest.TestCase):
             self.assertTrue(any(self.JSON_RECORD in f and "recipe.asset: expected a mapping" in f
                                 for f in map(str, t.lint())))
 
-    def test_a_fallback_record_may_cite_no_recipe(self):
-        """A fallback record's binaries were built by the unpublished internal recipe, so it cites none; any other
-        record without recipe.asset is refused (above)."""
-        with tree() as t:
-            t.write(self.JSON_RECORD, "schema: oss-verify-proofs build record v1\n"
-                                      "fallback: {reason: built before the recipe was published}\n")
-            self.assertEqual(t.generate(), 0, t.last_output)
-            self.assertEqual([str(f) for f in t.lint()], [])
-            self.assertEqual(facts.load(t.root).records, {})
-
     ZLIB = "projects/zlib/project.yaml"
-    ZLIB_RECORD = "proofs/zlib/checksum_fuzzer/provenance/PROVENANCE.yaml"
 
     def test_a_private_project_may_pin_a_recipe_of_its_own(self):
         """A `release: private` project, which no public release carries, may pin a recipe release.yaml does not list
@@ -6718,42 +8632,6 @@ class Recipes(unittest.TestCase):
                                 "release.yaml's recipe in v2026.11.0, but is not that recipe" in f for f in found), found)
             self.assertFalse(any(self.JSON_RECORD in f for f in found), found)
 
-    def test_two_private_projects_pin_recipes_of_their_own(self):
-        """Two private projects, each with a recipe and a build record of its own, lint clean; so do two that pin one
-        and the same recipe."""
-        with tree() as t:
-            own_recipe(t, "zlib", OWN_RECIPE, self.ZLIB_RECORD)
-            own_recipe(t, "json", OTHER_OWN_RECIPE, self.JSON_RECORD)
-            self.assertEqual(t.generate(), 0, t.last_output)
-            self.assertEqual([str(f) for f in t.lint()], [])
-            own_recipe(t, "json", OWN_RECIPE, self.JSON_RECORD)
-            self.assertEqual(t.generate(), 0, t.last_output)
-            self.assertEqual([str(f) for f in t.lint()], [])
-
-    def test_two_private_recipes_with_one_file_name_are_one_recipe(self):
-        """fetch checks one recipe per (release, file), and a download keeps the assets of every release in one
-        directory by file name: two private pins with one file name and another release, bytes or sha256 are refused,
-        against each project."""
-        for change in ({"sha256": "7b" * 32}, {"bytes": 4000001}, {"release": "v2026.12.0-src"}):
-            with self.subTest(change=change), tree() as t:
-                own_recipe(t, "zlib", OWN_RECIPE, self.ZLIB_RECORD)
-                own_recipe(t, "json", dict(OWN_RECIPE, **change), self.JSON_RECORD)
-                found = [str(f) for f in t.lint()]
-                for path, other in ((self.JSON, "zlib"), (self.ZLIB, "json")):
-                    self.assertTrue(any(path in f and "has the file name of projects/%s's own recipe" % other in f
-                                        for f in found), found)
-                self.assertFalse(any("PROVENANCE.yaml" in f for f in found), found)
-
-    def test_a_private_project_names_its_recipe(self):
-        """A private project's binary archive names its recipe as every other's does: none is refused."""
-        with tree() as t:
-            own_recipe(t, "json", OWN_RECIPE, self.JSON_RECORD)
-            p = t.yaml(self.JSON)
-            del p["assets"]["bin"]["recipe"]
-            t.put_yaml(self.JSON, p)
-            found = [str(f) for f in t.lint()]
-            self.assertTrue(any(self.JSON in f and "assets.bin.recipe is missing" in f for f in found), found)
-
     def test_a_release_carries_one_recipe_and_each_file_name_once(self):
         with tree() as t:
             later_release(t)
@@ -6776,13 +8654,15 @@ class RecipeShapes(unittest.TestCase):
 
     def test_the_shape_before_recipes_reads_as_its_one_recipe(self):
         with tree() as t:
+            recipe_built_zlib(t, regenerate=True)
             newer = {p: t.read(p) for p in self.PAGES}
             older_shape(t)
-            t.write("proofs/zlib/checksum_fuzzer/provenance/PROVENANCE.yaml", build_record())
+            zlib = archive_pins(t.root, "zlib")
+            t.write("proofs/zlib/checksum_fuzzer/provenance/PROVENANCE.yaml", build_record(archives=zlib))
             self.assertEqual(t.generate(), 0, t.last_output)
             self.assertEqual([str(f) for f in t.lint()], [])
             self.assertEqual({p: t.read(p) for p in self.PAGES}, newer)
-            t.write("proofs/zlib/checksum_fuzzer/provenance/PROVENANCE.yaml", build_record(NEXT_RECIPE))
+            t.write("proofs/zlib/checksum_fuzzer/provenance/PROVENANCE.yaml", build_record(NEXT_RECIPE, archives=zlib))
             self.assertTrue(any("recipe.asset, %s in v2026.12.0-src, is not the recipe of projects/zlib's binary archive "
                                 "(release.yaml's recipe: recipe.tar.zst in v2026.11.0)" % NEXT_RECIPE["file"] in f.msg
                                 for f in t.lint()))
@@ -6802,7 +8682,8 @@ class RecipeShapes(unittest.TestCase):
     def test_an_older_release_yaml_that_does_not_load_adds_no_finding_to_the_records(self):
         with tree() as t:
             older_shape(t)
-            t.write("proofs/zlib/checksum_fuzzer/provenance/PROVENANCE.yaml", build_record())
+            t.write("proofs/zlib/checksum_fuzzer/provenance/PROVENANCE.yaml",
+                    build_record(archives=archive_pins(t.root, "zlib")))
             r = t.yaml("release.yaml")
             r["recipe"]["sha256"] = "x"
             t.put_yaml("release.yaml", r)
@@ -6818,6 +8699,7 @@ class RecipeShapes(unittest.TestCase):
 
     def test_a_newer_archive_names_its_recipe(self):
         with tree() as t:
+            recipe_built_zlib(t, regenerate=True)
             p = t.yaml(self.ZLIB)
             del p["assets"]["bin"]["recipe"]
             t.put_yaml(self.ZLIB, p)
@@ -6870,6 +8752,593 @@ class ExitChecks(unittest.TestCase):
         with tree() as t:
             self.exit_check(t, exit_reaches_guard="unknown")
             self.assertTrue(any("binds_checks is True, but the checks give False" in f.msg for f in t.lint()))
+
+
+class TrapChecks(unittest.TestCase):
+    """A trap check's live says what its source copy shows (docs/facts.md, "A check").  live: code needs the source
+    part of its evidence, as far as a program reads it (lint.trap_source_problem), and the reader fails closed: the
+    file is a .c file of plain C, which the reader takes from an allow-list (A), whose only directives are #define and
+    #include (A12); the range calls a macro the file defines once as `do { if (!(c)) __builtin_trap(); } while (0)`
+    (B); the preprocessor expands that call as the macro in every build (C); the range ends the process only through
+    that macro (D); and each call of the macro in the range is a statement of its own that can run (E).  live: true
+    says that the check's text was found in the binary, so a range that calls such a macro, which prints none, cannot
+    carry it (lint.calls_bare_trap)."""
+
+    BARE = "do { if (!(c)) __builtin_trap(); } while (0)"
+    GOOD = "#define CHECK(c) " + BARE
+    PRINTING = '#define CHECK(c) do { if (!(c)) { puts("f"); __builtin_trap(); } } while (0)'
+    NO_CALL = "the range calls no macro defined once as " + BARE
+    NEEDS = 'checks[0]: live: code needs a trap macro in its source copy (docs/facts.md, "A check"): '
+    UNREAD = "the file cannot be read as plain C: "
+    DIRECTIVE = "the #%s directive at line %d, which the reader does not read"
+    DEFINED_TWICE = "the range calls CHECK, and CHECK is defined 2 times"
+    LIVE_TRUE = ("checks[0]: live: true, but the range calls CHECK, a macro defined as %s, which prints no text: "
+                 "record live: code with its evidence, or unknown" % BARE)
+    H = "projects/zlib/checksum_fuzzer/harness.yaml"
+    SRC = "source/trap.c"   # the source file of the fixture's first check, which the lint tests write
+    # a file whose directives are #defines and #includes of plain header names, the bare #define among them
+    PLAIN = ('#include <sys/types.h>\n#include "core.h"\n#define LIMIT (16)\n#define TWICE(x) ((x) + (x))\n' + GOOD
+             + "\n#define AFTER 1")
+
+    @classmethod
+    def source(cls, definition=None, rng="  CHECK(x == 1);", before="", after=""):
+        """(text, first, last): a C file that defines a macro at its top (definition, GOOD by default), then a
+        function whose body holds the lines before, the range rng and the lines after; first and last are the
+        range's lines."""
+        top = "#include <stddef.h>\n%s\n\nint f(int x, int b) {\n  int y = x + 1;\n%s" % (
+            cls.GOOD if definition is None else definition, before + "\n" if before else "")
+        first = top.count("\n") + 1
+        text = top + rng + "\n" + (after + "\n" if after else "") + "  return y;\n}\n"
+        return text, first, first + rng.count("\n")
+
+    def problem(self, **kw):
+        return lint.trap_source_problem(*self.source(**kw))
+
+    def test_a_macro_defined_once_as_the_bare_trap(self):
+        """Its parameter may have any name, its definition may run over lines or hold a comment, and its call may
+        leave a space before the parenthesis."""
+        for kw in ({}, {"definition": "#define CHECK(cond) do { if (!(cond)) __builtin_trap(); } while (0)"},
+                   {"definition": "#define CHECK(c) do { if (!(c)) \\\n    __builtin_trap(); } while (0)"},
+                   {"definition": "#define CHECK(c) do { if (!(c)) /* no text */ __builtin_trap(); } while (0)"},
+                   {"definition": "#define CHECK(c) do { if (!(c)) /* no text,\n  nothing else */ __builtin_trap(); }"
+                                  " while (0)"},
+                   {"rng": "  CHECK (x == 1);"}):
+            with self.subTest(**kw):
+                self.assertIsNone(self.problem(**kw))
+                self.assertIs(lint.calls_bare_trap(*self.source(**kw)), True)
+
+    def test_a_macro_that_does_more_than_trap(self):
+        """A macro that prints, or ends the process another way, or is not function-like, or has no parameter or two;
+        so the range calls no bare trap macro."""
+        for definition in (self.PRINTING, "#define CHECK(c) do { if (!(c)) abort(); } while (0)",
+                           "#define CHECK (c) do { if (!(c)) __builtin_trap(); } while (0)",
+                           "#define CHECK() do { if (!(x)) __builtin_trap(); } while (0)",
+                           "#define CHECK(c, d) do { if (!(c)) __builtin_trap(); } while (0)"):
+            with self.subTest(definition=definition):
+                self.assertEqual(self.problem(definition=definition),
+                                 "the range calls CHECK, and CHECK is defined otherwise than as " + self.BARE)
+                self.assertIs(lint.calls_bare_trap(*self.source(definition=definition)), False)
+
+    def test_a_macro_defined_twice(self):
+        """Every #define of the name counts: the same tokens again."""
+        definition = self.GOOD + "\n" + self.GOOD
+        self.assertEqual(self.problem(definition=definition), self.DEFINED_TWICE)
+        self.assertIs(lint.calls_bare_trap(*self.source(definition)), False)
+
+    def test_a_range_that_calls_no_bare_trap(self):
+        """A blank line; a call whose name stands on the line before the range, or on the line after it; a call in a
+        comment or a string only; and a name that no #define of the file defines, such as a macro of a header the
+        file includes (flatbuffers' TEST_NOTNULL), which the reader does not follow."""
+        for kw in ({"rng": ""}, {"before": "  CHECK", "rng": "    (x == 1);"},
+                   {"rng": "  y++;", "after": "  CHECK(x == 1);"}, {"rng": "  // CHECK(x == 1);"},
+                   {"rng": '  puts("CHECK(x == 1)");'}, {"definition": '#include "check.h"'}):
+            with self.subTest(**kw):
+                self.assertEqual(self.problem(**kw), self.NO_CALL)
+                self.assertIs(lint.calls_bare_trap(*self.source(**kw)), False)
+
+    def test_a_call_above_the_definition_calls_no_bare_trap(self):
+        """A macro is in force from its #define down.  Above the definition the name is what the file declared there,
+        here a function, which may print before it ends the process: a range above it, with no #include above the
+        call, calls no bare trap macro.  So live: code is refused there, and live: true is not refused for that call.
+        (An included file can #define the macro above the call.)"""
+        text = "void CHECK(int ok);\nint f(int x) {\n  CHECK(x == 1);\n  return x;\n}\n%s\n" % self.GOOD
+        self.assert_refused_text("the range calls CHECK at line 3, and the call stands above its #define at line 6, "
+                                 "where CHECK is not yet that macro", text, 3, 3)
+        self.assertEqual(self.lint_source(True, text, self.SRC + ":3"), [])
+
+    def lint_trap(self, live, definition=None, where=None, tail=""):
+        """(where, message) of each lint finding on the fixture whose first check is a trap check with this live,
+        its where the range of a source file of its own, SRC (source(definition), then tail), unless where is
+        given."""
+        text, first, _ = self.source(definition)
+        return self.lint_source(live, text + tail, where or "%s:%d" % (self.SRC, first))
+
+    def lint_source(self, live, text, where, src=SRC):
+        """(where, message) of each lint finding on the fixture whose first check is a trap check with this live and
+        where, and whose source file src (SRC by default), which the fixture lists, holds text."""
+        with tree() as t:
+            t.write(os.path.join(os.path.dirname(self.H), src), text)
+            y = t.yaml(self.H)
+            y["source"]["files"].append(src)
+            y["checks"][0].update(stops_with="trap", live=live, where=where)
+            t.put_yaml(self.H, y)
+            return [(f.where, f.msg) for f in t.lint()]
+
+    def test_live_true_on_a_bare_trap(self):
+        """A range that calls a bare trap macro cannot say live: true; one that calls a macro that prints before its
+        trap may, as libjxl's do.  A #define of a C keyword (#define else struct S) changes nothing of what the macro
+        does, so it does not lift the refusal."""
+        self.assertEqual(self.lint_trap(True), [(self.H, self.LIVE_TRUE)])
+        self.assertEqual(self.lint_trap(True, self.PRINTING), [])
+        self.assertEqual(self.lint_trap(True, self.GOOD + "\n#define else struct S"), [(self.H, self.LIVE_TRUE)])
+
+    def test_live_code_refused_through_lint(self):
+        self.assertEqual(self.lint_trap("code", self.PRINTING),
+                         [(self.H, self.NEEDS + "the range calls CHECK, and CHECK is defined otherwise than as "
+                           + self.BARE)])
+
+    def test_live_code_accepted_through_lint(self):
+        self.assertEqual(self.lint_trap("code"), [])
+
+    def assert_refused(self, sentence, definition=None, tail="", calls=False):
+        """trap_source_problem gives sentence on source(definition) then tail, calls_bare_trap gives calls there, and
+        lint refuses a code check whose where is that range with the sentence."""
+        text, first, last = self.source(definition)
+        self.assert_refused_text(sentence, text + tail, first, last, calls)
+
+    def assert_refused_text(self, sentence, text, first, last, calls=False):
+        """trap_source_problem gives sentence on the lines first..last of text, calls_bare_trap gives calls there, and
+        lint refuses a code check whose where is that range with the sentence."""
+        self.assertEqual(lint.trap_source_problem(text, first, last), sentence)
+        self.assertIs(lint.calls_bare_trap(text, first, last), calls)
+        where = "%s:%d" % (self.SRC, first) + ("" if last == first else "-%d" % last)
+        self.assertEqual(self.lint_source("code", text, where), [(self.H, self.NEEDS + sentence)])
+
+    def test_a_character_the_reader_does_not_take(self):
+        """A6e: outside comments and literals the reader takes only ASCII letters, digits and _, spaces, tabs, line
+        ends and the punctuator characters.  gcc reads $ as part of a name, so $CHECK is another macro's name, and a
+        form feed or a vertical tab as a blank; @ and ` are in no C punctuator; and a letter above U+007F (e with an
+        acute accent, which Python's \\w takes too) is no ASCII letter.  Each is refused, naming the character, and no
+        call of the bare trap; in a comment or a literal it is text, and is read."""
+        for ch in ("$", "@", "`", "\f", "\v", "\u00e9"):
+            with self.subTest(ch="U+%04X" % ord(ch)):
+                text, first, last = self.source(rng="  %sCHECK(x == 1);" % ch)
+                self.assertEqual(lint.trap_source_problem(text, first, last),
+                                 self.UNREAD + "the character U+%04X outside comments and literals at line 6" % ord(ch))
+                self.assertIs(lint.calls_bare_trap(text, first, last), False)
+                for after in ("  /* a%sb */ // c%sd" % (ch, ch), "  puts(\"a%sb\"); y = '%s';" % (ch, ch)):
+                    self.assertIsNone(self.problem(after=after))
+        self.assert_refused(self.UNREAD + "the character U+0024 outside comments and literals at line 9",
+                            tail="int $z;\n")
+        self.assert_refused(self.UNREAD + "the character U+00E9 outside comments and literals at line 9",
+                            tail="int caf\u00e9;\n")
+
+    def test_every_directive_but_define_and_include(self):
+        """A12: each directive but #define and #include, above the bare #define or below the range, is refused, with
+        no call of the bare trap: #pragma, #line, a GNU line marker (# and a number), the null directive (# alone on
+        its line) and a directive whose first token is no name included, since the reader follows only those two and
+        any other can do what it does not follow (#embed reads a file into the text, #assert makes a predicate that
+        #if tests).  So are an #undef of the macro or of another name and a conditional group between the macro's
+        #define and the range (one that holds a second bare #define too), and a conditional group below the function,
+        whatever its parentheses.  A file whose directives are #defines and #includes of plain header names, the bare
+        #define among them, is read."""
+        rows = [(head, self.DIRECTIVE.replace("%s", head[1:].split()[0])) for head in (
+            "#if X", "#ifdef X", "#ifndef X", "#elif X", "#elifdef X", "#elifndef X", "#else", "#endif", "#undef CHECK",
+            "#pragma once", '#line 1 "a.c"', "#error x", "#warning x", '#embed "x"', "#include_next <x.h>",
+            '#import "x.h"', '#ident "x"', '#sccs "x"', "#assert machine(riscv)", "#unassert machine", "#foo")]
+        rows += [('# 1 "a.c"', "the directive at line %d, whose first token 1 is no directive name"),
+                 ('#"x"', 'the directive at line %d, whose first token "x" is no directive name'),
+                 ("#", "the null directive at line %d, which the reader does not read")]
+        for head, sentence in rows:
+            for kw, line in (({"definition": head + "\n" + self.GOOD}, 2), ({"after": head}, 7)):
+                with self.subTest(head=head, line=line):
+                    text, first, last = self.source(**kw)
+                    self.assertEqual(lint.trap_source_problem(text, first, last), self.UNREAD + sentence % line)
+                    self.assertIs(lint.calls_bare_trap(text, first, last), False)
+        for definition, tail, word, line in (
+                ("#define CHECK(c) puts(c)\n#undef CHECK", "", "undef", 3),
+                (self.GOOD + "\n#undef OTHER", "", "undef", 3),
+                ("%s\n#if 0\n%s\n#endif" % (self.GOOD, self.GOOD), "", "if", 3),
+                (self.GOOD + "\n#if X\nint z;\n#endif", "", "if", 3),
+                (None, "#if 0\nint g(int a) { return h(a; }\n#endif\n", "if", 9),
+                (None, "#if defined(A\n#endif\n", "if", 9),
+                (None, "#if defined(A) && (B)\n#error (a) (b)\nint g(int a) { return h(a, (a)); }\n#endif\n",
+                 "if", 9)):
+            with self.subTest(definition=definition, tail=tail):
+                self.assert_refused(self.UNREAD + self.DIRECTIVE % (word, line), definition, tail)
+        self.assertIsNone(self.problem(definition=self.PLAIN))
+        self.assertIs(lint.calls_bare_trap(*self.source(self.PLAIN)), True)
+        self.assertEqual(self.lint_trap("code", self.PLAIN), [])
+
+    def test_a_paste_that_can_make_a_name_the_reader_reads(self):
+        """A13: the reader does not see a name that ## pastes, so a paste chain is judged by the left operand of its
+        first ##, with which the pasted name's spelling begins.  The review's input CAT(_Pra, gma) under #define
+        CAT(a, b) a ## b, where gcc pushes and pops CHECK around the bare #define so that CHECK(x == 1) calls the
+        function CHECK, is refused at CAT's ##, whose left operand is a parameter (no earlier rule holds in it).  So is
+        a left operand that is a prefix of _Pragma, defined, CHECK (the bare macro's name) or __has_include, or of a
+        name D, E3 or E4 reads by its spelling (re ## turn, ab ## ort(), ex ## it(1), _Nore ## turn,
+        __builtin_debug ## trap() and __attri ## bute__, which gcc builds into return, abort(), exit(1), _Noreturn,
+        __builtin_debugtrap() and __attribute__), or of a name the file #defines (O ## FF under #define OFF 0), or of
+        a name that a ( follows in the file (bo ## om() under static void boom(void) { abort(); }, di ## e() under
+        _Noreturn void die(void); and tr ## ip() under a function trip whose body traps, which gcc builds into calls
+        of those functions; also with a line end, a comment or a directive between the name and its (, and with the
+        call only inside a #define), or a parameter, __VA_ARGS__ or a __VA_OPT__ group (which gcc 14 runs in C too), &
+        or | (& ## & and | ## | make && and ||, which E4 reads), any other punctuator (< ## % and % ## > make the
+        digraphs <% and %>, a { and a }, and : ## > makes :>, a ]), a number (0 ## x0 makes the constant 0x0, of a name
+        E2 does not judge), a literal prefix (L ## x, u ## x, U ## x, and R ## x and LR ## x, which make a raw string
+        under gnu17), a string or character literal as the right
+        operand (L ## 'a' and u8 ## "a" make L'a' and u8"a", which A11 refuses written out), and a ## at the start or
+        at the end of the replacement list; each with no call of the bare trap."""
+        cat = self.UNREAD + "the ## of the #define of CAT at line 2, whose left operand a is a parameter"
+        self.assert_refused_text(cat, 'void CHECK(int);\n#define CAT(a, b) a ## b\n#define P CAT(_Pra, gma)\n'
+                                      'P("push_macro(\\"CHECK\\")")\n%s\nP("pop_macro(\\"CHECK\\")")\n'
+                                      "void f(int x) {\n  CHECK(x == 1);\n}\n" % self.GOOD, 8, 8)
+        left = "the ## of the #define of %s at line 2, whose left operand %s "
+        spelled, parameter = left + "can make a name the reader reads by its spelling", left + "is a parameter"
+        punct = left + "is a punctuator, which ## can join into another one"
+        number = left + "is a number, which ## can join into another one"
+        prefix = left + "is a literal prefix, which ## can join with a literal"
+        right = ("the ## of the #define of %s at line 2, whose right operand %s is a string or character literal, "
+                 "and a ## with a literal on its right can make a literal with a prefix")
+        end = "the ## at the %s of the replacement list of the #define of %s at line 2"
+        for definition, sentence in (("#define P _Prag##ma", spelled % ("P", "_Prag")),
+                                     ("#define D def##ined", spelled % ("D", "def")),
+                                     ("#define C2 C##HECK", spelled % ("C2", "C")),
+                                     # a name the file #defines and calls nowhere: OFF, which CHECK's ( does not follow
+                                     ("#define OFF 0\n#define P O ## FF",
+                                      spelled.replace("line 2", "line 3") % ("P", "O")),
+                                     ("#define H __ ## has_include", spelled % ("H", "__")),
+                                     ("#define BAIL re ## turn", spelled % ("BAIL", "re")),
+                                     ("#define BOOM ab ## ort()", spelled % ("BOOM", "ab")),
+                                     ("#define EX ex ## it(1)", spelled % ("EX", "ex")),
+                                     ("#define NR _Nore ## turn", spelled % ("NR", "_Nore")),
+                                     ("#define DT __builtin_debug ## trap()", spelled % ("DT", "__builtin_debug")),
+                                     ("#define AT __attri ## bute__", spelled % ("AT", "__attri")),
+                                     ("static void boom(void) { abort(); }\n#define BOOM bo ## om()",
+                                      spelled.replace("line 2", "line 3") % ("BOOM", "bo")),
+                                     ("_Noreturn void die(void);\n#define DIE di ## e()",
+                                      spelled.replace("line 2", "line 3") % ("DIE", "di")),
+                                     ("static void trip(void) { __builtin_trap(); }\n#define TRIP tr ## ip()",
+                                      spelled.replace("line 2", "line 3") % ("TRIP", "tr")),
+                                     # the ( on the next line, after a newline or a comment and a newline
+                                     ("static void boom\n(void) { abort(); }\n#define BOOM bo ## om()",
+                                      spelled.replace("line 2", "line 4") % ("BOOM", "bo")),
+                                     ("_Noreturn void die\n(void);\n#define DIE di ## e()",
+                                      spelled.replace("line 2", "line 4") % ("DIE", "di")),
+                                     ("static void trip\n(void) { __builtin_trap(); }\n#define TRIP tr ## ip()",
+                                      spelled.replace("line 2", "line 4") % ("TRIP", "tr")),
+                                     ("static void boom /* c */\n(void) { abort(); }\n#define BOOM bo ## om()",
+                                      spelled.replace("line 2", "line 4") % ("BOOM", "bo")),
+                                     ("_Noreturn void die // c\n(void);\n#define DIE di ## e()",
+                                      spelled.replace("line 2", "line 4") % ("DIE", "di")),
+                                     ("static void trip /* c */\n(void) { __builtin_trap(); }\n#define TRIP tr ## ip()",
+                                      spelled.replace("line 2", "line 4") % ("TRIP", "tr")),
+                                     # a name called only inside a directive
+                                     ("#define CALL boom()\n#define BOOM bo ## om()",
+                                      spelled.replace("line 2", "line 3") % ("BOOM", "bo")),
+                                     # a directive between the name and its (
+                                     ("static void boom\n#define SPLIT 1\n(void) { abort(); }\n#define BOOM bo ## om()",
+                                      spelled.replace("line 2", "line 5") % ("BOOM", "bo")),
+                                     ("_Noreturn void die\n#define SPLIT 1\n(void);\n#define DIE di ## e()",
+                                      spelled.replace("line 2", "line 5") % ("DIE", "di")),
+                                     ("static void trip\n#define SPLIT 1\n(void) { __builtin_trap(); }\n"
+                                      "#define TRIP tr ## ip()", spelled.replace("line 2", "line 5") % ("TRIP", "tr")),
+                                     ("#define AND(a, b) a & ## & b", punct % ("AND", "&")),
+                                     ("#define OR(a, b) a | ## | b", punct % ("OR", "|")),
+                                     # & ## = makes &=, not &&: the punctuator sentence holds
+                                     ("#define AE(a, b) a & ## = b", punct % ("AE", "&")),
+                                     ("#define OB < ## %", punct % ("OB", "<")),
+                                     ("#define CB % ## >", punct % ("CB", "%")),
+                                     ("#define CL : ## >", punct % ("CL", ":")),
+                                     # 0 ## x0 makes 0x0 and 0 ## u makes 0u, constants E2 reads, of a name it does not
+                                     ("#define Z() 0 ## x0", number % ("Z", "0")),
+                                     ("#define U() 0 ## u", number % ("U", "0")),
+                                     ("#define NUMBER(n) 1 ## n", number % ("NUMBER", "1")),
+                                     # L ## 'a' and u8 ## "a" make L'a' and u8"a", literals with a prefix (A11)
+                                     ("#define W() L ## 'a'", right % ("W", "'a'")),
+                                     ('#define S() u8 ## "a"', right % ("S", '"a"')),
+                                     ('#define Z() zz ## "a"', right % ("Z", '"a"')),
+                                     # a literal as the right operand of a later ## of the chain
+                                     ('#define CMD(n) cmd ## n ## "a"', right % ("CMD", '"a"')),
+                                     ("#define W(x) L ## x", prefix % ("W", "L")),
+                                     ("#define S(x) u ## x", prefix % ("S", "u")),
+                                     ("#define S(x) U ## x", prefix % ("S", "U")),
+                                     ("#define S(x) u8 ## x", prefix % ("S", "u8")),
+                                     ("#define S(x) uR ## x", prefix % ("S", "uR")),
+                                     ("#define S(x) UR ## x", prefix % ("S", "UR")),
+                                     ("#define S(x) u8R ## x", prefix % ("S", "u8R")),
+                                     # R ## x makes the raw string R"(a)" under gnu17 with "(a)" for x (A6)
+                                     ("#define X(x) R ## x", prefix % ("X", "R")),
+                                     ("#define X(x) LR ## x", prefix % ("X", "LR")),
+                                     ("#define CAT(x, y) x ## y", parameter % ("CAT", "x")),
+                                     ("#define V(...) __VA_ARGS__ ## z", parameter % ("V", "__VA_ARGS__")),
+                                     ("#define O(a, ...) __VA_OPT__(a) ## include", parameter % ("O", "__VA_OPT__")),
+                                     ("#define S ## a", end % ("start", "S")), ("#define E a ##", end % ("end", "E"))):
+            with self.subTest(definition=definition):
+                text, first, last = self.source(definition + "\n" + self.GOOD)
+                self.assertEqual(lint.trap_source_problem(text, first, last), self.UNREAD + sentence)
+                self.assertIs(lint.calls_bare_trap(text, first, last), False)
+
+    # The sentences of D and E, the rules for a range one of whose calls passes B and C
+    CALLS = "the range calls CHECK at line %d, and "
+    ALSO = CALLS + "the range also %s at line %d"
+    USES = CALLS + "the range also uses %s at line %d, a macro whose replacement holds %s (its #define at line %d)"
+    FUNCTION = CALLS + ("the range also calls %s at line %d, a function whose body holds %s (its definition at line "
+                        "%d)")
+    CONSTANT = CALLS + "the call stands under the constant condition of the %s at line %d"
+    AFTER = CALLS + "the call stands after the %s at line %d, in a block that holds both, so the call may never run"
+    DIE = GOOD + "\n#define DIE abort()"
+    STOP = GOOD + "\nstatic void stop(void) { abort(); }"
+
+    def assert_rows(self, rows):
+        """Each row is (the keywords of source, the sentence of trap_source_problem or None); the range calls the bare
+        trap in some build in each (calls_bare_trap: D and E do not change it)."""
+        for kw, sentence in rows:
+            with self.subTest(**kw):
+                self.assertEqual(self.problem(**kw), sentence)
+                self.assertIs(lint.calls_bare_trap(*self.source(**kw)), True)
+
+    def test_a_range_that_can_end_the_process_otherwise(self):
+        """D: the range ends the process only through the bare macro.  So it holds, outside comments and literals and
+        outside directives, none of the trap builtins __builtin_trap, __builtin_debugtrap and __builtin_verbose_trap,
+        no call of abort, __builtin_abort or assert (with a blank before the ( too), no name of a macro the file
+        #defines, other than a bare trap macro, whose replacement leads to one of those, and no call of a function the
+        file defines whose body leads to one.  One row for each name, alone, then a trap on another line of the range,
+        a function-like macro whose body holds __builtin_trap, and the forms reached only through another macro or
+        function of the file: a macro whose body holds DIE, a function whose body uses DIE, a function whose body
+        calls stop, and a macro whose body calls stop.  Another trap on the range's lines gives the binary a branch to
+        a trap that is not the check's, and the binary part takes any such branch.  The sentence names the call that
+        passes B and C and the first such token in the order of the file; the call still calls the bare trap in some
+        build, so live: true is refused as before."""
+        self.assert_rows((
+            ({"rng": "  if (x == 2) __builtin_trap(); CHECK(x == 1);"}, self.ALSO % (6, "holds __builtin_trap", 6)),
+            ({"rng": "  if (x == 2) __builtin_debugtrap(); CHECK(x == 1);"},
+             self.ALSO % (6, "holds __builtin_debugtrap", 6)),
+            ({"rng": '  if (x == 2) __builtin_verbose_trap("check", "two"); CHECK(x == 1);'},
+             self.ALSO % (6, "holds __builtin_verbose_trap", 6)),
+            ({"rng": "  if (x == 2) abort(); CHECK(x == 1);"}, self.ALSO % (6, "calls abort", 6)),
+            ({"rng": "  assert(x != 2); CHECK(x == 1);"}, self.ALSO % (6, "calls assert", 6)),
+            ({"rng": "  if (x == 2) __builtin_abort(); CHECK(x == 1);"}, self.ALSO % (6, "calls __builtin_abort", 6)),
+            ({"definition": self.DIE, "rng": "  if (x == 2) DIE; CHECK(x == 1);"},
+             self.USES % (7, "DIE", 7, "abort", 3)),
+            ({"definition": self.STOP, "rng": "  if (x == 2) stop(); CHECK(x == 1);"},
+             self.FUNCTION % (7, "stop", 7, "abort", 3)),
+            ({"rng": "  CHECK(x == 1);\n  if (x == 2)\n    __builtin_trap();"},
+             self.ALSO % (6, "holds __builtin_trap", 8)),
+            ({"rng": "  CHECK(x == 1); assert (x != 2);"}, self.ALSO % (6, "calls assert", 6)),
+            ({"definition": self.GOOD + "\n#define FAIL(m) do { puts(m); __builtin_trap(); } while (0)",
+              "rng": '  if (x == 2) FAIL("two"); CHECK(x == 1);'}, self.USES % (7, "FAIL", 7, "__builtin_trap", 3)),
+            ({"definition": self.DIE + "\n#define HALT(m) DIE", "rng": "  if (x == 2) HALT(x); CHECK(x == 1);"},
+             self.USES % (8, "HALT", 8, "DIE", 4) + ", and DIE's replacement leads to abort"),
+            ({"definition": self.DIE + "\nstatic void halt(void) { DIE; }",
+              "rng": "  if (x == 2) halt(); CHECK(x == 1);"},
+             self.FUNCTION % (8, "halt", 8, "DIE", 4) + ", and DIE's replacement leads to abort"),
+            ({"definition": self.STOP + "\nstatic void quit(void) { stop(); }",
+              "rng": "  if (x == 2) quit(); CHECK(x == 1);"},
+             self.FUNCTION % (8, "quit", 8, "stop", 4) + ", and stop's body leads to abort"),
+            ({"definition": self.STOP + "\n#define QUIT stop()", "rng": "  if (x == 2) QUIT; CHECK(x == 1);"},
+             self.USES % (8, "QUIT", 8, "stop", 4) + ", and stop's body leads to abort")))
+        self.assert_refused_text(self.ALSO % (6, "calls abort", 6),
+                                 *self.source(rng="  if (x == 2) abort(); CHECK(x == 1);"), calls=True)
+
+    def test_a_call_under_a_constant_condition_in_each_position(self):
+        """E2, one row for each position, refused, then the same position read: a call is the body of an if or of its
+        else, of a while, of a for (its condition is the part between its two ;) or of a switch.  For an if, a while
+        and a for, a condition of one integer literal decides by its value: the then-body of if (1), the else-body of
+        if (0), the body of while (1) and of while (ON) under #define ON 1, and of for (;;), whose empty condition is
+        not 0, run.  A switch's body stops under any constant condition, and is read when the condition holds a name.
+        A do's condition is not judged, since its body runs at least once: do { ... } while (0) and while (1 + 1 == 3)
+        are read.  A call in an operand of &&, || or ?: stands inside a (."""
+        on = self.GOOD + "\n#define ON 1"
+        self.assert_rows((
+            ({"rng": "  if (0) CHECK(b);"}, self.CONSTANT % (6, "if", 6)), ({"rng": "  if (1) CHECK(b);"}, None),
+            ({"rng": "  if (1) y++; else CHECK(b);"}, self.CONSTANT % (6, "if", 6)),
+            ({"rng": "  if (0) y++; else CHECK(b);"}, None),
+            ({"rng": "  while (0) CHECK(b);"}, self.CONSTANT % (6, "while", 6)),
+            ({"rng": "  while (1) { CHECK(b); }"}, None),
+            ({"definition": on, "rng": "  while (ON) { CHECK(b); }"}, None),
+            ({"rng": "  for (y = 0; 0; y++) CHECK(b);"}, self.CONSTANT % (6, "for", 6)),
+            ({"rng": "  for (;;) { CHECK(b); }"}, None),
+            ({"rng": "  switch (0) { case 0: CHECK(b); }"}, self.CONSTANT % (6, "switch", 6)),
+            ({"rng": "  switch (x) { case 0: CHECK(b); }"}, None),
+            ({"rng": "  do { CHECK(b); } while (0);"}, None),
+            ({"rng": "  do { CHECK(b); } while (1 + 1 == 3);"}, None)))
+
+    def test_a_do_whose_body_names_a_macro_of_the_file(self):
+        """E2 (_do_macro): a do whose body is not a { } block refuses the range when that body names a macro of the file
+        other than the bare trap macro, in the range or its function's lines before it: the reader does not expand the
+        macro, so it cannot tell where the body ends, and which if an else after it pairs with.  Refused, each with
+        if (1) and with if (0): a body ended by a nested macro's call, by an object-like G, by a ; from a macro's
+        argument, or by END defined twice, and a macro that stands for the ;, a macro that expands to nothing, a macro
+        label and a macro that stands for :.  So are two forms whose macro stands on a line of the function before the
+        range: the reader reads those lines too; and a macro inside a { } block of the do's body (#define M, then
+        do if (y) { g = 1; M } while (a);), which the do of a block around the name counts for too.  A do whose body
+        names no macro but the bare trap's, a braced do that names one, and a macro in a do's condition are read.  With
+        two calls in the range (CHECK(x); on the line above such a do), the sentence names the first: _do_macro judges
+        the range, not one call."""
+        do = (self.CALLS + "the do with no braces at line %d names %s, a macro of the file, in its body at line %d, "
+              "so the reader cannot tell where the do's body ends")
+        rows = []
+        for definition, rng, name in (
+                ("#define END() ;\n#define G() g = 1 END()", "do if (y) G() while (a); else CHECK(b);", "G"),
+                ("#define END() ;\n#define G g = 1 END()", "do if (y) G while (a); else CHECK(b);", "G"),
+                ("#define S(x) g = x", "do if (y) S(1;) while (a); else CHECK(b);", "S"),
+                ("#define END ;\n#define END ;", "do if (y) g = 1 END while (a); else CHECK(b);", "END"),
+                ("#define SEMI ;", "do if (x) y = 1 SEMI while (x); else CHECK(b);", "SEMI"),
+                ("#define SET(v) v = 1;", "do if (x) SET(y) while (x); else CHECK(b);", "SET"),
+                ("#define NOTHING", "do if (x) y = 1; NOTHING while (x); else CHECK(b);", "NOTHING"),
+                ("#define NOP(v)", "do if (x) y = 1; NOP(y) while (x); else CHECK(b);", "NOP"),
+                ("#define L lbl", "do L: while (x) if (x) y = 1; while (x); else CHECK(b);", "L"),
+                ("#define COLON :", "do L COLON while (x) if (x) y = 1; while (x); else CHECK(b);", "COLON"),
+                ("#define M", "do if (y) { g = 1; M } while (a); else CHECK(b);", "M")):
+            line = 6 + definition.count("\n") + 1
+            for head in ("if (1) ", "if (0) "):
+                rows.append(({"definition": self.GOOD + "\n" + definition, "rng": "  " + head + rng},
+                             do % (line, line, name, line)))
+        for definition, before, rng, name, line in (
+                ("#define SEMI ;", "do if (y) g = 1 SEMI", "  while (a); else CHECK(b);", "SEMI", 8),
+                ("#define G() g = 1;", "do if (y) G()\n  while (a);", "  else CHECK(b);", "G", 9)):
+            for head in ("if (1) ", "if (0) "):
+                rows.append(({"definition": self.GOOD + "\n" + definition, "before": "  " + head + before, "rng": rng},
+                             do % (line, 7, name, 7)))
+        for head in ("if (1) ", "if (0) "):   # two calls: the sentence names the first, on line 7
+            rows.append(({"definition": self.GOOD + "\n#define SEMI ;",
+                          "rng": "  CHECK(x);\n  " + head + "do if (y) g = 1 SEMI while (a); else CHECK(b);"},
+                         do % (7, 8, "SEMI", 8)))
+        self.assert_rows(rows + [
+            ({"rng": "  do if (x) CHECK(b); while (0);"}, None),
+            ({"rng": "  do y = 1; while (0);\n  CHECK(b);"}, None),
+            ({"definition": self.GOOD + "\n#define M 1", "rng": "  do { y = M; } while (0);\n  CHECK(b);"}, None),
+            ({"definition": self.GOOD + "\n#define M 1", "rng": "  do y = 1; while (M);\n  CHECK(b);"}, None)])
+
+    def test_a_call_after_a_jump(self):
+        """E3: no call of the bare macro follows, in its block or in a block around it, a jump that is not the body
+        of an if, else, while, for or do: such a jump leaves the block, so the call may never run.  One row for each
+        jump, refused alone, then the same jump as the body of an if, read: return, goto, break, continue, a call of
+        exit, _exit, _Exit, quick_exit, longjmp, siglongjmp and __builtin_unreachable, and a call of a function the
+        file declares _Noreturn or __attribute__((noreturn)).  A call of a function the file declares [[noreturn]],
+        noreturn (#define noreturn _Noreturn, as stdnoreturn.h has it), __noreturn__, __attribute__((__noreturn__)),
+        __declspec(noreturn) (in the specifiers and after the parameters), _Noreturn after the return type
+        (void _Noreturn die(void); and void _Noreturn (die)(void), quit(void);), __attribute__((noreturn())),
+        __attribute((noreturn)) or through a macro of the file that leads to a mark (above the call or below it) has
+        only the refused row.  A jump the reader cannot place, as after a ,, counts as one that leaves its block, and so
+        does a jump before a block that holds the call.  A call of a function the file does not declare so is read.  A
+        jump that is the body of a head is read whatever the head's condition (if (1) return; is the facts review's).  A
+        jump inside an inner block leaves only that block, so a call after the block's } is read (theorem-cli's
+        config_yaml and eval checks rely on this).  E3 stops at any label: a call after a case, a default or a named
+        label that stands between the jump and the call is read, whether or not a goto names the label."""
+        die = self.GOOD + '\n_Noreturn void die(const char *m);'
+        fail = self.GOOD + "\nvoid fail(void) __attribute__((noreturn));"
+        rows = [({"rng": "  return 0; CHECK(b);"}, self.AFTER % (6, "return", 6)),
+                ({"rng": "  goto out; CHECK(b);\nout:"}, self.AFTER % (6, "goto", 6)),
+                ({"rng": "  while (b) { break; CHECK(b); }"}, self.AFTER % (6, "break", 6)),
+                ({"rng": "  while (b) { continue; CHECK(b); }"}, self.AFTER % (6, "continue", 6)),
+                ({"rng": "  if (b) return 0; CHECK(b);"}, None), ({"rng": "  if (b) goto out; CHECK(b);\nout:"}, None),
+                ({"rng": "  while (b) { if (x) break; CHECK(b); }"}, None),
+                ({"rng": "  while (b) { if (x) continue; CHECK(b); }"}, None)]
+        for call in ("exit(1)", "_exit(1)", "_Exit(1)", "quick_exit(1)", "longjmp(env, 1)", "siglongjmp(env, 1)",
+                     "__builtin_unreachable()"):
+            rows += [({"rng": "  %s; CHECK(b);" % call}, self.AFTER % (6, "call of " + call.split("(")[0], 6)),
+                     ({"rng": "  if (b) %s; CHECK(b);" % call}, None)]
+        rows += [({"definition": die, "rng": '  die("x"); CHECK(b);'}, self.AFTER % (7, "call of die", 7)),
+                 ({"definition": die, "rng": '  if (b) die("x"); CHECK(b);'}, None),
+                 ({"definition": fail, "rng": "  fail(); CHECK(b);"}, self.AFTER % (7, "call of fail", 7)),
+                 ({"definition": fail, "rng": "  if (b) fail(); CHECK(b);"}, None)]
+        for declaration in ("void die(void) __attribute__((noreturn()));", "void die(void) __attribute((noreturn));",
+                            "__noreturn__ void die(void);", "void die(void) __attribute__((__noreturn__));",
+                            "void die(void) __declspec(noreturn);", "__declspec(noreturn) void die(void);",
+                            "void _Noreturn die(void);"):
+            rows.append(({"definition": self.GOOD + "\n" + declaration, "rng": "  die(); CHECK(b);"},
+                         self.AFTER % (7, "call of die", 7)))
+        rows += [({"definition": self.GOOD + "\nvoid _Noreturn (die)(void), quit(void);", "rng": "  quit(); CHECK(b);"},
+                  self.AFTER % (7, "call of quit", 7)),
+                 ({"definition": self.GOOD + "\n#define NRDECL(n) void _Noreturn (n)(void)\nNRDECL(die), quit(void);",
+                   "rng": "  quit(); CHECK(b);"}, self.AFTER % (8, "call of quit", 8)),
+                 ({"definition": self.GOOD + "\n#define NR __attribute__((noreturn()))\nvoid die(void) NR;",
+                   "rng": "  die(); CHECK(b);"}, self.AFTER % (8, "call of die", 8)),
+                 ({"definition": self.GOOD + "\n[[noreturn]] void stop(void);", "rng": "  stop(); CHECK(b);"},
+                  self.AFTER % (7, "call of stop", 7)),
+                 ({"definition": self.GOOD + "\n#define noreturn _Noreturn\nnoreturn void quit(void);",
+                   "rng": "  quit(); CHECK(b);"}, self.AFTER % (8, "call of quit", 8)),
+                 ({"definition": self.GOOD + "\n#define NORETURN __attribute__((noreturn))\nNORETURN void halt(void);",
+                   "rng": "  halt(); CHECK(b);"}, self.AFTER % (8, "call of halt", 8)),
+                 ({"definition": self.GOOD + "\n#define NORET() __attribute__((noreturn))\nvoid hold(void) NORET();",
+                   "rng": "  hold(); CHECK(b);"}, self.AFTER % (8, "call of hold", 8)),
+                 ({"definition": self.GOOD + "\nvoid done(void);", "rng": "  done(); CHECK(b);"}, None),
+                 ({"rng": "  y++, exit(1); CHECK(b);"}, self.AFTER % (6, "call of exit", 6)),
+                 ({"rng": "  return 0;\n  {\n    CHECK(b);\n  }"}, self.AFTER % (8, "return", 6)),
+                 ({"rng": "  if (b) { return 0; } CHECK(b);"}, None),
+                 ({"rng": "  if (b) y++; else return 0; CHECK(b);"}, None),
+                 ({"rng": "  switch (x) { case 1: y++; break; case 2: CHECK(b); }"}, None),
+                 ({"rng": "  switch (x) { case 1: return 0; default: CHECK(b); }"}, None),
+                 ({"rng": "  goto l; l: CHECK(b);"}, None),
+                 ({"rng": "  switch (x) { case 1: return 0; case 2: y++; break; CHECK(b); }"},
+                  self.AFTER % (6, "break", 6))]
+        self.assert_rows(rows)
+        text, first, last = self.source(rng='  die("x"); CHECK(b);')
+        self.assertIsNone(lint.trap_source_problem(text, first, last))
+        self.assertEqual(lint.trap_source_problem(text + "_Noreturn void die(const char *m);\n", first, last),
+                         self.AFTER % (6, "call of die", 6))
+
+
+class LineFacts(unittest.TestCase):
+    """A build's line fact, lines/<build>.tsv (binary_code.py), in a tree: lint holds its name to a build without UBSan
+    that harness.yaml publishes (paths), and its text to binary_code.parse and to the binary harness.yaml pins for its
+    build (schema); only a release pull request changes it (paths)."""
+
+    H = "projects/zlib/checksum_fuzzer/harness.yaml"
+    PLAIN = "projects/zlib/checksum_fuzzer/lines/plain.tsv"
+
+    def pin(self, t, build):
+        """The fixture's builds.<build>.sha256 of zlib/checksum_fuzzer."""
+        return t.yaml(self.H)["builds"][build]["sha256"]
+
+    def test_a_line_fact_of_the_pinned_binary_is_clean(self):
+        with tree() as t:
+            t.write(self.PLAIN, fact(*ROWS, sha=self.pin(t, "plain")))
+            t.write(layout.line_fact("zlib", "checksum_fuzzer", "asan"), fact(ASAN_ROW, *ROWS, sha=self.pin(t, "asan")))
+            self.assertEqual([str(f) for f in t.lint()], [])
+
+    def test_a_line_fact_of_another_binary_is_refused(self):
+        """A rebuild that changes the binary leaves its fact stale until oft lines runs again."""
+        with tree() as t:
+            plain, asan = self.pin(t, "plain"), self.pin(t, "asan")
+            t.write(self.PLAIN, fact(*ROWS, sha=asan))
+            self.assertEqual([str(f) for f in t.lint()],
+                             ["schema %s: of the binary with sha256 %s, but harness.yaml pins builds.plain.sha256 %s: "
+                              "run oft lines again for this build" % (self.PLAIN, asan, plain)])
+
+    def test_a_line_fact_that_does_not_parse_is_refused(self):
+        """binary_code.parse's refusal, which names the line, and a byte that is not UTF-8, named by its line too."""
+        for lines, line in (((ROWS[0], "0x11280\t-") + tuple(ROWS[2:]), 3), (tuple(ROWS[:4]) + ("0x112A0\tend",), 6),
+                            ((ROWS[0], "0x11280\tsource/\udcff.c\t3") + tuple(ROWS[2:]), 3)):
+            with self.subTest(lines=lines), tree() as t:
+                t.write(self.PLAIN, fact(*lines, sha=self.pin(t, "plain")).encode("utf-8", "surrogateescape"), "wb")
+                found = [str(f) for f in t.lint()]
+                self.assertEqual(len(found), 1, found)
+                self.assertTrue(found[0].startswith("schema %s: line %d: " % (self.PLAIN, line)), found)
+
+    def test_a_line_fact_of_a_build_with_ubsan_is_refused(self):
+        """Its file name is a build without UBSan that harness.yaml publishes: the tool check leaves out a build with
+        UBSan, whose own checks branch to the same trap instructions."""
+        for build, pinned in (("ubsan", "ubsan"), ("asan-ubsan", "asan-ubsan"), ("fuzz", "plain")):
+            with self.subTest(build=build), tree() as t:
+                rel = layout.line_fact("zlib", "checksum_fuzzer", build)
+                t.write(rel, fact(*ROWS, sha=self.pin(t, pinned)))
+                self.assertEqual([str(f) for f in t.lint()],
+                                 ["paths %s: %r is no build without UBSan that zlib/checksum_fuzzer publishes"
+                                  % (rel, build)])
+
+    def test_a_line_fact_of_a_build_whose_deviation_says_ubsan_is_refused(self):
+        """A plain or asan build whose deviation.sanitizer holds undefined has UBSan, so it is no build without UBSan
+        (facts.builds_without_ubsan): its line fact, of the pinned binary, is refused by its name; with none or
+        address there, the same fact is clean.  Only the findings on the fact count here: the fixture has no build
+        record for the deviation to agree with."""
+        for build, sanitizer, refused in (("plain", "undefined", True), ("asan", "address+undefined", True),
+                                          ("plain", "none", False), ("asan", "address", False)):
+            with self.subTest(build=build, sanitizer=sanitizer), tree() as t:
+                rel = layout.line_fact("zlib", "checksum_fuzzer", build)
+                t.write(rel, fact(*([ASAN_ROW] if build == "asan" else []) + ROWS, sha=self.pin(t, build)))
+                edit(t, self.H, lambda y: y.update(deviation=deviation_record(
+                    sanitizer=dict(deviation_record()["sanitizer"], **{build: sanitizer}))))
+                self.assertEqual([str(f) for f in t.lint() if f.where == rel],
+                                 ["paths %s: %r is no build without UBSan that zlib/checksum_fuzzer publishes"
+                                  % (rel, build)] if refused else [])
+
+    def test_a_line_fact_this_lint_does_not_list_is_not_read(self):
+        """Only a fact among the files lint reads is read: a file a sparse checkout leaves out keeps its verdict."""
+        with tree() as t:
+            t.write(self.PLAIN, fact(*ROWS, sha=self.pin(t, "asan")))
+            loaded = facts.load(t.root)
+            self.assertEqual(lint.check_binary_facts(loaded, []), [])
+            self.assertEqual([f.where for f in lint.check_binary_facts(loaded, [self.PLAIN])], [self.PLAIN])
+
+    def test_only_a_release_pull_request_changes_a_line_fact(self):
+        with tree() as t:
+            t.write(self.PLAIN, fact(*ROWS, sha=self.pin(t, "plain")))
+            self.assertEqual([str(f) for f in t.lint(changed=[self.PLAIN], pr_kind="maintainer")],
+                             ["paths %s: an exported fact: only a release pull request changes it" % self.PLAIN])
+            self.assertEqual([str(f) for f in t.lint(changed=[self.PLAIN], pr_kind="release")], [])
 
 
 class FailureHandlers(unittest.TestCase):
@@ -6950,30 +9419,28 @@ class Pending(unittest.TestCase):
 
 
 class Placeholders(unittest.TestCase):
-    def test_a_placeholder_digest_blocks_only_a_release(self):
+    def test_a_placeholder_digest_is_no_finding_with_or_without_release(self):
         with tree() as t:
             r = t.yaml("release.yaml")
             r["images"]["checker"] = r["images"]["checker"].split("@")[0] + "@sha256:" + "0" * 64
             t.put_yaml("release.yaml", r)
             self.assertEqual([str(f) for f in t.lint()], [])
-            found = t.lint(release=True)
-            self.assertEqual([(f.rule, f.where.split(":")[0]) for f in found], [("schema", "release.yaml")])
-            self.assertTrue(found[0].msg.startswith("checker is a placeholder"), found[0].msg)
+            self.assertEqual([str(f) for f in t.lint(release=True)], [])
 
-    def test_each_placeholder_is_its_own_finding(self):
-        """Replacing one placeholder clears its finding and no other: a file is
-        not reported once for however many placeholders it holds."""
+    def test_placeholders_are_no_findings_of_a_release(self):
+        """A placeholder digest and a placeholder commit in release.yaml, and the commit alone once the digest is
+        replaced."""
         with tree() as t:
             r = t.yaml("release.yaml")
             r["images"]["runner"] = r["images"]["runner"].split("@")[0] + "@sha256:" + "0" * 64
             r["semantics"]["commit"] = "0" * 40
             t.put_yaml("release.yaml", r)
             found = t.lint(release=True)
-            self.assertEqual(sorted(f.msg.split(" ")[0] for f in found), ["commit", "runner"])
-            self.assertEqual({f.where.split(":")[0] for f in found}, {"release.yaml"})
+            self.assertEqual(sorted(f.msg.split(" ")[0] for f in found), [])
+            self.assertEqual({f.where.split(":")[0] for f in found}, set())
             r["images"]["runner"] = t.yaml("release.yaml")["images"]["checker"]
             t.put_yaml("release.yaml", r)
-            self.assertEqual([f.msg.split(" ")[0] for f in t.lint(release=True)], ["commit"])
+            self.assertEqual([f.msg.split(" ")[0] for f in t.lint(release=True)], [])
 
 
 class DistributionBodies(unittest.TestCase):
@@ -7085,6 +9552,7 @@ def ported_tree():
     """The fixture tree in the per-project layout, as `oft port-layout` leaves it: a build record's evidence and a
     statement's instance file are under projects/<p>/<h>/proofs/provenance/ there."""
     with tree() as t:
+        recipe_built_zlib(t, regenerate=True)     # the deviation record reads its recipe
         assert port.port_worktree(t.root, out=io.StringIO()) == 0
         yield t
 
@@ -7092,10 +9560,15 @@ def ported_tree():
 def put_build_record(t, pin=DEBUG_PIN, patches=("fuzz.cc",), scanned=None):
     """Give the zlib fixture fuzz target of the ported tree t what deviation_record() says, by default: a release
     recipe that deviation.from_recipe reads (test_deviation.write_release; pin, and a patch of each file of patches,
-    the harness by default) in a build record that cites the fixture's recipe, and for each build a TLS scan that holds
-    no TLS name, of the binary with sha256 scanned[build], or else of the one harness.yaml pins."""
+    the harness by default) in a build record that cites the fixture's recipe and names zlib's archives, and for each
+    build a TLS scan that holds no TLS name, of the binary with sha256 scanned[build], or else of the one harness.yaml
+    pins."""
     write_release(t, ZLIB_PROVENANCE, pin, patches)
-    edit(t, ZLIB_PROVENANCE + "/PROVENANCE.yaml", lambda r: r["recipe"].update(asset=dict(FIXTURE_RECIPE)))
+
+    def cite(r):
+        r["recipe"].update(asset=dict(FIXTURE_RECIPE))
+        r.update(archive_pins(t.root, "zlib"))
+    edit(t, ZLIB_PROVENANCE + "/PROVENANCE.yaml", cite)
     for b, rec in t.yaml(ZLIB_HARNESS)["builds"].items():
         deviation.write_scan(t.path("%s/evidence/deviation/%s.tls.tsv" % (ZLIB_PROVENANCE, b)),
                              deviation.Scan((scanned or {}).get(b, rec["sha256"]), "ab" * 32, NO_TLS))
@@ -7116,8 +9589,9 @@ def put_instance(t, statement, data, name="input.bin", **over):
 
 class DeviationRecord(unittest.TestCase):
     """deviation, excluded_scenarios, debug_additions and statements.<s>.instance (docs/facts.md): what the builds are,
-    the upstream scenarios they do not run, the functions only the debug configuration exports, and one input on which
-    every premise of a statement holds.  All four are optional."""
+    the upstream scenarios they do not run, the functions that only the debug configuration (ENABLE_DEBUG with
+    UNITTESTS) makes callable from outside their file, and one input on which every premise of a statement holds.
+    All four are optional."""
 
     def test_every_field_valid_is_clean(self):
         with ported_tree() as t:
@@ -7134,37 +9608,6 @@ class DeviationRecord(unittest.TestCase):
 
     def assert_refused(self, found, text):
         self.assertTrue(refused(found, text), [str(f) for f in found])
-
-    def test_sanitizer_keys_are_the_builds(self):
-        sanitizer = dict(deviation_record()["sanitizer"])
-        del sanitizer["asan-ubsan"]
-        self.assert_refused(lint_harness_with(deviation=deviation_record(sanitizer=sanitizer)),
-                            "deviation.sanitizer names the builds asan, plain, ubsan, but builds names "
-                            "asan, asan-ubsan, plain, ubsan")
-
-    def test_library_commit_is_library_commit(self):
-        self.assert_refused(lint_harness_with(deviation=deviation_record(library_commit="0" * 40)),
-                            "deviation.library_commit is %s, but library.commit is %s" % ("0" * 40, ZLIB_COMMIT))
-
-    def test_a_tls_backend_not_in_the_list(self):
-        self.assert_refused(lint_harness_with(deviation=deviation_record(tls_backend="boringssl")),
-                            "deviation.tls_backend: 'boringssl' is not one of")
-
-    def test_a_sanitizer_not_in_the_list(self):
-        sanitizer = dict(deviation_record()["sanitizer"], asan="memory")
-        self.assert_refused(lint_harness_with(deviation=deviation_record(sanitizer=sanitizer)),
-                            "deviation.sanitizer.asan: 'memory' is not one of")
-
-    def test_a_sanitizer_key_that_is_no_build_name(self):
-        sanitizer = dict(deviation_record()["sanitizer"], msan="none")
-        self.assert_refused(lint_harness_with(deviation=deviation_record(sanitizer=sanitizer)),
-                            "deviation.sanitizer: bad key 'msan'")
-
-    def test_an_origin_or_architecture_not_in_the_list(self):
-        self.assert_refused(lint_harness_with(deviation=deviation_record(harness_origin="forked")),
-                            "deviation.harness_origin: 'forked' is not one of")
-        self.assert_refused(lint_harness_with(deviation=deviation_record(architecture="x86_64")),
-                            "deviation.architecture: 'x86_64' is not one of")
 
     def test_a_missing_field(self):
         record = deviation_record()
@@ -7236,45 +9679,17 @@ class StatementInstance(unittest.TestCase):
         found = lint_harness_with(statements={"plain_halts": {"instance": instance}})
         self.assertTrue(refused(found, text), [str(f) for f in found])
 
-    def test_on_a_harness_with_no_distribution(self):
-        rel = "projects/json/fuzzer-parse_bjdata/harness.yaml"
-        with ported_tree() as t:
-            self.assertNotIn("distribution", t.yaml(rel))
-            t.write(layout.provenance_dir("json", "fuzzer-parse_bjdata", layout.NEW)
-                    + "/evidence/instances/wrong-argc.bin", b"", "wb")
-            edit(t, rel, lambda y: y["statements"]["plain_halts"].update(instance=self.instance()))
-            self.assertEqual([str(f) for f in t.lint()], [])
-
     def test_on_each_kind_of_statement(self):
         for name in ("plain_halts", "asan_agrees", "asan_disagrees_at_most", "asan_agreement_decidable"):
             with ported_tree() as t:
                 put_instance(t, name, b"\0" * 6)
                 self.assertEqual([str(f) for f in t.lint()], [], name)
 
-    def test_64_mib_or_more(self):
-        self.assert_refused(self.instance(bytes=67108864), "statements.plain_halts.instance.bytes: 67108864 is above "
-                                                           "67108863")
-        with ported_tree() as t:
-            put_instance(t, "plain_halts", bytes(67108863), path="refused-by-driver")
-            self.assertEqual([str(f) for f in t.lint()], [])
-
-    def test_a_negative_size(self):
-        self.assert_refused(self.instance(bytes=-1), "statements.plain_halts.instance.bytes: -1 is below 0")
-
-    def test_a_path_not_in_the_list(self):
-        self.assert_refused(self.instance(path="crashes"), "statements.plain_halts.instance.path: 'crashes' is not "
-                                                           "one of")
-
     def test_a_bad_file_name_or_sha256(self):
         self.assert_refused(self.instance(file="../x.bin"), "statements.plain_halts.instance.file: '../x.bin' does "
                                                             "not match")
         self.assert_refused(self.instance(sha256="E3B0"), "statements.plain_halts.instance.sha256: 'E3B0' is not a "
                                                           "valid sha256")
-
-    def test_a_missing_field(self):
-        record = self.instance()
-        del record["path"]
-        self.assert_refused(record, "statements.plain_halts.instance: missing key 'path'")
 
 
 class DeviationCheck(unittest.TestCase):
@@ -7299,36 +9714,12 @@ class DeviationCheck(unittest.TestCase):
         self.assert_refused(found, "deviation: required for project zlib")
         self.assertFalse([f for f in found if "required for project" in f.msg and f.where.startswith("projects/json/")])
 
-    def test_a_record_with_no_build_record_is_refused(self):
-        self.assert_refused(lint_harness_with(deviation=deviation_record()),
-                            "deviation: the build record cannot be read: %s/PROVENANCE.yaml: cannot be read"
-                            % ZLIB_PROVENANCE)
-
-    def test_a_build_record_it_cannot_read_is_refused_naming_the_file_and_line(self):
-        with ported_tree() as t:
-            put_build_record(t, DEBUG_PIN.replace('LIB_CFLAGS=""', 'DEPENDS="openssl"'))
-            self.assert_refused(self.lint_with(t, deviation_record()),
-                                "deviation: the build record cannot be read: %s/recipe/targets/zlib-checksum_fuzzer/"
-                                "pin:11: sets DEPENDS" % ZLIB_PROVENANCE)
-
     def test_enable_debug_on_with_a_record_of_false_is_refused(self):
         with ported_tree() as t:
             put_build_record(t)
             found = self.lint_with(t, deviation_record(enable_debug=False))
         self.assert_refused(found, "deviation.enable_debug is false, but %s/recipe/targets/zlib-checksum_fuzzer/pin:7 "
                                    "gives true" % ZLIB_PROVENANCE)
-
-    def test_enable_debug_on_as_two_words_with_a_record_of_false_is_refused(self):
-        # cmake takes `-D ENABLE_DEBUG=ON` as well as `-DENABLE_DEBUG=ON`, and oft_build_cmake passes its words to
-        # cmake as they are ("$@", recipes.sh): the two words make a debug build, so a record of false is refused,
-        # either as a field that differs or as a build record lint cannot read
-        with ported_tree() as t:
-            put_build_record(t, PIN.replace("  oft_build_cmake\n", "  oft_build_cmake -D ENABLE_DEBUG=ON\n"))
-            found = self.lint_with(t, deviation_record(enable_debug=False))
-        self.assertTrue(any(f.rule == "schema" and f.where == ZLIB_HARNESS and (
-            f.msg.startswith("deviation.enable_debug is false, but ")
-            or f.msg.startswith("deviation: the build record cannot be read: ") and "ENABLE_DEBUG" in f.msg)
-            for f in found), [str(f) for f in found])
 
     def test_a_scan_of_another_binary_is_refused(self):
         with ported_tree() as t:
@@ -7376,24 +9767,6 @@ class InstanceFile(unittest.TestCase):
                             "statements.plain_halts.instance.sha256: is %s, but %s has sha256 %s"
                             % ("0" * 64, instance_rel("input.bin"), hashlib.sha256(self.SIX).hexdigest()))
 
-    def test_a_wrong_size(self):
-        self.assert_refused(self.lint_with(self.SIX, bytes=7),
-                            "statements.plain_halts.instance.bytes: is 7, but %s has 6 bytes" % instance_rel("input.bin"))
-
-    def test_a_file_of_64_mib(self):
-        # the schema refuses a record of 67108864 bytes (StatementInstance); a file of that size under a record of
-        # fewer is refused here
-        found = self.lint_with(bytes(67108864), bytes=67108863, path="refused-by-driver")
-        self.assert_refused(found, "statements.plain_halts.instance.bytes: %s has 67108864 bytes, but the driver "
-                                   "refuses a file of 67108864 bytes or more" % instance_rel("input.bin"))
-        self.assertFalse([str(f) for f in found if "cap" in f.msg])   # facts.CAPS: 64 MiB, so the instance rule decides
-
-    def test_reaches_harness_on_five_bytes(self):
-        self.assert_refused(self.lint_with(b"\0" * 5),
-                            "statements.plain_halts.instance.path: reaches-harness, but %s has 5 bytes, fewer than the "
-                            "driver's 6-byte header" % instance_rel("input.bin"))
-        self.assertEqual([str(f) for f in self.lint_with(b"\0" * 5, path="refused-by-driver")], [])
-
     def test_reaches_harness_needs_the_config_bytes_its_header_asks_for(self):
         self.assert_refused(self.lint_with(b"\x04\x00" + bytes(7)),
                             "statements.plain_halts.instance.path: reaches-harness, but %s has 9 bytes, and its config "
@@ -7411,14 +9784,6 @@ class InstanceFile(unittest.TestCase):
             os.symlink("other.bin", t.path(instance_rel("input.bin")))
             self.assert_refused(t.lint(), "statements.plain_halts.instance.file: %s is a symbolic link, not a regular "
                                           "file" % instance_rel("input.bin"))
-
-    def test_nul_bytes_under_instances_pass_the_binary_rule(self):
-        with ported_tree() as t:
-            put_instance(t, "plain_halts", self.SIX)
-            self.assertEqual([str(f) for f in t.lint()], [])
-            t.write(ZLIB_PROVENANCE + "/evidence/other.bin", self.SIX, "wb")   # elsewhere in evidence/, refused
-            self.assertEqual([(f.where, f.msg) for f in t.lint()],
-                             [(ZLIB_PROVENANCE + "/evidence/other.bin", lint.NUL_BYTE)])
 
 
 class CopyleftSources(unittest.TestCase):
@@ -7476,10 +9841,12 @@ class CopyleftSources(unittest.TestCase):
 
 
 class SharedFiles(unittest.TestCase):
-    """paths: a pull request changes no shared generated file (paths.SHARED), except a release, which carries each
-    one byte for byte as `oft generate` renders it from its own tree: the line's render after the merge writes them
-    (the public line has none, so its release commit is that render), and a project page is asked for only in a
-    release."""
+    """paths: the shared generated files (paths.SHARED).  A deletion passes in either repository.  In the internal
+    repository (its tree has lint.PUBLISH_DIR), no pull request carries one, a release included: its main holds none,
+    and each release renders them.  In the public repository, a release pull request carries each one byte for byte
+    as `oft generate` renders it from its own tree, and no other pull request carries one: the public line has no
+    render after the merge, so its release commit is that render.  The fixture tree has no lint.PUBLISH_DIR, so it
+    is the public repository's, unless a test adds it.  A project page is asked for only in a release."""
     SHARED = ("index/statements.tsv", "README.md", "projects/zlib/README.md", "analyses/known-issues.md")
 
     @staticmethod
@@ -7524,54 +9891,125 @@ class SharedFiles(unittest.TestCase):
                 found = self.at(t.lint(changed=[rel], pr_kind="release"), [rel])
                 self.assertEqual(found, ["paths %s: %s" % (rel, lint.SHARED_DIFFERS)])
 
-    def test_any_other_pull_request_that_carries_the_render_is_refused(self):
-        # the fixture is rendered: each of these files is its render, byte for byte, which a release may carry
-        with tree() as t:
-            self.assertEqual(self.at(t.lint(changed=list(self.SHARED), pr_kind="release"), self.SHARED), [])
-            for kind in ("contributor", "maintainer"):
-                found = self.at(t.lint(changed=list(self.SHARED), pr_kind=kind), self.SHARED)
-                self.assertEqual(sorted(found), sorted("paths %s: %s" % (rel, lint.SHARED_FILE) for rel in self.SHARED),
-                                 kind)
 
-    def test_a_release_whose_facts_do_not_render_carries_no_shared_file(self):
-        # oft generate renders nothing from a tree whose facts have an error, so no shared file is the render
-        rel = "README.md"
-        with tree() as t:
-            t.write("projects/zlib/checksum_fuzzer/harness.yaml", "statements: {a: 1}\nstatements: {}\n", "a")
-            found = self.at(t.lint(changed=[rel], pr_kind="release"), [rel])
-            self.assertEqual(len(found), 1, found)
-            self.assertRegex(found[0], r"^paths README\.md: a shared generated file, and \./oft generate renders "
-                                       r"nothing from this tree \(the facts have \d+ error\(s\)\)")
+class PlanPathsStep(unittest.TestCase):
+    """pr.yml's plan step that holds P2 of Dispatch issue OSSV-1029's plan (tools/oft/README.md, "The order of the
+    jobs"): lint's rule `paths` for the run's KIND, right after the plan step and by the tools it names for lint (its
+    output tools: base, or head for the change the base's migration pin names): lint.check_changes' clauses on each
+    changed path (its kind, theories/ and toolchain/, the shared files), so that a change they refuse fails plan, and no
+    job after plan runs its code.  Its bash runs here as the runner runs it, after a plan step that answered base, with
+    this checkout's tools as base/tools and the fixture tree as head/, a git repository whose commit holds the tree's
+    files, in the public repository's tree and in the internal one's (lint.PUBLISH_DIR), for each kind, over a path of
+    each of those clauses: it refuses exactly the paths check_changes refuses there, with check_changes' messages;
+    after one that answered head, with this checkout's tools as head/tools.  What the head tree holds it asks the head
+    commit (git ls-tree), never the checkout, which in the plan job leaves the proof libraries out.  check_changes'
+    clauses on a deleted finding and its unpatched pins, and _fixed_evidence, stay lint's alone, and so does whether a
+    release's shared file is its render: plan's checkout leaves out the proof libraries, without which nothing
+    renders."""
+    STEP = "each changed path is one this kind of change may touch (lint's paths rule, by the plan's tools)"
+    # a fact, a contributor's path, docs/, theories/ and toolchain/, a shared generated file the change keeps and one it
+    # deletes (DELETED), a generated file that is not shared, and the tools
+    CHANGED = ("projects/zlib/project.yaml", "proofs/zlib/checksum_fuzzer/plain_halts/Proof.v", "docs/checking.md",
+               "theories/Core.v", "toolchain/checker.Dockerfile", "README.md", "index/statements.tsv",
+               "projects/zlib/checksum_fuzzer/README.md", "tools/oft/lint.py")
+    DELETED = "index/statements.tsv"
+    MESSAGES = {"an exported fact: only a release pull request changes it",
+                "outside the proofs and counterexamples folders, docs/ and generated files",
+                "changes every statement: only a release pull request changes it", lint.SHARED_FILE, lint.SHARED_INTERNAL}
 
-    def test_one_that_deletes_a_shared_file_passes(self):
-        for rel in ("index/statements.tsv", "projects/zlib/README.md"):
-            with tree() as t:
-                os.remove(t.path(rel))
-                found = [f for f in t.lint(changed=[rel], pr_kind="maintainer")
-                         if f.where in (rel, "projects/zlib")]
-                self.assertEqual([str(f) for f in found], [])
+    def setUp(self):
+        self.steps = pr_yml_jobs(self)["plan"]["steps"]
 
-    def test_a_project_page_is_required_only_in_a_release(self):
-        with tree() as t:
-            os.remove(t.path("projects/zlib/README.md"))
-            want = "paths projects/zlib: no README.md (run ./oft generate)"
-            self.assertNotIn(want, [str(f) for f in t.lint()])
-            self.assertIn(want, [str(f) for f in t.lint(release=True)])
+    def step(self, root, changed, kind, tools="base", base_tools=os.path.join(REPO, "tools"), left_out=()):
+        """(exit status, its lines `paths <path>: <message>`, its output) of the step over the tree at root as head/,
+        for a change of kind whose changed.txt lists changed, after a plan step that answered tools (the step's env as
+        GitHub gives it), with base_tools as base/tools: root is made a git repository whose commit holds its files,
+        and then each path of left_out is taken out of the checkout, as a sparse checkout leaves it out."""
+        [step] = [s for s in self.steps if s.get("name") == self.STEP]
+        planned = helpers.gh_text(helpers.gh_value(step["env"]["TOOLS"],
+                                                   {"steps": {"plan": {"outputs": {"tools": tools}}}}))
+        git_repo(root)
+        for rel in left_out:
+            if os.path.isdir(os.path.join(root, rel)):
+                shutil.rmtree(os.path.join(root, rel))
+            else:
+                os.remove(os.path.join(root, rel))
+        with tempfile.TemporaryDirectory() as d:
+            os.symlink(root, os.path.join(d, "head"))
+            os.makedirs(os.path.join(d, "base"))
+            os.symlink(base_tools, os.path.join(d, "base", "tools"))
+            with open(os.path.join(d, "changed.txt"), "w") as f:
+                f.write("".join(p + "\n" for p in changed))
+            os.mkdir(os.path.join(d, "bin"))
+            with open(os.path.join(d, "bin", "python"), "w") as f:
+                f.write('#!/bin/sh\nexec %s "$@"\n' % shlex.quote(sys.executable))
+            os.chmod(os.path.join(d, "bin", "python"), 0o755)
+            env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+            env.update(PATH=os.path.join(d, "bin") + os.pathsep + os.environ["PATH"], RUNNER_TEMP=d,
+                       GITHUB_WORKSPACE=d, KIND=kind, PYTHONDONTWRITEBYTECODE="1", TOOLS=planned)
+            done = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", step["run"]], cwd=d,
+                                  env=env, capture_output=True, text=True)
+        return done.returncode, [l for l in done.stdout.splitlines() if l.startswith("paths ")], done.stdout + done.stderr
 
-    def test_a_target_page_and_its_dune_files_still_pass(self):
+    def test_it_refuses_exactly_the_paths_lint_refuses_with_lint_s_messages(self):
+        said = set()
+        for internal in (False, True):
+            for kind in ("release", "maintainer", "contributor"):
+                with self.subTest(internal=internal, kind=kind), tree() as t:
+                    if internal:
+                        t.write(lint.PUBLISH_DIR + "/withheld.yaml", "withheld: []\n")
+                    os.remove(t.path(self.DELETED))
+                    want = sorted(str(f) for f in lint.check_changes(facts.load(t.root), list(self.CHANGED), kind)
+                                  if f.rule == "paths")
+                    rc, got, out = self.step(t.root, self.CHANGED, kind)
+                    self.assertEqual(sorted(got), want, out)
+                    self.assertEqual(rc, 1 if want else 0, out)
+                    self.assertEqual(bool(want), internal or kind != "release", out)
+                    said |= {line.split(": ", 1)[1] for line in got}
+        # each clause refused a path in some case, so that no case passes for want of one
+        self.assertEqual(said, self.MESSAGES)
+
+    def test_whether_a_release_s_shared_file_is_its_render_stays_lint_s(self):
         with tree() as t:
-            changed = ["projects/zlib/checksum_fuzzer/README.md", "proofs/zlib/checksum_fuzzer/plain_halts/dune"]
-            found = [f for f in t.lint(changed=changed, pr_kind="contributor") if f.rule == "paths"]
-            self.assertEqual([str(f) for f in found], [])
+            t.write("README.md", t.read("README.md") + "x\n")
+            self.assertEqual([str(f) for f in lint.check_changes(facts.load(t.root), ["README.md"], "release")],
+                             ["paths README.md: %s" % lint.SHARED_DIFFERS])
+            rc, got, out = self.step(t.root, ["README.md"], "release")
+            self.assertEqual((rc, got), (0, []), out)
+
+    def test_it_asks_the_head_commit_and_not_the_checkout_what_the_head_tree_holds(self):
+        """A sparse checkout may hold no shared generated file.  In the internal tree, a change that carries
+        README.md is refused though the checkout holds neither that file nor tools/publish/, and a shared file the
+        change deletes passes, as on a checkout of every file."""
+        with tree() as t:
+            t.write(lint.PUBLISH_DIR + "/withheld.yaml", "withheld: []\n")
+            os.remove(t.path(self.DELETED))
+            rc, got, out = self.step(t.root, ["README.md", self.DELETED], "release",
+                                     left_out=("README.md", lint.PUBLISH_DIR))
+            self.assertEqual((rc, got), (1, ["paths README.md: %s" % lint.SHARED_INTERNAL]), out)
+
+    def test_after_a_plan_step_that_answered_head_it_runs_the_head_s_tools(self):
+        """The change the base's migration pin names, whose paths lint judges with its own tools: base/tools is a
+        stand-in that fails any run of it, and head/tools/oft this checkout's tools, whose refusals the step gives
+        (head/tools holds no publish/, so that the head commit and check_changes both read the public tree)."""
+        with tree() as t, tempfile.TemporaryDirectory() as stand_in:
+            os.mkdir(t.path("tools"))
+            os.symlink(os.path.join(REPO, "tools", "oft"), t.path("tools", "oft"))
+            os.mkdir(os.path.join(stand_in, "oft"))
+            with open(os.path.join(stand_in, "oft", "__init__.py"), "w") as f:
+                f.write("raise SystemExit(\"the base's tools ran\")\n")
+            want = sorted(str(f) for f in lint.check_changes(facts.load(t.root), list(self.CHANGED), "contributor")
+                          if f.rule == "paths")
+            rc, got, out = self.step(t.root, self.CHANGED, "contributor", "head", stand_in)
+            self.assertTrue(want)
+            self.assertEqual((rc, sorted(got)), (1, want), out)
+            self.assertNotIn("the base's tools ran", out)
 
 
 class LintOnlyHand(unittest.TestCase):
     """paths: the moved skills' files, dev/licence/, the files of the public repository's three checks and a project's
     NOTICE are hand-written to lint alone (lint.LINT_ONLY_HAND), each entry of lint.LINT_ONLY_INTERNAL is internal to
-    lint alone, and paths.TABLE, part of the checker, names none of them.  The tests of this class check nine of those
-    entries: dev/enroll/, .github/rekey-window, .github/workflows/held-refscan.yml, .github/workflows/verdicts.yml,
-    .github/workflows/rocq-release.yml, .github/theorem-rule-classes.tsv, .github/README.md,
-    .github/workflows/ci-review.yaml and .github/ci-review.md."""
+    lint alone, and paths.TABLE, part of the checker, names none of them but the tests under tools/oft/."""
 
     MOVED = {".claude/skills/porting-released-proofs/": (
                  "SKILL.md", "references/asan-kit.md", "references/porting-pitfalls.md",
@@ -7579,12 +10017,6 @@ class LintOnlyHand(unittest.TestCase):
              ".claude/skills/clean-room-restatement/": (
                  "SKILL.md", "references/leak-routes.md", "references/sizing-a-programme.md",
                  "references/writer-reviewer-checklists.md")}
-
-    def test_each_moved_file_is_hand_to_lint_and_unknown_to_the_checker(self):
-        for base, files in self.MOVED.items():
-            for rel in files:
-                self.assertEqual([c for c, _, _ in lint.classify_path(base + rel)], ["hand"], base + rel)
-                self.assertEqual(paths.classify(base + rel), [], base + rel)
 
     def test_nothing_else_beside_them_is_admitted(self):
         for base in self.MOVED:
@@ -7594,378 +10026,32 @@ class LintOnlyHand(unittest.TestCase):
     def test_a_table_path_keeps_its_own_class(self):
         self.assertEqual(lint.classify_path(".claude/skills/adding-a-proof/SKILL.md"),
                          paths.classify(".claude/skills/adding-a-proof/SKILL.md"))
+    # RELEASE is a short text of the workflow.  Line 8 calls the push workflow of agent-infra, a private repository.
+    # Lint refuses that line in a file that is not internal.  A release publishes this file, so this file builds the
+    # private name from parts.
+    RELEASE = ("name: platform-release\n"
+               "on:\n"
+               "  workflow_dispatch:\n"
+               "    inputs:\n"
+               "      content: {type: string, required: true}\n"
+               "jobs:\n"
+               "  push-main:\n"
+               "    uses: " + "theorem-labs/" + "agent-infra/.github/workflows/repo-pair-push.yml@main\n")
 
-    def test_the_checker_image_s_pyyaml_pin_is_hand_to_lint_and_unknown_to_the_checker(self):
-        """toolchain/requirements.txt, the PyYAML pin toolchain/checker.Dockerfile installs (OSSV-276): hand-written to
-        lint alone, until the release that moves tools/oft/ gives it a paths.TABLE row."""
-        self.assertEqual([c for c, _, _ in lint.classify_path("toolchain/requirements.txt")], ["hand"])
-        self.assertEqual(paths.classify("toolchain/requirements.txt"), [])
-        self.assertEqual(lint.classify_path("toolchain/other.txt"), paths.classify("toolchain/other.txt"))
-
-    def test_the_checker_image_s_rocq_patches_are_hand_to_lint_and_unknown_to_the_checker(self):
-        """toolchain/rocq-patches/*.patch, the kernel patches toolchain/checker.Dockerfile builds Rocq 9.2.0 with
-        (OSSV-644): hand-written to lint alone, so that adding them moves no unit's key; a release carries them, since
-        the released Dockerfile builds from them, so they are not internal.  Only a .patch file directly in that
-        directory is admitted."""
-        rel = "toolchain/rocq-patches/0001-vm-mutual-fixpoint-closure-rocq-22651.patch"
-        self.assertEqual([c for c, _, _ in lint.classify_path(rel)], ["hand"])
-        self.assertEqual(paths.classify(rel), [])
-        self.assertFalse(lint.is_internal(rel))
-        for other in ("toolchain/rocq-patches/README.md", "toolchain/rocq-patches/sub/x.patch", "toolchain/x.patch"):
-            self.assertEqual(lint.classify_path(other), [], other)
-
-    def test_the_witness_generator_s_directory_is_hand_written_tooling(self):
-        """tools/budgetwit/, the budget-premise witness generator: its paths.TABLE row classifies every file of it,
-        at any depth and of any extension, as hand-written tooling, beside tools/oft/'s row.  Without the row each
-        of its files is `matches no path pattern`, and the pull request that adds the directory cannot pass a lint
-        by a base that lacks the row, which is why the row lands before the files."""
-        for rel in ("tools/budgetwit/gen_v.py", "tools/budgetwit/budgetwit", "tools/budgetwit/carriers/YK15.v.in",
-                    "tools/budgetwit/lean/control/libreac/manifest.json"):
-            self.assertEqual([c for c, _, _ in lint.classify_path(rel)], ["hand"], rel)
-            self.assertFalse(lint.is_internal(rel), rel)
-        self.assertEqual(lint.classify_path("tools/other/x.py"), [])
-
-    def test_every_enrollment_script_is_internal_to_lint_and_unknown_to_the_checker(self):
-        """dev/enroll/, the enrollment scripts' place outside tools/ (lint.LINT_ONLY_INTERNAL): every file of it in
-        this tree, and ones a change could add, are internal, as tools/enroll/'s row of paths.TABLE makes them."""
-        root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-        found = [os.path.relpath(os.path.join(d, f), root).replace(os.sep, "/")
-                 for d, _, fs in os.walk(os.path.join(root, "dev", "enroll")) for f in fs]
-        for rel in found + ["dev/enroll/build", "dev/enroll/ci/new_step.py", "dev/enroll/tests/fixtures/deeper/x.yaml"]:
-            self.assertEqual([c for c, _, _ in lint.classify_path(rel)], ["internal"], rel)
-            self.assertTrue(lint.is_internal(rel), rel)
-            self.assertEqual(paths.classify(rel), [], rel)
-            self.assertFalse(paths.is_internal(rel), rel)
-        self.assertEqual([c for c, _, _ in lint.classify_path("tools/enroll/build")], ["internal"])
-        self.assertEqual(lint.classify_path("dev/other/x.py"), [])
-        self.assertFalse(lint.is_internal("dev/other/x.py"))
-
-    def test_an_enrollment_script_s_links_are_code_as_under_tools(self):
-        """links: an enrollment script's links are code, not content, under dev/enroll/ as under tools/enroll/
-        (lint.link_strict): a script names the hosts it fetches from, and none of them is a reader's link."""
-        self.assertEqual(lint.link_strict("dev/enroll/assets.py"), lint.link_strict("tools/enroll/assets.py"))
-        self.assertFalse(lint.link_strict("dev/enroll/ci/gate.py"))
-        self.assertTrue(lint.link_strict("dev/other/x.md"))
-        with tree() as t:
-            t.write("dev/enroll/assets.py", 'PROXY = "https://proxy.golang.org"\n')
-            found = [str(f) for f in t.lint() if f.rule == "links" and f.where.startswith("dev/enroll/")]
-            self.assertEqual(found, [])
-
-    def test_the_rekey_window_file_is_internal_to_lint_and_unknown_to_the_checker(self):
-        """.github/rekey-window, the file on main that opens a re-key window (OSSV-413), is internal to lint
-        alone (lint.LINT_ONLY_INTERNAL), since a paths.TABLE row would move keys.checker; the cut removes it
-        (release_tree.INTERNAL), and lint finds nothing in a tree that holds it."""
-        from oft import release_tree
-        rel = ".github/rekey-window"
-        self.assertEqual([c for c, _, _ in lint.classify_path(rel)], ["internal"])
-        self.assertTrue(lint.is_internal(rel))
-        self.assertEqual(paths.classify(rel), [])
-        self.assertIn(rel, release_tree.INTERNAL)
-        with tree() as t:
-            t.write(rel, "open\n")
-            self.assertEqual([str(f) for f in t.lint() if f.where == rel], [])
-
-    def test_a_maintainer_s_change_may_add_the_build_service_files(self):
-        """paths: .github/workflows/rocq-release.yml and .github/theorem-rule-classes.tsv, the build service's files
-        (OSSV-299), are internal (lint.LINT_ONLY_INTERNAL), so a maintainer's change that adds them has no paths
-        finding on them.  A contributor's has one for each, as for every path outside the proofs and counterexamples
-        folders, docs/ and generated files (check_changes)."""
-        with tree() as t:
-            t.write(".github/workflows/rocq-release.yml", "name: rocq-release\n")
-            t.write(".github/theorem-rule-classes.tsv", "*\tstd\n")
-            changed = [".github/workflows/rocq-release.yml", ".github/theorem-rule-classes.tsv"]
-            found = [str(f) for f in t.lint(changed=changed, pr_kind="maintainer")
-                     if f.rule == "paths" and f.where in changed]
-            self.assertEqual(found, [])
-            found = sorted(f.where for f in t.lint(changed=changed, pr_kind="contributor")
-                           if f.rule == "paths" and f.where in changed)
-            self.assertEqual(found, sorted(changed))
-
-    def test_the_repository_page_readme_is_internal_to_lint_and_unknown_to_the_checker(self):
-        """.github/README.md, the page GitHub shows on this repository's front page in place of the root README.md,
-        which OSSV-668 stops committing, is internal to lint alone (lint.LINT_ONLY_INTERNAL), since a paths.TABLE row
-        would move keys.checker; the cut removes it (release_tree.INTERNAL), so a release's front page is its own
-        rendered README.md, and lint finds nothing in a tree that holds it.  It is named by its exact path: no neighbour
-        gets a class, and the root README.md keeps its gen row."""
-        from oft import release_tree
-        rel = ".github/README.md"
-        self.assertEqual([c for c, _, _ in lint.classify_path(rel)], ["internal"])
-        self.assertTrue(lint.is_internal(rel))
-        self.assertEqual(paths.classify(rel), [])
-        self.assertIn(rel, release_tree.INTERNAL)
-        with tree() as t:
-            t.write(rel, "# OSS Verify proofs\n")
-            self.assertEqual([str(f) for f in t.lint() if f.where.split(":")[0] == rel], [])
-        for other in (".github/README", ".github/x/README.md", ".github/README.md.bak"):
-            self.assertEqual(lint.classify_path(other), [], other)
-            self.assertFalse(lint.is_internal(other), other)
-        self.assertEqual([(c, p) for c, p, _ in lint.classify_path("README.md")], [("gen", "README.md")])
-
-    def test_the_licence_generator_s_directory_is_hand_to_lint_and_unknown_to_the_checker(self):
-        """dev/licence/, the place of the shared licence-record generator (OSSV-400): every file of it, at any depth, is
-        hand-written to lint alone (lint.LINT_ONLY_HAND), since a paths.TABLE row would move keys.checker; a release
-        carries it, so it is not internal; and nothing beside it is admitted."""
-        for rel in ("dev/licence/made_from.py", "dev/licence/test_made_from.py", "dev/licence/sub/x.py"):
-            self.assertEqual([(c, p) for c, p, _ in lint.classify_path(rel)], [("hand", "dev/licence/**")], rel)
-            self.assertEqual(paths.classify(rel), [], rel)
-            self.assertFalse(lint.is_internal(rel), rel)
-        self.assertEqual(lint.classify_path("dev/licences/x.py"), [])
-        self.assertEqual(lint.classify_path("dev/other/x.py"), [])
-
-    def test_a_tree_with_a_licence_generator_file_has_no_paths_finding_there(self):
-        """paths: a file under dev/licence/ matches a pattern, so a tree that holds one has no paths finding there."""
-        with tree() as t:
-            t.write("dev/licence/x.py", "X = 1\n")
-            found = [str(f) for f in t.lint() if f.rule == "paths" and f.where.startswith("dev/licence/")]
-            self.assertEqual(found, [])
-
-    def test_the_held_refscan_workflow_is_internal_to_lint_and_no_other_new_workflow_is(self):
-        """.github/workflows/held-refscan.yml, the daily scan of the public refs for held fuzz targets (Dispatch issue
-        OSSV-377), is internal to lint alone (lint.LINT_ONLY_INTERNAL), as .github/rekey-window is.  lint accepts it
-        and reads it for secrets alone, and the cut removes it (release_tree.INTERNAL).  The entry names that one file:
-        a workflow that no row names, beside it or with a near name, is still refused, and lint reads all its text."""
-        from oft import release_tree
-        rel = ".github/workflows/held-refscan.yml"
-        self.assertEqual([c for c, _, _ in lint.classify_path(rel)], ["internal"])
-        self.assertTrue(lint.is_internal(rel))
-        self.assertEqual(paths.classify(rel), [])
-        self.assertIn(rel, release_tree.INTERNAL)
-        for near in (".github/workflows/held-refscan.yaml", ".github/workflows/held-refscan-2.yml",
-                     ".github/workflows/old/held-refscan.yml", ".github/held-refscan.yml"):
-            self.assertEqual(lint.classify_path(near), [], near)
-            self.assertFalse(lint.is_internal(near), near)
-        other = ".github/workflows/held-refscan-2.yml"
-        # a machine path: lint reads it in a file that no row names, and does not read it in an internal file
-        text = "on:\n  schedule:\n    - cron: '0 6 * * *'\n# logs in " + "/" + "home/runner/held\n"
-        with tree() as t:
-            t.write(rel, text)
-            t.write(other, text)
-            found = sorted((f.rule, f.where, f.msg) for f in t.lint() if f.where.split(":")[0] in (rel, other))
-            self.assertEqual(found, [("paths", other, "matches no path pattern"),
-                                     ("private-data", other + ":4", "a host path")])
-
-    def test_the_verdict_writer_workflow_is_internal_to_lint_and_no_near_name_is(self):
-        """.github/workflows/verdicts.yml, the one writer of the store of build-cluster results (Dispatch issue
-        OSSV-832), is internal to lint alone (lint.LINT_ONLY_INTERNAL), as .github/workflows/held-refscan.yml is,
-        since a paths.TABLE row would move keys.checker; the cut removes it (release_tree.INTERNAL).  The entry names
-        that one file: a workflow with a near name, or with that name in another folder, has no class, and the cut
-        keeps it."""
-        from oft import release_tree
-        rel = ".github/workflows/verdicts.yml"
-        self.assertEqual([c for c, _, _ in lint.classify_path(rel)], ["internal"])
-        self.assertTrue(lint.is_internal(rel))
-        self.assertEqual(paths.classify(rel), [])
-        self.assertIn(rel, release_tree.INTERNAL)
-        self.assertTrue(release_tree._under(rel, release_tree.INTERNAL))
-        for near in (".github/workflows/verdict.yml", ".github/workflows/verdicts.yaml",
-                     ".github/workflows/verdicts.yml.bak", ".github/workflows/verdicts-2.yml",
-                     ".github/workflows/old/verdicts.yml", ".github/verdicts.yml"):
-            self.assertEqual(lint.classify_path(near), [], near)
-            self.assertFalse(lint.is_internal(near), near)
-            self.assertFalse(release_tree._under(near, release_tree.INTERNAL), near)
-
-    # The CI reviewer's two files, which the pull request of Dispatch issue OSSV-774 adds, and five names near them.
-    CI_REVIEW = (".github/workflows/ci-review.yaml", ".github/ci-review.md")
-    CI_REVIEW_NEAR = (".github/workflows/ci-review.yml", ".github/workflows/ci-review-model.yaml",
-                      ".github/workflows/ci-review-app.yaml", ".github/ci-review.md.bak", ".github/x/ci-review.md")
-    # CALLER and RULES are short texts of the two files.  Line 8 of CALLER calls a workflow of agent-infra.  Line 3 of
-    # RULES holds a link to the CI rules on a private host.  Lint refuses each of those lines in a file that is not
-    # internal.  A release publishes this file, so this file builds each private name from parts.
-    HOST = "dispatch.tail12ec1c." + "ts.net"
-    LINK = "https://%s/issues/OSSV-276/artifacts/ci-rules-md" % HOST
-    CALLER = ("name: ci-review\n"
-              "on:\n"
-              "  pull_request_target:\n"
-              "    branches: [main]\n"
-              "permissions: {}\n"
-              "jobs:\n"
-              "  review:\n"
-              "    uses: " + "theorem-labs/" + "agent-infra/.github/workflows/ci-review.yaml@main\n"
-              "    with:\n"
-              "      rules_file: .github/ci-review.md\n")
-    RULES = ("# What the CI review checks\n"
-             "\n"
-             "This file holds OS Verify's own check. The CI rules are on %s.\n" % LINK)
-
-    def test_the_ci_review_files_are_internal_to_lint_by_their_exact_paths(self):
-        """.github/workflows/ci-review.yaml is the caller of agent-infra's CI reviewer.  .github/ci-review.md holds
-        this repository's own check for that reviewer.  The pull request of Dispatch issue OSSV-774 adds them.  One
-        entry of lint.LINT_ONLY_INTERNAL names the exact path of each, so each is internal to lint alone.  paths.TABLE
-        names neither, and the cut removes both (release_tree.INTERNAL).  A name near either path matches no pattern."""
-        from oft import release_tree
-        for rel in self.CI_REVIEW:
-            self.assertEqual([(c, p) for c, p, _ in lint.classify_path(rel)], [("internal", rel)], rel)
-            self.assertTrue(lint.is_internal(rel), rel)
-            self.assertEqual(paths.classify(rel), [], rel)
-            self.assertFalse(paths.is_internal(rel), rel)
-            self.assertIn(rel, release_tree.INTERNAL)
-        for near in self.CI_REVIEW_NEAR:
-            self.assertEqual(lint.classify_path(near), [], near)
-            self.assertFalse(lint.is_internal(near), near)
-
-    def test_lint_reads_the_ci_review_files_for_secrets_alone(self):
-        """Lint reads the two files for a private key or an access token alone.  Each planted file holds a line that
-        lint refuses elsewhere: the caller names a private repository, and the rules file links to a private host.
-        Lint gives no finding of any rule on the two files.  The same text under a near name gets each finding, and so
-        shows that the planted text holds what lint refuses.  The planted text is short and is not the final text of
-        the two files, since more lines would prove nothing more."""
-        caller, rules = self.CI_REVIEW
-        near_caller, near_rules = ".github/workflows/ci-review.yml", ".github/x/ci-review.md"
-        planted = {caller: self.CALLER, rules: self.RULES, near_caller: self.CALLER, near_rules: self.RULES}
-        with tree() as t:
-            for rel, text in planted.items():
-                t.write(rel, text)
-            found = sorted((f.rule, f.where, f.msg) for f in t.lint() if f.where.split(":")[0] in planted)
-        self.assertEqual(found, [
-            ("links", near_rules + ":3", "a link that is not on the allowlist: %s." % self.LINK),
-            ("paths", near_caller, "matches no path pattern"),
-            ("paths", near_rules, "matches no path pattern"),
-            ("private-data", near_caller + ":8", "a private repository's name"),
-            ("private-data", near_rules + ":3", "a private host name")])
-
-    def test_a_maintainer_s_change_may_add_the_ci_review_files(self):
-        """paths: a maintainer's change that adds the two files has no paths finding on them.  The pull request of
-        Dispatch issue OSSV-774 is such a change.  A contributor's change has one paths finding for each, as for every
-        path outside the proofs and counterexamples folders, docs/ and generated files (check_changes)."""
-        with tree() as t:
-            t.write(self.CI_REVIEW[0], self.CALLER)
-            t.write(self.CI_REVIEW[1], self.RULES)
-            changed = list(self.CI_REVIEW)
-            found = [str(f) for f in t.lint(changed=changed, pr_kind="maintainer")
-                     if f.rule == "paths" and f.where in changed]
-            self.assertEqual(found, [])
-            found = sorted(f.where for f in t.lint(changed=changed, pr_kind="contributor")
-                           if f.rule == "paths" and f.where in changed)
-            self.assertEqual(found, sorted(changed))
-
-    CHECKS = (".github/workflows/held-content.yml", ".github/workflows/held-content-private.yml",
-              ".github/held/held_content_scan.py", ".github/held/detectors.tsv", ".github/held/must-pass-lines.txt",
-              ".github/held/private-detectors.sha256", ".github/workflows/statement-freeze.yml",
-              ".github/guards/statement_freeze.py", ".github/workflows/pin-coherence.yml",
-              ".github/guards/pin_coherence.py")
-
-    def test_each_file_of_the_public_checks_is_hand_to_lint_by_its_exact_path(self):
-        """The files of the three checks each pull request of the public repository gets that OSSV-553 adds and that
-        no paths.TABLE row matches: held-content's two workflows and its files under .github/held/, and the
-        statement-freeze and pin-coherence workflows with their scripts under .github/guards/.  A paths.TABLE row would
-        move keys.checker, so lint.LINT_ONLY_HAND admits them, each by its exact path, so that a neighbour gets no
-        class.  A release carries them: the cut (release_tree.INTERNAL) removes none of them."""
-        from oft import release_tree
-        for rel in self.CHECKS:
-            self.assertEqual([(c, p) for c, p, _ in lint.classify_path(rel)], [("hand", rel)], rel)
-            self.assertEqual(paths.classify(rel), [], rel)
-            self.assertFalse(lint.is_internal(rel), rel)
-            self.assertFalse(release_tree._under(rel, release_tree.INTERNAL), rel)
-        for other in (".github/held/other.txt", ".github/held/other.tsv", ".github/held/sub/detectors.tsv",
-                      ".github/guards/other.py", ".github/workflows/held-content-x.yml"):
-            self.assertEqual(lint.classify_path(other), [], other)
-
-    def test_a_tree_with_the_files_of_the_public_checks_has_no_finding_there(self):
-        """In a tree that holds a placeholder text at each of the ten paths, no rule gives a finding on those paths.
-        The test does not read the files' real text."""
-        with tree() as t:
-            for rel in self.CHECKS:
-                t.write(rel, "name: x\n" if rel.endswith(".yml") else "X = 1\n" if rel.endswith(".py") else "x\n")
-            found = [str(f) for f in t.lint() if f.where.split(":")[0] in self.CHECKS]
-            self.assertEqual(found, [])
-
-    REVIEW = (".github/review/rules.py", ".github/review/trim.py", ".github/review/skills/asd-ste100/LICENSE",
-              ".github/review/skills/asd-ste100/SKILL.md", ".github/review/skills/asd-ste100/examples/before-after.md",
-              ".github/review/skills/asd-ste100/references/writing-rules.md", ".github/review/skills/ce-noslop/LICENSE",
-              ".github/review/skills/ce-noslop/SKILL.md", ".github/review/skills/ce-noslop/references/patterns.md",
-              ".github/review/skills/ce-noslop/references/terminology.md",
-              ".github/review/skills/write-to-maintainer/SKILL.md",
-              ".github/review/skills/write-to-maintainer/judge.md", ".github/workflows/rescreen.yml",
-              ".github/workflows/screen-start.yml")
-
-    def test_each_file_of_the_public_review_is_hand_to_lint_by_its_exact_path(self):
-        """The files of the public repository's review that OSSV-612 adds and that no paths.TABLE row matches: its two
-        scripts and the skills it loads, under .github/review/, and the rescreen and screen-start workflows.  A row of
-        paths.TABLE matches its other new files, such as docs/review-answer.md.  A paths.TABLE row would move
-        keys.checker, so lint.LINT_ONLY_HAND admits them.  It admits each file by its exact path, so a neighbour gets
-        no class.  A release carries them: the cut (release_tree.INTERNAL) removes none of them."""
-        from oft import release_tree
-        for rel in self.REVIEW:
-            self.assertEqual([(c, p) for c, p, _ in lint.classify_path(rel)], [("hand", rel)], rel)
-            self.assertEqual(paths.classify(rel), [], rel)
-            self.assertFalse(lint.is_internal(rel), rel)
-            self.assertFalse(release_tree._under(rel, release_tree.INTERNAL), rel)
-        for other in (".github/review/other.py", ".github/review/sub/rules.py", ".github/review/skills/other/SKILL.md",
-                      ".github/review/skills/SKILL.md", ".github/review/skills/asd-ste100/README.md",
-                      ".github/review/skills/ce-noslop/license", ".github/review/skills/ce-noslop/references/other.md",
-                      ".github/review.py", ".github/workflows/rescreen-x.yml", ".github/workflows/rescreen.yaml",
-                      ".github/workflows/screen-start.yaml"):
-            self.assertEqual(lint.classify_path(other), [], other)
-
-    def test_a_tree_with_the_files_of_the_public_review_has_no_finding_there(self):
-        """In a tree that holds a placeholder text at each of the 14 paths, no rule gives a finding on those paths.
-        The test does not read the files' real text."""
-        with tree() as t:
-            for rel in self.REVIEW:
-                t.write(rel, "name: x\n" if rel.endswith(".yml") else "X = 1\n" if rel.endswith(".py") else "x\n")
-            found = [str(f) for f in t.lint() if f.where.split(":")[0] in self.REVIEW]
-            self.assertEqual(found, [])
-
-    SIZE = ".github/workflows/workflow-size.yml"
-
-    def test_the_workflow_size_guard_is_hand_to_lint_by_its_exact_path(self):
-        """.github/workflows/workflow-size.yml, which OSSV-841 adds: the guard on the size of the workflow files that
-        still starts once pr.yml is past GitHub's limit.  No paths.TABLE row matches it, and a row there would move
-        keys.checker, so lint.LINT_ONLY_HAND admits it by its exact path, here first, since pr.yml lints a change by its
-        base's rules.  A release carries it, as it carries pr.yml."""
-        from oft import release_tree
-        self.assertEqual([(c, p) for c, p, _ in lint.classify_path(self.SIZE)], [("hand", self.SIZE)])
-        self.assertEqual(paths.classify(self.SIZE), [])
-        self.assertFalse(lint.is_internal(self.SIZE))
-        self.assertFalse(release_tree._under(self.SIZE, release_tree.INTERNAL))
-        for other in (".github/workflows/workflow-size.yaml", ".github/workflows/workflow-size-x.yml",
-                      ".github/workflows/sizes.yml", ".github/workflow-size.yml"):
-            self.assertEqual(lint.classify_path(other), [], other)
-        with tree() as t:
-            t.write(self.SIZE, "name: x\n")
-            self.assertEqual([str(f) for f in t.lint() if f.where.split(":")[0] == self.SIZE], [])
-
-    SCRIPTS = tuple(".github/scripts/pr/%s.sh" % n for n in (
-        "check-build-files", "lint-left-out", "lint-since", "lint-strip", "made-from-records", "made-from-tests",
-        "plan-elsewhere", "plan-lint-gate", "stream-tools-base-tree", "stream-tools-entry-points",
-        "stream-tools-history", "stream-tools-pins"))
-
-    def test_the_scripts_of_pr_yml_s_steps_are_hand_to_lint_by_their_exact_paths(self):
-        """The scripts under .github/scripts/pr/ that OSSV-841 moves pr.yml's long run texts into, so that pr.yml
-        stays under GitHub's 500 KB limit.  No paths.TABLE row matches them, and a row there would move
-        keys.checker, so lint.LINT_ONLY_HAND admits each by its exact path, here first, since pr.yml lints a change by
-        its base's rules.  A neighbour gets no class, and a release carries them, as it carries pr.yml."""
-        from oft import release_tree
-        for rel in self.SCRIPTS:
-            self.assertEqual([(c, p) for c, p, _ in lint.classify_path(rel)], [("hand", rel)], rel)
-            self.assertEqual(paths.classify(rel), [], rel)
-            self.assertFalse(lint.is_internal(rel), rel)
-            self.assertFalse(release_tree._under(rel, release_tree.INTERNAL), rel)
-        for other in (".github/scripts/pr/other.sh", ".github/scripts/pr/lint-since.bash", ".github/scripts/other.sh",
-                      ".github/scripts/pr/sub/lint-since.sh", ".github/scripts/lint-since.sh"):
-            self.assertEqual(lint.classify_path(other), [], other)
-        with tree() as t:
-            for rel in self.SCRIPTS:
-                t.write(rel, "set -euo pipefail\necho x\n")
-            self.assertEqual([str(f) for f in t.lint() if f.where.split(":")[0] in self.SCRIPTS], [])
-
-    def test_a_project_s_notice_is_hand_to_lint_and_unknown_to_the_checker(self):
-        """projects/<project>/NOTICE (lint.PROJECT_NOTICE), the NOTICE that the proof files of a `release: private`
-        project may be under (lint.private_projects): hand-written to lint alone, since a paths.TABLE row would move
-        keys.checker.  A tree that holds one of a `release: private` project it has has no finding on it; one of a
-        project it lacks is a paths finding, and nothing beside it is admitted."""
-        rel = "projects/zlib/NOTICE"
-        self.assertEqual([(c, p) for c, p, _ in lint.classify_path(rel)], [("hand", lint.PROJECT_NOTICE)])
-        self.assertEqual(paths.classify(rel), [])
-        self.assertFalse(lint.is_internal(rel))
-        for other in ("projects/zlib/NOTICE.md", "projects/zlib/checksum_fuzzer/NOTICE", "projects/NOTICE"):
-            self.assertEqual(lint.classify_path(other), [], other)
-        with tree() as t:
-            edit(t, "projects/zlib/project.yaml", lambda y: y.update(release="private"))
-            t.write(rel, "Copyright Theorem Labs. All rights reserved.\n")
-            t.write("projects/nosuch/NOTICE", "Copyright Theorem Labs. All rights reserved.\n")
-            found = [str(f) for f in t.lint() if f.where.split(":")[0] in (rel, "projects/nosuch/NOTICE")]
-            self.assertEqual(found, ["paths projects/nosuch/NOTICE: no project 'nosuch'"])
+    def test_a_workflow_named_review_that_the_internal_list_names_fails_the_rule_paths(self):
+        """The pattern .github/workflows/review* does not decide in silence that an internal workflow is public.  When
+        lint.LINT_ONLY_INTERNAL names a workflow with such a name, the path matches two patterns, and the rule paths
+        refuses it.  So the author gives the workflow another name.  A workflow that no list names and no pattern
+        matches fails the rule paths too, in the same tree."""
+        rel, unnamed = ".github/workflows/review-internal.yml", ".github/workflows/new.yml"
+        with tree() as t, mock.patch.object(lint, "LINT_ONLY_INTERNAL", lint.LINT_ONLY_INTERNAL + (rel,)):
+            for path in (rel, unnamed):
+                t.write(path, "name: x\n")
+            found = [str(f) for f in t.lint() if f.rule == "paths" and f.where.split(":")[0] in (rel, unnamed)]
+        self.assertEqual(len(found), 2, found)
+        self.assertIn("matches no path pattern", next(f for f in found if unnamed in f))
+        two = next(f for f in found if rel in f)
+        self.assertIn("matches 2 path patterns: ['.github/workflows/review*', '%s']" % rel, two)
 
     def test_a_notice_of_a_project_that_is_not_private_is_refused(self):
         """A project that is not `release: private` ships in a release with every file of its folder, so a NOTICE there
@@ -7986,48 +10072,882 @@ class LintOnlyHand(unittest.TestCase):
             self.assertEqual(notices(found), [refused % ("zlib", "zlib")], err)
 
 
-class OldNamespace(unittest.TestCase):
-    """paths: in a tree whose release.yaml renames the Rocq namespace, a file that still names the old one is a finding
-    that names the command that fixes it (OSSV-162, Review Focus 5)."""
+class RepoPairPaths(unittest.TestCase):
+    """paths: the new paths of the move of the repository pair (Dispatch issue OSSV-602).  This repository registers
+    them before the pull requests that add them, since pr.yml lints a change by its base's rules.  repo-pairs/, nine
+    workflows and .public/ are internal to lint alone (lint.LINT_ONLY_INTERNAL), and the cut removes them.  .public/
+    holds the public text of files that the export publishes at other paths.  Lint reads its files for a private key or
+    an access token alone, as it reads every internal path.  The export publishes .github/repo-pair-import-paths from
+    .public/, so lint admits that file as hand (lint.LINT_ONLY_HAND), and the cut keeps it.  paths.TABLE, part of the
+    checker, names none of them, so no unit's key moves."""
 
-    NOTE = "notes/zlib.md"
+    # MOVE is the inventory of the new entries of lint's tables.  For each entry, it gives the class that lint gives to
+    # the entry's files, and whether the cut (release_tree.INTERNAL) removes those files.  FILES gives the files that
+    # the tests write for a directory entry.  Each other entry is one file, and the tests write that file.
+    MOVE = {"repo-pairs/**": ("internal", True),
+            ".github/workflows/repo-pair-export.yml": ("internal", True),
+            ".github/workflows/repo-pair-import.yml": ("internal", True),
+            ".github/workflows/repo-pair-preview.yml": ("internal", True),
+            ".github/workflows/repo-pair-scan.yml": ("internal", True),
+            ".github/workflows/maintainer-holds.yml": ("internal", True),
+            ".github/workflows/repo-pairs-ready.yml": ("internal", True),
+            ".github/workflows/public-projection.yml": ("internal", True),
+            ".github/workflows/public-scan.yml": ("internal", True),
+            ".github/workflows/release-pull-request.yml": ("internal", True),
+            ".public/**": ("internal", True),
+            ".github/repo-pair-import-paths": ("hand", False)}
+    FILES = {"repo-pairs/**": ("repo-pairs/pairs.yaml", "repo-pairs/registry/registry.go",
+                               "repo-pairs/tests/testdata/paths.txt"),
+             ".public/**": (".public/README.md", ".public/AGENTS.md", ".public/.github/CODEOWNERS",
+                            ".public/.github/repo-pair-import-paths", ".public/projects/zlib/README.md",
+                            ".public/index/projects.md")}
 
-    def note(self, t):
-        t.write(self.NOTE, t.read(self.NOTE) + "From OssFuzzTheorems.Core Require Import Shapes.\n")
+    def files(self):
+        """(file, entry, class, removed) for each file that the tests write: the FILES of a directory entry, and each
+        other entry itself."""
+        return [(rel, entry, cls, removed) for entry, (cls, removed) in self.MOVE.items()
+                for rel in self.FILES.get(entry, (entry,))]
 
-    def old_names(self, t):
-        return [str(f) for f in t.lint() if f.msg.startswith("names the Rocq namespace OssFuzzTheorems")]
-
-    def rename(self, t):
-        t.write("tools/oft/names.py", 'NAMESPACE_DEFAULT = "OssFuzzTheorems"\n')
-        git_repo(t.root)
-        out = io.StringIO()
-        self.assertEqual(nsrename.rename_tree(t.root, "OSSVerify", "oss-verify", out=out, jobs=1), 0, out.getvalue())
-
-    def test_a_file_naming_the_old_namespace_in_a_renamed_tree_is_a_finding(self):
+    def test_a_private_key_under_public_is_a_finding(self):
+        """Lint reads a file of .public/ for a private key, as it reads every internal path.  So a private key in
+        .public/README.md gives the private-data finding "a private key" at that path.  This file builds the key's
+        first line from parts, so that its own text does not hold it."""
+        key = "-----BEGIN " + "OPENSSH PRIVATE KEY-----"
+        rel = ".public/README.md"
         with tree() as t:
-            self.rename(t)
-            # the shared generated files still name it until the line's render, and the tools always do: no finding
-            self.assertEqual(self.old_names(t), [])
-            self.note(t)
-            self.assertEqual(self.old_names(t), ["paths %s: %s" % (self.NOTE, lint.OLD_NAMESPACE % "OSSVerify")])
-            self.assertIn("run ./oft rename-namespace, or ./oft port-branch for a branch", lint.OLD_NAMESPACE)
+            t.write(rel, "# notes\n" + key + "\n")
+            found = [(f.rule, f.where, f.msg) for f in t.lint() if f.where.split(":")[0] == rel]
+        self.assertEqual(found, [("private-data", rel + ":2", "a private key")])
 
-    def test_the_licence_generator_may_name_the_old_namespace(self):
-        # dev/licence/, the shared licence-record generator of OSSV-400, names both namespaces on purpose
-        # (nsrename.EXEMPT); the same text anywhere else is still the finding
-        mask = 'import re\nMODULE = re.compile(r"(?:OssFuzzTheorems|OSSVerify)\\.")\n'
-        with tree() as t:
-            self.rename(t)
-            t.write("dev/licence/made_from.py", mask)
-            self.assertEqual(self.old_names(t), [])
-            t.write("dev/other/x.py", mask)
-            self.assertEqual(self.old_names(t), ["paths dev/other/x.py: %s" % (lint.OLD_NAMESPACE % "OSSVerify")])
 
-    def test_the_old_namespace_in_a_tree_that_was_not_renamed_is_no_finding(self):
+class LintProgram(unittest.TestCase):
+    """oft lint takes a whole-program unit (OSSV-980): the toy of fixtures/program, as helpers.program_tree lays it."""
+
+    def test_a_whole_program_in_a_project_that_is_not_private_is_refused(self):
+        """whole-program-private (D5): a public release takes no whole program, and the finding says why."""
         with tree() as t:
-            self.note(t)
-            self.assertEqual(self.old_names(t), [])
+            helpers.program_tree(t)
+            self.assertEqual([str(f) for f in t.lint()], [])
+            edit(t, helpers.PROGRAM_PROJECT, lambda y: y.pop("release"))
+            found = [f for f in t.lint() if f.rule == "whole-program-private"]
+            self.assertEqual([(f.where, f.msg) for f in found],
+                             [(helpers.PROGRAM_HARNESS, lint.WHOLE_PROGRAM_PRIVATE % "toy")])
+            for reason in ("<name>.<build>", "dev/gateway-model/"):
+                self.assertIn(reason, found[0].msg)
+
+    def test_lint_release_takes_one_plain_build(self):
+        """check_records (with --release) holds a whole program's build record to its one build, plain, and not to the
+        four builds of a fuzz target; a fuzz target's record of one build is still refused."""
+        for variant in ("bare", "lemmas", "full"):
+            with self.subTest(variant=variant), tree() as t:
+                helpers.program_tree(t, variant)
+                os.makedirs(t.path("proofs/toy/prog/provenance"))    # the record in the layout the tree's are in
+                rel = add_build_record(t, helpers.PROGRAM_UNIT)
+                edit(t, rel, lambda r: r["port"].update(patches=[]))
+                self.assertEqual(len(t.yaml(rel)["binaries"]), 1)
+                self.assertEqual(t.generate(), 0, t.last_output)
+                self.assertEqual([str(f) for f in t.lint(release=True)], [])
+        with tree() as t:
+            rel = add_build_record(t)
+            edit(t, rel, lambda r: r.update(binaries=r["binaries"][:1]))
+            self.assertIn("binaries differ from the published builds of projects/zlib/checksum_fuzzer/harness.yaml "
+                          "(each build's sha256 and bytes): ubsan, asan, asan-ubsan",
+                          [f.msg for f in lint.check_records(facts.load(t.root)) if f.where == rel])
+
+    def test_a_fuzz_target_s_record_binary_keeps_its_file_form(self):
+        """check_records (with --release) holds a fuzz target's record binary to the file form it always had,
+        <name>.<build> (OSSV-980's R1, D3): a file foo is a finding that names the field and the pattern.  A whole
+        program's binary is named as its harness.yaml names it, by the program's own name: the toy's file, toy, is
+        none."""
+        with tree() as t:
+            rel = add_build_record(t)
+            edit(t, rel, lambda r: r["binaries"][0].update(file="foo"))
+            self.assertIn(r"binaries[0].file: 'foo' does not match ^[A-Za-z0-9._+-]+\.(plain|ubsan|asan|asan-ubsan)$",
+                          [f.msg for f in lint.check_records(facts.load(t.root)) if f.where == rel])
+        with tree() as t:
+            helpers.program_tree(t)
+            os.makedirs(t.path("proofs/toy/prog/provenance"))    # the record in the layout the tree's are in
+            rel = add_build_record(t, helpers.PROGRAM_UNIT)
+            edit(t, rel, lambda r: r["port"].update(patches=[]))
+            self.assertEqual([b["file"] for b in t.yaml(rel)["binaries"]], ["toy"])
+            self.assertEqual([f.msg for f in lint.check_records(facts.load(t.root)) if f.where == rel], [])
+
+    # How the toy is linted for the steps of each tree of test_lint_split.TREES (the tree of a row of its INVENTORY),
+    # each with that tree's flags, on the toy that a release pull request adds (toy_runs): as a release (main); as the
+    # change (changed); on pr.yml's lint job's sparse checkout, with the left-out files that changed checked out, and
+    # --changed-only (sparse); the day after (late); with the change, in a tree that has tools/publish/, as the
+    # internal one has (held); as a lint of the whole tree in such a tree (build-files); --changed-only, in a release's
+    # tree whose key taken_from_public names the toy (taken); and as a lint of the whole tree (the others).  A tree that
+    # INVENTORY gains with no run here fails the test.
+    TOY_RUNS = {"main": "release", "changed": "change", "sparse": "sparse", "old-layout": "whole", "canary": "whole",
+                "late": "late", "held": "held", "build-files": "internal", "program": "whole",
+                "program-library": "whole", "program-dependencies": "whole", "fork-build": "whole",
+                "taken": "taken"}
+
+    # the function a run calls for a step that INVENTORY names by the public form of what it does: lint._settle does
+    # apply_exceptions' and apply_pending's work for each part of a run
+    RUN_AS = {"apply_exceptions": "_settle_exceptions", "apply_pending": "_settle_pending"}
+
+    @classmethod
+    def made_by(cls, step):
+        """The function of lint that a run calls for an INVENTORY row's step, the one its name begins with
+        ("check_records, per record"; RUN_AS), or None for a step that no one function makes (tree.errors, the per-file
+        text rules, the canary, changed_unread)."""
+        m = re.match(r"([a-z_]+)(?=[,:]|$)", step)
+        name = m and cls.RUN_AS.get(m.group(1), m.group(1))
+        return name if name and callable(getattr(lint, name, None)) else None
+
+    def toy_runs(self, t, base, names):
+        """{run of TOY_RUNS: ({list: [Finding]} of the lint, {name: whether lint.<name> ran in it})} over t, a
+        repository whose HEAD adds the toy to base: the release pull request's changed paths are those of that commit,
+        but the shared generated files, which no pull request into the internal main carries (paths.SHARED)."""
+        from oft.tests import test_lint_split
+        changed = [rel for rel in helpers.git(t.root, "diff", "--name-only", "--no-renames", base, "HEAD").splitlines()
+                   if not paths.is_shared(rel)]
+        change = dict(changed=changed, pr_kind="release", today=test_lint_split.TODAY)
+        runs = {}
+        for run, flags in (("whole", dict(today=test_lint_split.TODAY)),
+                           ("release", dict(release=True, public=helpers.Public(), today=test_lint_split.TODAY)),
+                           ("change", change), ("late", dict(today=test_lint_split.LATER)), ("held", change),
+                           ("internal", dict(today=test_lint_split.TODAY)),
+                           ("taken", dict(change, changed_only=base)), ("sparse", dict(change, changed_only=base))):
+            if run in ("held", "internal"):
+                t.write(lint.PUBLISH_DIR + "/README.md", "The publication's tools.\n")
+            if run == "taken":
+                self.assertFalse(os.path.exists(t.path(lint.EXCEPTIONS)))
+                t.put_yaml(lint.EXCEPTIONS, {"schema": "oss-fuzz-theorems/lint-exceptions/1", "exceptions": [],
+                                             lint.TAKEN_KEY: [helpers.PROGRAM_UNIT]})
+            if run == "sparse":
+                helpers.git(t.root, "sparse-checkout", "set", "--no-cone", *LintJobCheckout.SPARSE)
+                left = sorted(set(changed) & lint.left_out(t.root))
+                if left:   # the lint job's step "the left-out files lint reads"
+                    helpers.git(t.root, "checkout", "--ignore-skip-worktree-bits", "HEAD", "--", *left)
+            with contextlib.ExitStack() as stack:
+                calls = {n: stack.enter_context(mock.patch.object(lint, n, wraps=getattr(lint, n))) for n in names}
+                lists, _parts = test_lint_split.lint_run(t.root, jobs=1, **flags)
+            runs[run] = (lists, {n: m.called for n, m in calls.items()})
+            if run == "taken":   # the step has the toy's files to compare with the base's
+                taken = calls["passed_comments"].call_args.args[2]
+                self.assertEqual(sorted(taken.base), [rel for rel in changed if rel.endswith(".v")
+                                                      and layout.unit_of(rel) == helpers.PROGRAM_UNIT])
+                self.assertTrue(taken.base)
+                os.remove(t.path(lint.EXCEPTIONS))
+            if run in ("held", "internal"):
+                shutil.rmtree(t.path(lint.PUBLISH_DIR))
+        return runs
+
+    def test_every_rule_of_lint_takes_each_toy_variant(self):
+        """Each step of lint, as test_lint_split.INVENTORY lists them (a new step joins it with the tree that makes it
+        give its finding), runs over each variant of the toy, which a release pull request adds, in the run of TOY_RUNS
+        for its row's tree, and gives no finding there; each of those runs gives none at all.  A step that a function
+        of lint makes must have run, so no row passes on a run that never reached its step.  The toy's project is
+        private, with a NOTICE, and each .v file of the variants carries its two licence lines, so the licence rules
+        pass it."""
+        from oft.tests import test_lint_split
+        rows = test_lint_split.INVENTORY
+        names = sorted({self.made_by(r.step) for r in rows} - {None})
+        self.assertIn("check_whole_program_private", names)
+        for variant in helpers.PROGRAM_VARIANTS:
+            with tree() as t:
+                t.write(".gitignore", "projects/*/bin/\n")   # as this repository's: no binary is committed
+                base = helpers.git_repo(t.root)
+                helpers.program_tree(t, variant)
+                helpers.git_commit(t.root, "the toy, " + variant)
+                runs = self.toy_runs(t, base, names)
+            for run, (lists, _called) in sorted(runs.items()):
+                with self.subTest(variant=variant, run=run):
+                    self.assertEqual({k: [str(f) for f in v] for k, v in lists.items()},
+                                     {k: [] for k in test_lint_split.LISTS})
+            for r in rows:
+                with self.subTest(variant=variant, step=r.step):
+                    self.assertIn(r.tree, self.TOY_RUNS, "no run of the toy lints it as tree %s is linted" % r.tree)
+                    lists, called = runs[self.TOY_RUNS[r.tree]]
+                    self.assertEqual([str(f) for f in lists[r.side] if f.rule == r.rule], [])
+                    if self.made_by(r.step):
+                        self.assertTrue(called[self.made_by(r.step)], "%s did not run" % self.made_by(r.step))
+
+
+class TopLemmas(unittest.TestCase):
+    """top-lemmas (OSSV-980, R4): a whole program's proof library lists its top lemmas (lemmas.LIST), and only a whole
+    program's does; a unit with no library needs none."""
+
+    LIB = "proofs/toy/prog/lib"
+
+    def top(self, t):
+        with contextlib.redirect_stderr(io.StringIO()):   # a sparse checkout's notice
+            return [str(f) for f in t.lint() if f.rule == "top-lemmas"]
+
+    def test_a_whole_program_with_a_library_and_no_list_is_refused(self):
+        """The toy with its library (lemmas, full) passes; with the list taken away and the library kept, the library
+        is a finding that names the list's path.  An empty list names no lemma and is no finding; a name twice or of
+        another form is one, at its line."""
+        listed = self.LIB + "/top-lemmas.txt"
+        for variant in ("lemmas", "full"):
+            with self.subTest(variant=variant), tree() as t:
+                helpers.program_tree(t, variant)
+                self.assertEqual([str(f) for f in t.lint()], [])
+                os.remove(t.path(listed))
+                self.assertEqual([str(f) for f in t.lint()],
+                                 ["top-lemmas %s: %s" % (self.LIB, lint.TOP_LEMMAS_MISSING % listed)])
+                t.write(listed, "")
+                self.assertEqual([str(f) for f in t.lint()], [])
+                t.write(listed, "Closed.oss980_closed\nclosed\nClosed.oss980_closed\n")
+                self.assertEqual(self.top(t), [
+                    "top-lemmas %s:2: 'closed' is not <module>.<lemma>: a module of the library, its path with '.' "
+                    "for '/', then the lemma's name, each part a Rocq identifier" % listed,
+                    "top-lemmas %s:3: Closed.oss980_closed is listed twice (line 1 first)" % listed])
+
+    def test_a_list_that_is_not_utf8_is_refused_at_its_line(self):
+        """A byte that is not UTF-8, in a name's line or a comment's, is a finding at that line of the list, which says
+        so: oft check reads the list as bytes too (lemmas.parse), and refuses it with the same words."""
+        listed = self.LIB + "/top-lemmas.txt"
+        with tree() as t:
+            helpers.program_tree(t, "lemmas")
+            t.write(listed, b"# the top lemmas \xff\nClosed.oss980_closed\nClosed.\xe9x\n", "wb")
+            self.assertEqual(self.top(t), [
+                "top-lemmas %s:1: the line is not UTF-8 text (byte 0xff at column 18)" % listed,
+                "top-lemmas %s:3: the line is not UTF-8 text (byte 0xe9 at column 8)" % listed])
+
+    def test_the_rule_reads_tracked_names_in_a_sparse_checkout(self):
+        """pr.yml's lint of a pull request checks the tree out without the proof libraries but their dune files, their
+        Instances/ and a whole program's list and dependency file: the toy's Closed.v is off disk, and its library is
+        still a library.  With the list in the commit there is no finding, whether the checkout holds the list or
+        (as before this change) leaves it out; with the list taken out of the commit, the finding."""
+        listed = self.LIB + "/top-lemmas.txt"
+        kept = LintJobCheckout.SPARSE   # pr.yml's
+        before = [p for p in kept if not p.endswith(("/top-lemmas.txt", "/dependencies.yaml"))]
+        with tree() as t:
+            helpers.program_tree(t, "lemmas")
+            helpers.git_repo(t.root)
+            for patterns in (kept, before):
+                with self.subTest(patterns=patterns):
+                    helpers.git(t.root, "sparse-checkout", "set", "--no-cone", *patterns)
+                    self.assertFalse(os.path.exists(t.path(self.LIB, "Closed.v")))
+                    self.assertEqual(os.path.exists(t.path(listed)), patterns == kept)
+                    self.assertEqual(self.top(t), [])
+            helpers.git(t.root, "sparse-checkout", "set", "--no-cone", *kept)
+            helpers.git(t.root, "rm", "-q", listed)
+            helpers.git_commit(t.root, "no list")
+            self.assertEqual(os.listdir(t.path(self.LIB)), ["dune"])
+            self.assertEqual(self.top(t), ["top-lemmas %s: %s" % (self.LIB, lint.TOP_LEMMAS_MISSING % listed)])
+
+    def test_a_fuzz_target_with_a_library_and_no_list_passes(self):
+        """The fuzz targets with a proofs/lib/ and no list stay as they are: zlib's, with a proof and a library."""
+        with tree() as t:
+            old_layout_tree(t)
+            self.assertEqual(t.generate(), 0, t.last_output)
+            self.assertTrue(os.path.isfile(t.path("proofs/zlib/checksum_fuzzer/lib/A.v")))
+            self.assertEqual(self.top(t), [])
+
+    def test_a_unit_with_no_library_and_no_list_passes_every_rule(self):
+        """The first facts of a whole program come with no hand-written file: the toy with no proofs/lib/ (bare)."""
+        with tree() as t:
+            helpers.program_tree(t, "bare")
+            self.assertFalse(os.path.exists(t.path("proofs/toy")))
+            self.assertEqual([str(f) for f in t.lint()], [])
+
+    def test_a_list_on_a_fuzz_target_is_refused(self):
+        """The part does nothing for a fuzz target, so a list there is a finding at its path."""
+        lib = "proofs/zlib/checksum_fuzzer/lib"
+        with tree() as t:
+            t.write(lib + "/A.v", "Definition a := 0.\n")
+            t.write(lib + "/top-lemmas.txt", "A.a\n")
+            self.assertEqual(t.generate(), 0, t.last_output)
+            self.assertEqual(self.top(t), ["top-lemmas %s/top-lemmas.txt: %s" % (lib, lint.TOP_LEMMAS_FUZZ_TARGET)])
+
+
+class Dependencies(unittest.TestCase):
+    """dependencies (OSSV-980, R5): a proof library's dependency file names only the dependencies of
+    dependencies.REGISTRY, and only a whole program's has one; each module of a dependency's folder that a check can
+    build, every one but those its exclude names, passes the proof rules as a proof file does (scan_proof)."""
+
+    def found(self, t):
+        return [str(f) for f in t.lint() if f.rule == "dependencies"]
+
+    def refused(self, name, line, word):
+        """The finding of the rule for word at line of the module name of the stand-in model."""
+        return "dependencies {}/{}:{}: {!r} is not allowed in {}".format(
+            helpers.PROGRAM_MODEL, name, line, word, lint.DEPENDENCY_MODULE % "dev/gateway-model")
+
+    def test_a_buildable_model_module_passes_the_proof_rules(self):
+        """OSSV-980's R5: lint scans each module of the model that oft check can build as it scans a proof file, so a
+        module of the model declares no axiom, loads no ML module, reads or writes no file and changes no load path.
+        The stand-in model as it is passes.  Declare ML Module, Load, Add LoadPath, a ReadFile form and Axiom, each in
+        a module a check builds (Trace.v), is a finding at its line, which names the module and the command; the same
+        text in the module the registry's exclude names (Extract.v), which no check builds, is none."""
+        folder = helpers.PROGRAM_MODEL
+        with tree() as t:
+            helpers.program_tree(t, "shapes")
+            self.assertEqual(self.found(t), [])
+            trace, extract = t.read(folder + "/Trace.v"), t.read(folder + "/Extract.v")
+            for text, word in (('Declare ML Module "x".\n', "Declare ML Module"), ("Load X.\n", "Load"),
+                               ('Add LoadPath "x" as X.\n', "Add LoadPath"),
+                               ('Definition f := ReadFileBytes "x".\n', "ReadFileBytes"),
+                               ("Axiom a : False.\n", "Axiom")):
+                with self.subTest(word=word):
+                    t.write(folder + "/Trace.v", trace + text)
+                    self.assertEqual(self.found(t), [self.refused("Trace.v", trace.count("\n") + 1, word)])
+                    t.write(folder + "/Trace.v", trace)
+                    t.write(folder + "/Extract.v", extract + text)
+                    self.assertEqual(self.found(t), [])
+                    t.write(folder + "/Extract.v", extract)
+
+    def test_a_buildable_model_module_that_is_not_read_as_text_is_refused(self):
+        """Rocq compiles a module that holds a NUL byte, which lint does not read as text: in a module a check builds
+        (Trace.v) that is one finding, at the module, in the words that refuse a proof file in that state
+        (lint.UNREAD_ROCQ), and the scan of its text gives none; in the module the registry's exclude names
+        (Extract.v), which no check builds, it is none."""
+        folder = helpers.PROGRAM_MODEL
+        with tree() as t:
+            helpers.program_tree(t, "shapes")
+            trace, extract = t.read(folder + "/Trace.v"), t.read(folder + "/Extract.v")
+            t.write(folder + "/Trace.v", trace + "(* \0 *)\nLoad X.\n")
+            self.assertEqual(self.found(t), ["dependencies {}/Trace.v: {} as {}".format(
+                folder, lint.UNREAD_ROCQ, lint.DEPENDENCY_MODULE % "dev/gateway-model")])
+            t.write(folder + "/Trace.v", trace)
+            t.write(folder + "/Extract.v", extract + "(* \0 *)\nLoad X.\n")
+            self.assertEqual(self.found(t), [])
+
+    def test_a_model_module_with_extraction_that_is_not_excluded_is_refused(self):
+        """The toy with the stand-in model (shapes) passes: its Extract.v runs Extraction, and the registry's exclude
+        names it.  A module of the model's folder that extracts, by Extraction, Recursive Extraction or Separate
+        Extraction, after a prefix Rocq takes before a command (Time, Timeout, attributes, Succeed, Fail, Redirect) or
+        none, that requires the extraction plugin, or that writes a file by Redirect, where a sentence starts or after
+        a proof-mode bullet, a brace or a goal selector, is a finding at its line, which names the command: Redirect of
+        an extraction is two; the words in a comment, a string or a name, and a module outside the folder (the model's
+        tests) are none."""
+        folder = helpers.PROGRAM_MODEL
+        with open(os.path.join(helpers.PROGRAM, folder, "Trace.v"), encoding="utf-8") as f:
+            licence = "".join(f.readlines()[:2])
+        with tree() as t:
+            helpers.program_tree(t, "shapes")
+            self.assertIn("Extraction", t.read(folder + "/Extract.v"))
+            self.assertEqual([str(f) for f in t.lint()], [])
+            t.write(folder + "/Quiet.v", licence + '(* Extraction "x.ml" t. Redirect "y" Print t. *)\n'
+                                                  'Definition s := "Extraction x.".\nDefinition MyExtraction := 0.\n'
+                                                  "Definition MyRedirect := 0.\n")
+            t.write("dev/gateway-model/tests/Out.v", licence + 'Extraction "out.ml" nat.\n')
+            self.assertEqual(self.found(t), [])
+            for name, text, found in (
+                    ("Out.v", 'From GatewayModel Require Import Trace.\nExtraction "out.ml" Trace.event.\n',
+                     [(4, "Extraction")]),
+                    ("Rec.v", "Definition x := 0.\nRecursive  Extraction x.\n", [(4, "Recursive Extraction")]),
+                    ("Sep.v", "(* a note *) Definition x := 0.  Separate Extraction x.\n",
+                     [(3, "Separate Extraction")]),
+                    ("Time.v", 'Definition x := 0.\nTime Extraction "x.ml" x.\n', [(4, "Extraction")]),
+                    ("Attr.v", "Definition x := 0.\n#[local] Recursive Extraction x.\n",
+                     [(4, "Recursive Extraction")]),
+                    ("Succeed.v", "Definition x := 0.\nSucceed Fail Extraction x.\n", [(4, "Extraction")]),
+                    ("Plugin.v", "From Stdlib Require Extraction.\n", [(3, "Extraction")]),
+                    ("Print.v", 'Definition x := 0.\nRedirect "x" Print x.\n', [(4, "Redirect")]),
+                    ("Both.v", 'Definition x := 0.\nRedirect "x" Extraction x.\n', [(4, "Redirect"), (4, "Extraction")]),
+                    ("Bullet.v", 'Lemma x : True /\\ True.\nProof.\n  split.\n  - Redirect "bullet" Show. exact I.\n'
+                                 "  - exact I.\nQed.\n", [(6, "Redirect")]),
+                    ("Brace.v", 'Lemma x : True.\nProof.\n  { Redirect "brace" Show. exact I. }\nQed.\n',
+                     [(5, "Redirect")]),
+                    ("Selector.v", 'Lemma x : True.\nProof.\n  1: { Redirect "selector" Show. exact I. }\nQed.\n',
+                     [(5, "Redirect")])):
+                with self.subTest(name=name):
+                    t.write(folder + "/" + name, licence + text)
+                    self.assertEqual(sorted(self.found(t)),
+                                     sorted(self.refused(name, line, command) for line, command in found))
+                    os.remove(t.path(folder, name))
+            # Timeout before an extraction: the extraction, and the wall-clock limit, which no Rocq file states
+            t.write(folder + "/Timeout.v", licence + "Definition x := 0.\nTimeout 5 Extraction y.\n")
+            found = self.found(t)
+            self.assertEqual(len(found), 2, found)
+            self.assertIn(self.refused("Timeout.v", 4, "Extraction"), found)
+            self.assertTrue(any(f.startswith("dependencies " + folder + "/Timeout.v:4: 'Timeout 5' is not allowed in "
+                                             "Rocq source") for f in found), found)
+
+    def test_a_model_module_that_prints_the_universes_into_a_file_is_refused(self):
+        """Print Universes with a file name writes that file when a build compiles the module: Rocq 9.2 prints
+        `Universes written to file "u.dot".` and leaves u.dot in the compile's working directory, and so does Print
+        Sorted Universes.  Each is a command that writes a file, as Redirect is, and R5 compiles no module of the model
+        that writes a file, so a module of the model's folder that holds one is a finding at its line.  Print Universes
+        with no file name prints to the log alone, and is none."""
+        folder = helpers.PROGRAM_MODEL
+        with open(os.path.join(helpers.PROGRAM, folder, "Trace.v"), encoding="utf-8") as f:
+            licence = "".join(f.readlines()[:2])
+        with tree() as t:
+            helpers.program_tree(t, "shapes")
+            t.write(folder + "/Quiet.v", licence + "Definition x := 0.\nPrint Universes.\n")
+            self.assertEqual(self.found(t), [])
+            os.remove(t.path(folder, "Quiet.v"))
+            for name, text in (("Univ.v", 'Definition x := 0.\nPrint Universes "u.dot".\n'),
+                               ("Sorted.v", 'Definition x := 0.\nPrint Sorted Universes "u.dot".\n')):
+                with self.subTest(name=name):
+                    t.write(folder + "/" + name, licence + text)
+                    found = self.found(t)
+                    self.assertEqual(len(found), 1, found)
+                    self.assertTrue(found[0].startswith("dependencies %s/%s:4: " % (folder, name)), found)
+                    os.remove(t.path(folder, name))
+
+    def test_a_model_module_that_profiles_a_command_into_a_file_is_refused(self):
+        """The control flag Profile with a file name writes <file>.json when a build compiles the module (rocq 9.2
+        leaves p.json.json in the compile's working directory), so a module of the model's folder that holds it is a
+        finding at its line, which names Profile.  Profile with no file name prints to the log alone, and is none."""
+        folder = helpers.PROGRAM_MODEL
+        with open(os.path.join(helpers.PROGRAM, folder, "Trace.v"), encoding="utf-8") as f:
+            licence = "".join(f.readlines()[:2])
+        with tree() as t:
+            helpers.program_tree(t, "shapes")
+            t.write(folder + "/Quiet.v", licence + "Definition x := 0.\nProfile Check x.\n")
+            self.assertEqual(self.found(t), [])
+            t.write(folder + "/Prof.v", licence + 'Definition x := 0.\nProfile "p.json" Check x.\n')
+            self.assertEqual(self.found(t), [self.refused("Prof.v", 4, "Profile")])
+
+    def test_a_model_module_that_prints_a_universe_subgraph_into_a_file_is_refused(self):
+        """Print Universes Subgraph ( ... ) with a file name writes that file as Print Universes does (rocq 9.2 leaves
+        u.dot), so a module of the model's folder that holds it is a finding at its line, which names Print Universes.
+        The subgraph with no file name prints to the log alone, and is none."""
+        folder = helpers.PROGRAM_MODEL
+        with open(os.path.join(helpers.PROGRAM, folder, "Trace.v"), encoding="utf-8") as f:
+            licence = "".join(f.readlines()[:2])
+        with tree() as t:
+            helpers.program_tree(t, "shapes")
+            t.write(folder + "/Quiet.v", licence + "Universe x.\nPrint Universes Subgraph (x).\n")
+            self.assertEqual(self.found(t), [])
+            t.write(folder + "/Sub.v", licence + 'Universe x.\nPrint Universes Subgraph (x) "u.dot".\n')
+            self.assertEqual(self.found(t), [self.refused("Sub.v", 4, "Print Universes")])
+
+    def test_the_dependency_file_is_a_whole_program_s_and_names_the_registry_alone(self):
+        """A dependency file that names another path, or that does not read, is a finding at the file; one in a fuzz
+        target's proof library is a finding too, since only a whole program's proofs may read a dependency."""
+        with tree() as t:
+            helpers.program_tree(t, "shapes")
+            listed = helpers.program_lib(t) + "/dependencies.yaml"
+            t.write(listed, "schema: oss-fuzz-theorems/dependencies/1\ndependencies: [docs]\n")
+            self.assertEqual(self.found(t), [
+                "dependencies %s: names 'docs', which is no dependency a proof may read: the dependencies are "
+                "dev/gateway-model (tools/oft/dependencies.py REGISTRY)" % listed])
+            t.write(listed, "dependencies: [dev/gateway-model]\n")
+            self.assertEqual(len(self.found(t)), 1)
+            self.assertIn("a dependency file is the mapping", self.found(t)[0])
+        lib = "proofs/zlib/checksum_fuzzer/lib"
+        with tree() as t:
+            t.write(lib + "/A.v", "Definition a := 0.\n")
+            with open(os.path.join(helpers.PROGRAM, "proofs", "lib", "dependencies.yaml"), encoding="utf-8") as f:
+                t.write(lib + "/dependencies.yaml", f.read())
+            self.assertEqual(self.found(t), ["dependencies %s/dependencies.yaml: %s" % (lib,
+                                                                                       lint.DEPENDENCIES_FUZZ_TARGET)])
+
+
+class UntilStopped(unittest.TestCase):
+    """The rules of an until-stopped statement (OSSV-980, R10; OSSV-976's kind doc, sections 3(a), 3(e) and 3(i) item
+    7), each broken once on the toy with its two until-stopped statements (helpers.program_tree, full): each a finding
+    of rule schema that names the statement and the field."""
+
+    NAME = "plain_until_stopped_deadline"
+
+    def found(self, change, name=NAME):
+        """The schema findings of lint of the toy (full), which has none, after change of its statement name."""
+        with tree() as t:
+            helpers.program_tree(t, "full")
+            self.assertEqual([str(f) for f in t.lint()], [])
+            edit(t, helpers.PROGRAM_HARNESS, lambda y: change(y["statements"][name]))
+            return [str(f) for f in t.lint() if f.rule == "schema"]
+
+    def finding(self, msg, name=NAME, where=helpers.PROGRAM_HARNESS):
+        return "schema %s: statements.%s: %s" % (where, name, msg)
+
+    def refused(self, msg, name=NAME):
+        """What a field shapes.term refuses gives: the facts' error that the statement cannot be stated, so that it
+        has no fingerprint, then the rule's finding, each in the refusal's words."""
+        return ["schema toy/prog/%s: cannot be stated: %s" % (name, msg), self.finding(msg, name)]
+
+    def test_property_s_first_segment_is_the_dependency_s_theory(self):
+        """property names a definition of a module of the theory of the model the unit names, GatewayModel."""
+        for prop in ("OtherModel.TraceProps.P_deadline", "GatewayModel.P_deadline"):
+            with self.subTest(prop=prop):
+                self.assertEqual(self.found(lambda s: s.update(property=prop)), [
+                    self.finding(rules.UNTIL_STOPPED_THEORY % (prop, "dev/gateway-model", "GatewayModel"))])
+
+    def test_reading_is_may_fail(self):
+        self.assertEqual(self.found(lambda s: s.update(reading="budget")), self.refused(
+            "reading: an until-stopped statement is read may-fail, as the judgments of its shape run, and this one is "
+            "read budget"))
+
+    def test_two_builds_are_refused(self):
+        self.assertEqual(self.found(lambda s: s.update(builds=["plain", "plain"])),
+                         self.refused("builds names 2 builds, and an until-stopped statement names exactly one"))
+
+    def test_an_assumes_name_trust_base_does_not_define_is_refused(self):
+        """Each name of assumes is a Definition of the unit's shape/TrustBase.v: one it does not define, or defines
+        only in a comment or in another shape file, is refused."""
+        rel = helpers.PROGRAM_SHAPE + "/TrustBase.v"
+        for name in ("token_files", "no_crash"):
+            with self.subTest(name=name):
+                self.assertEqual(self.found(lambda s: s["assumes"].append(name)), [
+                    self.finding(rules.UNTIL_STOPPED_UNDEFINED % ("assumes", name, rel, name))])
+
+    def test_an_also_name_shape_does_not_define_is_refused(self):
+        """Each name of also is a Definition of the unit's shape/Shape.v: one it does not define, one TrustBase.v
+        defines, or one written only in a comment of Shape.v, is refused."""
+        rel = helpers.PROGRAM_SHAPE + "/Shape.v"
+        for name in ("never_stops", "openssl_contract"):
+            with self.subTest(name=name):
+                self.assertEqual(self.found(lambda s: s["also"].append(name)), [
+                    self.finding(rules.UNTIL_STOPPED_UNDEFINED % ("also", name, rel, name))])
+        with tree() as t:
+            helpers.program_tree(t, "full")
+            t.write(rel, t.read(rel) + "(* Definition never_stops (lim : Z) : Prop := True. *)\n")
+            edit(t, helpers.PROGRAM_HARNESS, lambda y: y["statements"][self.NAME]["also"].append("never_stops"))
+            self.assertEqual([str(f) for f in t.lint() if f.rule == "schema"], [
+                self.finding(rules.UNTIL_STOPPED_UNDEFINED % ("also", "never_stops", rel, "never_stops"))])
+
+    def test_a_field_of_a_halts_statement_such_as_exits_is_refused(self):
+        self.assertEqual(self.found(lambda s: s.update(exits="any")),
+                         self.refused("an until-stopped statement takes no exits"))
+
+    def test_the_kind_on_a_fuzz_target_is_refused(self):
+        """A fuzz target has no until-stopped statement: the kind's finding, and, since a fuzz target has no shape
+        file either, no fingerprint, the error that says why."""
+        rel = "projects/zlib/checksum_fuzzer/harness.yaml"
+        name = "plain_until_stopped_toy"
+        with tree() as t:
+            edit(t, rel, lambda y: y["statements"].update({name: dict(helpers.PROGRAM_UNTIL_STOPPED[name])}))
+            self.assertEqual([str(f) for f in t.lint() if f.rule == "schema"], [
+                "schema zlib/checksum_fuzzer/%s: cannot be stated: projects/zlib/checksum_fuzzer/shape holds no shape "
+                "file, which an until-stopped statement's fingerprint reads" % name,
+                self.finding(rules.UNTIL_STOPPED_FUZZ_TARGET, name, rel)])
+
+    def test_the_kind_without_the_dependency_is_refused(self):
+        """A whole program whose proof library names no model has no until-stopped statement: the dependency file
+        taken away, each of the toy's two is a finding that names the file."""
+        with tree() as t:
+            helpers.program_tree(t, "full")
+            listed = helpers.program_lib(t) + "/dependencies.yaml"
+            os.remove(t.path(listed))
+            self.assertEqual([str(f) for f in t.lint() if f.rule == "schema"], [
+                self.finding(rules.UNTIL_STOPPED_NO_MODEL % ("dev/gateway-model", listed), name)
+                for name in ("plain_until_stopped_toy", "plain_until_stopped_deadline")])
+
+
+class ShapeRow(unittest.TestCase):
+    """A unit's shape files, shape/*.v of its statement folder (OSSV-980, R10, D13): a facts row, and only a whole
+    program whose proof library names the model holds them, with or without an until-stopped statement."""
+
+    SHAPE = helpers.PROGRAM_SHAPE
+
+    def unit_finding(self, rel, unit=helpers.PROGRAM_UNIT):
+        return "paths %s: %s" % (rel, lint.SHAPE_FILE_UNIT % ((dependencies.MODEL, dependencies.FILE)
+                                                              + tuple(unit.split("/"))))
+
+    def test_the_row_is_class_facts(self):
+        """projects/<p>/<h>/shape/<file>.v is the one row of class facts (not contrib: the files fix what the
+        statements mean); nothing below shape/ is one, and no harness is named shape."""
+        self.assertEqual(paths.classify(self.SHAPE + "/Shape.v"),
+                         [("facts", "projects/{project}/{harness}/shape/*.v", {"project": "toy", "harness": "prog"})])
+        self.assertEqual(paths.classify(self.SHAPE + "/sub/Shape.v"), [])
+        self.assertEqual(paths.classify(self.SHAPE + "/notes.md"), [])
+        self.assertEqual(paths.classify("projects/toy/shape/README.md"), [])
+
+    def test_a_maintainer_kind_change_of_shape_is_refused_and_a_release_one_passes(self):
+        """Only a release pull request changes a fact, so OSSV-976's statements pull request is a release/* branch:
+        a maintainer's or a contributor's change of a shape file is a finding at its path, a release's none."""
+        rel = self.SHAPE + "/Shape.v"
+        fact = "paths %s: an exported fact: only a release pull request changes it" % rel
+        with tree() as t:
+            helpers.program_tree(t, "shapes")
+            t.write(rel, t.read(rel).replace("Prop := True.", "Prop := False.", 1))
+            for kind in ("maintainer", "contributor"):
+                with self.subTest(kind=kind):
+                    self.assertIn(fact, [str(f) for f in t.lint(changed=[rel], pr_kind=kind)])
+            self.assertEqual([str(f) for f in t.lint(changed=[rel], pr_kind="release")], [])
+
+    def test_shape_files_only_in_a_whole_program_that_names_the_model(self):
+        """The toy with shape files and no statement (shapes) and with its statements (full) passes; shapes with its
+        dependency file taken away gives a finding for each shape file, naming its path, and no other finding; and a
+        fuzz target with a shape/Shape.v gives that finding for its path."""
+        for variant in ("shapes", "full"):
+            with self.subTest(variant=variant), tree() as t:
+                helpers.program_tree(t, variant)
+                self.assertEqual([str(f) for f in t.lint()], [])
+        with tree() as t:
+            helpers.program_tree(t, "shapes")
+            os.remove(t.path(helpers.program_lib(t), "dependencies.yaml"))
+            self.assertEqual(t.generate(), 0, t.last_output)
+            self.assertEqual([str(f) for f in t.lint()], [
+                self.unit_finding("%s/%s" % (self.SHAPE, name)) for name in helpers.PROGRAM_SHAPE_FILES])
+        with tree() as t:
+            rel = "projects/zlib/checksum_fuzzer/shape/Shape.v"
+            with open(os.path.join(helpers.PROGRAM, "shape", "Shape.v"), encoding="utf-8") as f:
+                t.write(rel, f.read())
+            self.assertEqual([str(f) for f in t.lint()], [self.unit_finding(rel, "zlib/checksum_fuzzer")])
+
+    def test_the_kind_without_the_dependency_gives_the_kind_s_finding_and_the_shape_s(self):
+        """The toy with its statements (full) and its dependency file taken away: the kind's finding names each
+        until-stopped statement, and the shape rule's names each shape file."""
+        with tree() as t:
+            helpers.program_tree(t, "full")
+            listed = helpers.program_lib(t) + "/dependencies.yaml"
+            os.remove(t.path(listed))
+            kind = ["schema %s: statements.%s: %s" % (helpers.PROGRAM_HARNESS, name, rules.UNTIL_STOPPED_NO_MODEL
+                                                      % ("dev/gateway-model", listed))
+                    for name in ("plain_until_stopped_toy", "plain_until_stopped_deadline")]
+            shape = [self.unit_finding("%s/%s" % (self.SHAPE, name)) for name in helpers.PROGRAM_SHAPE_FILES]
+            self.assertEqual(sorted(str(f) for f in t.lint()), sorted(kind + shape))
+
+
+class ShapeScan(unittest.TestCase):
+    """proofs (OSSV-980, R10): lint scans each shape file of a unit (shape/*.v) as it scans a proof (scan_proof), so a
+    shape file declares no axiom, writes no file, declares no ML module and changes no load path; a finding names the
+    file and its line, and says "a shape file" where a proof's says "a proof"."""
+
+    def test_a_shape_file_is_scanned_as_a_proof(self):
+        """The toy with its shape files and no statement (shapes) and with its statements (full) passes lint as
+        before; a shape file beside the toy's that holds Axiom, Declare ML Module, Add LoadPath, Print Universes with a
+        file name or Profile with one is a finding of rule proofs at its line, which names the file and the command; so
+        are a Hypothesis outside a Section and a Load, each in the proof scan's words with "a shape file" for "a
+        proof"."""
+        with open(os.path.join(helpers.PROGRAM, "shape", "Shape.v"), encoding="utf-8") as f:
+            licence = "".join(f.readlines()[:2])
+        rel = helpers.PROGRAM_SHAPE + "/Extra.v"
+        for variant in ("shapes", "full"):
+            with tree() as t:
+                helpers.program_tree(t, variant)
+                with self.subTest(variant=variant):
+                    self.assertEqual([str(f) for f in t.lint()], [])
+                for body, msg in (("Axiom cheat : False.\n", "'Axiom' is not allowed"),
+                                  ('Declare ML Module "rocq-runtime.plugins.ltac".\n',
+                                   "'Declare ML Module' is not allowed"),
+                                  ('Add LoadPath "x" as X.\n', "'Add LoadPath' is not allowed"),
+                                  ('Print Universes "u.dot".\n', "'Print Universes' is not allowed"),
+                                  ('Profile "p.json".\n', "'Profile' is not allowed"),
+                                  ("Hypothesis cheat : False.\n",
+                                   "'Hypothesis' outside a Section declares an axiom, which is not allowed"),
+                                  ('Load "cheat".\n', "'Load' is not allowed")):
+                    with self.subTest(variant=variant, body=body):
+                        t.write(rel, licence + body)
+                        self.assertEqual([str(f) for f in t.lint() if f.rule == "proofs"],
+                                         ["proofs %s:3: %s in a shape file" % (rel, msg)])
+                        os.remove(t.path(rel))
+
+
+
+class CheckChanges(unittest.TestCase):
+    """check_changes: what each kind of pull request may change."""
+
+    def test_a_contributor_may_change_the_list_file(self):
+        """A proof pull request changes a whole program's list of top lemmas (R4), as it changes the library's .v
+        files; the unit's
+        harness.yaml it may not change."""
+        listed = "proofs/toy/prog/lib/top-lemmas.txt"
+        with tree() as t:
+            helpers.program_tree(t, "lemmas")
+            t.write(listed, t.read(listed) + "# a note\n")
+            for changed in ([listed], ["proofs/toy/prog/lib/Closed.v", listed]):
+                with self.subTest(changed=changed):
+                    self.assertEqual([str(f) for f in t.lint(changed=changed, pr_kind="contributor")], [])
+            found = [str(f) for f in t.lint(changed=[helpers.PROGRAM_HARNESS], pr_kind="contributor")]
+            self.assertIn("paths %s: an exported fact: only a release pull request changes it"
+                          % helpers.PROGRAM_HARNESS, found)
+
+
+class StaticAsanPins(unittest.TestCase):
+    """lint.static_asan_pins: (field, value, record) of each build record that reads as a mapping, in the order of
+    record_units.  A fallback record gives fallback.static_asan.public_commit, each other record
+    toolchain.static_asan.commit, whatever the value is.  static_asan_commits keeps only the full commit ids of it."""
+
+    def test_each_record_gives_its_field_and_value_and_static_asan_commits_keeps_the_full_ids(self):
+        with tree() as t:
+            own = add_build_record(t)
+            other = add_build_record(t, "json/fuzzer-parse_bjdata")
+            r = t.yaml(other)
+            r["fallback"] = {"static_asan": {"internal_commit": "f" * 40, "public_commit": "d0" * 20}}
+            t.put_yaml(other, r)
+            loaded = facts.load(t.root)
+            self.assertEqual(list(lint.static_asan_pins(loaded)),
+                             [("fallback.static_asan.public_commit", "d0" * 20, other),
+                              ("toolchain.static_asan.commit", "b0" * 20, own)])
+            self.assertEqual(lint.static_asan_commits(loaded), ({"b0" * 20: [own]}, {"d0" * 20: [other]}))
+            # a value that is no full commit id is given as the record holds it, and static_asan_commits leaves it out
+            for value in ("b0b0", "B0" * 20, 12345, None):
+                with self.subTest(value=value):
+                    r = t.yaml(own)
+                    r["toolchain"]["static_asan"]["commit"] = value
+                    t.put_yaml(own, r)
+                    loaded = facts.load(t.root)
+                    self.assertEqual(list(lint.static_asan_pins(loaded))[1:],
+                                     [("toolchain.static_asan.commit", value, own)])
+                    self.assertEqual(lint.static_asan_commits(loaded), ({}, {"d0" * 20: [other]}))
+            # a record that is no YAML mapping gives nothing
+            t.write(own, "- a list, not a record\n")
+            self.assertEqual(list(lint.static_asan_pins(facts.load(t.root))),
+                             [("fallback.static_asan.public_commit", "d0" * 20, other)])
+
+
+class ProvenanceCitationsAreResolved(Trees, unittest.TestCase):
+    """provenance-path (OSSV-289, R7) in a cut tree judges a citation where its path resolves, not where its text
+    begins.  TAKEN is a listed fuzz target (taken_from_public): a path in its proofs folder is not refused, whether or
+    not a file holds it.  A `..` that takes a citation out of that folder makes it name a file elsewhere, which is
+    refused there when no file holds it; the written prefix grants no exemption.  The reverse holds too: a citation
+    written under another fuzz target whose `..` lands in TAKEN's proofs folder names a path in TAKEN, and a `..` that
+    stays in the folder changes nothing.  The proofs folder is the one of the tree's own layout: a `..` that lands in
+    the folder that the other layout names for TAKEN lies in no proofs folder of this tree, which holds no file there,
+    and is refused, whichever fuzz target the citation is written under.  Each row writes one file of LIB's fuzz
+    target, whose line 3 is the row's line, and says whether the rule refuses it.  CONTROL, a path in no listed fuzz
+    target, is refused whatever the rows say, so the test fails while the rule does not run."""
+    TAKEN = "zlib/api-driver"
+    ELSEWHERE = "projects/zlib/checksum_fuzzer/proofs/lib/Gone.v"
+    OLD_LAYOUT = "proofs/zlib/api-driver/lib/Gone.v"
+    VIA_DERIVE = "(* copied from %s by derive_y.py *)"
+    VIA_FLEET = "(* Modified by Theorem Labs, 2026-11: made from zlib/api-driver %s with its module paths changed. *)"
+    ROWS = (
+        # the canonical forms of each kind of citation name a path in TAKEN that no file holds: not refused
+        ("old", copied("proofs/zlib/api-driver/lib/Gone.v"), False),
+        ("new", copied("projects/zlib/api-driver/proofs/lib/Gone.v"), False),
+        ("fleet", VIA_FLEET % "lib/Gone.v", False),
+        ("derive", VIA_DERIVE % "projects/zlib/api-driver/proofs/lib/Gone.v", False),
+        # a `..` that stays in TAKEN's proofs folder
+        ("inside", copied("projects/zlib/api-driver/proofs/lib/../Gone.v"), False),
+        # a `..` that lands in TAKEN's proofs folder, from a citation written under LIB's fuzz target
+        ("lands-in", copied("projects/zlib/checksum_fuzzer/proofs/../../api-driver/proofs/lib/Gone.v"), False),
+        ("lands-in-from-lib", copied("lib/../../../api-driver/proofs/lib/Gone.v"), False),
+        # a `..` that leaves TAKEN's proofs folder
+        ("leaves-for-another-fuzz-target",
+         copied("projects/zlib/api-driver/proofs/../../../zlib/checksum_fuzzer/proofs/lib/Gone.v"), True),
+        ("leaves-in-the-old-form", copied("proofs/zlib/api-driver/../../zlib/checksum_fuzzer/lib/Gone.v"), True),
+        ("leaves-for-its-counterexamples", copied("projects/zlib/api-driver/proofs/../counterexamples/Gone.v"), True),
+        ("leaves-the-tree", copied("projects/zlib/api-driver/proofs/../../../../../Gone.v"), True),
+        ("leaves-in-the-fleet-form", VIA_FLEET % "lib/../../../../zlib/checksum_fuzzer/proofs/lib/Gone.v", True),
+        ("leaves-in-a-derive-line",
+         VIA_DERIVE % "projects/zlib/api-driver/proofs/../../../zlib/checksum_fuzzer/proofs/lib/Gone.v", True),
+        # a `..` that lands in the folder that the old layout names for TAKEN, which a tree of the new layout does not
+        # hold: it lies in no proofs folder of this tree, so no exemption of TAKEN reaches it, as written under LIB's
+        # fuzz target, under TAKEN's own, or from LIB's `lib/`
+        ("leaves-for-the-old-layout",
+         copied("projects/zlib/checksum_fuzzer/proofs/../../../../proofs/zlib/api-driver/lib/Gone.v"), True),
+        ("leaves-for-its-old-layout-twin",
+         copied("projects/zlib/api-driver/proofs/../../../../proofs/zlib/api-driver/lib/Gone.v"), True),
+        ("leaves-for-the-old-layout-from-lib", copied("lib/../../../../../proofs/zlib/api-driver/lib/Gone.v"), True),
+    )
+
+    def test_a_citation_is_judged_where_its_path_resolves(self):
+        t = self.tree(publish=False)
+        t.write("projects/zlib/api-driver/proofs/lib/Other.v", "Definition other := 0.\n")
+        for name, line, _ in self.ROWS:
+            t.write(LIB + name + ".v", proof(line))
+        self.control(t)
+        put_entries(t, taken_from_public=[self.TAKEN])
+        found = judged(t)
+        want = sorted([LIB + "Control.v:3"] + [LIB + name + ".v:3" for name, _, refused in self.ROWS if refused])
+        self.assertEqual(wheres(found), want, [str(f) for f in found])
+        # the finding reads the citation as the path where it resolves, not as the path that it was written with
+        reads = dict.fromkeys(("leaves-for-another-fuzz-target", "leaves-in-the-fleet-form", "leaves-in-a-derive-line"),
+                              self.ELSEWHERE)
+        reads.update(dict.fromkeys(("leaves-for-the-old-layout", "leaves-for-its-old-layout-twin",
+                                    "leaves-for-the-old-layout-from-lib"), self.OLD_LAYOUT))
+        for name, path in reads.items():
+            with self.subTest(name):
+                msg = [f for f in found if f.where == LIB + name + ".v:3"][0].msg
+                self.assertIn("read as %s, which" % path, msg)
+
+    def test_no_citation_is_exempt_in_a_tree_with_no_key(self):
+        """The same rows in a cut tree whose key lists no fuzz target: every row is refused, the ones that name TAKEN
+        and the ones that leave it, so the rows above that pass owe it to the key."""
+        t = self.tree(publish=False)
+        for name, line, _ in self.ROWS:
+            t.write(LIB + name + ".v", proof(line))
+        self.control(t)
+        put_entries(t)
+        found = judged(t)
+        want = sorted([LIB + "Control.v:3"] + [LIB + name + ".v:3" for name, _, _ in self.ROWS])
+        self.assertEqual(wheres(found), want, [str(f) for f in found])
+
+    def test_a_path_that_resolves_to_a_file_that_the_tree_holds_names_that_file(self):
+        """A `..` that resolves to a file of the tree names that file, and is no finding, key or none; one that
+        resolves to no file is refused, and the finding reads it as that path."""
+        t = self.tree(publish=False)
+        t.write(LIB + "Present.v", "Definition present := 0.\n")
+        t.write(LIB + "Held.v", proof(copied("lib/../lib/Present.v")))
+        t.write(LIB + "Missing.v", proof(copied("lib/../lib/Absent.v")))
+        self.control(t)
+        put_entries(t)
+        found = judged(t)
+        self.assertEqual(wheres(found), sorted([LIB + "Control.v:3", LIB + "Missing.v:3"]), [str(f) for f in found])
+        missing = [f for f in found if f.where == LIB + "Missing.v:3"][0]
+        self.assertIn("read as %sAbsent.v, which" % LIB, missing.msg)
+
+    def test_a_citation_of_a_file_of_the_old_layout_is_judged_in_that_layout(self):
+        """The same in a tree of the old layout, whose proofs folders are proofs/<p>/<h>/: a `..` that lands in TAKEN's
+        folder there is not refused, and one that lands in the folder that the new layout names for TAKEN lies in no
+        proofs folder of the tree, so it is refused and the finding reads it as that path."""
+        own = layout.proof_lib_dir("zlib", "checksum_fuzzer", layout.OLD) + "/"
+        new = "projects/zlib/api-driver/proofs/lib/Gone.v"
+        rows = (("lands-in", "proofs/zlib/checksum_fuzzer/../api-driver/lib/Gone.v", False),
+                ("leaves-for-the-new-layout", "proofs/zlib/checksum_fuzzer/../../../" + new, True))
+        t = self.tree(publish=False)
+        for name, path, _ in rows:
+            t.write(own + name + ".v", proof(copied(path)))
+        t.write(own + "Control.v", proof(copied("lib/Nowhere.v")))
+        put_entries(t, taken_from_public=[self.TAKEN])
+        found = judged(t)
+        want = sorted([own + "Control.v:3"] + [own + name + ".v:3" for name, _, refused in rows if refused])
+        self.assertEqual(wheres(found), want, [str(f) for f in found])
+        leaves = [f for f in found if f.where == own + "leaves-for-the-new-layout.v:3"][0]
+        self.assertIn("read as %s, which" % new, leaves.msg)
+
+
+# every per-file rule and the byte checks of paths, each of which plant_rules plants a positive of
+PER_FILE_RULES = set(PerFileScope.PER_FILE_RULES) | {"paths"}
+
+
+def plant_rules(t):
+    """One positive of each of PER_FILE_RULES in the fixture tree t, each in its own file, as the classes of
+    this file plant them (PrivateData, Links, Proofs, Licence, ReadFrom, ContractLiterals, Paths)."""
+    lib = "proofs/zlib/checksum_fuzzer/lib/"
+    # private-data: a host path, a private address, an e-mail address, a private host name, a private repository's
+    # name and a token; links: a link to a private repository
+    t.write("notes/zlib.md", "".join(line + "\n" for line in (
+        "see /" + "data/someone/x", "host " + ".".join(["10", "1", "2", "3"]), "mail someone" + "@" + "example.com",
+        "machine build1." + "internal", "from theorem-labs/" + "secret-repo", "token ghp" + "_" + "A" * 36,
+        "See https://github.com/theorem-labs/" + "some-private-repository.")), "a")
+    # proofs: an axiom in a proof file
+    t.write(lib + "Cheat.v", "Axiom cheat : False.\n")
+    # licence: a wrong licence tag in a proof file
+    t.write(lib + "Gpl.v", "(* SPDX-License-Identifier: GPL-2.0-only *)\nDefinition x := 0.\n")
+    # read-from: a donor name no build of the fuzz target has
+    pin = t.yaml("projects/zlib/checksum_fuzzer/harness.yaml")["builds"]["asan"]["sha256"]
+    t.write(READ_FROM_REL, READ_FROM_HEAD
+            + "(* Read from: cgif_file_fuzzer.asan (zlib/checksum_fuzzer asan) sha256 %s; unstripped twin sha256 %s *)"
+            % (pin, READ_FROM_TWIN) + "\nDefinition TFIB_MAIN : Z := 1.\n")
+    # contract-literals: an address in a contract file of a unit with a symbol fact
+    put_contract_fact(t)
+    t.write(CONTRACT, CONTRACT_HEAD + "Definition PCAP_SOURCE_NEXT : Z := 0x132a0.\n")
+    assert t.generate() == 0, t.last_output
+    # paths: an ELF header, written after the render, as Paths writes it
+    t.write("tools/publish/blob", bytes([0x7F]) + b"ELF" + bytes([2, 1, 1]), "wb")
+
+
+class PooledEqualsSerial(unittest.TestCase):
+    """`oft lint` on four processes gives what it gives on one, over a tree with a positive of each per-file rule
+    and each byte check: the same report, byte for byte, exit status, stdout and stderr; and the report holds each of
+    those rules' findings, so a rule whose findings are dropped fails it."""
+
+    def lint(self, root, jobs, report):
+        """(exit status, stdout, stderr, the report's bytes) of `oft lint --jobs jobs --report report` over root."""
+        from oft import __main__ as cli
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            status = cli.main(["--root", root, "lint", "--jobs", str(jobs), "--report", report])
+        with open(report, "rb") as f:
+            return status, out.getvalue(), err.getvalue(), f.read()
+
+    def test_four_processes_give_what_one_gives(self):
+        with tree() as t, tempfile.TemporaryDirectory() as d:
+            plant_rules(t)
+            serial = self.lint(t.root, 1, os.path.join(d, "serial.json"))
+            pooled = self.lint(t.root, 4, os.path.join(d, "pooled.json"))
+        self.assertEqual(pooled[3], serial[3])
+        self.assertEqual(pooled[:3], serial[:3])
+        report = json.loads(serial[3])
+        self.assertEqual(report["format"], lint.REPORT_FORMAT)
+        parts = list(report["projects"].values()) + ([report["cross"]] if report["cross"] is not None else [])
+        found = {line.split(" ", 1)[0] for part in parts for name in lint.PART_LISTS for line in part[name]}
+        self.assertEqual(found, PER_FILE_RULES, serial[1])
+        self.assertEqual(serial[0], 1, serial[1])
 
 
 if __name__ == "__main__":

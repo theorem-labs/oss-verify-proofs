@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: generated from proofs/cgif/cgif_file_fuzzer/lib/A/AD2i.v and lib/A/AD2j.v for libreac/fuzz_identity's asan-ubsan image (sha256 baf1a4d065e0...) by a Theorem Labs lane's gen_ad2.py, with its module paths changed to identity's lib.B: sregs_main, TIDV, CANV and TFIB_MAIN from the 50 hand-off states of lib/ReusableB/YB01.v, the image bounds from lib/ReusableB/YB12.v and lib/ReusableB/YB1h.v; IMG_REGIONS below .data from the image and the owned static cells of lib/ReusableB/YF0m.v, from .data on cgif's regions placed at the donor's offsets from the objects of the unstripped twin (43b44d50be8a...) and cut around the same owned cells, every CVal value read from the hand-off states *)
 (* Modified by Theorem Labs, 2026-10-29: re-emitted at the release's two-image path lib/ReusableB/YD2i.v with the same content as before, only its Require paths mapped to the release layout (lib.B.A* -> lib.ReusableB.Y*, image-specific Reusable modules -> lib.ReusableB); plus the unused image import Asan -> AsanUbsan (this is the B file). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed B5, eArgv1, BR, spellings, TIDV, CANV and 60 more; added HEAD, BS, auxv_bytes_rz, z_argv1_eq, WDEPTH, WDEPTH_eq and 30 more; removed u_B5_184); launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require YK1b.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require YK0h.
@@ -13,7 +14,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr.
 From OSSVerify.libreac.fuzz_identity.images Require Import AsanUbsan.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YK11 YP0m YP09 YP0l YP08 YP03 YN3q YK00 YK04 YA0i YA0n YK0c YK0d YK0e YK0f. From OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB Require Import YK09 YA01 YA0c YA0e YA0d YA02 YA0j.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YK11 YP0m YP09 YP0l YP08 YP03 YN3q YK00 YK04 YA0i YA0n YK0c YK0d YK0e YK0f. From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import Reusable.YK09 ReusableB.YA01 ReusableB.YA0c ReusableB.YA0e ReusableB.YA0d ReusableB.YA02 ReusableB.YA0j.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB Require Import YB12 YB1h YB13 YB01r YD2j.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YD1h.
 Import ListNotations.

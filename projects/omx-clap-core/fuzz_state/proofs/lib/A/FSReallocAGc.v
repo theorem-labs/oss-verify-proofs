@@ -86,7 +86,7 @@ Section a. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Hypothesis H_refill_U : forall B : asyms, TfibSyms B -> forall Up,
   FSupoisonARXmA.if_refill_t B (FSupoisonARXm.ARX_ARU tfibsegs B AF0m.TFIB_INST Up) (aowned B)
     FSRealloc_rmodel.FS_rpreA qtight refill_tree.
-(* DIfaceR at ARU (the ARU twin of DIfaceRcgif.diface_r_cgif, DIfaceRcgif.v:43) *)
+(* DIfaceR at ARU (the ARU twin of DIfaceRcgif.diface_r_cgif, DIfaceRcgif.v:44) *)
 Hypothesis H_difR_U : forall B : asyms, TfibSyms B -> forall Up,
   DIfaceR B (FSReallocAGg.UA B) (FSupoisonARXm.ARX_ARU tfibsegs B AF0m.TFIB_INST Up)
     (FSupoisonARXm.ARX_ARU tfibsegs B AF0m.TFIB_INST Up) (aowned B) FSRealloc_rmodel.FS_rpreD qtight

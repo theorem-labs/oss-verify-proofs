@@ -1,0 +1,82 @@
+(*                             r2 of this text (old md5         ): ONE premise added, 0 <= sdict < 2^64, next to the statics-cell
+   premise (             's finding                             the post's bytes_at at sdict needs the range; approved by
+          and the lead). Nothing else changed. *)
+(*                              SITE deflateGetDictionary_siteO_r2 (        R3, R7,    ), a DERIVED call site: the 11-15
+   proof of arm 7 called deflateGetDictionary through ZD2's field D17b/DP/Zd/ZdStmt2DP.v l.270 (deflateGetDictionary_stmtP)
+   at a K_DEF slot of the concrete librepP: D17b/DP/Sp/P_dgetdict.v l.302-458 (the slot's srep_def and footprint from
+   def_slot_low7 l.169 = LibRepP.lux_slot_rep; the window premise from NOWIN13 l.139; the dictionary buffer = sc_dict's
+   scratch payload from PA_minv.scr_facts_of; the relation closed again by PA_minv.minvc_close_arm). With librep FREE (R7)
+   that whole step is ONE shared site over the free librep / hp, carried to r2: the call is made from an inlined arm at
+   sp = SPF, the dlen word is the S band's first u32 at SPF + P_S_OFF (r2: 280; 11-15: 296), a1 = sc_dict as read from
+   the statics' cell PDSL_STATICS + 24. POST: deflateGetDictionary_stmtP's zd_ret (callee-saved registers, sp, gp, tp and
+   F kept; a0 = rc) with the relation re-packaged at the SAME D-state and cell record (the call is silent and pure in the
+   model), the dlen word as zlength d (Z_OK) or untouched, d at sc_dict, the statics cell kept, and nothing at or above SPF
+   changed but the dlen word. Proof owner:        (from ZdStmt2DP.deflateGetDictionary_stmtP, LibRepP at the concrete
+   instance, the scratch layer facts). Use as a Section Hypothesis named deflateGetDictionary_siteO_r2 :
+   deflateGetDictionary_siteO_r2_stmt librep hp. *)
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Common.Dsl Require DslBytes DslState DslRun.
+Import -(notations) DslBytes DslState DslRun.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.ZlibSpec.zmodel Require ZIface DeflateState InflateState DeflateApi2.
+Import -(notations) ZIface DeflateState InflateState DeflateApi2.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require DslZlib.
+Import -(notations) DslZlib.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DP Require AddrP.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Lib Require Import AddrEval.
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Lib Require Import Tac Image ZBridge SysStep Walk ITree Nodes Decode Arr FP RunConst InitMem.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Malloc Require Import MallocBlocks Malloc_iface ProgDeps.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Spec Require Import Prelim Monad Stdio PState.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DP Require Import DPImg RMallocRep RMallocTree RMalloc_iface StdioFiles.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.DP Require Import RunDraw.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DP Require Import RDriver_iface.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DP.Tr2 Require Import PSpFrame.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.DslSpec Require Import VmRep ArmSpec DslZlibD.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DP.Tr2 Require Import ArmStmtP.   (* LAST *)
+Open Scope Z_scope.
+Import ListNotations.
+
+#[local] Abbreviation DS := (dstate bptr DslZlib.zt DslZlib.zobj).
+#[local] Abbreviation mem := (word -> option byte).
+
+Definition P_DEFLATEGETDICTIONARY_r2 : Z := AddrP.f_deflateGetDictionary.
+
+Section DgdSiteO.
+  Context {rc : runConstT}.
+  Variable librep : mem -> DS -> list Z -> list block -> list block -> Prop.
+  Variable hp : option DslZlib.zobj -> Z -> Prop.
+
+  (** the post: zd_ret at ra = x1 with a0 = rc, the relation at the same (d, st, c), the dlen word, the dictionary at sc_dict *)
+  Definition dgd_postO (F : actxP) (d : DS) (st : PState) (m : mem) (c : vmc) (ds : deflate_state) (sdict : Z) (jl : word)
+      (FR : bvmap 5 word) (x1 x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 : word) (ms' : machine_state) : Prop :=
+    let '(rcv, dd) := deflateGetDictionary_m ds in
+    exists (t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 : word) (fc' : bv 32) (m' : mem),
+      ms' = MS (mkR x1 (wz (ac_sp F)) (wz (ac_gp F)) (wz RATP) t0 t1 t2 x8 x9 (Z_to_bv 64 rcv) a1 a2 a3 a4 a5 a6 a7
+                   x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 t3 t4 t5 t6) FR (ret_pc x1) fc' None m' (seg_rom psegs)
+      /\ frm0 fc' /\ -2^31 <= rcv < 2^31
+      /\ MemInvPc librep hp F d st m' c
+      /\ rw_cells psegs m' (ac_sp F + P_S_OFF) [C4 (if rcv =? Z_OK then Z_to_bv 64 (zlength dd) else jl)]
+      /\ zlength dd <= 32768 /\ Forall (fun b => 0 <= b < 256) dd
+      /\ rw_cells psegs m' (PDSL_STATICS + 24) [C8 (Z_to_bv 64 sdict)]
+      /\ bytes_at psegs m' sdict (to_bytes dd)
+      /\ presP F (fun a => ac_sp F + P_S_OFF <= a < ac_sp F + P_S_OFF + 4) m m'.
+
+  (** THE SITE: deflateGetDictionary(strm = slot's z_stream, sc_dict, &dlen = SPF + P_S_OFF) from an inlined arm at sp = SPF,
+      the relation opened at [m] with V's cell record [c], slot [slot] a K_DEF stream whose patch-13x test is false *)
+  Definition deflateGetDictionary_siteO_r2_stmt : Prop :=
+    forall (F : actxP) (d : DS) (st : PState) (m : mem) (c : vmc) (slot : N) (z : zstrm) (ds : deflate_state) (hnv sdict : Z)
+           (jl : word)
+           (x1 x5 x6 x7 x8 x9 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 : word)
+           (FR : bvmap 5 word) (fc : bv 32),
+      pactx_ok F -> MemInvPc librep hp F d st m c ->
+      (slot < 16)%N -> nthN slot (d_h d) h_empty = {| h_kind := K_DEF; h_p := Some (ZO_def z ds); h_n := hnv |} ->
+      dslp_win13 ds = false ->
+      rw_cells psegs m (PDSL_STATICS + 24) [C8 (Z_to_bv 64 sdict)] -> 0 <= sdict < 2^64 ->
+      rw_cells psegs m (ac_sp F + P_S_OFF) [C4 jl] ->
+      bv_unsigned x1 mod 2 = 0 -> frm0 fc ->
+      evt psegs (dgd_postO F d st m c ds sdict jl FR x1 x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27)
+        (MS (mkR x1 (wz (ac_sp F)) (wz (ac_gp F)) (wz RATP) x5 x6 x7 x8 x9
+                 (wz (nthN slot (pws c) 0)) (wz sdict) (wz (ac_sp F + P_S_OFF)) x13 x14 x15 x16 x17
+                 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31) FR (wz P_DEFLATEGETDICTIONARY_r2) fc None m (seg_rom psegs)).
+End DgdSiteO.

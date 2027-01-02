@@ -64,7 +64,7 @@ Hypothesis FFL : frame_flag_lawP SEGS B.
 Hypothesis stack_malloc_8_sz : astack_malloc_sz_realizes SEGS B PC_STACK_MALLOC_8 CID8.
 (* Two Theorem Labs lanes: __asan_set_shadow_f8. *)
 Hypothesis ASHF8 : SetShadowDef.aset_shadow_realizes SEGS B (SIGMA SS___asan_set_shadow_f8) 0xf8.
-(* AR_laws is a theorem (Reusable/YG0q.v:803), not a hypothesis (ENTRY-REVIEW.md R4). *)
+(* AR_laws is a theorem (Reusable/YG0q.v:803), not a hypothesis (a working note, not in this delivery, R4). *)
 Let LAWS : AR_laws SEGS B := AR_laws_ok SEGS B.
 
 (* the two caller-side journal steps of lib/A/J_StackSz.v, proved by a Theorem Labs lane in lib/A/J_StackSzPf.v. *)

@@ -4,7 +4,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S7a_put.v, with its module paths and module names changed; 1693 of its 1918 lines of code are new or changed and 2561 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* fuzz_preset image A' (the #102 asan pin 1be0f53d), slice S7a: the program walk of indent (A' 0x886e0, 28
-   instructions) over the ONE image-A program listing (lib/A/Listing_prog.v, h-verbs-1), generic in the image facts
+   instructions) over the ONE image-A program listing (lib/A/Listing_prog.v, a Theorem Labs lane), generic in the image facts
    (Context PAImg) and in the allocator relation ARx (LAWS : AR_laws_x), concluding K0's text tindent_specX. THIS
    VERSION is on the kit's CUT (merged forward into the batch prep on the batch kit's tip, whose texts it was
    re-fitted to; the cut's PRH_FnWriter / PRH_FnAlloc are the batch kit's bytes): every file but the lane's is the cut's (the A'
@@ -16,7 +16,7 @@
    each put's (S7a_WriterRet.prhWriter_cons_at / prhWriter_live_evs_at), and the post is prhWriter_ret_ok under
    prh_granted (DEAD-INDENT). PRW_StepKit (the S7b walk's) is taken with it (pa_slot_lt_ceil_b discharges fpre's raZ
    bound at both jal sites).
-   THE GENERIC-P FORM (h-hpreset-7 12:18Z / 12:22Z): every segment is stated `forall P, srr_inv_laws
+   THE GENERIC-P FORM (a Theorem Labs lane 12:18Z / 12:22Z): every segment is stated `forall P, srr_inv_laws
    SEGS P -> ...` (and `srr_inv_call SEGS P ->` where it crosses put's text) with P on its start and end memory, because
    an SRr post is OPAQUE once Qed, so an end-state invariant must be in the segment's statement; indent_holds
    instantiates P once (srr_inv_laws_imp / srr_inv_call_imp, memnorm over YAkMemnorm). ind_latch and ind_k13 are
@@ -122,7 +122,7 @@ rewrite H0. apply ind_addiw_dec. exact Hc.
 Qed.
 
 Section W. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {cp : CfParams}.
-(* K0's named room predicate (PRH_Base.v PrhRoomLive, owner h-mani-a8): the walk only carries it *)
+(* K0's named room predicate (PRH_Base.v PrhRoomLive, owner a Theorem Labs lane): the walk only carries it *)
 Context {RL : PrhRoomLive}.
 Context {SK : YI16.sink_head}.
 #[local] Existing Instance prh_img_A.
@@ -231,7 +231,7 @@ Definition IND_K16 : Z := AF_indent + 4 * 16.
 Definition IND_K20 : Z := AF_indent + 4 * 20.
 Definition IND_K22 : Z := AF_indent + 4 * 22.
 (* a slot offset as the literal the symbolic run prints, COMPUTED from the listing (never typed: it moves with a
-   re-pin, h-rw-pre-1's derived-value trap) *)
+   re-pin, a Theorem Labs lane's derived-value trap) *)
 Ltac ind_lit t := let v := eval vm_compute in t in exact v.
 Definition ind_ssk (k : Z) : sstate :=
   mkSS k sr_atoms

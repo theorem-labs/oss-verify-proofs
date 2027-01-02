@@ -1,34 +1,59 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: a rewrite step with the lemma that equated OP.rdn and rdn is removed, as
+   the two name one function; lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions after
+   its Requires); Proof using lines that clear unused section variables on 1 section lemma. Addresses of this build
+   written as names of its symbol module, Symbols.Plain. *)
+(* Modified by Theorem Labs, 2026-12: 4 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   a qualified name of a module of another merged file starts with that file's name; lines that got too long are
+   broken. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge SysStep ITree Nodes Decode Arr FP Exec.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac Image
+  MachineStepsAndNumberGoals SysStep ITree Nodes Decode Arr FP Exec.
+Import OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Tac Image
+  MachineStepsAndNumberGoals.ZBridge
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.SysStep ITree
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Decode Arr FP Exec.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.CkP Require Import RegsFull BridgeKit.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import PImg StdioFiles.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import MallocBlocks Malloc_iface.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import RMallocRep RMallocTree RMalloc_iface Harness_iface.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require RMalloc_ifaceP.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim Malloc Monad Stdio Harness Prog.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Prelim Malloc Monad Stdio
+  ProgramModel Prog.
+Import Prelim Malloc OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.Monad Stdio
+  ProgramModel.Harness Prog.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import RunDraw.
-Require OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.S0FuzzStmt OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.S0Fuzz.
+Require OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.PlainAdlerWalksAndFuzzTarget.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Symbols.
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(Corelib.Init.Datatypes.false).
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.
 
-Module FS := OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.S0FuzzStmt.
-Module FZ := OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.S0Fuzz.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(LiaFast.lia_fast).
+Module FS := PlainAdlerWalksAndFuzzTarget.S0FuzzStmt.
+Module FZ := PlainAdlerWalksAndFuzzTarget.S0Fuzz.
 
 Section CANSEC1. Context {rc : runConstT}.
 Theorem fuzz_one_bridge : fuzz_one_stmt.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   unfold fuzz_one_stmt.
   intros ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc m s LB D payload AB lo errv
          HEAP BY FP RC D16 D0 DT PL HC SE AUX SPAB ST CEIL LO ERR MI FRM TP SP16 A0 A1 RAE.
-  unfold Prog.fuzz_one, Harness.fuzz_one. apply implM_ret.
+  unfold Prog.fuzz_one, ProgramModel.Harness.fuzz_one. apply implM_ret.
   pose proof (getr_mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6) as GR.
   set (R0 := mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6) in *.
   destruct GR as (G1 & G2 & G3 & G4 & G5 & G6 & G7 & G8 & G9 & G10 & G11 & G12 & G13 & G14 & G15 & G16 & G17 & G18 & G19 & G20
@@ -48,7 +73,7 @@ Proof.
   - rewrite UD. lia.
   - rewrite UD. lia.
   - lia.
-  - intros _ i Hi. rewrite UD. rewrite rdn_conv.
+  - intros _ i Hi. rewrite UD.
     pose proof (bytes_at_rdn psegs m D (map (Z_to_bv 8) payload) (Z.to_nat i) 1 BY) as RD.
     rewrite Z2Nat.id in RD by lia. unfold wa in RD. change M.loaded_segments with psegs. rewrite RD by (rewrite length_map; unfold zlength in Hi; lia).
     destruct (skipn (Z.to_nat i) (map (Z_to_bv 8) payload)) as [|b rest] eqn:E.
@@ -60,10 +85,10 @@ Proof.
     pose proof (wr_at_store_ok psegs m (bv_unsigned sp - 192) 192 0 192%nat WR ltac:(lia) ltac:(lia)) as SO.
     rewrite Z.add_0_r in SO. exact SO.
   - intros _. rewrite UD. lia.
-  - intros j Hj. destruct (m (Z_to_bv 64 (66900 + j))) as [b|] eqn:E; [|reflexivity]. exfalso.
+  - intros j Hj. destruct (m (Z_to_bv 64 (Symbols.Plain.s_crc_table + j))) as [b|] eqn:E; [|reflexivity]. exfalso.
     pose proof (MI _ _ E) as RO. rewrite p_ro_addr in RO. rewrite unsigned_lit in RO by lia.
     revert RO. clear -Hj. intros RO. apply andb_false_iff in RO. destruct RO as [RO|RO]; [apply Z.leb_gt in RO| apply Z.ltb_ge in RO]; lia.
-  - assert (EPC : wz PFUZZ_ENTRY = ((0x141f0)%bv : word)) by (apply bv_eq; reflexivity).
+  - assert (EPC : wz PFUZZ_ENTRY = (BV 64 Symbols.Plain.s_LLVMFuzzerTestOneInput : word)) by (apply bv_eq; reflexivity).
     rewrite EPC.
     apply (evt_of_msteps_mkR psegs _ R0 F _ ra fc m m' (seg_rom psegs) R'); [apply rfull_mkR| exact RUN|].
     intros x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 ER'.

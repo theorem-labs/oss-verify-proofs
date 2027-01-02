@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YFjk.v, with its module paths changed; relocated to fuzz_preset asan-ubsan (pin f8f98a95bc52), map sha256 69a6a2e91fb7, checker port_addr_check.py 39e67a7eb166. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YImgCellsB.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YImgTop.
@@ -558,6 +560,8 @@ assert (D2 : ENDv / 8 <= mb / 8 + MSv / 8).
 assert (D3 : 9216 <= MSv / 8) by (apply Z.div_le_lower_bound; zlia).
 repeat split; repeat (apply Forall_cons || apply Forall_nil); cbn [fst snd]; zlia.
 Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma segG1 : forall (R : (word -> option byte) -> Prop), rstable R ->
 forall c, at_S Wy md1 WIN (PSR Wy SH0 R) S_P0 Wy c -> SRr tfibsegs Wy c (at_S Wy md1 WIN (PSR Wy SH2 R) S_X).
 Proof.

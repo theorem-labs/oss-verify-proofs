@@ -75,8 +75,8 @@ forms, in the file's path and in each reading of its bytes as they are.
 
 A fuzz target of a project held whole is no name when a public release carried it before the hold began, and so is
 each statement of it that a public release carried then: what went public before a hold stays public (Sami's answer
-of 2026-11-16 in Dispatch issue OSSV-142, "Keep them public", which #2769 put in the release gate's R8; the record's
-header links the ask).  The tree records no release's contents, so a reviewed record says which those are:
+of 2026-11-16 in Dispatch, OSSV-142/ask/90784d37-7d8c-4b54-96a0-8ebc51e06852, "Keep them public", which #2769 put
+in the release gate's R8).  The tree records no release's contents, so a reviewed record says which those are:
 PUBLIC_BEFORE_HOLD (public_before_hold reads it, from the tree root needles is given: tree.path), a unit row
 <project>/<harness> for each such fuzz target and a statement row <project>/<harness>/<statement> for each such
 statement of it, each with the first public release that carried it and the pull request whose merge began the hold.
@@ -103,13 +103,12 @@ import collections
 import hashlib
 import html.entities
 import os
-import posixpath
 import re
 import stat
 import unicodedata
 import urllib.parse
 
-from . import facts, lint, names, paths, schema, urls
+from . import names, paths, schema, urls   # lint and facts only where they are used: a scan of the proofs reads neither
 
 # the shortest run of long characters that counts as a copy of evidence
 WINDOW = 32
@@ -133,7 +132,7 @@ PUBLIC_BEFORE_HOLD = "tools/publish/public-before-hold.tsv"
 # a row of it: <project>/<harness> (a unit row) or <project>/<harness>/<statement> (a statement row), the first public
 # release that carried it, and the hold's pull request.  No name of the three may hold a `/`, so the two kinds of row
 # differ by their count of slashes
-PUBLIC_ROW = re.compile(r"(%s)/(%s)(?:/(%s))?\t(v(\d{4})\.(\d{2})\.(\d+))\t#([1-9][0-9]*)"
+PUBLIC_ROW = re.compile(r"(%s)/(%s)(?:/(%s))?\t(v(\d{4})\.([1-9]|1[0-2])\.(\d+))\t#([1-9][0-9]*)"
                         % (schema.SCALARS["project-name"], schema.SCALARS["harness-name"],
                            schema.SCALARS["statement-name"]))
 # a record of the rows of PUBLIC_BEFORE_HOLD: units {(project, harness): (release, hold)} and statements
@@ -224,7 +223,6 @@ _STRING_GLUE = re.compile(r"[\"'][ \t]*\r?\n\s*[bBuUlLrR]?[\"']")
 _WRAP_SLASH = re.compile(r"(?<!\s)\s+(?=/)|(?<=/)\s+")
 _WORD = re.compile(r"[^\W_]+")
 _HUNK = re.compile(r"@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@")
-_STEPPED = re.compile(r"(?<![^\s()\[\]<>\"'`])[^\s()\[\]<>\"'`]*?(?://|/\.|\./)[^\s()\[\]<>\"'`]*")
 _SENTENCE = re.compile(r"(?<=[.!?])\s+")
 
 
@@ -498,6 +496,39 @@ def _merge(into, windows):
         into.setdefault(window, set()).update(labels)
 
 
+def needles_json(needles):
+    """needles as a value of JSON: bytes as Latin-1, a label by its place in `labels`, and no probe index."""
+    labels = sorted({n.label for n in needles.names} | {e.label for e in needles.exact} | set(needles.held.values())
+                    | set().union(*needles.windows.values(), *needles.byte_windows.values(),
+                                  *(labels for *_, labels in needles.whole)))
+    at = {label: i for i, label in enumerate(labels)}
+
+    def places(some):
+        return sorted(at[label] for label in some)
+    return {"labels": labels, "names": [[n.text, at[n.label], n.relative, n.scope] for n in needles.names],
+            "exact": [[e.data.decode("latin-1"), at[e.label]] for e in needles.exact],
+            "windows": {w: places(some) for w, some in needles.windows.items()},
+            "whole": [[unit, plain, places(some)] for unit, plain, _long_form, some in needles.whole],
+            "byte_windows": {w.decode("latin-1"): places(some) for w, some in needles.byte_windows.items()},
+            "held": {entry: at[label] for entry, label in needles.held.items()}}
+
+
+def needles_from_json(value):
+    """The needles that needles_json gave as value."""
+    labels = value["labels"]
+
+    def named(places):
+        return {labels[i] for i in places}
+    return _complete(Needles(
+        [Name(text, labels[i], relative, scope and tuple(map(tuple, scope)))
+         for text, i, relative, scope in value["names"]],
+        [Exact(data.encode("latin-1"), labels[i]) for data, i in value["exact"]],
+        {w: named(places) for w, places in value["windows"].items()},
+        {(unit, plain): named(places) for unit, plain, places in value["whole"]},
+        {w.encode("latin-1"): named(places) for w, places in value["byte_windows"].items()},
+        None, None, False, {entry: labels[i] for entry, i in value["held"].items()}))
+
+
 def _named(text, needle, relative):
     """Whether text holds needle at a name boundary (and, when relative, not after a `/`), not as the stem of a source
     or header file name."""
@@ -511,11 +542,6 @@ def _named(text, needle, relative):
             return True
         i = text.find(needle, i + 1)
     return False
-
-
-def _resolved(text):
-    """Each run a reader follows as a path that resolves to another one, resolved (`.`, `..`, `//`)."""
-    return [r for r, run in ((posixpath.normpath(m.group()), m.group()) for m in _STEPPED.finditer(text)) if r != run]
 
 
 def _window_hits(text, windows, grams):
@@ -568,7 +594,7 @@ def found(rel, data, needles):
     text = "\0".join(named + unwrapped)
     # resolving paths only matters where a held path's last segment is: normpath deletes characters, it adds none
     if any(n.text.rsplit("/", 1)[-1] in text for n in needles.names if "/" in n.text):
-        text = "\0".join([text] + [r for t in unwrapped for r in _resolved(t)])
+        text = "\0".join([text] + [r for t in unwrapped for r in urls.resolved(t)])
     scoped = {}
     for n in needles.names:
         if n.scope is not None:
@@ -592,12 +618,25 @@ def _search_one(root, needles, rel):
         return found(rel, fh.read(), needles)
 
 
+def _walks_into(root, rel, skip):
+    """Whether the search walks into the directory rel: not at a path of skip, not ignored, and no link."""
+    return rel not in skip and not paths.ignored(rel) and not os.path.islink(os.path.join(root, rel))
+
+
+def _reads(root, rel, skip):
+    """Whether the search reads rel, a name in a directory it walks into, on disk: not at a path of skip, not ignored
+    or generated, and a regular file (no link)."""
+    return rel not in skip and not paths.ignored(rel) and not paths.is_gen(rel) \
+        and stat.S_ISREG(os.lstat(os.path.join(root, rel)).st_mode)
+
+
 def search(root, needles, skip, writes):
     """[(path, label)]: each kept on-disk file or write that holds a needle.  needles() always gives one, the name of
     this internal repository, so the search reads every kept file; with no needle at all it reads nothing.  The files
     are independent, so they are judged on lint's forked scanner, on every CPU this process may use; the output is
     sorted after, so it is deterministic.  A path at or under skip, an ignored/generated path, a link or a non-regular
     file is not read."""
+    from . import lint
     if not any((needles.names, needles.exact, needles.windows, needles.whole, needles.byte_windows, needles.held)):
         return []
     skip = {s.rstrip("/") for s in skip}
@@ -606,14 +645,50 @@ def search(root, needles, skip, writes):
     for d, dirs, fs in os.walk(root):
         rd = os.path.relpath(d, root).replace(os.sep, "/")
         rd = "" if rd == "." else rd + "/"
-        dirs[:] = [x for x in dirs if rd + x not in skip and not paths.ignored(rd + x)
-                   and not os.path.islink(os.path.join(d, x))]
-        for f in sorted(fs):
-            rel, full = rd + f, os.path.join(d, f)
-            if rel not in skip and not paths.ignored(rel) and not paths.is_gen(rel) \
-                    and stat.S_ISREG(os.lstat(full).st_mode):
-                files.append(rel)
+        dirs[:] = [x for x in dirs if _walks_into(root, rd + x, skip)]
+        files += [rd + f for f in sorted(fs) if _reads(root, rd + f, skip)]
     judged = lint.forked_map(lambda rel: _search_one(root, needles, rel), files, lint.default_jobs())
+    for rel, labels in zip(files, judged):
+        hits += [(rel, label) for label in labels]
+    return sorted(set(hits))
+
+
+def reads_blob(rel, skip):
+    """Whether search_files reads rel, a tracked file that a sparse checkout leaves out, from its bytes in git: when
+    search would read it on disk, by its path alone (not at or under a path of skip, a set of paths without a trailing
+    `/`, and not ignored or generated)."""
+    parts = rel.split("/")
+    return not paths.is_gen(rel) and all("/".join(parts[:i]) not in skip and not paths.ignored("/".join(parts[:i]))
+                                         for i in range(1, len(parts) + 1))
+
+
+def search_files(root, needles, rels, skip, writes, jobs, blobs=None):
+    """search, for the paths rels alone: [(path, label)], sorted, of each of rels that search reads and that holds a
+    needle.  A path of writes is read as its text there; a path of blobs ({path: bytes}: a tracked file that a sparse
+    checkout leaves out, read from git) as those bytes, when search would read it on disk (not at or under a path of
+    skip, ignored or generated); any other path as search reads it on disk, when its walk reaches it (each directory
+    above it is one the walk goes into, and it is a file it reads: _walks_into, _reads), so a path the cut removes, a
+    generated one and one that is no file are not read.  The files on disk are judged on jobs processes
+    (lint.forked_map).  lint's rule `held` reads the files of a change so, with the cut's own skip and writes
+    (release_tree.Plan)."""
+    from . import lint
+    if not any((needles.names, needles.exact, needles.windows, needles.whole, needles.byte_windows, needles.held)):
+        return []
+    skip = {s.rstrip("/") for s in skip}
+    rels = sorted(set(rels))
+    blobs = blobs or {}
+    hits = [(rel, label) for rel in rels if rel in writes for label in found(rel, writes[rel].encode(), needles)]
+    for rel in rels:
+        if rel not in writes and rel in blobs and reads_blob(rel, skip):
+            hits += [(rel, label) for label in found(rel, blobs[rel], needles)]
+    files = []
+    for rel in rels:
+        parts = rel.split("/")
+        if rel not in writes and rel not in blobs and os.path.lexists(os.path.join(root, rel)) \
+                and all(_walks_into(root, "/".join(parts[:i]), skip) for i in range(1, len(parts))) \
+                and _reads(root, rel, skip):
+            files.append(rel)
+    judged = lint.forked_map(lambda rel: _search_one(root, needles, rel), files, jobs)
     for rel, labels in zip(files, judged):
         hits += [(rel, label) for label in labels]
     return sorted(set(hits))
@@ -758,6 +833,7 @@ def _module(p, h):
 def _finding_needles(tree, f, out):
     """Add to out the needles of finding f, which holds its project back.  Raises facts.BoundedFileError when one of
     its files cannot be read within its cap."""
+    from . import facts
     d = tree.path(f.path)
     patches = sorted(n for n in os.listdir(d) if n.endswith(".patch")) if os.path.isdir(d) else []
     out.names.append(_name(f.slug, "%s, the slug of finding %s" % (f.slug, f.path)))
@@ -788,6 +864,7 @@ def _own_recipe_needles(tree, hold, out):
     release.yaml's recipes): its SHA-256, its file name, and its release tag unless a fact the release keeps names that
     tag (the release's own tags, a listed recipe's, or an asset of a project it keeps), where the tag says nothing of
     the held project."""
+    from . import facts
     listed = facts.release_recipes(tree)
     kept_tags = {r["release"] for r in listed}
     if tree.release:
@@ -813,6 +890,7 @@ def public_before_hold(path):
     bytes, or is no UTF-8 text, or when a row is ambiguous: a line that is no row, a row twice, a statement row whose
     fuzz target has no unit row, or one that names another hold than its unit row or a release before its unit
     row's."""
+    from . import facts
     try:
         lines = facts.read_bounded(path).decode("utf-8").split("\n")
     except (facts.BoundedFileError, OSError, ValueError):
@@ -875,6 +953,7 @@ def needles(tree, hold):
     every `*.patch` name in its directory, its recorded digests and its inputs' SHA-256; for each held statement,
     _statement_needles.  Held: each held fuzz target of private_harnesses as its held entry <project>/<harness>, which
     `found` reads by the rule of held_match (its three forms, held_forms).  The evidence: _finding_needles."""
+    from . import facts
     out = Needles([], [], {}, {}, {}, None, None, False, {})
     ns = tree.namespace
     internal = schema.INTERNAL_PORT_REPOSITORY

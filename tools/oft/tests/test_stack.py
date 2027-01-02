@@ -1,4 +1,4 @@
-"""oft check's stack (OSSV-162 T4).  The rule is the CI/CD lead's (2026-11-01 06:57Z, and its answer of 08:36Z to the
+"""oft check's stack (OSSV-162 T4).  The rule is of 2026-11-01 06:57Z (with the answer of 08:36Z to the
 plan's item (h)) and the stream lead's (07:16Z): the soft limit becomes min(hard, STACK_NEEDED), an unlimited hard limit
 counted as infinite; no hard limit is refused; the stack a process gets is measured and printed, with the runtime the
 gate's test names; and a step that runs out of stack fails as "stack exhausted", apart from a proof that does not
@@ -21,6 +21,22 @@ from oft import check, facts
 from oft.tests import test_fetch_check   # its Check's helpers; importing the class would run its tests here too
 from oft.tests.helpers import tree
 from oft.tests.test_fetch_check import HAVE_ZSTD, run
+
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "/tools/oft/phrasebook.yaml",
+    "/tools/oft/stackprobe.c",
+)
+TEST_FOLDERS = (
+    "/tools/oft/schemas",
+    "/tools/oft/templates",
+    "fixtures/tree",
+)
+TEST_NAMED = ("/toolchain/allowed-axioms.txt",)
+NO_ACTION_SKIP_REASONS = (
+    "no C compiler here; the hosted runners have one",
+    "zstd is not installed",
+)
 
 STACK, INF = resource.RLIMIT_STACK, resource.RLIM_INFINITY
 MIB, GIB = 1 << 20, 1 << 30

@@ -21,6 +21,8 @@ Import YM05.
 Import ListNotations.
 Local Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition hid (P : Prop) : Prop := P.
 
 Section OK.

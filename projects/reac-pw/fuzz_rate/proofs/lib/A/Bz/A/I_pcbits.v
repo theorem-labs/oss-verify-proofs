@@ -57,7 +57,7 @@ Proof. intros m A cs j b a [[_ H] _] E ->. exact (bytes_at_nth1 asegs m A _ j b 
 
 Ltac cstr_tac := intros m MI; apply cstr_image; [exact MI | lia | cbn; lia | vm_compute; reflexivity | vm_compute; reflexivity].
 
-(* Dropped from fm's text (h-rw-dis-5 ruling 15:06Z): F_EMIT / F_USAGE / F_COPEN / F_RERR / F_TOOBIG and their cstr_f_* lemmas
+(* Dropped from fm's text (a Theorem Labs lane ruling 15:06Z): F_EMIT / F_USAGE / F_COPEN / F_RERR / F_TOOBIG and their cstr_f_* lemmas
    were fm's own harness format strings. Whole-word use search over fm lib and disco: 0 users outside this file
    (control: zb8 found in 12 other fm files). Disco's call-site formats come from P8-A-base. *)
 

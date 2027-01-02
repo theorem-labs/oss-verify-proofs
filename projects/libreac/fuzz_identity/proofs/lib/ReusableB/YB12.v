@@ -4,9 +4,10 @@
 (* Modified by Theorem Labs, 2026-11: copied from proofs/libreac/fuzz_disco/lib/Reusable/YB12.v, with its module paths, addresses and numbers changed. *)
 (* Read from: fuzz_identity.asan-ubsan (libreac/fuzz_identity asan-ubsan) sha256 baf1a4d065e02f55521d39f05d8c8d9ed763a0ef798c70cc3eabe5816ffb3f66; unstripped twin sha256 43b44d50be8a5e68f626662181c9cc17c0e0fef138e55f3c8bab371987a9c064 *)
 (* Modified by Theorem Labs, 2026-10-29: re-emitted at the release's two-image path lib/ReusableB/YB12.v with the same content as before, only its Require paths mapped to the release layout (lib.B.A* -> lib.ReusableB.Y*, image-specific Reusable modules -> lib.ReusableB). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB Require Import YK09.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import Reusable.YK09.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require YImgTop.
 Unset Lia Cache. Unset Nia Cache.
 Import ListNotations. Import APC.

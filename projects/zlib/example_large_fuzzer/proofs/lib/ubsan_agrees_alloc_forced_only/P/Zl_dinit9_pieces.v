@@ -1,6 +1,11 @@
-(* reloc-zl14c *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: the licence lines above are added from the deleted file
+   projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/P/Zl_dinit9_pieces.v,
+   SHA-256 e418d20b36d2ce433c77da54d82802503b69493dc3c38e5d52117a470f08838d, with the same code but for load lines,
+   folder names and the lemmas that go; the lemmas dinit_env_munchZ and dinit_pres_munchZ, which no proof uses, are
+   taken out; a file that nothing here uses is no longer loaded; comments are brought up to date. *)
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Run.
@@ -10,7 +15,9 @@ From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_on
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.MallocP Require Import RMallocRep RMallocTree RMalloc_iface.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import Prelim STree Malloc Monad Stdio ZApi ZHarness ZInst ZTarget ZApiL ZHarnessL ZInstL ZTargetL Target Driver Prog.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.P Require Import Layout Exit Startup_glue Printf_lib Printf_stdio_iface Zlib_iface Zl_iface Driver_iface Drv_kit Zh_kit Z_kit Z_dview Z_drep Z_dkit Printf_pieces Z_zrd Z_trees_iface Z_dend Z_dinit_kit Zl_dinit9_model Zl_dreset9 Z_dendk.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import ZProg ZIface DeflateState Deflate RefDeflateInitLib RefDeflSafeI5b HarnessSmall ZApiInst DeflateTaintRel ZTaint BoundPat ZPat FillWinModel.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import ZProg ZIface
+  DeflateState Deflate RefDeflateInitLib RefDeflSafeI5b HarnessSmall ZApiInst DeflateTaintRel ZTaint BoundPat
+  FillWinModel.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import Ceiling.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.P Require Import Rnd.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import StoreFast.
@@ -41,7 +48,6 @@ Section DINIT_PIECES.
   Hypothesis HBD : RHEAP_blocks_disjoint_stmt.
   Hypothesis HFRAME : RHEAP_frame_stmt.
 
-  (* [comment removed for export] *)
   Lemma dinit_zalloc : forall {A : Type} (K : option bptr -> MP A) (POST : A -> PState -> machine_state -> Prop)
          (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
          (F : bvmap 5 word) (fc : bv 32) (m : mem)
@@ -85,7 +91,6 @@ Section DINIT_PIECES.
   Qed.
 
 
-  (* [comment removed for export] *)
   Local Notation "x ;;- k" := (bind lops x (fun _ => k)) (at level 62, right associativity).
 
   Lemma dinit_fail : forall (R : zrepsL)
@@ -158,7 +163,7 @@ Section DINIT_PIECES.
     pose proof ENV' as (_ & _ & _ & _ & _ & _ & _ & _ & STK' & _ & _ & _ & _ & MI'). rewrite E80 in STK'.
     cbn [ret lops Target.ops]. apply implM_ret.
     pose proof (munch_refl [] m') as MU'. pose proof (wmono_refl psegs m') as WM'.
-    zs. zs. zs. zs. zs. zs. zs. zs. zs. zs. zs. zs. zs. (* 1.4: + ld s8 *)
+    zs. zs. zs. zs. zs. zs. zs. zs. zs. zs. zs. zs. zs.
     release_frame FR' STK' (bv_unsigned sp).
     apply evt_done. unfold deflateInit9_post. do 15 eexists. exists F, fc, m'.
     split; [reflexivity|]. cbv beta iota.
@@ -170,7 +175,6 @@ Section DINIT_PIECES.
   Qed.
 
 
-  (* [comment removed for export] *)
   Lemma zalloc_res : forall (r : option bptr) (a0' : word) (s' : PState) (LBc : list block) (m' : mem) (n : Z),
     match r with
     | None => a0' = wz 0 /\ RHEAP s' LBc m'
@@ -204,7 +208,6 @@ Section DINIT_PIECES.
     eapply agree_on_trans; [exact (H p E)|]. apply (agree_on_of_munch W); [exact MU| exact WM| exact R0| exact R1| exact D].
   Qed.
 
-  (* [comment removed for export] *)
   Definition WI (S As : Z) : list ivl := [(S, S + 112); (As, As + 212); (As + 5881, As + 5968)].
 
   Lemma dinit_env_munch : forall m m' st OW LB (sp' : word) B lo errv canary S As ps,
@@ -238,39 +241,10 @@ Section DINIT_PIECES.
     all: pose proof (heap_sep st OW LB m (ps, As, 5968) bx HND HBD HP IN Hb) as SEP; cbn [blk_addr blk_size fst snd] in SEP; lia.
   Qed.
 
-  (* 1.4 (a worker's deflateInit2_ template): deflateInit2_'s memset(s + 8, 0, 5960) writes inside the state block only. *)
+  (* deflateInit2_'s memset(s + 8, 0, 5960) writes inside the state block only. *)
   Definition WZ (As : Z) : list ivl := [(As + 8, As + 5968)].
 
-  Lemma dinit_env_munchZ : forall m m' st OW LB (sp' : word) B lo errv canary As ps,
-    lx_env m st OW LB sp' (wz RATP) B lo errv canary -> munch (WZ As) m m' -> wmono psegs m m' -> mem_inv psegs m' ->
-    In (ps, As, 5968) (OW ++ LB) -> As + 5968 <= lo -> lo <= B ->
-    lx_env m' st OW LB sp' (wz RATP) B lo errv canary.
-  Proof.
-    intros m m' st OW LB sp' B lo errv canary As ps ENV MU WM MI' IN LA LB'.
-    pose proof ENV as (HP & _ & _ & _ & _ & _ & SPB & _ & STK & CEIL & GLO & _).
-    pose proof (HBR _ _ _ _ HP IN) as (R1 & _ & _ & R2 & IMG). cbn [blk_addr blk_size fst snd] in R1, R2, IMG.
-    unfold GLOBALS_TOP in GLO.
-    assert (STK' : stk psegs m' lo (bv_unsigned sp')).
-    { eapply (stk_transport_disjoint psegs (WZ As) m m' lo (bv_unsigned sp')); [exact STK| exact MU| exact WM|].
-      unfold WZ. cbn [disjoint_from]. lia. }
-    eapply (lx_env_munch (WZ As) m m'); [exact HFRAME| exact ENV| exact MU| exact WM| exact MI'| exact STK'| exact SPB| |].
-    - unfold WZ. constructor; [right; right; exists (ps, As, 5968); split; [exact IN| cbn [blk_addr blk_size fst snd]; lia]| constructor].
-    - intros a Ha. unfold WZ. cbn [outside fst snd]. split; [lia| exact I].
-  Qed.
-
-  Lemma dinit_pres_munchZ : forall LB SP m0 m m' st OW S As ps,
-    lx_pres LB SP [(S, S + 112)] m0 m -> munch (WZ As) m m' -> wmono psegs m m' ->
-    RHEAP st (OW ++ LB) m -> In (ps, As, 5968) OW -> As + 5968 <= SP ->
-    lx_pres LB SP [(S, S + 112)] m0 m'.
-  Proof.
-    intros LB SP m0 m m' st OW S As ps PR MU WM HP IN LS.
-    eapply lx_pres_trans; [exact PR|]. eapply lx_pres_of_munch; [exact MU| exact WM|].
-    pose proof (HBR _ _ _ _ HP (in_or_app _ _ _ (or_introl IN))) as (R1 & _ & _ & R2 & IMG). cbn [blk_addr blk_size fst snd] in R1, R2, IMG.
-    intros a (NX & [Ha|[(bx & Hb & Hr)|[Ha _]]]); cbn [rin_ivs fst snd] in NX; unfold WZ; cbn [outside fst snd]; (split; [|exact I]); try lia.
-    all: pose proof (heap_sep st OW LB m (ps, As, 5968) bx HND HBD HP IN Hb) as SEP; cbn [blk_addr blk_size fst snd] in SEP; lia.
-  Qed.
-
-  (* 1.4: the munch after the memset and the state stores: the memset window plus the stack and state fields *)
+  (* The munch after the memset and the state stores: the memset window plus the stack and state fields *)
   Lemma munch_shrinkZ : forall W W' (m m' : mem), munch W m m' -> (forall x : word, outside W' (bv_unsigned x) -> outside W (bv_unsigned x) \/ m' x = m x) -> munch W' m m'.
   Proof. intros W W' m m' MU H x Hx. destruct (H x Hx) as [O|E]; [exact (MU x O)| exact E]. Qed.
 
@@ -352,7 +326,6 @@ Section DINIT_PIECES.
 End DINIT_PIECES.
 End WithCeiling0.
 
-(* [comment removed for export] *)
   Ltac in_ow E := rewrite E; repeat first [solve [left; reflexivity] | apply in_or_app; right].
 
   Ltac tr_up HPR H Hn :=

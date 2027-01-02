@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: tauto runs without the hypotheses. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType State Run.
@@ -371,22 +372,22 @@ Proof.
             [(S + 3006, 2%nat); (S + 3004, 2%nat); (S + 3002, 2%nat); (S + 3000, 2%nat); (S + 2998, 2%nat); (S + 2996, 2%nat);
              (S + 2994, 2%nat); (S + 2992, 2%nat); (S + 2990, 2%nat); (S + 2988, 2%nat); (S + 2986, 2%nat); (S + 2984, 2%nat);
              (S + 2982, 2%nat); (S + 2980, 2%nat); (S + 2978, 2%nat); (S + 2976, 2%nat)]) by (subst M; reflexivity).
-  assert (F0 : filled M (S + 2976) (S + 2976 + Z.of_nat 2) (ms_bb 0)) by (rewrite EM; eapply (ctower_filled m (ms_bb 0) (S + 2976) (S + 3008)); [exact HF | cbn; tauto]).
-  assert (F1 : filled M (S + 2978) (S + 2978 + Z.of_nat 2) (ms_bb 0)) by (rewrite EM; eapply (ctower_filled m (ms_bb 0) (S + 2976) (S + 3008)); [exact HF | cbn; tauto]).
-  assert (F2 : filled M (S + 2980) (S + 2980 + Z.of_nat 2) (ms_bb 0)) by (rewrite EM; eapply (ctower_filled m (ms_bb 0) (S + 2976) (S + 3008)); [exact HF | cbn; tauto]).
-  assert (F3 : filled M (S + 2982) (S + 2982 + Z.of_nat 2) (ms_bb 0)) by (rewrite EM; eapply (ctower_filled m (ms_bb 0) (S + 2976) (S + 3008)); [exact HF | cbn; tauto]).
-  assert (F4 : filled M (S + 2984) (S + 2984 + Z.of_nat 2) (ms_bb 0)) by (rewrite EM; eapply (ctower_filled m (ms_bb 0) (S + 2976) (S + 3008)); [exact HF | cbn; tauto]).
-  assert (F5 : filled M (S + 2986) (S + 2986 + Z.of_nat 2) (ms_bb 0)) by (rewrite EM; eapply (ctower_filled m (ms_bb 0) (S + 2976) (S + 3008)); [exact HF | cbn; tauto]).
-  assert (F6 : filled M (S + 2988) (S + 2988 + Z.of_nat 2) (ms_bb 0)) by (rewrite EM; eapply (ctower_filled m (ms_bb 0) (S + 2976) (S + 3008)); [exact HF | cbn; tauto]).
-  assert (F7 : filled M (S + 2990) (S + 2990 + Z.of_nat 2) (ms_bb 0)) by (rewrite EM; eapply (ctower_filled m (ms_bb 0) (S + 2976) (S + 3008)); [exact HF | cbn; tauto]).
-  assert (F8 : filled M (S + 2992) (S + 2992 + Z.of_nat 2) (ms_bb 0)) by (rewrite EM; eapply (ctower_filled m (ms_bb 0) (S + 2976) (S + 3008)); [exact HF | cbn; tauto]).
-  assert (F9 : filled M (S + 2994) (S + 2994 + Z.of_nat 2) (ms_bb 0)) by (rewrite EM; eapply (ctower_filled m (ms_bb 0) (S + 2976) (S + 3008)); [exact HF | cbn; tauto]).
-  assert (F10 : filled M (S + 2996) (S + 2996 + Z.of_nat 2) (ms_bb 0)) by (rewrite EM; eapply (ctower_filled m (ms_bb 0) (S + 2976) (S + 3008)); [exact HF | cbn; tauto]).
-  assert (F11 : filled M (S + 2998) (S + 2998 + Z.of_nat 2) (ms_bb 0)) by (rewrite EM; eapply (ctower_filled m (ms_bb 0) (S + 2976) (S + 3008)); [exact HF | cbn; tauto]).
-  assert (F12 : filled M (S + 3000) (S + 3000 + Z.of_nat 2) (ms_bb 0)) by (rewrite EM; eapply (ctower_filled m (ms_bb 0) (S + 2976) (S + 3008)); [exact HF | cbn; tauto]).
-  assert (F13 : filled M (S + 3002) (S + 3002 + Z.of_nat 2) (ms_bb 0)) by (rewrite EM; eapply (ctower_filled m (ms_bb 0) (S + 2976) (S + 3008)); [exact HF | cbn; tauto]).
-  assert (F14 : filled M (S + 3004) (S + 3004 + Z.of_nat 2) (ms_bb 0)) by (rewrite EM; eapply (ctower_filled m (ms_bb 0) (S + 2976) (S + 3008)); [exact HF | cbn; tauto]).
-  assert (F15 : filled M (S + 3006) (S + 3006 + Z.of_nat 2) (ms_bb 0)) by (rewrite EM; eapply (ctower_filled m (ms_bb 0) (S + 2976) (S + 3008)); [exact HF | cbn; tauto]).
+  assert (F0 : filled M (S + 2976) (S + 2976 + Z.of_nat 2) (ms_bb 0)) by (rewrite EM; eapply (ctower_filled m (ms_bb 0) (S + 2976) (S + 3008)); [exact HF | clear; cbn; tauto]).
+  assert (F1 : filled M (S + 2978) (S + 2978 + Z.of_nat 2) (ms_bb 0)) by (rewrite EM; eapply (ctower_filled m (ms_bb 0) (S + 2976) (S + 3008)); [exact HF | clear; cbn; tauto]).
+  assert (F2 : filled M (S + 2980) (S + 2980 + Z.of_nat 2) (ms_bb 0)) by (rewrite EM; eapply (ctower_filled m (ms_bb 0) (S + 2976) (S + 3008)); [exact HF | clear; cbn; tauto]).
+  assert (F3 : filled M (S + 2982) (S + 2982 + Z.of_nat 2) (ms_bb 0)) by (rewrite EM; eapply (ctower_filled m (ms_bb 0) (S + 2976) (S + 3008)); [exact HF | clear; cbn; tauto]).
+  assert (F4 : filled M (S + 2984) (S + 2984 + Z.of_nat 2) (ms_bb 0)) by (rewrite EM; eapply (ctower_filled m (ms_bb 0) (S + 2976) (S + 3008)); [exact HF | clear; cbn; tauto]).
+  assert (F5 : filled M (S + 2986) (S + 2986 + Z.of_nat 2) (ms_bb 0)) by (rewrite EM; eapply (ctower_filled m (ms_bb 0) (S + 2976) (S + 3008)); [exact HF | clear; cbn; tauto]).
+  assert (F6 : filled M (S + 2988) (S + 2988 + Z.of_nat 2) (ms_bb 0)) by (rewrite EM; eapply (ctower_filled m (ms_bb 0) (S + 2976) (S + 3008)); [exact HF | clear; cbn; tauto]).
+  assert (F7 : filled M (S + 2990) (S + 2990 + Z.of_nat 2) (ms_bb 0)) by (rewrite EM; eapply (ctower_filled m (ms_bb 0) (S + 2976) (S + 3008)); [exact HF | clear; cbn; tauto]).
+  assert (F8 : filled M (S + 2992) (S + 2992 + Z.of_nat 2) (ms_bb 0)) by (rewrite EM; eapply (ctower_filled m (ms_bb 0) (S + 2976) (S + 3008)); [exact HF | clear; cbn; tauto]).
+  assert (F9 : filled M (S + 2994) (S + 2994 + Z.of_nat 2) (ms_bb 0)) by (rewrite EM; eapply (ctower_filled m (ms_bb 0) (S + 2976) (S + 3008)); [exact HF | clear; cbn; tauto]).
+  assert (F10 : filled M (S + 2996) (S + 2996 + Z.of_nat 2) (ms_bb 0)) by (rewrite EM; eapply (ctower_filled m (ms_bb 0) (S + 2976) (S + 3008)); [exact HF | clear; cbn; tauto]).
+  assert (F11 : filled M (S + 2998) (S + 2998 + Z.of_nat 2) (ms_bb 0)) by (rewrite EM; eapply (ctower_filled m (ms_bb 0) (S + 2976) (S + 3008)); [exact HF | clear; cbn; tauto]).
+  assert (F12 : filled M (S + 3000) (S + 3000 + Z.of_nat 2) (ms_bb 0)) by (rewrite EM; eapply (ctower_filled m (ms_bb 0) (S + 2976) (S + 3008)); [exact HF | clear; cbn; tauto]).
+  assert (F13 : filled M (S + 3002) (S + 3002 + Z.of_nat 2) (ms_bb 0)) by (rewrite EM; eapply (ctower_filled m (ms_bb 0) (S + 2976) (S + 3008)); [exact HF | clear; cbn; tauto]).
+  assert (F14 : filled M (S + 3004) (S + 3004 + Z.of_nat 2) (ms_bb 0)) by (rewrite EM; eapply (ctower_filled m (ms_bb 0) (S + 2976) (S + 3008)); [exact HF | clear; cbn; tauto]).
+  assert (F15 : filled M (S + 3006) (S + 3006 + Z.of_nat 2) (ms_bb 0)) by (rewrite EM; eapply (ctower_filled m (ms_bb 0) (S + 2976) (S + 3008)); [exact HF | clear; cbn; tauto]).
   pose proof F0 as J0.
   pose proof (filled_join _ _ _ _ _ _ J0 F1 ltac:(cbn; lia)) as J1.
   pose proof (filled_join _ _ _ _ _ _ J1 F2 ltac:(cbn; lia)) as J2.

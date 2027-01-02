@@ -417,7 +417,7 @@ val_mem SEGS (arm W1 m1) (spX + 232 + 8 * Z.of_nat i) 8 (bv_unsigned (getr regsE
 
 (* The prologue's constants in the frame: the field addresses of the relay entry, the shadow addresses of its
    cells, the shifted field addresses of g_s (the scan loop adds the shadow base and 12 i), (s & 7) + 3 and
-   6001 (drain.s (sha256 fee9ca707eed; internal record) 0x830dc-0x831f4, DRAIN-MAP.md (sha256 b4a6c615b22f; internal record)). *)
+   6001 (drain.s (sha256 fee9ca707eed; internal record) 0x830dc-0x831f4, a working note, not in this delivery (sha256 b4a6c615b22f; internal record)). *)
 Definition dr_frame (cx : dcx) (W1 : world SEGS) (m1 : word -> option byte) : Prop :=
 let spX := dsp0 cx - DRAIN_FRAME in
 let SA := dxSA cx in

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the run's vDSO pair; the launch's input, mmap base and entry draw). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -162,7 +163,7 @@ Proof.
   (* the vvar leaf again, this time in interp_eff_accesses: the None branch is
      MachineUnmodeled on the vvar page, so it no longer falls to one `exact I`.
      sibling of cjson lib/Lib/RegsEquiv.v:182-183, fix confirmed by
-     a farm round (1041 files; that file is not among its six). *)
+     a build-cluster round (1041 files; that file is not among its six). *)
   - destruct (ov_read_bytes segs m a (width_bytes n)) as [bs|];
       [| destruct (range_meets_vvar segs a (width_bytes n)); exact I].
     specialize (H0 (bv_extract 0 n (le_bytes_to_word bs)) m).

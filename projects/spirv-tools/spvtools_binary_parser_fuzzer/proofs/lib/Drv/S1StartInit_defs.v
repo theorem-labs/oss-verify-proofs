@@ -1,5 +1,6 @@
 (* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revised stack window). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 From OSSVerify.Proofs.spirv_tools.spvtools_binary_parser_fuzzer.lib Require BvWfKernel.
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -26,7 +27,7 @@ Definition kn8 : list kentry :=
   [ KRange (EVar 0) 0x7fff80000000 0x800000000000;
     KAlign (EVar 0) 16;
     (* #38 rule 12i: the certified window is [[wok_lo sp0, sp0)].  This is the row
-       an earlier farm round caught: S1StartInit.v:401's
+       an earlier build-cluster round caught: S1StartInit.v:401's
        [apply store_ok_cmem_win; [exact HJ8 | region_side | region_side]] fails
        "Cannot find witness" because the second premise is [wok_lo sp0 <= a] and
        this row offered [a = sp0 - 8388608 + d] for every d >= 0. *)

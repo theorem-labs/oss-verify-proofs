@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the SIGPIPE disposition as a launch variable; the new launch (process input, auxv, group id, exec file name); the CONFIG_RSEQ flag; start-up certificates and hand-off states computed in the build. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require BvWfKernel.
 
@@ -8,9 +9,9 @@ From Stdlib Require Import ZArith NArith List Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.jsoncons.fuzz_ubjson_encoder.images Require Import AsanUbsan.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import AsanAcct.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import PropExec ShapeAlg SpinAlg AxSymExec3K AxSymExec3SoundK AsanPlanCoreK AsanPlanK AsanPlanSoundK AsanInitK
-  Eb0DefsK Eb0PlanImagesK Eb0StartupK Eb0StartupClosedK Eb0ResK Eb0CertK_root Eb0CertK_201 Eb0CertK_202.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.AsanAcct.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.PropExec S8.ShapeAlg S8.SpinAlg S8.AxSymExec3K S8.AxSymExec3SoundK S8.AsanPlanCoreK S8.AsanPlanK S8.AsanPlanSoundK S8.AsanInitK
+  S9.Eb0DefsK S9.Eb0PlanImagesK S9.Eb0StartupK S9.Eb0StartupClosedK S9.Eb0ResK S9.Eb0CertK_root S9.Eb0CertK_201 S9.Eb0CertK_202.
 Import ListNotations. Import AX2K. Import AX2SK. Import APCK. Import APK. Import APSK.
 Open Scope Z_scope.
 Local Instance asanreflect_fx : PropExec.FPState := PropExec.fx0.

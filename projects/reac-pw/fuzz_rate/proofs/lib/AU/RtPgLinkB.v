@@ -6,7 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSH_crt_segC.v, with its module names changed; 1538 of its 1613 lines of code are new or changed and 509 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSH_crt_segC2.v, with its module paths changed; 237 of its 289 lines of code are new or changed and 1561 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/B/FSW_check_no_overread_ret.v, with its module paths and module names changed; 144 of its 179 lines of code are new or changed and 254 lines of the source are left out. *)
-(* Modified by Theorem Labs, 2026-10: proofs/cgif/cgif_file_fuzzer/lib/A/ACfi.v at origin/ossv/recipes (lines 25-41
+(* Modified by Theorem Labs, 2026-10: proofs/cgif/cgif_file_fuzzer/lib/A/ACfi.v at a working branch (lines 25-41
    TfibB_libS's errno facts, 72-101 link_ML / link_SMP / link_FFL / link_AMEMSET / link_AMEMCPY, 128-141 the _all form)
    for reac-pw/fuzz_rate image A: the contract is lib/A/RtPgLib.v's rate_lib_x_all_stmt, proved from lib/A/RtPgTopA.v's
    rate_lib_x_A_close at the relocated frame's symbols (AD2l.TfibB), segments (AB1v.tfibsegs), sink (AE2k.tfib_K,
@@ -21,6 +21,7 @@
    strcmp / set_shadow_f5 / snprintf wrappers are image B's runtime walks (lib/AU/Rt/Strlen.v, Strcmp.v, SetShadow.v,
    SnprintfRate.v). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the Print Assumptions sentence is taken out. *)
 (* reac-pw/fuzz_rate image B (fuzz_rate.asan-ubsan, pinned sha256
    c30584a7214902c43e35abebe35194418b7fdefacb6e7ed16fe0492228ec1d14; addresses from the unstripped twin
    a1e5fa55ae27e657ea2719297ec4c037110f10fa9047c3ea7bb6ea7fcb358cb1): THE ENTRY FUNCTION'S PROGRAM CONTRACT,
@@ -254,4 +255,3 @@ all: first
   | (apply Z.leb_le; vm_compute; reflexivity)
   | (split; apply Z.ltb_lt; vm_compute; reflexivity) ].
 Qed.
-Print Assumptions rate_lib_x_all_B.

@@ -3,6 +3,9 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD1r.v (theorem-labs/oss-verify-proofs@6b32741d849a), with its module paths changed, names TfibSyms -> PcapSyms and its addresses moved to libreac/fuzz_pcap's ASan build. ADAPTED to pcap's program contract (porter a Theorem Labs lane rulings 2, 3, 6): AE2k is not ported, so the open-file-list head A_ofl_head is pcap's source head PSource.as_ofl_head PSourceK.pcap_KS (FINV's third conjunct, lib/A/AD1u.v) and the sink head is the Section's SK with pcap_head (YCbq.AOFL_HEAD = 0x652308); lib_site_x's continuation (lib/A/AD1w.v) carries ajournal_gx at the harness globals G_HARNESS, which lib/A/PcapDrvG.v's drv_journal_of_gx turns into the donor's YCbq.ajournal from a start memory memS that agrees with the caller's memory outside the hull [DRV_G_LO, DRV_G_HI); journal_regions_kept and lib_reseat (donor :226, :291) take the journal over memS with that agreement, and journal_regions_kept the per-call check forallb region_avoids_G (lib/A/AD1y.v), discharged at lib_reseat's call by lib/A/AD2f.v's L_mem_avoids_G; every byte the donor's proof reads off the journal is outside the hull: the stack (drv_keep_not_G, CEIL_MIN class), stdout (STDOUT_MUT class), the read-only image (in_ro_tfa class) and the kept image regions (region_avoids_G_sound). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the channel-reader premise; the CONFIG_RSEQ auxv layout; the launch's kernel record, exec file name and SIGPIPE disposition; the launch's channel-reader flag fdchan reads, carried as cs_ok's co_rdr (reac-repacer/fuzz_uci's form); the launch-indexed loop and tail consumers taken from reac-pw/fuzz_rate); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: the carried line above describes libreac/fuzz_pcap's file and names files and declarations of fuzz_pcap that this library lacks: lib/A/PcapDrvG.v, and lib/A/Stdio/PSourceK.v with its record pcap_KS, whose source head it gives as FINV's third conjunct. In this library FINV's third conjunct is the NUL byte at LinkEntryA.LA_NUL, and the sink head is the Section's SK with pcap_head; the YCbq.AOFL_HEAD 0x652308 the line gives is this library's head, a number the copy to this library moved from fuzz_pcap's 0x5f4f88, and the addresses of this file's code, which the line says were moved to libreac/fuzz_pcap's ASan build, are fuzz_link.asan's. Of its two donor lines the one it gives for lib_reseat holds that lemma's st_ok premise, not the journal premise it names, which is two lines below in cgif/cgif_file_fuzzer's lib/A/AD1r.v. The comment on the hull agreement now names lib/A/LinkDrvG.v, whose drv_journal_of_gx the proof applies there, where it named PcapDrvG.v. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -89,6 +92,8 @@ Lemma S_VPr_eq : S_VPr = mkSS RA_EMIT (sr_sets (ss_regs S_VP) ([(10%bv, SLit 2)]
 Proof. vm_compute. reflexivity. Qed.
 Lemma S_LR_eq : S_LR = mkSS RA_LLVMF (sr_sets (ss_regs S_L) ([(10%bv, SLit 0)] ++ junk_upd K_LR CLOB')) L_mem None (ss_facts S_L).
 Proof. vm_compute. reflexivity. Qed.
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma rsFQ_eq : rsFQ = tl L_mem0 /\ ss_mem S_XM = WIN (-208) :: rsFQ /\ ss_mem S_FQr = WIN (-208) :: rsFQ /\ concat XM_pieces = CM_mem
 /\ tl (ss_mem S_FQ) = tl L_mem0 /\ tl (ss_mem S_VP) = tl L_mem0 /\ tl (ss_mem S_L2) = tl L_mem /\ ss_mem S_BR = ss_mem S_VP /\ ss_mem S_FQ = ss_mem S_VP
 /\ ss_mem S_LR = L_mem /\ ss_mem S_L = L_mem.
@@ -738,7 +743,7 @@ assert (Hbb : blocks_bytes S <= cap + payload_len data + AMF_BLOCK).
 rewrite (blocks_bytes_ablocks ly S). destruct HBL as [(_ & _ & HP) | (_ & HP)]; rewrite (bsum_perm _ _ HP); cbn [bsum fst snd]; lia. }
 intros l W' ly' S' regs' mem' md' k T' _ HAI' (HJG & Hk & HP & Ha0' & HBP & Hfdl & Hmfs' & Hret & Hout & Hsorted & Hnames' & HFI' & Hwc & Hplk).
 unfold cfg_at.
-(* the program contract's journal at the harness globals (lib/A/AD1w.v) is the donor's journal from memS, which agrees with mem outside the hull (lib/A/PcapDrvG.v) *)
+(* the program contract's journal at the harness globals (lib/A/AD1w.v) is the donor's journal from memS, which agrees with mem outside the hull (lib/A/LinkDrvG.v drv_journal_of_gx) *)
 apply drv_journal_of_gx in HJG as (memS & HJ & Hag).
 pose proof HJ as (HAR' & Hlyle & Hsecs & Hwle & Hos & Hfrs & Hnev' & Hk0 & F1 & F2 & F3 & F4 & Hgone & HpresJ & Hstk & F5 & HQT').
 rewrite Hfr in Hfrs. cbn [app] in Hfrs.

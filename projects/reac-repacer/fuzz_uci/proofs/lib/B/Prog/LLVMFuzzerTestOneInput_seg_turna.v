@@ -2,6 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: the first half of a turn of the image-A walk of reac-repacer/fuzz_uci's LLVMFuzzerTestOneInput, in the form of proofs/libreac/fuzz_decode/lib/A/Prog/LLVMFuzzerTestOneInput_seg_early.v (input bytes as regions added after the branch that guards them, each shadow check closed by the token rule against the input block, the kept bytes of each run) and LLVMFuzzerTestOneInput_seg_entry.v (the seat and the closing lemma): fuzz_uci.asan's byte loop of cur, its length byte and the slice length. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/LLVMFuzzerTestOneInput_seg_turna.v, with its module paths, module names and numbers changed; 123 of its 489 lines of code are new or changed and 96 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
+(* Modified by Theorem Labs, 2026-12: one comment stands at another place. *)
 (* LLVMFuzzerTestOneInput_seg_turna: u_turn_a_ok : u_turn_a_stmt (lib/B/Prog/LLVMFuzzerTestOneInput_segs.v), the first
    half of turn i of the image-B (asan-ubsan) walk of fuzz_uci's LLVMFuzzerTestOneInput, ported from the image-A
    walk's lib/A/Prog/LLVMFuzzerTestOneInput_seg_turna.v (same run, same comb of branches, same closing lemma) at image
@@ -48,11 +52,12 @@ From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require YI16.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require Import YB1v YCfn.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require YE2k.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.A.Prog Require Import PaRun PaShadow.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import PaJournal UciPSyms UciPList UciPAddr UciPPa
-  UciPPaLib UciPImg UciCg.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require Import B.Prog.PaJournal A.Prog.UciPSyms B.Prog.UciPList B.Prog.UciPAddr B.Prog.UciPPa
+  B.Prog.UciPPaLib B.Prog.UciPImg B.Prog.UciCg.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import LLVMFuzzerTestOneInput_cg
   LLVMFuzzerTestOneInput_segs LLVMFuzzerTestOneInput_seg_lib.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope bv_scope.
@@ -183,6 +188,8 @@ cbn [option_map]. f_equal. rewrite Z_to_bv_unsigned. unfold bv_wrap, YO0f.le_byt
 cbn [Z.of_nat Z.mul Pos.mul]. rewrite Z.shiftr_0_r. rewrite !Z.mod_small; change (2 ^ 8) with 256 in *; lia.
 Qed.
 
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 (* The closing of a path at +0x180: the final symbolic state of the run, with the registers it leaves (s3 = len,
    s4 = atom 32 + kk = p + off + kk, s7 = off + kk, s8 = 1, the others as at +0xbc) and the four stored bytes of cur,
    is u_st_pre. *)
@@ -456,6 +463,8 @@ Local Ltac ta_past FIN RUN RUNTO BR HS HJ SHOK KR U2 LAWS Hinb E21 E32 p n off E
     ta_fin FIN HJ KR HS E33 E34 E35 E36 E37 ltac:(ta_s3_get HS; reflexivity) ].
 
 
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Theorem u_turn_a_ok : u_turn_a_stmt B MT XL RLO RHI.
 Proof.
 intros HP cx i W' c' Hi HB HOH.

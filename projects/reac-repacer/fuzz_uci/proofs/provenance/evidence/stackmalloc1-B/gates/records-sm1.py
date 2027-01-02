@@ -77,7 +77,7 @@ with open(f'{out}/byvalue.txt', 'w') as fh:
 shutil.copy(f'{g}/decval.tsv', f'{out}/byvalue-rows.tsv')
 shutil.copy(f'{g}/decval-review.tsv', f'{out}/byvalue-review.tsv')
 with open(f'{out}/settings-count.txt', 'w') as fh:
-    for tag, p in (('the three files', 'v10-uciB.out'), ("fuzz_grant's released counterparts (recipes 4f87de75d67)", 'v10-grant-counterparts.out'),
+    for tag, p in (('the three files', 'v10-uciB.out'), ("fuzz_grant's released counterparts (recipes internal)", 'v10-grant-counterparts.out'),
                    ('control: YF0s.v\'s #[local] Zify flag made global', 'v10-plant.out')):
         section(fh, tag, keep(f'{g}/{p}', lambda l: l.startswith(('SUMMARY', 'TOOL', 'read ', '   :', 'rc='))))
 with open(f'{out}/yh03check.txt', 'w') as fh:

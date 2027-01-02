@@ -3,11 +3,12 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/MemnormDmid.v (a working branch, c5 + memnorm; file sha256 8164a0d31ef3) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 3 image addresses moved by code-verified function pairs (3 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/MemnormDmid.v, with its module paths, module names and addresses changed; 4 of its 168 lines of code are new or changed and 86 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/B MemnormDmid.v's mid arm (image B: dealloc_mid_em, memnorm kept) at round 3 part 3, over DIfaceRh.DIface_rh: the Hypothesis
    IF and its field names (the di_ prefix renamed to DIfaceRh.dih_), and the call of DGg2.mid_walk -> DGg2Rh.mid_walk,
    only; the scripts are MemnormDmid's.  The drain arm dealloc_drn_em is not restated here: under the re-hide it is
    MemnormDdrnRh.dealloc_drn_em_rh.
-   For WalkSigDrh's instance at the primed top, whose interface instance is DIfaceRh.DIface_rh (CfF2a's
+   For WalkSigDrh's instance at the primed top, whose interface instance is DIfaceRh.DIface_rh (a Theorem Labs lane's
    YGcfInstFree.diface_rh_cf): a DIface_rh -> DIface projection cannot exist, and a released DIface at drain_body_cf would
    claim the released drain, which a real recycle breaks.
    rule 24: no function proved (kind: restatement of an already proved arm over a weaker interface record). *)
@@ -66,12 +67,12 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YFfj.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YFew DGgm DGfw DGgd DGgf YFeu.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG0k.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB13.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AllocG DeallocG AGif0n DMspec DGif0.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AGif2reply ImgBaseDG DGif0reply DIfaceR.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.AllocG B.DeallocG B.AGif0n A.DMspec B.DGif0.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.AGif2reply A.ImgBaseDG B.DGif0reply B.DIfaceR.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require DGg1.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require ErrnoG DGleafE ErrnoApart.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import DMiface DGgi DGfv.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.DMiface B.DGgi B.DGfv.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require DGg2 DGfz.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require MemnormT MemnormHitG MemnormSafereply MemnormLocG MemnormLoc.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YAkMemnorm.

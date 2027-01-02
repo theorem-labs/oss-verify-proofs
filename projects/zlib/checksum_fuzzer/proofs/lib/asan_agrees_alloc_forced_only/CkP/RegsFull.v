@@ -1,14 +1,28 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 5 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState Frame Exec RegsEquiv.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec Frame Exec RegsEquiv.
+Import MachineSteps_MStateAndPropExec.PropExec MachineSteps_MStateAndPropExec.MState
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Frame Exec RegsEquiv.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Definition rfull (R : bvmap 5 word) : Prop :=
   exists x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31,
     R = mkR x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31.
@@ -107,9 +121,9 @@ Lemma interp_eff_accesses_full : forall t, eff_full t -> forall m,
   | MachineOk r => core_full (fst (access_value _ r))
   | _ => True
   end.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros t H. induction H; intros m; cbn [interp_eff_accesses access_value fst]; auto.
-  - (* port727: a declined load is MachineUnmodeled on the vvar range at , as in Lib/RegsEquiv *)
+  - (* a declined load is MachineUnmodeled on the vvar range, as in Lib/RegsEquiv *)
     destruct (ov_read_bytes segs m a (width_bytes n)) as [bs|]; [|destruct (range_meets_vvar segs a (width_bytes n)); exact I].
     specialize (H0 (bv_extract 0 n (le_bytes_to_word bs)) m).
     destruct (interp_eff_accesses segs (k _) m) as [r| |]; cbn [access_value] in *; auto.
@@ -123,7 +137,7 @@ Lemma decode_exec_accesses_full : forall ms w, rfull (ms_regs ms) ->
   | MachineOk r => rfull (ms_regs (access_value _ r))
   | _ => True
   end.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros [R F pc svc rv fc m ro] w HR. cbn [ms_regs] in HR.
   unfold decode_exec_accesses. destruct (is_ecall w).
   - cbn. exact HR.
@@ -137,26 +151,26 @@ Lemma step_accesses_full : forall ms, rfull (ms_regs ms) ->
   | MachineOk r => rfull (ms_regs (access_value _ r))
   | _ => True
   end.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms HR. unfold RiscvSemantics.step_accesses.
   destruct (fetch_word segs (ms_pc ms)); [apply decode_exec_accesses_full; exact HR|].
   destruct (fetch_word_ov segs (ms_mem ms) (ms_pc ms)); [apply decode_exec_accesses_full; exact HR|].
   destruct (fetch_tail_any segs (ms_mem ms) (ms_pc ms)); [apply decode_exec_accesses_full; exact HR|].
   unfold fetch_failure.
-  (* port727: a pc in the vDSO text is MachineUnmodeled at (); split every test, as in
+  (* a pc in the vDSO text is MachineUnmodeled; split every test, as in
      Lib/RegsEquiv *)
   repeat match goal with |- context [if ?b then _ else _] => destruct b end; exact I.
 Qed.
 
 Theorem step_rfull : forall ms ms', RiscvSemantics.step segs ms = MachineOk ms' -> rfull (ms_regs ms) -> rfull (ms_regs ms').
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms ms' HS HR. pose proof (step_accesses_full ms HR) as K.
   unfold RiscvSemantics.step in HS. destruct (RiscvSemantics.step_accesses segs ms) as [r| |]; cbn in HS; try discriminate.
   injection HS as <-. exact K.
 Qed.
 
 Theorem msteps_rfull : forall ms ms', msteps segs ms ms' -> rfull (ms_regs ms) -> rfull (ms_regs ms').
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms ms' H. induction H as [ms|ms ms1 ms2 [_ HS] _ IH]; intros HR; [exact HR|].
   apply IH. exact (step_rfull _ _ HS HR).
 Qed.

@@ -45,20 +45,20 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
-Module BPE := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Common.PropExec.
+Module BPE := OSSVerify.Common.A.Bz.Common.PropExec.
 Module BI := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.ImageA.
-Module BMS := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.MState.
-Module BE := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Exec.
-Module BM := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Mem.
-Module BF := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Frame.
-Module BC := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Cells.
-Module BS := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Step.
-Module BSh := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.A.Shadow.
+Module BMS := OSSVerify.Common.A.Bz.Lib.MState.
+Module BE := OSSVerify.Common.A.Bz.Lib.Exec.
+Module BM := OSSVerify.Common.A.Bz.Lib.Mem.
+Module BF := OSSVerify.Common.A.Bz.Lib.Frame.
+Module BC := OSSVerify.Common.A.Bz.Lib.Cells.
+Module BS := OSSVerify.Common.A.Bz.Lib.Step.
+Module BSh := OSSVerify.Common.A.Bz.A.Shadow.
 Module BR := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.A.R_m2s.
 Module BK := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.A.I_consts.
 Module BQ := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.A.I_qck.
 Module BSC := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.A.I_strncmpw.
-Module BSF := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Spec.StrFun.
+Module BSF := OSSVerify.Common.A.Bz.Spec.StrFun.
 
 (* ---- byte arithmetic ---- *)
 Lemma u8z : forall c, 0 <= c < 256 -> bv_unsigned (Z_to_bv 8 c) = c.

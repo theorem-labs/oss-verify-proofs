@@ -2,20 +2,21 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the start-up over the run's entry stack; named per-field kernel facts in place of a whole-kernel hypothesis; the VCommon proof library over the revised model); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 
 From Stdlib Require Import ZArith NArith Lia Bool List.
 From Stdlib Require Import PrimString.
 From Stdlib Require Import Uint63.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.openssl.ct.lib.VCommon Require Import PropExec FastWord.
+From OSSVerify.Proofs.openssl.ct.lib Require Import VCommon.PropExec Common.FastWord.
 (* BootLayout supplies length_bsb, which len_B rewrites with.  AsanWEb below REQUIRES
    BootLayout, so the module was always loaded; what was missing is the IMPORT that puts
    the name in scope here, and Require is transitive for loading while Import is not.
    length_bsb is the only one of BootLayout's 51 top-level names this file uses.  Placed
    inside the Require block at :5-17, above `Local Open Scope Z_scope` at :21 (shape 6). *)
 From OSSVerify.Proofs.openssl.ct.lib.VCommon.BootWitness Require Import BootDefs BootStep BootLayout.
-From OSSVerify.Proofs.openssl.ct.lib.VCommon.Ax Require Import ExTrie.
+From OSSVerify.Proofs.openssl.ct.lib Require Import Common.Ax.ExTrie.
 From OSSVerify.Proofs.openssl.ct.lib.VCommon.Ax Require Import AsanWEntry AsanWEb.
 From OSSVerify.Proofs.openssl.ct.lib.VCommon.Cli Require Import CliVerdict.
 From OSSVerify.Proofs.openssl.ct.lib.VCommon.Ax Require Import AxAcct AxMeasure.

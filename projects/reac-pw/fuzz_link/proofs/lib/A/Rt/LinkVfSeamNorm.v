@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its first line is now the comment for machine-generated data. *)
 (* reac-pw/fuzz_link, image A (fuzz_link.asan, pin 059dae63e07c): the memory-FILE pieces of the GXA seam of musl
    vfprintf (LinkVfSeam.v) on the per-call normalized store FMgxaSeamNorm.cjnormv ly R, and the arguments.
 
@@ -46,15 +49,15 @@ Local Set Warnings "-abstract-large-number".
 Local Open Scope Z_scope.
 
 Module MN := OSSVerify.Proofs.reac_pw.fuzz_link.lib.MemNorm.
-Module CJP := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Lib.PropExec.
-Module CJMS := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Lib.MState.
-Module CJM := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Lib.Mem.
-Module CJF := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Lib.Frame.
-Module CJC := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Lib.Cells.
-Module CJS := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Lib.Step.
-Module CJFP := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Lib.FP.
-Module PR := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Spec.Prelim.
-Module FF := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Spec.FmtFp.
+Module CJP := OSSVerify.Common.CJ.Lib.PropExec.
+Module CJMS := OSSVerify.Common.CJ.Lib.MState.
+Module CJM := OSSVerify.Common.CJ.Lib.Mem.
+Module CJF := OSSVerify.Common.CJ.Lib.Frame.
+Module CJC := OSSVerify.Common.CJ.Lib.Cells.
+Module CJS := OSSVerify.Common.CJ.Lib.Step.
+Module CJFP := OSSVerify.Common.CJ.Lib.FP.
+Module PR := OSSVerify.Common.CJ.Spec.Prelim.
+Module FF := OSSVerify.Common.CJ.Spec.FmtFp.
 Module GPAD := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.RL.G.G_pad.
 Module GFP := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.RL.G.G_fmt_fp_lib.
 Module PM := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.RL.GX.Printf_model.

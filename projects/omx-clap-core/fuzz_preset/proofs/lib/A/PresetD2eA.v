@@ -51,6 +51,7 @@
    (lib/A/PresetD1rA.v) and its lemmas over ARcf (lib/A/PresetD1rAx.v), lane CwPinvA's PINV frame theorems.
    The allocator parameters are preset's, CfParams_preset (lib/A/CfParamsPreset.v), as in the loop. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises)); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -107,7 +108,7 @@ Section R0.
 Context {ci : CfImg} {cp : CfParams}.
 
 (* The quarantine's two queues in the two orders: q_fifo walks the global batches then the thread's (a8's
-   YGcfRoom.v:58), q_items the thread's then the global ones (YG01.v:210). Same members. *)
+   YGcfRoom.v:59), q_items the thread's then the global ones (YG01.v:210). Same members. *)
 Lemma q_fifo_in_items : forall S k, In k (YGcfRoom.q_fifo S) -> In k (q_items S).
 Proof.
 intros S k. unfold YGcfRoom.q_fifo, q_items, all_batches. rewrite !flat_map_app.
@@ -158,7 +159,7 @@ Qed.
 End R0.
 
 (* ---------------------------------------------------------------------- *)
-(* 1. The leaf type: the donor's run_QM_tfa (AD2d.v:74-82) over CwSites' tail_at_pinv_A, with `NR inp ->` after
+(* 1. The leaf type: the donor's run_QM_tfa (AD2d.v:75-83) over CwSites' tail_at_pinv_A, with `NR inp ->` after
       valid_fs. Lane CwRunqA's run_Q result cites it. *)
 Section s.
 (* Every class argument is a Context variable; lib_shape is passed by name (run_shape's LS): this tree loads

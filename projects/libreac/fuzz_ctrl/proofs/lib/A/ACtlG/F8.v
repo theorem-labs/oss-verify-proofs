@@ -44,7 +44,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require YK11 YK1b YK04 YA0n
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require YG0d YG0n YC5d YCbq YM05 YO09 YI16.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require AB1v ACfn AE2k AF0m Img0 AsanRT ACtlK.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ACtlCut ACtlCutP ProgBridge ACtlRtC.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require ImgBounds SlotModel.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.ImgBounds A.Prog.SlotModel.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require reac_ctrl_kind_name_c reac_ctrl_kind_nameF.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require F8Fon F8 F7.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require ExecF MState Regs6ss Mem Frame.
@@ -201,7 +201,7 @@ Proof.
   { intros a Ha. destruct (Hpres a ltac:(unfold A.ACfn.LLVMF_STK in *; lia)) as (HHa & _). exact HHa. }
   assert (Vimg : PB.range_visible (CA0n.w_H W3) 0x10000 0x5ee000).
   { pose proof (PB.img_vis_W W3) as Hv0.
-    unfold PB.range_visible, A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI in Hv0 |- *.
+    unfold PB.range_visible, B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI in Hv0 |- *.
     destruct Hv0 as (V1 & V2 & V3). split; [lia|]. split; [lia|]. intros a Ha. apply V3. lia. }
   assert (Vstk : PB.range_visible (CA0n.w_H W3) (sp - KNA.REAC_CTRL_KIND_NAME_FRAME)
                    KNA.REAC_CTRL_KIND_NAME_FRAME).

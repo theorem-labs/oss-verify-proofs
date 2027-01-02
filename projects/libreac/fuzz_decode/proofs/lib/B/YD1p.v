@@ -5,13 +5,14 @@
 (* Modified by Theorem Labs, 2026-10: tfib_drv_main takes the float-state invariant P (P YK11.fx0): the slot tfib_lib_contract_xP and the hypotheses the call loop uses after a call (AFREE, PF1, PFN, EXS) hold at every float state with P; the walk before the loop is at YK11.fx0. *)
 (* Modified by Theorem Labs, 2026-10: YC5d and YCbq are Required from lib/Reusable: the lib/B copies were the Reusable files' text under lib.B (so lib/B had a second ameter_ops type beside the statement's), and they are deleted. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed HDIR, tfib_drv_main; added inst); the hand-off's channel reader read from cs_ok's co_rdr and passed to the arms; the tfib_arm_argv2 and tfib_usage calls at the arms' launch arguments. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.libreac.fuzz_decode.images Require Import AsanUbsan.
-From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YK11 YK15 YK18 YK0c YK0e YG0f YG00 YG01 YG0n YP0m YP09 YP0l YP08 YP03 YN3q YK04 YA0i YA0n YA0o YA0p YD1h YG0d YG05 YG0q. From OSSVerify.Proofs.libreac.fuzz_decode.lib.B Require Import YK09 YA0c YA0e YA01 YA02 YA00 YB12 YB1h YB01r YB1n YF0m YB1v YD1g YD1f YD2i YD1t YD1v YD1w YD2a YD26 YD22 YD1z YD2g YD2c YD2d YD29 YD2e YD1r YD1x YD27 YCfl YD1i YD1n.
+From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YK11 YK15 YK18 YK0c YK0e YG0f YG00 YG01 YG0n YP0m YP09 YP0l YP08 YP03 YN3q YK04 YA0i YA0n YA0o YA0p YD1h YG0d YG05 YG0q. From OSSVerify.Proofs.libreac.fuzz_decode.lib Require Import Reusable.YK09 B.YA0c B.YA0e B.YA01 B.YA02 B.YA00 B.YB12 B.YB1h B.YB01r B.YB1n B.YF0m B.YB1v B.YD1g B.YD1f B.YD2i B.YD1t B.YD1v B.YD1w B.YD2a B.YD26 B.YD22 B.YD1z B.YD2g B.YD2c B.YD2d B.YD29 B.YD2e B.YD1r B.YD1x B.YD27 B.YCfl B.YD1i B.YD1n.
 
 
 

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: node_soundA gains nsA_rob (each node's system call is the same over the run's larger read-only backing, RomBase.sys_rob), which the walk passes to SpinAlg.srz_node; instruction steps give it through sys_rob_instr. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -10,7 +11,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Lib Require Import PropExec MState Mem Exec ITree.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Lib Require Import Cfg.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.LibA Require Import AcctCore ExecF.
-From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.AS Require ShapeAlg SpinAlg RomBase.
+From OSSVerify.Proofs.simdjson.fuzz_utf8.lib Require AS.ShapeAlg AS.SpinAlg Common.RomBase.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import Exc.

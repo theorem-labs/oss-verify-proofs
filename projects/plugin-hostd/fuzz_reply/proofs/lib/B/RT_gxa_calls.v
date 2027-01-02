@@ -28,7 +28,7 @@
      0x421e8  __interceptor_trampoline_strnlen  (fuzz_reply.nm.txt (sha256 544ac719824e; internal record); the A_img row KV 0x21920 0x421e8)
      0x4251c  ___interceptor_strnlen            (the target of the j at 0x421e8; istrnlen_spec's entry pc)
    The memcpy and memset contracts (CopyCall.v:29, SetCall.v:28) are discharged in RT_gxa_calls_mem.v, over
-   c-asan-rt's interceptor walks relocated (lib/A/Bz/A/I_memcpy.v, I_imemset.v). *)
+   a Theorem Labs lane's interceptor walks relocated (lib/A/Bz/A/I_memcpy.v, I_imemset.v). *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.

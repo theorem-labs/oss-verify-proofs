@@ -1,3 +1,7 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its first line is now the comment for machine-generated data. *)
+(* Modified by Theorem Labs, 2026-12: the Print Assumptions sentence is taken out. *)
 (* link's instance of lib/A/Rt/LinkMallocDepotCalloc.v acalloc04_rule_d (the calloc rule with the io clause and the
    depot step of the trace calloc hands to the malloc model), at lib/A/LinkACalloc.v link_acalloc04's instance: segs
    := tfibsegs, the journal YCbq.ajournal at the sink head SK (passed by name), YCbq.acall_kept, the trivial meter,
@@ -25,7 +29,7 @@ Hypothesis TS : PcapSyms B.
 Hypothesis TL : TfibLib B.
 Hypothesis HD : forall t, as_dhash B t = tfib_dhash t.
 Section b. Context {fx : YK11.FPState} {rc : YM05.RunCeil}
-  {SK : OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable.YI16.sink_head}.
+  {SK : OSSVerify.Common.Reusable.YI16.sink_head}.
 Definition link_acalloc04_d :
   acalloc04_rule_d tfibsegs B (as_universe B) (@ajournal rc SK tfibsegs B) (@acall_kept rc tfibsegs B)
     (mo_ok ameter_triv) (mo_le ameter_triv) (mo_malloc ameter_triv)
@@ -38,4 +42,3 @@ End b.
 End c.
 
 About link_acalloc04_d.
-Print Assumptions link_acalloc04_d.

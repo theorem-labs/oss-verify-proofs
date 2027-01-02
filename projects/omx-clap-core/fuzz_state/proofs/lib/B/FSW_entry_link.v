@@ -73,7 +73,7 @@ split; [exact Hp|]. split; [exact Ho|]. split.
 Qed.
 
 (* ---- the sink head of a journal with a closed footprint does not matter ----
-   ajournal mentions the sink head only in its image clause's fp_spares (YCbq.v:89), which holds at any head when the
+   ajournal mentions the sink head only in its image clause's fp_spares (YCbq.v:94), which holds at any head when the
    footprint holds no sink token. fs_entry_goal's callee specs run at the goal's sink head SK, the walk's journal at
    the head the post is stated at (FSH_Base.fsB_sink_head); every callee footprint of the entry (FS_PSTAT_FP,
    decode's FS_PSTAT_FP ++ [*lenp], fuzz_free's FS_PSTAT_FP ++ its block, []) is closed. *)

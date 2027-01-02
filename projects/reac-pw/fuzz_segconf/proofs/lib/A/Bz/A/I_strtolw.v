@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: relocated unchanged from an earlier relocation of this file for fuzz_command, for the image this tree pins (fuzz_command.asan sha256 c0661b96). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Bz/A/I_strcpyw.v, with its addresses and numbers changed; 300 of its 376 lines of code are new or changed and 371 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Bz/A/I_atoiw.v, with its module paths, addresses and numbers changed; 94 of its 182 lines of code are new or changed and 288 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: two members of a short list are found by tauto after clear, not with the whole
+   context. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz Require BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -136,9 +138,11 @@ Proof.
   rewrite EU48 in *.
   lazymatch goal with H : stk asegs _ lo (usp + -48) |- _ => rename H into ST1 end.
   lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mm _) =>
-    assert (AF0c : ro_cells asegs mm 0xa2a48 [C8 (wa 0xa97f8)]) by (split; [cbn; tauto| cbn [cells_bytes cbytes app]; exact AFSLOT]);
+    assert (AF0c : ro_cells asegs mm 0xa2a48 [C8 (wa 0xa97f8)]) by
+    (split; [clear; cbn; tauto| cbn [cells_bytes cbytes app]; exact AFSLOT]);
     assert (AF1c : ro_cells asegs mm (bv_unsigned (wa 0xa97f8) + 29) [C1 (Z_to_bv 8 1)]) by (rewrite wa_unsigned by lia; exact (ro_C1_of_bytes _ _ _ AF29));
-    assert (RS0c : ro_cells asegs mm 0xa48c0 [C8 (Z_to_bv 64 0x9a23c)]) by (split; [cbn; tauto| cbn [cells_bytes cbytes app]; exact RSLOT])
+    assert (RS0c : ro_cells asegs mm 0xa48c0 [C8 (Z_to_bv 64 0x9a23c)]) by
+    (split; [clear; cbn; tauto| cbn [cells_bytes cbytes app]; exact RSLOT])
   end.
   do 6 lstep. if_false. do 7 lstep.
   pose proof (rw_cells_hd8 _ _ _ _ FR) as FRloc.

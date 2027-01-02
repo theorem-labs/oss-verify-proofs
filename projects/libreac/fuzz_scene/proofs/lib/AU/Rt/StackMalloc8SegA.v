@@ -14,7 +14,7 @@
      and the TLS chain of StackMalloc8Tbl.v) from the entry to PC_SM8_LOOP. The run decides every branch on its
      own: [TP] = F is a pointer above 4096, so the null-fake-stack test (entry +0x30) falls through; AR's
      z1 (AF 96) 0 sends the GC test (entry +0x3c) past the GC call; AR's z8 (AF 88) kStackSizeLog makes
-     1 << (20 - 14) = 64 > 0, so the `blez` at entry +0x5c (the zero-return path (F) of CLASS8-DESIGN.md
+     1 << (20 - 14) = 64 > 0, so the `blez` at entry +0x5c (the zero-return path (F) of a working note, not in this delivery
      section 3) falls through. Paths (A)-(D) start at entry +0xc0, reached only from the null-fake-stack branch;
      path (E) starts after the loop (Seg B). No branch is left open, and the run ends RS_running at PC_SM8_LOOP.
    - the cut sm8_midAB is read off the run's final symbolic state: each register's symbolic value, the five saved

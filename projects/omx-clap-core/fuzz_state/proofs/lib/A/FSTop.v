@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: made from proofs/cgif/cgif_file_fuzzer/lib/A/AZ03.v and lib/Halts_tfib.v for fuzz_state, in the form proofs/libreac/fuzz_grant/lib/A/AsanTop.v:91-129 (a working branch) gives them: the plain side is fuzz_state's proved realization (lib/FSPlain.v), the shape is ag_shape checksum_shape, the halting corollary takes srealizes, module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises)). *)
+(* Modified by Theorem Labs, 2026-12: two commands that only wrote text are taken out. *)
 (* Qed modulo TFIB_T (lead 20:39Z: discharged by porting cgif_file's closed AD1q / AD2p walk).
    OPEN: TFIB_T (the ASan side of fs.asan: from every valid start, fs.asan's init_config at target_alloc_limit
    srealizes SPECX (LS:=ag_shape checksum_shape), lib/A/FSTfib.v). It is the ONE premise of both theorems below
@@ -90,5 +91,3 @@ End a.
 
 Check fs_asan_agrees_of_tfib.
 Check fs_asan_halts_of_tfib.
-Print Assumptions fs_asan_agrees_of_tfib.
-Print Assumptions fs_asan_halts_of_tfib.

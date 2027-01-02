@@ -18,15 +18,20 @@
     harness.  Every statement quantifies over all of these cases and over every
     other process input (see Vocabulary in OSSVerify.Core.Shapes).
 
-    WHAT THE HARNESS CHECKS.  check_decompress: uncompress of the input behind a
-    synthesized 2-byte zlib header; result ignored.  The harness makes no check
-    of its own beyond not crashing.  Its halts statements say only that the code
-    it calls never crashes, hangs or trips a sanitizer.  Its agreement
-    statements say only that the code never crashes or trips a sanitizer, and
-    allow a run that never ends.  Its bound statements say only how often its
-    builds may disagree.  Its decidability statements say only that some program
-    decides where its builds agree.  Its classifier statements say only how the
-    classifier programs of its pairs answer.
+    WHAT THE HARNESS CHECKS.  Takes inputs of 10 B to 1 MiB: a level byte (level
+    = byte % 10), a method byte (byte % 5, with 4 read as 8), a flags byte (only
+    its 0x20 bit is used), then the data. check_compress_level compresses the
+    data with compress2 at that level and uncompresses it; it returns on
+    Z_MEM_ERROR, and otherwise asserts that the round trip gives the data back.
+    check_decompress then uncompresses the data behind a synthesized 2-byte zlib
+    header made from the method and flags; its result is ignored.  The harness
+    checks:
+    (a) When neither compress2 nor uncompress fails with Z_MEM_ERROR, the
+    uncompressed data must have the input data's length and bytes (two asserts);
+    the data survives the zlib round trip at the input's level. [assert();
+    confirmed in the binary]
+    Each check was confirmed in the binary: its assertion text or message is in
+    the binary's bytes.
 
     Whether each statement is open, proved or known false is recorded in the
     harness README, not here: this file changes only when a statement does. *)
@@ -106,8 +111,8 @@ Definition asan_ubsan_halts_any_exit : Prop :=
     build ever faults, aborts or leaves the model, and the two write the same
     bytes and exit with the same status.  An ASan report aborts, so a proof
     shows that ASan reports nothing on any such input: no memory error that this
-    build's ASan detects happens in the code it instruments (the harness, zlib
-    and the driver, less the code the harness README lists as uninstrumented).
+    build's ASan detects happens in the code it instruments (the harness and
+    zlib, less the code the harness README lists as uninstrumented).
 
     Not claimed: anything about inputs on which the plain build needs more than
     2 GiB; memory errors ASan does not detect (for example an access that lands
@@ -124,8 +129,7 @@ Definition ubsan_agrees : Prop :=
 (** As [asan_agrees], for the ASan+UBSan build, with 2 GiB for the plain build.
     An ASan report aborts and a failed UBSan check traps, so a proof shows that
     neither sanitizer fires on any such input in the code they instrument (the
-    harness, zlib and the driver, less the code the harness README lists as
-    uninstrumented). *)
+    harness and zlib, less the code the harness README lists as uninstrumented). *)
 Definition asan_ubsan_agrees : Prop :=
   agrees Budgets.Asan.lim_source Budgets.Asan.lim_target Images.plain Images.asan_ubsan.
 
@@ -136,8 +140,8 @@ Definition asan_ubsan_agrees : Prop :=
     the two write the same bytes and exit with the same status.  An ASan report
     aborts, so a proof shows that ASan reports nothing on any such input: no
     memory error that this build's ASan detects happens in the code it
-    instruments (the harness, zlib and the driver, less the code the harness
-    README lists as uninstrumented).
+    instruments (the harness and zlib, less the code the harness README lists as
+    uninstrumented).
 
     Not claimed: anything about inputs on which the plain build needs more than
     2 GiB; memory errors ASan does not detect (for example an access that lands
@@ -154,8 +158,8 @@ Definition ubsan_agrees_alloc_forced_only : Prop :=
 (** As [asan_agrees_alloc_forced_only], for the ASan+UBSan build, with 2 GiB for
     the plain build.  An ASan report aborts and a failed UBSan check traps, so a
     proof shows that neither sanitizer fires on any such input in the code they
-    instrument (the harness, zlib and the driver, less the code the harness
-    README lists as uninstrumented). *)
+    instrument (the harness and zlib, less the code the harness README lists as
+    uninstrumented). *)
 Definition asan_ubsan_agrees_alloc_forced_only : Prop :=
   agrees_in Env.alloc_forced_only Budgets.Asan.lim_source Budgets.Asan.lim_target Images.plain Images.asan_ubsan.
 

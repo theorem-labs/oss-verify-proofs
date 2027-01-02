@@ -2,13 +2,13 @@
    absnprintf_realizes (lib/B/Rt/SnprintfDefB.v). lib/A/Rt/SnprintfBridge.v holds the image-generic side conditions
    (snp_cr_rom, snp_cr_not_owned, snp_cr_not_errno, snp_img_word, snp_canary_ar, snp_canary_got; the reason for each is
    in its header). Until R1, absnprintf_realizes was asnprintf_realizes's text with B names, and
-   boxb_absnprintf_of_shared was box_asnprintf_of_shared by conversion. R2 (abd0df80365) makes that conversion false:
+   boxb_absnprintf_of_shared was box_asnprintf_of_shared by conversion. R2 makes that conversion false:
    the format bound P2 is a different constant per image (f + 3 <= 0x99b40 on A, f + 3 <= 0x99f60 on B, each image's
    GOT canary slot). So boxb_absnprintf_of_shared is now proved from the image-generic bridge
    lib/A/Rt/SnprintfBridgeFm.v snp_fm_of_shared at B's own bound 0x99f60 (its family pf_family (fun p => p = Ps) by
    snp_ff_entry_ps, its constants by snp_cv_kept_of_not_owned); the result is snp_fm_realizes at 0x99f60, which is
    absnprintf_realizes by conversion. Rule 24: no function is proved here.
-   fuzz_boxreg.asan-ubsan's instance: the printf core's constants sit at the asan build's addresses (GXA-FIT.md section
+   fuzz_boxreg.asan-ubsan's instance: the printf core's constants sit at the asan build's addresses (a working note, not in this delivery, section
    2: 0x21f38, 0x22018, 0x22080, 0x22250, 0x10b54, byte-equal tables), in the read-only first segment; the canary is the
    .got word 0x99f60 (file bytes 0x5f4390) and __stack_chk_guard 0x5f4390 (.bss). The asyms instance's parts (no owned
    static and no errno byte in the constants; the .got word a const cell of B) stay premises of
@@ -114,7 +114,7 @@ Proof.
 split; [unfold BOXB_GLOBALS_LO, BOXB_GLOBALS_TOP; lia|]. split; [unfold BOXB_GLOBALS_TOP; lia|]. exact boxb_img_cover_all.
 Qed.
 Section gz. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
-(* 401616133a7's form (zdisjoint (d, w) (img_lo, img_hi - img_lo)) at this image's writable-globals range. *)
+(* A commit's form (zdisjoint (d, w) (img_lo, img_hi - img_lo)) at this image's writable-globals range. *)
 Theorem boxb_dest_zd_globals : forall B ly S W mem md b m d w,
 AR_laws boxb_segs B -> AR boxb_segs B ly S W mem md -> In (b, m) (ablocks B ly S) ->
 b <= d -> d + w <= b + m -> 0 < w ->
@@ -124,7 +124,7 @@ intros B ly S W mem md b m d w LAWS HAR Hin Hbd Hdw Hw.
 exact (snp_dest_zd_img boxb_segs B ly S W mem md b m d w BOXB_GLOBALS_LO BOXB_GLOBALS_TOP LAWS HAR Hin Hbd Hdw Hw
   boxb_snp_img_range).
 Qed.
-(* 401616133a7's premise at a call, from absnprintf_realizes's own facts (see the A file). *)
+(* A commit's premise at a call, from absnprintf_realizes's own facts (see the A file). *)
 Theorem boxb_dest_zd_globals_call : forall B ly S W mem md p m d n (s : list Z),
 AR_laws boxb_segs B -> AR boxb_segs B ly S W mem md -> In (p, m) (ablocks B ly S) ->
 p <= d -> d + n <= p + m -> 1 <= n ->

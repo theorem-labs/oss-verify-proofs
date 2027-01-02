@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFfr.v (donor image sha256 7093581aab04), with its module paths changed and its addresses moved to libreac/fuzz_scene's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AFfr.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_role's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/AFfr.v of this library by derive_y.py: module names A.Axyz -> AU.Yxyz, addresses moved from reac-pw/fuzz_role's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/AFfr.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; goals on numbers alone call lia without any fact first. *)
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -83,6 +85,8 @@ Local Notation RIv := (YFgs.RIv ly).
 Local Notation RGv := (YFgs.RGv ly rcl).
 Local Notation SZv := (YFgs.SZv rcl).
 Local Notation RELv := (YFgs.RELv ly rcl rbase).
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma geom : 1 <= rcl <= 30 /\ rbase = SB + off /\ region_off rcl = rcl * 2 ^ 32 /\ RELv = off - region_off rcl /\
 0 <= RELv /\ RELv mod SZv = 0 /\ RELv + SZv <= rg_alloc_user (reg X rcl) /\ rg_alloc_user (reg X rcl) <= rmuc <= 2 ^ 31 /\
 rbase mod 16 = 0 /\ 16 <= rrz <= 2048 /\ rrz mod 16 = 0 /\ 1 <= rnn < 2 ^ 28 /\ rrz + rnn <= SZv /\ ck_extent k = SZv /\
@@ -329,8 +333,10 @@ Local Ltac reg_intro := unfold region_ok; cbn [YP09.r_base YP09.r_lo YP09.r_hi Y
 Local Ltac r8 := change (2 ^ (8 * Z.of_N 8)) with (2 ^ 64); lia.
 Local Ltac r4 := change (2 ^ (8 * Z.of_N 4)) with (2 ^ 32); lia.
 Local Ltac lit_region :=
-reg_intro; split; [lia|]; split; [lia|]; split; [intros o Ho; lia|];
-repeat (apply Forall_cons; [apply chunk_lit0; [apply cell_lit; vm_compute; reflexivity | cbn; lia | cbn; lia] |]); apply Forall_nil.
+reg_intro; split; [first [clear; lia | lia]|]; split; [first [clear; lia | lia]|]; split;
+[intros o Ho; first [clear - Ho; lia | lia]|];
+repeat (apply Forall_cons; [apply chunk_lit0; [apply cell_lit; vm_compute; reflexivity | cbn; first [clear; lia | lia] |
+cbn; first [clear; lia | lia]] |]); apply Forall_nil.
 Lemma REG0_ok : Forall (region_ok tfibsegs E0 m0) YFgs.REG0.
 Proof.
 pose proof HI as (hP1 & hP2 & hT1 & hT2 & hS1 & hS2 & hSP1 & hSP2 & hSAL & _ & _ & _ & hI1 & hI2 & hTAL & hC1 & hC2 & hCAL & _).
@@ -447,7 +453,7 @@ split. { apply (AF 36%nat rcl); [reflexivity| | | |]. all: clear - CR0 gC; first
 split. { apply (AF 37%nat rbase); [reflexivity| | | |]. all: clear - CR0 dS1 dS2 dB1 dB2 gSZ gBal; first [lia | apply (mod0_factor _ 16 1); [lia | change (1 * 16) with 16; exact gBal]]. }
 split. { apply (AF 38%nat HWv); [reflexivity| | | |]. all: clear - CR0 dHW; first [lia | change (2 ^ 0) with 1; apply Z.mod_1_r]. }
 split. { apply (AF 39%nat rnn); [reflexivity| | | |]. all: clear - CR0 gNN; first [lia | change (2 ^ 0) with 1; apply Z.mod_1_r]. }
-split. { apply (AF 40%nat SHADOW_OFF); [reflexivity| | | |]. all: unfold SHADOW_OFF; first [lia | reflexivity]. }
+split. { apply (AF 40%nat SHADOW_OFF); [reflexivity| | | |]. all: unfold SHADOW_OFF; first [reflexivity | lia]. }
 split. { apply (AF 41%nat SPv); [reflexivity| | | |]. all: clear - CR0 dSP1 dSP2 dC8 SP2; first [lia | exact SP2]. }
 split. { apply (AF 42%nat N8v); [reflexivity| | | |]. all: clear - CR0 dN8 dN8b gNN dC8; first [lia | rewrite dN8; apply Z.mod_divide; [lia|]; exists CNT8v; change (2 ^ 3) with 8; lia]. }
 split. { apply (AF 43%nat CNT8v); [reflexivity| | | |]. all: clear - CR0 dN8 dN8b gNN dC8; first [lia | change (2 ^ 0) with 1; apply Z.mod_1_r]. }

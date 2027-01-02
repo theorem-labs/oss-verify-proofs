@@ -15,6 +15,8 @@
    lib/A/Prog/check_value_cgW.v (its helpers cv_u64, cv_byte_eq, cv_rw_cells_ext, cv_fp_avoids, cv_run, cv_ms_shape,
    cv_ms_reg, cv_regs_of, cv_garr8_aview, cv_garr8_of_aview, cv_aj_md and its entry / return pieces) with the leaf
    call of its lib/A/Prog/check_clamp_cgW.v (the leaf contract taken through lib/A/Prog/WireCcLeafb.v). *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* check_forward_cgW: wire_check_forward_cg (wire_sigma WS_check_forward) from the leaf contract the statement names.
 
    The walk (offsets from the entry; lib/A/Prog/WireCfSegs.v names the cut points):
@@ -46,7 +48,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog Require rp_fwd_class_cg 
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Prog Require rp_fwd_class_c.
 Import ListNotations.
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module LCK := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog.LeafCgKit.
 Module AC := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.AsanCells.
 Module AImg := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Img0.

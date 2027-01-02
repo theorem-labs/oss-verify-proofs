@@ -179,7 +179,7 @@ Definition ev_step (cx : lfcx) (m : lmod) (e : list byte) (v out' : Z) : lmod :=
 End copies.
 
 (* ================================================================== THE TEXTS *)
-(* KF-COUNT #6: each text that ended in a meter conjunct (mo_ok MT S cost) states it no longer; at a counting meter
+(* A Theorem Labs lane #6: each text that ended in a meter conjunct (mo_ok MT S cost) states it no longer; at a counting meter
    the LS instance proves it from its count clause.  LS_event_free_T, whose whole conclusion is that conjunct, stays
    for bt_event_free at ameter_triv (B's v2 top, ReplyBTop.v / ReplyBTopLifts.v) *)
 Section texts.

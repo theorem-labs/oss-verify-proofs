@@ -8,5 +8,5 @@ prints 19 lines (26 occurrences), all inside comments; 0 code lines.
 
 ## Dead second arm with a stale page count
 
-lib/A/AD1g.v:1071 and lib/B/YD1g.v:1069 (shipped tree): `apply Z_mod_mult || (change 6213632 with (1482 * 4096); apply Z_mod_mult)` -> `apply Z_mod_mult` (the first arm is the one that runs; 1482 was the donor's page count). After the change, over the whole unit: `git grep -nE 'change [0-9]+ with \([0-9]+ \* 4096\); apply Z_mod_mult'` = 0 lines and `git grep -n '1482 \* 4096'` = 0 lines.
+lib/A/AD1g.v:1079 and lib/B/YD1g.v:1073 (shipped tree): `apply Z_mod_mult || (change 6213632 with (1482 * 4096); apply Z_mod_mult)` -> `apply Z_mod_mult` (the first arm is the one that runs; 1482 was the donor's page count). After the change, over the whole unit: `git grep -nE 'change [0-9]+ with \([0-9]+ \* 4096\); apply Z_mod_mult'` = 0 lines and `git grep -n '1482 \* 4096'` = 0 lines.
 

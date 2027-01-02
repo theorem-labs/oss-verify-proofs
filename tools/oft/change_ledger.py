@@ -45,37 +45,37 @@ Each figure comes from a record that was read, never from a typed number:
                         (model_usage entries, such as its task-completion probes)
     agent_hours         the sum of each assistant turn's time, from the transcript entry before it to its own
                         timestamp, counting only the turns of 10 minutes or less: the cost of the work
-    waiting_hours       the same sum over the turns longer than 10 minutes, where the agent waited (a build, a farm
-                        run, a person).  Every turn counts in exactly one of the two, so agent_hours +
+    waiting_hours       the same sum over the turns longer than 10 minutes, where the agent waited (a build, a
+                        build-cluster run, a person).  Every turn counts in exactly one of the two, so agent_hours +
                         waiting_hours is all turn time
     tool_hours          the time the session's tool calls took: from each assistant turn that asked for tool calls
                         to the last result of those calls, one interval per turn, so calls that ran together count
                         once.  A turn's own time ends where its tool calls begin, so no second is in two columns.
-                        This is where a build or a farm run shows up: on libreac#35's proof step it is 37.61 hours
-                        against 14.07 of turn time.  None of the three is the span: wall_end - wall_start also
+                        This is where a build or a build-cluster run shows up: on libreac#35's proof step it is 37.61
+                        hours against 14.07 of turn time.  None of the three is the span: wall_end - wall_start also
                         holds the time in no turn and no tool call, and parallel sessions make it shorter than
                         their sum
     waiting_clock_hours in ledger.tsv only, and not a sum: the time with at least one of the row's sessions
                         waiting on a tool, so a wait that two of them share counts once.  tool_hours is what
                         the sessions spent; this is how long the step itself waited
     wall_start, wall_end the first and the last timestamp of the row's transcripts
-    vcpu_hours          the VM samples given with --vm-samples (bin/ossv-sweep's notes/compute-ledger.tsv,
+    vcpu_hours          the VM samples given with --vm-samples (notes/compute-ledger.tsv,
                         ossv-idle-shutdown's notes/idle-stop.tsv) of each session's host and of each VM it drove, inside
                         the union of the spans of the row's sessions that name that machine: each interval between two
-                        samples of a machine under 45 minutes apart, times the vCPUs its machine type names
-                        (bin/ossv-stream-numbers counts VM time the same way).  idle-stop.tsv also names each
+                        samples of a machine under 45 minutes apart, times the vCPUs its machine type names.
+                        idle-stop.tsv also names each
                         sample's life (the VM's created and last_start, from GCE): two samples of different lives never
                         make an interval, and a life counts from its last start.  A deletion the compute inventory
-                        records (--vm-deletions: gone=, from bin/ossv-vm) ends the life it falls in: less than 45
-                        minutes after the life's last sample, the time up to it counts; and after it a sample of no
-                        known life begins another life, of no known start.  Each part of a span in which a machine may
-                        have run with no measurement is named in gaps.tsv: before its first sample (no life known), a
-                        gap of 45 minutes or more, after a life's last sample (up to its deletion, if one is recorded),
-                        between two deletions with no sample between them (a life no sample shows), after a deletion
-                        and before the next sample of a life of no known start, an interval whose machine type names no
-                        vCPU count, a machine with no sample.  A span in which no record shows a machine running (it was
-                        deleted, or not yet made) is named too, and a figure with no measured interval is `not
-                        measured`, never 0
+                        records (--vm-deletions: gone=) ends the life it falls in: less
+                        than 45 minutes after the life's last sample, the time up to it counts; and after it a sample
+                        of no known life begins another life, of no known start.
+                        Each part of a span in which a machine may have run with no measurement is named in gaps.tsv:
+                        before its first sample (no life known), a gap of 45 minutes or more, after a life's last
+                        sample (up to its deletion, if one is recorded), between two deletions with no sample between
+                        them (a life no sample shows), after a deletion and before the next sample of a life of no
+                        known start, an interval whose machine type names no vCPU count, a machine with no sample.  A
+                        span in which no record shows a machine running (it was deleted, or not yet made) is named
+                        too, and a figure with no measured interval is `not measured`, never 0
     check_seconds       the elapsed wall clock time of each check's time log
     proof_lines_added, proof_lines_removed
                         git diff --numstat BASE HEAD over the unit's proofs folder, in either layout
@@ -125,6 +125,7 @@ import collections
 import csv
 import datetime
 import json
+import math
 import os
 import re
 import subprocess
@@ -169,7 +170,7 @@ ALREADY_TAGGED = "already tagged"
 ALREADY_TAGGED_STATUS = 3
 # an assistant turn longer than this counts as waiting_hours, not agent_hours: the agent was waiting, not working
 TURN_GAP = 600
-# two samples of a machine further apart than this mean it was stopped between them (bin/ossv-stream-numbers)
+# two samples of a machine further apart than this mean it was stopped between them
 SAMPLE_GAP = 2700
 # (ledger column, message.usage key)
 USAGE = (("input_tokens", "input"), ("output_tokens", "output"), ("cache_read", "cacheRead"),
@@ -196,8 +197,17 @@ EXIT_STATUS = re.compile(r"^\s*Exit status: (\d+)\s*$", re.MULTILINE)
 SUMMARY = re.compile(r"^oft check: (\d+) step\(s\) passed, (\d+) failed", re.MULTILINE)
 PROVES = re.compile(r"^(?:projects|proofs)/\S+: (proves|refutes) (\S+?)(?: \([^)]*\))?; "
                     r"assumptions: \d+ axioms, all allowed$", re.MULTILINE)
-# what `ossv-job fetch` writes for a farm run: its record (exit_code, duration_s) and its log
-FARM_RECORD, FARM_LOG = "result.json", "job.log"
+# what `ossv-job fetch` writes for a build-cluster run: its record (exit_code, duration_s) and its log
+CLUSTER_RECORD, CLUSTER_LOG = "result.json", "job.log"
+# THE RECORDS READ BACK of the stream's build cluster (dev/stream/bin/): `ossv-job fetch` copies a run's result.json
+# as the bucket holds it -- that of a run that ended 255 (CLUSTER_FAULT) nested 100,000 deep among them, which
+# json.load answers with RecursionError -- so _cluster_record reads the copy as the build cluster reads a record
+# back, with its bounds. tools/oft cannot load that program, which is no module of it and is not in a release tree,
+# so they are copied from its bucket_record and record_bounded: keep them in step.
+RECORD_DEPTH_MAX = 32
+RECORD_NUMBER_MAX = 1 << 63
+# a code point from U+D800 to U+DFFF: json reads the escape \ud800 as one, which no UTF-8 holds and no output prints
+LONE_SURROGATE = re.compile(r"[\ud800-\udfff]")
 HEX = re.compile(r"0x[0-9a-fA-F]+")
 DEC = re.compile(r"\b\d+\b")
 
@@ -554,9 +564,16 @@ def _idle_problem(name, idle, sessions, checks):
     return None
 
 
-def _own(path, session, rel):
-    """The Transcript at path, whose own session id must be session, as the ledger at rel tags it."""
-    t = read_transcript(path)
+def _own(path, session, rel, copies=None):
+    """The Transcript at path, whose own session id must be session, as the ledger at rel tags it.  copies, a dict made
+    for one sum alone, maps each transcript path to the Transcript read from it: the first call for a path reads the
+    file and puts the copy in it, and each later call for that path takes that copy.  Without copies the file is read
+    at each call.  The session id is checked at each call either way."""
+    if copies is None:
+        copies = {}
+    if path not in copies:
+        copies[path] = read_transcript(path)
+    t = copies[path]
     if t.session != session:
         raise LedgerError("%s is the transcript of session %s, not of %s as %s/sessions.tsv tags it"
                           % (path, t.session, session, rel))
@@ -639,29 +656,69 @@ def no_work(root, change, step, why):
     _append(os.path.join(folder, "no-work.tsv"), NO_WORK_COLUMNS, {"step": step, "why": why})
 
 
-def _farm(path):
-    """Whether path is a farm run's directory as `ossv-job fetch` writes it: its record and its log."""
-    return os.path.isdir(path) and os.path.isfile(os.path.join(path, FARM_RECORD))
+def _cluster(path):
+    """Whether path is a build-cluster run's directory as `ossv-job fetch` writes it: its record and its log."""
+    return os.path.isdir(path) and os.path.isfile(os.path.join(path, CLUSTER_RECORD))
 
 
-def _farm_record(path):
+def _cluster_record(path):
+    """The record of the build-cluster run's directory PATH (CLUSTER_RECORD, as `ossv-job fetch` copied it), read as
+    the build cluster reads a record back (THE RECORDS READ BACK, above): its bytes decoded as UTF-8 with each invalid
+    byte replaced, as gs_read decodes an object, then parsed. A record that cannot be read, that is not JSON, whatever
+    the parse raised, that is no JSON object, or that record_bounded refuses is a LedgerError."""
+    where = os.path.join(path, CLUSTER_RECORD)
     try:
-        with open(os.path.join(path, FARM_RECORD), encoding="utf-8") as f:
-            record = json.load(f)
-    except (OSError, ValueError) as e:
-        raise LedgerError(f"cannot read the farm run's record {os.path.join(path, FARM_RECORD)}: {e}") from None
+        with open(where, "rb") as f:
+            text = f.read().decode("utf-8", "replace")
+    except OSError as e:
+        raise LedgerError(f"cannot read the build-cluster run's record {where}: {e}") from None
+    try:
+        record = json.loads(text)
+    except ValueError as e:
+        raise LedgerError(f"cannot read the build-cluster run's record {where}: {e}") from None
+    except (RecursionError, OverflowError, TypeError, MemoryError) as e:
+        raise LedgerError(f"cannot read the build-cluster run's record {where}: {type(e).__name__}, as the build cluster "
+                          "reads it: unreadable (THE RECORDS READ BACK)") from None
     if not isinstance(record, dict):
-        raise LedgerError(f"the farm run's record {os.path.join(path, FARM_RECORD)} is not a JSON object")
+        raise LedgerError(f"the build-cluster run's record {where} is not a JSON object")
+    if not record_bounded(record):
+        raise LedgerError(f"the build-cluster run's record {where} nests deeper than {RECORD_DEPTH_MAX}, or holds a "
+                          "number past 2**63 or a key or a text with a lone surrogate: the build cluster reads it as "
+                          "unreadable (THE RECORDS READ BACK)")
     return record
 
 
+def record_bounded(doc):
+    """Whether DOC, as json.loads gave it, nests at most RECORD_DEPTH_MAX deep, holds no number past RECORD_NUMBER_MAX
+    either way (NaN and Infinity aside), and holds no key or string with a lone surrogate: the build cluster's
+    record_bounded. It walks DOC without recursion, so a record nested deeper than Python's recursion limit is answered
+    too."""
+    todo = [(doc, 1)]
+    while todo:
+        item, depth = todo.pop()
+        if isinstance(item, (dict, list)):
+            if depth > RECORD_DEPTH_MAX:
+                return False
+            # an ASCII text, as most are, holds no surrogate and is not searched
+            if isinstance(item, dict) and any(not key.isascii() and LONE_SURROGATE.search(key) for key in item):
+                return False
+            todo.extend((inner, depth + 1) for inner in (item.values() if isinstance(item, dict) else item))
+        # a lone surrogate in a string; a number past the bound (no comparison holds for NaN, and Infinity is left to
+        # the readers)
+        elif (isinstance(item, str) and not item.isascii() and LONE_SURROGATE.search(item)) or (
+                isinstance(item, (int, float)) and abs(item) > RECORD_NUMBER_MAX and abs(item) != math.inf):
+            return False
+    return True
+
+
 def elapsed(path):
-    """The seconds of a check: for a farm run's directory, its record's `duration_s`; for a file, every
+    """The seconds of a check: for a build-cluster run's directory, its record's `duration_s`; for a file, every
     `Elapsed (wall clock) time` line of the GNU `time -v` log, summed."""
-    if _farm(path):
-        seconds = _farm_record(path).get("duration_s")
+    if _cluster(path):
+        seconds = _cluster_record(path).get("duration_s")
         if not _number(seconds) or seconds < 0:
-            raise LedgerError(f"the farm run's record {os.path.join(path, FARM_RECORD)} holds no duration_s")
+            raise LedgerError(f"the build-cluster run's record {os.path.join(path, CLUSTER_RECORD)} "
+                              "holds no duration_s")
         return float(seconds)
     try:
         with open(path, encoding="utf-8", errors="replace") as f:
@@ -684,9 +741,9 @@ def verdict(path):
     step failed, and it proved or refuted at least one statement: an exit status alone is not a verdict.  Only the
     check's own lines count, not those it quotes from the processes it ran (each `  | `)."""
     try:
-        if _farm(path):
-            status = _farm_record(path).get("exit_code")
-            with open(os.path.join(path, FARM_LOG), encoding="utf-8", errors="replace") as f:
+        if _cluster(path):
+            status = _cluster_record(path).get("exit_code")
+            with open(os.path.join(path, CLUSTER_LOG), encoding="utf-8", errors="replace") as f:
                 text = f.read()
         else:
             with open(path, encoding="utf-8", errors="replace") as f:
@@ -707,19 +764,20 @@ def verdict(path):
             + f", {passed} step(s) passed, {failed} failed, exit {int(status)}")
 
 
-def check(root, change, step, log, farm=False):
-    """`oft change-ledger check`: record a check run for step of change, by its GNU `time -v` log or, with farm, by
-    the directory `ossv-job fetch` wrote for its farm run; each is refused as the other, so the source the caller
-    named is the one read.  A change's alone: a fuzz target's ledger records only its sessions, and its check_seconds
-    is `not measured`."""
+def check(root, change, step, log, cluster=False):
+    """`oft change-ledger check`: record a check run for step of change, by its GNU `time -v` log or, with cluster, by
+    the directory `ossv-job fetch` wrote for its build-cluster run; each is refused as the other, so the source the
+    caller named is the one read.  A change's alone: a fuzz target's ledger records only its sessions, and its
+    check_seconds is `not measured`."""
     folder = _folder(root, change)
     _word("step", step)
     path = os.path.abspath(log)
-    if farm and not _farm(path):
-        raise LedgerError(f"{path} is no farm run's directory: `ossv-job fetch farm/RUN DIR` writes {FARM_RECORD} "
-                          f"and {FARM_LOG} there")
-    if not farm and os.path.isdir(path):
-        raise LedgerError(f"{path} is a directory, not a GNU time -v log (a farm run's directory is --farm-run)")
+    if cluster and not _cluster(path):
+        raise LedgerError(f"{path} is no build-cluster run's directory: `ossv-job fetch cluster/RUN DIR` writes "
+                          f"{CLUSTER_RECORD} and {CLUSTER_LOG} there")
+    if not cluster and os.path.isdir(path):
+        raise LedgerError(f"{path} is a directory, not a GNU time -v log (a build-cluster run's directory is "
+                          "--cluster-run)")
     elapsed(path)
     stored = _stored(path)
     for row in _read_tsv(os.path.join(folder, "checks.tsv"), CHECK_COLUMNS):
@@ -993,7 +1051,7 @@ GONE = re.compile(r"(?:^|,)gone=(\d\d)-(\d\d)T(\d\d):(\d\d)Z(?=,|$)")
 
 def read_deletions(paths):
     """{machine: [(month, day, hour, minute)]} of each deletion the compute inventories at paths record (--vm-deletions,
-    with no default: the one bin/ossv-vm keeps through bin/ossv-ledger, whose place each change's inputs.tsv records;
+    with no default: each change's inputs.tsv records the place of the one it read;
     project, name, zone, machine, status, created, labels, where each deletion appends gone=MM-DDTHH:MMZ to the
     labels)."""
     out = collections.defaultdict(list)
@@ -1253,8 +1311,11 @@ def summarize(root, change, unit=None, base=None, head="HEAD", samples=(), delet
     if problem:
         raise LedgerError(problem)
     # the fragments of one session (and the tags of one transcript, each with its window), each read after those it
-    # began before, share the ids of the entries counted; the sessions are then kept in the order they were tagged
-    read = [(n, r, _own(os.path.expanduser(r["transcript"]), r["session"], led.rel)) for n, r in enumerate(tagged)]
+    # began before, share the ids of the entries counted; the sessions are then kept in the order they were tagged;
+    # each transcript path (its row's string, ~ expanded) is read once, however many rows tag it, and only for this sum
+    copies = {}
+    read = [(n, r, _own(os.path.expanduser(r["transcript"]), r["session"], led.rel, copies))
+            for n, r in enumerate(tagged)]
     seen, built = collections.defaultdict(set), {}
     for n, r, t in sorted(read, key=lambda nrt: (_logical(nrt[1]["transcript"]), _began(nrt[2]), nrt[0])):
         built[n] = Session(r, t, seen[_logical(r["transcript"])])
@@ -1409,8 +1470,8 @@ def cli(root, a, out):
                   % (target, a.session, where), file=out)
             return ALREADY_TAGGED_STATUS
         if a.ledger_cmd == "check":
-            log = a.time_log or a.farm_run
-            check(root, a.change, a.step, log, farm=a.farm_run is not None)
+            log = a.time_log or a.cluster_run
+            check(root, a.change, a.step, log, cluster=a.cluster_run is not None)
             print(f"oft change-ledger: recorded {log} for step {a.step} of {a.change}", file=out)
         elif a.ledger_cmd == "no-work":
             no_work(root, a.change, a.step, a.why)

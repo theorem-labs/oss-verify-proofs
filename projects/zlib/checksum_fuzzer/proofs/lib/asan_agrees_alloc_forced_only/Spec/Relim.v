@@ -1,15 +1,30 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires). *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken; 2 comments are reworded. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState ITree Nodes Decode.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec ITree Nodes Decode.
+Import MachineSteps_MStateAndPropExec.PropExec MachineSteps_MStateAndPropExec.MState ITree
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Decode.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Definition relim_h (L : Z) (h : VmMaps) : VmMaps :=
   mkVmMapsFull (vm_reserved h) (vm_maps h) (vm_noaccess h) (vm_start_brk h) (vm_brk h) L (vm_mmap_base h) (vm_init_sp h).
 Definition relim (L : Z) (mo : Model) : Model := with_vmmaps (relim_h L (m_vmmaps mo)) mo.
@@ -88,8 +103,8 @@ Proof.
 Qed.
 
 
-(* port727: the brk budget charges the PAGE growth [brk_grow_bytes] at 
-   (Sys/Mm/Mmap.v l.372-378), not the byte difference; the premise and [brk_next_live] say so. *)
+(* The brk budget charges the PAGE growth [brk_grow_bytes] (Sys/Mm/Mmap.v), not the byte difference; the
+   premise and [brk_next_live] say so. *)
 Lemma brk_grow_ok_relim : forall m req r L,
   brk_grow_ok m req r = true ->
   (0 < bv_unsigned (vm_brk (m_vmmaps m)) -> bv_unsigned (vm_brk (m_vmmaps m)) < bv_unsigned r ->
@@ -217,9 +232,8 @@ Proof.
   { apply (check_ret_only_relim _ _ _ _ _ _ L) in H as [-> H]. split; [reflexivity| exact H]. }
   destruct (TASK_SIZE <? _).
   { apply (check_ret_only_relim _ _ _ _ _ _ L) in H as [-> H]. split; [reflexivity| exact H]. }
-  (* port727: at the kept arm answers the injected errno first (munmap_errnos, LPS
-     ), and a PARTIAL-unmap arm under munmap_cut_ok has the same shape (Checks/Sys/Mm/Mmap.v l.437-467).
-     Neither reads vm_limit, so both commute with relim as the kept arm did. *)
+  (* The kept arm answers the injected errno first (munmap_errnos), and the PARTIAL-unmap arm under munmap_cut_ok has
+     the same shape (check_munmap in Checks/Sys/Mm/Mmap.v). Neither reads vm_limit, so both commute with relim. *)
   assert (Arm : forall c,
     match eff with
     | mkEffectU r [] [] us [] [] =>

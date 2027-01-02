@@ -15,6 +15,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/W_drain_pro.v, with its module paths, module names and numbers changed; 1682 of its 1766 lines of code are new or changed and 1187 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/PjGetB.v, with its module paths and module names changed; 489 of its 544 lines of code are new or changed and 1711 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fuzz_preset, image B' (#102): check_as_written's out-of-memory segments WB4a and WB4 (Caw102B.v), lane CawA102R
    (for B'; first walked by lane CawB102; re-fitted to the batch-prep base by CawA102R.KWB34; now INT102-READY).
    rule 24: no function proved. rule 24: proves no function (kind: segment lemma).
@@ -32,7 +33,7 @@
    WHAT CHANGED ON THIS BASE AND WHY (the previous fit: this file cb479ef56a05 on the P'' journal,
    in the P'' trial):
    - caw_pre IS READ BY NAME: caw_pre is now the text's 27 premises (the batch's two room counts after room_live_cf,
-     :862-863, then the hull budget and HPOS, Caw102B.v:140-166), so WB4's positional destruct of caw_pre is gone; it takes fpre, rc's range and c_ran C = 0 by the
+     :862-863, then the hull budget and HPOS, Caw102B.v:141-167), so WB4's positional destruct of caw_pre is gone; it takes fpre, rc's range and c_ran C = 0 by the
      base's projections caw_pre_fpre / caw_pre_rc / caw_pre_ran.
    - THE OUTCOME: cut_end's r = 1 arm carries caw_dead C now; WB4's two arms to cut_end stay REFUTED (no arm builds
      cut_end), so KEND stays the statement's continuation argument and nothing more is owed there.

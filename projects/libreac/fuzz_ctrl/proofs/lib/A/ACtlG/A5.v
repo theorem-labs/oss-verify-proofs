@@ -10,7 +10,7 @@
      0x81400 mv s6,s7   0x81404 add a4,a4,a1   0x81408 addi a1,a1,1   0x8140c mv a0,a4   0x81410 mv s9,s8.
 
    RULE 24 (released proofs first): proof-index LLVMFuzzerTestOneInput (index v5, built 2026-10-28 20:16:23Z,
-   ossv/recipes), second-agent check a Theorem Labs lane 21:10Z CONFIRM: the released ASan
+   a working branch), second-agent check a Theorem Labs lane 21:10Z CONFIRM: the released ASan
    donor is cgif/cgif_file_fuzzer; its walk lifts no outside-proved run (all its
    runs are symbolic), so this glue has no donor counterpart.  Its pieces are the donor's: SRr (YA0n), the journal
    lemma ajournal_exec (YCbq.v:636 in the planning core), frames_bounds (YCbq.v:450), and a Theorem Labs lane's kit and

@@ -9,12 +9,9 @@ From LinuxProcessSemantics.EquivalenceDefinition Require Import MustExit.
 From OSSVerify.Core Require Import Shapes.
 From OSSVerify.reac_pw.fuzz_qdisc Require Statements Images.
 From OSSVerify.reac_pw.fuzz_qdisc.images Require Ubsan.
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import
-  YK11 YK15 YM05 YM02 YM0b YO0i YO0f YO0d YO05 YO09 YO06 YO04
-  YH00 YH02 YI14 YI5b YI5c YL01 YL0g YL0i YL0s YL0j.
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U Require Import
-  ZImage TraceHalting TraceHaltingB ZTraceSpec AllocSlots AllocRoom.
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import DriverSlots.
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YK11 YK15 YM05 YM02 YM0b YO0i YO0f YO0d YO05 YO09 YO06 YO04. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YH00 YH02. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YI14. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YI5b YI5c. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YL01 YL0g YL0i. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YL0s YL0j.
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U Require Import ZImage. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib Require Import TraceHalting TraceHaltingB ZTraceSpec AllocSlots AllocRoom.
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import DriverSlots.
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require RomStableK.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

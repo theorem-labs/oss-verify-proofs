@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Theorem Labs, 2026-10: RELOCATED to the #102 pins (image A' = asan 1be0f53d96cb, twin bff8519bbe3e) from a working branch (old-pin image A) by the relocation script reloc_A2.py (named with its outputs in the commit that added this line): every code address moved by symbol + offset (reloc_A2.out), the walk's functions checked by bytecmp 1480ca2faea0 + a target pass (measure_A2.out); data addresses come by name from int102's A' tables; ARXs_cf / ARmcf follow a Theorem Labs lane's (xs_placed is ARmcf's field amc_xs_placed). *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFf0.v, with its module paths changed; its address literals moved to omx-clap-core/fuzz_preset's ASan build where h-mani-a2's maps/reloc-cgif-preset.A.tsv maps them; the literals it does not map are still cgif_file_fuzzer.asan's (listed in the commit that moved them). *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFf0.v, with its module paths changed; its address literals moved to omx-clap-core/fuzz_preset's ASan build where a Theorem Labs lane's maps/reloc-cgif-preset.A.tsv maps them; the literals it does not map are still cgif_file_fuzzer.asan's (listed in the commit that moved them). *)
 (* Modified by Theorem Labs, 2026-10: copied from lib/A/AFf0.v (the allocator relation rebuilt after the free interceptor's NULL arm) and ported from cgif's ARm to the event-free instance's ARmcf / ARcf (Reusable/YG0ncf.v). The changes, and nothing else:
    the Context gains {ci : CfImg} {cp : CfParams}, which ARmcf needs; the Section takes the ghost set Hp and M : ARmcf B ly S Hp rd; cgif's Hev : aregime S is replaced by HII : st_internal_inited S = true (the cf invariant has no event bound, and WfP_cf_tick needs no premise);
    the stack window is generalized from ASTACK to Variables (STK sp) with 0 <= STK and ly_stk_lo ly + STK <= sp <= ly_stk_hi ly, DS a := sp - STK <= a < sp (the consumer, Deallocate, uses DFSTACK = 8192);
@@ -503,7 +503,7 @@ Lemma hp_live' : Forall (fun p => exists k, In k (st_chunks S') /\ ck_state k = 
 p = sptr_addr B ly (ck_user k) /\ cf_head <= ck_n k) Hp.
 Proof. rewrite S'_chunks. exact (amc_hp_live B ly S Hp rd M). Qed.
 (* Field rounds 2-3 at fu1 (round-3 re-fit, a Theorem Labs lane WFree; the same steps as reply's AFf0cf.v:502-572,
-   a Theorem Labs lane RealSegA): ARmcf's machine cells and Printf cells move to rd' because their bytes are outside D: they are
+   a Theorem Labs lane): ARmcf's machine cells and Printf cells move to rd' because their bytes are outside D: they are
    owned static data, so inside the image window (amc_static_img), which is apart from the thread object and the stack
    (layout_ok's lo_disj), and apart from DI by the unit rows ARmcf carries (errb_ial_apart_t in amc_cells_owned,
    pf_ial_apart_t in amc_pf_owned). The exhausted bits and the errbuf model values are S's (S' sets the flag only). *)

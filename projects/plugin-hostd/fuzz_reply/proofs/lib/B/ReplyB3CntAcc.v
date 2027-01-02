@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Copyright 2026 Theorem Labs *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/W_rr_m_dcnt.v, with its module paths and module names changed; 512 of its 599 lines of code are new or changed and 332 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -37,7 +38,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Prog Require
   RelayRunT RelayRunF ListTr drain_b_c send_line_b_c gesture_end_b_c gestures_end_b_c relay_remove_b_c RelayCap SlotInv
   SlotReads relay_instance_gone_b_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Prog Require HarnessTr.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ReplyTrPeakW.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.ReplyTrPeakW.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ReplyCnt.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require W_contract_x.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import W_LLVMFuzzerTestOneInput_gone_base.

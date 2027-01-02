@@ -38,6 +38,8 @@
    2 ^ 47, 2 ^ 63, 2 ^ 64, 255, 65535 (LENGTH / DERIVED: address-space and value bounds). No ADDRESS: entry, GOT word
    (A_prog_val (A_OBJ 0) = 0xa2010 at A') and shadow cell (A_prog_val (A_OBJ 12) = 0xaaeb8) are A_prog_sigma /
    A_prog_val terms; the comments' A 0x.. addresses are the A' listing's. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -63,6 +65,8 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition EXH_PC : Z := A_prog_sigma AS_ex_hex4.
 Definition EXH_GOT : Z := A_prog_val (A_OBJ 0).
 Definition EXH_CELL : Z := A_prog_val (A_OBJ 12).
@@ -105,7 +109,7 @@ mkSS (EXH_PC + 0x9c) exh_fregs [exh_stkL; exh_outR] None
 Definition ss_exh_q : sstate :=
 mkSS (EXH_PC + 0xb8) sr_atoms [exh_stkL] None (mkFacts [(2%nat, EXH_SPF)] [] []).
 
-(* ---- journal-free helpers (h-verbs-1's hex4_x.v / hex4_xs.v, renamed exh_) ---- *)
+(* ---- journal-free helpers (a Theorem Labs lane's hex4_x.v / hex4_xs.v, renamed exh_) ---- *)
 Fixpoint exh_hacc (v : Z) (l : list Z) : option Z :=
 match l with
 | [] => Some v
@@ -216,7 +220,7 @@ getr regs 11 = w64 o /\ getr regs 12 = w64 (p + i) /\ getr regs 13 = w64 v /\
 getr regs 14 = w64 SHADOW_OFF /\ getr regs 15 = w64 (4 - i) /\ getr regs 16 = w64 (-10) /\ getr regs 17 = w64 5.
 
 (* ---- YCbqG's table runners SRr_run_tok_AJx / SRr_run_to_tok_AJx carrying a memory invariant Pinv (YC80x
-   srr_inv_laws; the run step is YC80x.SRr_msteps_inv). The shape of h-verbs-1's hex4_mn.v Section tw
+   srr_inv_laws; the run step is YC80x.SRr_msteps_inv). The shape of a Theorem Labs lane's hex4_mn.v Section tw
    (blob a0acac4a3e17), with its msteps_keeps hypothesis replaced by srr_inv_laws. ---- *)
 Section tw. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable SK : YI16.sink_head.
@@ -315,7 +319,7 @@ eapply exh_chain; [exact Hms | exact Hlen | destruct r; [exact HS' | destruct Hr
 Qed.
 End tw.
 
-(* ---- the walk (h-verbs-1's hex4 walk, hex4_x.v / hex4_mn.v, re-pointed at ex_hex4: its loop head
+(* ---- the walk (a Theorem Labs lane's hex4 walk, hex4_x.v / hex4_mn.v, re-pointed at ex_hex4: its loop head
    is EXH_PC + 0x28, its digit tests are `bgeu c - 58, -10` / `bltu 5, c - 97` / `bltu 5, c - 65` with a `bltz` after
    the two letter subtractions, its accumulator step is `add`, and a0 / a2 carry the cursor) ---- *)
 Section a. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.

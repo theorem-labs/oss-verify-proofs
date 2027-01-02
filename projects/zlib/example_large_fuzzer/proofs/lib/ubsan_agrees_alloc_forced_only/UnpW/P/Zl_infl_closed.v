@@ -1,5 +1,10 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
-(* [comment removed for export] *)
+(* Modified by Theorem Labs, 2026-12. Use the shared stream postcondition. *)
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Stream Require Private.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Framework Require Spatial.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -22,46 +27,46 @@ Notation mem := (word -> option byte).
 
 (* [comment removed for export] *)
 Lemma zcall_eq : forall comprc (x : istream) cl aout,
-  ZIface.zlength comprc = cl -> 0 <= zs_total_in (iz_z x) <= cl ->
+  ubsan_agrees_alloc_forced_only.Z.ZIface.zlength comprc = cl -> 0 <= zs_total_in (iz_z x) <= cl ->
   zi_zcall comprc x (cl - zs_total_in (iz_z x)) aout = mkZCall (zdrop (zs_total_in (iz_z x)) comprc) aout (iz_z x).
 Proof.
   intros comprc x cl aout L T. unfold zi_zcall. f_equal. unfold zfirstn, zdrop, zskipn. apply firstn_all2.
-  rewrite length_skipn. unfold ZIface.zlength in L. lia.
+  rewrite length_skipn. unfold ubsan_agrees_alloc_forced_only.Z.ZIface.zlength in L. lia.
 Qed.
 
 Lemma il_inflate_eq : forall comprc (x : istream) cl aout ok,
-  ZIface.zlength comprc = cl -> 0 <= zs_total_in (iz_z x) <= cl ->
+  ubsan_agrees_alloc_forced_only.Z.ZIface.zlength comprc = cl -> 0 <= zs_total_in (iz_z x) <= cl ->
   zi_inflate comprc x (cl - zs_total_in (iz_z x)) aout ok
   = (let '(x', consumed, bs, rc) := zil_inflate (zdrop (zs_total_in (iz_z x)) comprc) x aout ok in
-     (x', cl - zs_total_in (iz_z x) - consumed, aout - ZIface.zlength bs, bs, rc)).
+     (x', cl - zs_total_in (iz_z x) - consumed, aout - ubsan_agrees_alloc_forced_only.Z.ZIface.zlength bs, bs, rc)).
 Proof.
   intros comprc x cl aout ok L T. unfold zi_inflate, zil_inflate. rewrite (zcall_eq comprc x cl aout L T). cbn [zc_input].
   lazymatch goal with |- context [inflate_p ?a ?s ?c ?f] => destruct (inflate_p a s c f) as [[s' zr] asked] end.
-  f_equal. f_equal. f_equal. f_equal. unfold ZIface.zlength, zdrop. rewrite length_skipn. unfold ZIface.zlength in L. lia.
+  f_equal. f_equal. f_equal. f_equal. unfold ubsan_agrees_alloc_forced_only.Z.ZIface.zlength, zdrop. rewrite length_skipn. unfold ubsan_agrees_alloc_forced_only.Z.ZIface.zlength in L. lia.
 Qed.
 
 Lemma il_wants_eq : forall comprc (x : istream) cl aout,
-  ZIface.zlength comprc = cl -> 0 <= zs_total_in (iz_z x) <= cl ->
+  ubsan_agrees_alloc_forced_only.Z.ZIface.zlength comprc = cl -> 0 <= zs_total_in (iz_z x) <= cl ->
   zi_wantsG comprc x (cl - zs_total_in (iz_z x)) aout = zil_wants_window (zdrop (zs_total_in (iz_z x)) comprc) x aout.
 Proof. intros comprc x cl aout L T. unfold zi_wantsG, zil_wants_window. rewrite (zcall_eq comprc x cl aout L T). reflexivity. Qed.
 
 (* [comment removed for export] *)
 Lemma il_inflate_facts : forall inp (x : istream) aout ok,
-  INV (iz_s x) -> bytes_ok inp -> ZIface.zlength inp < 2 ^ 32 -> 0 <= aout < 2 ^ 32 ->
+  INV (iz_s x) -> bytes_ok inp -> ubsan_agrees_alloc_forced_only.Z.ZIface.zlength inp < 2 ^ 32 -> 0 <= aout < 2 ^ 32 ->
   let '(x', consumed, bs, rc) := zil_inflate inp x aout ok in
-  INV (iz_s x') /\ 0 <= ZIface.zlength bs <= aout
-  /\ (rc = ZIface.Z_OK \/ rc = ZIface.Z_STREAM_END -> zs_total_out (iz_z x') = wrap64 (zs_total_out (iz_z x) + ZIface.zlength bs))
-  /\ (rc = ZIface.Z_OK -> 0 <= consumed <= ZIface.zlength inp /\ zs_total_in (iz_z x') = wrap64 (zs_total_in (iz_z x) + consumed)).
+  INV (iz_s x') /\ 0 <= ubsan_agrees_alloc_forced_only.Z.ZIface.zlength bs <= aout
+  /\ (rc = ubsan_agrees_alloc_forced_only.Z.ZIface.Z_OK \/ rc = ubsan_agrees_alloc_forced_only.Z.ZIface.Z_STREAM_END -> zs_total_out (iz_z x') = wrap64 (zs_total_out (iz_z x) + ubsan_agrees_alloc_forced_only.Z.ZIface.zlength bs))
+  /\ (rc = ubsan_agrees_alloc_forced_only.Z.ZIface.Z_OK -> 0 <= consumed <= ubsan_agrees_alloc_forced_only.Z.ZIface.zlength inp /\ zs_total_in (iz_z x') = wrap64 (zs_total_in (iz_z x) + consumed)).
 Proof.
   intros inp x aout ok HI Hb Hl Ha. unfold zil_inflate.
   set (zc := mkZCall inp aout (iz_z x)).
   assert (Hz : ZC zc) by (unfold ZC, zc; cbn [zc_avail_out zc_input]; repeat split; try lia; exact Hb).
-  pose proof (inflate_p_pure (wans ok) (iz_s x) zc ZIface.Z_NO_FLUSH (INV_check _ HI)) as EP.
-  destruct (inflate_p (wans ok) (iz_s x) zc ZIface.Z_NO_FLUSH) as [[s' zr] asked] eqn:EIP. cbn [fst] in EP.
-  pose proof (inflate_m_post ZIface.Z_NO_FLUSH (iz_s x) zc (wans ok) (s', zr) HI Hz EP) as (P1 & P2).
-  pose proof (inflate_m_post2 ZIface.Z_NO_FLUSH (iz_s x) zc (wans ok) (s', zr) HI Hz EP) as (Q1 & _).
+  pose proof (inflate_p_pure (wans ok) (iz_s x) zc ubsan_agrees_alloc_forced_only.Z.ZIface.Z_NO_FLUSH (INV_check _ HI)) as EP.
+  destruct (inflate_p (wans ok) (iz_s x) zc ubsan_agrees_alloc_forced_only.Z.ZIface.Z_NO_FLUSH) as [[s' zr] asked] eqn:EIP. cbn [fst] in EP.
+  pose proof (inflate_m_post ubsan_agrees_alloc_forced_only.Z.ZIface.Z_NO_FLUSH (iz_s x) zc (wans ok) (s', zr) HI Hz EP) as (P1 & P2).
+  pose proof (inflate_m_post2 ubsan_agrees_alloc_forced_only.Z.ZIface.Z_NO_FLUSH (iz_s x) zc (wans ok) (s', zr) HI Hz EP) as (Q1 & _).
   cbn [fst snd iz_s iz_z] in *.
-  split; [exact (inflate_INV' (iz_s x) zc ZIface.Z_NO_FLUSH (wans ok) s' zr HI Hz EP)|].
+  split; [exact (inflate_INV' (iz_s x) zc ubsan_agrees_alloc_forced_only.Z.ZIface.Z_NO_FLUSH (wans ok) s' zr HI Hz EP)|].
   split; [exact P1|]. split; [exact P2|].
   intros E. destruct (Q1 E) as (C1 & C2 & _). split; [exact C1| exact C2].
 Qed.
@@ -126,7 +131,7 @@ Section Bridge.
     destruct r as [p|]; [| exact PO].
     destruct PO as (As & LPE & A0 & PUB & ZR). exists As. split; [exact LPE|]. split; [exact A0|].
     split; [rewrite (proj1 (zo_iinitL _ the_zapiL_ok)), (proj2 (zo_iinitL _ the_zapiL_ok)); exact PUB|].
-    rewrite ERL. exact ZR.
+    cbv beta iota delta [Spatial.holds Private.direct Private.shadow]. rewrite ERL. exact ZR.
   Qed.
 
   Lemma inflateEnd_L : inflateEnd_stmtX Rs -> inflateEnd_stmtL RL.
@@ -153,9 +158,9 @@ Section Bridge.
     rewrite (Z.add_0_r U) in G.
     unfold zr_iL in *. unfold i_okL. unfold i_windowL. unfold i_wantsbL. records.
     records_in TIN. records_in TOUT. records_in TOUT63. records_in PUB. records_in ZR. records_in ENV.
-    assert (CCL' : ZIface.zlength comprc = cl) by exact CCL.
-    assert (LD : ZIface.zlength (zdrop (zs_total_in (iz_z is)) comprc) = cl - zs_total_in (iz_z is)).
-    { unfold ZIface.zlength, zdrop. rewrite length_skipn. unfold ZIface.zlength in CCL'. lia. }
+    assert (CCL' : ubsan_agrees_alloc_forced_only.Z.ZIface.zlength comprc = cl) by exact CCL.
+    assert (LD : ubsan_agrees_alloc_forced_only.Z.ZIface.zlength (zdrop (zs_total_in (iz_z is)) comprc) = cl - zs_total_in (iz_z is)).
+    { unfold ubsan_agrees_alloc_forced_only.Z.ZIface.zlength, zdrop. rewrite length_skipn. unfold ubsan_agrees_alloc_forced_only.Z.ZIface.zlength in CCL'. lia. }
     rewrite (il_wants_eq comprc is cl size CCL' TIN) in G.
     specialize (G ENV PUB ZR HC CARR CCL CBY HU UARR ULEN ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia)
                   CU SIF LOSP SP16 FRM HA0 HA1).
@@ -175,11 +180,11 @@ Section Bridge.
     destruct FACTS as (HINV' & BSR & TOE & OKE).
     exists u0, u1, u2, b0, b1, b2, b3, b4, b5, b6, b7, u3, u4, u5, u6, F', fc', m', p1', p2', Aw', ni', (cl - zs_total_in (iz_z is) - consumed), isr.
     split; [exact EMS|]. split; [exact LPE|]. split; [exact AWE|]. split; [exact A0|].
-    split; [unfold zlength; unfold ZIface.zlength in BSR; lia|].
-    split; [exact PUB'|].
+    split; [unfold zlength; unfold ubsan_agrees_alloc_forced_only.Z.ZIface.zlength in BSR; lia|].
+    split; [rewrite Z.add_0_r in PUB'; exact PUB'|].
     split. { intros E. assert (Eisr : isr = is') by (apply SIXN; rewrite E; discriminate). subst isr. destruct (OKE E) as (C1 & C2). rewrite C2, wrap64_id by lia. split; [| lia]. rewrite (NIE E), C2, wrap64_id by lia. reflexivity. }
-    split. { intros E. rewrite (TOE E). unfold zlength. unfold ZIface.zlength in BSR |- *. apply wrap64_id. lia. }
-    split; [rewrite ERL; exact ZR'|]. split; [exact UARR'|]. split; [exact SIXM| exact SIXN].
+    split. { intros E. rewrite (TOE E). unfold zlength. unfold ubsan_agrees_alloc_forced_only.Z.ZIface.zlength in BSR |- *. apply wrap64_id. lia. }
+    split; [cbv beta iota delta [Spatial.holds Private.direct Private.shadow]; rewrite ERL; exact ZR'|]. split; [exact UARR'|]. split; [exact SIXM| exact SIXN].
   Qed.
 End Bridge.
 

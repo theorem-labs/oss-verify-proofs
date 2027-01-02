@@ -1,15 +1,15 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YEvtSRr.v, with its module paths changed; 24 of its 59 lines of code are new or changed and 87 lines of the source are left out. *)
-(* Modified by Theorem Labs, 2026-10: copied from omx-clap-core/fuzz_manifest lib/A/FMgxa_bridge.v (a working branch efa2842e125); module path prefix changed, and the harness image `tfibsegs` (fm's AB1v.v) is this unit's `boxsegs0` (lib/A/BoxTFIB.v, the same loaded_segments as RT_IImgA.v's A_segs). *)
+(* Modified by Theorem Labs, 2026-10: copied from omx-clap-core/fuzz_manifest lib/A/FMgxa_bridge.v; module path prefix changed, and the harness image `tfibsegs` (fm's AB1v.v) is this unit's `boxsegs0` (lib/A/BoxTFIB.v, the same loaded_segments as RT_IImgA.v's A_segs). *)
 (* The bridge from the GXA (ASan printf core) walks to the harness's call-site form.
    GXA ends every walk in the CJ tree's `evt img_segs Q ms`: "some step chain from ms reaches a
    state in Q" (lib/CJ/Lib/Exec.v:41, over `msteps` at Exec.v:21).  The harness continues from
    `SRr segs W (cfg_at segs pc regs mem md) POST` (lib/Reusable/YA0n.v:35).  This file is the
    generic half of the join, for the CJ tree.
 
-   Three facts make it one short file, the same three that FMbz_bridge.v (a Theorem Labs lane,
-   a working branch 445e498a469) uses for the Bz tree:
+   Three facts make it one short file, the same three that FMbz_bridge.v (a Theorem Labs lane)
+   uses for the Bz tree:
    - the two trees name the same image: `@img_segs A_img = boxsegs0` by reflexivity, because
      RT_IImgA.v builds A_img on this image;
    - the two step relations are the same relation: CJ's `mstep` (Exec.v:18) is

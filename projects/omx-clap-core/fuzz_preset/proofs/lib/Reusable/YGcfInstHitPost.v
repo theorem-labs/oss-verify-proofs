@@ -2,7 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YGcfInstHitPost.v (a working branch, file sha256 428dd92691d2), lane M's field round 3 on the cf layer of record (round6f), as A11; module paths changed only: 62 modules to this unit's lib/Reusable. No other edit; no image numeral is stated here. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10 (lane M of the generic cf instance layer, a working branch; integrator ReallocPrimary).
+(* Modified by Theorem Labs, 2026-12: a member of a short list is found by steps along the list, not by intuition or
+   tauto. *)
+(* Theorem Labs, 2026-10 (lane M of the generic cf instance layer, a working branch; a Theorem Labs lane).
    The hit AR link over the cf relation: ARcf at the state a hit leaves (ImgBaseAG.st_final: the popped cache, the
    depot after the put, the new chunk), at the memory the hit walk returns.  The cf twin of
    cgif/cgif_file_fuzzer lib/AGj1.v (file sha256 28e323163a35; donor not released) (AR_transport, the g path) and cgif/cgif_file_fuzzer lib/AGjf.v (file sha256 03c747e676d4; donor not released) (the k path), as ONE transport over the chunk's redzone rz_size n
@@ -432,11 +434,14 @@ Qed.
 Lemma Z_Q : forall a, ly_Q ly <= a < ly_Q ly + kPtrArrayResv -> ~ XC a.
 Proof. intros a Ha. apply (Z_ext 1 (ly_Q ly, kPtrArrayResv) a eq_refl ltac:(unfold owned_extents; cbn; tauto) ltac:(lia) Ha). Qed.
 Lemma Z_F : forall a, ly_F ly <= a < ly_F ly + kFakeStackSize -> ~ XC a.
-Proof. intros a Ha. apply (Z_ext 3 (ly_F ly, kFakeStackSize) a eq_refl ltac:(unfold owned_extents; cbn; tauto) ltac:(lia) Ha). Qed.
+Proof. intros a Ha. apply (Z_ext 3 (ly_F ly, kFakeStackSize) a eq_refl
+ltac:(unfold owned_extents; cbn; repeat (first [left; reflexivity | right])) ltac:(lia) Ha). Qed.
 Lemma Z_C : forall a, ly_C ly <= a < ly_C ly + 256 -> ~ XC a.
-Proof. intros a Ha. apply (Z_ext 6 (ly_C ly, 256) a eq_refl ltac:(unfold owned_extents; cbn; tauto) ltac:(lia) Ha). Qed.
+Proof. intros a Ha. apply (Z_ext 6 (ly_C ly, 256) a eq_refl ltac:(unfold owned_extents; cbn; repeat
+(first [left; reflexivity | right])) ltac:(lia) Ha). Qed.
 Lemma Z_D : forall a, ly_D ly <= a < ly_D ly + 4096 -> ~ XC a.
-Proof. intros a Ha. apply (Z_ext 7 (ly_D ly, 4096) a eq_refl ltac:(unfold owned_extents; cbn; tauto) ltac:(lia) Ha). Qed.
+Proof. intros a Ha. apply (Z_ext 7 (ly_D ly, 4096) a eq_refl
+ltac:(unfold owned_extents; cbn; repeat (first [left; reflexivity | right])) ltac:(lia) Ha). Qed.
 
 Lemma Z_T : forall a, ly_T ly <= a < ly_T ly + kThreadObjSize -> ~ ImgBaseAG.WINT ly cl a -> ~ XC a.
 Proof.
@@ -453,14 +458,16 @@ Proof.
 intros a Ha ND. apply not_XC; [| | |exact ND].
 - intros Hw. apply (ext_apart 4 (ly_NB ly, kNodesBlockSize) a eq_refl Ha 2 (ly_T ly, kThreadObjSize) eq_refl ltac:(lia)). exact (WINT_T a Hw).
 - exact (ext_apart 4 (ly_NB ly, kNodesBlockSize) a eq_refl Ha 0 (ly_prim ly, kPrimResvSize) eq_refl ltac:(lia)).
-- exact (app_not_band (ly_NB ly) kNodesBlockSize a (oapp (ly_NB ly, kNodesBlockSize) ltac:(unfold owned_extents; cbn; tauto)) Ha).
+- exact (app_not_band (ly_NB ly) kNodesBlockSize a (oapp (ly_NB ly, kNodesBlockSize)
+ltac:(unfold owned_extents; cbn; repeat (first [left; reflexivity | right]))) Ha).
 Qed.
 Lemma Z_SB : forall a, ly_SB ly <= a < ly_SB ly + kStoreBlockSize -> ~ ag_dzone ly a -> ~ XC a.
 Proof.
 intros a Ha ND. apply not_XC; [| | |exact ND].
 - intros Hw. apply (ext_apart 5 (ly_SB ly, kStoreBlockSize) a eq_refl Ha 2 (ly_T ly, kThreadObjSize) eq_refl ltac:(lia)). exact (WINT_T a Hw).
 - exact (ext_apart 5 (ly_SB ly, kStoreBlockSize) a eq_refl Ha 0 (ly_prim ly, kPrimResvSize) eq_refl ltac:(lia)).
-- exact (app_not_band (ly_SB ly) kStoreBlockSize a (oapp (ly_SB ly, kStoreBlockSize) ltac:(unfold owned_extents; cbn; tauto)) Ha).
+- exact (app_not_band (ly_SB ly) kStoreBlockSize a (oapp (ly_SB ly, kStoreBlockSize)
+ltac:(unfold owned_extents; cbn; repeat (first [left; reflexivity | right]))) Ha).
 Qed.
 
 Lemma Z_img : forall a, in_zr a (ly_img ly) -> ~ ag_dzone ly a -> ~ XC a.
@@ -495,9 +502,12 @@ apply not_XC.
 - intros Hw. apply (D (ly_T ly, kThreadObjSize)); [unfold static_extents, owned_extents; cbn; tauto | exact (WINT_T a Hw)].
 - exact (D (ly_prim ly, kPrimResvSize) ltac:(unfold static_extents, owned_extents; cbn; tauto)).
 - exact (app_not_band (fst e) (snd e) a HIA Ha).
-- apply DZ_apart; [exact (D (ly_img ly) ltac:(unfold static_extents; apply in_app_iff; right; cbn; tauto)) |
-  exact (D (ly_NB ly, kNodesBlockSize) ltac:(unfold static_extents, owned_extents; cbn; tauto)) |
-  exact (D (ly_SB ly, kStoreBlockSize) ltac:(unfold static_extents, owned_extents; cbn; tauto))].
+- apply DZ_apart; [exact (D (ly_img ly) ltac:(unfold static_extents; apply in_app_iff; right; cbn; repeat
+(first [left; reflexivity | right]))) |
+  exact (D (ly_NB ly, kNodesBlockSize) ltac:(unfold static_extents, owned_extents; cbn; repeat
+  (first [left; reflexivity | right]))) |
+  exact (D (ly_SB ly, kStoreBlockSize) ltac:(unfold static_extents, owned_extents; cbn; repeat
+  (first [left; reflexivity | right])))].
 Qed.
 
 Lemma Z_band : forall a, kLowShadowBeg <= a < kHighMemBeg -> ~ SHX a -> ~ XC a.
@@ -509,8 +519,10 @@ destruct Hx as [Hw|[Hb|[Hs|Hd]]].
 - exact (NS Hs).
 - destruct (DZ_loc a Hd) as [H|[H|H]].
   + pose proof (img_low a H). unfold kImgEnd, kLowShadowBeg in *. lia.
-  + exact (app_not_band (ly_NB ly) kNodesBlockSize a (oapp (ly_NB ly, kNodesBlockSize) ltac:(unfold owned_extents; cbn; tauto)) H Ha).
-  + exact (app_not_band (ly_SB ly) kStoreBlockSize a (oapp (ly_SB ly, kStoreBlockSize) ltac:(unfold owned_extents; cbn; tauto)) H Ha).
+  + exact (app_not_band (ly_NB ly) kNodesBlockSize a (oapp (ly_NB ly, kNodesBlockSize)
+  ltac:(unfold owned_extents; cbn; repeat (first [left; reflexivity | right]))) H Ha).
+  + exact (app_not_band (ly_SB ly) kStoreBlockSize a (oapp (ly_SB ly, kStoreBlockSize)
+  ltac:(unfold owned_extents; cbn; repeat (first [left; reflexivity | right]))) H Ha).
 Qed.
 
 (* ---- the memory frame ---- *)
@@ -602,12 +614,14 @@ intros Hd. exact (proj1 (HDZX ly a vLY (HIMG ly S md0 vL) Hd) Ha).
 Qed.
 Lemma LOC_ial : loc_ok (as_ialloc_lo B) (as_ialloc_hi B - as_ialloc_lo B).
 Proof.
-intros a Ha. apply Z_img; [apply (area_img (as_ialloc_lo B, as_ialloc_hi B - as_ialloc_lo B)); [unfold asyms_areas; cbn; tauto | cbn [fst snd]; lia] |].
+intros a Ha. apply Z_img; [apply (area_img (as_ialloc_lo B, as_ialloc_hi B - as_ialloc_lo B));
+[unfold asyms_areas; cbn; repeat (first [left; reflexivity | right]) | cbn [fst snd]; lia] |].
 intros Hd. apply (proj1 (proj2 (HDZX ly a vLY (HIMG ly S md0 vL) Hd))). lia.
 Qed.
 Lemma LOC_flag : loc_ok (as_ialloc_flag B) 2.
 Proof.
-intros a Ha. apply Z_img; [apply (area_img (as_ialloc_flag B, 2)); [unfold asyms_areas; cbn; tauto | exact Ha] |].
+intros a Ha. apply Z_img; [apply (area_img (as_ialloc_flag B, 2));
+[unfold asyms_areas; cbn; repeat (first [left; reflexivity | right]) | exact Ha] |].
 intros Hd. exact (proj2 (proj2 (HDZX ly a vLY (HIMG ly S md0 vL) Hd)) Ha).
 Qed.
 
@@ -792,10 +806,13 @@ unfold quar_cells, qc_cells in *. unfold o_q_cmutex, o_q_rmutex, o_q_size, t_qc 
 apply Forall_cons; [apply (keep_cell _ _ _ LOC_inst); [apply INC; left; reflexivity | cbn; lia | cbn; lia]|].
 apply Forall_cons; [apply (keep_cell _ _ _ LOC_inst); [apply INC; right; left; reflexivity | cbn; lia | cbn; lia]|].
 apply Forall_app. split.
-- do 4 (apply Forall_cons; [apply (keep_cell _ _ _ LOCT); [apply INC; right; right; apply in_app_iff; left; cbn; tauto | cbn; lia | cbn; lia]|]).
+- do 4 (apply Forall_cons; [apply (keep_cell _ _ _ LOCT); [apply INC; right; right; apply in_app_iff; left; cbn; repeat
+(first [left; reflexivity | right]) | cbn; lia | cbn; lia]|]).
   apply keep_batches; [intros b Hb; unfold all_batches; apply in_app_iff; left; exact Hb|].
   intros y Hy. apply INC. right; right. apply in_app_iff. left. do 4 right. exact Hy.
-- do 4 (apply Forall_cons; [apply (keep_cell _ _ _ LOC_inst); [apply INC; right; right; apply in_app_iff; right; cbn; tauto | cbn; lia | cbn; lia]|]).
+- do 4 (apply Forall_cons; [apply (keep_cell _ _ _ LOC_inst);
+[apply INC; right; right; apply in_app_iff; right; cbn; repeat (first [left; reflexivity | right]) | cbn; lia | cbn;
+lia]|]).
   apply keep_batches; [intros b Hb; unfold all_batches; apply in_app_iff; right; exact Hb|].
   intros y Hy. apply INC. right; right. apply in_app_iff. right. do 4 right. exact Hy.
 Qed.
@@ -821,8 +838,10 @@ Qed.
 Lemma fp_range : forall a, CLdepot.depot_footprint B ly a -> 0 <= a < 2 ^ 64.
 Proof.
 intros a Ha. pose proof (aso_cells _ (amc_syms _ _ _ _ _ vM)) as AC. ceil.
-pose proof (oapp (ly_NB ly, kNodesBlockSize) ltac:(unfold owned_extents; cbn; tauto)) as ANB.
-pose proof (oapp (ly_SB ly, kStoreBlockSize) ltac:(unfold owned_extents; cbn; tauto)) as ASB.
+pose proof (oapp (ly_NB ly, kNodesBlockSize) ltac:(unfold owned_extents; cbn; repeat
+(first [left; reflexivity | right]))) as ANB.
+pose proof (oapp (ly_SB ly, kStoreBlockSize) ltac:(unfold owned_extents; cbn; repeat
+(first [left; reflexivity | right]))) as ASB.
 unfold CLdepot.depot_footprint, in_app, d_map1, kLowMemEnd, kNodesBlockSize, kStoreBlockSize, kLowShadowBeg, kHighMemBeg in *. cbn [fst snd] in *. lia.
 Qed.
 
@@ -1091,7 +1110,8 @@ apply Forall_forall. intros r Hr i Hi. rewrite <- (proj1 (Forall_forall _ _) (am
 assert (Ha : as_ialloc_lo B <= aeval B ly (fst r) + i < as_ialloc_lo B + (as_ialloc_hi B - as_ialloc_lo B)).
 { unfold ialloc_zero in Hr. destruct Hr as [<-|[<-|[]]]; cbn [fst snd aeval] in *; lia. }
 apply AGX; [| exact (LOC_ial _ Ha)].
-eapply (own_area_cf B ly S Hp _ (as_ialloc_lo B, as_ialloc_hi B - as_ialloc_lo B)); [exact vM | unfold asyms_areas; cbn; tauto | cbn [fst snd]; lia].
+eapply (own_area_cf B ly S Hp _ (as_ialloc_lo B, as_ialloc_hi B - as_ialloc_lo B));
+[exact vM | unfold asyms_areas; cbn; repeat (first [left; reflexivity | right]) | cbn [fst snd]; lia].
 Qed.
 
 Lemma hp_final : Forall (fun p => exists k, In k (st_chunks SF) /\ ck_state k = CAllocated /\ p = sptr_addr B ly (ck_user k) /\ cf_head <= ck_n k) Hp.
@@ -1143,8 +1163,10 @@ apply MEQF; rewrite unsigned_lit_small by exact Ra.
   + apply NSH. pose proof (SHX_where a (or_intror (conj Ho Hpb))) as X. lia.
 - intros Hd. destruct (DZ_loc a Hd) as [H|[H|H]].
   + pose proof (img_low a H). unfold kImgEnd, kLowShadowBeg in *. lia.
-  + exact (app_not_band _ _ a (oapp (ly_NB ly, kNodesBlockSize) ltac:(unfold owned_extents; cbn; tauto)) H Bd).
-  + exact (app_not_band _ _ a (oapp (ly_SB ly, kStoreBlockSize) ltac:(unfold owned_extents; cbn; tauto)) H Bd).
+  + exact (app_not_band _ _ a (oapp (ly_NB ly, kNodesBlockSize)
+  ltac:(unfold owned_extents; cbn; repeat (first [left; reflexivity | right]))) H Bd).
+  + exact (app_not_band _ _ a (oapp (ly_SB ly, kStoreBlockSize)
+  ltac:(unfold owned_extents; cbn; repeat (first [left; reflexivity | right]))) H Bd).
 - intros Hk. unfold kHighMemBeg in *. lia.
 - intros Hs. apply NSH. pose proof (SHX_where a (or_introl Hs)) as X. lia.
 Qed.

@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: new file for LPS 727298f3; the premise lists of write1_rob and write_ch_rob restate those of Common/CatSim.v's write1_ok_n and write_ch_ok_n, for the system-call checks of write and openat over a larger read-only backing ([RomBase.sys_rob]). *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/leptonica/bilateral_fuzzer/proofs/lib/Common/Cfg/RomWrite.v as in the LPS 727298f3 update, lines 5-141, whole, with its module paths changed to this unit's lib.Asan, the import of Checks.Sys.Prelude added, and its two comments on leptonica's chains and nodes worded for this unit's walks. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-11 (LPS 08b1429): [RomBase.sys_rob] for write (64) to a channel and for
    openat (56), the memory-reading system calls of the walks besides writev and ioctl
    ([RomWritev]).  Each check reads [in_mem] only through reads that succeed at the
@@ -14,7 +15,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import Prelude.
-From OSSVerify.Proofs.skcms.iccprofile_info.lib.Asan Require Import SimInv CatSim FileSim RomBase.
+From OSSVerify.Proofs.skcms.iccprofile_info.lib Require Import Asan.SimInv Asan.CatSim Asan.FileSim Info.RomBase.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 

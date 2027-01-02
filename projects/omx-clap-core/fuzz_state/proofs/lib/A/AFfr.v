@@ -4,6 +4,12 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFfr.v, with its module paths changed and its addresses moved to omx-clap-core/fuzz_state's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: the kit's EV_MAX = 11776 bounds a class region's mapped user part by kFreeArrayOffset (YG0s cfacts, YG07 prim_chunk_off), not 2 ^ 31; geom state kFreeArrayOffset, and the proofs unfold it where lia needs its value. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in one long conjunction every goal gets only the facts that it needs; goals on
+   numbers alone call lia without any fact first; reflexivity is tried before lia; slow calls of lia and nia get only
+   the facts that they need. *)
+(* Modified by Theorem Labs, 2026-12: in one long conjunction each goal tries a few sets of facts in turn, no list with
+   one entry for each goal. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -83,6 +89,8 @@ Local Notation RIv := (AFgs.RIv ly).
 Local Notation RGv := (AFgs.RGv ly rcl).
 Local Notation SZv := (AFgs.SZv rcl).
 Local Notation RELv := (AFgs.RELv ly rcl rbase).
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma geom : 1 <= rcl <= 30 /\ rbase = SB + off /\ region_off rcl = rcl * 2 ^ 32 /\ RELv = off - region_off rcl /\
 0 <= RELv /\ RELv mod SZv = 0 /\ RELv + SZv <= rg_alloc_user (reg X rcl) /\ rg_alloc_user (reg X rcl) <= rmuc <= kFreeArrayOffset /\
 rbase mod 16 = 0 /\ 16 <= rrz <= 2048 /\ rrz mod 16 = 0 /\ 1 <= rnn < 2 ^ 28 /\ rrz + rnn <= SZv /\ ck_extent k = SZv /\
@@ -90,7 +98,7 @@ rbase mod 16 = 0 /\ 16 <= rrz <= 2048 /\ rrz mod 16 = 0 /\ 1 <= rnn < 2 ^ 28 /\ 
 Proof.
 pose proof KF as (G1 & G2 & G3 & G4 & G5 & G6 & G7 & G8 & CK). rewrite Hb in CK. cbv zeta in CK. destruct CK as (C1 & C2 & C3 & C4 & C5 & C6 & C7 & C8 & C9).
 pose proof (req_size_bounds (ck_req k) ltac:(lia)) as (Q1 & Q2 & Q3). pose proof (class_ok rcl ltac:(pose proof Hc; lia)) as (K1 & K2 & K3 & _).
-assert (K0 : 32 <= class_size rcl) by (apply Z.mod_divide in K2 as [q Hq]; [|lia]; nia).
+assert (K0 : 32 <= class_size rcl) by (apply Z.mod_divide in K2 as [q Hq]; [|(clear; lia)]; (clear - K1 Hq; nia)).
 unfold rbase, rrz, rnn, rmuc, rcl, AFgs.RELv, AFgs.SZv, ck_n in *. fold (prim_class off) in *.
 assert (EB : ck_base B ly k = SB + off) by (unfold ck_base, sptr_addr; rewrite Hb; reflexivity).
 assert (RO : region_off (prim_class off) = prim_class off * 2 ^ 32) by (unfold region_off; rewrite Z.shiftl_mul_pow2 by lia; reflexivity).
@@ -149,7 +157,8 @@ unfold AFgs.RELv in G4, G5, G7, RELB. rewrite G3 in *.
 numconst. unfold kChunkHeaderSize in *.
 assert (UB1 : (rbase + rrz + q8 * 8) / 8 <= 140735332483072 / 8) by (apply Z.div_le_mono; lia). rewrite Z_div_plus in UB1 by lia.
 assert (UB3 : 17594333495296 / 8 <= (rbase + rrz) / 8) by (apply Z.div_le_mono; lia).
-clear WF LO PRE. repeat split; try assumption; try lia.
+clear WF LO PRE. repeat split; try assumption; try (clear - G1 G5 G15 RELB hP1 hSP1 hP2 hSP2 G10 G17 G13 CR0 G12 HB;
+lia).
 Qed.
 Lemma cell_lit : forall a (w : nat) x, cell_lookup (Tfib_const ly) (ANum a) = Some (ACell (ANum a) w (AV (ANum x))) -> val_mem tfibsegs m0 a w x.
 Proof. intros a w x E. exact (tfib_const_lookup B TB ly X H0 mem a w x M E). Qed.
@@ -329,8 +338,10 @@ Local Ltac reg_intro := unfold region_ok; cbn [YP09.r_base YP09.r_lo YP09.r_hi Y
 Local Ltac r8 := change (2 ^ (8 * Z.of_N 8)) with (2 ^ 64); lia.
 Local Ltac r4 := change (2 ^ (8 * Z.of_N 4)) with (2 ^ 32); lia.
 Local Ltac lit_region :=
-reg_intro; split; [lia|]; split; [lia|]; split; [intros o Ho; lia|];
-repeat (apply Forall_cons; [apply chunk_lit0; [apply cell_lit; vm_compute; reflexivity | cbn; lia | cbn; lia] |]); apply Forall_nil.
+reg_intro; split; [first [clear; lia | lia]|]; split; [first [clear; lia | lia]|]; split;
+[intros o Ho; first [clear - Ho; lia | lia]|];
+repeat (apply Forall_cons; [apply chunk_lit0; [apply cell_lit; vm_compute; reflexivity | cbn; first [clear; lia | lia] |
+cbn; first [clear; lia | lia]] |]); apply Forall_nil.
 Lemma REG0_ok : Forall (region_ok tfibsegs E0 m0) AFgs.REG0.
 Proof.
 pose proof HI as (hP1 & hP2 & hT1 & hT2 & hS1 & hS2 & hSP1 & hSP2 & hSAL & _ & _ & _ & hI1 & hI2 & hTAL & hC1 & hC2 & hCAL & _).
@@ -354,7 +365,8 @@ apply (chunk_atom _ _ 8 32%nat t_cache (T + t_cache)); [rewrite AFgs.EqT; unfold
 apply Forall_cons.
 {   reg_intro. rewrite AFgs.EqM. unfold w64. rewrite unsigned_lit_small by lia.
 split; [lia|]. split; [lia|]. split.
-{ intros o Ho. apply (val_mem_writable _ _ _ _ W1); cbn [Z.of_nat Pos.of_succ_nat Pos.succ]; offw. }
+{ intros o Ho. apply (val_mem_writable _ _ _ _ W1); cbn [Z.of_nat Pos.of_succ_nat Pos.succ];
+(clear - Ho dM1 gRZ gSZ gH1 gH2; offw). }
 apply Forall_cons; [|apply Forall_cons; [|apply Forall_nil]].
 - apply (chunk_atom _ _ 4 38%nat 0 HWv); [rewrite Z.sub_0_r; reflexivity | lia | rewrite Z.add_0_r; exact W1 | r4 | cbn; lia].
 - apply (chunk_atom _ _ 4 39%nat 0 rnn); [rewrite Z.sub_0_r; reflexivity | lia | exact W2 | r4 | cbn; lia]. }
@@ -412,7 +424,12 @@ rewrite E2, AFgs.EqCBP, AFgs.EqM, AFgs.EqRG, AFgs.EqC, AFgs.EqT. unfold w64. fol
 clear WF LO PRE. unfold AFgs.RGv, AFgs.RIv, AFgs.Mv in *. numconst. rewrite !unsigned_lit_small by lia.
 cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
 unfold zone3, zone3cases, TFIB_IMG_LO, TFIB_IMG_END, kLowShadowBeg, kHighMemBeg in hT1, hC1.
-repeat split; first [clear; lia | clear - S1 hS1 C1 dS1 dB1 dM1 gRZ dI1 dG0 dG1 dI3 hC1 hT1 gC; lia | clear hTP hTS hPS hTC hPC hCS; lia | lia].
+(* each goal needs few of the facts: it tries these sets in turn. lf_lia_nodiv is one run of lia, so that a set that is
+   too small fails soon; the last set is for goals that need the equations of quotients and remainders *)
+repeat split; first [ clear; YM05.lf_lia_nodiv | clear - C1 S1 hC1 hS1 hT1; YM05.lf_lia_nodiv |
+  clear - dB1 dG1 dS1 gRZ; YM05.lf_lia_nodiv |
+  clear - C1 C2 S1 dB1 dB2 dG1 dG2 gRZ gSZ hCS hPC hPS hSP1 hSP2 hTC hTP hTS; YM05.lf_lia_nodiv |
+  clear - hSAL hTAL; lia ].
 Qed.
 Lemma FACTS_ok : atoms_ok E0 (f_atoms AFgs.FFR).
 Proof.
@@ -447,7 +464,7 @@ split. { apply (AF 36%nat rcl); [reflexivity| | | |]. all: clear - CR0 gC; first
 split. { apply (AF 37%nat rbase); [reflexivity| | | |]. all: clear - CR0 dS1 dS2 dB1 dB2 gSZ gBal; first [lia | apply (mod0_factor _ 16 1); [lia | change (1 * 16) with 16; exact gBal]]. }
 split. { apply (AF 38%nat HWv); [reflexivity| | | |]. all: clear - CR0 dHW; first [lia | change (2 ^ 0) with 1; apply Z.mod_1_r]. }
 split. { apply (AF 39%nat rnn); [reflexivity| | | |]. all: clear - CR0 gNN; first [lia | change (2 ^ 0) with 1; apply Z.mod_1_r]. }
-split. { apply (AF 40%nat SHADOW_OFF); [reflexivity| | | |]. all: unfold SHADOW_OFF; first [lia | reflexivity]. }
+split. { apply (AF 40%nat SHADOW_OFF); [reflexivity| | | |]. all: unfold SHADOW_OFF; first [reflexivity | lia]. }
 split. { apply (AF 41%nat SPv); [reflexivity| | | |]. all: clear - CR0 dSP1 dSP2 dC8 SP2; first [lia | exact SP2]. }
 split. { apply (AF 42%nat N8v); [reflexivity| | | |]. all: clear - CR0 dN8 dN8b gNN dC8; first [lia | rewrite dN8; apply Z.mod_divide; [lia|]; exists CNT8v; change (2 ^ 3) with 8; lia]. }
 split. { apply (AF 43%nat CNT8v); [reflexivity| | | |]. all: clear - CR0 dN8 dN8b gNN dC8; first [lia | change (2 ^ 0) with 1; apply Z.mod_1_r]. }

@@ -6,12 +6,12 @@
    pf_family_ro) states the format and the arguments over the harness's reader
    `aview tfibsegs H mem`: fmt_at for the format, words_at for the va_list words, pf_args_asan per
    argument and pf_args_slack for the word past each string.  The released GXA statement
-   (lib/CJ/RL/GXA/G_vfprintf_snf.v:195 vfprintf_snf_a_stmt) asks instead, over the CJ store
+   (lib/CJ/RL/GXA/G_vfprintf_snf.v:197 vfprintf_snf_a_stmt) asks instead, over the CJ store
    `cjstore H mem` at the image A_img:
      bytes_at img_segs m A (zb fmt), Forall (0 <= c < 256) fmt   the format, its NUL included
-     va_area m VA slots                                           (G_pop_arg.v:456)
-     GXI.args_ok Fp lo 0 CK 16 D dn m lo q lo slots args          (GX/G_printf_core_common.v:281)
-     args_pf m slots args, inside vf_snf_guard                    (G_vfprintf_snf.v:90)
+     va_area m VA slots                                           (G_pop_arg.v:458)
+     GXI.args_ok Fp lo 0 CK 16 D dn m lo q lo slots args          (GX/G_printf_core_common.v:283)
+     args_pf m slots args, inside vf_snf_guard                    (G_vfprintf_snf.v:92)
    This file gives each from the shared premises.
 
    args_ok_of_pf_args_asan takes two premises its first proposed statement did not have, each the weakest
@@ -47,8 +47,8 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GX Require Import Printf_mo
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GX Require G_printf_core_common.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GXA Require AsanFacts G_vfprintf_snf.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import RT_IImgA.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtPFPf RtPFShared.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import FMgxaSeamBase FMgxaSeamPf FMgxaSeamDef FMgxaSeamShadow FMgxaSeamCells.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Rt.RtPFPf B.Rt.RtPFShared.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import B.FMgxaSeamBase A.FMgxaSeamPf B.FMgxaSeamDef B.FMgxaSeamShadow B.FMgxaSeamCells.
 Import ListNotations.
 Local Open Scope Z_scope.
 

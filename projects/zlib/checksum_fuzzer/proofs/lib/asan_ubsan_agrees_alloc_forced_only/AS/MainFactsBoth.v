@@ -1,108 +1,125 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* AS/MainFactsBoth at = AS/MainFactsAsan port ( -> ) carried by hand onto Both (the carry tool refused one conflict) *)
-(* the r30q2 lists kept as *_r30; the lists (Both's drop positions found by content), the rename and their justification appended at the end *)
-(* reloc14 *)
+(* Modified by Theorem Labs, 2026-12: its Require lines and full module paths that named this library's files that are
+   the ASan library's (asan_agrees_alloc_forced_only) word for word now name the ASan library's file of the same path; a
+   Require sentence that named both kinds is split in two; the unused earlier form of the hand-off facts is removed;
+   lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions after its Requires). Addresses of
+   this build written as names of its symbol module, Symbols.AsanUbsan, with offsets. *)
+(* Modified by Theorem Labs, 2026-12: just727_ok is proved with mjustify_lazy and pjustify_lazy of
+   asan_agrees_alloc_forced_only/AS/MainHint.v, so that the VM stops at the first false test. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken; 10 comments are reworded; 1 comment is removed. *)
+(* AS/MainFactsBoth: the facts of AS/MainFactsAsan for the ASan+UBSan build *)
+(* the lists *_r30: in the start-up plans' own numbering; the lists made from them, the rename and their justification
+   are at the end *)
 From Stdlib Require Import ZArith NArith List Bool.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import AxSymExec3 AsanPlan MainExport MainHint StartupHS2Both.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AxSymExec3 AsanPlan
+  AsanMainEntry.
+Import AxSymExec3 AsanPlan AsanMainEntry.MainExport AsanMainEntry.MainHint. From
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import StartupHS2Both.
 (* the hand-off states and the plans' variable rename *)
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import StartupHSBoth727 AsanRenum.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import MainFactsBothR30Lists.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import StartupHSBoth727. From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AsanRenum.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Symbols.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations. Import AX2. Import AP.
 Open Scope Z_scope.
 
-(* port727: the r30q2 list, kept under this name; both_mem_facts () is defined from it below *)
+(* the memory facts in the plans' own numbering; both_mem_facts is defined from this list below *)
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(LiaTuning.lia_tuned).
 Definition both_mem_facts_r30 : list mfact := [
-  MCell (ZLit 648256) 8 (ZLit 1)
-  ; MCell (ZLit 648264) 1 (ZLit 1)
-  ; MCell (ZLit 648344) 8 (ZMul (ZLit 4096) (ZV 208))
-  ; MCell (ZLit 648352) 8 (ZLit 137439023104)
-  ; MCell (ZLit 648360) 8 (ZLit 92843)
-  ; MCell (ZLit 648376) 8 (ZAdd (ZAdd (ZMul (ZLit 4096) (ZV 208)) (ZMul (ZLit (-4096)) (ZV 209))) (ZLit 65536))
-  ; MCell (ZLit 648384) 4 (ZLit 18446744073709551615)
-  ; MCell (ZLit 648392) 8 (ZAdd (ZAdd (ZMul (ZLit 4096) (ZV 208)) (ZMul (ZLit (-4096)) (ZV 209))) (ZLit 137439019008))
-  ; MCell (ZLit 648400) 1 (ZLit 0)
-  ; MCell (ZLit 648408) 8 (ZLit 4096)
-  ; MCell (ZLit 648416) 8 (ZMul (ZLit 4096) (ZV 226))
-  ; MCell (ZLit 648424) 8 (ZMul (ZLit 4096) (ZV 226))
-  ; MCell (ZLit 648432) 8 (ZLit 8388608)
-  ; MCell (ZLit 648440) 8 (ZLit 102847)
-  ; MCell (ZLit 649024) 1 (ZLit 0)
-  ; MZeroC (ZLit 649025) 3
-  ; MCell (ZLit 649136) 8 (ZLit 268435456)
-  ; MCell (ZLit 649144) 8 (ZLit 241591905)
-  ; MCell (ZLit 649152) 8 (ZLit 1048576)
-  ; MCell (ZLit 649224) 1 (ZLit 0)
-  ; MCell (ZLit 649225) 1 (ZLit 0)
-  ; MCell (ZLit 651960) 8 (ZLit 1099511627776)
-  ; MCell (ZLit 651968) 2 (ZLit 16)
-  ; MCell (ZLit 651970) 2 (ZLit 2048)
-  ; MCell (ZLit 651972) 1 (ZLit 1)
-  ; MCell (ZLit 652024) 4 (ZLit 4294967295)
-  ; MCell (ZLit 652028) 4 (ZLit 256)
-  ; MCell (ZLit 652032) 4 (ZLit 1024)
-  ; MCell (ZLit 652036) 4 (ZLit 16)
-  ; MCell (ZLit 652040) 4 (ZLit 2048)
-  ; MCell (ZLit 652044) 1 (ZLit 0)
-  ; MCell (ZLit 652048) 8 (ZLit 72340168526266369)
-  ; MCell (ZLit 652056) 8 (ZLit 85899345936)
-  ; MCell (ZLit 652064) 1 (ZLit 0)
-  ; MCell (ZLit 652068) 4 (ZLit 4096)
-  ; MCell (ZLit 652072) 8 (ZLit 816043786240)
-  ; MCell (ZLit 652080) 4 (ZLit 85)
-  ; MCell (ZLit 652084) 1 (ZLit 1)
-  ; MCell (ZLit 652088) 8 (ZLit 0)
-  ; MRo (ZLit 652096) 6 (ZLit 4294967296)
-  ; MCell (ZLit 652102) 1 (ZLit 1)
-  ; MCell (ZLit 652103) 1 (ZLit 0)
-  ; MCell (ZLit 652104) 8 (ZLit 72340172838010881)
-  ; MCell (ZLit 652112) 2 (ZLit 1)
-  ; MCell (ZLit 652114) 1 (ZLit 0)
-  ; MCell (ZLit 652116) 4 (ZLit 0)
-  ; MCell (ZLit 652120) 1 (ZLit 1)
-  ; MCell (ZLit 652124) 4 (ZLit 2)
-  ; MCell (ZLit 652128) 8 (ZLit 81510)
-  ; MCell (ZLit 652136) 4 (ZLit 65793)
-  ; MCell (ZLit 652144) 1 (ZLit 1)
-  ; MCell (ZLit 652152) 8 (ZLit 11)
-  ; MCell (ZLit 652160) 8 (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 20064))
-  ; MCell (ZLit 652168) 8 (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 19904))
-  ; MCell (ZLit 652176) 8 (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 19880))
-  ; MCell (ZLit 652208) 8 (ZLit 0)
-  ; MCell (ZLit 660280) 1 (ZLit 1)
+  MCell (ZLit Symbols.AsanUbsan.s____asan_globals_registered) 8 (ZLit 1)
+  ; MCell (ZLit Symbols.AsanUbsan.s___do_init___initialized) 1 (ZLit 1)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asanL8instanceE) 8 (ZMul (ZLit 4096) (ZV 208))
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asanL8instanceE_p8) 8 (ZLit 137439023104)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asanL8instanceE_p10) 8 (ZLit Symbols.AsanUbsan.Sec.s_rodata_p67cb)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asanL8instanceE_p20) 8 (ZAdd (ZAdd (ZMul (ZLit 4096) (ZV 208)) (ZMul (ZLit
+    (-4096)) (ZV 209))) (ZLit 65536))
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asanL8instanceE_p28) 4 (ZLit 18446744073709551615)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asanL8instanceE_p30) 8 (ZAdd (ZAdd (ZMul (ZLit 4096) (ZV 208)) (ZMul (ZLit
+    (-4096)) (ZV 209))) (ZLit 137439019008))
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asanL8instanceE_p38) 1 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asanL8instanceE_p40) 8 (ZLit 4096)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asanL8instanceE_p48) 8 (ZMul (ZLit 4096) (ZV 226))
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asanL8instanceE_p50) 8 (ZMul (ZLit 4096) (ZV 226))
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asanL8instanceE_p58) 8 (ZLit 8388608)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asanL8instanceE_p60) 8 (ZLit Symbols.AsanUbsan.Sec.s_rodata_p8edf)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asanL8instanceE_p2a8) 1 (ZLit 0)
+  ; MZeroC (ZLit Symbols.AsanUbsan.s__ZN6__asanL8instanceE_p2a9) 3
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asanL8instanceE_p318) 8 (ZLit 268435456)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asanL8instanceE_p320) 8 (ZLit 241591905)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asanL8instanceE_p328) 8 (ZLit 1048576)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asanL8instanceE_p370) 1 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asanL8instanceE_p371) 1 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asanL8instanceE_pe20) 8 (ZLit 1099511627776)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asanL8instanceE_pe28) 2 (ZLit 16)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asanL8instanceE_pe2a) 2 (ZLit 2048)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asanL8instanceE_pe2c) 1 (ZLit 1)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE) 4 (ZLit 4294967295)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE_p4) 4 (ZLit 256)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE_p8) 4 (ZLit 1024)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE_pc) 4 (ZLit 16)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE_p10) 4 (ZLit 2048)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE_p14) 1 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE_p18) 8 (ZLit 72340168526266369)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE_p20) 8 (ZLit 85899345936)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE_p28) 1 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE_p2c) 4 (ZLit 4096)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE_p30) 8 (ZLit 816043786240)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE_p38) 4 (ZLit 85)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE_p3c) 1 (ZLit 1)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE_p40) 8 (ZLit 0)
+  ; MRo (ZLit Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE_p48) 6 (ZLit 4294967296)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE_p4e) 1 (ZLit 1)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE_p4f) 1 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE_p50) 8 (ZLit 72340172838010881)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE_p58) 2 (ZLit 1)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE_p5a) 1 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE_p5c) 4 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE_p60) 1 (ZLit 1)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE_p64) 4 (ZLit 2)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE_p68) 8 (ZLit
+    Symbols.AsanUbsan.Sec.s_rodata_p3b86)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE_p70) 4 (ZLit 65793)
+  ; MCell (ZLit Symbols.AsanUbsan.s_allow_after_dynamic_init) 1 (ZLit 1)
+  ; MCell (ZLit Symbols.AsanUbsan.Sec.s_bss_pf38) 8 (ZLit 11)
+  ; MCell (ZLit Symbols.AsanUbsan.Sec.s_bss_pf40) 8 (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 20064))
+  ; MCell (ZLit Symbols.AsanUbsan.Sec.s_bss_pf48) 8 (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 19904))
+  ; MCell (ZLit Symbols.AsanUbsan.Sec.s_bss_pf50) 8 (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 19880))
+  ; MCell (ZLit Symbols.AsanUbsan.Sec.s_bss_pf70) 8 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZL17ioctl_initialized) 1 (ZLit 1)
   ; MCell (ZLit 660281) 1 (ZLit 1)
   ; MCell (ZLit 660282) 1 (ZLit 1)
   ; MCell (ZLit 660284) 4 (ZLit 299)
-  ; MCell (ZLit 660288) 8 (ZLit 660296)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZL24interceptor_metadata_map) 8 (ZLit 660296)
   ; MCell (ZLit 660296) 8 (ZMul (ZLit 4096) (ZV 207))
-  ; MCell (ZLit 660312) 4 (ZLit 2)
-  ; MCell (ZLit 660316) 1 (ZLit 1)
-  ; MCell (ZLit 660320) 1 (ZLit 1)
-  ; MCell (ZLit 660324) 4 (ZLit 0)
-  ; MCell (ZLit 662264) 8 (ZLit 2147450880)
-  ; MCell (ZLit 662272) 4 (ZLit 1)
-  ; MCell (ZLit 665560) 1 (ZLit 1)
-  ; MCell (ZLit 665561) 1 (ZLit 1)
-  ; MCell (ZLit 665562) 1 (ZLit 0)
-  ; MCell (ZLit 665563) 1 (ZLit 0)
-  ; MCell (ZLit 665568) 8 (ZLit 140737488355327)
-  ; MCell (ZLit 665592) 1 (ZLit 1)
-  ; MCell (ZLit 665596) 4 (ZLit 30)
-  ; MCell (ZLit 665712) 8 (ZLit 1)
-  ; MCell (ZLit 665720) 8 (ZLit 4096)
-  ; MCell (ZLit 666432) 8 (ZLit 666496)
-  ; MCell (ZLit 666496) 8 (ZLit 636736)
+  ; MCell (ZLit Symbols.AsanUbsan.s___asan_rt_version) 4 (ZLit 2)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asanL17can_poison_memoryE) 1 (ZLit 1)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asanL14tsd_key_initedE) 1 (ZLit 1)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asanL7tsd_keyE) 4 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.s___asan_shadow_memory_dynamic_address) 8 (ZLit 2147450880)
+  ; MCell (ZLit Symbols.AsanUbsan.s___asan_option_detect_stack_use_after_return) 4 (ZLit 1)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asanL11asan_initedE) 1 (ZLit 1)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asan21replace_intrin_cachedE) 1 (ZLit 1)
+  ; MCell (ZLit Symbols.AsanUbsan.Sec.s_bss_p439a) 1 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.Sec.s_bss_p439b) 1 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asan11kHighMemEndE) 8 (ZLit 140737488355327)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asanL22sealed_shadow_reservedE) 1 (ZLit 1)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asanL19malloc_context_sizeE) 4 (ZLit 30)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asanL20unknown_thread_statsE_p48) 8 (ZLit 1)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asanL20unknown_thread_statsE_p50) 8 (ZLit 4096)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__asanL15suppression_ctxE) 8 (ZLit 666496)
+  ; MCell (ZLit 666496) 8 (ZLit Symbols.AsanUbsan.s__ZN6__asanL17kSuppressionTypesE)
   ; MCell (ZLit 666504) 4 (ZLit 5)
   ; MCell (ZLit 666512) 8 (ZLit 0)
   ; MCell (ZLit 666520) 8 (ZLit 0)
   ; MCell (ZLit 666528) 8 (ZLit 0)
   ; MZeroC (ZLit 666536) 5
   ; MCell (ZLit 666600) 1 (ZLit 1)
-  ; MCell (ZLit 666608) 1 (ZLit 1)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZZN6__asanL11InitThreadsEvE11initialized) 1 (ZLit 1)
   ; MCell (ZLit 666616) 8 (ZLit 666712)
-  ; MCell (ZLit 666624) 8 (ZLit 666664)
+  ; MCell (ZLit Symbols.AsanUbsan.Sec.s_bss_p47c0) 8 (ZLit 666664)
   ; MCell (ZLit 666632) 8 (ZLit 0)
   ; MCell (ZLit 666648) 8 (ZAdd (ZMul (ZLit 4096) (ZV 228)) (ZLit 65536))
   ; MCell (ZLit 666656) 8 (ZAdd (ZMul (ZLit 4096) (ZV 228)) (ZLit 160))
@@ -115,7 +132,7 @@ Definition both_mem_facts_r30 : list mfact := [
   ; MCell (ZLit 666700) 4 (ZLit 0)
   ; MCell (ZLit 666704) 4 (ZLit 0)
   ; MCell (ZLit 666708) 4 (ZLit 0)
-  ; MCell (ZLit 666712) 8 (ZLit 383456)
+  ; MCell (ZLit 666712) 8 (ZLit Symbols.AsanUbsan.s__ZN6__asanL20GetAsanThreadContextEj)
   ; MCell (ZLit 666720) 8 (ZLit 18446744073709551615)
   ; MCell (ZLit 666728) 4 (ZLit 0)
   ; MCell (ZLit 666736) 8 (ZLit 0)
@@ -137,58 +154,67 @@ Definition both_mem_facts_r30 : list mfact := [
   ; MCell (ZLit 666856) 8 (ZLit 0)
   ; MCell (ZLit 666864) 8 (ZLit 0)
   ; MCell (ZLit 666872) 4 (ZLit 0)
-  ; MCell (ZLit 1195336) 8 (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 65536))
-  ; MCell (ZLit 1195344) 8 (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 20080))
-  ; MCell (ZLit 1195352) 8 (ZLit 367316)
-  ; MCell (ZLit 1195361) 1 (ZLit 1)
-  ; MCell (ZLit 1250704) 8 (ZAdd (ZAdd (ZMul (ZLit 32768) (ZV 0)) (ZAdd (ZMul (ZLit 16) (ZV 6)) (ZMul (ZLit 4096) (ZV 10)))) (ZLit (-160)))
-  ; MCell (ZLit 1250712) 4 (ZLit 0)
-  ; MCell (ZLit 1250720) 8 (ZLit 4096)
-  ; MCell (ZLit 1259040) 1 (ZLit 0)
-  ; MZeroC (ZLit 1259041) 3
-  ; MCell (ZLit 1259048) 8 (ZLit 1)
-  ; MCell (ZLit 1259056) 8 (ZLit 0)
-  ; MCell (ZLit 1259064) 8 (ZLit 0)
-  ; MCell (ZLit 1259072) 8 (ZLit 81510)
-  ; MCell (ZLit 1259080) 8 (ZLit 128849084416)
-  ; MCell (ZLit 1259088) 8 (ZLit 0)
-  ; MCell (ZLit 1259096) 8 (ZLit 0)
-  ; MCell (ZLit 1259104) 8 (ZLit 0)
-  ; MCell (ZLit 1259112) 8 (ZLit 0)
-  ; MCell (ZLit 1259120) 8 (ZLit 1103823372545)
-  ; MCell (ZLit 1259128) 8 (ZLit 4294967296)
-  ; MCell (ZLit 1259136) 8 (ZLit 0)
-  ; MCell (ZLit 1259144) 8 (ZLit 0)
-  ; MCell (ZLit 1259152) 8 (ZLit 0)
-  ; MCell (ZLit 1259160) 8 (ZLit 65537)
-  ; MCell (ZLit 1259168) 8 (ZLit 18446744073709551615)
-  ; MCell (ZLit 1259176) 8 (ZLit 71687)
-  ; MCell (ZLit 1259184) 8 (ZLit 256)
-  ; MCell (ZLit 1259192) 8 (ZLit 0)
-  ; MCell (ZLit 1259200) 8 (ZLit 0)
-  ; MCell (ZLit 1259208) 8 (ZLit 0)
-  ; MCell (ZLit 1259216) 8 (ZLit 0)
-  ; MCell (ZLit 1259224) 8 (ZLit 18446744069414584320)
-  ; MCell (ZLit 1259232) 8 (ZLit 1)
-  ; MCell (ZLit 1259240) 8 (ZLit 82370)
-  ; MCell (ZLit 1259248) 8 (ZLit 81510)
-  ; MCell (ZLit 1259256) 8 (ZLit 81510)
-  ; MCell (ZLit 1259264) 8 (ZLit 1103823372544)
-  ; MCell (ZLit 1259272) 8 (ZLit 0)
-  ; MCell (ZLit 1259280) 8 (ZLit 121192)
-  ; MCell (ZLit 1259288) 8 (ZLit 72339073309605888)
-  ; MCell (ZLit 1259296) 8 (ZLit 72340172838076673)
-  ; MCell (ZLit 1259304) 8 (ZLit 16843009)
-  ; MCell (ZLit 1259312) 8 (ZLit 1103806595073)
-  ; MCell (ZLit 1259320) 8 (ZLit 101176)
-  ; MCell (ZLit 1259328) 8 (ZLit 281474976710912)
-  ; MCell (ZLit 1259536) 8 (ZLit 347080)
-  ; MCell (ZLit 1259576) 8 (ZLit 1)
-  ; MCell (ZLit 1259600) 8 (ZLit 367176)
-  ; MCell (ZLit 1259608) 8 (ZLit 366944)
-  ; MCell (ZLit 1259616) 8 (ZLit 457308)
-  ; MCell (ZLit 1259656) 1 (ZLit 1)
-  ; MCell (ZLit 1259928) 1 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizerL5AllocE) 8 (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 65536))
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizerL5AllocE_p8) 8 (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 20080))
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizerL24low_level_alloc_callbackE) 8 (ZLit
+    Symbols.AsanUbsan.s__ZN6__asanL18OnLowLevelAllocateEmm)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizerL25allocator_may_return_nullE) 1 (ZLit 1)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer17sealed_init_frameE) 8 (ZAdd (ZAdd (ZMul (ZLit 32768) (ZV 0)) (ZAdd
+    (ZMul (ZLit 16) (ZV 6)) (ZMul (ZLit 4096) (ZV 10)))) (ZLit (-160)))
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer17current_verbosityE) 4 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer14PageSizeCachedE) 8 (ZLit 4096)
+  ; MCell (ZLit Symbols.AsanUbsan.Sec.s_bss_p951e0) 1 (ZLit 0)
+  ; MZeroC (ZLit Symbols.AsanUbsan.Sec.s_bss_p951e1) 3
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE) 8 (ZLit 1)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE_p8) 8 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE_p10) 8 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE_p18) 8 (ZLit
+    Symbols.AsanUbsan.Sec.s_rodata_p3b86)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE_p20) 8 (ZLit 128849084416)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE_p28) 8 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE_p30) 8 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE_p38) 8 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE_p40) 8 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE_p48) 8 (ZLit 1103823372545)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE_p50) 8 (ZLit 4294967296)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE_p58) 8 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE_p60) 8 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE_p68) 8 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE_p70) 8 (ZLit 65537)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE_p78) 8 (ZLit 18446744073709551615)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE_p80) 8 (ZLit
+    Symbols.AsanUbsan.Sec.s_rodata_p1527)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE_p88) 8 (ZLit 256)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE_p90) 8 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE_p98) 8 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE_pa0) 8 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE_pa8) 8 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE_pb0) 8 (ZLit 18446744069414584320)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE_pb8) 8 (ZLit 1)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE_pc0) 8 (ZLit
+    Symbols.AsanUbsan.Sec.s_rodata_p3ee2)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE_pc8) 8 (ZLit
+    Symbols.AsanUbsan.Sec.s_rodata_p3b86)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE_pd0) 8 (ZLit
+    Symbols.AsanUbsan.Sec.s_rodata_p3b86)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE_pd8) 8 (ZLit 1103823372544)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE_pe0) 8 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE_pe8) 8 (ZLit 121192)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE_pf0) 8 (ZLit 72339073309605888)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE_pf8) 8 (ZLit 72340172838076673)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE_p100) 8 (ZLit 16843009)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE_p108) 8 (ZLit 1103806595073)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE_p110) 8 (ZLit
+    Symbols.AsanUbsan.Sec.s_rodata_p8858)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE_p118) 8 (ZLit 281474976710912)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizerL23PrintfAndReportCallbackE) 8 (ZLit
+    Symbols.AsanUbsan.s__ZN6__asan26AppendToErrorMessageBufferEPKc)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizerL19number_of_live_dtlsE) 8 (ZLit 1)
+  ; MCell (ZLit 1259600) 8 (ZLit Symbols.AsanUbsan.s__ZN6__asanL11CheckUnwindEv)
+  ; MCell (ZLit 1259608) 8 (ZLit Symbols.AsanUbsan.s__ZN6__asanL7AsanDieEv)
+  ; MCell (ZLit 1259616) 8 (ZLit Symbols.AsanUbsan.s___sanitizer_cov_dump)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizerL14main_tls_modidE) 1 (ZLit 1)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZZN11__sanitizer18InitializeCoverageEbPKcE16coverage_enabled) 1 (ZLit 0)
   ; MCell (ZLit 1522128) 8 (ZLit 8388608)
   ; MCell (ZLit 1522136) 8 (ZMul (ZLit 4096) (ZV 454))
   ; MCell (ZLit 1522148) 1 (ZLit 0)
@@ -197,31 +223,32 @@ Definition both_mem_facts_r30 : list mfact := [
   ; MCell (ZLit 5781984) 1 (ZLit 0)
   ; MZeroC (ZLit 5781985) 3
   ; MCell (ZLit 5781992) 8 (ZMul (ZLit 4096) (ZV 453))
-  ; MCell (ZLit 6045376) 1 (ZLit 0)
-  ; MCell (ZLit 6045380) 4 (ZLit 0)
-  ; MCell (ZLit 6045384) 8 (ZLit 72340172821233664)
-  ; MCell (ZLit 6045392) 4 (ZLit 257)
-  ; MCell (ZLit 6045396) 2 (ZLit 0)
-  ; MCell (ZLit 6045398) 1 (ZLit 0)
-  ; MCell (ZLit 6045400) 4 (ZLit 1)
-  ; MCell (ZLit 6045408) 8 (ZLit 81510)
-  ; MCell (ZLit 6045416) 4 (ZLit 1)
-  ; MCell (ZLit 6045824) 8 (ZLit 6045888)
-  ; MCell (ZLit 6045888) 8 (ZLit 646416)
-  ; MCell (ZLit 6045896) 4 (ZLit 38)
-  ; MCell (ZLit 6045904) 8 (ZLit 0)
-  ; MCell (ZLit 6045912) 8 (ZLit 0)
-  ; MCell (ZLit 6045920) 8 (ZLit 0)
-  ; MZeroC (ZLit 6045928) 38
-  ; MCell (ZLit 6045992) 1 (ZLit 1)
-  ; MCell (ZLit 6046000) 1 (ZLit 0)
-  ; MCell (ZLit 6046001) 1 (ZLit 1)
-  ; MCell (ZLit 6046002) 2 (ZLit 0)
-  ; MCell (ZLit 6046008) 2 (ZLit 0)
-  ; MCell (ZLit 6046016) 8 (ZLit 81510)
-  ; MCell (ZLit 6046024) 2 (ZLit 0)
-  ; MCell (ZLit 6113728) 8 (ZAdd (ZAdd (ZMul (ZLit 32768) (ZV 0)) (ZAdd (ZMul (ZLit 8) (ZV 1)) (ZAdd (ZMul (ZLit 16) (ZV 6)) (ZMul (ZLit 4096) (ZV 10))))) (ZLit 16))
-  ; MCell (ZLit 6245032) 8 (ZLit 623424)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__lsan10lsan_flagsE) 1 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__lsan10lsan_flagsE_p4) 4 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__lsan10lsan_flagsE_p8) 8 (ZLit 72340172821233664)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__lsan10lsan_flagsE_p10) 4 (ZLit 257)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__lsan10lsan_flagsE_p14) 2 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__lsan10lsan_flagsE_p16) 1 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__lsan10lsan_flagsE_p18) 4 (ZLit 1)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__lsan10lsan_flagsE_p20) 8 (ZLit Symbols.AsanUbsan.Sec.s_rodata_p3b86)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN6__lsan10lsan_flagsE_p28) 4 (ZLit 1)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZL15suppression_ctx) 8 (ZLit Symbols.AsanUbsan.Sec.s_bss_p525c80)
+  ; MCell (ZLit Symbols.AsanUbsan.Sec.s_bss_p525c80) 8 (ZLit Symbols.AsanUbsan.s__ZL17kSuppressionTypes)
+  ; MCell (ZLit Symbols.AsanUbsan.Sec.s_bss_p525c88) 4 (ZLit 38)
+  ; MCell (ZLit Symbols.AsanUbsan.Sec.s_bss_p525c90) 8 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.Sec.s_bss_p525c98) 8 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.Sec.s_bss_p525ca0) 8 (ZLit 0)
+  ; MZeroC (ZLit Symbols.AsanUbsan.Sec.s_bss_p525ca8) 38
+  ; MCell (ZLit Symbols.AsanUbsan.Sec.s_bss_p525ce8) 1 (ZLit 1)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZL13ubsan_init_mu) 1 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.Sec.s_bss_p525cf1) 1 (ZLit 1)
+  ; MCell (ZLit Symbols.AsanUbsan.Sec.s_bss_p525cf2) 2 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN7__ubsan11ubsan_flagsE) 2 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN7__ubsan11ubsan_flagsE_p8) 8 (ZLit Symbols.AsanUbsan.Sec.s_rodata_p3b86)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN7__ubsan11ubsan_flagsE_p10) 2 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.s____environ) 8 (ZAdd (ZAdd (ZMul (ZLit 32768) (ZV 0)) (ZAdd (ZMul (ZLit 8) (ZV 1))
+    (ZAdd (ZMul (ZLit 16) (ZV 6)) (ZMul (ZLit 4096) (ZV 10))))) (ZLit 16))
+  ; MCell (ZLit 6245032) 8 (ZLit Symbols.AsanUbsan.Sec.s_tbss)
   ; MCell (ZLit 6245040) 8 (ZLit 0)
   ; MCell (ZLit 6245048) 8 (ZLit 24)
   ; MCell (ZLit 6245056) 8 (ZLit 8)
@@ -233,112 +260,124 @@ Definition both_mem_facts_r30 : list mfact := [
   ; MCell (ZLit 6113768) 4 (ZV 44)
   ; MCell (ZLit 6113776) 4 (ZLit 2)
   ; MCell (ZLit 6113786) 1 (ZLit 1)
-  ; MCell (ZLit 6113848) 8 (ZLit 6250040)
+  ; MCell (ZLit 6113848) 8 (ZLit Symbols.AsanUbsan.s___pthread_tsd_main)
   ; MCell (ZLit 6113856) 8 (ZLit 6113856)
-  ; MCell (ZLit 6113888) 8 (ZLit 6245720)
+  ; MCell (ZLit 6113888) 8 (ZLit Symbols.AsanUbsan.s___libc_p38)
   ; MCell (ZLit 6113920) 8 (ZV 45)
   ; MCell (ZLit 6113928) 8 (ZLit 6113968)
   ; MCell (ZLit 6113936) 8 (ZMul (ZLit 4096) (ZV 377))
   ; MCell (ZLit 6113944) 8 (ZMul (ZLit 4096) (ZV 310))
   ; MCell (ZLit 6113968) 8 (ZLit 1)
   ; MCell (ZLit 6113976) 8 (ZLit 6115984)
-  ; MRo (ZLit 6245072) 8 (ZV 45)
-  ; MWr (ZLit 6245080) 9512
+  ; MRo (ZLit Symbols.AsanUbsan.s___stack_chk_guard) 8 (ZV 45)
+  ; MWr (ZLit Symbols.AsanUbsan.s___abort_lock) 9512
   ; MCell (ZLit 6245096) 4 (ZLit 1)
   ; MCell (ZLit 6245104) 8 (ZLit 6245112)
-  ; MCell (ZLit 6245120) 8 (ZLit 562080)
-  ; MCell (ZLit 6245376) 8 (ZLit 457308)
-  ; MCell (ZLit 6245656) 8 (ZAdd (ZAdd (ZMul (ZLit 32768) (ZV 0)) (ZAdd (ZMul (ZLit 8) (ZV 1)) (ZAdd (ZMul (ZLit 8) (ZV 2)) (ZAdd (ZMul (ZLit 16) (ZV 6)) (ZMul (ZLit 4096) (ZV 10)))))) (ZLit 184))
-  ; MCell (ZLit 6245664) 1 (ZLit 1)
-  ; MCell (ZLit 6245672) 8 (ZAdd (ZAdd (ZMul (ZLit 32768) (ZV 0)) (ZAdd (ZMul (ZLit 8) (ZV 1)) (ZAdd (ZMul (ZLit 8) (ZV 2)) (ZAdd (ZMul (ZLit 16) (ZV 6)) (ZMul (ZLit 4096) (ZV 10)))))) (ZLit 24))
-  ; MCell (ZLit 6245680) 8 (ZLit 6245024)
-  ; MCell (ZLit 6245688) 8 (ZLit 248)
-  ; MCell (ZLit 6245696) 8 (ZLit 8)
-  ; MCell (ZLit 6245704) 8 (ZLit 1)
-  ; MCell (ZLit 6245712) 8 (ZLit 4096)
-  ; MCell (ZLit 6245768) 8 (ZV 9)
-  ; MCell (ZLit 6245800) 4 (ZLit 1)
-  ; MCell (ZLit 6245804) 4 (ZLit 1)
-  ; MCell (ZLit 6245824) 8 (ZLit 97)
-  ; MCell (ZLit 6245832) 8 (ZLit 0)
-  ; MCell (ZLit 6246272) 8 (ZLit 10)
-  ; MCell (ZLit 6246376) 8 (ZLit 2)
-  ; MCell (ZLit 6246408) 8 (ZLit 2)
-  ; MCell (ZLit 6246440) 8 (ZLit 2)
-  ; MCell (ZLit 6246704) 1 (ZLit 1)
-  ; MCell (ZLit 6248952) 8 (ZLit 346564)
-  ; MCell (ZLit 6249976) 4 (ZLit 0)
-  ; MCell (ZLit 6249984) 4 (ZLit 0)
-  ; MCell (ZLit 6250040) 8 (ZMul (ZLit 4096) (ZV 228))
-  ; MCell (ZLit 636792) 8 (ZLit 8)
-  ; MCell (ZLit 636800) 8 (ZLit 131571)
-  ; MCell (ZLit 636816) 4 (ZLit 2)
+  ; MCell (ZLit 6245120) 8 (ZLit Symbols.AsanUbsan.s_call)
+  ; MCell (ZLit Symbols.AsanUbsan.Sec.s_bss_p5567c0) 8 (ZLit Symbols.AsanUbsan.s___sanitizer_cov_dump)
+  ; MCell (ZLit Symbols.AsanUbsan.s___progname_full) 8 (ZAdd (ZAdd (ZMul (ZLit 32768) (ZV 0)) (ZAdd (ZMul (ZLit 8) (ZV
+    1)) (ZAdd (ZMul (ZLit 8) (ZV 2)) (ZAdd (ZMul (ZLit 16) (ZV 6)) (ZMul (ZLit 4096) (ZV 10)))))) (ZLit 184))
+  ; MCell (ZLit Symbols.AsanUbsan.s___libc) 1 (ZLit 1)
+  ; MCell (ZLit Symbols.AsanUbsan.s___libc_p8) 8 (ZAdd (ZAdd (ZMul (ZLit 32768) (ZV 0)) (ZAdd (ZMul (ZLit 8) (ZV 1))
+    (ZAdd (ZMul (ZLit 8) (ZV 2)) (ZAdd (ZMul (ZLit 16) (ZV 6)) (ZMul (ZLit 4096) (ZV 10)))))) (ZLit 24))
+  ; MCell (ZLit Symbols.AsanUbsan.s___libc_p10) 8 (ZLit 6245024)
+  ; MCell (ZLit Symbols.AsanUbsan.s___libc_p18) 8 (ZLit 248)
+  ; MCell (ZLit Symbols.AsanUbsan.s___libc_p20) 8 (ZLit 8)
+  ; MCell (ZLit Symbols.AsanUbsan.s___libc_p28) 8 (ZLit 1)
+  ; MCell (ZLit Symbols.AsanUbsan.s___libc_p30) 8 (ZLit 4096)
+  ; MCell (ZLit Symbols.AsanUbsan.s___hwcap) 8 (ZV 9)
+  ; MCell (ZLit Symbols.AsanUbsan.s___malloc_context_p8) 4 (ZLit 1)
+  ; MCell (ZLit Symbols.AsanUbsan.s___malloc_context_pc) 4 (ZLit 1)
+  ; MCell (ZLit Symbols.AsanUbsan.s___malloc_context_p20) 8 (ZLit 97)
+  ; MCell (ZLit Symbols.AsanUbsan.s___malloc_context_p28) 8 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.s___malloc_context_p1e0) 8 (ZLit 10)
+  ; MCell (ZLit Symbols.AsanUbsan.s___malloc_context_p248) 8 (ZLit 2)
+  ; MCell (ZLit Symbols.AsanUbsan.s___malloc_context_p268) 8 (ZLit 2)
+  ; MCell (ZLit Symbols.AsanUbsan.s___malloc_context_p288) 8 (ZLit 2)
+  ; MCell (ZLit Symbols.AsanUbsan.s___malloc_context_p390) 1 (ZLit 1)
+  ; MCell (ZLit Symbols.AsanUbsan.s_keys) 8 (ZLit Symbols.AsanUbsan.s__ZN6__asan15PlatformTSDDtorEPv)
+  ; MCell (ZLit Symbols.AsanUbsan.s_next_key) 4 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.Sec.s_bss_p5579c0) 4 (ZLit 0)
+  ; MCell (ZLit Symbols.AsanUbsan.s___pthread_tsd_main) 8 (ZMul (ZLit 4096) (ZV 228))
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizerL29low_level_alloc_min_alignmentE) 8 (ZLit 8)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer17SanitizerToolNameE) 8 (ZLit Symbols.AsanUbsan.Sec.s_rodata_pff13)
+  ; MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizer11report_fileE_p8) 4 (ZLit 2)
   ; MWr (ZLit 626688) 5618384
-  ; MImg 648265 648344
-  ; MImg 648368 648376
-  ; MImg 648388 648392
-  ; MImg 648401 648408
-  ; MImg 648448 649024
-  ; MImg 649028 649136
-  ; MImg 649160 649224
-  ; MImg 649226 651960
-  ; MImg 651973 652024
-  ; MImg 652045 652048
-  ; MImg 652065 652068
-  ; MImg 652085 652088
-  ; MImg 652115 652116
-  ; MImg 652121 652124
-  ; MImg 652140 652144
-  ; MImg 652145 652152
-  ; MImg 652184 652208
-  ; MImg 652216 652280
-  ; MImg 657064 660280
+  ; MImg Symbols.AsanUbsan.Sec.s_bss_p9 Symbols.AsanUbsan.s__ZN6__asanL8instanceE
+  ; MImg Symbols.AsanUbsan.s__ZN6__asanL8instanceE_p18 Symbols.AsanUbsan.s__ZN6__asanL8instanceE_p20
+  ; MImg Symbols.AsanUbsan.s__ZN6__asanL8instanceE_p2c Symbols.AsanUbsan.s__ZN6__asanL8instanceE_p30
+  ; MImg Symbols.AsanUbsan.s__ZN6__asanL8instanceE_p39 Symbols.AsanUbsan.s__ZN6__asanL8instanceE_p40
+  ; MImg Symbols.AsanUbsan.s__ZN6__asanL8instanceE_p68 Symbols.AsanUbsan.s__ZN6__asanL8instanceE_p2a8
+  ; MImg Symbols.AsanUbsan.s__ZN6__asanL8instanceE_p2ac Symbols.AsanUbsan.s__ZN6__asanL8instanceE_p318
+  ; MImg Symbols.AsanUbsan.s__ZN6__asanL8instanceE_p330 Symbols.AsanUbsan.s__ZN6__asanL8instanceE_p370
+  ; MImg Symbols.AsanUbsan.s__ZN6__asanL8instanceE_p372 Symbols.AsanUbsan.s__ZN6__asanL8instanceE_pe20
+  ; MImg Symbols.AsanUbsan.s__ZN6__asanL8instanceE_pe2d Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE
+  ; MImg Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE_p15
+    Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE_p18
+  ; MImg Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE_p29
+    Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE_p2c
+  ; MImg Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE_p3d
+    Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE_p40
+  ; MImg Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE_p5b
+    Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE_p5c
+  ; MImg Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE_p61
+    Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE_p64
+  ; MImg Symbols.AsanUbsan.s__ZN6__asan28asan_flags_dont_use_directlyE_p74 Symbols.AsanUbsan.s_allow_after_dynamic_init
+  ; MImg Symbols.AsanUbsan.Sec.s_bss_pf31 Symbols.AsanUbsan.Sec.s_bss_pf38
+  ; MImg Symbols.AsanUbsan.Sec.s_bss_pf58 Symbols.AsanUbsan.Sec.s_bss_pf70
+  ; MImg Symbols.AsanUbsan.Sec.s_bss_pf78 Symbols.AsanUbsan.s__ZL11ioctl_table
+  ; MImg Symbols.AsanUbsan.s__ZL11ioctl_table_p12b0 Symbols.AsanUbsan.s__ZL17ioctl_initialized
   ; MImg 660283 660284
-  ; MImg 660304 660312
-  ; MImg 660317 660320
-  ; MImg 660321 660324
-  ; MImg 660328 662264
-  ; MImg 662276 665560
-  ; MImg 665564 665568
-  ; MImg 665576 665592
-  ; MImg 665593 665596
-  ; MImg 665600 665712
-  ; MImg 665728 666432
+  ; MImg 660304 Symbols.AsanUbsan.s___asan_rt_version
+  ; MImg 660317 Symbols.AsanUbsan.s__ZN6__asanL14tsd_key_initedE
+  ; MImg 660321 Symbols.AsanUbsan.s__ZN6__asanL7tsd_keyE
+  ; MImg Symbols.AsanUbsan.s__ZN6__asanL20error_message_bufferE Symbols.AsanUbsan.s___asan_shadow_memory_dynamic_address
+  ; MImg Symbols.AsanUbsan.Sec.s_bss_p36c4 Symbols.AsanUbsan.s__ZN6__asanL11asan_initedE
+  ; MImg Symbols.AsanUbsan.Sec.s_bss_p439c Symbols.AsanUbsan.s__ZN6__asan11kHighMemEndE
+  ; MImg Symbols.AsanUbsan.s__ZN6__asan10kMidMemBegE Symbols.AsanUbsan.s__ZN6__asanL22sealed_shadow_reservedE
+  ; MImg Symbols.AsanUbsan.Sec.s_bss_p43b9 Symbols.AsanUbsan.s__ZN6__asanL19malloc_context_sizeE
+  ; MImg Symbols.AsanUbsan.Sec.s_bss_p43c0 Symbols.AsanUbsan.s__ZN6__asanL20unknown_thread_statsE_p48
+  ; MImg Symbols.AsanUbsan.s__ZN6__asanL20unknown_thread_statsE_p58 Symbols.AsanUbsan.s__ZN6__asanL15suppression_ctxE
   ; MImg 666440 666496
   ; MImg 666508 666512
   ; MImg 666541 666600
-  ; MImg 666601 666608
+  ; MImg 666601 Symbols.AsanUbsan.s__ZZN6__asanL11InitThreadsEvE11initialized
   ; MImg 666609 666616
   ; MImg 666640 666648
   ; MImg 666732 666736
-  ; MImg 666876 1195336
-  ; MImg 1195360 1195361
-  ; MImg 1195362 1250704
-  ; MImg 1250716 1250720
-  ; MImg 1250728 1250752
-  ; MImg 1254847 1254848
-  ; MImg 1258943 1259040
-  ; MImg 1259044 1259048
-  ; MImg 1259336 1259536
-  ; MImg 1259544 1259576
-  ; MImg 1259584 1259600
-  ; MImg 1259624 1259656
-  ; MImg 1259657 1259928
-  ; MImg 1259929 1522120
+  ; MImg 666876 Symbols.AsanUbsan.s__ZN11__sanitizerL5AllocE
+  ; MImg Symbols.AsanUbsan.s__ZN11__sanitizerL23allocator_out_of_memoryE
+    Symbols.AsanUbsan.s__ZN11__sanitizerL25allocator_may_return_nullE
+  ; MImg Symbols.AsanUbsan.s__ZN11__sanitizerL18rss_limit_exceededE
+    Symbols.AsanUbsan.s__ZN11__sanitizer17sealed_init_frameE
+  ; MImg Symbols.AsanUbsan.Sec.s_bss_p9315c Symbols.AsanUbsan.s__ZN11__sanitizer14PageSizeCachedE
+  ; MImg Symbols.AsanUbsan.s__ZN11__sanitizer23stoptheworld_tracer_pidE
+    Symbols.AsanUbsan.s__ZN11__sanitizerL22process_name_cache_strE
+  ; MImg Symbols.AsanUbsan.s__ZN11__sanitizerL22process_name_cache_strE_pfff
+    Symbols.AsanUbsan.s__ZN11__sanitizerL21binary_name_cache_strE
+  ; MImg Symbols.AsanUbsan.s__ZN11__sanitizerL21binary_name_cache_strE_pfff Symbols.AsanUbsan.Sec.s_bss_p951e0
+  ; MImg Symbols.AsanUbsan.Sec.s_bss_p951e4 Symbols.AsanUbsan.s__ZN11__sanitizer21common_flags_dont_useE
+  ; MImg Symbols.AsanUbsan.s__ZN11__sanitizer13unknown_flagsE
+    Symbols.AsanUbsan.s__ZN11__sanitizerL23PrintfAndReportCallbackE
+  ; MImg Symbols.AsanUbsan.s__ZN11__sanitizerL10cache_lockE Symbols.AsanUbsan.s__ZN11__sanitizerL19number_of_live_dtlsE
+  ; MImg Symbols.AsanUbsan.s__ZZN11__sanitizer11CheckFailedEPKciS1_yyE9first_tid 1259600
+  ; MImg 1259624 Symbols.AsanUbsan.s__ZN11__sanitizerL14main_tls_modidE
+  ; MImg 1259657 Symbols.AsanUbsan.s__ZZN11__sanitizer18InitializeCoverageEbPKcE16coverage_enabled
+  ; MImg 1259929 Symbols.AsanUbsan.s__ZN11__sanitizerL10stackStoreE
   ; MImg 5781980 5781984
   ; MImg 5781988 5781992
-  ; MImg 5782000 6045376
-  ; MImg 6045377 6045380
-  ; MImg 6045399 6045400
-  ; MImg 6045404 6045408
-  ; MImg 6045420 6045824
-  ; MImg 6045832 6045888
-  ; MImg 6045900 6045904
-  ; MImg 6045966 6045992
-  ; MImg 6045993 6046000
-  ; MImg 6046004 6046008
-  ; MImg 6046010 6046016
-  ; MImg 6046026 6113728
+  ; MImg 5782000 Symbols.AsanUbsan.s__ZN6__lsan10lsan_flagsE
+  ; MImg Symbols.AsanUbsan.s__ZN6__lsan10lsan_flagsE_p1 Symbols.AsanUbsan.s__ZN6__lsan10lsan_flagsE_p4
+  ; MImg Symbols.AsanUbsan.s__ZN6__lsan10lsan_flagsE_p17 Symbols.AsanUbsan.s__ZN6__lsan10lsan_flagsE_p18
+  ; MImg Symbols.AsanUbsan.s__ZN6__lsan10lsan_flagsE_p1c Symbols.AsanUbsan.s__ZN6__lsan10lsan_flagsE_p20
+  ; MImg Symbols.AsanUbsan.s__ZN6__lsan10lsan_flagsE_p2c Symbols.AsanUbsan.s__ZL15suppression_ctx
+  ; MImg Symbols.AsanUbsan.Sec.s_bss_p525c48 Symbols.AsanUbsan.Sec.s_bss_p525c80
+  ; MImg Symbols.AsanUbsan.Sec.s_bss_p525c8c Symbols.AsanUbsan.Sec.s_bss_p525c90
+  ; MImg Symbols.AsanUbsan.Sec.s_bss_p525cce Symbols.AsanUbsan.Sec.s_bss_p525ce8
+  ; MImg Symbols.AsanUbsan.Sec.s_bss_p525ce9 Symbols.AsanUbsan.s__ZL13ubsan_init_mu
+  ; MImg Symbols.AsanUbsan.Sec.s_bss_p525cf4 Symbols.AsanUbsan.s__ZN7__ubsan11ubsan_flagsE
+  ; MImg Symbols.AsanUbsan.s__ZN7__ubsan11ubsan_flagsE_p2 Symbols.AsanUbsan.s__ZN7__ubsan11ubsan_flagsE_p8
+  ; MImg Symbols.AsanUbsan.s__ZN7__ubsan11ubsan_flagsE_p12 Symbols.AsanUbsan.s____environ
   ; MImg 6113772 6113776
   ; MImg 6113780 6113786
   ; MImg 6113787 6113848
@@ -346,34 +385,34 @@ Definition both_mem_facts_r30 : list mfact := [
   ; MImg 6113896 6113920
   ; MImg 6113952 6113968
   ; MImg 6113984 6245032
-  ; MImg 6245080 6245096
+  ; MImg Symbols.AsanUbsan.s___abort_lock 6245096
   ; MImg 6245100 6245104
   ; MImg 6245112 6245120
-  ; MImg 6245128 6245376
-  ; MImg 6245384 6245648
-  ; MImg 6245665 6245672
-  ; MImg 6245720 6245768
-  ; MImg 6245776 6245792
-  ; MImg 6245808 6245816
-  ; MImg 6245872 6245888
-  ; MImg 6245896 6245992
-  ; MImg 6246000 6246024
-  ; MImg 6246032 6246056
-  ; MImg 6246064 6246272
-  ; MImg 6246280 6246376
-  ; MImg 6246384 6246408
-  ; MImg 6246416 6246440
-  ; MImg 6246448 6246704
-  ; MImg 6246705 6246712
-  ; MImg 6246720 6248936
-  ; MImg 6248944 6248952
-  ; MImg 6248960 6249976
-  ; MImg 6249980 6249984
-  ; MImg 6249988 6250040
-  ; MImg 6250048 6254592
-  ; MImg 636808 636816
-  ; MImg 636820 648256
-  ; MImg 65536 636792
+  ; MImg 6245128 Symbols.AsanUbsan.Sec.s_bss_p5567c0
+  ; MImg Symbols.AsanUbsan.Sec.s_bss_p5567c8 Symbols.AsanUbsan.s___progname
+  ; MImg Symbols.AsanUbsan.s___libc_p1 Symbols.AsanUbsan.s___libc_p8
+  ; MImg Symbols.AsanUbsan.s___libc_p38 Symbols.AsanUbsan.s___hwcap
+  ; MImg Symbols.AsanUbsan.s_freebuf_queue Symbols.AsanUbsan.s___malloc_context
+  ; MImg Symbols.AsanUbsan.s___malloc_context_p10 Symbols.AsanUbsan.s___malloc_context_p18
+  ; MImg Symbols.AsanUbsan.s___malloc_context_p50 Symbols.AsanUbsan.s___malloc_context_p60
+  ; MImg Symbols.AsanUbsan.s___malloc_context_p68 Symbols.AsanUbsan.s___malloc_context_pc8
+  ; MImg Symbols.AsanUbsan.s___malloc_context_pd0 Symbols.AsanUbsan.s___malloc_context_pe8
+  ; MImg Symbols.AsanUbsan.s___malloc_context_pf0 Symbols.AsanUbsan.s___malloc_context_p108
+  ; MImg Symbols.AsanUbsan.s___malloc_context_p110 Symbols.AsanUbsan.s___malloc_context_p1e0
+  ; MImg Symbols.AsanUbsan.s___malloc_context_p1e8 Symbols.AsanUbsan.s___malloc_context_p248
+  ; MImg Symbols.AsanUbsan.s___malloc_context_p250 Symbols.AsanUbsan.s___malloc_context_p268
+  ; MImg Symbols.AsanUbsan.s___malloc_context_p270 Symbols.AsanUbsan.s___malloc_context_p288
+  ; MImg Symbols.AsanUbsan.s___malloc_context_p290 Symbols.AsanUbsan.s___malloc_context_p390
+  ; MImg Symbols.AsanUbsan.s___malloc_context_p391 Symbols.AsanUbsan.s___malloc_context_p398
+  ; MImg Symbols.AsanUbsan.s___malloc_replaced Symbols.AsanUbsan.Sec.s_bss_p5575a8
+  ; MImg Symbols.AsanUbsan.s_tl_lock_count Symbols.AsanUbsan.s_keys
+  ; MImg Symbols.AsanUbsan.s_keys_p8 Symbols.AsanUbsan.s_next_key
+  ; MImg Symbols.AsanUbsan.Sec.s_bss_p5579bc Symbols.AsanUbsan.Sec.s_bss_p5579c0
+  ; MImg Symbols.AsanUbsan.Sec.s_bss_p5579c4 Symbols.AsanUbsan.s___pthread_tsd_main
+  ; MImg Symbols.AsanUbsan.s___pthread_tsd_main_p8 6254592
+  ; MImg Symbols.AsanUbsan.s__ZN11__sanitizer11report_fileE Symbols.AsanUbsan.s__ZN11__sanitizer11report_fileE_p8
+  ; MImg Symbols.AsanUbsan.s__ZN11__sanitizer11report_fileE_pc Symbols.AsanUbsan.s____asan_globals_registered
+  ; MImg 65536 Symbols.AsanUbsan.s__ZN11__sanitizerL29low_level_alloc_min_alignmentE
   ; MWr (ZLit 2147459072) 773632
   ; MZero (ZLit 2147459072) 8613
   ; MCell (ZLit 2147467685) 1 (ZLit 5)
@@ -444,7 +483,7 @@ Definition both_mem_facts_r30 : list mfact := [
   ; MCell (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 19880)) 8 (ZMul (ZLit 4096) (ZV 471))
   ; MCell (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 19888)) 8 (ZLit 4096)
   ; MCell (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 19896)) 8 (ZLit 1)
-  ; MCell (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 19904)) 8 (ZLit 647552)
+  ; MCell (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 19904)) 8 (ZLit Symbols.AsanUbsan.Sec.s_asan_globals)
   ; MCell (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 19912)) 8 (ZLit 0)
   ; MCell (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 19920)) 8 (ZLit 647616)
   ; MCell (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 19928)) 8 (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 19904))
@@ -458,13 +497,13 @@ Definition both_mem_facts_r30 : list mfact := [
   ; MCell (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 19992)) 8 (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 19968))
   ; MCell (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 20000)) 8 (ZLit 647936)
   ; MCell (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 20008)) 8 (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 19984))
-  ; MCell (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 20016)) 8 (ZLit 648000)
+  ; MCell (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 20016)) 8 (ZLit Symbols.AsanUbsan.Sec.s_asan_globals_p1c0)
   ; MCell (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 20024)) 8 (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 20000))
-  ; MCell (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 20032)) 8 (ZLit 648064)
+  ; MCell (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 20032)) 8 (ZLit Symbols.AsanUbsan.Sec.s_asan_globals_p200)
   ; MCell (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 20040)) 8 (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 20016))
-  ; MCell (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 20048)) 8 (ZLit 648128)
+  ; MCell (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 20048)) 8 (ZLit Symbols.AsanUbsan.Sec.s_asan_globals_p240)
   ; MCell (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 20056)) 8 (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 20032))
-  ; MCell (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 20064)) 8 (ZLit 648192)
+  ; MCell (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 20064)) 8 (ZLit Symbols.AsanUbsan.Sec.s_asan_globals_p280)
   ; MCell (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 20072)) 8 (ZAdd (ZMul (ZLit 4096) (ZV 78)) (ZLit 20048))
   ; MWr (ZAdd (ZMul (ZLit 512) (ZV 78)) (ZLit 2147450880)) 8192
   ; MWr (ZMul (ZLit 4096) (ZV 207)) 3727360
@@ -490,7 +529,7 @@ Definition both_mem_facts_r30 : list mfact := [
   ; MZero (ZAdd (ZMul (ZLit 4096) (ZV 227)) (ZLit 3169)) 927
   ; MWr (ZAdd (ZMul (ZLit 512) (ZV 227)) (ZLit 2147450880)) 512
   ; MWr (ZMul (ZLit 4096) (ZV 228)) 65536
-  ; MCell (ZMul (ZLit 4096) (ZV 228)) 8 (ZLit 627712)
+  ; MCell (ZMul (ZLit 4096) (ZV 228)) 8 (ZLit Symbols.AsanUbsan.Sec.s_data_rel_ro_p88)
   ; MCell (ZAdd (ZMul (ZLit 4096) (ZV 228)) (ZLit 8)) 4 (ZLit 0)
   ; MZeroC (ZAdd (ZMul (ZLit 4096) (ZV 228)) (ZLit 12)) 4
   ; MCell (ZAdd (ZMul (ZLit 4096) (ZV 228)) (ZLit 16)) 8 (ZLit 0)
@@ -542,13 +581,13 @@ Definition both_mem_facts_r30 : list mfact := [
   ; MWr (ZAdd (ZMul (ZLit 512) (ZV 453)) (ZLit 2147450880)) 131072
   ; MZero (ZAdd (ZMul (ZLit 512) (ZV 453)) (ZLit 2147450880)) 131072
   ; MWr (ZMul (ZLit 4096) (ZV 454)) 8388608
-  ; MCell (ZAdd (ZMul (ZLit 4096) (ZV 454)) (ZLit 8)) 8 (ZLit 258780)
+  ; MCell (ZAdd (ZMul (ZLit 4096) (ZV 454)) (ZLit 8)) 8 (ZLit Symbols.AsanUbsan.s___asan_register_globals_pd0)
   ; MWr (ZAdd (ZMul (ZLit 512) (ZV 454)) (ZLit 2147450880)) 1048576
   ; MZero (ZAdd (ZMul (ZLit 512) (ZV 454)) (ZLit 2147450880)) 1048576
   ; MWr (ZMul (ZLit 4096) (ZV 471)) 4096
   ; MCell (ZMul (ZLit 4096) (ZV 471)) 8 (ZLit 12297829379609722881)
-  ; MCell (ZAdd (ZMul (ZLit 4096) (ZV 471)) (ZLit 8)) 8 (ZLit 647552)
-  ; MCell (ZAdd (ZMul (ZLit 4096) (ZV 471)) (ZLit 16)) 8 (ZLit 648192)
+  ; MCell (ZAdd (ZMul (ZLit 4096) (ZV 471)) (ZLit 8)) 8 (ZLit Symbols.AsanUbsan.Sec.s_asan_globals)
+  ; MCell (ZAdd (ZMul (ZLit 4096) (ZV 471)) (ZLit 16)) 8 (ZLit Symbols.AsanUbsan.Sec.s_asan_globals_p280)
   ; MZero (ZAdd (ZMul (ZLit 4096) (ZV 471)) (ZLit 24)) 4072
   ; MWr (ZAdd (ZMul (ZLit 512) (ZV 471)) (ZLit 2147450880)) 512
 ].
@@ -759,19 +798,19 @@ Definition both_pure_facts_r30 : list pfact := [
 ].
 
 Definition both_mem_facts_w1 : list mfact := [
-  MCell (ZLit 1522120) 8 (ZLit 3)
+  MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizerL10stackStoreE) 8 (ZLit 3)
   ; MCell (ZLit 1522144) 4 (ZLit 3)
   ; MCell (ZLit 2624268) 4 (ZLit 1)
   ; MImg 1522152 2624268
   ; MImg 2624272 5781976
   ; MCell (ZAdd (ZMul (ZLit 4096) (ZV 453)) (ZLit 16)) 8 (ZLit 7109469326694151245)
   ; MCell (ZMul (ZLit 4096) (ZV 454)) 8 (ZLit 2)
-  ; MCell (ZAdd (ZMul (ZLit 4096) (ZV 454)) (ZLit 16)) 8 (ZLit 263724)
+  ; MCell (ZAdd (ZMul (ZLit 4096) (ZV 454)) (ZLit 16)) 8 (ZLit Symbols.AsanUbsan.s___asan_register_elf_globals_p38)
   ; MZero (ZAdd (ZMul (ZLit 4096) (ZV 454)) (ZLit 24)) 8388584
 ].
 
 Definition both_mem_facts_w2 : list mfact := [
-  MCell (ZLit 1522120) 8 (ZLit 2)
+  MCell (ZLit Symbols.AsanUbsan.s__ZN11__sanitizerL10stackStoreE) 8 (ZLit 2)
   ; MCell (ZLit 1522144) 4 (ZLit 2)
   ; MCell (ZLit 3772992) 4 (ZLit 1)
   ; MImg 1522152 3772992
@@ -842,66 +881,35 @@ Definition both_ylo_r30 : Z := 23387528589312.
 Definition both_eager : Z := 16515072.
 Definition both_abytes : Z := 2460728320.
 
-Definition both_mem_hints_w1 : list N := [3; 2; 419; 418; 417; 414; 407; 413; 428; 406; 393; 396; 395; 394; 243; 244; 392; 391; 390; 389; 388; 384; 386; 385; 387; 538; 504; 503; 537; 532; 519; 531; 530; 529; 528; 536; 535; 534; 533; 526; 466; 527; 525; 524; 518; 523; 522; 521; 520; 539; 1; 6; 5; 46; 75; 0; 438; 452; 437; 439; 441; 440; 465; 464; 435; 433; 436; 455; 382; 383; 150; 569; 462; 550; 463; 409; 408; 151; 158; 157; 156; 155; 153; 152; 154; 339; 345; 338; 300; 312; 310; 342; 341; 340; 337; 336; 335; 344; 334; 343; 359; 358; 357; 186; 356; 355; 274; 278; 277; 190; 282; 281; 280; 350; 349; 348; 347; 346; 354; 353; 352; 351; 540; 9; 453; 429; 567; 505; 549; 456; 458; 467; 468; 469; 470; 471; 472; 473; 474; 475; 476; 477; 478; 479; 480; 481; 482; 483; 484; 485; 486; 487; 488; 489; 490; 491; 492; 493; 494; 495; 496; 497; 498; 499; 500; 501; 502; 459; 245; 460; 461; 376; 240; 381; 103; 84; 83; 104; 128; 107; 127; 108; 513; 512; 511; 510; 517; 516; 515; 514; 509; 161; 168; 167; 166; 165; 163; 162; 164; 159; 160; 169; 508; 507; 506; 603; 598; 597; 593; 596; 592; 586; 579; 578; 577; 582; 584; 269; 434; 580; 581; 575; 587; 191; 246; 588; 589; 576; 750; 377; 380; 379; 378; 599; 585; 602; 595; 591; 590; 594; 600; 601; 181; 174; 178; 179; 170; 171; 172; 173; 177; 431; 432; 430; 270; 454; 568; 457; 749; 649; 650; 651; 652; 653; 654; 655; 656; 657; 658; 659; 660; 661; 662; 663; 664; 665; 666; 667; 668; 669; 670; 671; 672; 673; 674; 675; 676; 677; 678; 679; 680; 681; 682; 683; 684; 685; 686; 687; 688; 689; 690; 691; 692; 693; 694; 695; 696; 697; 698; 699; 702; 703; 704; 705; 706; 707; 708; 709; 710; 711; 712; 713; 714; 715; 716; 717; 718; 719; 720; 721; 722; 723; 724; 725; 726; 727; 728; 729; 730; 731; 732; 733; 734; 735; 736; 737; 738; 739; 740; 741; 742; 743; 744; 745; 746; 747; 748; 647; 648; 646; 553; 554; 48; 49; 555; 43; 44; 556; 39; 40; 557; 35; 36; 558; 31; 32; 559; 27; 28; 560; 23; 24; 561; 19; 20; 562; 16; 563; 13; 564; 10; 565; 4; 566; 621; 604; 570; 571; 572; 573; 574; 622; 623; 624; 625; 626; 627; 628; 629; 630; 631; 632; 633; 634; 635; 636; 637; 638; 639; 640; 641; 642; 643; 644; 551; 552; 544; 55; 54; 53; 47; 45; 42; 41; 38; 37; 34; 33; 30; 29; 26; 25; 22; 21; 18; 17; 15; 14; 12; 11; 8; 7; 543; 445; 446; 444; 411; 412; 410; 363; 271; 215; 214; 268; 267; 266; 364; 217; 216; 213; 192; 365; 129; 366; 362; 317; 301; 305; 318; 276; 304; 319; 189; 275; 306; 320; 188; 273; 321; 187; 309; 308; 322; 307; 303; 302; 323; 272; 324; 315; 311; 316; 287; 279; 288; 285; 286; 251; 252; 242; 241; 253; 249; 250; 198; 199; 193; 200; 196; 197; 111; 112; 77; 78; 113; 109; 110; 87; 80; 85; 86; 57; 50; 51; 52; 58; 56; 105; 79; 76; 700; 701; 106; 82; 81; 88]%N.
-Lemma both_mem_facts_justified_w1 :
-  forallb (mjustify (s_know (a_ss HS_both2_1)) (var_ranges (s_know (a_ss HS_both2_1))) 65536 6123520) (both_mem_facts_r30_g30 ++ both_mem_facts_w1_g30) = true.
-Proof. apply (mjust_hints_sound _ _ _ _ _ both_mem_hints_w1). vm_cast_no_check (@eq_refl bool true). Qed.
-Definition both_pure_hints_w1 : list N := [605; 613; 614; 615; 619; 620; 606; 616; 617; 618; 607; 583; 546; 448; 423; 415; 400; 368; 326; 290; 255; 228; 131; 131; 202; 137; 137; 136; 135; 135; 134; 133; 115; 90; 60; 132; 132; 416; 608; 609; 610; 611; 612; 220; 219; 443; 421; 398; 221; 361; 222; 314; 223; 284; 224; 248; 226; 195; 142; 146; 148; 144; 218; 542; 447; 449; 450; 426; 404; 374; 332; 298; 264; 238; 211; 125; 101; 73; 422; 424; 425; 403; 373; 331; 297; 263; 237; 210; 124; 100; 72; 399; 401; 402; 372; 330; 296; 262; 236; 209; 123; 99; 71; 367; 369; 370; 371; 329; 295; 261; 235; 208; 122; 98; 70; 325; 327; 328; 294; 260; 234; 207; 121; 97; 69; 289; 291; 292; 293; 259; 233; 206; 120; 96; 68; 254; 256; 257; 258; 232; 205; 119; 95; 67; 227; 229; 230; 231; 201; 203; 204; 118; 94; 66; 141; 140; 140; 139; 139; 138; 114; 116; 117; 93; 65; 89; 91; 92; 64; 59; 61; 62; 63; 545; 547; 548; 451; 427; 405; 375; 333; 299; 265; 239; 212; 126; 102; 74; 442; 420; 397; 360; 313; 283; 247; 225; 194; 143; 147; 149; 145; 541; 130]%N.
-Lemma both_pure_facts_justified_w1 :
-  forallb (pjustify (s_know (a_ss HS_both2_1)) (var_ranges (s_know (a_ss HS_both2_1)))) (both_pure_facts_r30_g30 ++ both_pure_facts_w1_g30) = true.
-Proof. apply (pjust_hints_sound _ _ _ both_pure_hints_w1). vm_cast_no_check (@eq_refl bool true). Qed.
-Lemma both_vis_justified_w1 :
-  vis_match (var_ranges (s_know (a_ss HS_both2_1))) (a_vis HS_both2_1) both_vis_app_g30 = true /\ vis_match (var_ranges (s_know (a_ss HS_both2_1))) (a_ghost HS_both2_1) both_ghost_g30 = true.
-Proof. split; vm_cast_no_check (@eq_refl bool true). Qed.
-Lemma both_ledger_justified_w1 :
-  ledger_xmatch (var_ranges (s_know (a_ss HS_both2_1))) (a_maps HS_both2_1) both_ledger_g30 = true.
-Proof. vm_cast_no_check (@eq_refl bool true). Qed.
-Lemma both_consts_w1 : a_totsz HS_both2_1 = both_totsz_r30_g30 /\ a_ylo HS_both2_1 = both_ylo_r30_g30 /\ a_eager HS_both2_1 = both_eager_g30 /\ a_abytes HS_both2_1 = both_abytes_g30.
-Proof. repeat split; reflexivity. Qed.
-Definition both_mem_hints_w2 : list N := [3; 2; 418; 417; 416; 413; 406; 412; 427; 405; 392; 395; 394; 393; 242; 243; 391; 390; 389; 388; 387; 383; 385; 384; 386; 537; 503; 502; 536; 531; 518; 530; 529; 528; 527; 535; 534; 533; 532; 525; 465; 526; 524; 523; 517; 522; 521; 520; 519; 538; 1; 6; 5; 46; 75; 0; 437; 451; 436; 438; 440; 439; 464; 463; 434; 432; 435; 454; 381; 382; 149; 568; 461; 549; 462; 408; 407; 150; 157; 156; 155; 154; 152; 151; 153; 338; 344; 337; 299; 311; 309; 341; 340; 339; 336; 335; 334; 343; 333; 342; 358; 357; 356; 185; 355; 354; 273; 277; 276; 189; 281; 280; 279; 349; 348; 347; 346; 345; 353; 352; 351; 350; 539; 9; 452; 428; 566; 504; 548; 455; 457; 466; 467; 468; 469; 470; 471; 472; 473; 474; 475; 476; 477; 478; 479; 480; 481; 482; 483; 484; 485; 486; 487; 488; 489; 490; 491; 492; 493; 494; 495; 496; 497; 498; 499; 500; 501; 458; 244; 459; 460; 375; 239; 380; 102; 83; 82; 103; 127; 106; 126; 107; 512; 511; 510; 509; 516; 515; 514; 513; 508; 160; 167; 166; 165; 164; 162; 161; 163; 158; 159; 168; 507; 506; 505; 602; 597; 596; 592; 595; 591; 585; 578; 577; 576; 581; 583; 268; 433; 579; 580; 574; 586; 190; 245; 587; 588; 575; 749; 376; 379; 378; 377; 598; 584; 601; 594; 590; 589; 593; 599; 600; 180; 173; 177; 178; 169; 170; 171; 172; 176; 430; 431; 429; 269; 453; 567; 456; 748; 648; 649; 650; 651; 652; 653; 654; 655; 656; 657; 658; 659; 660; 661; 662; 663; 664; 665; 666; 667; 668; 669; 670; 671; 672; 673; 674; 675; 676; 677; 678; 679; 680; 681; 682; 683; 684; 685; 686; 687; 688; 689; 690; 691; 692; 693; 694; 695; 696; 697; 698; 701; 702; 703; 704; 705; 706; 707; 708; 709; 710; 711; 712; 713; 714; 715; 716; 717; 718; 719; 720; 721; 722; 723; 724; 725; 726; 727; 728; 729; 730; 731; 732; 733; 734; 735; 736; 737; 738; 739; 740; 741; 742; 743; 744; 745; 746; 747; 646; 647; 645; 552; 553; 48; 49; 554; 43; 44; 555; 39; 40; 556; 35; 36; 557; 31; 32; 558; 27; 28; 559; 23; 24; 560; 19; 20; 561; 16; 562; 13; 563; 10; 564; 4; 565; 620; 603; 569; 570; 571; 572; 573; 621; 622; 623; 624; 625; 626; 627; 628; 629; 630; 631; 632; 633; 634; 635; 636; 637; 638; 639; 640; 641; 642; 643; 550; 551; 543; 55; 54; 53; 47; 45; 42; 41; 38; 37; 34; 33; 30; 29; 26; 25; 22; 21; 18; 17; 15; 14; 12; 11; 8; 7; 542; 444; 445; 443; 410; 411; 409; 362; 270; 214; 213; 267; 266; 265; 363; 216; 215; 212; 191; 364; 128; 365; 361; 316; 300; 304; 317; 275; 303; 318; 188; 274; 305; 319; 187; 272; 320; 186; 308; 307; 321; 306; 302; 301; 322; 271; 323; 314; 310; 315; 286; 278; 287; 284; 285; 250; 251; 241; 240; 252; 248; 249; 197; 198; 192; 199; 195; 196; 110; 111; 77; 78; 112; 108; 109; 86; 80; 84; 85; 57; 50; 51; 52; 58; 56; 104; 79; 76; 699; 700; 105; 81; 87]%N.
-Lemma both_mem_facts_justified_w2 :
-  forallb (mjustify (s_know (a_ss HS_both2_2)) (var_ranges (s_know (a_ss HS_both2_2))) 65536 6123520) (both_mem_facts_r30_g30 ++ both_mem_facts_w2_g30) = true.
-Proof. apply (mjust_hints_sound _ _ _ _ _ both_mem_hints_w2). vm_cast_no_check (@eq_refl bool true). Qed.
-Definition both_pure_hints_w2 : list N := [604; 612; 613; 614; 618; 619; 605; 615; 616; 617; 606; 582; 545; 447; 422; 414; 399; 367; 325; 289; 254; 227; 130; 130; 201; 136; 136; 135; 134; 134; 133; 132; 114; 89; 60; 131; 131; 415; 607; 608; 609; 610; 611; 219; 218; 442; 420; 397; 220; 360; 221; 313; 222; 283; 223; 247; 225; 194; 141; 145; 147; 143; 217; 541; 446; 448; 449; 425; 403; 373; 331; 297; 263; 237; 210; 124; 100; 73; 421; 423; 424; 402; 372; 330; 296; 262; 236; 209; 123; 99; 72; 398; 400; 401; 371; 329; 295; 261; 235; 208; 122; 98; 71; 366; 368; 369; 370; 328; 294; 260; 234; 207; 121; 97; 70; 324; 326; 327; 293; 259; 233; 206; 120; 96; 69; 288; 290; 291; 292; 258; 232; 205; 119; 95; 68; 253; 255; 256; 257; 231; 204; 118; 94; 67; 226; 228; 229; 230; 200; 202; 203; 117; 93; 66; 140; 139; 139; 138; 138; 137; 113; 115; 116; 92; 65; 88; 90; 91; 64; 59; 61; 62; 63; 544; 546; 547; 450; 426; 404; 374; 332; 298; 264; 238; 211; 125; 101; 74; 441; 419; 396; 359; 312; 282; 246; 224; 193; 142; 146; 148; 144; 540; 129]%N.
-Lemma both_pure_facts_justified_w2 :
-  forallb (pjustify (s_know (a_ss HS_both2_2)) (var_ranges (s_know (a_ss HS_both2_2)))) (both_pure_facts_r30_g30 ++ both_pure_facts_w2_g30) = true.
-Proof. apply (pjust_hints_sound _ _ _ both_pure_hints_w2). vm_cast_no_check (@eq_refl bool true). Qed.
-Lemma both_vis_justified_w2 :
-  vis_match (var_ranges (s_know (a_ss HS_both2_2))) (a_vis HS_both2_2) both_vis_app_g30 = true /\ vis_match (var_ranges (s_know (a_ss HS_both2_2))) (a_ghost HS_both2_2) both_ghost_g30 = true.
-Proof. split; vm_cast_no_check (@eq_refl bool true). Qed.
-Lemma both_ledger_justified_w2 :
-  ledger_xmatch (var_ranges (s_know (a_ss HS_both2_2))) (a_maps HS_both2_2) both_ledger_g30 = true.
-Proof. vm_cast_no_check (@eq_refl bool true). Qed.
-Lemma both_consts_w2 : a_totsz HS_both2_2 = both_totsz_r30_g30 /\ a_ylo HS_both2_2 = both_ylo_r30_g30 /\ a_eager HS_both2_2 = both_eager_g30 /\ a_abytes HS_both2_2 = both_abytes_g30.
-Proof. repeat split; reflexivity. Qed.
-
-(* (Both): this block is its asan names renamed to both; the memory drop list at Both's positions by content (ASan 233 :: 397 :: seq 405 22 = Both 233 :: 394 :: seq 402 22); the pure drop list is the same; both_totsz / both_ylo: Both's r30q2 values equal ASan's, so +/- 81920 gives the same values *)
+(* From here on, as AS/MainFactsAsan.v, with both for asan in the names. The dropped memory facts are the same ones at
+   their places in this list (233 :: 393 :: seq 401 22; there 233 :: 396 :: seq 404 22); the dropped pure facts have the
+   same places; both_totsz and both_ylo have the values of asan_totsz and asan_ylo. *)
 (* ===================================================================================================== *)
-(* The main-entry exports at .
-   - The start-up plans move every variable >= 15 by 4 (AsanRenum.rv 15 4). The lists keep the r30q2 numbering
-     and are justified against the states AFTER the rename (rz / rmf / rpf / rvis / rle below).
-   - 27 r30q2 facts describe the argument area of the r30q2 stack (a 10-pair auxv, argv at +184, 8 MB of stack below sp);
-     they cannot hold at . 24 are unused by every reader and are left out; the stack fact is replaced by the
-     one (6144513 bytes below sp); the argv[0] / argv[1] pointer facts move to both_argv_facts, by rseq. *)
+(* The main-entry exports.
+   - The start-up plans move every variable >= 15 by 4 (AsanRenum.rv 15 4). The lists keep the plans' own numbering and
+     are justified against the states AFTER the rename (rz / rmf / rpf / rvis / rle below).
+   - 27 facts of the *_r30 lists describe the argument area of another stack layout (a 10-pair auxv, argv at +184, 8 MB
+     of stack below sp), not this model's: drop_ix leaves them out. The stack fact here is both_stack_fact
+     (6144513 bytes below sp); the argv[0] / argv[1] pointer facts are both_argv_facts, by rseq. *)
 (* ===================================================================================================== *)
 
 Definition drop_ix {T : Type} (ixs : list nat) (l : list T) : list T :=
   map snd (filter (fun p => negb (existsb (Nat.eqb (fst p)) ixs)) (combine (seq 0 (length l)) l)).
 
 Definition usp_z : zexp := ZAdd (ZMul (ZLit 32768) (ZV 0)) (ZAdd (ZMul (ZLit 16) (ZV 6)) (ZMul (ZLit 4096) (ZV 10))).
-(* the stack known writable below sp at (stack_max_size less the largest argument block) *)
+(* the stack known writable below sp (stack_max_size less the largest argument block) *)
 Definition ASTK : Z := 6144513.
 Definition both_stack_fact : mfact := MWr (ZAdd usp_z (ZLit (- ASTK))) ASTK.
 
 Definition both_mem_facts : list mfact := both_stack_fact :: drop_ix (233 :: 393 :: seq 401 22)%nat both_mem_facts_r30.
-(* the list is stored COMPUTED (Eval vm_compute), not as the drop_ix expression: a kernel
-   conversion between plist727 w and its unfolding otherwise evaluates drop_ix's unary-nat filter lazily and took over
-   an hour at MainEntry's Qed (bisection: probes/p8, PJ434d slow vs PK434s 0.3 s). Same list, same elements. *)
+(* the list is stored COMPUTED (Eval vm_compute), not as the drop_ix expression: a kernel conversion between plist727 w
+   and its unfolding otherwise evaluates drop_ix's unary-nat filter lazily, which takes over an hour at MainEntryBoth's
+   Qed. Same list, same elements. *)
 Definition both_pure_facts : list pfact := Eval vm_compute in drop_ix [4; 38; 39]%nat both_pure_facts_r30.
 Lemma both_pure_facts_drop : both_pure_facts = drop_ix [4; 38; 39]%nat both_pure_facts_r30.
 Proof. vm_compute. reflexivity. Qed.
 
-(* argv[0] / argv[1] at ; the auxv holds 27 + 2 r pairs (r = the kernel build's rseq bit) *)
+(* argv[0] / argv[1]; the auxv holds 27 + 2 r pairs (r = the kernel build's rseq bit) *)
 Definition argv0_z (r : Z) : zexp :=
   ZAdd (ZAdd (ZMul (ZLit 32768) (ZV 0)) (ZAdd (ZMul (ZLit 8) (ZV 1)) (ZAdd (ZMul (ZLit 8) (ZV 2)) (ZAdd (ZV 4)
     (ZAdd (ZMul (ZLit 16) (ZV 6)) (ZAdd (ZMul (ZLit 4096) (ZV 10)) (ZMul (ZLit 8) (ZV 11)))))))) (ZLit (472 + 32 * r)).
@@ -912,8 +920,8 @@ Definition argv1_z (r : Z) : zexp :=
 Definition both_argv_facts (r : Z) : list mfact :=
   [MRo (ZAdd usp_z (ZLit 8)) 8 (argv0_z r); MRo (ZAdd usp_z (ZLit 16)) 8 (argv1_z r)].
 
-Definition both_totsz : Z := 17729664630784.   (* r30q2 + 81920: the vDSO pair's 20-page reservation bound *)
-Definition both_ylo : Z := 23387528507392.     (* r30q2 - 81920 *)
+Definition both_totsz : Z := 17729664630784.   (* both_totsz_r30 + 212992 (52 pages) *)
+Definition both_ylo : Z := 23387528507392.     (* both_ylo_r30 - 81920: 20 pages for the vDSO pair's reservation *)
 
 (* --- the rename --- *)
 Fixpoint rz (e : zexp) : zexp :=
@@ -965,4 +973,7 @@ Definition just727 (w : bool) (r : Z) : bool :=
   && Z.eqb (a_eager hs) both_eager && Z.eqb (a_abytes hs) both_abytes.
 
 Lemma just727_ok : forall w r, r = 0 \/ r = 1 -> just727 w r = true.
-Proof. intros [|] r [-> | ->]; vm_cast_no_check (@eq_refl bool true). Qed.
+Proof.
+  unfold just727. rewrite mjustify_lazy_eq, pjustify_lazy_eq.
+  intros [|] r [-> | ->]; vm_cast_no_check (@eq_refl bool true).
+Qed.

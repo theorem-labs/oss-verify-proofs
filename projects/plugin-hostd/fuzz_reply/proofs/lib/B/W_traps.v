@@ -19,7 +19,7 @@
 
    Two layers, one kit: the code from the first Require through trap_dbl_guard is a Theorem Labs lane's kit
    (a working branch, byte for byte, 32 lemmas; its 50 sites in
-   TRAPS-CENSUS.md (sha256 b33c2b52103e; internal record));
+   a working note, not in this delivery (sha256 b33c2b52103e; internal record));
    the section after it is BTrapKit's (the WRAP family, trap_seat, the seat values).  Where a cut keeps a computed
    check result in an atom, or the engine folded part of a check with the state's facts, the trap_U_* / trap_S_*
    value lemmas give that result's value, and trap_nonnull (beqz) / trap_bnez_zero (bnez) close the branch on it.
@@ -58,8 +58,8 @@
 
    CENSUS (all 28 functions of the program text 0x82344-0x86794, from fuzz_reply.objdump.txt (sha256 17f5c434bf57; internal record) of the pinned
    asan-ubsan ELF sha256 10ffb5f9...; every conditional branch to an `unimp` plus the two whose not-taken edge reaches
-   one; full table with each branch's slice: TRAPS-ALL.md (sha256 c90982171c9b; internal record); check_bounded,
-   list_find, next_line, list_drop, list_push, list_free and source_reset agree with TRAPS-CENSUS.md (sha256 b33c2b52103e; internal record)):
+   one; full table with each branch's slice: a working note, not in this delivery (sha256 c90982171c9b; internal record); check_bounded,
+   list_find, next_line, list_drop, list_push, list_free and source_reset agree with a working note, not in this delivery (sha256 b33c2b52103e; internal record)):
      drain 49, LLVMFuzzerTestOneInput 32, relay_instance_gone 24, list_push 19, check_shape_ends 18, relay_remove 14,
      list_drop 14, send_line 11, gestures_end 10, relay_finish 7, relay_add 6, check_no_loss 6, gesture_model 6,
      next_line 5, list_find 5, check_bounded 3, relay_source 3, relay_reads 3, op_add 2, source_reset 2,

@@ -13,12 +13,16 @@
 (* [comment removed for export] *)
 (* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/R_memchr.v, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/R_memchr.v was made and quote that file's image-A values; the code below carries image B's values; a numeral in a comment that quotes the donor's text (lib/A/R_memchr.v keeps its donor's comment text) is kept as lib/A/R_memchr.v writes it. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: module names: Spec.StrFun in place of a removed file with the same code. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Ox.F80_003.   (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib Require Import Tac Bytes.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Spec Require Import StrFun.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Spec Require Import StrFun.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require Import Img0.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib Require TacDiet2.
@@ -33,7 +37,7 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib Require Import Tac.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Spec Require Import StrFun.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Spec Require Import StrFun.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require Import Img0.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib Require TacDiet2.
@@ -43,8 +47,8 @@ Local Ltac OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.Step.mem_after_store ::= O
 Local Ltac OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.Tac.transport_after_call segs m m' MU WM ::= OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.TacDiet2.diet_transport_after_call segs m m' MU WM.
 Local Ltac OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.Step.addr_eq_tac ::= OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.TacDiet2.diet_addr_eq_tac.
 Local Ltac OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.ZBridge.word_eq_tac ::= OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.TacDiet2.diet_word_eq_tac.
-Local Ltac OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.ZBridge.mlia ::= OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.DietLia2.diet_zmlia.
-#[local] Ltac2 Set OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.DietLia2.RL.sec := Ltac2.Init.true.
+Local Ltac OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.ZBridge.mlia ::= OSSVerify.Common.Lib.DietLia2.diet_zmlia.
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietLia2.RL.sec := Ltac2.Init.true.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib Require StepFast.
@@ -67,13 +71,13 @@ Local Ltac OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.Step.mem_after_store ::= O
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib Require Dieta54.
-Local Ltac lia ::= OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 
@@ -168,8 +172,8 @@ Local Ltac OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.Step.mem_after_store ::= O
 Local Ltac OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.Tac.transport_after_call segs m m' MU WM ::= OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.TacDiet2.diet_transport_after_call segs m m' MU WM.
 Local Ltac OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.Step.addr_eq_tac ::= OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.TacDiet2.diet_addr_eq_tac.
 Local Ltac OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.ZBridge.word_eq_tac ::= OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.TacDiet2.diet_word_eq_tac.
-Local Ltac OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.ZBridge.mlia ::= OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.DietLia2.diet_zmlia.
-#[local] Ltac2 Set OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.DietLia2.RL.sec := Ltac2.Init.true.
+Local Ltac OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.ZBridge.mlia ::= OSSVerify.Common.Lib.DietLia2.diet_zmlia.
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietLia2.RL.sec := Ltac2.Init.true.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib Require StepFast.
@@ -193,12 +197,12 @@ Local Ltac OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.Step.mem_after_store ::= O
 (* [comment removed for export] *)
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib Require Dieta54.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib Require AndN.   (* [comment removed for export] *)
-Local Ltac lia ::= OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
@@ -385,7 +389,7 @@ Section Proofs.
     - left. destruct (find_byte_Some _ _ _ FB) as (Hl & (b & Hn & Hb) & Hmin).
       rewrite firstn_length in Hl.
       rewrite nth_error_firstn in Hn. replace (Nat.ltb j (Z.to_nat n)) with true in Hn by (symmetry; apply Nat.ltb_lt; lia).
-      exists j, b. OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.AndN.rsplit; try assumption; try lia.
+      exists j, b. OSSVerify.Common.Lib.AndN.rsplit; try assumption; try lia.
       intros j' b' Hj' Hn'. eapply Hmin; [exact Hj'|]. rewrite nth_error_firstn.
       replace (Nat.ltb j' (Z.to_nat n)) with true by (symmetry; apply Nat.ltb_lt; lia). exact Hn'.
     - right. split; [|exact H]. intros j b Hj Hn. eapply (find_byte_None _ _ FB j). rewrite nth_error_firstn.

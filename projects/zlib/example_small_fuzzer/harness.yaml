@@ -133,7 +133,7 @@ checks:
   strength: full
   stops_with: print-only
   live: unknown
-  where: source/example_small_fuzzer.c:89-92
+  where: source/example_small_fuzzer.c:101-104
   what: deflate then inflate with 1-byte in/out buffers; output memcmp-compared with the input; a mismatch
     prints "bad inflate" and returns 0.
 distribution:

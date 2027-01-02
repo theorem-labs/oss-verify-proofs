@@ -1,11 +1,13 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: proofs/plugin-hostd/fuzz_command/lib/A/Prog/__intscan.v; module paths changed to reac-pw/fuzz_headamp; 15 numeral(s) moved from fuzz_command.asan to fuzz_headamp.asan by alreloc a5c53bb2bed4; the digit-table address 148089 (table + 1) set by hand to this image's table + 1, 141769. *)
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/Prog/__intscan.v of this library by derive_y.py b7b132fb12a7: module paths lib.A -> lib.AU, the image module Asan -> AsanUbsan and Img0 -> Img0U, addresses moved from fuzz_headamp's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/Prog/__intscan.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
+(* Modified by Theorem Labs, 2026-12: module names: Spec.CType and 1 other module in place of removed files with the same code. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib Require Import Tac Bytes ZBridge.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU Require Import Img0U.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Spec Require Import CType CTypeFacts.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Spec Require Import CType CTypeFacts.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Prog Require Import __intscan_c __shlim_c __errno_location_c.
 Import ListNotations.
 Open Scope Z_scope.

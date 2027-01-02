@@ -1,13 +1,57 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); tlia likewise; Proof using lines that clear unused section variables on 10 section lemmas;
+   address numerals written as their Symbols.v names (parse-only abbreviations, so each term is today's). *)
+(* Modified by Theorem Labs, 2026-12: 12 Local redefinitions of tactics from Stdlib's Zify and PreOmega and from
+   asan_agrees_alloc_forced_only's Lib/Step.v and LibA/StepF.v, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the walk of __init_libc (rinit_libc_spec) is made once for kernels with and
+   without CONFIG_RSEQ up to the auxiliary-vector pair that only a CONFIG_RSEQ kernel has, and the case split comes
+   there; before, this whole walk was made twice; 1 comment is reworded. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   a qualified name of a module of another merged file starts with that file's name; lines that got too long are broken;
+   1 comment is removed. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Plain/Startup_B.v, SHA-256
+   efb03640e67267c34e78c7e128772c2be004309a4e099824ce86d7e5f553a3e6; addresses, sizes and names are this target's; names
+   of files that are joined now. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Arr Bytes ITree Nodes Decode SysStep RegsEquiv InitMem.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac Arr MemAnd3More
+  ITree Nodes Decode SysStepAndMonadX RegsEquivAnd2More InitMem.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Tac Arr MemAnd3More.Bytes
+  ITree OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Decode SysStepAndMonadX.SysStep
+  RegsEquivAnd2More.RegsEquiv InitMem.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import StoreFast.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import StrFun STRW_tac Startup_kit.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import PImg F_memset F_memcpy Startup_A.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require StrFun
+  SharedWalkLemmas
+  Startup_kit.
+Import StrFun SharedWalkLemmas.STRW_tac
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.Startup_kit.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require PImg F_memset
+  F_memcpy ExitAnd2More.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain.PImg
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain.F_memset
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain.F_memcpy
+  ExitAnd2More.Startup_A.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require Startup_B_general.
+Local Ltac is_concrete_map R ::= is_concrete_map_of_tac R.
+Local Ltac map_cbv_get ::= map_cbv_get_of_tac.
+Local Ltac map_cbv_set ::= map_cbv_set_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store_opt ::= mem_after_store_opt_of_tac.
+Local Ltac solve_load ::= solve_load_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.step_core segs R F pc fc rv m ro ::= step_core_of_stepfast segs R F pc fc rv
+  m ro.
+Local Ltac MachineStepsAndNumberGoals.Step.zstep ::= zstep_of_stepfast.
+Local Ltac StepFAndExecF.StepF.step_core segs RNG R F pc fc rv m ro ::= StepFAndExecF.StepF.step_core_of_stepf segs RNG
+  R F pc fc rv m ro.
+Local Ltac StepFAndExecF.StepF.zstep ::= StepFAndExecF.StepF.zstep_of_stepf.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
@@ -17,6 +61,11 @@ Local Ltac footprint_after_store segs m a bs ::= footprint_after_store_fast segs
 Local Ltac mem_after_store ::= mem_after_store_fast.
 Local Ltac transport_after_call segs m m' MU WM ::= transport_after_call_fast segs m m' MU WM.
 
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Import ZArithSel.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Symbols.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
+Local Ltac StoreFast.tlia ::= gdisp_t_core ltac:(idtac; StoreFast.sf_unhide) ltac:(tlia_body).
+Local Ltac StoreFast.lia3 ::= gdisp ltac:(lia3_body).
 Notation rsegs := PImg.psegs.
 
 Definition rmemsetZ_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word) (fc : bv 32)
@@ -35,7 +84,7 @@ Lemma rmemset_specZ : forall (A n c : Z) ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 
   (0 <= c < 256)%Z -> (0 <= n < 2^64)%Z -> (A < 2^64)%Z ->
   evt rsegs (rmemsetZ_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc A n c m)
     (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-        F (Z_to_bv 64 0x20588) fc None m (seg_rom rsegs)).
+        F (Z_to_bv 64 Symbols.Plain.s_memset) fc None m (seg_rom rsegs)).
 Proof.
   intros until junk. intros DST MI -> -> -> Hc Hn Hl.
   pose proof (rw_cells_bound _ _ _ _ DST) as B. cbn [cells_size csize Nat.add] in B.
@@ -66,7 +115,7 @@ Lemma rmemcpy_specZ : forall (A S n : Z) ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 
   (0 <= n < 2^64)%Z -> (A < 2^64)%Z -> (S < 2^64)%Z ->
   evt rsegs (rmemcpyZ_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc A S n src m)
     (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-        F (Z_to_bv 64 0x20184) fc None m (seg_rom rsegs)).
+        F (Z_to_bv 64 Symbols.Plain.s_memcpy) fc None m (seg_rom rsegs)).
 Proof.
   intros until junk. intros SRC LEN DST SEP MI -> -> -> Hn HA HS.
   pose proof (rw_cells_bound _ _ _ _ DST) as B. cbn [cells_size csize Nat.add] in B.
@@ -79,84 +128,10 @@ Proof.
 Qed.
 
 Notation RGOT_SSP := 0x21c00%Z (only parsing).
-Notation RGUARD := 0x931e8%Z (only parsing).
+Notation RGUARD := Symbols.Plain.s___stack_chk_guard%Z (only parsing).
 
 
-Section LeRoundtrip.
-Local Open Scope Z_scope.
-Lemma testbit_small_high : forall a k, 0 <= a < 2 ^ 8 -> 8 <= k -> Z.testbit a k = false.
-Proof.
-  intros a k Ha Hk. destruct (Z.eq_dec a 0) as [->|Hnz]; [apply Z.bits_0|].
-  apply Z.bits_above_log2; [lia|]. apply (Z.lt_le_trans _ 8); [| lia]. apply Z.log2_lt_pow2; lia.
-Qed.
-
-Lemma lor_byte_testbit : forall a r k, 0 <= a < 2 ^ 8 -> 0 <= r -> 0 <= k ->
-  Z.testbit (Z.lor a (Z.shiftl r 8)) k = if k <? 8 then Z.testbit a k else Z.testbit r (k - 8).
-Proof.
-  intros a r k Ha Hr Hk. rewrite Z.lor_spec, Z.shiftl_spec by lia.
-  destruct (Z.ltb_spec0 k 8).
-  - rewrite (Z.testbit_neg_r r (k - 8)) by lia. apply orb_false_r.
-  - rewrite (testbit_small_high a k) by lia. reflexivity.
-Qed.
-
-Lemma lor_byte_low : forall (b : byte) r, 0 <= r -> Z_to_bv 8 (Z.lor (bv_unsigned b) (Z.shiftl r 8)) = b.
-Proof.
-  intros b r Hr. pose proof (bv_unsigned_in_range 8 b) as Hb. unfold bv_modulus in Hb.
-  apply bv_eq. rewrite Z_to_bv_unsigned. unfold bv_wrap. change (bv_modulus 8) with (2 ^ 8).
-  apply Z.bits_inj'. intros k Hk.
-  destruct (Z.ltb_spec0 k 8).
-  - rewrite Z.mod_pow2_bits_low by lia. rewrite lor_byte_testbit by lia.
-    replace (k <? 8) with true by (symmetry; apply Z.ltb_lt; lia). reflexivity.
-  - rewrite Z.mod_pow2_bits_high by lia. rewrite (testbit_small_high (bv_unsigned b) k) by lia. reflexivity.
-Qed.
-
-Lemma lor_byte_high : forall a r, 0 <= a < 2 ^ 8 -> 0 <= r -> Z.shiftr (Z.lor a (Z.shiftl r 8)) 8 = r.
-Proof.
-  intros a r Ha Hr. apply Z.bits_inj'. intros k Hk.
-  rewrite Z.shiftr_spec by lia. rewrite lor_byte_testbit by lia.
-  replace (k + 8 <? 8) with false by (symmetry; apply Z.ltb_ge; lia). f_equal. lia.
-Qed.
-
-Lemma bytes_le_to_Z_nonneg : forall bs : list byte, 0 <= bytes_le_to_Z bs.
-Proof.
-  induction bs as [|b bs IH]; cbn [bytes_le_to_Z]; [lia|].
-  apply Z.lor_nonneg. split; [apply bv_unsigned_in_range|]. apply Z.shiftl_nonneg. exact IH.
-Qed.
-
-Lemma Z_to_le_bytes_bytes_le_to_Z : forall bs : list byte, Z_to_le_bytes (length bs) (bytes_le_to_Z bs) = bs.
-Proof.
-  induction bs as [|b bs IH]; [reflexivity|]. cbn [length Z_to_le_bytes bytes_le_to_Z].
-  pose proof (bytes_le_to_Z_nonneg bs) as Hr. pose proof (bv_unsigned_in_range 8 b) as Hb. unfold bv_modulus in Hb.
-  rewrite lor_byte_low by exact Hr. rewrite lor_byte_high by lia. rewrite IH. reflexivity.
-Qed.
-
-Lemma bytes_le_to_Z_bound : forall bs : list byte, bytes_le_to_Z bs < 2 ^ (8 * Z.of_nat (length bs)).
-Proof.
-  intros bs.
-  pose proof (bytes_le_to_Z_to_le_bytes (length bs) (bytes_le_to_Z bs) (bytes_le_to_Z_nonneg bs)) as E.
-  rewrite Z_to_le_bytes_bytes_le_to_Z in E. rewrite E at 1.
-  apply Z.mod_pos_bound. apply Z.pow_pos_nonneg; lia.
-Qed.
-
-Lemma le8_le_bytes_to_word : forall bs : list byte, length bs = 8%nat -> le8 (le_bytes_to_word bs) = bs.
-Proof.
-  intros bs L. unfold le8, word_to_le_bytes, le_bytes_to_word.
-  pose proof (bytes_le_to_Z_bound bs) as B. rewrite L in B. pose proof (bytes_le_to_Z_nonneg bs) as N.
-  rewrite Z_to_bv_unsigned. unfold bv_wrap, bv_modulus. rewrite Z.mod_small by (cbn in B |- *; lia).
-  rewrite <- L. apply Z_to_le_bytes_bytes_le_to_Z.
-Qed.
-End LeRoundtrip.
-
-Definition canary_bytes (cr : word) : list byte := firstn 1 (le8 cr) ++ [Z_to_bv 8 0] ++ skipn 2 (le8 cr).
-Definition canary_of (cr : word) : word := le_bytes_to_word (canary_bytes cr).
-Lemma canary_bytes_length : forall cr, length (canary_bytes cr) = 8%nat.
-Proof. intros cr. unfold canary_bytes. rewrite !length_app, length_firstn, length_skipn, length_le8. reflexivity. Qed.
-Lemma canary_recast_bytes : forall cr,
-  cells_bytes [C8 (canary_of cr)] = cells_bytes [CB 1 (firstn 1 (le8 cr)); C1 (Z_to_bv 8 0); CB 6 (skipn 2 (le8 cr))].
-Proof.
-  intros cr. cbn [cells_bytes cbytes app]. unfold canary_of. rewrite le8_le_bytes_to_word by apply canary_bytes_length.
-  unfold canary_bytes. rewrite !app_nil_r, <- ?app_assoc. reflexivity.
-Qed.
+Import Startup_B_general.Startup_B_2.
 
 Definition rinit_ssp_post (ra sp gp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word) (fc : bv 32)
     (lo R : Z) (cr : word) (x0 x1 x2 x3 x4 x5 x6 x7 x8 x10 x11 : word) (m : word -> option byte) : machine_state -> Prop :=
@@ -181,10 +156,10 @@ Lemma rinit_ssp_spec : forall ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7
   rw_cells rsegs m RTD (td_cells x0 x1 x2 x3 x4 x5 x6 x7 x8 x10 x11) ->
   mem_inv rsegs m ->
   tp = Z_to_bv 64 RTP -> a0 = Z_to_bv 64 R ->
-  (lo <= bv_unsigned sp - 16)%Z -> (0x94000 <= lo)%Z -> (bv_unsigned sp <= R)%Z ->
+  (lo <= bv_unsigned sp - 16)%Z -> (Symbols.Plain.Seg.top <= lo)%Z -> (bv_unsigned sp <= R)%Z ->
   evt rsegs (rinit_ssp_post ra sp gp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc lo R cr x0 x1 x2 x3 x4 x5 x6 x7 x8 x10 x11 m)
       (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-          F (Z_to_bv 64 0x19230) fc None m (seg_rom rsegs)).
+          F (Z_to_bv 64 Symbols.Plain.s___init_ssp) fc None m (seg_rom rsegs)).
 Proof.
   intros until junk. intros ST RND GU GG TDC MI -> -> LO LOLO SPR.
   unfold td_cells in TDC.
@@ -235,9 +210,9 @@ Lemma pauxv_auxv_words : forall la ent sp top argv envp execfn uid gid hw,
   = pauxv la hw ent uid gid (Z_to_bv 64 (rnd_addr (la_rseq la) sp argv envp)) (Z_to_bv 64 (xfn_base top argv envp execfn)).
 Proof. intros. unfold auxv_words, auxv_entries, pauxv. destruct (la_rseq la); reflexivity. Qed.
 
-Notation RENVIRON := 0x72eb0%Z (only parsing).
-Notation RPROGNAME := 0x931f8%Z (only parsing).
-Notation RHWCAP := 0x93270%Z (only parsing).
+Notation RENVIRON := Symbols.Plain.s____environ%Z (only parsing).
+Notation RPROGNAME := Symbols.Plain.s___progname%Z (only parsing).
+Notation RHWCAP := Symbols.Plain.s___hwcap%Z (only parsing).
 Notation RGOT3 := 0x21bd8%Z (only parsing).
 
 Lemma renvp_count_loop : forall (ws : list word) (Q : machine_state -> Prop)
@@ -278,8 +253,10 @@ Section RInitLibc.
             (E : Z) (eps : list word) (R : Z) (P : Z) (s : list byte)
             (pn0 pnf0 hw0 env0 uid hw cr : word) (gjunk : list byte)
             (la : LaunchAuxv) (ent gid efn : word).
-  Notation W := [(bv_unsigned sp - 448, bv_unsigned sp); (RENVIRON, 0x92f88); (0x72eb8, 0x92f88); (0x92f90, 0x92fc0);
-                 (RGUARD, 0x931f0); (RPROGNAME, 0x93208); (RLIBC, 0x93278)]%Z.
+  Notation W :=
+    [(bv_unsigned sp - 448, bv_unsigned sp); (RENVIRON, 0x72eb8);
+    (Symbols.Plain.s_builtin_tls, Symbols.Plain.s___thread_list_lock); (Symbols.Plain.s_main_tls, 0x92fc0);
+                 (RGUARD, 0x931f0); (RPROGNAME, 0x93208); (RLIBC, Symbols.Plain.s___malloc_lock)]%Z.
   Notation AUXV := (E + 8 * (Z.of_nat (length eps) + 1))%Z.
 
   Definition rinit_libc_post : Z -> machine_state -> Prop :=
@@ -290,7 +267,8 @@ Section RInitLibc.
     /\ munch W m m' /\ wmono rsegs m m' /\ mem_inv rsegs m'
     /\ stk rsegs m' lo (bv_unsigned sp)
     /\ rw_cells rsegs m' RTD (rtd_cells (Z_to_bv 64 RTD) (Z_to_bv 64 RTD) (Z_to_bv 64 RTD) z64 (Z_to_bv 64 t) z64 (Z_to_bv 64 2)
-                                (Z_to_bv 64 0x72f30) (Z_to_bv 64 0x93240) (canary_of cr) (Z_to_bv 64 0x72f90) z64)
+                                (Z_to_bv 64 Symbols.Plain.s_builtin_tls_p78) (Z_to_bv 64 0x93240) (canary_of cr)
+                                  (Z_to_bv 64 Symbols.Plain.s_builtin_tls_pd8) z64)
     /\ rw_cells rsegs m' RLIBC (libc_cells (Z_to_bv 8 1) (Z_to_bv 64 AUXV) (Z_to_bv 64 224) (Z_to_bv 64 8) (Z_to_bv 64 4096))
     /\ rw_cells rsegs m' RTLL [C8 z64; C8 z64; C8 z64; C8 z64; C8 z64; C8 (Z_to_bv 64 8); C8 z64]
     /\ rw_cells rsegs m' RSYSINFO [C8 z64]
@@ -299,7 +277,8 @@ Section RInitLibc.
     /\ rw_cells rsegs m' RENVIRON [C8 (Z_to_bv 64 E)]
     /\ rw_cells rsegs m' RDEFSTACK [C4 (Z_to_bv 64 0x20000)]
     /\ rw_cells rsegs m' RGUARD [C8 (canary_of cr)]
-    /\ rw_cells rsegs m' RGOT3 [C8 (Z_to_bv 64 RENVIRON); C8 (Z_to_bv 64 0x93200); C8 (Z_to_bv 64 RPROGNAME)]
+    /\ rw_cells rsegs m' RGOT3
+      [C8 (Z_to_bv 64 RENVIRON); C8 (Z_to_bv 64 Symbols.Plain.s___progname_full); C8 (Z_to_bv 64 RPROGNAME)]
     /\ rw_cells rsegs m' RGOT_SSP [C8 (Z_to_bv 64 RGUARD)]
     /\ rw_cells rsegs m' RGOT_DYNAMIC [C8 z64]
     /\ bytes_at rsegs m' E (u64s eps ++ le8 z64 ++ u64s (pauxv la hw ent uid gid (Z_to_bv 64 R) efn))
@@ -310,7 +289,7 @@ Section RInitLibc.
   Hypothesis EPS : Forall (fun w : word => bv_unsigned w <> 0%Z) eps.
   Hypothesis NONUL : Forall (fun b : byte => bv_unsigned b <> 0%Z) s.
   Hypothesis LO : (lo <= bv_unsigned sp - 448)%Z.
-  Hypothesis LOLO : (0x94000 <= lo)%Z.
+  Hypothesis LOLO : (Symbols.Plain.Seg.top <= lo)%Z.
   Hypothesis SPE : (bv_unsigned sp <= E)%Z.
   Hypothesis SPP : (bv_unsigned sp <= P)%Z.
   Hypothesis SPR : (bv_unsigned sp <= R)%Z.
@@ -334,7 +313,8 @@ Section RInitLibc.
                (Z_to_bv 64 P) x9 (Z_to_bv 64 RPROGNAME) (Z_to_bv 64 (P + j)) (Z_to_bv 64 47) x13 x14 x15 x16 x17
                (Z_to_bv 64 RLIBC) s3 s4 s5 s6 s7 s8 s9 s10 s11 x28 x29 x30 x31)
           F (Z_to_bv 64 0x18a04) fc None mm (seg_rom rsegs)).
-  Proof.
+  Proof using sp gp s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc lo P s NONUL LO LOLO SPP. ltac2:(PinC.pin_clear [@sp; @gp; @s3;
+    @s4; @s5; @s6; @s7; @s8; @s9; @s10; @s11; @F; @fc; @lo; @P; @s; @NONUL; @LO; @LOLO; @SPP; @b; @m]).
     induction k as [|k IH]; intros j m0 mm x5 x6 x7 x9 x11 x13 x14 x15 x16 x17 x28 x29 x30 x31 pg Hk Hj MU WM MI STR G2.
     - pose proof (bytes_at_bound _ _ _ _ STR) as BB. rewrite app_length in BB. cbn [length] in BB.
       assert (Hn : nth_error (s ++ [Z_to_bv 8 0]) (Z.to_nat (j - 1)) = Some (Z_to_bv 8 0)).
@@ -358,17 +338,6 @@ Section RInitLibc.
         eapply (IH (j + 1)%Z); try eassumption; lia.
   Qed.
 
-  Ltac rscan_it AUXB vi ki :=
-    lstep; if_false; ldaux AUXB vi; lstep; lstep;
-    (try lazymatch goal with |- context [Z_to_bv 64 (bv_unsigned ?spv + -336 + ?c)] =>
-      let off := eval vm_compute in (-336 + c)%Z in
-      replace (Z_to_bv 64 (bv_unsigned spv + -336 + c)) with (Z_to_bv 64 (bv_unsigned spv + off)) by (f_equal; lia)
-    end);
-    (try lazymatch goal with |- context [Z_to_bv 64 (?c + (bv_unsigned ?spv + -336))] =>
-      let off := eval vm_compute in (c + -336)%Z in
-      replace (Z_to_bv 64 (c + (bv_unsigned spv + -336))) with (Z_to_bv 64 (bv_unsigned spv + off)) by (f_equal; lia)
-    end);
-    lstep; lstep; ldaux AUXB ki; lstep; astep.
 
   (* A key at or above AUX_CNT (the cache words, AT_MINSIGSTKSZ): [bgeu] skips
      the store and the loop loads the next key. *)
@@ -389,54 +358,63 @@ Section RInitLibc.
     rw_cells rsegs m RTLL [C8 z64; C8 z64; C8 z64; C8 z64; C8 z64; C8 z64; C8 z64] ->
     rw_cells rsegs m RDEFSTACK [C4 (Z_to_bv 64 0x20000)] ->
     rw_cells rsegs m RGUARD [CB 8 gjunk] ->
-    rw_cells rsegs m RGOT3 [C8 (Z_to_bv 64 RENVIRON); C8 (Z_to_bv 64 0x93200); C8 (Z_to_bv 64 RPROGNAME)] ->
+    rw_cells rsegs m RGOT3
+      [C8 (Z_to_bv 64 RENVIRON); C8 (Z_to_bv 64 Symbols.Plain.s___progname_full); C8 (Z_to_bv 64 RPROGNAME)] ->
     rw_cells rsegs m RGOT_SSP [C8 (Z_to_bv 64 RGUARD)] ->
     rw_cells rsegs m RGOT_DYNAMIC [C8 z64] ->
     mem_inv rsegs m ->
     a0 = Z_to_bv 64 E -> a1 = Z_to_bv 64 P ->
     impl rsegs (at_node rsegs) (enode NSetTid dec_set_tid) (epost rinit_libc_post)
          (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-             F (Z_to_bv 64 0x18908) fc None m (seg_rom rsegs)).
-  Proof.
+             F (Z_to_bv 64 Symbols.Plain.s___init_libc) fc None m (seg_rom rsegs)).
+  Proof using ra sp gp t0 t1 t2 s0 s1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc m lo E eps R P
+    s pn0 pnf0 hw0 env0 uid hw cr gjunk la ent gid efn EPS NONUL LO LOLO SPE SPP SPR. ltac2:(PinC.pin_clear [@ra; @sp;
+    @gp; @t0; @t1; @t2; @s0; @s1; @a2; @a3; @a4; @a5; @a6; @a7; @s2; @s3; @s4; @s5; @s6; @s7; @s8; @s9; @s10; @s11; @t3;
+    @t4; @t5; @t6; @F; @fc; @m; @lo; @E; @eps; @R; @P; @s; @pn0; @pnf0; @hw0; @env0; @uid; @hw; @cr; @gjunk; @la; @ent;
+    @gid; @efn; @EPS; @NONUL; @LO; @LOLO; @SPE; @SPP; @SPR; @b]).
     (* The walk is the same for both kernels up to the CONFIG_RSEQ pair, which
-       only a CONFIG_RSEQ kernel lays; the two cases are walked separately. *)
-    destruct (la_rseq la) eqn:RS.
-    - intros tp a0 a1 ST ENV STR RND G2 HW ENVC SI LC TDC MT DS GU GOT3 GG GD MI -> ->.
-      unfold td_cells, libc_cells in *.
-      pose proof (munch_refl W m) as MU. pose proof (wmono_refl rsegs m) as WM.
-      pose proof (bv_unsigned_in_range 64 sp) as RSP. unfold bv_modulus in RSP. cbn in RSP.
-      pose proof (bytes_at_bound _ _ _ _ ENV) as EB. rewrite !app_length, !u64s_length, length_le8 in EB. rewrite pauxv_length, RS in EB. cbn [auxv_count] in EB.
-      pose proof (bytes_at_bound _ _ _ _ STR) as PB. rewrite app_length in PB. cbn [length] in PB.
-      pose proof (bytes_at_bound _ _ _ _ RND) as RB. rewrite length_le8 in RB.
-      pose proof (bv_unsigned_in_range 64 hw) as RHW. unfold bv_modulus in RHW. cbn in RHW.
-      iprefix.
-      carve_frame 384%nat ST.
-      do 10 lstep.
-      apply (rw_cells_split_CB rsegs _ _ [] 352 _ _ [48; 304]%nat) in FR; [|reflexivity]. cbn [mk_CB_cells app] in FR.
-      apply (proj1 (rw_cells_app _ _ _ [_] _)) in FR. destruct FR as [FRlo FR]. cbn [cells_size csize Nat.add] in FR.
-      apply (proj1 (rw_cells_app _ _ _ [_] _)) in FR. destruct FR as [AUX FRhi]. cbn [cells_size csize Nat.add] in FRhi.
-      change (Z.of_nat 48) with 48%Z in *. change (Z.of_nat 304) with 304%Z in *.
-      replace (bv_unsigned sp + -384 + 48)%Z with (bv_unsigned sp + -336)%Z in AUX by lia.
-      replace (bv_unsigned sp + -384 + 48 + 304)%Z with (bv_unsigned sp + -32)%Z in FRhi by lia.
-      lstep. call (rmemset_specZ (bv_unsigned sp + -336) 304 0); [exact AUX | exact MI | reflexivity | reflexivity | reflexivity | lia | lia | lia |].
-      rename POST into AUX. change (Z.to_nat 304) with 304%nat in AUX. try rename MI0 into MI.
-      apply (rw_cells_recast rsegs _ _ _ (repeat (C8 z64) 38)) in AUX;
-        [| cbn; repeat split; exact I | vm_compute; reflexivity | reflexivity]. cbn [repeat] in AUX.
-      lstep. lstep. lstep.
-      eapply (renvp_count_loop eps); [exact EPS | exact ENV |].
-      lstep. lstep. lstep.
-      pose proof ENV as AUXB. apply bytes_at_app in AUXB. destruct AUXB as [_ AUXB].
-      apply bytes_at_app in AUXB. destruct AUXB as [_ AUXB]. rewrite u64s_length, length_le8 in AUXB.
-      replace (E + Z.of_nat (8 * length eps) + Z.of_nat 8)%Z with AUXV in AUXB by lia.
-      unfold pauxv in AUXB. rewrite RS in AUXB. cbn [app] in AUXB.
-      ldaux AUXB 0%nat. lstep. if_false. lstep. lstep. lstep. lstep.
-      rscan_it AUXB 1%nat 2%nat.
-      skip_it AUXB 4%nat. skip_it AUXB 6%nat. skip_it AUXB 8%nat. skip_it AUXB 10%nat. skip_it AUXB 12%nat.
-      skip_it AUXB 14%nat. skip_it AUXB 16%nat. skip_it AUXB 18%nat. skip_it AUXB 20%nat.
-      rscan_it AUXB 21%nat 22%nat. rscan_it AUXB 23%nat 24%nat. rscan_it AUXB 25%nat 26%nat. rscan_it AUXB 27%nat 28%nat.
-      rscan_it AUXB 29%nat 30%nat. rscan_it AUXB 31%nat 32%nat. rscan_it AUXB 33%nat 34%nat. rscan_it AUXB 35%nat 36%nat.
-      rscan_it AUXB 37%nat 38%nat. rscan_it AUXB 39%nat 40%nat. rscan_it AUXB 41%nat 42%nat. rscan_it AUXB 43%nat 44%nat.
-      rscan_it AUXB 45%nat 46%nat. rscan_it AUXB 47%nat 48%nat. rscan_it AUXB 49%nat 50%nat. rscan_it AUXB 51%nat 52%nat.
+       only a CONFIG_RSEQ kernel lays: the case split comes there. *)
+    intros tp a0 a1 ST ENV STR RND G2 HW ENVC SI LC TDC MT DS GU GOT3 GG GD MI -> ->.
+    unfold td_cells, libc_cells in *.
+    pose proof (munch_refl W m) as MU. pose proof (wmono_refl rsegs m) as WM.
+    pose proof (bv_unsigned_in_range 64 sp) as RSP. unfold bv_modulus in RSP. cbn in RSP.
+    pose proof (bytes_at_bound _ _ _ _ ENV) as EB. rewrite !app_length, !u64s_length, length_le8 in EB.
+    rewrite pauxv_length in EB.
+    assert (AC : (27 <= auxv_count (la_rseq la))%nat) by (destruct (la_rseq la); cbn [auxv_count]; lia).
+    pose proof (bytes_at_bound _ _ _ _ STR) as PB. rewrite app_length in PB. cbn [length] in PB.
+    pose proof (bytes_at_bound _ _ _ _ RND) as RB. rewrite length_le8 in RB.
+    pose proof (bv_unsigned_in_range 64 hw) as RHW. unfold bv_modulus in RHW. cbn in RHW.
+    iprefix.
+    carve_frame 384%nat ST.
+    do 10 lstep.
+    apply (rw_cells_split_CB rsegs _ _ [] 352 _ _ [48; 304]%nat) in FR; [|reflexivity]. cbn [mk_CB_cells app] in FR.
+    apply (proj1 (rw_cells_app _ _ _ [_] _)) in FR. destruct FR as [FRlo FR]. cbn [cells_size csize Nat.add] in FR.
+    apply (proj1 (rw_cells_app _ _ _ [_] _)) in FR. destruct FR as [AUX FRhi]. cbn [cells_size csize Nat.add] in FRhi.
+    change (Z.of_nat 48) with 48%Z in *. change (Z.of_nat 304) with 304%Z in *.
+    replace (bv_unsigned sp + -384 + 48)%Z with (bv_unsigned sp + -336)%Z in AUX by lia.
+    replace (bv_unsigned sp + -384 + 48 + 304)%Z with (bv_unsigned sp + -32)%Z in FRhi by lia.
+    lstep. call (rmemset_specZ (bv_unsigned sp + -336) 304 0);
+      [exact AUX | exact MI | reflexivity | reflexivity | reflexivity | lia | lia | lia |].
+    rename POST into AUX. change (Z.to_nat 304) with 304%nat in AUX. try rename MI0 into MI.
+    apply (rw_cells_recast rsegs _ _ _ (repeat (C8 z64) 38)) in AUX;
+      [| cbn; repeat split; exact I | vm_compute; reflexivity | reflexivity]. cbn [repeat] in AUX.
+    lstep. lstep. lstep.
+    eapply (renvp_count_loop eps); [exact EPS | exact ENV |].
+    lstep. lstep. lstep.
+    pose proof ENV as AUXB. apply bytes_at_app in AUXB. destruct AUXB as [_ AUXB].
+    apply bytes_at_app in AUXB. destruct AUXB as [_ AUXB]. rewrite u64s_length, length_le8 in AUXB.
+    replace (E + Z.of_nat (8 * length eps) + Z.of_nat 8)%Z with AUXV in AUXB by lia.
+    unfold pauxv in AUXB. cbn [app] in AUXB.
+    ldaux AUXB 0%nat. lstep. if_false. lstep. lstep. lstep. lstep.
+    rscan_it AUXB 1%nat 2%nat.
+    skip_it AUXB 4%nat. skip_it AUXB 6%nat. skip_it AUXB 8%nat. skip_it AUXB 10%nat. skip_it AUXB 12%nat.
+    skip_it AUXB 14%nat. skip_it AUXB 16%nat. skip_it AUXB 18%nat. skip_it AUXB 20%nat.
+    rscan_it AUXB 21%nat 22%nat. rscan_it AUXB 23%nat 24%nat. rscan_it AUXB 25%nat 26%nat. rscan_it AUXB 27%nat 28%nat.
+    rscan_it AUXB 29%nat 30%nat. rscan_it AUXB 31%nat 32%nat. rscan_it AUXB 33%nat 34%nat. rscan_it AUXB 35%nat 36%nat.
+    rscan_it AUXB 37%nat 38%nat. rscan_it AUXB 39%nat 40%nat. rscan_it AUXB 41%nat 42%nat. rscan_it AUXB 43%nat 44%nat.
+    rscan_it AUXB 45%nat 46%nat. rscan_it AUXB 47%nat 48%nat. rscan_it AUXB 49%nat 50%nat.
+    destruct (la_rseq la) eqn:RS; cbn [app] in AUXB.
+    - rscan_it AUXB 51%nat 52%nat.
       (* The CONFIG_RSEQ pair: AT_RSEQ_FEATURE_SIZE and AT_RSEQ_ALIGN are below AUX_CNT. *)
       rscan_it AUXB 53%nat 54%nat. rscan_it AUXB 55%nat 56%nat.
       steps_to 0x189c4%Z.
@@ -477,42 +455,7 @@ Section RInitLibc.
       lstep.
       unfold rinit_libc_post, td_cells, rtd_cells, libc_cells in *. sys_finish; try lia.
       all: hyp_by_addr.
-    - intros tp a0 a1 ST ENV STR RND G2 HW ENVC SI LC TDC MT DS GU GOT3 GG GD MI -> ->.
-      unfold td_cells, libc_cells in *.
-      pose proof (munch_refl W m) as MU. pose proof (wmono_refl rsegs m) as WM.
-      pose proof (bv_unsigned_in_range 64 sp) as RSP. unfold bv_modulus in RSP. cbn in RSP.
-      pose proof (bytes_at_bound _ _ _ _ ENV) as EB. rewrite !app_length, !u64s_length, length_le8 in EB. rewrite pauxv_length, RS in EB. cbn [auxv_count] in EB.
-      pose proof (bytes_at_bound _ _ _ _ STR) as PB. rewrite app_length in PB. cbn [length] in PB.
-      pose proof (bytes_at_bound _ _ _ _ RND) as RB. rewrite length_le8 in RB.
-      pose proof (bv_unsigned_in_range 64 hw) as RHW. unfold bv_modulus in RHW. cbn in RHW.
-      iprefix.
-      carve_frame 384%nat ST.
-      do 10 lstep.
-      apply (rw_cells_split_CB rsegs _ _ [] 352 _ _ [48; 304]%nat) in FR; [|reflexivity]. cbn [mk_CB_cells app] in FR.
-      apply (proj1 (rw_cells_app _ _ _ [_] _)) in FR. destruct FR as [FRlo FR]. cbn [cells_size csize Nat.add] in FR.
-      apply (proj1 (rw_cells_app _ _ _ [_] _)) in FR. destruct FR as [AUX FRhi]. cbn [cells_size csize Nat.add] in FRhi.
-      change (Z.of_nat 48) with 48%Z in *. change (Z.of_nat 304) with 304%Z in *.
-      replace (bv_unsigned sp + -384 + 48)%Z with (bv_unsigned sp + -336)%Z in AUX by lia.
-      replace (bv_unsigned sp + -384 + 48 + 304)%Z with (bv_unsigned sp + -32)%Z in FRhi by lia.
-      lstep. call (rmemset_specZ (bv_unsigned sp + -336) 304 0); [exact AUX | exact MI | reflexivity | reflexivity | reflexivity | lia | lia | lia |].
-      rename POST into AUX. change (Z.to_nat 304) with 304%nat in AUX. try rename MI0 into MI.
-      apply (rw_cells_recast rsegs _ _ _ (repeat (C8 z64) 38)) in AUX;
-        [| cbn; repeat split; exact I | vm_compute; reflexivity | reflexivity]. cbn [repeat] in AUX.
-      lstep. lstep. lstep.
-      eapply (renvp_count_loop eps); [exact EPS | exact ENV |].
-      lstep. lstep. lstep.
-      pose proof ENV as AUXB. apply bytes_at_app in AUXB. destruct AUXB as [_ AUXB].
-      apply bytes_at_app in AUXB. destruct AUXB as [_ AUXB]. rewrite u64s_length, length_le8 in AUXB.
-      replace (E + Z.of_nat (8 * length eps) + Z.of_nat 8)%Z with AUXV in AUXB by lia.
-      unfold pauxv in AUXB. rewrite RS in AUXB. cbn [app] in AUXB.
-      ldaux AUXB 0%nat. lstep. if_false. lstep. lstep. lstep. lstep.
-      rscan_it AUXB 1%nat 2%nat.
-      skip_it AUXB 4%nat. skip_it AUXB 6%nat. skip_it AUXB 8%nat. skip_it AUXB 10%nat. skip_it AUXB 12%nat.
-      skip_it AUXB 14%nat. skip_it AUXB 16%nat. skip_it AUXB 18%nat. skip_it AUXB 20%nat.
-      rscan_it AUXB 21%nat 22%nat. rscan_it AUXB 23%nat 24%nat. rscan_it AUXB 25%nat 26%nat. rscan_it AUXB 27%nat 28%nat.
-      rscan_it AUXB 29%nat 30%nat. rscan_it AUXB 31%nat 32%nat. rscan_it AUXB 33%nat 34%nat. rscan_it AUXB 35%nat 36%nat.
-      rscan_it AUXB 37%nat 38%nat. rscan_it AUXB 39%nat 40%nat. rscan_it AUXB 41%nat 42%nat. rscan_it AUXB 43%nat 44%nat.
-      rscan_it AUXB 45%nat 46%nat. rscan_it AUXB 47%nat 48%nat. rscan_it AUXB 49%nat 50%nat. rscan_it AUXB 51%nat 52%nat.
+    - rscan_it AUXB 51%nat 52%nat.
       steps_to 0x189c4%Z.
       astep. if_cases K; zify_cond K; [|exfalso; lia]. clear K.
       astep. if_cases K; zify_cond K; [|exfalso; lia]. clear K.

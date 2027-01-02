@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs: copied from proofs/libreac/fuzz_grant/lib/YG0n.v (donor image sha256 c2c7559b29bd), with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from Reusable/YG0n.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the run's segment list with the vDSO pair and the ROM robustness (sys_rob); as libreac/fuzz_decode's port). *)
+(* Modified by Theorem Labs, 2026-11: in Record ALedger, the comment on the dropped al_limit clause gives Reusable/YG08.v's meter_room, mroom_slack and rroom_slack as its released readers by name only, and names Reusable/YG0h.v's ALedger_kept, Reusable/YG0i.v's ALedger_restored, Reusable/YG0n.v's ALedger_same and the ALedger_S' lemmas of A/AFex.v and of the other A/AF and B/YF files as proofs that read the clause positionally; the line above that says copied from proofs/libreac/fuzz_grant/lib/YG0n.v gives libreac/fuzz_grant's file as lib/YG0n.v, which is that unit's lib/Reusable/YG0n.v. *)
 (* Theorem Labs, 2026-11: cut to the declarations the usage path at 16 GiB uses. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
@@ -315,9 +316,9 @@ region_free rx (w64 (ly_Q ly)) (w64 kPtrArrayResv) = true /\
 region_free rx (w64 (ly_prim ly)) (w64 kPrimResvSize) = true.
 Record ALedger (S : astate) (md : Model) : Prop := {
 al_img : forall sg, In sg segs -> fst (ly_img ly) <= Z.of_N (seg_base sg) /\ Z.of_N (seg_base sg) + Z.of_N (seg_size sg) <= fst (ly_img ly) + snd (ly_img ly);
-(* Theorem Labs, 2026-11: no al_limit clause (Reusable/YG0n.v's ASAN_VM_LMIN <= vm_limit). Its released readers, Reusable/YG08.v's
-   meter_room, mroom_slack and rroom_slack, are on the allocator's growth path, which the usage path does not
-   take; they are not twinned here. *)
+(* Theorem Labs, 2026-11: no al_limit clause (Reusable/YG0n.v's ASAN_VM_LMIN <= vm_limit). Reusable/YG08.v's meter_room, mroom_slack and rroom_slack are al_limit's released readers by name, and its only ones; they are on the allocator's growth
+   path, which the usage path does not take, and are not twinned here. Other released proofs read the clause positionally: they destruct an ALedger and rebuild it with constructor, as Reusable/YG0h.v's ALedger_kept, Reusable/YG0i.v's
+   ALedger_restored, Reusable/YG0n.v's ALedger_same (twinned below) and A/AFex.v's ALedger_S' do, and so do the ALedger_S' copies in A/AFey.v, AFez.v, AFf0.v, AFf1.v, AFf2.v and AFfl.v and in their B/YF counterparts, among other proofs. *)
 al_reserved : exists rx : list (word * word),
 vm_reserved (m_vmmaps md) = segments_reserved segs ++ rx /\ res_tail_ok rx;
 al_prim : exists pieces, prim_pieces_ok S pieces /\

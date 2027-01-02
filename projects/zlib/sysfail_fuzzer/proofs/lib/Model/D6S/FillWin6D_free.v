@@ -1,0 +1,43 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import
+  BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require Import
+  PropExec CatExec CatSim SeqExec StoreOk Hoare StepTac.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1 Require Import
+  SymEx2Expr SymEx2 SymEx2Tac MemRel SymAux MemFill DSLayout ZSLayout FillWinMem.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Import
+  ZIface DeflateState DeflateLz ZChkAdl LmatchModel AdlerModel FillWinModel.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D6S Require Import Segs6 DS6 Callee6.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D6U Require Import RbWrap6u.
+ 
+Import ListNotations.
+Local Open Scope Z_scope.
+ 
+Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Unset Lia Cache. Unset Nia Cache.
+
+ 
+
+Section FXG.
+Context {fx : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.FPState}.
+Section Walk.
+Variable mem : word -> option byte.
+Variables (S sp : Z) (p : ds_ptrs) (zp : zs_ptrs) (ds : deflate_state) (ra : word).
+Variable regs0 : bvmap 5 word.
+Variable ROM : (word -> option byte) -> Prop.
+Hypothesis Hret : ret_ok ra.
+Hypothesis Hwrap : rb_wrap (ds_wrap ds).
+Hypothesis HD2 : 2 <= p_head p.
+Hypothesis PV2 : 2 <= p_prev p.
+Hypothesis HROM : ROM mem.
+Lemma reg_in_true_In : forall (r : reg) l, reg_in r l = true -> In r l.
+Proof.
+  intros r l. induction l as [|x l IH]; cbn [reg_in]; [discriminate|].
+  intros H. apply Bool.orb_true_iff in H as [H|H].
+  - left. symmetry. apply bv_eq. unfold bv_eqb in H. apply Z.eqb_eq in H. exact H.
+  - right. apply IH. exact H.
+Qed.
+End Walk.
+End FXG.

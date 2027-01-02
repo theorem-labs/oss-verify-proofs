@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumA.v, with its module paths and module names changed; 881 of its 941 lines of code are new or changed and 718 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 (* kb round (the kb Glue, the B' twin of lib/A/Prog/Crt102Entry.v at the A' kb head): the
    continuation at M takes crt_live at kb = 0 (the entry -> M stretch makes no wild call: the frame call and
    __asan_memset have old posts, so the journal's budget is [], wbudget [] 0 []). *)
@@ -102,7 +104,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.B Require PAImg_prog.
    R := YA0nH.wle' SEGS RZ_cf (Crt102Glue). P .. M runs paj_run_x_invR and YGcallMxmn.aj_intrin_at_xmR at R
    (YA0nH.SRr_SRr' under YSRrG.SRr'_bind); E1 .. the frame call run at wle inside YSRrG.SRr'_bind (the frame call's rule
    YGcallMxmn.aj_stack_malloc_at_xm has no R form), and the journal at P is lifted to R by YCbqG.ajournal_xwR_mono at
-   YA0nH.wle_wle'. Contract note: the internal file WLE-CONTRACT.md. *)
+   YA0nH.wle_wle'. Contract note: the internal working note, not in this delivery. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YA0nH YSRrG YGcfRehidePost.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
@@ -112,6 +114,8 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- image B': check_round_trip's entry and the cuts this file walks to (Crt102Img's B names) ---- *)
 Definition CRT102EB_PC : Z := Crt102ImgB.CRT_PC_B.
 Definition CRT102EB_E2_OFF : Z := Crt102ImgB.CRT_FLAG_LW_B.   (* +0x58: lw a2, 0(a2), the use-after-return flag *)

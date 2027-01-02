@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* Rebound 2026-10-29 onto the old-pin kit of record (base): fpre's new last
    conjunct raZ regs < alloc_ceiling; ex_ws_x is no longer Required (two of its journal-free helpers restated below, the
    other two are ExvB_Open_kt.v's exk_val_kept / exk_garr8_kept, cited). *)
@@ -64,7 +65,7 @@ Definition EXVS_Bx : sv := SOff 25 0.
 Definition EXVS_Bspan : Z * Z := (SHADOW_OFF, SHADOW_OFF + 2 ^ 44 - 1).
 Definition EXVS_KEPT : list (bv 5) := [2; 3; 4; 8; 9; 18; 19; 24; 25; 26]%bv.
 
-(* ---- journal-free helpers, restated from lib/B/Prog/ex_ws_x.v :133-148 (skip_ws_x.v's, unchanged) ---- *)
+(* ---- journal-free helpers, restated from lib/B/Prog/ex_ws_x.v :134-149 (skip_ws_x.v's, unchanged) ---- *)
 Section h. Context {fx : YK11.FPState}.
 Variable segs : list Segment.
 Lemma exvs_region_nth : forall E ss ms i r,
@@ -146,7 +147,7 @@ rewrite app_nth1 in A1 by lia. rewrite app_nth1 in A2 by lia.
 specialize (Heq (Z.of_nat j) ltac:(lia)). rewrite A1, A2 in Heq. injection Heq as Heq. exact Heq.
 Qed.
 
-(* a node's header (pj_nodeR, PRH_Reader.v:133-152, whatever its tree), and a string node's bytes *)
+(* a node's header (pj_nodeR, PRH_Reader.v:138-157, whatever its tree), and a string node's bytes *)
 Lemma exvs_node_hdr : forall (m : word -> option byte) (lblk : Z -> Z -> Prop) p t D,
   PRH_Reader.pj_nodeR rsegs m lblk p t D ->
   exists num str kids keys n cap, PRH_Reader.pj_hdrR rsegs m p (PjTree.tag t) num str kids keys n cap /\

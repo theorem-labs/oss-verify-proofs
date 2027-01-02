@@ -6,6 +6,9 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/omx-clap-core/fuzz_state/lib/A/AGiz.v (donor image sha256 64b53ff86172), with its module paths changed, names TfibSyms -> SegBSyms and its addresses moved to reac-pw/fuzz_segconf's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/AGiz.v, derived mechanically (derive_y.py b7b132fb12a7; every changed numeral checked against alreloc.py a5c53bb2bed4 and against image B), with its module paths changed (lib/A to lib/B) and its addresses moved to reac-pw/fuzz_segconf's ASan+UBSan build. The comments are the A file's. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; the tactic off_by tries off_T, the lemma that mostly fits, first and with only the
+   facts that it needs. *)
 (* The machine facts of the hit-g seed of the frame-generic Allocate walk, read from the view [AGif0cgif.hview] (no
    allocator model).
 
@@ -314,7 +317,9 @@ Local Abbreviation vsk_val := (vw_sk_val B W ly inst mem0 n cl cnt v kz TS HV Hk
 Local Abbreviation cell_lit := (vw_cell_lit B W ly inst mem0 n cl cnt v kz TS HV Hkz Nrange Hcl_class).
 Local Abbreviation cell_sym := (vw_cell_sym B W ly inst mem0 n cl cnt v kz TS HV Hkz Nrange Hcl_class).
 Ltac off_by tac :=
-first [ apply off_img_high; tac
+first [ apply off_T; match goal with H : _ <= _ < _, D : _ /\ _ + 2 ^ 16 <= _ /\ _ mod 16 = 0 /\ _ |- _ => clear - D H
+end; unfold kThreadObjSize; lia
+| apply off_img_high; tac
 | apply off_T; unfold kThreadObjSize; tac
 | apply off_C; tac
 | apply off_NB; unfold kNodesBlockSize; tac
@@ -337,6 +342,8 @@ Local Ltac reg_intro := unfold region_ok; cbn [YP09.r_base YP09.r_lo YP09.r_hi Y
 Local Ltac lit_region :=
 reg_intro; split; [zlia|]; split; [zlia|]; split; [intros o Ho; zlia|];
 repeat (apply Forall_cons; [apply chunk_lit; [apply cell_lit; vm_compute; reflexivity | cbn; zlia | cbn; zlia] |]); apply Forall_nil.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma REG0_ok : Forall (region_ok tfibsegs E0 m0) REG0G.
 Proof.
 pose proof HV as [HLY HIMG HTSD HCNT HVV HCONST HINST HCACHE HUNW HJUNK HCHUNK HSHADOW].

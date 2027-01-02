@@ -12,8 +12,8 @@
    size < res + 1 side of the branch at 0x45940 (MEASURED: from 0x45940 not taken the run reaches 0x45944 with
    s1 = s3 = size, s2 = str, a0 = res; run r_fEt), whose check WRITE_RANGE (str, size) is FMsnprintfGwrcT.v's
    vsn_wr_check_srrUT; there sn_len (n - 1) T = n. *)
-(* Modified by Theorem Labs, 2026-10: port-fm's FMsnprintfSvsni.v
-   restated over the engine's generic ARx with the ghost list Hp fixed (route (a), c-omx-hpreset 10:51Z) and re-pinned
+(* Modified by Theorem Labs, 2026-10: a Theorem Labs lane's FMsnprintfSvsni.v
+   restated over the engine's generic ARx with the ghost list Hp fixed (route (a), a Theorem Labs lane 10:51Z) and re-pinned
    at preset image A (fuzz_preset.asan, unstripped f0d2e8d4, pin d83eb25d). Restatement: ARU tfibsegs B .. U .. ->
    ARx .. Hp ..; the shared contracts -> their _x forms (PSnpSx: sh_apcommon_realizes_xz, sh_avsnprintf_realizes_xa,
    sh_avsnprintf_icpt_realizes_xa); the laws are Section hypotheses named after their AR_laws_x fields (alx_frame,
@@ -21,7 +21,7 @@
    the engine lemma's exact statement (YCbqG.stk_bounds_x); g_ecall_preU -> PSnpGt's g_ecall_pre_x; Gwrc / GwrcT's
    vsn_wr_check_srrU(T) -> PSnpGwrc / PSnpGwrcT's vsn_wr_check_srr_x(T); the entry's rodata site (fm :933-949:
    AE2y.rodata_ok over unpoison U mem and ARU_ARm, then kregion_transport with the ARU_mem_low rewrite) -> one
-   one PSnpRodata.rodata_ok_lx at vsni_rodata (its real_vsnprintf cell is a row of AF0m.v since h-pre-b3's
+   one PSnpRodata.rodata_ok_lx at vsni_rodata (its real_vsnprintf cell is a row of AF0m.v since a Theorem Labs lane's
    generated blob 1d01cd9b0fcd); ARx reads the real memory, so no transport. Re-pin: the walk's addresses
    (A_VSNI, A_PCOM, A_VSN, RA_ constants, WRC_ENTRY, RT_ENTRY) are PSnpI / PSnpGwrc / PSnpGwrcT's, vsni_rodata PSnpGvsni's; this
    file's own code has no address. Relocation table of the numerals in the comment above, fm.asan (unstripped
@@ -32,10 +32,10 @@
      ___interceptor_vsnprintf  +0x178   0x45a18 -> 0x46300   (the size >= res + 1 side's check)
    '+ 8' in this file: the shadow hull's granule end and the saved-register slot offsets (address ranges), no presence
    form. *)
-(* Modified by Theorem Labs, 2026-10: port-fm's destination slack (origin/cold/port-fm-rtprintf-param, the
+(* Modified by Theorem Labs, 2026-10: a Theorem Labs lane's destination slack (a working branch, the
    final text) passed through: the _xa entry's 'amem_range d (sn_len (n - 1) T + 8)' is the Section
    hypothesis HD8, handed unchanged to musl vsnprintf's contract (sn_applyA). The '+ 8' is an address-range fact. *)
-(* Modified by Theorem Labs, 2026-10: the memnorm keep (c-omx-alloc 17:03Z ruling (b); the kit texts):
+(* Modified by Theorem Labs, 2026-10: the memnorm keep (a Theorem Labs lane 17:03Z ruling (b); the kit texts):
    the post ends in `YAkMemnorm.memnorm segs mem ->
    YAkMemnorm.memnorm segs mem'` (sn_post), from sw_frame's 6th conjunct; at each sw_step the callee's keep: printf_common's
    and musl vsnprintf's from their posts' last conjunct (printf_common's through kcall's Q), Gwrc / GwrcT's from POSTr's

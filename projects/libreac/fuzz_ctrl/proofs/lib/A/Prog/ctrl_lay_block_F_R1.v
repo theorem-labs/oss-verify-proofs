@@ -35,7 +35,7 @@
      -> (internal path)
    - ELF sha256 78efaeda1de51f8cb9208f86af7467cc8cb84e10c53295e7b6c3dce28ddcbebd
    - compare: fuzz_ctrl.objdump.txt (a working note, not in this delivery), ctrl_lay_block 0x855f4 .. 0x85988
-   - FACTS of record (origin/regen/libreac-v190-on-338), PAU (internal path)
+   - FACTS of record (a working branch), PAU (internal path)
    - re-run from ctrl_lay_block.v at a working branch (same text). *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import ctrl_lay_block_F_common.
 (* The skeleton's Require list, repeated in its order (Import is not transitive; lib.Lib ExecF StepF LAST, so StepF's

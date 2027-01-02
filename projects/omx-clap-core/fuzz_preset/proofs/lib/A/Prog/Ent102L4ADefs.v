@@ -28,8 +28,8 @@
    pa_sigma.
    The kit TEXTS (the kit of record, names only): lib/A/PRH_Base.v (prh_run_at), lib/A/PRH_FnCheck.v
    (ck_crcs_evs, ck_ncalls).
-   rule 24: proves function LLVMFuzzerTestOneInput, segment L4 (reuse search: main / ossv/recipes / ossv/candidates /
-   release/pau-projects-recipes + the internal lemma index / proof-index LLVMFuzzerTestOneInput exit=0, checker CONFIRM;
+   rule 24: proves function LLVMFuzzerTestOneInput, segment L4 (reuse search: main / working branches
+   + the internal lemma index / proof-index LLVMFuzzerTestOneInput exit=0, checker CONFIRM;
    NEW walk on the #102 pins). This file: support lemmas of that segment only.
    NUMERALS: 56 / 32 / 16 / 10 / 8 / 4 are LENGTHs (struct pj, the doc's offset in the frame and its alignment, the
    frame's shadow bytes, the doc's last shadow byte, the granule, an instruction); 2 ^ 40 is the engine's code span;

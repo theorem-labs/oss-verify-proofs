@@ -5,8 +5,8 @@
    ajournal_x (allocator invariant a parameter ARx, ghost head set Hp after S, program statics PST), generic: no image
    class, no address, no ledger. Credit: WalkS4, lib/A/Prog/PRW_CallerJ.v (statements and proofs taken
    from there; changes below). Donors there: cj_kept from cgif_file_fuzzer lib/YC20.v:311-325 tlzw_kept and
-   lib/YC8n.v:272-287 tlzw_kept_of_journal (origin/release/pau-projects-recipes), generalised to ajournal_x's keep
-   clauses; aj_call_xW from YCbqGcall.v aj_call_x (cgif YCbq.v:1845-1883 aj_call, origin/ossv/recipes).
+   lib/YC8n.v:272-287 tlzw_kept_of_journal (a working branch), generalised to ajournal_x's keep
+   clauses; aj_call_xW from YCbqGcall.v aj_call_x (cgif YCbq.v:1845-1883 aj_call, a working branch).
    What a walk of a function in the caller-window form needs:
    - fwin_x / fpostW_x / fpostWF_x: lib/A/PRH_Base.v's fwin / fpostW / fpostWF (K0) restated with the image segs and
      the statics PST as parameters, same bodies: PRH_Base.fpostW B ARx SK STK d FP .. is
@@ -14,12 +14,12 @@
    - START: ajournal_x_init_W, the widened journal (STK + e) (sp + e) at the entry state.
    - CALL of a caller-window callee: aj_call_xW / aj_call_xWF (callee state in mkst form), aj_call_xW_sp /
      aj_call_xWF_sp (the entry form of YCbqGcall.v's aj_call_x_sp: st_ok, ss_resv, the machine state ms).
-     The footprint side condition is YCbqG.v's own fp_sub_x (h-hpreset-7 :688-691), whose fourth
+     The footprint side condition is YCbqG.v's own fp_sub_x (a Theorem Labs lane :688-691), whose fourth
      disjunct `sp0 - STK <= a < sp0` is the caller's window: WalkS4's fp_sub_xW is that predicate, so this file
      no longer states one and ajournal_x_sub_W (the name WalkS4's callers use) is YCbqG's ajournal_x_sub.
-   - vrd_call_W: h-verbs-3's lib/A/VrdArm.v call rule, premise shape kept, as a corollary of
+   - vrd_call_W: a Theorem Labs lane's lib/A/VrdArm.v call rule, premise shape kept, as a corollary of
      aj_call_xW_sp at e1 := - o.
-   - aj_call_xWF_d: WalkH6's caller-window float call rule (h-walk-identity's S8aCallW.v aj_call_xWF), verbatim: no
+   - aj_call_xWF_d: WalkH6's caller-window float call rule (a Theorem Labs lane's S8aCallW.v aj_call_xWF), verbatim: no
      fwin_x for the callee and no window-kept clause on either side.
    - END: cj_kept (the keep clauses of ajournal_x relative to the entry, the walker's window and its written cells OR
      exempted) across stretches (cj_kept_exec) and calls (cj_kept_of_journal), chained (cj_kept_trans), closed by
@@ -39,6 +39,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YCbqGcallW.v, with its module names changed; 482 of its 526 lines of code are new or changed and 767 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S4_PsFree.v, with its module paths and module names changed; 466 of its 520 lines of code are new or changed and 472 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* fuzz_preset lib/A, the #102 re-walk of check_as_written on image A' (ASan build), lane CawA102R: segment WA4.
    rule 24: no function proved. rule 24: proves no function (kind: segment lemma).
    INT102-READY on the kit's cut (prepared on the batch kit's tip).
@@ -65,11 +67,11 @@
    tcheck_as_written_specX (lib/A/PRH_FnCheck.v c40cf3fdcd2a :832-902):
    - the run-word list DW is gone (the text's binder and prh_univ_closure's argument): the Section variable DW is
      removed, so the statement is caw_seg_WA4 (fx := fx) B SK CTX0 P. This is the only statement change.
-   - caw_pre now has 27 conjuncts (Caw102A_Base.v:230-257: the room counts sec_cnt / ccnt24 follow room_live_cf, :862-863,
+   - caw_pre now has 27 conjuncts (Caw102A_Base.v:232-259: the room counts sec_cnt / ccnt24 follow room_live_cf, :863-864,
      then the hull budget and HPOS), so a positional pattern over it mis-binds: caw_pre is read BY NAME, through the
      base's projections caw_pre_fpre / _rc / _doc / _size / _data0 / _data62 / _ran / _live / _max / _frames (the parts
      this segment reads: fpre, cw_ran D = 0 at +272, and the arithmetic facts its lia steps may use).
-   - caw_at_END's r = 1 arm gains caw_dead D (the text's OUTCOME, :879-888): this segment builds no caw_at_END (both
+   - caw_at_END's r = 1 arm gains caw_dead D (the text's OUTCOME, :880-889): this segment builds no caw_at_END (both
      exits to +300 are REFUTED; KEND stays the statement's continuation argument), so nothing moves with it. caw_at_OOM,
      caw_at_CHK and caw_carry are unchanged; caw_cnt D passes from the cut's carry to caw_at_CHK's as it stands.
    Unchanged: the byte the +256 load reads is PRH_Base.prh_ledger_own of the cut's ledger (own 0: the +264 exit is
@@ -193,7 +195,7 @@ Variable CTX0 : list (list Z).
 Hypothesis CWI : caw_img (PA := PA) B.
 (* fuzz_alloc_ran_out's kit text (PRH_FnAlloc.v 4d8aeba047e5 :175), at every float state [the kit] *)
 Hypothesis HRANOUT : forall fz : YK11.FPState, tfuzz_alloc_ran_out_specX (fx := fz) B (ARcfx B) SK.
-(* the cf instance's laws (h-mani-a8's AR_laws_ok_cf at YGcallcf's bridge), as FuzzFree.v *)
+(* the cf instance's laws (a Theorem Labs lane's AR_laws_ok_cf at YGcallcf's bridge), as FuzzFree.v *)
 Let LAWS_cf : AR_laws_cf segs B := AR_laws_ok_cf segs B.
 Let LAWS : AR_laws_x segs B (ARcfx B) cf_head := AR_laws_x_xs segs B LAWS_cf.
 (* the generic invariant: the runner laws, and the call law for the one call *)

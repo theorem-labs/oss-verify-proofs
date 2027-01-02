@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/YE05.v, with its module paths changed; 2671 of its 2756 lines of code are new or changed and 333 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSH_crt_segA.v, with its module paths changed; 33 of its 76 lines of code are new or changed and 2713 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 5 line numbers in comments corrected. *)
 (* lib/B (fs.asan-ubsan) twin of lib/A/FSH_crt_cstr.v: cstr_ok of a heap string from the facts a crt boundary invariant
    carries: the string's bytes and NUL (zbytes_at), no NUL inside it, and the live block it lies in. Shared by every crt
    lane of the B walk (check_round_trip, build B). Owner: a Theorem Labs lane (lane CRT); B twin written by a Theorem Labs lane.
@@ -25,8 +26,8 @@
 
    A -> B TABLE: none. No name of this file carries a pc, and no statement or proof uses a pc, frame offset, register or
    image constant: the asyms B is a Section variable, and the image enters only through tfibsegs (lib/B/YB1v) and the
-   B kit's fsw_block_body_addressable (lib/B/FSW_rd.v:317) / shadow_hull_vis_sub, word_end_mono, aview_unpoison_vis,
-   block_word_tail_vis (lib/B/FSW_strkit.v:60, :71, :133, :228), whose statements are the A kit's word for word. *)
+   B kit's fsw_block_body_addressable (lib/B/FSW_rd.v:329) / shadow_hull_vis_sub, word_end_mono, aview_unpoison_vis,
+   block_word_tail_vis (lib/B/FSW_strkit.v:70, :81, :143, :238), whose statements are the A kit's word for word. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import

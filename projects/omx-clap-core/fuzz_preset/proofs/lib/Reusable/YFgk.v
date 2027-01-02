@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YFgk.v, with its module paths changed; relocated to fuzz_preset asan-ubsan (pin f8f98a95bc52), map sha256 69a6a2e91fb7, checker port_addr_check.py 39e67a7eb166. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; slow calls of lia get only the facts that they need. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YImgCellsB.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -213,8 +215,10 @@ assert (32 <= class_size c) by (apply Z.mod_divide in K2 as [q Hq]; [|lia]; nia)
 assert (D1 : 1 <= max_cached c / 2) by (apply Z.div_le_lower_bound; lia).
 assert (D2 : max_cached c / 2 <= 8) by (apply Z.div_le_upper_bound; lia).
 assert (D3 : max_cached c = 2 * (max_cached c / 2)) by (pose proof (Z.div_mod (max_cached c) 2 ltac:(lia)); lia).
-repeat split; lia.
+repeat split; (clear - H K3 K2 K4 K5 D1 D2 D3 Hc; lia).
 Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma derived_ranges :
 4096 <= T /\ T + kThreadObjSize <= ASAN_CEIL /\ kHighMemBeg <= SB /\ SB + kSpaceSize <= ASAN_CEIL /\ SB mod 65536 = 0 /\
 kHighMemBeg + KSTACK <= sp0 /\ sp0 <= kHighMemEnd /\
@@ -372,8 +376,9 @@ Proof.
 open_FH. intros E HE Hf t a Hin Hr. pose proof derived_ranges as DR. decompose [and] DR. unfold WSKR, WSK0 in Hin. cbn [In app] in Hin. unfold WINY, WINF, WRG.
 ceil; unfold kHighMemBeg, kHighMemEnd, ASAN_CEIL, kThreadObjSize, aHAVf, KSTACK, t_cache in *.
 repeat match type of Hin with _ \/ _ => destruct Hin as [<-|Hin] | False => destruct Hin end;
-cbn [fst snd base_val] in Hr; rewrite ?HE in Hr by (cbv; lia); rewrite ?E2, ?EqT, ?EqPC, ?EqSLOT, ?EqRG in Hr; unfold w64 in Hr; rewrite ?unsigned_lit_small in Hr by lia;
-unfold sp0 in *; lia.
+cbn [fst snd base_val] in Hr; rewrite ?HE in Hr by (cbv; (clear; lia)); rewrite ?E2, ?EqT, ?EqPC, ?EqSLOT, ?EqRG in Hr;
+unfold w64 in Hr; rewrite ?unsigned_lit_small in Hr by (clear - H H2 H10 H11 CR0 H13 H17 H19 H22 H23 H24; lia);
+unfold sp0 in *; (clear - Hr Hf; lia).
 Qed.
 Lemma windows_WINY : forall (E : env) SK rs a,
 sk_okY E SK -> forallb (fun t => existsb (win_sub t) SK || (snd t <=? snd (fst t))) (windows rs) = true ->

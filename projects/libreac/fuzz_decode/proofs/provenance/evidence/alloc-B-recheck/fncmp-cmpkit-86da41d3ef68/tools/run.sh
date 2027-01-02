@@ -2,7 +2,7 @@
 # tools/run.sh -- reproduces every out/ and scans/ file of this record from the kit and the four images, in order.
 # usage: tools/run.sh KIT_DIR CGIF_B_PIN CGIF_B_TWIN DECODE_B_PIN DECODE_B_TWIN
 #   KIT_DIR: the cmpkit 86da41d3ef68 files AS RUN:
-#     mkdir kit-asrun && git archive 98e50c029045 tools/cmpkit/86da41d3ef68 | tar -x -C kit-asrun --strip-components=3
+#     mkdir kit-asrun && git archive internal tools/cmpkit/86da41d3ef68 | tar -x -C kit-asrun --strip-components=3
 # Inputs kept in the record: out/FNLIST8.txt (the 8 paired functions); kit/SHA256SUMS is a copy of the kit's, for reference.
 # scans/lui-targets.tsv / scans/luiconst-targets.tsv are REGENERATED here from the closure output. rerun8cmp.py reads the
 # 8-function re-run beside the record (../fncmp.cmpkit-4bbd3a74be89.log, ../../cmpkit-4bbd3a74be89/settled.tsv). The kit's

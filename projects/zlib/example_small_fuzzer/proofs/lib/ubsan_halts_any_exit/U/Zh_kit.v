@@ -1,20 +1,29 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: files of asan_halts_any_exit are loaded in place of their namesakes in
+   plain_halts_any_exit and ubsan_halts_any_exit; the lemmas LXW_agree_se, LXW_lx and LXW_munch, which no proof uses,
+   are taken out; some files that nothing here uses are no longer loaded. *)
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Require Tac Image ZBridge SysStep ITree Nodes Decode Arr FP.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Require Cells.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Require MonadX.
-Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.Tac OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.Image OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.ZBridge OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.SysStep OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.ITree OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.Nodes OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.Decode OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.Arr OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.FP OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.Cells.Bytes OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.MonadX.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Malloc Require Import MallocBlocks Malloc_iface.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require Tac Image ZBridge SysStep ITree
+  Nodes Decode Arr FP.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require Cells.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require MonadX.
+Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.Tac OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.Image OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.ZBridge OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.SysStep OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.ITree OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.Nodes OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.Decode OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.Arr OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.FP OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.Cells.Bytes OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.MonadX.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Malloc Require Import MallocBlocks Malloc_iface.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.MallocU Require Import RMallocRep RMallocTree RMalloc_iface.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Prelim STree Malloc Monad Stdio ZApi ZHarness ZInst ZTarget Target Driver Prog.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import Prelim STree.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import Monad Stdio.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import ZHarness.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import ZInst.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import ZTarget.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import Driver Prog.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U Require Import Layout Exit Printf_stdio_iface Zlib_iface Driver_iface Drv_kit.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Ceiling.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.P Require Import Rnd.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require Import Ceiling.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.P Require Import Rnd.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -113,30 +122,10 @@ Proof.
   - eapply stderr_wfile0_agree; [exact AG| | exact A3]. intros a Ha. apply HP. right; right. exact Ha.
 Qed.
 
-Lemma LXW_agree_se : forall (P : Z -> Prop) m m', agree_on P m m' -> (forall a, lxs_addr a \/ zls_addr a -> P a) ->
-  stderr_wfile0 m' -> LXW m -> LXW m'.
-Proof.
-  intros P m m' AG HP SE (A1 & A2 & _). split; [| split; [| exact SE]].
-  - eapply lx_statics_agree; [exact AG| | exact A1]. intros a Ha. apply HP. left. exact Ha.
-  - eapply zl_statics_agree; [exact AG| | exact A2]. intros a Ha. apply HP. right. exact Ha.
-Qed.
-
 Lemma LXW_heap : forall LB SP m m', rheap_pres LB SP m m' -> LXW m -> LXW m'.
 Proof.
   intros LB SP m m' HP. apply (LXW_agree _ _ _ (agree_of_heap_pres _ _ _ _ HP)).
   intros a Ha. destruct (lxw_addr_range a Ha) as [R NS]. right; left. split; [lia| exact NS].
-Qed.
-
-Lemma LXW_lx : forall LB SP X m m', lx_pres LB SP X m m' -> (forall a, lxw_addr a -> ~ rin_ivs X a) -> LXW m -> LXW m'.
-Proof.
-  intros LB SP X m m' HP HX. apply (LXW_agree _ _ _ (agree_of_lx_pres _ _ _ _ _ HP)).
-  intros a Ha. destruct (lxw_addr_range a Ha) as [R NS]. split; [apply HX; exact Ha| right; right; split; [lia| exact NS]].
-Qed.
-
-Lemma LXW_munch : forall W m m', munch W m m' -> wmono usegs m m' -> (forall a, 0x2b000 <= a < 0x5e000 -> outside W a) -> LXW m -> LXW m'.
-Proof.
-  intros W m m' MU WM HW. apply (LXW_agree _ _ _ (agree_on_of_munch _ _ _ MU WM)).
-  intros a Ha. apply HW. destruct (lxw_addr_range a Ha) as [R _]. lia.
 Qed.
 
 Lemma lx_pres_of_munch : forall LB' SP X W m m',

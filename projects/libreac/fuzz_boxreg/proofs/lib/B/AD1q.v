@@ -2,21 +2,21 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: made for libreac/fuzz_boxreg's ASan+UBSan build from
-   proofs/cgif/cgif_file_fuzzer/lib/YD1q.v (origin/ossv/recipes c8557374ad2), the ASan+UBSan twin of cgif's
+   proofs/cgif/cgif_file_fuzzer/lib/YD1q.v (theorem-labs/oss-verify-proofs@a6839bb9e433), the ASan+UBSan twin of cgif's
    lib/A/AD1q.v: module paths changed to lib/B, TfibSyms -> lib.B.AF0m's BoxregSyms (fully qualified, so it cannot
    bind to lib/A/AF0m.v's record of the same name), the library shape lib/A/BoxShape.v box_shape
    in place of cgif's ff_lib_shape (so cgif's YI17 / YI0a and their lemmas ff_unl_has_nil / ff_libk_has_nil are
    dropped), the three fprintf format addresses moved to fuzz_boxreg.asan-ubsan, and drv_mainX_stmt / DRV_MAINX
    inlined into the proof of tfib_srealizesX (as this tree's lib/A/AD1q.v does). *)
-(* Modified by Theorem Labs, 2026-10 (a Theorem Labs lane): the float state at return of LLVMFuzzerTestOneInput left open, in
-   fuzz_grant's shape (a working branch bd0315ce146, proofs/libreac/fuzz_grant/lib/A/AD1q.v; a Theorem Labs lane's
+(* Modified by Theorem Labs, 2026-10: the float state at return of LLVMFuzzerTestOneInput left open, in
+   fuzz_grant's shape (proofs/libreac/fuzz_grant/lib/A/AD1q.v; a Theorem Labs lane's
    path-mapped diff core/fxslot.thin.patch, its AD1q hunks): drv_mainX_stmt and the start-up lemma
    tfib_srealizesX_of_main (the start-up proof this file had, unchanged); tfib_srealizesXP, the closed walk with the
    float-state invariant P (the core's tfib_drv_main at LIBC : forall fx, P fx -> tfib_lib_contract_xP (fx := fx) ..
    P); tfib_srealizesXF, it at P = a zero rounding mode with LIBX : ACfn.v tfib_lib_contract_xf_all; and
    tfib_srealizesX, the name the closing reads, now from LIBX : ACfn.v tfib_lib_contract_x_all through
    tfib_lib_contract_xf_all_of_x_all. NOT fuzz_grant's pinned tfib_srealizesX: boxreg's whole-run contract returns at
-   some fx' (its clause, since a working branch ac56ab8e8ff), so the driver goes on at fx' and its
+   some fx' (its clause, since a commit), so the driver goes on at fx' and its
    after-call hypotheses AFREE / PF1 / PFN / EXS are asked at every float state with a zero rounding mode, as in
    tfib_srealizesXF; a form with them at YK11.fx0 only does not follow. The fprintf string addresses FPO / FPR /
    FPU stay this file's (0x1d605 / 0x1d61a / 0x157df). *)
@@ -41,7 +41,7 @@
    - FPU 0x157df: "usage: %s INPUT\n" (only occurrence); `auipc a1, 0xfff96` at 0x7fcb4 and
      `addi a1, a1, -0x4d5` at 0x7fcb8 (0x7fcb4 - 0x6a000 - 0x4d5 = 0x157df), before the fprintf call at 0x7fcbc.
      cgif: 0x15859. ASan build: a1 at 0x7fc58. *)
-(* Modified by Theorem Labs, 2026-10 (a Theorem Labs lane): tfib_srealizesXP takes P_FRM and passes it to the core's tfib_drv_main
+(* Modified by Theorem Labs, 2026-10: tfib_srealizesXP takes P_FRM and passes it to the core's tfib_drv_main
    (AD1p.v P_FRM, freeze 4 + 5); tfib_srealizesXF gives it for P = a zero rounding mode, where it is the identity. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: changed drv_mainX_stmt, tfib_srealizesX_of_main, tfib_srealizesXP, tfib_srealizesXF, tfib_srealizesX; its imports changed. *)
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require YZ00.

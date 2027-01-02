@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* rp_copy_untag_cg: the ASan contract of rp_copy_untag (fuzz_wire.asan 0x813e0 = wire_sigma WS_rp_copy_untag), as a
    STATEMENT only (no proof). Form: the realizes form of reac-repacer/fuzz_uci's lib/A/Prog/rp_uci_int_cg.v (a
    library function that calls a runtime entry: ecall_pre at entry, return to ra with AR at the same state,
@@ -50,7 +53,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog Require reac_frame_is_re
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Prog Require rp_copy_untag_c.
 Import ListNotations.
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module PRc := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Prog.rp_copy_untag_c.
 Module LIR := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog.reac_frame_is_reac_cg.
 #[global] Remove Hints OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YI5b.src0_sink_head

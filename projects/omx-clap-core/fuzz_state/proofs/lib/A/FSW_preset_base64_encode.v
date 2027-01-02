@@ -16,7 +16,7 @@
 
    Rule 24 (proof-index v5 built 2026-10-28T21:58:24Z, exit 0, read from a file, not a pipe):
    preset_base64_encode has RELEASED proofs for fs's PLAIN and UBSAN builds only (lib/Prog, lib/U/Prog,
-   ossv/recipes, release/pau-projects-recipes), none for an ASan build. *)
+   working branches), none for an ASan build. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -40,6 +40,10 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= lazymatch goal with (* goals that it never proves here *)
+  | |- Zpos _ <= 0 => fail
+  | |- _ => YM05.lf_lia_fast end.
 (* the .rodata word 0x10320 the size arithmetic multiplies by, as a region of the entry state *)
 Definition ENC_MAGIC_A : Z := 0x10320.
 Definition enc_magic_region : YP09.region :=
@@ -141,7 +145,7 @@ assert (Hwz : bv_unsigned (Z_to_bv 64 (shadow_of_addr SHADOW_OFF x)) = shadow_of
 { apply unsigned_lit_small. unfold shadow_of_addr, SHADOW_OFF in *.
   destruct (al_blocks tfibsegs B LAWS ly S W (unpoison U mem) md _ _ HAR Hin) as (_ & _ & Hceil & _).
   pose proof alloc_ceiling_val as [CR _]. rewrite Hrq in Hceil.
-  split; [|]; Z.div_mod_to_equations; lia. }
+  split; [|]; Z.div_mod_to_equations; (clear - Hxlo H H0 Hak Hx Hceil CR; lia). }
 apply (ARU_view_out tfibsegs B ly S U W mem md _ HARU).
 destruct (in_ush U (bv_unsigned (Z_to_bv 64 (shadow_of_addr SHADOW_OFF x)))) eqn:E; [exfalso|reflexivity].
 rewrite Hwz, Hsa in E.
@@ -1172,17 +1176,18 @@ apply (fsw_retU B fsw_wr_tbl fsw_wr_tbl_ok Wc _ _ ms0 _ STK_preset_base64_encode
   lazymatch goal with |- sv_denot _ (encR_expect ?z) = _ =>
     let e := eval vm_compute in (encR_expect z) in change (encR_expect z) with e end;
   first
-  [ solve [apply bv_eq; rewrite denot_SOff; rewrite EX by lia; rewrite E2; unfold spZ;
-           replace (bv_unsigned (getr regs0 2) - 32 + 32) with (bv_unsigned (getr regs0 2)) by lia;
+  [ solve [apply bv_eq; rewrite denot_SOff; rewrite EX by (clear; lia); rewrite E2; unfold spZ;
+           replace (bv_unsigned (getr regs0 2) - 32 + 32) with (bv_unsigned (getr regs0 2)) by (clear; lia);
            apply zcanon_id; unfold M64; apply u64_range]
-  | solve [rewrite fsw_SOff0, EX by lia; change 33%nat with (32 + 1)%nat; rewrite ew_Ereg_extra; reflexivity]
-  | solve [rewrite fsw_SOff0, EX by lia; change 34%nat with (32 + 2)%nat; rewrite ew_Ereg_extra; reflexivity]
-  | solve [rewrite fsw_SOff0, EX by lia; change 35%nat with (32 + 3)%nat; rewrite ew_Ereg_extra; reflexivity]
-  | solve [rewrite fsw_SOff0, EX by lia;
+  | solve [rewrite fsw_SOff0, EX by (clear; lia); change 33%nat with (32 + 1)%nat; rewrite ew_Ereg_extra; reflexivity]
+  | solve [rewrite fsw_SOff0, EX by (clear; lia); change 34%nat with (32 + 2)%nat; rewrite ew_Ereg_extra; reflexivity]
+  | solve [rewrite fsw_SOff0, EX by (clear; lia); change 35%nat with (32 + 3)%nat; rewrite ew_Ereg_extra; reflexivity]
+  | solve [rewrite fsw_SOff0, EX by (clear; lia);
            lazymatch goal with |- ew _ ?n = getr _ ?r =>
              rewrite (ew_Ereg_nat (ms_regs ms) _ n r eq_refl);
              let z := eval vm_compute in (bv_unsigned r) in
-             exact (Rk z ltac:(unfold acallee_saved; lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia)) end] ].
+             exact (Rk z ltac:(unfold acallee_saved; (clear; lia)) ltac:((clear; lia)) ltac:((clear; lia))
+             ltac:((clear; lia)) ltac:((clear; lia))) end] ].
 - (* the post *)
   intros mat2. unfold encR_Q.
   pose proof encR_size_pos as HM2.
@@ -1224,7 +1229,7 @@ apply (fsw_retU B fsw_wr_tbl fsw_wr_tbl_ok Wc _ _ ms0 _ STK_preset_base64_encode
       val_mem tfibsegs (mrestrict (w_H Wc) (ms_mem ms0)) a 8 v).
     { intros a v Hlo Hhi HV. apply (VK a 8%nat); first
         [ solve [lia] | solve [cbn [Z.of_nat]; lia]
-        | solve [intros i Hi; apply encR_img_not_out; apply enc_img_rng; cbn [Z.of_nat] in *; lia]
+        | solve [intros i Hi; apply encR_img_not_out; apply enc_img_rng; cbn [Z.of_nat] in *; (clear - Hlo Hhi Hi; lia)]
         | solve [intros i Hi; cbn [Z.of_nat] in *; lia]
         | solve [exact HV] ]. }
     split; [apply VG; [lia | lia | exact G1]|]. split; [apply VG; [lia | lia | exact G2]|].
@@ -1490,19 +1495,19 @@ Qed.
 (* the round's shent list at a state whose env reads the round's registers (A11 / A12 / A17 / A18 in context) *)
 Ltac enc_shbase memx HAx rr HrA HrB HARUx A11x A12x A17x A18x :=
   apply (encR_sh0 memx _ _ rr HAx HrA HrB HARUx); apply encR_U_of_bv;
-  first [ solve [repeat (rewrite ew_ewset_other by lia); rewrite A18x; apply unsigned_lit_small;
+  first [ solve [repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A18x; apply unsigned_lit_small;
                  unfold SHADOW_OFF; lia]
-        | solve [repeat (rewrite ew_ewset_other by lia); rewrite A12x; apply unsigned_lit_small; lia]
-        | solve [repeat (rewrite ew_ewset_other by lia); rewrite A17x; apply unsigned_lit_small;
+        | solve [repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A12x; apply unsigned_lit_small; lia]
+        | solve [repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A17x; apply unsigned_lit_small;
                  unfold enc_size in *; lia]
-        | solve [repeat (rewrite ew_ewset_other by lia); rewrite A11x; apply unsigned_lit_small;
+        | solve [repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A11x; apply unsigned_lit_small;
                  unfold enc_size in *; lia]
         | solve [unfold SHADOW_OFF; lia] | solve [unfold enc_size in *; lia] | solve [lia] ].
 Ltac enc_shseat memx HAx n idx A18x :=
   apply (encR_shent_seat memx _ n idx HAx);
-  first [ solve [apply encR_U_of_bv; [repeat (rewrite ew_ewset_other by lia); rewrite A18x;
+  first [ solve [apply encR_U_of_bv; [repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A18x;
                    apply unsigned_lit_small; unfold SHADOW_OFF; lia | unfold SHADOW_OFF; lia]]
-        | solve [apply encR_U_of_bv; [repeat (rewrite ew_ewset_other by lia); rewrite ew_ewset_same;
+        | solve [apply encR_U_of_bv; [repeat (rewrite ew_ewset_other by (clear; lia)); rewrite ew_ewset_same;
                    apply unsigned_lit_small; unfold G_B64; lia | unfold G_B64; lia]]
         | solve [lia] ].
 
@@ -1997,7 +2002,7 @@ rewrite restrict_mkst_fx. unfold encT_ss1. apply (entry_st_ok_full tfibsegs).
   + unfold afact_ok. cbn [af_lo af_hi af_al2].
     rewrite U18, U38, U11, U8, U14, U36, U37. rewrite !Z.pow_0_r.
     unfold PTOP, SHADOW_OFF, enc_size in *.
-    repeat split; try lia; try (apply Z.mod_1_r).
+    repeat split; try (clear - HR HD1 Hlen CR HD2 HQlo HQceil HQ HLN HLN' B0; lia); try (apply Z.mod_1_r).
   + split; [|exact I]. unfold acond_ok. cbn [ac_c ac_a ac_b].
     rewrite branch_geu_U. apply negb_true_iff. apply Z.ltb_ge.
     rewrite (U_atom_off _ 14 (3 * R) 1 A14 ltac:(lia) ltac:(lia)),
@@ -2087,7 +2092,7 @@ rewrite restrict_mkst_fx. unfold encT_ss2. apply (entry_st_ok_full tfibsegs).
   + unfold afact_ok. cbn [af_lo af_hi af_al2].
     rewrite U18, U38, U11, U8, U14, U36, U37. rewrite !Z.pow_0_r.
     unfold PTOP, SHADOW_OFF, enc_size in *.
-    repeat split; try lia; try (apply Z.mod_1_r).
+    repeat split; try (clear - HR HD1 Hlen CR HD2 HQlo HQceil HQ HLN HLN' B0 B1; lia); try (apply Z.mod_1_r).
   + split; [|exact I]. unfold acond_ok. cbn [ac_c ac_a ac_b].
     rewrite branch_ltu_U. apply Z.ltb_lt.
     rewrite (U_atom_off _ 14 (3 * R) 1 A14 ltac:(lia) ltac:(lia)),
@@ -2427,14 +2432,20 @@ assert (HPRE' : garr8 tfibsegs (mrestrict (w_H Wc) (ms_mem ms3)) q (WriterSpec.b
   apply (encR_garr8_app4 (mrestrict (w_H Wc) (ms_mem ms3))
     (WriterSpec.b64_enc (firstn (Z.to_nat (3 * R)) bs))
     (WriterSpec.b64c (b0 / 4)) (WriterSpec.b64c ((b0 mod 4) * 16)) 61 61 q (4 * R));
-    first [ solve [apply (encR_garr8_keep (mrestrict (w_H Wc) (ms_mem ms)) _ q _
-                     (fun x => q + 4 * R <= x < q + 4 * R + 4) KEEP ltac:(lia)
-                     ltac:(rewrite HLEN4; unfold enc_size in *; lia)
+    first [ solve [lazymatch goal with |- garr8 _ _ _ _ => idtac end; apply
+    (encR_garr8_keep (mrestrict (w_H Wc) (ms_mem ms)) _ q _
+                     (fun x => q + 4 * R <= x < q + 4 * R + 4) KEEP ltac:((clear - HQlo; lia))
+                     ltac:(rewrite HLEN4; unfold enc_size in *; (clear - Hlen CR HQceil; lia))
                      ltac:(intros i Hi; rewrite HLEN4 in Hi; lia) HPRE)]
-          | solve [exact HLEN4] | solve [lia] | solve [unfold enc_size in *; lia]
+          | solve [exact HLEN4]
+          | lazymatch goal with |- val_mem _ _ _ _ _ => first [exact VO0 | exact VO1 | exact VO2 | exact VO3]
+              | |- _ <= WriterSpec.b64c ?v < _ =>
+                  let Hb := fresh in pose proof (b64c_range v ltac:(first [assumption | clear - X0 X1 X2; lia])) as Hb;
+                  clear - Hb; lia end
+          | solve [lia] | solve [unfold enc_size in *; lia]
           | solve [exact VO0] | solve [exact VO1] | solve [exact VO2] | solve [exact VO3]
           | solve [pose proof (b64c_range (b0 / 4) I0); lia]
-          | solve [pose proof (b64c_range ((b0 mod 4) * 16) I1); lia] ]. }
+          | solve [pose proof (b64c_range ((b0 mod 4) * 16) I1); (clear - H; lia)] ]. }
 (* 0x84700: the terminating 0 and the epilogue *)
 apply (encT_fin _ (sh_ss encT_C1) ms3 ms md3 R (encR_extra3 b0 0 (data + 3 * R)) HS3).
 - exact (encT_ag39t _ _ _
@@ -2690,15 +2701,21 @@ assert (HPRE' : garr8 tfibsegs (mrestrict (w_H Wc) (ms_mem ms4)) q (WriterSpec.b
     (WriterSpec.b64_enc (firstn (Z.to_nat (3 * R)) bs))
     (WriterSpec.b64c (b0 / 4)) (WriterSpec.b64c ((b0 mod 4) * 16 + b1 / 16))
     (WriterSpec.b64c ((b1 mod 16) * 4)) 61 q (4 * R));
-    first [ solve [apply (encR_garr8_keep (mrestrict (w_H Wc) (ms_mem ms)) _ q _
-                     (fun x => q + 4 * R <= x < q + 4 * R + 4) KEEP ltac:(lia)
-                     ltac:(rewrite HLEN4; unfold enc_size in *; lia)
+    first [ solve [lazymatch goal with |- garr8 _ _ _ _ => idtac end; apply
+    (encR_garr8_keep (mrestrict (w_H Wc) (ms_mem ms)) _ q _
+                     (fun x => q + 4 * R <= x < q + 4 * R + 4) KEEP ltac:((clear - HQlo; lia))
+                     ltac:(rewrite HLEN4; unfold enc_size in *; (clear - Hlen CR HQceil; lia))
                      ltac:(intros i Hi; rewrite HLEN4 in Hi; lia) HPRE)]
-          | solve [exact HLEN4] | solve [lia] | solve [unfold enc_size in *; lia]
+          | solve [exact HLEN4]
+          | lazymatch goal with |- val_mem _ _ _ _ _ => first [exact VO0 | exact VO1 | exact VO2 | exact VO3]
+              | |- _ <= WriterSpec.b64c ?v < _ =>
+                  let Hb := fresh in pose proof (b64c_range v ltac:(first [assumption | clear - X0 X1 X2; lia])) as Hb;
+                  clear - Hb; lia end
+          | solve [lia] | solve [unfold enc_size in *; lia]
           | solve [exact VO0] | solve [exact VO1] | solve [exact VO2] | solve [exact VO3]
           | solve [pose proof (b64c_range (b0 / 4) I0); lia]
           | solve [pose proof (b64c_range ((b0 mod 4) * 16 + b1 / 16) I1); lia]
-          | solve [pose proof (b64c_range ((b1 mod 16) * 4) I2); lia] ]. }
+          | solve [pose proof (b64c_range ((b1 mod 16) * 4) I2); (clear - H; lia)] ]. }
 apply (encT_fin _ (sh_ss encT_D2) ms4 ms md4 R (encR_extra3 b0 b1 (data + 3 * R)) HS4).
 - exact (encT_ag39t _ _ _
     (encT_ag39t _ _ _
@@ -2764,7 +2781,7 @@ Lemma encR_round_step : forall ms md r b0 b1 b2 (Q : world tfibsegs -> config ->
        (WriterSpec.b64_enc (firstn (Z.to_nat (3 * (r + 1))) bs)) ->
      SRr tfibsegs Wc (mkCfg ms' md') Q) ->
   SRr tfibsegs Wc (mkCfg (mkst (ms_regs ms) (w64 0x843fc) (ms_mem ms) (seg_rom tfibsegs)) md) Q.
-Proof.
+Proof using HAB HARUc HBSL HDATc HDB HDHI HDLO HFRAMEc HHEADS HLN HQ16 HQB HRATc HSP0 HTABc cnt live peak.
 intros ms md r b0 b1 b2 Q Hr Hr3 HINV HR HPRE N0 N1 N2 KNEXT KEXIT.
 pose proof HR as (R8 & R9 & R10 & R11 & R12 & R14 & R15 & R17 & R18 & Rsp & Rk).
 pose proof encR_size_pos as HM. pose proof alloc_ceiling_val as (CR & _).
@@ -2822,14 +2839,14 @@ assert (RA3 : getr (ms_regs ms0) 13 = w64 (G_B64 + b0 / 4)).
 { rewrite (st_ok_restrict_reg tfibsegs (w_H Wc) _ _ ms0 13%bv HS).
   lazymatch goal with |- sv_denot _ ?t = _ => let t' := eval vm_compute in t in change t with t' end.
   apply enc_denot_of_U. apply (enc_U_addG _ _ (b0 / 4)).
-  - repeat (rewrite ew_ewset_other by lia). exact A15.
-  - apply (enc_U_t0 _ b0); [repeat (rewrite ew_ewset_other by lia); exact A36 | lia].
+  - repeat (rewrite ew_ewset_other by (clear; lia)). exact A15.
+  - apply (enc_U_t0 _ b0); [repeat (rewrite ew_ewset_other by (clear; lia)); exact A36 | lia].
   - lia. }
 lazymatch type of HS with st_ok _ ?EE _ _ =>
   assert (E12u0 : bv_unsigned (ew EE 12) = data + 3 * r + 2)
-    by (repeat (rewrite ew_ewset_other by lia); rewrite A12; apply unsigned_lit_small; lia);
+    by (repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A12; apply unsigned_lit_small; lia);
   assert (E17u0 : bv_unsigned (ew EE 17) = q + 4 * r)
-    by (repeat (rewrite ew_ewset_other by lia); exact E17u)
+    by (repeat (rewrite ew_ewset_other by (clear; lia)); exact E17u)
 end.
 pose proof (encR_seat_ok ms0 _ _ 13%bv 100 (b0 / 4) r _ [] HA0 HARU Hr Hr3 ltac:(lia) HS
   ltac:(vm_compute; reflexivity) ltac:(vm_compute; discriminate) ltac:(lia) RA3 E12u0 E17u0
@@ -2839,26 +2856,28 @@ lazymatch type of HS1 with st_ok _ ?EE2 _ _ =>
   by (unfold enc_SH1; apply Forall_app; split;
       [ apply (encR_sh0 (ms_mem ms0) _ _ r HA0 Hr Hr3 HARU);
         apply encR_U_of_bv;
-        first [ solve [repeat (rewrite ew_ewset_other by lia); rewrite A18; apply unsigned_lit_small;
-                       unfold SHADOW_OFF; lia]
-              | solve [repeat (rewrite ew_ewset_other by lia); rewrite A12; apply unsigned_lit_small; lia]
-              | solve [repeat (rewrite ew_ewset_other by lia); rewrite A17; apply unsigned_lit_small;
-                       unfold enc_size in *; lia]
-              | solve [repeat (rewrite ew_ewset_other by lia); rewrite A11; apply unsigned_lit_small;
-                       unfold enc_size in *; lia]
-              | solve [unfold SHADOW_OFF; lia] | solve [unfold enc_size in *; lia] | solve [lia] ]
+        first [ solve [repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A18; apply unsigned_lit_small;
+                       unfold SHADOW_OFF; (clear; lia)]
+              | solve [repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A12; apply unsigned_lit_small;
+              (clear - HDLO HDHI Hr Hr3 CR; lia)]
+              | solve [repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A17; apply unsigned_lit_small;
+                       unfold enc_size in *; (clear - Hr Hr3 CR HQceil HQlo; lia)]
+              | solve [repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A11; apply unsigned_lit_small;
+                       unfold enc_size in *; (clear - Hr Hr3 CR HQceil HQlo; lia)]
+              | solve [unfold SHADOW_OFF; (clear - HDLO HDHI Hr Hr3 CR HLN HM HQceil HQlo; lia)] | solve
+              [unfold enc_size in *; lia] | solve [lia] ]
       | constructor; [|constructor];
         apply (encR_shent_seat (ms_mem ms0) _ 100 (b0 / 4) HA0);
-        first [ solve [apply encR_U_of_bv; [repeat (rewrite ew_ewset_other by lia); rewrite A18;
-                         apply unsigned_lit_small; unfold SHADOW_OFF; lia | unfold SHADOW_OFF; lia]]
-              | solve [apply encR_U_of_bv; [rewrite ew_ewset_other by lia; rewrite ew_ewset_same;
-                         apply unsigned_lit_small; unfold G_B64; lia | unfold G_B64; lia]]
-              | solve [lia] ] ])
+        first [ solve [apply encR_U_of_bv; [repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A18;
+                         apply unsigned_lit_small; unfold SHADOW_OFF; (clear; lia) | unfold SHADOW_OFF; (clear; lia)]]
+              | solve [apply encR_U_of_bv; [rewrite ew_ewset_other by (clear; lia); rewrite ew_ewset_same;
+                         apply unsigned_lit_small; unfold G_B64; (clear - X0; lia) | unfold G_B64; (clear - X0; lia)]]
+              | solve [(clear - X0; lia)] ] ])
 end.
 clear HS SHOK. rename HS1 into HS. rename SHOK1 into SHOK.
 lazymatch type of HS with st_ok _ ?EE _ _ =>
   assert (E17B : bv_unsigned (ew EE 17) = q + 4 * r)
-    by (repeat (rewrite ew_ewset_other by lia); exact E17u)
+    by (repeat (rewrite ew_ewset_other by (clear; lia)); exact E17u)
 end.
 (* segment B: 0x84448 -> 0x8448c, the seat's byte and the first output byte *)
 fsw_aj_run_to_tokU fsw_wr_tbl_ok HS HJ HARU SHOK fs_Bspan 0x8448c.
@@ -2866,12 +2885,13 @@ all: first
   [ solve [ cbn [enc_seat enc_round_ss add_atom ss_mem];
             repeat (apply awr_ok_cons_ro; [cbn; lia|]);
             eapply awr_ok_cons_gen with (k := 17%nat) (b := q + 4 * r);
-            [ reflexivity | solve [repeat (rewrite ew_ewset_other by lia); exact E17u]
+            [ reflexivity | solve [repeat (rewrite ew_ewset_other by (clear; lia)); exact E17u]
             | cbn [enc_rout YP09.r_wlo YP09.r_whi]; intros a Ha; left; right; right; left;
               exists (q - HEAD), (enc_size len + HEAD); split; [exact HQB|];
               split; [exact encR_new_block|];
               unfold req_size; destruct (enc_size len + HEAD =? 0) eqn:EQ;
-              [apply Z.eqb_eq in EQ; unfold HEAD in *; lia | unfold HEAD, enc_size in *; lia]
+              [apply Z.eqb_eq in EQ; unfold HEAD in *; (clear - HM EQ; lia) | unfold HEAD, enc_size in *;
+              (clear - Hr Hr3 Ha; lia)]
             | apply awr_ok_nil ] ]
   | idtac ].
 (* the seat the run is done with is dropped, the next one is seated, and the agreement is re-read *)
@@ -2882,22 +2902,22 @@ assert (HA1 : encR_agree (ms_mem ms1)).
   lazymatch type of Hrin with In _ ?L => let L' := eval vm_compute in L in change L with L' in Hrin end.
   cbn [In] in Hrin. destruct Hrin as [<-|[<-|[<-|[]]]]; intros Hrg;
     cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hrg;
-    first [ lia | unfold encR_out; rewrite E17B in Hrg; unfold enc_size in *; lia ]. }
+    first [ lia | unfold encR_out; rewrite E17B in Hrg; unfold enc_size in *; (clear - Hr Hr3 Hrg; lia) ]. }
 pose proof ((fun Hm => enc_drop_head _ _ _ _ _ Hm HS) ltac:(vm_compute; reflexivity)) as HSd1.
 assert (RA2 : getr (ms_regs ms1) 12 = w64 (G_B64 + ((b0 mod 4) * 16 + b1 / 16))).
 { rewrite (st_ok_restrict_reg tfibsegs (w_H Wc) _ _ ms1 12%bv HS).
   lazymatch goal with |- sv_denot _ ?t = _ => let t' := eval vm_compute in t in change t with t' end.
   apply enc_denot_of_U. apply (enc_U_addG _ _ ((b0 mod 4) * 16 + b1 / 16)).
-  - repeat (rewrite ew_ewset_other by lia). exact A15.
+  - repeat (rewrite ew_ewset_other by (clear; lia)). exact A15.
   - apply (enc_U_t1 _ b0 b1);
-      [repeat (rewrite ew_ewset_other by lia); exact A36
-      | repeat (rewrite ew_ewset_other by lia); exact A37 | lia | lia].
+      [repeat (rewrite ew_ewset_other by (clear; lia)); exact A36
+      | repeat (rewrite ew_ewset_other by (clear; lia)); exact A37 | lia | lia].
   - lia. }
 lazymatch type of HSd1 with st_ok _ ?EE _ _ =>
   assert (E12u1 : bv_unsigned (ew EE 12) = data + 3 * r + 2)
-    by (repeat (rewrite ew_ewset_other by lia); rewrite A12; apply unsigned_lit_small; lia);
+    by (repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A12; apply unsigned_lit_small; lia);
   assert (E17u1 : bv_unsigned (ew EE 17) = q + 4 * r)
-    by (repeat (rewrite ew_ewset_other by lia); exact E17u)
+    by (repeat (rewrite ew_ewset_other by (clear; lia)); exact E17u)
 end.
 pose proof (encR_seat_ok ms1 _ _ 12%bv 200 ((b0 mod 4) * 16 + b1 / 16) r _
   [YP09.mkChunk 0 (CVal 1 (SOff 101 0))] HA1 HARU Hr Hr3 ltac:(lia) HSd1
@@ -2909,34 +2929,36 @@ lazymatch type of HS2 with st_ok _ ?EE2 _ _ =>
       [ apply Forall_app; split;
         [ apply (encR_sh0 (ms_mem ms1) _ _ r HA1 Hr Hr3 HARU);
           apply encR_U_of_bv;
-          first [ solve [repeat (rewrite ew_ewset_other by lia); rewrite A18; apply unsigned_lit_small;
-                         unfold SHADOW_OFF; lia]
-                | solve [repeat (rewrite ew_ewset_other by lia); rewrite A12; apply unsigned_lit_small; lia]
-                | solve [repeat (rewrite ew_ewset_other by lia); rewrite A17; apply unsigned_lit_small;
-                         unfold enc_size in *; lia]
-                | solve [repeat (rewrite ew_ewset_other by lia); rewrite A11; apply unsigned_lit_small;
-                         unfold enc_size in *; lia]
-                | solve [unfold SHADOW_OFF; lia] | solve [unfold enc_size in *; lia] | solve [lia] ]
+          first [ solve [repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A18; apply unsigned_lit_small;
+                         unfold SHADOW_OFF; (clear; lia)]
+                | solve [repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A12; apply unsigned_lit_small;
+                (clear - HDLO HDHI Hr Hr3 CR; lia)]
+                | solve [repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A17; apply unsigned_lit_small;
+                         unfold enc_size in *; (clear - Hr Hr3 CR HQceil HQlo; lia)]
+                | solve [repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A11; apply unsigned_lit_small;
+                         unfold enc_size in *; (clear - Hr Hr3 CR HQceil HQlo; lia)]
+                | solve [unfold SHADOW_OFF; (clear - HDLO HDHI Hr Hr3 CR HLN HM HQceil HQlo; lia)] | solve
+                [unfold enc_size in *; lia] | solve [lia] ]
         | constructor; [|constructor];
           apply (encR_shent_seat (ms_mem ms1) _ 100 (b0 / 4) HA1);
-          first [ solve [apply encR_U_of_bv; [repeat (rewrite ew_ewset_other by lia); rewrite A18;
-                           apply unsigned_lit_small; unfold SHADOW_OFF; lia | unfold SHADOW_OFF; lia]]
-                | solve [apply encR_U_of_bv; [repeat (rewrite ew_ewset_other by lia);
-                           rewrite ew_ewset_same; apply unsigned_lit_small; unfold G_B64; lia
-                         | unfold G_B64; lia]]
-                | solve [lia] ] ]
+          first [ solve [apply encR_U_of_bv; [repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A18;
+                           apply unsigned_lit_small; unfold SHADOW_OFF; (clear; lia) | unfold SHADOW_OFF; (clear; lia)]]
+                | solve [apply encR_U_of_bv; [repeat (rewrite ew_ewset_other by (clear; lia));
+                           rewrite ew_ewset_same; apply unsigned_lit_small; unfold G_B64; (clear - X0; lia)
+                         | unfold G_B64; (clear - X0; lia)]]
+                | solve [(clear - X0; lia)] ] ]
       | constructor; [|constructor];
         apply (encR_shent_seat (ms_mem ms1) _ 200 ((b0 mod 4) * 16 + b1 / 16) HA1);
-        first [ solve [apply encR_U_of_bv; [repeat (rewrite ew_ewset_other by lia); rewrite A18;
-                         apply unsigned_lit_small; unfold SHADOW_OFF; lia | unfold SHADOW_OFF; lia]]
-              | solve [apply encR_U_of_bv; [rewrite ew_ewset_other by lia; rewrite ew_ewset_same;
-                         apply unsigned_lit_small; unfold G_B64; lia | unfold G_B64; lia]]
-              | solve [lia] ] ])
+        first [ solve [apply encR_U_of_bv; [repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A18;
+                         apply unsigned_lit_small; unfold SHADOW_OFF; (clear; lia) | unfold SHADOW_OFF; (clear; lia)]]
+              | solve [apply encR_U_of_bv; [rewrite ew_ewset_other by (clear; lia); rewrite ew_ewset_same;
+                         apply unsigned_lit_small; unfold G_B64; (clear - X1; lia) | unfold G_B64; (clear - X1; lia)]]
+              | solve [(clear - X1; lia)] ] ])
 end.
 clear HS SHOK HSd1. rename HS2 into HS. rename SHOK2 into SHOK.
 lazymatch type of HS with st_ok _ ?EE _ _ =>
   assert (E17C : bv_unsigned (ew EE 17) = q + 4 * r)
-    by (repeat (rewrite ew_ewset_other by lia); exact E17u)
+    by (repeat (rewrite ew_ewset_other by (clear; lia)); exact E17u)
 end.
 (* segment C: 0x8448c -> 0x844c8, the second output byte *)
 fsw_aj_run_to_tokU fsw_wr_tbl_ok HS HJ HARU SHOK fs_Bspan 0x844c8.
@@ -2949,7 +2971,8 @@ all: first
               exists (q - HEAD), (enc_size len + HEAD); split; [exact HQB|];
               split; [exact encR_new_block|];
               unfold req_size; destruct (enc_size len + HEAD =? 0) eqn:EQ;
-              [apply Z.eqb_eq in EQ; unfold HEAD in *; lia | unfold HEAD, enc_size in *; lia]
+              [apply Z.eqb_eq in EQ; unfold HEAD in *; (clear - HM EQ; lia) | unfold HEAD, enc_size in *;
+              (clear - Hr Hr3 Ha; lia)]
             | apply awr_ok_nil ] ]
   | idtac ].
 assert (HA2 : encR_agree (ms_mem ms2)).
@@ -2959,22 +2982,23 @@ assert (HA2 : encR_agree (ms_mem ms2)).
   lazymatch type of Hrin with In _ ?L => let L' := eval vm_compute in L in change L with L' in Hrin end.
   cbn [In] in Hrin. destruct Hrin as [<-|[<-|[<-|[]]]]; intros Hrg;
     cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hrg;
-    first [ lia | unfold encR_out; rewrite E17C in Hrg; unfold enc_size in *; lia ]. }
+    first [ lia | unfold encR_out; rewrite E17C in Hrg; unfold enc_size in *; (clear - Hr Hr3 Hrg; lia) ]. }
 pose proof ((fun Hm => enc_drop_head _ _ _ _ _ Hm HS) ltac:(vm_compute; reflexivity)) as HSd2.
 assert (RA3' : getr (ms_regs ms2) 12 = w64 (G_B64 + ((b1 mod 16) * 4 + b2 / 64))).
 { rewrite (st_ok_restrict_reg tfibsegs (w_H Wc) _ _ ms2 12%bv HS).
   lazymatch goal with |- sv_denot _ ?t = _ => let t' := eval vm_compute in t in change t with t' end.
   apply enc_denot_of_U. apply (enc_U_addG _ _ ((b1 mod 16) * 4 + b2 / 64)).
-  - repeat (rewrite ew_ewset_other by lia). exact A15.
+  - repeat (rewrite ew_ewset_other by (clear; lia)). exact A15.
   - apply (enc_U_t2 _ b1 b2);
-      [repeat (rewrite ew_ewset_other by lia); exact A37
-      | repeat (rewrite ew_ewset_other by lia); exact A38 | lia | lia].
+      [repeat (rewrite ew_ewset_other by (clear; lia)); exact A37
+      | repeat (rewrite ew_ewset_other by (clear; lia)); exact A38 | (clear - B1; lia) | (clear - B2; lia)].
   - lia. }
 lazymatch type of HSd2 with st_ok _ ?EE _ _ =>
   assert (E12u2 : bv_unsigned (ew EE 12) = data + 3 * r + 2)
-    by (repeat (rewrite ew_ewset_other by lia); rewrite A12; apply unsigned_lit_small; lia);
+    by (repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A12; apply unsigned_lit_small;
+    (clear - HDLO HDHI Hr Hr3 CR; lia));
   assert (E17u2 : bv_unsigned (ew EE 17) = q + 4 * r)
-    by (repeat (rewrite ew_ewset_other by lia); exact E17u)
+    by (repeat (rewrite ew_ewset_other by (clear; lia)); exact E17u)
 end.
 pose proof (encR_seat_ok ms2 _ _ 12%bv 300 ((b1 mod 16) * 4 + b2 / 64) r _
   [YP09.mkChunk 1 (CVal 1 (SOff 201 0)); YP09.mkChunk 0 (CVal 1 (SOff 101 0))]
@@ -2996,7 +3020,7 @@ end.
 clear HS SHOK HSd2. rename HS3 into HS. rename SHOK3 into SHOK.
 lazymatch type of HS with st_ok _ ?EE _ _ =>
   assert (E17D : bv_unsigned (ew EE 17) = q + 4 * r)
-    by (repeat (rewrite ew_ewset_other by lia); exact E17u)
+    by (repeat (rewrite ew_ewset_other by (clear; lia)); exact E17u)
 end.
 (* segment D: 0x844c8 -> 0x844fc, the third output byte *)
 fsw_aj_run_to_tokU fsw_wr_tbl_ok HS HJ HARU SHOK fs_Bspan 0x844fc.
@@ -3009,7 +3033,8 @@ all: first
               exists (q - HEAD), (enc_size len + HEAD); split; [exact HQB|];
               split; [exact encR_new_block|];
               unfold req_size; destruct (enc_size len + HEAD =? 0) eqn:EQ;
-              [apply Z.eqb_eq in EQ; unfold HEAD in *; lia | unfold HEAD, enc_size in *; lia]
+              [apply Z.eqb_eq in EQ; unfold HEAD in *; (clear - HM EQ; lia) | unfold HEAD, enc_size in *;
+              (clear - Hr Hr3 Ha; lia)]
             | apply awr_ok_nil ] ]
   | idtac ].
 assert (HA3 : encR_agree (ms_mem ms3)).
@@ -3019,20 +3044,21 @@ assert (HA3 : encR_agree (ms_mem ms3)).
   lazymatch type of Hrin with In _ ?L => let L' := eval vm_compute in L in change L with L' in Hrin end.
   cbn [In] in Hrin. destruct Hrin as [<-|[<-|[<-|[]]]]; intros Hrg;
     cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hrg;
-    first [ lia | unfold encR_out; rewrite E17D in Hrg; unfold enc_size in *; lia ]. }
+    first [ lia | unfold encR_out; rewrite E17D in Hrg; unfold enc_size in *; (clear - Hr Hr3 Hrg; lia) ]. }
 pose proof ((fun Hm => enc_drop_head _ _ _ _ _ Hm HS) ltac:(vm_compute; reflexivity)) as HSd3.
 assert (RA4 : getr (ms_regs ms3) 12 = w64 (G_B64 + b2 mod 64)).
 { rewrite (st_ok_restrict_reg tfibsegs (w_H Wc) _ _ ms3 12%bv HS).
   lazymatch goal with |- sv_denot _ ?t = _ => let t' := eval vm_compute in t in change t with t' end.
   apply enc_denot_of_U. apply (enc_U_addG _ _ (b2 mod 64)).
-  - repeat (rewrite ew_ewset_other by lia). exact A15.
-  - apply (enc_U_t3 _ b2); [repeat (rewrite ew_ewset_other by lia); exact A38 | lia].
+  - repeat (rewrite ew_ewset_other by (clear; lia)). exact A15.
+  - apply (enc_U_t3 _ b2); [repeat (rewrite ew_ewset_other by (clear; lia)); exact A38 | lia].
   - lia. }
 lazymatch type of HSd3 with st_ok _ ?EE _ _ =>
   assert (E12u3 : bv_unsigned (ew EE 12) = data + 3 * r + 2)
-    by (repeat (rewrite ew_ewset_other by lia); rewrite A12; apply unsigned_lit_small; lia);
+    by (repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A12; apply unsigned_lit_small;
+    (clear - HDLO HDHI Hr Hr3 CR; lia));
   assert (E17u3 : bv_unsigned (ew EE 17) = q + 4 * r)
-    by (repeat (rewrite ew_ewset_other by lia); exact E17u)
+    by (repeat (rewrite ew_ewset_other by (clear; lia)); exact E17u)
 end.
 pose proof (encR_seat_ok ms3 _ _ 12%bv 400 (b2 mod 64) r _
   [YP09.mkChunk 2 (CVal 1 (SOff 301 0)); YP09.mkChunk 1 (CVal 1 (SOff 201 0));
@@ -3057,7 +3083,7 @@ end.
 clear HS SHOK HSd3. rename HS4 into HS. rename SHOK4 into SHOK.
 lazymatch type of HS with st_ok _ ?EE _ _ =>
   assert (E17E : bv_unsigned (ew EE 17) = q + 4 * r)
-    by (repeat (rewrite ew_ewset_other by lia); exact E17u)
+    by (repeat (rewrite ew_ewset_other by (clear; lia)); exact E17u)
 end.
 (* segment E: 0x844fc -> 0x84534, the fourth output byte and the loop's branch *)
 fsw_aj_run_to_tokU fsw_wr_tbl_ok HS HJ HARU SHOK fs_Bspan 0x84534.
@@ -3070,7 +3096,8 @@ all: first
               exists (q - HEAD), (enc_size len + HEAD); split; [exact HQB|];
               split; [exact encR_new_block|];
               unfold req_size; destruct (enc_size len + HEAD =? 0) eqn:EQ;
-              [apply Z.eqb_eq in EQ; unfold HEAD in *; lia | unfold HEAD, enc_size in *; lia]
+              [apply Z.eqb_eq in EQ; unfold HEAD in *; (clear - HM EQ; lia) | unfold HEAD, enc_size in *;
+              (clear - Hr Hr3 Ha; lia)]
             | apply awr_ok_nil ] ]
   | idtac ].
 assert (HA4 : encR_agree (ms_mem ms4)).
@@ -3080,7 +3107,7 @@ assert (HA4 : encR_agree (ms_mem ms4)).
   lazymatch type of Hrin with In _ ?L => let L' := eval vm_compute in L in change L with L' in Hrin end.
   cbn [In] in Hrin. destruct Hrin as [<-|[<-|[<-|[]]]]; intros Hrg;
     cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hrg;
-    first [ lia | unfold encR_out; rewrite E17E in Hrg; unfold enc_size in *; lia ]. }
+    first [ lia | unfold encR_out; rewrite E17E in Hrg; unfold enc_size in *; (clear - Hr Hr3 Hrg; lia) ]. }
 (* the five runs of the round wrote only this round's four output bytes *)
 assert (KEEPR : forall a, 0 <= a < 2 ^ 64 -> ~ (q + 4 * r <= a < q + 4 * r + 4) ->
   mbyte tfibsegs (mrestrict (w_H Wc) (ms_mem ms4)) a = mbyte tfibsegs (mrestrict (w_H Wc) (ms_mem ms)) a).
@@ -3091,7 +3118,7 @@ assert (KEEPR : forall a, 0 <= a < 2 ^ 64 -> ~ (q + 4 * r <= a < q + 4 * r + 4) 
             change L with L' in Hrin end;
           cbn [In] in Hrin; destruct Hrin as [<-|[<-|[<-|[]]]]; intros Hrg;
           cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hrg;
-          first [ lia | rewrite E17E in Hrg; lia ])
+          first [ (clear - Hrg E17E; lia) | rewrite E17E in Hrg; lia ])
     (Z_to_bv 64 a) ltac:(rewrite (wz a Ha); exact Hx)).
   rewrite (enc_frame_X _ _ _ _ (fun x => q + 4 * r <= x < q + 4 * r + 4) HFr2
     ltac:(intros z (rg & Hrin & Hrg); revert Hrg;
@@ -3099,7 +3126,7 @@ assert (KEEPR : forall a, 0 <= a < 2 ^ 64 -> ~ (q + 4 * r <= a < q + 4 * r + 4) 
             change L with L' in Hrin end;
           cbn [In] in Hrin; destruct Hrin as [<-|[<-|[<-|[]]]]; intros Hrg;
           cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hrg;
-          first [ lia | rewrite E17D in Hrg; lia ])
+          first [ (clear - Hrg E17D; lia) | rewrite E17D in Hrg; lia ])
     (Z_to_bv 64 a) ltac:(rewrite (wz a Ha); exact Hx)).
   rewrite (enc_frame_X _ _ _ _ (fun x => q + 4 * r <= x < q + 4 * r + 4) HFr1
     ltac:(intros z (rg & Hrin & Hrg); revert Hrg;
@@ -3107,7 +3134,7 @@ assert (KEEPR : forall a, 0 <= a < 2 ^ 64 -> ~ (q + 4 * r <= a < q + 4 * r + 4) 
             change L with L' in Hrin end;
           cbn [In] in Hrin; destruct Hrin as [<-|[<-|[<-|[]]]]; intros Hrg;
           cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hrg;
-          first [ lia | rewrite E17C in Hrg; lia ])
+          first [ (clear - Hrg E17C; lia) | rewrite E17C in Hrg; lia ])
     (Z_to_bv 64 a) ltac:(rewrite (wz a Ha); exact Hx)).
   rewrite (enc_frame_X _ _ _ _ (fun x => q + 4 * r <= x < q + 4 * r + 4) HFr0
     ltac:(intros z (rg & Hrin & Hrg); revert Hrg;
@@ -3115,7 +3142,7 @@ assert (KEEPR : forall a, 0 <= a < 2 ^ 64 -> ~ (q + 4 * r <= a < q + 4 * r + 4) 
             change L with L' in Hrin end;
           cbn [In] in Hrin; destruct Hrin as [<-|[<-|[<-|[]]]]; intros Hrg;
           cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hrg;
-          first [ lia | rewrite E17B in Hrg; lia ])
+          first [ (clear - Hrg E17B; lia) | rewrite E17B in Hrg; lia ])
     (Z_to_bv 64 a) ltac:(rewrite (wz a Ha); exact Hx)).
   rewrite (enc_frame_X _ _ _ _ (fun x => q + 4 * r <= x < q + 4 * r + 4) HFr
     ltac:(intros z (rg & Hrin & Hrg); revert Hrg;
@@ -3123,13 +3150,13 @@ assert (KEEPR : forall a, 0 <= a < 2 ^ 64 -> ~ (q + 4 * r <= a < q + 4 * r + 4) 
             change L with L' in Hrin end;
           cbn [In] in Hrin; destruct Hrin as [<-|[<-|[]]]; intros Hrg;
           cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hrg;
-          first [ lia | rewrite E17u in Hrg; lia ])
+          first [ (clear - Hrg E17u; lia) | rewrite E17u in Hrg; lia ])
     (Z_to_bv 64 a) ltac:(rewrite (wz a Ha); exact Hx)).
   reflexivity. }
 (* the four output bytes of the round, read off the output region's chunks *)
 lazymatch type of HS with st_ok _ ?EE _ _ =>
   assert (E17F : bv_unsigned (ew EE 17) = q + 4 * r)
-    by (repeat (rewrite ew_ewset_other by lia); exact E17u)
+    by (repeat (rewrite ew_ewset_other by (clear; lia)); exact E17u)
 end.
 pose proof (fsw_region_nth _ _ (restrict (w_H Wc) ms4) 2
   (YP09.mkRegion (Some 17%nat) 0 4 0 4
@@ -3150,40 +3177,46 @@ lazymatch type of HS with st_ok _ ?EE _ _ =>
 end.
 assert (VO0 : val_mem tfibsegs (mrestrict (w_H Wc) (ms_mem ms4)) (q + 4 * r + 0) 1
   (WriterSpec.b64c (b0 / 4)))
-  by (apply (VQ 0 101%nat); [cbn; tauto
-      | rewrite fsw_SOff0; repeat (rewrite ew_ewset_other by lia); rewrite ew_ewset_same; reflexivity
-      | pose proof (b64c_range (b0 / 4) ltac:(lia)); lia]).
+  by (apply (VQ 0 101%nat); [cbn; (clear; tauto)
+      | rewrite fsw_SOff0; repeat (rewrite ew_ewset_other by (clear; lia)); rewrite ew_ewset_same; reflexivity
+      | pose proof (b64c_range (b0 / 4) ltac:((clear - X0; lia))); (clear - H; lia)]).
 assert (VO1 : val_mem tfibsegs (mrestrict (w_H Wc) (ms_mem ms4)) (q + 4 * r + 1) 1
   (WriterSpec.b64c ((b0 mod 4) * 16 + b1 / 16)))
-  by (apply (VQ 1 201%nat); [cbn; tauto
-      | rewrite fsw_SOff0; repeat (rewrite ew_ewset_other by lia); rewrite ew_ewset_same; reflexivity
-      | pose proof (b64c_range ((b0 mod 4) * 16 + b1 / 16) ltac:(lia)); lia]).
+  by (apply (VQ 1 201%nat); [cbn; (clear; tauto)
+      | rewrite fsw_SOff0; repeat (rewrite ew_ewset_other by (clear; lia)); rewrite ew_ewset_same; reflexivity
+      | pose proof (b64c_range ((b0 mod 4) * 16 + b1 / 16) ltac:((clear - X1; lia))); (clear - H; lia)]).
 assert (VO2 : val_mem tfibsegs (mrestrict (w_H Wc) (ms_mem ms4)) (q + 4 * r + 2) 1
   (WriterSpec.b64c ((b1 mod 16) * 4 + b2 / 64)))
-  by (apply (VQ 2 301%nat); [cbn; tauto
-      | rewrite fsw_SOff0; repeat (rewrite ew_ewset_other by lia); rewrite ew_ewset_same; reflexivity
-      | pose proof (b64c_range ((b1 mod 16) * 4 + b2 / 64) ltac:(lia)); lia]).
+  by (apply (VQ 2 301%nat); [cbn; (clear; tauto)
+      | rewrite fsw_SOff0; repeat (rewrite ew_ewset_other by (clear; lia)); rewrite ew_ewset_same; reflexivity
+      | pose proof (b64c_range ((b1 mod 16) * 4 + b2 / 64) ltac:((clear - X2; lia))); (clear - H; lia)]).
 assert (VO3 : val_mem tfibsegs (mrestrict (w_H Wc) (ms_mem ms4)) (q + 4 * r + 3) 1
   (WriterSpec.b64c (b2 mod 64)))
-  by (apply (VQ 3 401%nat); [cbn; tauto
-      | rewrite fsw_SOff0; repeat (rewrite ew_ewset_other by lia); rewrite ew_ewset_same; reflexivity
-      | pose proof (b64c_range (b2 mod 64) ltac:(lia)); lia]).
+  by (apply (VQ 3 401%nat); [cbn; (clear; tauto)
+      | rewrite fsw_SOff0; repeat (rewrite ew_ewset_other by (clear; lia)); rewrite ew_ewset_same; reflexivity
+      | pose proof (b64c_range (b2 mod 64) ltac:((clear; lia))); (clear - H; lia)]).
 (* the base64 text written so far gains this round's four letters *)
 destruct (encR_prefix_step r b0 b1 b2 Hr Hr3 N0 N1 N2) as (HMODEL & HLEN4).
 assert (HPRE' : garr8 tfibsegs (mrestrict (w_H Wc) (ms_mem ms4)) q
   (WriterSpec.b64_enc (firstn (Z.to_nat (3 * (r + 1))) bs))).
 { rewrite HMODEL.
   apply (encR_garr8_app4 _ _ _ _ _ _ q (4 * r));
-    first [ solve [apply (encR_garr8_keep (mrestrict (w_H Wc) (ms_mem ms)) _ q _
-                     (fun x => q + 4 * r <= x < q + 4 * r + 4) KEEPR ltac:(lia)
-                     ltac:(rewrite HLEN4; unfold enc_size in *; lia)
+    first [ solve [lazymatch goal with |- garr8 _ _ _ _ => idtac end; apply
+    (encR_garr8_keep (mrestrict (w_H Wc) (ms_mem ms)) _ q _
+                     (fun x => q + 4 * r <= x < q + 4 * r + 4) KEEPR ltac:((clear - HQlo; lia))
+                     ltac:(rewrite HLEN4; unfold enc_size in *; (clear - Hr3 CR HQceil; lia))
                      ltac:(intros i Hi; rewrite HLEN4 in Hi; lia) HPRE)]
-          | solve [exact HLEN4] | solve [lia] | solve [unfold enc_size in *; lia]
+          | solve [exact HLEN4]
+          | lazymatch goal with |- val_mem _ _ _ _ _ => first [exact VO0 | exact VO1 | exact VO2 | exact VO3]
+              | |- _ <= WriterSpec.b64c ?v < _ =>
+                  let Hb := fresh in pose proof (b64c_range v ltac:(first [assumption | clear - X0 X1 X2; lia])) as Hb;
+                  clear - Hb; lia end
+          | solve [lia] | solve [unfold enc_size in *; lia]
           | solve [exact VO0] | solve [exact VO1] | solve [exact VO2] | solve [exact VO3]
-          | solve [pose proof (b64c_range (b0 / 4) ltac:(lia)); lia]
-          | solve [pose proof (b64c_range ((b0 mod 4) * 16 + b1 / 16) ltac:(lia)); lia]
-          | solve [pose proof (b64c_range ((b1 mod 16) * 4 + b2 / 64) ltac:(lia)); lia]
-          | solve [pose proof (b64c_range (b2 mod 64) ltac:(lia)); lia] ]. }
+          | solve [pose proof (b64c_range (b0 / 4) ltac:((clear - X0; lia))); lia]
+          | solve [pose proof (b64c_range ((b0 mod 4) * 16 + b1 / 16) ltac:((clear - X1; lia))); lia]
+          | solve [pose proof (b64c_range ((b1 mod 16) * 4 + b2 / 64) ltac:((clear - X2; lia))); lia]
+          | solve [pose proof (b64c_range (b2 mod 64) ltac:((clear; lia))); (clear - H; lia)] ]. }
 (* the loop's branch: `bltu a4, s0` at 0x84534 *)
 assert (A8 : ew (Ereg (ms_regs ms) (encR_extra3 b0 b1 b2)) 8 = w64 len)
   by (rewrite (ew_Ereg_nat (ms_regs ms) _ 8 8%bv eq_refl); exact R8).
@@ -3197,11 +3230,12 @@ assert (A2 : ew (Ereg (ms_regs ms) (encR_extra3 b0 b1 b2)) 2 = getr (ms_regs ms)
   by (rewrite (ew_Ereg_nat (ms_regs ms) _ 2 2%bv eq_refl); reflexivity).
 lazymatch type of HS with st_ok _ ?EE _ _ =>
   assert (U14F : U EE (SOff 14 3) = 3 * r + 5)
-    by (replace (3 * r + 5) with (3 * r + 2 + 3) by lia;
+    by (replace (3 * r + 5) with (3 * r + 2 + 3) by (clear; lia);
         apply (U_atom_off _ 14 (3 * r + 2) 3);
-        [repeat (rewrite ew_ewset_other by lia); exact A14 | lia | lia]);
+        [repeat (rewrite ew_ewset_other by (clear; lia)); exact A14 | (clear - HLN Hr3 HLEN4; lia) |
+        (clear - HLN Hr3 HLEN4; lia)]);
   assert (U8F : U EE (SOff 8 0) = len)
-    by (apply (U_atom _ 8 len); [repeat (rewrite ew_ewset_other by lia); exact A8 | lia])
+    by (apply (U_atom _ 8 len); [repeat (rewrite ew_ewset_other by (clear; lia)); exact A8 | (clear - HLN; lia)])
 end.
 eapply SRr_sym_branch with (c := BC_LTU) (a := SOff 14 3) (b := SOff 8 0);
   [exact HS | intros Hbr HSb | intros Hbr HSb];
@@ -3239,42 +3273,48 @@ eapply SRr_sym_branch with (c := BC_LTU) (a := SOff 14 3) (b := SOff 8 0);
       destruct Hrin.
   + split; [|split; [|split; [|split; [|split; [|split; [|split; [|split; [|split; [|split]]]]]]]]].
     * exact (enc_reg_val0 _ _ _ _ 8%bv 8 len HS ltac:(vm_compute; reflexivity)
-               ltac:(repeat (rewrite ew_ewset_other by lia); rewrite A8; apply unsigned_lit_small; lia)
-               ltac:(lia)).
+               ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A8; apply unsigned_lit_small;
+               (clear - HLN; lia))
+               ltac:((clear - HLN; lia))).
     * exact (enc_reg_val0 _ _ _ _ 9%bv 9 data HS ltac:(vm_compute; reflexivity)
-               ltac:(repeat (rewrite ew_ewset_other by lia); rewrite A9; apply unsigned_lit_small; lia)
-               ltac:(lia)).
+               ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A9; apply unsigned_lit_small;
+               (clear - HBSL HDLO HDHI CR; lia))
+               ltac:((clear - HBSL HDLO HDHI CR; lia))).
     * exact (enc_reg_val0 _ _ _ _ 10%bv 10 q HS ltac:(vm_compute; reflexivity)
-               ltac:(repeat (rewrite ew_ewset_other by lia); rewrite A10; apply unsigned_lit_small;
-                     unfold enc_size in *; lia) ltac:(unfold enc_size in *; lia)).
+               ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A10; apply unsigned_lit_small;
+                     unfold enc_size in *; (clear - HM CR HQceil HQlo; lia)) ltac:(unfold enc_size in *;
+                     (clear - HM CR HQceil HQlo; lia))).
     * replace (q + 4 * (r + 1)) with (q + 4 * r + 4) by lia.
       exact (enc_reg_val _ _ _ _ 11%bv 11 4 (q + 4 * r) HS ltac:(vm_compute; reflexivity)
-               ltac:(repeat (rewrite ew_ewset_other by lia); rewrite A11; apply unsigned_lit_small;
-                     unfold enc_size in *; lia) ltac:(unfold enc_size in *; lia)).
+               ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A11; apply unsigned_lit_small;
+                     unfold enc_size in *; (clear - CR HQceil HQlo HLEN4 Hbr; lia)) ltac:(unfold enc_size in *;
+                     (clear - CR HQceil HQlo HLEN4 Hbr; lia))).
     * rewrite (st_ok_restrict_reg tfibsegs (w_H Wc) _ _ ms5 12%bv HS).
       lazymatch goal with |- sv_denot _ ?t = _ => let t' := eval vm_compute in t in change t with t' end.
       apply enc_denot_of_U.
       rewrite (enc_U_add2 _ 9 14 3 0 data (3 * r + 2));
-        first [ solve [repeat (rewrite ew_ewset_other by lia); exact A9]
-              | solve [repeat (rewrite ew_ewset_other by lia); exact A14]
-              | solve [lia] ].
+        first [ solve [repeat (rewrite ew_ewset_other by (clear; lia)); exact A9]
+              | solve [repeat (rewrite ew_ewset_other by (clear; lia)); exact A14]
+              | solve [(clear - HBSL HDLO HDHI CR HLN HLEN4 Hbr; lia)] ].
     * replace (3 * (r + 1) + 2) with (3 * r + 2 + 3) by lia.
       exact (enc_reg_val _ _ _ _ 14%bv 14 3 (3 * r + 2) HS ltac:(vm_compute; reflexivity)
-               ltac:(repeat (rewrite ew_ewset_other by lia); rewrite A14; apply unsigned_lit_small; lia)
-               ltac:(lia)).
+               ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A14; apply unsigned_lit_small;
+               (clear - HLN HLEN4 Hbr; lia))
+               ltac:((clear - HLN HLEN4 Hbr; lia))).
     * exact (enc_reg_val0 _ _ _ _ 15%bv 15 G_B64 HS ltac:(vm_compute; reflexivity)
-               ltac:(repeat (rewrite ew_ewset_other by lia); rewrite A15; apply unsigned_lit_small;
-                     unfold G_B64; lia) ltac:(unfold G_B64; lia)).
+               ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A15; apply unsigned_lit_small;
+                     unfold G_B64; (clear; lia)) ltac:(unfold G_B64; (clear; lia))).
     * replace (q + 4 * (r + 1)) with (q + 4 * r + 4) by lia.
       exact (enc_reg_val _ _ _ _ 17%bv 17 4 (q + 4 * r) HS ltac:(vm_compute; reflexivity)
-               ltac:(repeat (rewrite ew_ewset_other by lia); exact E17u) ltac:(unfold enc_size in *; lia)).
+               ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); exact E17u)
+               ltac:(unfold enc_size in *; (clear - CR HQceil HQlo HLEN4 Hbr; lia))).
     * exact (enc_reg_val0 _ _ _ _ 18%bv 18 SHADOW_OFF HS ltac:(vm_compute; reflexivity)
-               ltac:(repeat (rewrite ew_ewset_other by lia); rewrite A18; apply unsigned_lit_small;
-                     unfold SHADOW_OFF; lia) ltac:(unfold SHADOW_OFF; lia)).
+               ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A18; apply unsigned_lit_small;
+                     unfold SHADOW_OFF; (clear; lia)) ltac:(unfold SHADOW_OFF; (clear; lia))).
     * unfold spZ. rewrite (enc_reg_val0 _ _ _ _ 2%bv 2 (spZ (ms_regs ms)) HS
         ltac:(vm_compute; reflexivity)
-        ltac:(repeat (rewrite ew_ewset_other by lia); rewrite A2; reflexivity)
-        ltac:(unfold spZ; pose proof (u64_range (getr (ms_regs ms) 2)); lia)).
+        ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A2; reflexivity)
+        ltac:(unfold spZ; pose proof (u64_range (getr (ms_regs ms) 2)); (clear - H; lia))).
       unfold w64. rewrite Z_to_bv_unsigned, bv_wrap_small;
         [exact Rsp | change (bv_modulus 64) with (2 ^ 64); unfold spZ;
          pose proof (u64_range (getr (ms_regs ms) 2)); lia].
@@ -3287,7 +3327,7 @@ eapply SRr_sym_branch with (c := BC_LTU) (a := SOff 14 3) (b := SOff 8 0);
            | lazymatch goal with |- ew _ (Z.to_nat (bv_unsigned ?R)) = _ =>
                let k := eval vm_compute in (Z.to_nat (bv_unsigned R)) in
                change (Z.to_nat (bv_unsigned R)) with k end;
-             repeat (rewrite ew_ewset_other by lia);
+             repeat (rewrite ew_ewset_other by (clear; lia));
              apply (ew_Ereg_nat (ms_regs ms) (encR_extra3 b0 b1 b2)); reflexivity ]). }
       intros z Hz H2 H8 H9 H18.
       pose proof (Rk z Hz H2 H8 H9 H18) as RkZ. rewrite <- RkZ. apply KEPT11.
@@ -3306,7 +3346,8 @@ eapply SRr_sym_branch with (c := BC_LTU) (a := SOff 14 3) (b := SOff 8 0);
     assert (HL5 : Z.of_nat (length (WriterSpec.b64_enc (firstn (Z.to_nat (3 * (r + 1))) bs))) = 4 * r + 4)
       by (rewrite HMODEL, length_app; cbn [length]; rewrite Nat2Z.inj_add, HLEN4; lia).
     apply (encR_garr8_keep _ _ q _ (fun _ => False) KEEP5);
-      [ lia | rewrite HL5; unfold enc_size in *; lia | intros i _ F; exact F | exact HPRE' ].
+      [ (clear - HQlo; lia) | rewrite HL5; unfold enc_size in *; (clear - CR HQceil Hbr; lia) | intros i _ F; exact F |
+      exact HPRE' ].
 - (* the loop is done *)
   apply Z.ltb_ge in Hbr.
   clear HS. rename HSb into HS.
@@ -3340,28 +3381,33 @@ eapply SRr_sym_branch with (c := BC_LTU) (a := SOff 14 3) (b := SOff 8 0);
       destruct Hrin.
   + split; [|split; [|split; [|split; [|split; [|split; [|split]]]]]].
     * exact (enc_reg_val0 _ _ _ _ 8%bv 8 len HS ltac:(vm_compute; reflexivity)
-               ltac:(repeat (rewrite ew_ewset_other by lia); rewrite A8; apply unsigned_lit_small; lia)
-               ltac:(lia)).
+               ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A8; apply unsigned_lit_small;
+               (clear - HLN; lia))
+               ltac:((clear - HLN; lia))).
     * exact (enc_reg_val0 _ _ _ _ 9%bv 9 data HS ltac:(vm_compute; reflexivity)
-               ltac:(repeat (rewrite ew_ewset_other by lia); rewrite A9; apply unsigned_lit_small; lia)
-               ltac:(lia)).
+               ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A9; apply unsigned_lit_small;
+               (clear - HBSL HDLO HDHI CR; lia))
+               ltac:((clear - HBSL HDLO HDHI CR; lia))).
     * exact (enc_reg_val0 _ _ _ _ 10%bv 10 q HS ltac:(vm_compute; reflexivity)
-               ltac:(repeat (rewrite ew_ewset_other by lia); rewrite A10; apply unsigned_lit_small;
-                     unfold enc_size in *; lia) ltac:(unfold enc_size in *; lia)).
+               ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A10; apply unsigned_lit_small;
+                     unfold enc_size in *; (clear - HM CR HQceil HQlo; lia)) ltac:(unfold enc_size in *;
+                     (clear - HM CR HQceil HQlo; lia))).
     * replace (q + 4 * (r + 1)) with (q + 4 * r + 4) by lia.
       exact (enc_reg_val _ _ _ _ 11%bv 17 4 (q + 4 * r) HS ltac:(vm_compute; reflexivity)
-               ltac:(repeat (rewrite ew_ewset_other by lia); exact E17u) ltac:(unfold enc_size in *; lia)).
+               ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); exact E17u)
+               ltac:(unfold enc_size in *; (clear - Hr3 CR HQceil HQlo HLEN4; lia))).
     * replace (3 * (r + 1)) with (3 * r + 2 + 1) by lia.
       exact (enc_reg_val _ _ _ _ 14%bv 14 1 (3 * r + 2) HS ltac:(vm_compute; reflexivity)
-               ltac:(repeat (rewrite ew_ewset_other by lia); rewrite A14; apply unsigned_lit_small; lia)
-               ltac:(lia)).
+               ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A14; apply unsigned_lit_small;
+               (clear - HLN Hr3 HLEN4; lia))
+               ltac:((clear - HLN Hr3 HLEN4; lia))).
     * exact (enc_reg_val0 _ _ _ _ 18%bv 18 SHADOW_OFF HS ltac:(vm_compute; reflexivity)
-               ltac:(repeat (rewrite ew_ewset_other by lia); rewrite A18; apply unsigned_lit_small;
-                     unfold SHADOW_OFF; lia) ltac:(unfold SHADOW_OFF; lia)).
+               ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A18; apply unsigned_lit_small;
+                     unfold SHADOW_OFF; (clear; lia)) ltac:(unfold SHADOW_OFF; (clear; lia))).
     * unfold spZ. rewrite (enc_reg_val0 _ _ _ _ 2%bv 2 (spZ (ms_regs ms)) HS
         ltac:(vm_compute; reflexivity)
-        ltac:(repeat (rewrite ew_ewset_other by lia); rewrite A2; reflexivity)
-        ltac:(unfold spZ; pose proof (u64_range (getr (ms_regs ms) 2)); lia)).
+        ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A2; reflexivity)
+        ltac:(unfold spZ; pose proof (u64_range (getr (ms_regs ms) 2)); (clear - H; lia))).
       unfold w64. rewrite Z_to_bv_unsigned, bv_wrap_small;
         [exact Rsp | change (bv_modulus 64) with (2 ^ 64); unfold spZ;
          pose proof (u64_range (getr (ms_regs ms) 2)); lia].
@@ -3374,7 +3420,7 @@ eapply SRr_sym_branch with (c := BC_LTU) (a := SOff 14 3) (b := SOff 8 0);
            | lazymatch goal with |- ew _ (Z.to_nat (bv_unsigned ?R)) = _ =>
                let k := eval vm_compute in (Z.to_nat (bv_unsigned R)) in
                change (Z.to_nat (bv_unsigned R)) with k end;
-             repeat (rewrite ew_ewset_other by lia);
+             repeat (rewrite ew_ewset_other by (clear; lia));
              apply (ew_Ereg_nat (ms_regs ms) (encR_extra3 b0 b1 b2)); reflexivity ]). }
       intros z Hz H2 H8 H9 H18.
       pose proof (Rk z Hz H2 H8 H9 H18) as RkZ. rewrite <- RkZ. apply KEPT11.
@@ -3393,7 +3439,8 @@ eapply SRr_sym_branch with (c := BC_LTU) (a := SOff 14 3) (b := SOff 8 0);
     assert (HL5 : Z.of_nat (length (WriterSpec.b64_enc (firstn (Z.to_nat (3 * (r + 1))) bs))) = 4 * r + 4)
       by (rewrite HMODEL, length_app; cbn [length]; rewrite Nat2Z.inj_add, HLEN4; lia).
     apply (encR_garr8_keep _ _ q _ (fun _ => False) KEEP5);
-      [ lia | rewrite HL5; unfold enc_size in *; lia | intros i _ F; exact F | exact HPRE' ].
+      [ (clear - HQlo; lia) | rewrite HL5; unfold enc_size in *; (clear - Hr3 CR HQceil; lia) | intros i _ F; exact F |
+      exact HPRE' ].
 Qed.
 
 (* ==== BEGIN EncLoop (a Theorem Labs lane) ==== *)

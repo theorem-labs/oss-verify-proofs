@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef); ported to LPS 727298f3: recorded proofs written out as text, statements written out as text, lemmas added for the revision, the launch's channel reader, the launch input as a ProcInput. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -575,9 +576,9 @@ Section Init.
   (* the run's CONFIG_RSEQ as a number.  It is the plan's [r], and it is READ OFF THE
      INPUT rather than chosen, so nothing here pins [kb_rseq]: every value of the flag
      gives its own initial state, and [Run.valid_input] leaves the flag free. *)
-  (* the plan's [r] is the section's OWN [R] (= rseq_z rseq, :132), not a second spelling:
+  (* the plan's [r] is the section's OWN [R] (= rseq_z rseq, :176), not a second spelling:
      [lia] cannot relate two atoms for the same flag, which cost round
-     a farm round. *)
+     a build-cluster round. *)
   Let cs0 := init_acs_of R A.
   Let hid0 := hid A argH0 E0 cs0 model0.
   Let Mr0 := Mr A argH0 E0 cs0 model0 FULL0.
@@ -590,12 +591,12 @@ Section Init.
     page_round_down_Z (Z.min (bv_unsigned mbase) (bv_unsigned sp - stack_max_size)).
   Let RESX : list (word * word) := vdso_reserved kern VTOP.
 
-  (* Ported from boost-beast/http_request's plain-text twin (As/AsanInit.v:473-514), with
+  (* Ported from boost-beast/http_request's plain-text twin (As/AsanInit.v:535-576), with
      [kb] -> [kern].  boost-json had none of these: it has [RESX] but no shape, no sum and
-     no [sum_sizes_app] -- [sum_sizes] is a bare Fixpoint in AsanPlanSound.v:79.  They are
+     no [sum_sizes_app] -- [sum_sizes] is a bare Fixpoint in AsanPlanSound.v:81.  They are
      what [co_totsz] needs now that the ledger carries the vDSO pair:
      [vdso_len_bounds] bounds [vdso_len], not [sum_sizes (vdso_reserved …)], and
-     [resx_sum] is the bridge between them (measured at farm/20261106t143...-47195c, whose
+     [resx_sum] is the bridge between them (measured at the build-cluster run 20261106t143...-47195c, whose
      residual was `sum_sizes (vdso_reserved kern VTOP) <= 163840` against a bound reading
      `5 * 4096 <= vdso_len (in_kernel inp) <= 20 * 4096`). *)
   Lemma sum_sizes_app : forall l1 l2, sum_sizes (l1 ++ l2) = sum_sizes l1 + sum_sizes l2.
@@ -799,14 +800,14 @@ Section Init.
     (* The address arithmetic below needs j's bound as a Z, and it must be the SYMBOLIC
        one: the auxv region is [e_auxsz] = 432 + 32 * R bytes, i.e. 54 + 4 * R words
        ([u_e_auxsz]).  A flat `j < 58` loses the r = 0 case and the lia then fails with
-       "Cannot find witness" (a farm round), because at R = 0 the region
+       "Cannot find witness" (a build-cluster round), because at R = 0 the region
        is 432 bytes and word 57 is outside it. *)
     assert (AC : forall b, Z.of_nat (2 * auxv_count b) = 54 + 4 * rseq_z b)
       by (intros [|]; vm_compute; reflexivity).
     assert (Hj : Z.of_nat j < 54 + 4 * R).
     { (* [inp_rseq] is reflexivity, so the two spellings of the flag are one; [AC] is
          COMPUTED per branch rather than left to [cbn], which does not reduce [auxv_count]
-         and cost round a farm round. *)
+         and cost round a build-cluster round. *)
       rewrite inp_rseq in Hjc. pose proof (AC rseq) as ACr.
       first [ unfold R | change R with (rseq_z rseq) ]. lia. }
     pose proof usp_lo. pose proof usp_fit. pose proof len_av. pose proof len_ev.
@@ -843,7 +844,7 @@ Section Init.
     intros i ty v Hi H1 H2. unfold auxw.
     (* ONE atom for the flag: the bound is stated over the section's own [R], and
        [inp_rseq] carries it to the spelling [auxv_word_ok] wants.  Two spellings cost a
-       round (a farm round): [lia] cannot relate [RZ] to
+       round (a build-cluster round): [lia] cannot relate [RZ] to
        [rseq_z (kb_rseq (in_kernel inp))] when they are distinct atoms. *)
     assert (AC : forall b, Z.of_nat (2 * auxv_count b) = 54 + 4 * rseq_z b)
       by (intros [|]; vm_compute; reflexivity).
@@ -1278,7 +1279,7 @@ Section Init.
     (* THE TERMINATOR ROW IS DONE FIRST, and its [R] is fixed BEFORE anything unfolds.
        Doing it with the other nine does not work: the generic branch unfolds
        [auxv_words], which expands [R] into raw positive arithmetic on [kern], after
-       which no rewrite of [R] can fire -- measured twice (a farm round,
+       which no rewrite of [R] can fire -- measured twice (a build-cluster round,
        …125715z-b8a7da, four unreadable residual goals each).  [R] is a Z with
        [R_range : 0 <= R <= 1], so case on its VALUE: that touches neither [kern] nor any
        Let built from it, and BOTH branches are discharged, which is the parametric form
@@ -1286,14 +1287,14 @@ Section Init.
     (* [apply auxw_ok] FIRST, so the bound goal stays `0 <= 26 + 2 * R <= 26 + 2 * R` and
        closes from [R_range] alone.  Rewriting [R] before the apply left the bound as
        `0 <= 26 + 2 * 1 <= 26 + 2 * R` -- the lemma's own [R] is not the goal's -- and no
-       later rewrite reached it (a farm round). *)
+       later rewrite reached it (a build-cluster round). *)
     10: apply auxw_ok;
         [ lia
         | (* ONE case split, on [la_rseq la], with [R]'s value DERIVED from it.  Casing on
              [R] and on the vector's own branch separately produced four combinations, two
              of them contradictory (R = 0 with la_rseq true), and those two are genuinely
              unprovable goals: with the flag set the terminator is at pair 28, not 26
-             (a farm round).  [la_rseq la] is also the safe term to case on
+             (a build-cluster round).  [la_rseq la] is also the safe term to case on
              -- the section's Lets are built from [kb_rseq kern], which is syntactically
              different, so nothing is re-abstracted and the "R is already used" clash does
              not arise.  Both branches are discharged, so this is rule 12k's parametric
@@ -1467,7 +1468,7 @@ Section Init.
       - intros _; reflexivity.
       - (* co_res, boost-json's OWN shape: a single existential over the kernel build.
            boost-beast discharges three fields here through [if_resx]/RESX, which does not
-           port -- boost-json's atable has neither [n_resx] nor [p_resx] (AsanInit.v:43-49)
+           port -- boost-json's atable has neither [n_resx] nor [p_resx] (AsanInit.v:44-50)
            -- and no tree on the shared branch carries this widened [co_res], so this one
            bullet is written rather than ported.  [State.vm_reserved_init_model] (SHIPPED,
            75d69e00:theories/LinuxProcessSem/State.v:7844) states exactly the ledger, and
@@ -1533,7 +1534,7 @@ Section Init.
   Proof.
     (* [R0] and [model0] must be unfolded here, unlike in boost-beast's twin: the residual
        mismatch with the donor's shorter list was EXACTLY those two, folded on the left and
-       expanded on the right (a farm round).
+       expanded on the right (a build-cluster round).
        THE FPState IS [fx0], THE CONCRETE ONE, NOT THIS SECTION'S ABSTRACT [fx].
        `PropExec.v:51` defines `fx0 : FPState` as a global, and `init_mkst`
        (`PropExec.v:2033`) states `init_machine_state … = @mkst fx0 …` at it -- so the
@@ -1541,7 +1542,7 @@ Section Init.
        Resolving [cfg_of] to the Section's abstract [fx] is what left the two sides
        identical except for `@mkst fx` against `@mkst fx0` through five attempts
        (rewrite, erewrite, `(fx := fx)`, `@init_mkst fx`, `@cfg_of fx`:
-       a farm round, …152100z-0e980e, …153236z-d07422, …154336z-dbf4e0). *)
+       a build-cluster round, …152100z-0e980e, …153236z-d07422, …154336z-dbf4e0). *)
     unfold init_config, cfg_of, FULL0, entryw, R0, model0.
     rewrite init_mkst, Hapc. reflexivity.
   Qed.

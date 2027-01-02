@@ -19,7 +19,7 @@
    - the journal, gp/tp, ret_ok (apre): the frame stores +0x04..+0x10 (inside [sp - K, sp)); the memchr call takes
      ecall_pre at sp' = sp - 32, which the walk derives from the journal; +0x6c ret.
    - K = 32 + ESTACK = 4128: the 32-byte frame, then the memchr wrapper's window [sp' - ESTACK, sp') (the general
-     memchr contract, boxreg origin/ossv/recipes lib/A/Rt/MemchrDef.v `amemchr_realizes`, takes ecall_pre; the
+     memchr contract, boxreg a working branch lib/A/Rt/MemchrDef.v `amemchr_realizes`, takes ecall_pre; the
      port onto link is the libc slice's). No realignment. The plain K (32: memchr counted as using no stack) does
      not carry over.
    - `aarg regs 0 <> 0`: memchr's `0 < x` (the caller skips the call for a NULL buffer: LLVMFuzzerTestOneInput

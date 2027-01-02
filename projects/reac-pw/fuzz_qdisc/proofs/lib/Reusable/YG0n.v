@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: depot_cells, aareas, depot_traces, core_extents and perm_maps are picked by DepotCfg.depot_has_trace (one-trace text when true); depot_empty_ok added. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/Reusable/YG0n.v (fuzz_knock's released ASan tree); module paths changed to reac-pw/fuzz_qdisc. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the vvar/vDSO pair in the reserved ledger; segments_reserved's filter of the kernel-installed segments); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -700,7 +701,7 @@ Lemma img_takes : forall S md, ALedger S md -> 0 < snd (ly_img ly) -> vm_takes m
 Proof.
 intros S md L P. left. split; [exact P|]. intros a Ha. destruct (al_imgcov _ _ L a Ha) as (e & He & R).
 (* 75d69e00: [al_reserved] is the packed two-conjunct field; this site wants the
-   equation only.  r2 (farm/...-d425f2) showed `rewrite` finds no subterm here --
+   equation only.  r2 (build-cluster run ...-d425f2) showed `rewrite` finds no subterm here --
    the goal is an [Exists] over the ledger, not the ledger itself -- so SUBSTITUTE
    the equation into the membership proof instead of rewriting the goal. *)
 apply Exists_exists. exists e. split;

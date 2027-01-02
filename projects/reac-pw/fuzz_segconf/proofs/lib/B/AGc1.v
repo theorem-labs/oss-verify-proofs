@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/omx-clap-core/fuzz_state/lib/A/AGc1.v (donor image sha256 64b53ff86172), with its module paths changed and its addresses moved to reac-pw/fuzz_segconf's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/AGc1.v, derived mechanically (derive_y.py b7b132fb12a7; every changed numeral checked against alreloc.py a5c53bb2bed4 and against image B), with its module paths changed (lib/A to lib/B) and its addresses moved to reac-pw/fuzz_segconf's ASan+UBSan build. The comments are the A file's. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* The can_fill = 0 arm of the frame-generic Allocate walk, g path (n in 49..64512).
    Ported from proofs/cgif/cgif_file_fuzzer/lib/AFhy.v..YFjg.v (cgif_file's released malloc walk, same image): the
    same scripts, with the caller's frame made abstract; the cf = 0 arm reuses the cf = 1 tail after 0x325d4.
@@ -185,6 +187,8 @@ unfold w64; unfold SSLOTv in *; numconst; rewrite !unsigned_lit_small by zlia; z
 change (2 ^ 3) with 8; zcanon_simp; zlia ];
 cbn [ss_pc ss_regs ss_mem ss_resv ss_facts sr_set] in HS.
 (* can_fill (atom 15) is tested at 0x3259c; this is the cf = 0 arm (AGi0.st_V0), which jumps to 0x325d4. *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma seg2cf0_even : getr regs0 15 = w64 0 -> n mod 8 = 0 -> forall z W0 c, at_S2 false SS_Se z W0 c -> SRr tfibsegs W0 c (at_RET0 false z).
 Proof.
 intros Hcf0 H8 z W0 c (-> & ms & mat & En & mem2 & -> & HEn & HS & HDP & PRD2 & EQD & M0 & PRS & SRZ & PBV). pose proof Hwx_tfa as Hwx.

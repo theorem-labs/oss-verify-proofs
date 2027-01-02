@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFk0.v, with its module paths changed and its addresses moved to libreac/fuzz_knock's ASan build; AB1v's tfibsegs is A/AWalkFw0.v's; the mcheck / spin / FCheck / ISpin arguments are opaque labels, the tags 1..14 of the allocator model (until 2026-10-30 they kept cgif's values, by a Theorem Labs lane ruling of 2026-10-29). Kernel rev6b (knock maps the StackDepot blocks at the first Put): DPOST over (layout, world, model, z, memory); Section h's D1 is AD3j.tfib_depot_put_any_spec and HDP reads AFju.DPOSTS with the Put's call world existential (finish-jfamily-text v1.3); the post-Put tail (TAILg / TAILgB / after_depot) is at the grown layout ly' (J4); the first Put's premises come from AFix.first_put_pre_of_AR_at and the grown ledger from AFk0g.ALedger_grow. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFk0.v, with its module paths changed and its addresses moved to libreac/fuzz_knock's ASan build; AB1v's tfibsegs is A/AWalkFw0.v's; the mcheck / spin / FCheck / ISpin arguments are opaque labels, the tags 1..14 of the allocator model (until 2026-10-30 they kept cgif's values, by a Theorem Labs lane of 2026-10-29). Kernel (knock maps the StackDepot blocks at the first Put): DPOST over (layout, world, model, z, memory); Section h's D1 is AD3j.tfib_depot_put_any_spec and HDP reads AFju.DPOSTS with the Put's call world existential (finish-jfamily-text v1.3); the post-Put tail (TAILg / TAILgB / after_depot) is at the grown layout ly' (J4); the first Put's premises come from AFix.first_put_pre_of_AR_at and the grown ledger from AFk0g.ALedger_grow. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed ccont, grantS_eq). *)
 From OSSVerify.Proofs.libreac.fuzz_knock.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.libreac.fuzz_knock.lib.Reusable Require YImgTop.
@@ -1418,7 +1418,7 @@ forall i, In i (w_A Wy) -> In i (w_A W2).
 Proof. clear. intros Wy W2 md1 ly' md' [(_ & -> & _) | (nb & sb & _ & _ & _ & _ & _ & _ & WA & _)] i Hi; [exact Hi | rewrite WA; right; right; exact Hi]. Qed.
 (* at_S_depot's post at the post-Put world W2: the layout step, DZ' (dpost-jfamily-text §5 / J4: DZONE_disj at ly' with
    HMAPD's facts), the depot answer z, PDX read at W2 (its mem0 presence clause moves from the call world Wy to W2: on
-   the two new blocks B2's depot_first_put_facts make memD visible, elsewhere w_H W2 = w_H Wy), and B2's post for the
+   the two new blocks the first-Put block's depot_first_put_facts make memD visible, elsewhere w_H W2 = w_H Wy), and the first-Put block's post for the
    grown ledger. *)
 Lemma post_put : forall (Wy W2 : world tfibsegs) (md1 md' : Model) ly' z (RX : (word -> option byte) -> Prop) (X : Z -> Prop) c,
 In (w64 mb, w64 MSv) (vm_maps (m_vmmaps md1)) ->

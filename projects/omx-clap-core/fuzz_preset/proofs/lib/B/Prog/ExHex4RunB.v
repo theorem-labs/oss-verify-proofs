@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* RELOCATED B -> B' (h-pre-b3's #102 row, 2026-10-29): the walk (OLD
+(* RELOCATED B -> B' (a Theorem Labs lane's #102 row, 2026-10-29): the walk (OLD
    pin f8f98a95, unstripped twin 3b5e1a09) moved to the #102 pin B' (asan-ubsan d663f82d7f48, unstripped twin
    c90d4fa54d43, facts) by alreloc c4338d099cfb8025, on int102 with the kit.
    ex_string, ex_hex4 and ex_utf8 have equal instruction words on B and B' up to pc-relative fields,
@@ -17,7 +17,7 @@
    INSTRUCTION STREAM: the neutral listing of the record image only (the internal file neutral_dis.py omx-clap-core-preset-ranout/asan-ubsan/
    fuzz_preset ex_hex4, image sha256 f8f98a95bc52..., the internal file ex_hex4.fuzz_preset.asan-ubsan.s);
    the walk runs over the whole-range table B_prog_tbl of listing B_prog_listing / PI_prog_B. pcs are EXH_PC + offset.
-   REUSE: h-verbs-1's hex4_mn.v (blob a0acac4a3e17) proves hex4, which is
+   REUSE: a Theorem Labs lane's hex4_mn.v (blob a0acac4a3e17) proves hex4, which is
    B_prog_sigma AS_hex4 = B 0x88850, another function (fuzz_preset.c's reader hex4, not ex_string's ex_hex4): its body
    tests the digits with `bgeu c-48,10` / `bgeu c-97,6` / `bltu 5,c-65` and accumulates with `or`, ex_hex4's with
    `bgeu c-58,-10` / `bltu 5,c-97` / `bltu 5,c-65` plus two `bltz`, and `add`. So its run lemmas do not cover ex_hex4;
@@ -42,6 +42,8 @@
    0x10007fff8000, 2 ^ 44 (DERIVED: SHADOW_OFF and the shadow span); 4096, 2 ^ 32, 2 ^ 46, 2 ^ 47, 2 ^ 63, 2 ^ 64, 255,
    65535 (LENGTH / DERIVED: address-space and value bounds). No ADDRESS: entry, GOT word and shadow cell are
    B_prog_sigma / B_prog_val terms. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -67,6 +69,8 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition EXH_PC : Z := B_prog_sigma AS_ex_hex4.
 Definition EXH_GOT : Z := B_prog_val (A_OBJ 0).
 Definition EXH_CELL : Z := B_prog_val (A_OBJ 12).
@@ -107,7 +111,7 @@ mkSS (EXH_PC + 0xb8) exh_fregs [exh_stkL; exh_outR] None
 Definition ss_exh_q : sstate :=
 mkSS (EXH_PC + 0xdc) sr_atoms [exh_stkL] None (mkFacts [(2%nat, EXH_SPF)] [] []).
 
-(* ---- journal-free helpers (h-verbs-1's hex4_x.v / hex4_xs.v, renamed exh_) ---- *)
+(* ---- journal-free helpers (a Theorem Labs lane's hex4_x.v / hex4_xs.v, renamed exh_) ---- *)
 Fixpoint exh_hacc (v : Z) (l : list Z) : option Z :=
 match l with
 | [] => Some v
@@ -218,7 +222,7 @@ getr regs 10 = w64 p /\ getr regs 11 = w64 o /\ getr regs 12 = w64 (p + i) /\ ge
 getr regs 14 = w64 SHADOW_OFF /\ getr regs 15 = w64 (4 - i) /\ getr regs 16 = w64 1 /\ getr regs 17 = w64 (-10).
 
 (* ---- YCbqG's table runners SRr_run_tok_AJx / SRr_run_to_tok_AJx carrying a memory invariant Pinv (YC80x
-   srr_inv_laws; the run step is YC80x.SRr_msteps_inv). The shape of h-verbs-1's hex4_mn.v Section tw
+   srr_inv_laws; the run step is YC80x.SRr_msteps_inv). The shape of a Theorem Labs lane's hex4_mn.v Section tw
    (blob a0acac4a3e17), with its msteps_keeps hypothesis replaced by srr_inv_laws. ---- *)
 Section tw. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable SK : YI16.sink_head.
@@ -317,7 +321,7 @@ eapply exh_chain; [exact Hms | exact Hlen | destruct r; [exact HS' | destruct Hr
 Qed.
 End tw.
 
-(* ---- the walk (h-verbs-1's hex4 walk, hex4_x.v / hex4_mn.v, re-pointed at ex_hex4: its loop head
+(* ---- the walk (a Theorem Labs lane's hex4 walk, hex4_x.v / hex4_mn.v, re-pointed at ex_hex4: its loop head
    is EXH_PC + 0x30, its digit tests are `bgeu c - 58, -10` / `bltu 5, c - 97` / `bltu 5, c - 65` with a `bltz` after
    the two letter subtractions, its accumulator step is `add`, and t1 / a2 carry the cursor) ---- *)
 Section a. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.

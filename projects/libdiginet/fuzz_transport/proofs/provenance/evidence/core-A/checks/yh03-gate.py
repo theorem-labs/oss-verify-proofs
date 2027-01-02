@@ -54,7 +54,7 @@ if len(sys.argv) != 4:
     refuse('usage: yh03-gate.py WORK LIB OUT')
 RUN, LIB, OUT = (os.path.abspath(a) for a in sys.argv[1:4])
 HUB = os.environ.get('HUB') or refuse('set HUB to the hub repository')
-TOOLS_REF = os.environ.get('TOOLS_REF', '91ef630666824d85906ae28a461aec2ae1e9653d')
+TOOLS_REF = os.environ.get('TOOLS_REF', 'internal')
 P = os.environ.get('TIMG') or refuse('set TIMG to the fuzz_transport image dir')
 W = f'{OUT}/work/yh03'
 os.makedirs(W, exist_ok=True)

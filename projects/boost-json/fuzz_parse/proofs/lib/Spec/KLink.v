@@ -1,5 +1,6 @@
 (* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: recorded proofs written out as text, statements written out as text, lemmas added for the revision, the launch's channel reader. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
@@ -602,7 +603,7 @@ ltac2:(KReplay.run1z (kr_t_KLink ()) ["HC"] "##\2p'0h01li001lh11bi011bh21kh31Hh4
 
 Lemma KLB_lbrk_pages_ok : ltac2:(zQ "he0!hk3!hi5!htf!hne!ij9!s4!ina!io2!jn8!m5!nr6!ig4!ll2!ip8!jka!ii2!re!im2!kl4!s9!pe!klc!ioa!lhd!lj5!qne!jl4!jk2!kq7!ho4>1L$hb>4pbrk$0>2mo$h2>2lo$0>3len$0>0@3$hc^5^4^3=1h$h3@1$h5^4>0@2$9Z^4>0@2$9Z^4>0@2$5@2$3^6^5@1$h4^3>0@3$1$6@3$h6@3$d@2$4@1$b@1$2#k0@1$b@1$2#k0@1$h8^4@1$h7^4@2$a@1$2#k0^7@2$a@1$2#k0^6$7>0>1b$0>1l$0>0@3$1@1$e@2$4$0$0@1$ha^d@2$c@2$4$0$0@4$f$0$0^2^1@2$h0@3$1$0@2$hd^2$8Z@2$h1@2$5@2$3^3^2^b@2$5@2$3^b^a@2$3^3$8@3$1$6@3$h9^c^9^8$7").
 (* Replay replaced by explicit text (rule 11g); the zQ STATEMENT above is
-   untouched, so no caller changes.  CAUSE, from a farm round
+   untouched, so no caller changes.  CAUSE, from a build-cluster round
    (the source branch) at this line: the replay
    consumes [kb_resv] as the old plain equation, and this commit weakened it to
    the prefix existential for the vDSO suffix.

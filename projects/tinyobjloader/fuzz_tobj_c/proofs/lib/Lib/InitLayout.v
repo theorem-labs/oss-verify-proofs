@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the entry-stack layout of the new model over the launch's ProcInput: the random bytes at the head's end, then the pad, the strings and execfn; the offsets, the auxv per CONFIG_RSEQ and the image restated, with str_base_eq added and pad_len_lt8 and str_off_mod8 deleted; valid_entry48 gains the launch conjunct; the va_size lemmas re-proved for the input's new conjunct order; launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef)). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -155,7 +156,7 @@ Definition aux_off : nat := (8 * block_items argv envp)%nat.
    is the sum of two functions that ARE reachable, both from [StackLayout], which this file already
    requires at the top: [block_head_size] (StackLayout.v:399-401) and [block_pad_len]
    (StackLayout.v:439-444).  So the sum is written out rather than the definition vendored -- no
-   new Require, and in particular no Require placed after the scope block at :12-13, which would
+   new Require, and in particular no Require placed after the scope block at :14-15, which would
    reopen [bv_scope] over every numeral in this file. *)
 Definition str_off : nat :=
   (block_head_size rseq argv envp + block_pad_len rseq sp top argv envp execfn)%nat.
@@ -238,7 +239,7 @@ Proof using Hsp_hi.
      [Z2Nat.id] cannot see it there.  Unfolding [nat_to_word] already puts [Z.of_nat str_off] in the
      goal, so [str_off], [pad_len] and [block_pad_len] can come out in the same breath and the
      whole nat-level simplification finishes before any bv rewrite touches the term.
-     THIS IS THE SECOND ORDERING CONSTRAINT IN THIS ONE PROOF -- :204 is the same one in the
+     THIS IS THE SECOND ORDERING CONSTRAINT IN THIS ONE PROOF -- :205 is the same one in the
      opposite direction, [Nat2Z.inj_add] only after the bv layer is peeled.  Both are tactic
      ORDER and not content, so where either fails the fix is the order, not another lemma
      name. *)
@@ -277,11 +278,11 @@ Proof using Hsp_hi.
      equation in which [Z.of_nat bhs] cancels against itself and no bound is needed at all.
 
      Measured, not assumed: the rseq flag is NOT what breaks this [lia].  [block_head_size] is
-     never unfolded in this proof -- the [unfold] at :243 names [string_base_addr], [str_base],
+     never unfolded in this proof -- the [unfold] at :246 names [string_base_addr], [str_base],
      [nat_to_word], [str_off], [pad_len], [block_pad_len] and not it -- so [auxv_size rseq] is
      never exposed and [lia] sees [Z.of_nat (block_head_size rseq argv envp)] as one non-negative
      atom that cancels.  Control for that zero: the four proofs in this file that DO unfold it
-     are :297, :413, :487 and :501.  No [rseq_z]/[rz_range] range lemma is
+     are :337, :498, :589 and :603.  No [rseq_z]/[rz_range] range lemma is
      added here, because there is no rseq-dependent integer in this goal to bound.
 
      [Z.sub_mod_idemp_r] is NOT the name to reach for: 0 files on this branch, against
@@ -289,8 +290,8 @@ Proof using Hsp_hi.
      [Zplus_mod_idemp_l] 7724 -- the four siblings are the firing control for that zero.
 
      The class is ONE site in this file.  The only other two proofs that reach [f_equal. lia.]
-     under an unfolded [bv_wrap] are :551 and :566, and both already clear their [mod]s first
-     with [mod_add_outer]/[mod_add_inner] (:526-536); they are not in this class.  [Rsp]/[Rtop]
+     under an unfolded [bv_wrap] are :651-653 and :666-668, and both already clear their [mod]s first
+     with [mod_add_outer]/[mod_add_inner] (:628-638); they are not in this class.  [Rsp]/[Rtop]
      are named and restated at [2 ^ 64] anyway: a true hypothesis in a [lia] context is
      monotone, so it cannot cost anything, and it removes the atom mismatch for good. *)
   rewrite !Zminus_mod_idemp_r, !Zplus_mod_idemp_r.
@@ -467,12 +468,12 @@ Proof using Hsp_hi.
      failed once the rewrite above started firing.  [!repeat_length] turns [bsb_decomp]'s
      [repeat 0 pad_len] into the FOLDED atom [pad_len], while [unfold str_off] turns the
      right-hand side into [block_head_size + block_pad_len rseq sp top argv envp execfn].
-     Those are the same quantity under two names ([pad_len] IS [block_pad_len ..], :162), and
+     Those are the same quantity under two names ([pad_len] IS [block_pad_len ..], :165), and
      [lia] sees two unrelated atoms that will not cancel.  Same fold/unfold family as the
      [rand_bytes] fix above, one line later in the same proof.
      [block_pad_len] itself is deliberately NOT unfolded: both sides then carry the identical
      atom and cancel, whereas unfolding it exposes a [Z.to_nat] that [lia] handles worse.
-     [str_base_eq] at :243 is the in-file donor for the pairing, and the comment at :236-237
+     [str_base_eq] at :246 is the in-file donor for the pairing, and the comment at :239-240
      says it outright -- "[str_off], [pad_len] and [block_pad_len] can come out in the same
      breath". *)
   (* AND THE FOLD FAMILY IS LARGER THAN THE PARAGRAPH ABOVE SAYS.  MEASURED by printing the
@@ -486,13 +487,13 @@ Proof using Hsp_hi.
      [block_pad_len ..] is ALREADY the same atom on both sides, so leaving it folded was right
      and [pad_len] belonged in the list -- but neither was the obstacle.  The unmatched pairs
      are [tab argv]/[tab envp] against [length (flatten_strings ..)], and [argc]/[envc]
-     (:128-129) against [length argv]/[length envp]. *)
-  (* AND [tab] MUST NOT BE UNFOLDED -- MEASURED on the farm.  Unfolding it leaves the raw
+     (:131-132) against [length argv]/[length envp]. *)
+  (* AND [tab] MUST NOT BE UNFOLDED -- MEASURED on the build cluster.  Unfolding it leaves the raw
      [fix tab ..] on the left while the right still reads [length (flatten_strings ..)],
      which is two atoms again (measured with a goal probe, whose
      ZZPROBE-A goal prints the [fix] verbatim).  The right-hand side's
      [length (flatten_strings ..)] is EXPOSED BY [unfold launch_string_bytes], which happens
-     AFTER the [!length_flatten_strings] at :463, so that rewrite never saw it.  Running the
+     AFTER the [!length_flatten_strings] at :466, so that rewrite never saw it.  Running the
      rewrite again, after the unfold, folds both sides to [tab]. *)
   unfold img_len, str_off, pad_len, block_head_size, launch_string_bytes, block_items,
     argc, envc.
@@ -552,10 +553,10 @@ Lemma region_auxv : region aux_off auxv.
 Proof using Hsp_hi.
   eapply (region_at (hdr_bytes ++ env_bytes)).
   - rewrite bsb_decomp, <- !app_assoc. reflexivity.
-  (* Same fold family as [length_bsb]:490.  [length_hdr_bytes] and [length_env_bytes] deliver
+  (* Same fold family as [length_bsb]:491.  [length_hdr_bytes] and [length_env_bytes] deliver
      [16 + 8 * argc] and [8 * envc + 8] while [aux_off] unfolds to [8 * block_items argv envp],
-     and [lia] sees THREE unrelated atoms.  [argc]/[envc] (:128-129) and [block_items] have to
-     come out together, exactly as at :495-496.  NOT the [Hsp_hi] family: :550 already
+     and [lia] sees THREE unrelated atoms.  [argc]/[envc] (:131-132) and [block_items] have to
+     come out together, exactly as at :498-499.  NOT the [Hsp_hi] family: :553 already
      declares it and that fix held. *)
   - rewrite length_app, length_hdr_bytes, length_env_bytes.
     unfold aux_off, block_items, argc, envc. lia.

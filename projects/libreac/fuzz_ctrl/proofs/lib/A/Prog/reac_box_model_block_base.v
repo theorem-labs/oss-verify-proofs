@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/jsoncons/fuzz_bigint/lib/L5TCopyS.v, with its module paths and module names changed; 1316 of its 1346 lines of code are new or changed and 218 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: a comment names the files that hold the epilogue and the body. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem.
@@ -17,8 +18,8 @@ Open Scope Z_scope.
 (* reac_box_model_block, image A (asan, entry 0x85b44), part 1 of the proof of reac_box_model_block_holds
    (reac_box_model_block.v): the frame request and the frame words (entry, fwords), the body-end invariant EB, the
    frame-release read-back facts and the restore/return (epi_close). The epilogue stepping is in
-   reac_box_model_block_epi.v and the body in reac_box_model_block_body*.v; each re-opens Section Main with the same
-   variables and hypotheses and uses the lemmas below applied to them. *)
+   reac_box_model_block_epi.v and the body in reac_box_model_block_bodyF.v; the first re-opens Section Main and the
+   second Section MainF, and both use the lemmas below applied to their variables. *)
 
 
 (* Every byte readable in m is readable in m'. *)

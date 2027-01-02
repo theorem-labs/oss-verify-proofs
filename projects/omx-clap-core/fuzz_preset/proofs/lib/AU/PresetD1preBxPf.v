@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Theorem Labs, 2026-10: GENERATED from lib/A/PresetD1preAxPf.v (lane CwPreA, a working branch) by port/a2b.py (sha256 e4f47803449f38c2) with its measured literal map (a table literal in code is written as its image-B cell name from lib/Reusable/YImgCellsB.v) and --map 0x10000=0x10000 0x20e00=0x20e00 0x20f40=0x20f40 (image B's first zero-shadow range is also (YImgTop.IMG_LO, 0x20f40 - YImgTop.IMG_LO), lib/Reusable/YF0m.v Tfib_zero_shadow). No hand edit. PENDING YF0m, as PresetD1preB.v. *)
-(* Theorem Labs, 2026-10-29: relocated image B (asan-ubsan f8f98a95, twin 3b5e1a09) -> B' (#102 d663f82d, twin c90d4fa5) BY HAND (alreloc c4338d099cfb8025 writes the other 41 lane files and refuses this one: line 3 keeps the A -> B port's history value 0x20f40): the first zero-shadow range end 0x20f40 -> 0x20f60 (B' lib/Reusable/YF0m.v Tfib_zero_shadow, YD1k.v:210; B''s lowest asan global beg), its decimal twin 134976 -> 135008 with the derived quotient (135008 - 65536) / 8 = 8684; the hull bound 0x20e00 KEPT (a chosen bound below the zero-shadow end, 0x20e00 <= 0x20f60, every caller's p + n <= 0x20cc8 on B'); YImgTop.IMG_LO -> YImgTop.IMG_LO_B (B' rule, owner 19:20Z). *)
+(* Theorem Labs, 2026-10-29: relocated image B (asan-ubsan f8f98a95, twin 3b5e1a09) -> B' (#102 d663f82d, twin c90d4fa5) BY HAND (alreloc c4338d099cfb8025 writes the other 41 lane files and refuses this one: line 3 keeps the A -> B port's history value 0x20f40): the first zero-shadow range end 0x20f40 -> 0x20f60 (B' lib/Reusable/YF0m.v Tfib_zero_shadow, YD1k.v:212; B''s lowest asan global beg), its decimal twin 134976 -> 135008 with the derived quotient (135008 - 65536) / 8 = 8684; the hull bound 0x20e00 KEPT (a chosen bound below the zero-shadow end, 0x20e00 <= 0x20f60, every caller's p + n <= 0x20cc8 on B'); YImgTop.IMG_LO -> YImgTop.IMG_LO_B (B' rule, owner 19:20Z). *)
 (* Modified by Theorem Labs, 2026-10: the proofs of the interceptor site results stated in lib/AU/PresetD1preBx.v
    (fuzz_preset, asan-ubsan image), ported from the core's lib/Reusable (relocated from proofs/cgif/cgif_file_fuzzer/lib):
      icpt_pre_facts_cf / icpt_pre_room_cf                     from YD1k.v:191-206;
@@ -16,6 +16,7 @@
    port of the released walks) at a8's AR_laws_ok_cf. The AR-free image facts are YD1k.v's / YD1l.v's, cited.
    Rule 24: no function is proved here (composition / driver layer of a port). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3; internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -107,7 +108,7 @@ unfold YImgTop.IMG_LO_B in *. lia.
 - intros s Hs. rewrite (rodata_hull_zero_cf ly S W mem md p n HAR Hp Hn Hn0 s Hs). discriminate.
 Qed.
 
-(* The stderr FILE is not allocator-owned: replaces YD1k.v:148-170 (tfib_img_not_owned over cgif's ALedger). *)
+(* The stderr FILE is not allocator-owned: replaces YD1k.v:150-172 (tfib_img_not_owned over cgif's ALedger). *)
 Lemma stderr_not_owned_cf : forall ly S W mem md a, ARcf tfibsegs B ly S [] W mem md ->
 F_STDERR <= a < F_STDERR + FILE_SZ -> ~ aowned B ly S a.
 Proof.

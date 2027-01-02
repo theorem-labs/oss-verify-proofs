@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: tauto runs with the one hypothesis that it needs; the faster lia of WalkLia.v is
+   loaded. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -13,6 +15,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.E
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import
   ZIface DeflateState DeflateLz ZChkAdl LmatchModel AdlerModel FillWinModel.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.D6S Require Import Segs6 DS6 Callee6 FillWin6A.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import WalkLia.
 Import ListNotations.
 Local Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
@@ -275,14 +278,14 @@ Local Ltac il_fin :=
     [ eapply (RI_updPV _ _ s1 _ HRI1 HK1);
       [ apply agree_out_wbytes; rewrite ?length_Z_to_le_bytes; try lia; [apply agree_out_refl | apply sub_franges_here; cbn; lia]
       | intros x Hx; apply wbytes_grows; exact Hx
-      | rewrite arr_len_set; subst s1; dsred; unfold FillWin6A.CSTL in HK; tauto
+      | rewrite arr_len_set; subst s1; dsred; unfold FillWin6A.CSTL in HK; clear - HK; tauto
       | refine (cells_ext _ _ _ _ _ _ _ _ _ Hp2); intros i Hi; cbn beta; subst s1; dsred;
         subst Y; rewrite arr_get_set; unfold arr_inb;
         match goal with K : arr_len (ds_prev s) = _ |- _ => rewrite K end;
         destruct (Z.eqb_spec (Z.land str (ds_w_mask s)) i), (Z.eqb_spec i (Z.land str (ds_w_mask s))),
                  (Z.leb_spec 0 (Z.land str (ds_w_mask s))), (Z.ltb_spec (Z.land str (ds_w_mask s)) ws);
           cbn [andb]; try reflexivity; lia ]
-    | assert (HK2 : CSTL s2) by (apply CSTL_set_prev; [exact HK1 | rewrite arr_len_set; subst s1; dsred; unfold FillWin6A.CSTL in HK; tauto]);
+    | assert (HK2 : CSTL s2) by (apply CSTL_set_prev; [exact HK1 | rewrite arr_len_set; subst s1; dsred; unfold FillWin6A.CSTL in HK; clear - HK; tauto]);
       let Hh2 := fresh "Hh2" in
       assert (Hh2 : cells s6_segs (wbytes (wbytes m (zw (S + 128)) (Z_to_le_bytes 4 X)) (zw (PV + Y * 2 ^ 1)) (Z_to_le_bytes 2 (arr_get (ds_head s) X)))
                       HD 2 2 hs (arr_get (ds_head s)));
@@ -299,13 +302,13 @@ Local Ltac il_fin :=
         [ eapply (RI_updHD _ _ s2 _ HRI2 HK2);
           [ apply agree_out_wbytes; rewrite ?length_Z_to_le_bytes; try lia; [apply agree_out_refl | apply sub_franges_here; cbn; lia]
           | intros x Hx; apply wbytes_grows; exact Hx
-          | rewrite arr_len_set; subst s2 s1; dsred; unfold FillWin6A.CSTL in HK; tauto
+          | rewrite arr_len_set; subst s2 s1; dsred; unfold FillWin6A.CSTL in HK; clear - HK; tauto
           | refine (cells_ext _ _ _ _ _ _ _ _ _ Hh3); intros i Hi; cbn beta; subst s2 s1; dsred;
             rewrite arr_get_set; unfold arr_inb;
             match goal with K : arr_len (ds_head s) = _ |- _ => rewrite K end;
             destruct (Z.eqb_spec X i), (Z.eqb_spec i X), (Z.leb_spec 0 X), (Z.ltb_spec X hs);
               cbn [andb]; try reflexivity; lia ]
-        | assert (HK3 : CSTL s3) by (apply CSTL_set_head; [exact HK2 | rewrite arr_len_set; subst s2 s1; dsred; unfold FillWin6A.CSTL in HK; tauto]);
+        | assert (HK3 : CSTL s3) by (apply CSTL_set_head; [exact HK2 | rewrite arr_len_set; subst s2 s1; dsred; unfold FillWin6A.CSTL in HK; clear - HK; tauto]);
           replace (ds_insert s + -1) with (ds_insert s3 - 1) by (subst s3 s2 s1; dsred; lia);
           split; [apply RI_insert; [exact HRI3 | exact HK3]|];
           split; [apply CSTL_insert; exact HK3|];

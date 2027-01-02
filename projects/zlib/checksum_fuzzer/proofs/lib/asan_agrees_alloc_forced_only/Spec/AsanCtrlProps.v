@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 38 section lemmas. *)
 
 From Stdlib Require Import ZArith NArith List Bool Lia.
 From stdpp Require Import gmap.
@@ -11,6 +13,8 @@ Import ListNotations.
 Local Open Scope Z_scope.
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Fixpoint zseq (lo : Z) (n : nat) : list Z :=
   match n with O => [] | S m => lo :: zseq (lo + 1) m end.
 
@@ -304,10 +308,10 @@ Fixpoint gtotal {R} (P : R -> Prop) (t : AM R) (n : nat) {struct t} : Prop :=
   end.
 
 Lemma gtotal_ret : forall R (P : R -> Prop) r n, P r -> gtotal P (SRet r) n.
-Proof. destruct n; simpl; auto. Qed.
+Proof using AV ATOP. ltac2:(PinC.pin_clear [@AV; @ATOP]). destruct n; simpl; auto. Qed.
 
 Lemma gtotal_mono : forall R (P Q : R -> Prop) t n m, (forall r, P r -> Q r) -> (n <= m)%nat -> gtotal P t n -> gtotal Q t m.
-Proof.
+Proof using AV ATOP. ltac2:(PinC.pin_clear [@AV; @ATOP]).
   induction t; intros n m HPQ Hnm Ht; simpl in *.
   - auto.
   - destruct n; [destruct Ht|]. destruct m; [lia|]. destruct Ht as [Hex Hall]. split; auto.
@@ -316,62 +320,70 @@ Qed.
 
 Lemma fixed_addr_nonzero_good : forall addr len p f a,
   addr <> 0 -> good_answer (AMmap addr len p f) a -> a = addr /\ is_err a = false.
-Proof. intros. simpl in H0. destruct (Z.eqb_spec addr 0); [lia|auto]. Qed.
+Proof using AV ATOP. ltac2:(PinC.pin_clear [@AV; @ATOP]). intros. simpl in H0. destruct (Z.eqb_spec addr 0); [lia|auto].
+  Qed.
 
 Lemma good_fixed_exists : forall addr len p f, 0 < addr < TWO64 - 4096 -> exists a, good_answer (AMmap addr len p f) a.
-Proof.
+Proof using AV ATOP. ltac2:(PinC.pin_clear [@AV; @ATOP]).
   intros. exists addr. simpl. destruct (Z.eqb_spec addr 0); [lia|]. split; auto.
   unfold is_err. apply Z.ltb_ge. lia.
 Qed.
 
 Lemma fixed_answer_ok_self : forall a, fixed_answer_ok a a = true.
-Proof. intros. unfold fixed_answer_ok. rewrite Z.eqb_refl. apply orb_true_r. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. unfold fixed_answer_ok. rewrite Z.eqb_refl. apply orb_true_r. Qed.
 
 Lemma carve_enough : forall mapped alloc size req ums,
   0 < size -> 0 <= alloc <= mapped -> 0 <= req ->
   alloc + req * size > mapped -> ums >= alloc + req * size - mapped ->
   (mapped + ums - alloc) / size >= req.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros. apply Z.le_ge. apply Z.div_le_lower_bound; [lia|nia].
 Qed.
 
 Lemma carve_enough_nomap : forall mapped alloc size req,
   0 < size -> 0 <= alloc -> 0 <= req -> alloc + req * size <= mapped -> (mapped - alloc) / size >= req.
-Proof. intros. apply Z.le_ge. apply Z.div_le_lower_bound; [lia|nia]. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. apply Z.le_ge. apply Z.div_le_lower_bound; [lia|nia]. Qed.
 
 
 Lemma get_put_eq : forall st c r, get_cls (put_cls c r st) c = r.
-Proof. intros. unfold get_cls, put_cls, set_cls; simpl. rewrite lookup_insert_eq. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. unfold get_cls, put_cls, set_cls; simpl. rewrite lookup_insert_eq.
+  reflexivity. Qed.
 Lemma get_put_ne : forall st c c' r, c <> c' -> get_cls (put_cls c r st) c' = get_cls st c'.
-Proof. intros. unfold get_cls, put_cls, set_cls; simpl. rewrite lookup_insert_ne; auto. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. unfold get_cls, put_cls, set_cls; simpl. rewrite lookup_insert_ne;
+  auto. Qed.
 Lemma put_put : forall st c r1 r2, put_cls c r2 (put_cls c r1 st) = put_cls c r2 st.
-Proof. intros. unfold put_cls, set_cls; simpl. rewrite insert_insert_eq. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. unfold put_cls, set_cls; simpl. rewrite insert_insert_eq. reflexivity.
+  Qed.
 Lemma region_beg_put : forall st c r c', region_beg (put_cls c r st) c' = region_beg st c'.
-Proof. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). reflexivity. Qed.
 Lemma max_count_put : forall st c r c', max_count (put_cls c r st) c' = max_count st c'.
-Proof. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). reflexivity. Qed.
 Lemma get_cls_init_cache : forall st c, get_cls (init_cache st) c = get_cls st c.
-Proof. intros. unfold init_cache. destruct (a_cinit st); reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. unfold init_cache. destruct (a_cinit st); reflexivity. Qed.
 Lemma region_beg_init_cache : forall st c, region_beg (init_cache st) c = region_beg st c.
-Proof. intros. unfold init_cache. destruct (a_cinit st); reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. unfold init_cache. destruct (a_cinit st); reflexivity. Qed.
 Lemma max_count_init_cache : forall st c, max_count (init_cache st) c = max_cached c.
-Proof. intros. unfold init_cache, max_count. destruct (a_cinit st) eqn:E; [rewrite E|]; reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. unfold init_cache, max_count. destruct (a_cinit st) eqn:E; [rewrite
+  E|]; reflexivity. Qed.
 
 Definition addr_ok (st : astate) : Prop :=
   0 < a_space_beg st /\ a_space_beg st + 33 * K_REGION < TWO64 - 4096 /\ 0 < a_ptr_array st /\ a_ptr_array st + K_PTRARR_RESERVE < TWO64 - 4096.
 Lemma addr_ok_put : forall st c r, addr_ok (put_cls c r st) <-> addr_ok st.
-Proof. intros. unfold addr_ok; simpl. tauto. Qed.
+Proof using ATOP HATOP. ltac2:(PinC.pin_clear [@ATOP; @HATOP]). intros. unfold addr_ok; simpl. tauto. Qed.
 Lemma addr_ok_init_cache : forall st, addr_ok (init_cache st) <-> addr_ok st.
-Proof. intros. unfold init_cache. destruct (a_cinit st); unfold addr_ok; simpl; tauto. Qed.
+Proof using ATOP HATOP. ltac2:(PinC.pin_clear [@ATOP; @HATOP]). intros. unfold init_cache. destruct (a_cinit st); unfold
+  addr_ok; simpl; tauto. Qed.
 
 Lemma gtotal_vis : forall R (P : R -> Prop) e k n,
   (exists a, good_answer e a) -> (forall a, good_answer e a -> gtotal P (k a) n) -> gtotal P (SVis e k) (S n).
-Proof. intros. simpl. auto. Qed.
+Proof using AV ATOP. ltac2:(PinC.pin_clear [@AV; @ATOP]). intros. simpl. auto. Qed.
 
 Lemma rup_ge : forall x a, 0 < a -> x <= rup x a.
-Proof. intros. unfold rup. pose proof (Z.div_mod (x + a - 1) a ltac:(lia)). pose proof (Z.mod_pos_bound (x + a - 1) a ltac:(lia)). lia. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. unfold rup. pose proof (Z.div_mod (x + a - 1) a ltac:(lia)). pose proof
+  (Z.mod_pos_bound (x + a - 1) a ltac:(lia)). lia. Qed.
 Lemma rup_le : forall x a, 0 < a -> rup x a <= x + a - 1.
-Proof. intros. unfold rup. pose proof (Z.div_mod (x + a - 1) a ltac:(lia)). pose proof (Z.mod_pos_bound (x + a - 1) a ltac:(lia)). lia. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. unfold rup. pose proof (Z.div_mod (x + a - 1) a ltac:(lia)). pose proof
+  (Z.mod_pos_bound (x + a - 1) a ltac:(lia)). lia. Qed.
 
 Definition cls_room (r : aclass) : Prop :=
   0 <= c_allocated_user r <= c_mapped_user r /\ c_mapped_user r - c_allocated_user r <= K_USER_MAP
@@ -380,7 +392,7 @@ Definition cls_room (r : aclass) : Prop :=
   /\ 4 * (c_num_freed r + 16384 + 8) + K_FREEARR_MAP <= K_FREEARR_MAX.
 
 Lemma rup_freearr_bounds : forall x, 0 <= x -> 0 <= rup x K_FREEARR_MAP <= x + K_FREEARR_MAP.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros. unfold rup, K_FREEARR_MAP.
   pose proof (Z.div_mod (x + 262144 - 1) 262144 ltac:(lia)). pose proof (Z.mod_pos_bound (x + 262144 - 1) 262144 ltac:(lia)).
   pose proof (Z.div_pos (x + 262144 - 1) 262144 ltac:(lia) ltac:(lia)). lia.
@@ -394,7 +406,7 @@ Lemma ensure_total : forall R (P : R -> Prop) st c nf (k : astate -> bool -> AM 
                                       /\ 0 <= rup (nf * 4) K_FREEARR_MAP <= K_FREEARR_MAX)) -> gtotal P (k (put_cls c r' st) true) m) ->
   gtotal P (k st true) m ->
   gtotal P (ensure_free_array st c nf k) (S m).
-Proof.
+Proof using AV ATOP. ltac2:(PinC.pin_clear [@AV; @ATOP]).
   intros R P st c nf k m Hao Hc Hnf Hm Hroom Hk Hk0. unfold ensure_free_array. cbv zeta.
   destruct (Z.leb_spec (nf * 4) (c_mapped_free_array (get_cls st c))).
   - eapply gtotal_mono; [| |apply Hk0]; auto.
@@ -410,13 +422,13 @@ Qed.
 
 Lemma carve_facts : forall x size, 0 < size -> 0 <= x ->
   0 <= x / size /\ 0 <= x / size * size <= x /\ x - x / size * size < size.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros x size Hs Hx. pose proof (Z.div_pos x size Hx Hs).
   rewrite (Z.mul_comm (x / size) size). pose proof (Z.div_mod x size ltac:(lia)). pose proof (Z.mod_pos_bound x size ltac:(lia)). lia.
 Qed.
 
 Lemma div_le_16384 : forall x size, 32 <= size -> 0 <= x <= 2 * K_USER_MAP -> x / size <= 16384.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros. apply Z.le_trans with (x / 32). apply Z.div_le_compat_l; lia.
   change 16384 with (2 * K_USER_MAP / 32). apply Z.div_le_mono; lia.
 Qed.
@@ -434,7 +446,7 @@ Lemma populate_total : forall R (P : R -> Prop) st c req (k : astate -> bool -> 
               c_num_freed r' <= c_num_freed (get_cls st c) + 16384 -> c_count r' = c_count (get_cls st c) ->
               gtotal P (k (put_cls c r' st) true) m) ->
   gtotal P (populate_free_array st c req k) (2 + m).
-Proof.
+Proof using AV ATOP HATOP. ltac2:(PinC.pin_clear [@AV; @ATOP; @HATOP]).
   intros R P st c req k m Hao Hc Hsz Hreq Hrs Hr Hk.
   destruct Hr as (Hal & Hgap & Hnf & Hmfa & Hroom1 & Hroom2).
   unfold populate_free_array. cbv zeta.
@@ -494,7 +506,7 @@ Lemma cache_alloc_total : forall R (P : R -> Prop) st c (k : astate -> bool -> A
   (forall st1 r', (st1 = st \/ st1 = init_cache st) -> cls_after c (get_cls st c) r' -> 0 <= c_count r' < max_cached c + c_count (get_cls st c) ->
                   gtotal P (k (put_cls c r' st1) true) m) ->
   gtotal P (cache_alloc st c k) (2 + m).
-Proof.
+Proof using AV ATOP HATOP. ltac2:(PinC.pin_clear [@AV; @ATOP; @HATOP]).
   intros R P st c k m Hao Hc Hsz Hmc Hmcs Hroom Hcnt Hk.
   pose proof Hroom as (Hal & Hgap & Hnf & Hmfa & Hroom1 & Hroom2).
   unfold cache_alloc. cbv zeta.
@@ -522,12 +534,13 @@ Qed.
 
 Lemma poison0_total : forall R (P : R -> Prop) a s (k : AM R) m,
   0 <= a < TWO64 -> 0 <= s -> a + s <= TWO64 -> gtotal P k m -> gtotal P (poison0 a s k) (S m).
-Proof. intros R P a s k m Ha Hs Has Hk. unfold poison0. eapply gtotal_mono; [| |apply Hk]; auto. Qed.
+Proof using AV ATOP. ltac2:(PinC.pin_clear [@AV; @ATOP]). intros R P a s k m Ha Hs Has Hk. unfold poison0. eapply
+  gtotal_mono; [| |apply Hk]; auto. Qed.
 
 Definition sec_room (st : astate) : Prop := 0 <= a_nres st /\ 8 * (a_nres st + K_CHUNKS_BLOCK) <= K_PTRARR_RESERVE.
 
 Lemma sec_map_size_bounds : forall n, 64512 < n <= 2^40 -> n + 4096 <= sec_map_size n <= n + 4096 + 4096 + 4096 + 8.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros n Hn. unfold sec_map_size, needed_size. rewrite large_not_primary by lia. unfold needed0, rounded_size.
   assert (Hr : rz_size n = 2048).
   { unfold rz_size, rz_log. repeat (rewrite (proj2 (Z.leb_gt _ _)) by lia). reflexivity. }
@@ -544,7 +557,7 @@ Lemma large_alloc_total : forall R (P : R -> Prop) RESV st n (k : astate -> opti
      (st1 = set_nsec (a_nsec st + 1) st \/ st1 = set_nres (a_nres st + K_CHUNKS_BLOCK) (set_nsec (a_nsec st + 1) st)) ->
      gtotal P (k st1 (Some (CSec mb (sec_map_size n) n))) m) ->
   gtotal P (large_alloc ATOP RESV st n k) (2 + m).
-Proof.
+Proof using AV ATOP. ltac2:(PinC.pin_clear [@AV; @ATOP]).
   intros R P RESV st n k m Hao (Hr0 & Hr1) Hn HAV HEX Hk. unfold large_alloc. unfold ev. simpl (2 + m)%nat.
   pose proof (sec_map_size_bounds n Hn) as Hms.
   apply gtotal_vis.
@@ -569,7 +582,7 @@ Theorem amalloc_total : forall RESV st n,
   (is_primary n = true -> let c := class_id (needed_size n) in cls_room (get_cls st c) /\ 0 <= c_count (get_cls st c)) ->
   (is_primary n = false -> sec_room st /\ AV = RESV ++ asec_ranges st /\ exists a, good_answer (AMmap 0 (sec_map_size n) PROT_RW F_ANON) a) ->
   gtotal (fun r => snd r <> None) (amalloc ATOP RESV st n) 3.
-Proof.
+Proof using AV ATOP HATOP. ltac2:(PinC.pin_clear [@AV; @ATOP; @HATOP]).
   intros RESV st n Hao Hn Hprim Hsec. unfold amalloc.
   assert (Hns : needed_size n <= 2^40).
   { unfold needed_size, needed0, rounded_size. pose proof (rup_le (Z.max n 8) 8 ltac:(lia)).
@@ -607,10 +620,11 @@ Qed.
 
 Lemma qbytes_put : forall st c r, a_qloc_bytes (put_cls c r st) = a_qloc_bytes st /\ a_qglob_bytes (put_cls c r st) = a_qglob_bytes st
   /\ a_qloc (put_cls c r st) = a_qloc st /\ a_qglob (put_cls c r st) = a_qglob st.
-Proof. intros. repeat split; reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. repeat split; reflexivity. Qed.
 Lemma qbytes_init_cache : forall st, a_qloc_bytes (init_cache st) = a_qloc_bytes st /\ a_qglob_bytes (init_cache st) = a_qglob_bytes st
   /\ a_qloc (init_cache st) = a_qloc st /\ a_qglob (init_cache st) = a_qglob st.
-Proof. intros. unfold init_cache. destruct (a_cinit st); repeat split; reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. unfold init_cache. destruct (a_cinit st); repeat split; reflexivity.
+  Qed.
 
 Lemma enqueue_total : forall R (P : R -> Prop) st ch (k : astate -> AM R) m,
   addr_ok st -> 0 <= chunk_size ch ->
@@ -618,7 +632,7 @@ Lemma enqueue_total : forall R (P : R -> Prop) st ch (k : astate -> AM R) m,
   (forall st', a_qglob_bytes st' = a_qglob_bytes st -> a_qglob st' = a_qglob st ->
               a_qloc_bytes st <= a_qloc_bytes st' <= a_qloc_bytes st + chunk_size ch + Q_BATCH_BYTES -> gtotal P (k st') m) ->
   gtotal P (enqueue st ch k) (2 + m).
-Proof.
+Proof using AV ATOP HATOP. ltac2:(PinC.pin_clear [@AV; @ATOP; @HATOP]).
   intros R P st ch k m Hao Hn Hroom Hcnt Hk.
   pose proof batch_class_facts as (Bsz & Bmc & _).
   unfold enqueue. cbv zeta.
@@ -646,7 +660,7 @@ Theorem afree_total_norecycle : forall st id ch,
   cls_room (get_cls st K_BATCH_CLASS) -> 0 <= c_count (get_cls st K_BATCH_CLASS) ->
   a_qglob_bytes st + a_qloc_bytes st + chunk_size ch + Q_BATCH_BYTES <= Q_MAX ->
   gtotal (fun _ => True) (afree st (Some id)) 2.
-Proof.
+Proof using AV ATOP HATOP. ltac2:(PinC.pin_clear [@AV; @ATOP; @HATOP]).
   intros st id ch Hao Hlive Hn Hroom Hcnt Hq. unfold afree. rewrite Hlive.
   destruct (Z.leb_spec (chunk_size ch) Q_MAX); [|lia].
   apply (enqueue_total _ (fun _ => True) (set_live (delete id (a_live st)) st) ch _ 0).
@@ -660,15 +674,17 @@ Qed.
 
 
 Lemma init_cls_room : forall sb pa c, cls_room (get_cls (ainit sb pa) c).
-Proof. intros. unfold cls_room, get_cls, ainit; simpl. rewrite lookup_empty. simpl. unfold UWIN, K_USER_MAP, K_FREEARR_MAX, K_FREEARR_OFF, K_FREEARR_MAP. lia. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. unfold cls_room, get_cls, ainit; simpl. rewrite lookup_empty. simpl.
+  unfold UWIN, K_USER_MAP, K_FREEARR_MAX, K_FREEARR_OFF, K_FREEARR_MAP. lia. Qed.
 Lemma init_sec_room : forall sb pa, sec_room (ainit sb pa).
-Proof. intros. unfold sec_room, ainit, K_CHUNKS_BLOCK, K_PTRARR_RESERVE; simpl. lia. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. unfold sec_room, ainit, K_CHUNKS_BLOCK, K_PTRARR_RESERVE; simpl. lia.
+  Qed.
 Lemma init_addr_ok : forall sb pa, 0 < sb -> sb + 33 * K_REGION < TWO64 - 4096 -> 0 < pa -> pa + K_PTRARR_RESERVE < TWO64 - 4096 -> addr_ok (ainit sb pa).
-Proof. intros. unfold addr_ok, ainit; simpl. lia. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. unfold addr_ok, ainit; simpl. lia. Qed.
 Example first_malloc_total : forall sb pa, 0 < sb -> sb + 33 * K_REGION < TWO64 - 4096 -> 0 < pa -> pa + K_PTRARR_RESERVE < TWO64 - 4096 ->
   AV = [] ->
   gtotal (fun r => snd r <> None) (amalloc ATOP [] (ainit sb pa) 65536) 3.
-Proof.
+Proof using AV ATOP HATOP. ltac2:(PinC.pin_clear [@AV; @ATOP; @HATOP]).
   intros sb pa H1 H2 H3 H4 HAV. apply amalloc_total. apply init_addr_ok; auto. lia.
   intros _. split. apply init_cls_room. unfold get_cls, ainit; simpl. rewrite lookup_empty. simpl. lia.
   intros _. split; [apply init_sec_room|]. split.

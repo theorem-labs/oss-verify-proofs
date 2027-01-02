@@ -1,5 +1,5 @@
 (* Modified by Theorem Labs, 2026-10: BoxFrame.PALibF for fuzz_boxreg.asan's image (BoxImg.PI_box), as
-   fuzz_identity's lib/A/Prog/IdentFrameImg.v (ea5560a967b) carries it for fuzz_identity.asan: module paths
+   fuzz_identity's lib/A/Prog/IdentFrameImg.v carries it for fuzz_identity.asan: module paths
    changed and every numeral re-derived from fuzz_boxreg.asan. The side-stack flag's GOT slot is object 0
    (0x98f10, BoxAddr.v box_obj 0; the .got word holds 0xa0f80), the flag
    __asan_option_detect_stack_use_after_return is the 4-byte cell 0xa0f80 (.bss, inside the image, and

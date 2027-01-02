@@ -1,19 +1,37 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* reloc14 *)
+(* Modified by Theorem Labs, 2026-12: its Require lines and full module paths that named this library's files that are
+   the ASan library's (asan_agrees_alloc_forced_only) word for word now name the ASan library's file of the same path; a
+   Require sentence that named both kinds is split in two; lia's entry points first run ZArithSel's hypothesis selection
+   (Local redefinitions after its Requires). Addresses of this build written as names of its symbol module,
+   Symbols.AsanUbsan; a duplicate definition deleted (one copy is kept in
+   asan_ubsan_agrees_alloc_forced_only/BothW/BImg.v). *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the proof of a_ro_addr now applies the lemma ro_addr_4segs of
+   asan_agrees_alloc_forced_only/Lib/Image.v in place of a case split on every segment bound. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken; 1 comment is removed. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import PropExec MState Mem Image.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.World Require Export Tgt_checksum_fuzzer_both.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.LibA Require Import ExecF.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec Mem Image.
+Import MachineSteps_MStateAndPropExec.PropExec MachineSteps_MStateAndPropExec.MState Mem Image.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Export Tgt_checksum_fuzzer_both.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import ExecF.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Symbols.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Definition asegs : list Segment := Tgt_checksum_fuzzer_both.M.loaded_segments.
-Definition a_init_pc : N := Tgt_checksum_fuzzer_both.M.init_pc.
 Definition a_phdrs : PhdrInfo := Tgt_checksum_fuzzer_both.M.phdrs.
 
 Definition a_ro_lo   : Z := 0x10000.   Definition a_ro_hi   : Z := 0x31000.
@@ -55,13 +73,8 @@ Proof. intros z Hz. reflexivity. Qed.
 Lemma a_ro_addr : forall a : word,
   ro_addr asegs a = ((0x10000 <=? bv_unsigned a) && (bv_unsigned a <? 0x99000))%bool.
 Proof.
-  intros a. unfold ro_addr. rewrite a_find_segment_1 by (pose proof (bv_unsigned_in_range 64 a); lia).
-  pose proof (bv_unsigned_in_range 64 a) as R.
-  destruct (Z.leb_spec0 0x10000 (bv_unsigned a)); destruct (Z.leb_spec0 (bv_unsigned a + 1) 0x31000);
-  destruct (Z.leb_spec0 0x31000 (bv_unsigned a)); destruct (Z.leb_spec0 (bv_unsigned a + 1) 0x99000);
-  destruct (Z.leb_spec0 0x99000 (bv_unsigned a)); destruct (Z.leb_spec0 (bv_unsigned a + 1) 0x9b000);
-  destruct (Z.leb_spec0 0x9b000 (bv_unsigned a)); destruct (Z.leb_spec0 (bv_unsigned a + 1) 0x5f7000);
-  destruct (Z.ltb_spec0 (bv_unsigned a) 0x99000); cbn; try reflexivity; lia.
+  intros a. pose proof (bv_unsigned_in_range 64 a) as [R _].
+  eapply ro_addr_4segs; [exact (a_find_segment_1 _ R)|..]; first [reflexivity | lia].
 Qed.
 
 
@@ -107,15 +120,15 @@ Proof. intros m x Hx. unfold mrd. destruct (m x); [reflexivity|]. apply ref_seg_
 
 Notation rng_aimg RNG := (rng RNG 0x10000 0x5e7000).
 
-Definition ACK_FUZZ      : Z := 0x8049c.
-Definition ACK_CRC32Z    : Z := 0x80890.
-Definition ACK_CRC32     : Z := 0x81ac4.
-Definition ACK_COMBINE   : Z := 0x81c48.
-Definition ACK_GEN       : Z := 0x81ad0.
-Definition ACK_OP        : Z := 0x81bd4.
-Definition ACK_ADLER32Z  : Z := 0x81da4.
-Definition ACK_ADLER32   : Z := 0x828a8.
-Definition ACK_ADLCOMB   : Z := 0x828b4.
-Definition ACK_REPORT_LOAD1 : Z := 0x58700.
-Definition ACK_REPORT_LOAD4 : Z := 0x58840.
-Definition ACK_ASSERT_FAIL  : Z := 0x891e0.
+Definition ACK_FUZZ      : Z := Symbols.AsanUbsan.s_LLVMFuzzerTestOneInput.
+Definition ACK_CRC32Z    : Z := Symbols.AsanUbsan.s_crc32_z.
+Definition ACK_CRC32     : Z := Symbols.AsanUbsan.s_crc32.
+Definition ACK_COMBINE   : Z := Symbols.AsanUbsan.s_f_81c48.
+Definition ACK_GEN       : Z := Symbols.AsanUbsan.s_f_81ad0.
+Definition ACK_OP        : Z := Symbols.AsanUbsan.s_f_81bd4.
+Definition ACK_ADLER32Z  : Z := Symbols.AsanUbsan.s_adler32_z.
+Definition ACK_ADLER32   : Z := Symbols.AsanUbsan.s_adler32.
+Definition ACK_ADLCOMB   : Z := Symbols.AsanUbsan.s_f_828b4.
+Definition ACK_REPORT_LOAD1 : Z := Symbols.AsanUbsan.s___asan_report_load1.
+Definition ACK_REPORT_LOAD4 : Z := Symbols.AsanUbsan.s___asan_report_load4.
+Definition ACK_ASSERT_FAIL  : Z := Symbols.AsanUbsan.s___assert_fail.

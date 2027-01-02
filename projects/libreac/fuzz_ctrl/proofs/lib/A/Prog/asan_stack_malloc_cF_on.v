@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/jsoncons/fuzz_bigint/lib/L5TCopyS.v, with its module paths and module names changed; 3501 of its 3539 lines of code are new or changed and 210 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/reac_ctrl_parseF.v, with its module paths and module names changed; 45 of its 97 lines of code are new or changed and 3487 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/Prog/asan_stack_malloc_cF_on.v -- route (C) (a Theorem Labs lane 09:20Z; a Theorem Labs lane 11:49Z / 11:50Z; writer a Theorem Labs lane): the
    ADDITIVE `_on` form of asan_stack_malloc_cF.v's FOOTPRINT contract, STATEMENT ONLY, plus two bridges.
    asan_stack_malloc_cF.v and asan_stack_malloc_c_on.v stay byte-identical apart from comment text. Twin of image B's
@@ -18,14 +19,14 @@
    - asan_stack_malloc_contract_F_of_F_on: the _F_on form gives the old _F form (shadow_rw gives shadow_rw_on).
    - asan_stack_malloc_contract_on_of_F_on: the _F_on form gives the plain _on form at RNG_all, for c <= 10; every
      rng bound comes from a premise the _on contract already carries, by asan_stack_malloc_1_contract_of_F's script
-     (reac_ctrl_parseF.v:99-133) with the class generic.
+     (in reac_ctrl_parseF.v) with the class generic.
    No proof of the contract itself is here; the proofs are a Theorem Labs lane's. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState Mem Exec Frame.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT ShadowRwOn.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import asan_stack_malloc_c ImgBounds
-  asan_stack_malloc_c_on asan_stack_malloc_cF.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import A.Prog.asan_stack_malloc_c B.Prog.ImgBounds
+  A.Prog.asan_stack_malloc_c_on A.Prog.asan_stack_malloc_cF.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import ExecF.
 Import ListNotations.
 Open Scope Z_scope.
@@ -80,7 +81,7 @@ Proof.
 Qed.
 
 (* The plain region form from the footprint region form at RNG_all (classes 0..10): asan_stack_malloc_1_contract_of_F's
-   script (reac_ctrl_parseF.v:99-133) with the class generic. The class-c frame area ends at or below FS + FS_SIZE
+   script (in reac_ctrl_parseF.v) with the class generic. The class-c frame area ends at or below FS + FS_SIZE
    (36864 + (c + 1) * 2^20 <= 11571200 for c <= 10) and its shadow is 2^20 / 8 = 131072 bytes for every c <= 10. *)
 Lemma asan_stack_malloc_contract_on_of_F_on : forall c entry K, (c <= 10)%nat ->
   asan_stack_malloc_contract_F_on c entry K -> asan_stack_malloc_contract_on c entry K.
@@ -127,3 +128,4 @@ Qed.
 
 Print Assumptions asan_stack_malloc_contract_F_of_F_on.
 Print Assumptions asan_stack_malloc_contract_on_of_F_on.
+(* Modified by Theorem Labs, 2026-12: the source lib/B/Prog/reac_ctrl_parseF.v that a line at the head names is projects/libreac/fuzz_ctrl/proofs/lib/B/Prog/reac_ctrl_parseF.v of theorem-labs/oss-verify-proofs commit 1993f7b908b36a9ac1fcb4577d6ea3fa7fd1e147; this library's file of that name keeps only what other files use of it. *)

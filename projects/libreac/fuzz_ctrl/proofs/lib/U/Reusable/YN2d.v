@@ -3,13 +3,14 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN2d.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed munmap_model_maps, ledger_ok_A4, md4_with, ledger_ok_same, fin; added ledger_leak_A4, midrep_A4_leak, MRx_A4_leak, md3_with, D2_pack_leak). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YK11 YK0s YK0h YK0i YK15 YM06 YM02 YP09 YK0v YP0n.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import
-YO0i YO0f YO0g YO0x YO0z YO0s YO0u YO0v YO10 YO0d.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import
+A.Reusable.YO0i A.Reusable.YO0f U.Reusable.YO0g U.Reusable.YO0x U.Reusable.YO0z U.Reusable.YO0s U.Reusable.YO0u U.Reusable.YO0v U.Reusable.YO10 U.Reusable.YO0d.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YN03 YN31 YN2b YN2e YN2c YN2f YN2g.
 From Stdlib Require Import List.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YM05.

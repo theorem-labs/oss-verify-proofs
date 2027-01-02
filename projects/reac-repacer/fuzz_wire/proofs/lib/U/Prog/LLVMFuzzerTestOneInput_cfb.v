@@ -1,7 +1,6 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* New for reac-repacer/fuzz_wire: the cut-free (SRcf) base of the UBSan image's agree chain, as
    libreac/fuzz_decode's released lib/U/Prog/LLVMFuzzerTestOneInput_cfb.v and reac-repacer/fuzz_uci's:
    the SRcf twins of the run lemmas the U walks use (llvm_run_norm, llvm_run, kb_run), the agree room
@@ -12,13 +11,11 @@
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U Require Import Contract Img0 AllocSlots AllocRoom SlotAgree
-  AgreeLift KindBGlue.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YL0g YI16 YM05.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YL01 YL00 YI06 YI14 YL0i.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U Require Import Contract Img0 SlotAgree AgreeLift KindBGlue.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib Require Import AllocSlots AllocRoom.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Lib Require Mem Frame MState Regs6ss Exec RegisterBridge.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Prog Require Import LLVMFuzzerTestOneInput_c
   LLVMFuzzerTestOneInput_fr.

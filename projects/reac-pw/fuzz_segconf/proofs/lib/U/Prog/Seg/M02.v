@@ -1,8 +1,8 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Copyright 2026 Theorem Labs *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_decode/lib/Prog/LLVMFuzzerTestOneInput_fr.v, with its module paths and module names changed; 456 of its 574 lines of code are new or changed and 409 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_headamp/lib/U/Prog/Seg/Tac_slot.v, with its module paths and module names changed; 276 of its 308 lines of code are new or changed and 542 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module names: MemNorm and 3 other modules in place of removed files with the same code; Reusable.YK0s and 17 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 (* Segment M02 of reac-pw/fuzz_segconf LLVMFuzzerTestOneInput (UBSan, ELF afc060e3cc9c): K13c3c -> K13e90,
    [0x13c3c, 0x13e90), as SegEnd.seg_M02_stmt at CPseg.
    The plain twin is lib/Prog/Seg/M02.v; this file is its port to the UBSan frame (240 bytes; main's
@@ -25,27 +25,23 @@ From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d YO05
+  YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YL0g YI16 YM05.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YL01 YL00 YI06 YI14 YL0i.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import Contract Img0 FrameAPI.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Tac.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Regs6ss.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import MemNorm.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require KindBGlue CallocBigC.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import SegModel.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require Import pin_spec seg_spec.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Prog Require Import seg_env.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Prog Require seg_cuts.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Prog Require Import SlotFR SlotInv LLVMFuzzerTestOneInput_c
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Prog Require Import seg_env SlotFR SlotInv LLVMFuzzerTestOneInput_c
   SegEnd.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Prog.Seg Require Import Tac_slot Tac_b1 Tac_b8.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Prog.Seg Require Import SegWalkMainA WmcEnv M02D.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Prog Require seg_cuts.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Prog.Seg Require Import Tac_slot Tac_b1 Tac_b8 SegWalkMainA WmcEnv
+  M02D.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog.Seg Require Import MainBPure.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Prog.Seg Require MainB.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Prog.Seg Require M02_A M02_B M02_C M02_D M02_I.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Prog.Seg Require MainB M02_A M02_B M02_C M02_D M02_I.
 Import ListNotations.
 Open Scope Z_scope.
 

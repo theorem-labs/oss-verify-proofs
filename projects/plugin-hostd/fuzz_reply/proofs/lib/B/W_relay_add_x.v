@@ -72,7 +72,7 @@ Hypothesis HWK : forall a, rg_wake RG + 4 <= a < rg_wake RG + 8 ->
 in_img SEGS a /\ ~ Exists (in_zr a) (as_owned_static B) /\ ~ (as_errno B <= a < as_errno B + 4).
 Hypothesis HNROM : forall a, inG (RA_G RG) a -> ~ in_rom SEGS a.
 Hypothesis HROMO : rom_out SEGS B (RA_G RG).
-(* wake's fake frame costs nothing (TAIL): a set_fs costs nothing (KF-COUNT #4's text) *)
+(* wake's fake frame costs nothing (TAIL): a set_fs costs nothing (a Theorem Labs lane #4's text) *)
 Hypothesis MO_FR : forall s f, mo_le MT s (set_fs f s) 0.
 (* placement (W_relay_add_cut.v Section fr decides them at the pin) *)
 Hypothesis HV3 : VAL (A_OBJ 3) = rg_lock RG.
@@ -109,7 +109,7 @@ apply ra_all_x.
 - exact (W_relay_add_tail_x.pb_rb_tail_x B PST ARx MT RP G RG CTX LAWS TL MTL HG HWK HNROM MO_FR HV3 HRGA HRGP
     AUNLOCK WAKE HPST).
 Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): relay_add at a world relation R, ra_all_xR (W_relay_add_cut_x.v Section cR) over
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): relay_add at a world relation R, ra_all_xR (W_relay_add_cut_x.v Section cR) over
    the four segments' R forms (each segment file's Section cR).  The realloc (HELD) takes its R rule with RO
    from ARx and the hull admission from the meter (HA_ra; at the top HAD := cf_hull_adm, and the top
    discharges HA_ra from the meter); the strict pb_relay_add_x above is unchanged. *)

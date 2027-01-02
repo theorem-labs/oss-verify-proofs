@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Theorem Labs, 2026-10-30 (ReallocPrimary.CfW, lane W, cf refill re-base, B3 half; base a working branch on the
+(* Theorem Labs, 2026-10-30 (a Theorem Labs lane, lane W, cf refill re-base, B3 half; base a working branch on the
    cf layer): MnRefillB3cf, the B3 top of the cf refill, the cf twin of MnRefillB3.v (this tree's copy, = c5).
    A hand port of MnRefillB3.v (its mechanical part scripted outside the tree): imports the B3 cf
    twins YFk5cf..YFkmcf; RI+68 is the junk atom rJEX = 55 of YFkpcf with value jex, so the B3 atoms are 56..69.
@@ -31,6 +31,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/MnRefillB3cf.v (cf refill round 3; file sha256 43cd28733da5) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 8 image addresses moved by function pairs the comparison kit cmpkit 86da41d3ef68 calls the same code (strictcmp3 65688e94214a, by funcpair_reply 6963bc4a94fc on the cgif twin ce511d541cda; 4 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the pair, each data one a pc-relative target of both paired functions; 6 code pcs the tool read as sizes, by the pair); 39 hand maps (resolve-run.tsv (sha256 ba54f3af32ab; internal record), each with its evidence: pinned image bytes, YImgTop, the unit AF twin); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* CLrefillB3: the released YFkn.v (the refill's B3 branch, inited or not: the class has fewer than max_cached / 2
    free entries, so the refill maps user memory and/or a free-array page) re-run with the stronger leaf
    CLrefill0.refill_leafR.  The file is YFkn.v verbatim except: this comment, the CLrefill0 import, [LEAFQ]
@@ -67,7 +68,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG0b Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YGcfNames YG01cf YG0ncf YG00cf YG02cf YG03cf YG06cf YG06bcf YG08cf YG0dcf YG0qcf YG0scf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YGcfXs YGcfXsMapped.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfRefillB3Model.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.YGcfRefillB3Model.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfRefillCells.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YGcfAbudget YGcfRoomCf YGcfLazyMaps.
 Import ListNotations.

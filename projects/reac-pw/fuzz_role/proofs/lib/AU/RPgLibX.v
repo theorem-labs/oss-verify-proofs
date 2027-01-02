@@ -12,6 +12,7 @@
    piece of image B by its theorem, as proofs/reac-pw/fuzz_rate/lib/AU/RtPgTopAB.v / RtPgLinkB.v
    discharge theirs; image A's open W6c premise is a theorem here. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* reac-pw/fuzz_role image B (fuzz_role.asan-ubsan, pinned sha256
    b255d4935da5af137a3967dbe33380ea43be8e78bfe05d1e356e0a2be8a69ff0; addresses from the unstripped twin
    dc791783f32962615e18a5f5cffae758ba56eb5dc87f70913c3579b101b4406a): lib/AU/RPgLib.v's statement of the walk of
@@ -52,7 +53,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require YG05 SetShadowDef AStrcmpDef.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Pod Require Layout.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.AU Require YB1v YD2l YE2k YCfn YD1u YE2q YE2r YF0m YF0x YCej.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.AU.Rt Require Strcmp Strlen StackMalloc4 SetShadow StrlenDef WrapRo.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib Require AU.Rt.Strcmp AU.Rt.Strlen AU.Rt.StackMalloc4 AU.Rt.SetShadow AU.Rt.StrlenDef A.Rt.WrapRo.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.A Require Import RPgBase RPgCSpec.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.AU Require Import Img0 RPgImgA RPgSeg RPgHarn RPgLib.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.AU Require RPgTopI RPgParseBase RPgParse.

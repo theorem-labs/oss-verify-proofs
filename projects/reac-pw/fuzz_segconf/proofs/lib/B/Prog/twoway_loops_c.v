@@ -1,9 +1,11 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Spec.TwoWay in place of a removed file with the same code. *)
 (* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/Prog/twoway_loops_c.v: ported from proofs/omx-clap-core/fuzz_manifest/lib/B/Prog/twoway_loops_c.v, which equals the A->B relocation (asan-kit elfmap.py + remap.py) of lib/A/Prog/twoway_loops_c.v modulo module paths; module paths for this tree. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MState Mem Exec Frame.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Spec Require Import TwoWay.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import TwoWay.
 Import ListNotations.
 Open Scope Z_scope.
 

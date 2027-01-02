@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: the decimal addresses inside the format string, FMT_open + 17 and + 19, are fuzz_grant.asan's 120769 and 120771. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/A/AE3j.v (donor image sha256 c2c7559b29bd), with its module paths changed, names GrantSyms -> WireSyms and its addresses moved to reac-repacer/fuzz_wire's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: made from A/AE3j.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
+(* Modified by Theorem Labs, 2026-11: the carried 2026-10 line on the copy from cgif_file_fuzzer's A/AE3j.v and the one that names fuzz_grant.asan's 120769 and 120771 describe libreac/fuzz_grant's A/AE3j.v, before its names GrantSyms became WireSyms and its addresses moved to reac-repacer/fuzz_wire's ASan build; this twin keeps only FMT_open, which is 0x1d5f9 here, and neither decimal address; A/AE3j.v writes FMT_open + 17 and + 19 as 120330 and 120332. *)
 (* Theorem Labs, 2026-11: cut to the declarations the usage path at 16 GiB uses. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.

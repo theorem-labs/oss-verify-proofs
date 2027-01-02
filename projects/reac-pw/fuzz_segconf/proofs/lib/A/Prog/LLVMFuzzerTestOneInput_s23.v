@@ -4,6 +4,9 @@
 (* Modified by Theorem Labs, 2026-10: the first half of a round of the split loop of LLVMFuzzerTestOneInput's inlined words_of (plugin-hostd/fuzz_command, 0x86850 .. 0x868a4: the strspn wrapper call, the exit when only separators are left, the 8-byte check and the store of the word's address, the strcspn wrapper call), in the form of proofs/cgif/cgif_file_fuzzer/lib/A/ACbk.v (a symbolic seed at a point of the function and the runs from it) and A/ACh2.v:122-290 (a call and back, with the facts carried over it); the two wrapper call steps aj_strspn_at_loc and aj_strcspn_at_loc are lib/A/Prog/check_words_art.v's aj_strspn_at and aj_strcspn_at (PaArt.v's aj_art_at), with the guard cells from CmdRecFacts' cmd_rec_cells. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/LLVMFuzzerTestOneInput_s45.v, with its module paths changed; 1698 of its 1785 lines of code are new or changed and 818 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* reac-pw/fuzz_segconf, ASan image A (fuzz_segconf.asan, pin sha256 48c5355bdacb): segment S15 of the walk of the
    test harness's entry function LLVMFuzzerTestOneInput (_s23): from K85ac4 i (0x85ac4, m_split of segment i
    succeeded and v holds its parent and vid) through the duplicate scan of the model's VLAN table (the loop 0x85ad8
@@ -57,7 +60,7 @@ Open Scope Z_scope.
 
 (* ===== piece j ===== *)
 (* ================= piece j: helpers that need no section variable ================= *)
-(* a 64-bit word plus a literal (_s22's LLVMFuzzerTestOneInput_s22f.v:74-78, p6_w64_off) *)
+(* a 64-bit word plus a literal (_s22's LLVMFuzzerTestOneInput_s22f.v:114-118, p6_w64_off) *)
 Lemma s23j_w64_off : forall x y, Z_to_bv 64 (bv_unsigned (Z_to_bv 64 x) + y) = Z_to_bv 64 (x + y).
 Proof.
 intros x y. apply bv_eq. rewrite !Z_to_bv_unsigned. unfold bv_wrap. change (bv_modulus 64) with (2 ^ 64).
@@ -244,6 +247,8 @@ Hypothesis HK8 : LTA_K858f4 B MT (Datatypes.S i).
 Hypothesis HKB : LTA_K85bd0 B MT.
 
 (* ---- K85ac4 i: 0x85ac4 .. 0x85ad4, to the scan's head (mn > 0) or past it (mn = 0) ---- *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma s23_top : S15_LOOP B MT i 0 -> S15_X40 B MT i -> LT_K85ac4_stmt B MT i.
 Proof.
 intros HL0 HX40. unfold LT_K85ac4_stmt.
@@ -832,7 +837,7 @@ Qed.
    (aj_art_at with ASTRCMP) and a5 := 176(s1); s8 |= the test, s3 += 20, s4 += 20, s5 -= 1, and on to S15_X38
    (s5 = 0) or S15_LOOP (j + 1). ==== *)
 (* the frame's object v = FR + 32 is usable for its 20 bytes under lt_fsh LFO_NV (_s22's s22e_v_addr,
-   LLVMFuzzerTestOneInput_s22e.v:102-118) *)
+   LLVMFuzzerTestOneInput_s22e.v:142-158) *)
 Lemma s23l_v_addr : forall (rd : reader) F, F mod 8 = 0 -> sa_zs rd (shadow_addr F) (lt_fsh LFO_NV) ->
   range_addressable rd SHADOW_OFF (F + 32) 20.
 Proof.
@@ -888,7 +893,7 @@ unfold s23l_ssC. rewrite restrict_mkst_fx. apply pa_entry_st_ok_full.
 - split; [exact I | split; exact I].
 Qed.
 (* the call of the strcmp interceptor trampoline (row 17, RtString.astrcmp_realizes) as a step of the walk's journal,
-   through PaArt.aj_art_at (_s22's p1_strrchr_at, LLVMFuzzerTestOneInput_s22a.v:380-413) *)
+   through PaArt.aj_art_at (_s22's p1_strrchr_at, LLVMFuzzerTestOneInput_s22a.v:423-454) *)
 Lemma s23l_strcmp_at : forall W regsT memT STK sp0 FP ly S W0 mem md own lyc Sc mdc k x y sx sy (o : Z) raw,
   ajournal SEGS B STK sp0 FP ly S W0 mem md own lyc Sc W memT mdc k ->
   getr regsT 10 = w64 x -> getr regsT 11 = w64 y -> 0 < x -> 0 < y ->
@@ -1944,6 +1949,7 @@ apply (s23_top i); [|exact HX40].
 exact (s23_loop_all i HX38 (PSTEP i) 0%nat).
 Qed.
 
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem lt_seg_S15 : lt_seg_S15_stmt B MT.
 Proof. exact (s23_compose s23j_pj s23m_x40 s23l_step). Qed.
 End d.

@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: the decimal addresses FMT_d + 2 and + 3 are fuzz_grant.asan's 84069 and 84070, and BUFEND is 6260192 (stdout's buffer 0x5f81e0 + 1024). *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/A/AE3m.v (donor image sha256 c2c7559b29bd), with its module paths changed, names GrantSyms -> WireSyms and its addresses moved to reac-repacer/fuzz_wire's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: made from A/AE3m.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
+(* Modified by Theorem Labs, 2026-11: the carried 2026-10 line on the copy from cgif_file_fuzzer's A/AE3m.v and the one that names fuzz_grant.asan's 84069, 84070 and 6260192 describe libreac/fuzz_grant's A/AE3m.v, before its names GrantSyms became WireSyms and its addresses moved to reac-repacer/fuzz_wire's ASan build; this twin keeps no FMT_d, no BUFEND and neither decimal address, and has STDOUT_BUFA 0x5f3e20 and STDOUT_BSZ 1024; A/AE3m.v has FMT_d 0x1476b, writes FMT_d + 2 and + 3 as 83821 and 83822, and gives BUFEND as 6242848. *)
 (* Theorem Labs, 2026-11: cut to the declarations the usage path at 16 GiB uses. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.

@@ -1,15 +1,34 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12. Use the common fast path and table result. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/IK/ISpecs.v, SHA-256
+   4a7d8216766201a3eb326c704fa5ce409999c4920c88bd851981837d03a4f6da; names of files that are joined now; loads
+   ITableAddrs.v for the tables' addresses. *)
+(* Modified by Theorem Labs, 2026-12: loads and names of other files brought up to date. *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.Contracts.Stream Require Decode.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Import ZIface InflateState Inftrees InftreesCoverage InflateInv.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require Import PropExec CatExec CatSim StoreOk ShapeAlg.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK Require Import TSet ZStep ZMem ZCall ZCallL ZArr IDefs.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require ZIface
+  InflateState Inftrees InflateFastAnd2More InflateInvTabAndInflateInv.
+Import ZIface InflateState
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.Inftrees
+  InflateFastAnd2More.InftreesCoverage InflateInvTabAndInflateInv.InflateInv.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require Import PropExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require WalkBasicsAndTraceLemmas_SeqExec. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasicsAndTraceLemmas_SeqExec.CatExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AsanTraceLemmas_Writes. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS.AsanTraceLemmas_Writes.CatSim.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require StoreOkAnd2More.
+Import StoreOkAnd2More.StoreOk.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require TraceLemmas_Files. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.TraceLemmas_Files.ShapeAlg.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK Require ZStepAnd3More ZCall
+  ZArrAnd2More IDefs ITableAddrs.
+Import ZStepAnd3More.TSet ZStepAnd3More.ZStep ZStepAnd3More.ZMem ZCall ZArrAnd2More.ZCallL ZArrAnd2More.ZArr IDefs
+  ITableAddrs.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 Definition it_ret   (r : Z * arr * Z * Z * arr) : Z   := fst (fst (fst (fst r))).
 Definition it_tbl   (r : Z * arr * Z * Z * arr) : arr := snd (fst (fst (fst r))).
@@ -56,7 +75,7 @@ Definition itable_spec_at (segs : list Segment) (pc FR : Z) : Prop :=
   (forall R' M' (cf' wf' : Z -> Z),
      let r := inflate_table ty (arr_init N_LENS lf) lens_ofs codes (arr_init N_CODES cf) nx bits (arr_init N_WORK wf) in
      zget R' kA0 = it_ret r ->
-     (it_ret r = 0 \/ it_ret r = 1 \/ it_ret r = -1) ->
+     Decode.table_status (it_ret r) ->
      (forall i, 0 <= i < N_CODES -> cf' i = arr_get (it_tbl r) i) ->
      (forall i, 0 <= i < N_WORK -> wf' i = arr_get (it_work r) i) ->
      (forall i, 0 <= i < N_CODES -> 0 <= cf' i < 4294967296) ->
@@ -106,17 +125,14 @@ Definition ifast_spec_at (segs : list Segment) (pc FR : Z) : Prop :=
   mem_arr 1 segs M ob osz fo -> (forall i, 0 <= i < osz -> 0 <= fo i < 256) ->
   (w <> 0 -> mem_arr 1 segs M w WIN_SIZE fw) -> (forall i, 0 <= i < WIN_SIZE -> 0 <= fw i < 256) ->
   (forall R' M' (cin' cout' hold' bits' mode' : Z) (fo' : Z -> Z),
-     0 <= cin' -> cin' <= n -> cout <= cout' -> cout' <= osz ->
-     0 <= bits' -> bits' <= 7 -> 0 <= hold' -> hold' < 2 ^ bits' -> bits' <= 8 * cin' ->
-     8 * (n - cin') + bits' + (osz - cout') < 8 * (n - cin) + bits + (osz - cout) ->
-     8 * (n - cin') + bits' <= 8 * (n - cin) + bits ->
-     (mode' = LEN \/ mode' = TYPE \/ mode' = BAD) ->
-     mpostL segs M M' (if_fp u p ob osz spi FR) ->
+     Decode.progress n osz cin cout bits cin' cout' hold' bits'
+       (mode' = LEN \/ mode' = TYPE \/ mode' = BAD) Decode.ArgumentsOfCall
+       (     mpostL segs M M' (if_fp u p ob osz spi FR) ->
      mem_u64 segs M' (u) (q + cin') -> mem_u32 segs M' (u + 8) (n - cin') ->
      mem_u64 segs M' (u + 24) (ob + cout') -> mem_u32 segs M' (u + 32) (osz - cout') ->
      mem_u64 segs M' (p + 96) hold' -> mem_u32 segs M' (p + 104) bits' -> mem_u32 segs M' (p + 8) mode' ->
      mem_arr 1 segs M' ob osz fo' -> (forall i, 0 <= i < osz -> 0 <= fo' i < 256) ->
      kept_eq Rb l R' ->
-     realizes segs (zcfg segs ret (zupd R' []) M' MD) T) ->
+     realizes segs (zcfg segs ret (zupd R' []) M' MD) T)) ->
   realizes segs (zcfg segs pc (zupd Rb l) M MD) T.
 End FXG.

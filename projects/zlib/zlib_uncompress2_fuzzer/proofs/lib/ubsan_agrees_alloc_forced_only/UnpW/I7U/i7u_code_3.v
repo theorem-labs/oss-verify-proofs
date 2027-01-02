@@ -1,22 +1,26 @@
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/ubsan_agrees_alloc_forced_only/UnpW/I7U/i7u_code_3.v, SHA-256
+   21b4f4c5738b618fb6de83598819b1da533c71b3266e71957f393666490dfbdc; stated over the image's own segments in place of
+   one run's; names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: loads and names of other files brought up to date. *)
 
 From Stdlib Require Import NArith ZArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World Require Import TgtO_zlib_uncompress2_fuzzer_ubsan.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.IK Require Import ZStep.
+Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.TgtO_zlib_uncompress2_fuzzer_ubsan.
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK.ZStepAnd3More.
+Import ZStepAnd3More.ZStep.
 Import ListNotations.
 Open Scope bv_scope.
 
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.I7U Require Import i7u_code_0.
+Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.I7U.i7u_code_0.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require AsanMemset_code_generalAndC8_2_general2.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
-(* [comment removed for export] *)
-Ltac vm_refl :=
-  lazymatch goal with
-  | |- ?G => apply (@bool_decide_eq_true_1 G _); vm_cast_no_check (@eq_refl bool true)
-  end.
-
+Import AsanMemset_code_generalAndC8_2_general2.AsanMemset_code_general.AsanMemset_code.
 Lemma RF_97520 : fetch_word R_segs (w64 97520) = Some 33950307. Proof. vm_refl. Qed.
 Lemma RE_97520 : is_ecall 33950307 = false. Proof. reflexivity. Qed.
 Lemma RD_97520 : decode_any 33950307 = Some (Branch BC_EQ 12 0 52, 4%Z). Proof. vm_refl. Qed.

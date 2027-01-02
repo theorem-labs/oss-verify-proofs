@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.openssl.ct.lib.CtLib Require Import ImageCt.
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool.
@@ -15,7 +16,7 @@ From OSSVerify.Proofs.openssl.ct.lib.CtU Require Import Layout Lib_iface Lib_kit
 From OSSVerify.Proofs.openssl.ct.lib.CtBnU Require Import BnKit BnHeap BnRep W_crypto.
 From OSSVerify.Proofs.openssl.ct.lib.CtHXU Require Import HxpFacts.
 From OSSVerify.Proofs.openssl.ct.lib.CtRepU Require Import ApCells ApRepDefs ApRep ApWalkTac ApErrKit ApIface W_prefix_create W_obj_free W_obj_lookup W_asn1_string W_bio_push W_bio_write W_bio_printf W_snprintf.
-From OSSVerify.Proofs.openssl.ct.lib.CtPrnU Require Import MagicDiv PrnKit PrnLeaf PrnTimeIface W_sct_print_nv1 W_sct_print_A W_sct_print_B1.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtPrnP.MagicDiv CtPrnU.PrnKit CtPrnU.PrnLeaf CtPrnU.PrnTimeIface CtPrnU.W_sct_print_nv1 CtPrnU.W_sct_print_A CtPrnU.W_sct_print_B1.
 From OSSVerify.Proofs.openssl.ct.lib.Lib Require Import Ceiling.
 From OSSVerify.Proofs.openssl.ct.lib.P Require Import Rnd.
 From OSSVerify.Proofs.openssl.ct.lib.Lib Require Import StoreFast.

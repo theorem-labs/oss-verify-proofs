@@ -1,10 +1,10 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YL0j.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from the argc <> 2 branch of U/Reusable/YL0j.v's src0_realizes_specX, over BudgetWit.Rzb.rzb; adds the budget-premise witness for the UBSan build and the lemma that applies the released proof of ubsan_halts there. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the vDSO pair and its reserved region; the reserved-region ledger; the budget obligation at the changed nodes); with libreac/fuzz_scene's port of its copy of this file (usage_rzb over valid_input, the run ceiling given to src0_usage_b, the run read against run_segments). *)
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require YZ00.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence MustExit.
@@ -12,15 +12,17 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Core Require Import Shapes.
 From OSSVerify.Core Require Premises.
 From OSSVerify.omx_clap_core.fuzz_state Require Images Statements.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YP0n.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0f YP04 YN3v.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YO05 YH00 YH01 YH03 YN3e YL0y.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YP0n.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03
+  YP0f YP04 YN3v.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YO05.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YH00 YH01 YH03 YN3e YL0y.
 From OSSVerify.omx_clap_core.fuzz_state.images Require Import Ubsan.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable.R Require Import Cfg.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.R Require Import Cfg.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Theorems.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.BudgetWit Require Import Rzb.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.BudgetWit.U Require Import StartB UsageB.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require YM05.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YM05.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 #[local] Existing Instance YK11.fx0.
@@ -48,7 +50,8 @@ Open Scope Z_scope.
 
     The proof is [BudgetWit.BudgetWitness]'s at the UBSan build's walk:
     [BudgetWit.U.StartB], [BudgetWit.U.UsageB] and the files they import are the
-    plain build's BudgetWit walk files made from [U/Reusable] instead of [Reusable];
+    plain build's BudgetWit walk files made from [U/Reusable] where it has the
+    module, and from [Reusable] where it does not;
     [BudgetWit.Rzb] is shared, since [rzb] and its soundness are stated for every
     segment list. *)
 

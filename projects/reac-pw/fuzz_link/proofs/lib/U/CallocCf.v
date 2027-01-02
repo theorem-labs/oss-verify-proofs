@@ -1,5 +1,6 @@
 From Stdlib Require Import ZArith List.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YK11 YM05 YO0d YH02 YN2b.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require Import YK11 YM05 YO0d YN2b.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YH02.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U Require Import Contract SlotAgree ZAllocator AllocCallocCf CallocCert_cf.
 Local Open Scope Z_scope.
 

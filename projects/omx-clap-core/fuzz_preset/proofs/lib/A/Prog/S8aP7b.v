@@ -5,7 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* fuzz_preset, slice S8a EX-VALUE, image A' (asan #102, pin 1be0f53d, unstripped twin bff8519b): SEGMENT 3 of piece 7
    (ev_item_step) of the walk of ex_value (A' 0x832a4), at L := A_prog_listing, PA := PI_prog_A, in the SRr /
-   srealizes form, against S8aItems.v's cut interface. Hand: h-walk-ctrl's EvItems, sub-lane S8aP7b.
+   srealizes form, against S8aItems.v's cut interface. Hand: a Theorem Labs lane's EvItems, sub-lane S8aP7b.
    The stretch: C_KEY (A' 0x839a0, EV_KEY) -> C_CALL (A' 0x83a4c, EV_CALL), with the refusal join 0x83b54 ->
    P_EXIT (A' 0x83d48). C source fuzz_preset.c :270-273 (`ex_ws(in); if (in->p >= in->end ||
    *in->p != ':') return -1; in->p++;`) and the kid reload 0x83a48 that the recursive call takes as its second

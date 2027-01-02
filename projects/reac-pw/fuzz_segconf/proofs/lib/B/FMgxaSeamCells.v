@@ -1,12 +1,15 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamCells.v; relocated to plugin-hostd/fuzz_command.asan by the GXA address relocator (target fuzz_command.asan): module paths changed; 2 address numerals moved (address checker 0767e70e074a, predict mode, fm.asan -> fuzz_command.asan, symbol + offset; the relocator's table for this file); GXA symbol keys kept (0x22e18, 0x34288). *)
 (* Modified by Theorem Labs, 2026-10: relocated from lib/A/<same path> to fuzz_command.asan-ubsan by the image-B address relocator (the A-to-B address map, keyed by the image maps' symbol names and by code; GXA symbol keys kept), whose check table lists every changed numeral *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; 1 comment reworded; its first line is now the
+   comment for machine-generated data. *)
 (* Step 2 of the evt -> SRr seam at musl vfprintf: the harness's WORDS and WRITABILITY as the CJ
    tree's CELLS.
 
    The shared contract (FMsnprintfShared.v) states memory as `rdword` reads of whole words
    (`words_at`, the stack-protector cells gc -> gv -> cval) and as `writable_at` per byte.  The
    released GXA statement (lib/CJ/RL/GXA/VfprintfCall.v, G_vfprintf_snf.v) asks for `rw_cells`
-   (CJ/Lib/Step.v:25): a cell list whose bytes the store holds (`cells_at`) and whose span the
+   (common/CJ/Lib/Step.v): a cell list whose bytes the store holds (`cells_at`) and whose span the
    store may write (`wr_at`).  Everything here goes through one fact, `bytes_of_rdword`: the
    little-endian bytes a word read sees are the bytes of `C8 (w64 v)`.
 
@@ -14,7 +17,7 @@
    is 33 cells over the same 232 bytes (it splits words 0, 15, 17 and 18 into C4 halves).  The two
    byte strings are equal when snw is GXA's `sym K_SN_WRITE` (rw_cells_snf_file).
 
-   GXA's va_list slots (`va_area`, G_pop_arg.v:456) are the same words as the contract's
+   GXA's va_list slots (`va_area`, G_pop_arg.v:458) are the same words as the contract's
    `words_at`, in both directions (va_area_words_at_iff). *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -147,7 +150,7 @@ intros H mem p ws. revert p. induction ws as [|v ws IH]; intros p Hp Hhi Hw.
   + cbn [Cells.cbytes]. rewrite Mem.length_le8. exact IB.
 Qed.
 
-(* ---- GXA's va_area (G_pop_arg.v:456) over the same words ---- *)
+(* ---- GXA's va_area (G_pop_arg.v:458) over the same words ---- *)
 Lemma u64s_words : forall ws : list Z,
   Arr.u64s (map w64 ws) = Cells.cells_bytes (map (fun v => Cells.C8 (w64 v)) ws).
 Proof.

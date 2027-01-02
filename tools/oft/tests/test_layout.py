@@ -12,7 +12,26 @@ from oft import facts, generate, layout, names, paths, port
 from oft.tests import helpers
 from oft.tests.helpers import REPO
 from oft.tests.test_release_tree import add_proof
-from oft.tests.test_workflow_verdicts import HAVE_WORKFLOWS, NO_WORKFLOWS
+
+TEST_DATA = (
+    "/.gitattributes",
+    "/tools/oft/phrasebook.yaml",
+)
+TEST_FOLDERS = (
+    "/tools/oft/schemas",
+    "/tools/oft/templates",
+    "fixtures/findings",
+    "fixtures/tree",
+)
+TEST_NAMED = (
+    "/common",
+    "/common/dune",
+    "/oft",
+    "/theories/Shapes.v",
+    "/tools",
+    ".",
+    "README.md",
+)
 
 
 def canon(error):
@@ -22,13 +41,14 @@ def canon(error):
 
 def old_layout_tree(t):
     """The fixture with a proof, a proof library, a build record, its counterexample and its findings, all in the old
-    layout."""
+    layout.  Each build record names zlib's archives, as every lint asks."""
     helpers.add_findings(t)
     add_proof(t, "zlib/checksum_fuzzer/plain_halts")
     t.write("proofs/zlib/checksum_fuzzer/lib/A.v", "Definition a := 0.\n")
-    t.write("proofs/zlib/checksum_fuzzer/provenance/PROVENANCE.yaml", helpers.build_record())
+    record = helpers.build_record(None, archives=helpers.archive_pins(t.root, "zlib"))
+    t.write("proofs/zlib/checksum_fuzzer/provenance/PROVENANCE.yaml", record)
     # a fuzz target with only a build record (15 of ossv/recipes' 90 proofs folders)
-    t.write("proofs/zlib/api-driver/provenance/PROVENANCE.yaml", helpers.build_record())
+    t.write("proofs/zlib/api-driver/provenance/PROVENANCE.yaml", record)
 
 
 class Paths(unittest.TestCase):
@@ -98,12 +118,26 @@ class Paths(unittest.TestCase):
                     "counterexamples/janet/fuzz_compile/plain_halts/input.bin",
                     "projects/zlib/checksum_fuzzer/proofs/lib/A.v", "projects/zlib/checksum_fuzzer/findings/series",
                     "projects/zlib/checksum_fuzzer/counterexamples/plain_halts/expect.yaml",
-                    "projects/zlib/unpatched.yaml"):
+                    "projects/zlib/unpatched.yaml",
+                    "common/Lemmas.v", "common/A/B.v", "common/dune", "common"):
             self.assertTrue(layout.is_change(yes), yes)
         for no in ("projects/zlib/checksum_fuzzer/Statements.v", "projects/zlib/project.yaml",
                    "projects/zlib/patches/0001-x.patch", "patches/zlib/0001-x.patch", "proofsx/a",
-                   "projects/zlib/checksum_fuzzer/proofs.md", "theories/Shapes.v"):
+                   "projects/zlib/checksum_fuzzer/proofs.md", "theories/Shapes.v", "commonx/a.v", "common.v",
+                   "projects/zlib/checksum_fuzzer/common/A.v", "theories/common/A.v"):
             self.assertFalse(layout.is_change(no), no)
+
+    def test_is_common(self):
+        """The shared proof library (layout.COMMON_DIR) is no fuzz target's: no unit, and the same path in both
+        layouts."""
+        for yes in ("common", "common/dune", "common/Lemmas.v", "common/A/B.v"):
+            self.assertTrue(layout.is_common(yes), yes)
+            self.assertIsNone(layout.unit_of(yes), yes)
+            self.assertIsNone(layout.moved(yes), yes)
+            self.assertEqual(layout.canonical(yes), yes)
+        for no in ("commonx/a.v", "common.v", "projects/zlib/checksum_fuzzer/proofs/lib/common/A.v",
+                   "proofs/zlib/checksum_fuzzer/lib/A.v", "theories/Shapes.v"):
+            self.assertFalse(layout.is_common(no), no)
 
     def test_unit_of_reads_both_layouts(self):
         self.assertEqual(layout.unit_of("proofs/zlib/checksum_fuzzer/lib/A.v"), "zlib/checksum_fuzzer")
@@ -207,6 +241,38 @@ class Rows(unittest.TestCase):
         self.assertTrue(paths.is_gen("projects/zlib/checksum_fuzzer/proofs/dune"))
         self.assertTrue(paths.is_gen("projects/zlib/checksum_fuzzer/counterexamples/dune"))
 
+    def test_the_shared_proof_library_s_rows(self):
+        """common/dune is generated and is no shared page (a build reads it, so it changes with what makes
+        it); a Rocq file of common/ at any depth is a maintainer's (hand), so that a pull request from outside cannot
+        change what every unit that opts in builds; nothing else under common/ has a row."""
+        self.assertEqual([c for c, _, _ in paths.classify("common/dune")], ["gen"])
+        self.assertTrue(paths.is_gen("common/dune"))
+        self.assertFalse(paths.is_shared("common/dune"))
+        for rel in ("common/Lemmas.v", "common/A/B.v", "common/A/B/C.v"):
+            self.assertEqual([c for c, _, _ in paths.classify(rel)], ["hand"], rel)
+        for rel in ("common/README.md", "common/A/dune", "common/x.py", "common/dune-project"):
+            self.assertEqual(paths.classify(rel), [], rel)
+
+    def test_the_marker_of_the_shared_proof_library_is_a_contribution_in_either_layout(self):
+        """layout.COMMON_MARKER at the top of a fuzz target's proofs folder opts its proofs in to the shared
+        proof library; like a proof, it is a contribution (contrib), in either layout; paths.TABLE is a literal
+        (tools/enroll/ci/inputs.py reads it), so its two rows spell the name, and this holds them to it.  Nowhere else
+        in a proofs folder has the name a row of its own."""
+        p, h = "zlib", "checksum_fuzzer"
+        for lay in layout.LAYOUTS:
+            rel = layout.common_marker(p, h, lay)
+            self.assertEqual(rel, layout.proofs_dir(p, h, lay) + "/" + layout.COMMON_MARKER)
+            self.assertEqual([c for c, _, _ in paths.classify(rel)], ["contrib"], rel)
+        self.assertEqual(layout.unit_of(layout.common_marker(p, h, layout.NEW)), "zlib/checksum_fuzzer")
+        self.assertEqual(layout.moved(layout.common_marker(p, h, layout.OLD)), layout.common_marker(p, h, layout.NEW))
+        self.assertTrue(layout.is_change(layout.common_marker(p, h, layout.NEW)))
+        self.assertEqual(sorted(pat for cls, pat in paths.TABLE if pat.endswith("/" + layout.COMMON_MARKER)),
+                         ["projects/{project}/{harness}/proofs/uses-common", "proofs/{project}/{harness}/uses-common"])
+        for rel in ("projects/zlib/checksum_fuzzer/proofs/lib/uses-common",
+                    "projects/zlib/checksum_fuzzer/proofs/plain_halts/uses-common", "common/uses-common",
+                    "projects/zlib/checksum_fuzzer/uses-common"):
+            self.assertEqual(paths.classify(rel), [], rel)
+
     def test_no_row_admits_a_cross_project_library(self):
         self.assertEqual(paths.classify("proofs/lib/X.v"), [])
         self.assertEqual(paths.classify("proofs/lib-lean/A.lean"), [])
@@ -220,11 +286,9 @@ class Rows(unittest.TestCase):
         self.assertTrue(paths.ignored("findings/zlib/bin/checksum_fuzzer/plain.elf"))
         self.assertTrue({"patches", "unpatched-bin"} <= names.RESERVED_HARNESS_NAMES)
 
-    @unittest.skipUnless(HAVE_WORKFLOWS, NO_WORKFLOWS)
     def test_a_moved_counterexample_keeps_its_checkout_attributes(self):
         """.gitattributes holds the new layout's twin of the counterexamples rule, so a moved input checks out as the
-        same bytes: binary, text unset, in both places.  It skips where the checkout around tools/oft is not, as in
-        the runner image (toolchain/runner.Dockerfile); a checkout without .gitattributes fails it."""
+        same bytes: binary, text unset, in both places."""
         with tempfile.TemporaryDirectory() as d:
             subprocess.run(["git", "init", "-q", d], check=True)
             shutil.copy(os.path.join(REPO, ".gitattributes"), d)
@@ -300,7 +364,7 @@ class Loader(unittest.TestCase):
         """proofs/<p>/patches/, counterexamples/<p>/bin/ and the like are no fuzz target's folder either: the loader
         skips them (lint refuses their files, which match no row) rather than failing on them."""
         with helpers.tree() as t:
-            t.write("proofs/zlib/patches/provenance/PROVENANCE.yaml", helpers.build_record())
+            t.write("proofs/zlib/patches/provenance/PROVENANCE.yaml", helpers.build_record(None))
             t.write("proofs/zlib/unpatched-bin/plain_halts/proof.yaml", "proves: zlib/unpatched-bin/plain_halts\n")
             t.write("counterexamples/zlib/bin/plain_halts/expect.yaml", "not a counterexample\n")
             t.write("findings/zlib/patches/s/finding.yaml", "not a finding\n")

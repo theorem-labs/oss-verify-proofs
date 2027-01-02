@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: copied from simdjson/fuzz_minifyimpl's proofs/lib/Ubsan/UbsanMain_asm.v: module paths and target names for simdjson/fuzz_utf8's ubsan binary; as in that file, ported to LPS 727298f3: the section also takes the run's launch class (runLaunchT) and passes it to ubsan_main_closed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -15,7 +16,7 @@ From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Ubsan Require Import RMalloc_iface 
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Ubsan Require Import PU_iface RDriver_iface RF_target_run RF_main UbsanImpl.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Spec Require Import PState Monad Stdio Driver ProgP.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib Require Import TopLevel.
-From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Ubsan Require Import RunDraw.
+From OSSVerify.Proofs.simdjson.fuzz_utf8.lib Require Import Plain.RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.

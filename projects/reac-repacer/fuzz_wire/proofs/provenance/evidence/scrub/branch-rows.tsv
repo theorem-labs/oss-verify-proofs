@@ -1,4 +1,4 @@
-# reac-repacer/fuzz_wire: citations that named the branch ossv/recipes, which is being deleted, and gave no commit.
+# reac-repacer/fuzz_wire: citations that named the branch <branch>, which is being deleted, and gave no commit.
 # Each now names the commit that holds the file it cites. old = sha256 of the line before the row; new = the line after it.
 file	line	old_sha256	new	class
 lib/A/Prog/check_copy_cgW_walk.v	3	0e7987621750c24b86f1032702f6d63204f3591adfd0bf80b1e129adcdc7b28f	   crtA_walk.v, crtA_w_head.v, crtA_w_tail.v, crtA_encw.v, crtA_w_mid.v and crtA_close.v (commit	BRANCH

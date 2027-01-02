@@ -573,7 +573,7 @@ Lemma fr_CAP_rm_step : forall cx t m ly0 S0 (ly : alayout) (S : astate)
 Proof.
   exact fr_CAP_rm_step_r.
 Qed.
-(* fr_CAP_pro at any meter (a Theorem Labs lane 09:45Z, KF-COUNT #6: top_x's meter becomes MT_sec): the proof reads only
+(* fr_CAP_pro at any meter (a Theorem Labs lane 09:45Z, a Theorem Labs lane #6: top_x's meter becomes MT_sec): the proof reads only
    lf_base_x's last conjunct and not the mo_le premise *)
 Variable MT : ameter_ops.
 Lemma fr_CAP_pro : forall XM_LIB RLO RHI LIBROOM NP G ARX,

@@ -13,7 +13,7 @@ import os, re, sys, json, subprocess, functools
 SRCPFX = 'OssFuzzTheorems.Proofs.omx_clap_core.fuzz_manifest.'
 DSTPFX = 'OssFuzzTheorems.Proofs.libreac.fuzz_disco.'
 HUB = os.environ.get('HUB') or sys.exit('reloc.py: set HUB to a git repository that holds the fm commits')
-DEFAULT_SRC_REF = '0ddf65fd8cc'    # the fm extended route, a fast-forward of the first route 3e35620c52e
+DEFAULT_SRC_REF = 'internal'       # the fm extended route, a fast-forward of the first route
 SRC_REF = DEFAULT_SRC_REF
 SRC_LIB = 'proofs/omx-clap-core/fuzz_manifest/lib'
 DST_UNIT = 'proofs/libreac/fuzz_disco'
@@ -25,13 +25,13 @@ COMMON = {
     'FMsnprintfSx':     'lib.Rt.SnSx',         # landed
     'FMupoison':        'lib.Rt.SnUpoison',    # landed
     'FMsnprintfPf':     'lib.Rt.PfFacts',      # landed
-    'FMgxaSeamDef':     'lib.Rt.SnFF',         # commit 46a3286d296
-    'FMgxaSeamFF':      'lib.Rt.SnFF',         # commit 46a3286d296
+    'FMgxaSeamDef':     'lib.Rt.SnFF',
+    'FMgxaSeamFF':      'lib.Rt.SnFF',
 }
 # class (a) route files: no numeral, no core name, no record, and no per-image module that defines constants (Bz/A/IcptSpec
 # is per image: its StrFun Require defines find_byte, which each image has).  One copy at lib/A serves both images;
 # assemble refuses a NEUTRAL file that Requires a per-image module defining constants.  FMpfStep, FMpfArmPdSeam,
-# FMgxaSeam02x, FMpfArmPlluSeam: fm 0ddf65fd8cc (a ruling of record, measured twice).
+# FMgxaSeam02x, FMpfArmPlluSeam: the fm extended route (a ruling of record, measured twice).
 NEUTRAL = {'Bz.A.I_pcxgram', 'FMgxaSeamNormG', 'FMgxaSeamPf', 'FMsnprintfVa',
            'FMpfStep', 'FMpfArmPdSeam', 'FMgxaSeam02x', 'FMpfArmPlluSeam'}
 # fm modules whose disco counterpart does not carry fm's names: the tool refuses to guess.

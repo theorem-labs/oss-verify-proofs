@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: recorded proofs written out as text, statements written out as text, the launch's channel reader. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and a sentence that this made unclear is clear again. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.boost_json.fuzz_parse.lib.As Require As0Gc3. (* [comment removed for export] *)
@@ -82,9 +83,9 @@ Section TR.
        of ATRpre: [as_target_run_ok]'s 49 KB KReplay decomposes [PRE] positionally AND
        records each field's type, so a sixteenth field gives
        "Anomaly decompose_lambda_n_decls: not enough declarations"
-       (a farm round) and widening [atr_fd1] instead gives an Illegal
+       (a build-cluster round) and widening [atr_fd1] instead gives an Illegal
        application whose expected type is the old bare [fd_lookup] equation
-       (a farm round).  An extra hypothesis costs those replays nothing --
+       (a build-cluster round).  An extra hypothesis costs those replays nothing --
        KReplay binds context entries by NAME -- and it becomes one premise of
        [as_target_run], where Top/BaseAsan discharges it from the published [valid_input]
        premise through [Run.valid_input_channel_reader] (75d69e00 Run.v:4951). *)
@@ -507,12 +508,12 @@ Proof.
            the latter, and the same screen is non-zero in 46 files of this unit);
        (b) widening [Hfd1] so the argument COUNT is unchanged -- [Hfd1] is shared with
            [tr_free], whose replay rewrites it along [same_but_materialized_fds]
-           (a farm round, As/AsTargetRun.v:425).
+           (a build-cluster round, As/AsTargetRun.v:425).
        So the replay is written out as explicit text (rule 11g).  The shape is the donor's,
        a donor tree:projects/openssl/echconfiglist_parser/
        proofs/lib/As/AsTargetRun.v:1369-1429, which is fully plain; every CONSTANT below is
        this tree's own, read from its own [About]/[Print] on a throwaway probe branch
-       (As/PrbTR.v at a farm round and a farm round).
+       (As/PrbTR.v at two build-cluster rounds).
        The reader itself is TRANSPORTED, not assumed: [Hrdr] goes through [adl_rdr] and so
        holds at every model [as_MPRES]-related to [mo0], which is what [ls_mpres] carries. *)
     intros fxc r regs m msF mo sC LBc Kx HV HA
@@ -544,7 +545,7 @@ Proof.
        [Let] into Section Loop re-slots the local context of every later KReplay in the
        section, and [as_target_run_ok] then fails with
        "Anomaly decompose_lambda_n_decls: not enough declarations"
-       (measured, a farm round, As/AsTargetRun.v:617). *)
+       (measured, a build-cluster round, As/AsTargetRun.v:617). *)
     assert (HRD : m_channel_reader mo = true).
     { rewrite (adl_rdr H DL _ _ MP). exact RDR0. }
     unfold W. cbn [map].

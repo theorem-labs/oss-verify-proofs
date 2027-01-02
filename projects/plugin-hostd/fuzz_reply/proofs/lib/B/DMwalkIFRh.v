@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: made from parts of lib/A/DMwalkIF.v (dr_leaf_r / dorecycle_spec_r / dorecycle_ok_t, rchunk_m_t / rchunk_ok_t, drain_m_cf_t / drain_ok_t), each restated at the re-hide twins of DIfaceRh.v (YG0dH.amreal' at YGcfRehidePost.RZ_cf, YGcfRehidePost.acall_post_x_rh); every premise and every other conjunct is unchanged. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* F1 priming row R3 (re-hide at a secondary recycle): the heads of lane B1's real-merge drain walk at the re-hide
    twins.  Recycle's secondary arm hides the dead shadow hull's interior at its return (YA0nR.SRr'_rehide_ret), so
    Recycle (H4's head) and every walk that binds across it (DoRecycle, H2's head; the drain, the lane's top) are
@@ -27,8 +28,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YO0a.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1w YFeq YFew YFeu YFgj.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05 YGcfNames YG00cf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ImgBaseDG AGif2reply DGif0reply.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import DMspec DMiface DIfaceR DMwalkIF.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.ImgBaseDG B.AGif2reply B.DGif0reply.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.DMspec A.DMiface B.DIfaceR B.DMwalkIF.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require ErrnoG MemnormT MnRecycle DIfaceRh.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (among others, the presence of the launch block above sp0 kept by grants, slices and refusals). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 From OSSVerify.Proofs.boost_beast.http_request.lib.Common Require KReplay.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -1063,7 +1064,7 @@ Lemma srz_mprotect1 {AF : AllocForced SC} : forall regs (pc : word) mem rom mode
      asks that the range is clear of it.  The tree's own [mprotect_outcome_si]
      was ported for that (As/AsanRefNodes.v:370, and As/AllocNodes.v:411, :447,
      :485) and gained the premise AHEAD of the two [map_contains] ones; this
-     caller was not, so [Hna] landed in the vdso slot positionally - the farm's
+     caller was not, so [Hna] landed in the vdso slot positionally - the build cluster's
      'The term "Hna" has type "map_contains (vm_noaccess ...) = true" while it
      is expected to have type "region_free (vdso_reserved (m_kernel model)
      (vdso_top (m_vmmaps model))) addr ... = true"' at :1060.
@@ -1490,7 +1491,7 @@ Proof.
     cbn [fst] in Hk. left. lia.
 Qed.
 
-(* #38: same class as :1461, and in the same file -- this sibling was left on the pre-port
+(* #38: same class as :1479, and in the same file -- this sibling was left on the pre-port
    premise `vm_reserved (m_vmmaps model) = segments_reserved SEGS`, which is FALSE for a model
    built by [State.init_model].  A lemma with a false premise COMPILES, so this file is green
    today and the defect is invisible to any build; the equation is written out and names no

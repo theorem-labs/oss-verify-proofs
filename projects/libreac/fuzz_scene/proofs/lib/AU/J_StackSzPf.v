@@ -20,6 +20,7 @@
        through the contract and the zero_shadow clause.
    This file names no image value: the runtime entry pc and the frame class are arguments. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -35,10 +36,10 @@ From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YI16.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YCbq.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import Reusable.YCbq.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import SetShadowDef.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import AsStackSz.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import StackFreeJournal J_StackSz.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import Reusable.StackFreeJournal AU.J_StackSz.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".

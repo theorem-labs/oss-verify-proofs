@@ -4,7 +4,7 @@
    fm's format family FF_fm, the read-only image fm_cr (FMsnprintfCr.v), printf_common from RtPrintf.Pcommon
    (RT_pf_shU.pcom_shz), the FILE memset (FMsnprintfMs32.memset_icpt_realizesU) and musl vfprintf from RtPrintf.GxSeam's
    seam (FMsnprintfSeamI.fm_seam_inst). New file. *)
-(* Modified by RtPrintf.GxSeam on cold/port-fm-gxseam: uses fm_vfprintf_seam_closed; READY moved to the per-call store. *)
+(* Modified by RtPrintf.GxSeam on a working branch: uses fm_vfprintf_seam_closed; READY moved to the per-call store. *)
 (* Modified by RtPrintf.Param: fm_snprintf_gxa_r / _r_AR renamed fm_snprintf_gxa / fm_snprintf_gxa_AR (no premise beyond AR_laws, TfibSyms). *)
 (* Modified by RtPrintf (R-1 W0-inst): FF_fmP PK and fm_snprintf_gxaP for any covered-piece predicate PK with its four arms;
    FF_fm and fm_snprintf_gxa are their instances at fm's pieces, statements unchanged. *)

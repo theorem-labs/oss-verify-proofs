@@ -4,10 +4,12 @@
 """Refuse held content in what a pull request would add to this PUBLIC repository.
 
     held_content_scan.py [--public-only] --commits BASE HEAD   the content BASE..HEAD introduces
+    held_content_scan.py [--public-only] --commits BASE HEAD --leg K/N
+                                                               leg K of N legs of that content
     held_content_scan.py [--public-only] --files FILE...       those files, read as text
     held_content_scan.py [--public-only] --self-test           the detectors alone, nothing scanned
-    held_content_scan.py [--public-only] --pull-request REPO HEAD NUMBER... --verdict FILE
-                                                               the pull requests of REPO whose head
+    held_content_scan.py [--public-only] --pull-request REPO HEAD NUMBER... [--demonstrate]
+                         --verdict FILE                        the pull requests of REPO whose head
                                                                is HEAD, read through the GitHub API
 
 This is a port of the leak check that guards every push and every `gh` write from Theorem's own
@@ -15,21 +17,23 @@ machines, at the tag `leak-check-v13` of the internal tool that holds it: its ru
 credential detectors, its fresh-canary self-test, its must-pass negative controls and its four
 exits.  What is ported is the DISCIPLINE, not the file: that check's own patterns name what they
 look for, so it cannot live in a public repository -- running it over itself refuses it.  Here the
-patterns a public file may carry are in `detectors.tsv` beside this script, and the rest come from
-the Actions secret HELD_CONTENT_RULES in the same format, pinned by row count and sha256 in
-`private-detectors.sha256`.
+patterns a public file may carry are in `detectors.tsv` beside this script.  The rest are the
+private table: the Actions variable HELD_CONTENT_RULES, in the same format, pinned by row count and
+sha256 in `private-detectors.sha256`.
 
 WHICH DETECTORS A RUN READS.  Without `--public-only`, a run reads both tables, and a private table
 that is missing or does not match its pin stops it with exit 2.  With `--public-only`, a run reads
 `detectors.tsv` alone and never reads HELD_CONTENT_RULES, and its first line of output says so.
-`.github/workflows/held-content.yml` runs on `pull_request`, where the change of a fork gets no
-secret, so it gives `--public-only`.  `.github/workflows/held-content-private.yml` runs with the
-secret.  This script never changes to `--public-only` by itself.  The flag can stand anywhere among
-the arguments, so give a file with that name as `./--public-only`.
+`.github/workflows/held-content.yml` runs on `pull_request` in a repository that holds no private
+table, so it gives `--public-only`.  The private rows run in the private workflow,
+`.github/workflows/held-content-private.yml`, a workflow that no release carries, and its output
+is not public.  It reads HELD_CONTENT_RULES from an Actions variable of the repository that runs it.
+This script never changes to `--public-only` by itself.  The flag can stand anywhere among the
+arguments, so give a file with that name as `./--public-only`.
 
-TO CHANGE THE PRIVATE TABLE, change the pin on main of the internal repository first.  Set the new
-secret right after the release that publishes that pin.  Until then the secret and the pin differ,
-and every run that reads the secret stops with exit 2.
+TO CHANGE THE PRIVATE TABLE, change the pin on main first, in the repository that runs the private
+workflow.  Then set the new variable in that repository.  Until then the variable and the pin
+differ, and every run that reads the variable stops with exit 2.
 
 EXITS, in one place so a reader can see them together:
 
@@ -37,7 +41,7 @@ EXITS, in one place so a reader can see them together:
         state is.
     2   the check could not finish: a detector that will not compile, a canary its own detector did
         not find, a must-pass line that matched, a private table that is missing or does not match
-        its pin (without --public-only), a git call that failed, more text than MAX_BYTES.
+        its pin (without --public-only), a git call that failed.
         EXIT 2 IS NEVER A PASS.
     3   held content was found.
 
@@ -47,25 +51,39 @@ print the same thing.  So before any real text is read, every detector draws a f
 other row of the same category; and every line of `must-pass-lines.txt` -- real text already
 published in this repository -- must match NO detector.  Either failure is exit 2 with the detector
 named: a row of `detectors.tsv` by its name, and a private row as `private row N`, N being its line
-in the text of the secret.  The numbers go to the job log on every run, pass or fail.
+in the text of the variable.  The numbers go to the job log on every run, pass or fail.
 
-WHAT A PUBLIC LOG MAY SAY.  A refusal names its place by number and NOT the text that matched: this
-log is public, and copying held content into it to complain about held content is the same leak.
-A path name or a commit message can be the held content, so a refusal names no path and no commit
-either.  `commit K` is the K-th commit of `git log --reverse BASE..HEAD`, `path K` is the K-th
-record of `git diff --raw --no-renames BASE HEAD` (a deleted path and a submodule are records too),
-and `path K line N` is line N of the new text of that path.  The log names HEAD and no other
-commit.  A row of `detectors.tsv` is named with its category.  A private row is named by its number
-alone, with no name and no category.  With `--files`, the refusal names the files, and
-`HELD_CONTENT_SHOW_MATCHES=1` prints the matching text, masked for credentials, for a run on your
-own machine.  No workflow sets it, and the other modes never print the text.
+WHAT A PUBLIC LOG MAY SAY.  A refusal names its place by number and NOT the text that matched: the
+log of `held-content.yml` is public, and copying held content into it to complain about held
+content is the same leak.  The output of the private workflow is not public, and the scan keeps
+the same rule there.  A path name or a commit message can be the held content, so a refusal names
+no path and no commit either.  `commit K` is the K-th commit of `git log --reverse BASE..HEAD`,
+`path K` is the K-th record of `git diff --raw --no-renames BASE HEAD` (a deleted path and a
+submodule are records too), and `path K line N` is line N of the new text of that path.  The log
+names HEAD and no other commit.  A row of `detectors.tsv` is named with its category.  A private
+row is named by its number alone, with no name and no category.  With `--files`, the refusal names
+the files, and `HELD_CONTENT_SHOW_MATCHES=1` prints the matching text, masked for credentials, for
+a run on your own machine.  No workflow sets it, and the other modes never print the text.
+
+THE LEGS of `--commits`.  `--commits BASE HEAD --leg K/N` scans leg K of N legs of BASE..HEAD, K
+counted from 0, so that N jobs can share the scan of one change.  Leg 0 reads the commit messages,
+and no other leg reads them.  Leg K reads `path P`, its name and its new lines, when P % N is K.
+P is the number of the path in the whole of `git diff --raw --no-renames BASE HEAD`, where a
+deleted path and a submodule have their numbers too.  So each place has the name that a scan with
+no `--leg` gives it, and the N legs together give each hit of that scan once.  A leg fetches and
+reads only the blobs of its own paths.  A leg that matches nothing exits 0, and a leg that matches
+exits 3.  K and N are numbers in decimal digits, with no sign and no leading zero, and K is less
+than N.  Any other K/N, a second `--leg`, and `--leg` with another mode each stop the run with
+exit 2 before a detector is read: `--files` and `--pull-request` scan whole, and `--self-test`
+scans nothing.  `--leg K/N` can stand anywhere among the arguments, as `--public-only` can, so
+give a file named `--leg` to `--files` as `./--leg`.
 
 THE API MODE.  `--pull-request REPO HEAD NUMBER...` scans each pull request NUMBER of REPO whose
-head is the commit HEAD.  `.github/workflows/held-content-private.yml` runs it from main, with the
-secret.  It checks out nothing of a pull request and runs none of its files.  Every read is one
-GET of the GitHub API at GITHUB_API_URL, which the scan sends itself with Python's HTTP client:
+head is the commit HEAD.  The private workflow runs it from main, with the variable.  It checks out
+nothing of a pull request and runs none of its files.  Every read is one GET of the GitHub API at
+GITHUB_API_URL, which the scan sends itself with Python's HTTP client:
 
-    repos/REPO/pulls/NUMBER                             the base branch, the head, the labels
+    repos/REPO/pulls/NUMBER                             the base branch and the head
     repos/REPO/compare/<base branch>...HEAD             the merge base and the count of commits
     repos/REPO/compare/<merge base>...HEAD, each page   the commits, with both ends fixed
     repos/REPO/git/trees/<id>, never recursive          one folder
@@ -94,19 +112,40 @@ order of the paths, the numbers `path K` and the text that a row is matched agai
 differ from those of git.  This script calls `git` and the GitHub API, and no other program or
 service.
 
-The label `prove-it-can-fail` on a pull request makes its scan a demonstration.  After every read
-succeeded, the scan adds one fresh canary of every detector to the records, as `planted sample K`.
-Its verdict is then `failure` when every detector found its own sample, and `error` when one did
-not.  It is never `success`.
+With `--demonstrate`, the scan of each pull request is a demonstration.  After every read of a
+pull request succeeded, the scan adds one fresh canary of every detector to its records, as
+`planted sample K`.  The verdict of that pull request is then `failure` when every detector found
+its own sample, else `error` with the fault PLANTED, and never `success`.  Only `--pull-request`
+takes the flag: with another mode, it stops the run with exit 2.  The flag can stand anywhere
+among the arguments, as `--public-only` can, so give a file with that name as `./--demonstrate`.
+A label on a pull request makes no demonstration, because a label is a write to the public
+repository.
 
-THE VERDICT of the API mode is the JSON object in FILE: `state` (`success`, `failure` or `error`),
-`description` (at most 140 characters) and `pull_requests` (the numbers that the verdict is
-about).  Several pull requests on one head get one verdict: `failure` when one of them failed,
-else `error` when one of them could not be judged, else `success`.  The mode posts nothing: the
-next step of the workflow posts the verdict.  A `failure` lists its places by number.  Each cause
-of `error` has one fixed description, with no count and no time in it.  So two runs with the same
-cause write the same text, and the workflow posts it once.  The log of the mode names the pull
-request numbers and HEAD, and no other commit, no path and no matching text.
+THE VERDICT of the API mode is the JSON object in FILE.  The scan writes it once, at its end.  It
+has four keys:
+
+    head             HEAD
+    state            `failure` when a pull request failed, else `error` when one could not be
+                     judged, else `success` when one passed, else `moved`
+    demonstration    true with --demonstrate, else false
+    pull_requests    one object for each pull request NUMBER, in the order of the arguments
+
+Each object of `pull_requests` has the keys `number` and `state`.  A `failure` also has `places`,
+a list of [place, row] pairs: one pair for each place and each row that matched at that place,
+in the order of the hits.  So one place can have several rows.  A place is `commit K`, `path K`,
+`path K line N` or `planted sample K`.  A row is `detector NAME (CATEGORY)` for a row of
+detectors.tsv and `private row N` for a private row, as the log names them.  The list has
+no limit of length, and the scan cuts no pair from it.
+
+An `error` also has `fault`: one of the fixed texts of FAULTS, with no count and no time in it.
+So two runs with the same cause write the same text.  After a stop at the request floor or at the
+end of the time, each pull request that is left gets that same `error`.  A `success` is a pull
+request with no match.  A `moved` is a pull request whose head is no longer HEAD, and the scan
+does not judge it.
+
+The mode writes the verdict to FILE alone, and the verdict goes to no commit status.  The log of
+the mode names the pull request numbers and HEAD, and no other commit, no path and no matching
+text.
 
 THE REQUESTS of the API mode.  They are made one at a time, at least REQUEST_GAP seconds apart.
 Before the first read and after every 100 reads, the scan reads `rate_limit`, and it stops with
@@ -114,24 +153,34 @@ Before the first read and after every 100 reads, the scan reads `rate_limit`, an
 repository draws on the same count, so the scan leaves that part to the other workflows.  A 403
 or 429 answer that names a rate limit stops the scan with the same `error`.  Before it reads a
 blob, the scan stops with `error` when a blob is over 100 MB, or when the requests left cannot
-pay for the blob reads above the floor.  As in `--commits`, the scan stops with `error` when the
-text that the change introduces is over MAX_BYTES, and the size of its blobs does not count.  The
-hourly run of the workflow scans a head with an `error` again.
+pay for the blob reads above the floor.  The next run of the private workflow scans a pull
+request with an `error` again, except for the fault TOO_LARGE, a file over 100 MB: the private
+workflow records that pull request on its head, as it records a pass or a match, and does not
+scan it again on that head while its record holds it.
 
 THE CLOCK of the API mode.  TIME_LIMIT seconds after it started, the scan stops with `error`: it
-starts no request after that time, and it stops before the next read of the body of an answer.
-Each read of the socket waits for a part of the answer for the time that was left at the start
-of the request, but CALL_MOST seconds at most and CALL_LEAST seconds at least.  A read that waits
-that long stops the scan, with `error` "the scan ran past its time" when the time is out and else
-"a GitHub read failed".  So once the time is out, a read of the body stops the scan CALL_MOST
-seconds later at most.  That is well inside the 60 minutes of the job, and the next step of the
-workflow can still post the verdict.
+starts no request after that time, it stops before the next read of the body of an answer, and it
+stops before it searches the next record of a pull request.  Each read of the socket waits for a
+part of the answer for the time that was left at the start of the request, but CALL_MOST seconds
+at most and CALL_LEAST seconds at least.  A read that waits that long stops the scan, with `error`
+"the scan ran past its time" when the time is out and else "a GitHub read failed".  So once the
+time is out, a read of the body stops the scan CALL_MOST seconds later at most.  That is well
+inside the 60 minutes of the job, so the scan still writes its verdict.
+
+The scan reads the clock before it searches each record of a pull request: each line of a commit
+message, each path and each new line of a path.  No request comes between many of these records:
+the commit messages come before the first blob is read, and a blob that several paths hold is
+read once and kept for the later paths.  After the time is out, the scan begins the search of
+no record of the pull request.  It still ends the search that it began, and it can then split
+the blobs of the next path into lines, each blob of MAX_BLOB bytes at most.  The scans of
+`--commits` and `--files` read no clock.
 
 The clock does not bound the status line and the headers of an answer.  It also does not bound
 the chunk-size lines and the trailer of a chunked answer.  http.client reads each of these lines
 with the timeout of the socket alone, and it reads no clock.  So a server that sends them one byte
 at a time can hold a request past the time of the scan.  GitHub does not answer that way.  The
-`timeout-minutes` of the job ends such a run, and the hourly run then scans the head again.
+`timeout-minutes` of the job ends such a run, and the next run of the private workflow then scans
+the pull request again.
 
 THE TOKEN of the API mode is the value of GH_TOKEN.  When GH_TOKEN is not set, the scan stops with
 `error` before its first read.  The scan sends the token in the Authorization header, and only to
@@ -143,6 +192,7 @@ answer.
 """
 
 import collections
+import contextlib
 import datetime
 import hashlib
 import heapq
@@ -161,10 +211,6 @@ import urllib.request
 SELF = os.path.realpath(__file__)
 HERE = os.path.dirname(SELF)
 
-# The most text that one run judges.  For a change, that is the text it introduces (records_of),
-# not the size of its blobs.  Above it the run stops (exit 2) rather than scanning a part of a
-# change and calling the whole of it clean.
-MAX_BYTES = 64 * 1024 * 1024
 # A blob with a NUL byte in this much of its head is read as bytes, not as lines: its printable
 # ASCII runs of at least RUN_MIN characters are scanned, as the ported check reads a raw file.
 NUL_WINDOW = 64 * 1024
@@ -172,8 +218,6 @@ RUN_MIN = 5
 
 # The API mode (--pull-request).  The largest blob that the git blobs of the API give.
 MAX_BLOB = 100 * 1024 * 1024
-# The label that makes the scan of a pull request a demonstration.
-LABEL = "prove-it-can-fail"
 # The commits on one page of a comparison, the most that GitHub gives.
 PER_PAGE = 100
 # The seconds between two requests, at least, so one job makes at most 300 requests a minute.
@@ -193,20 +237,19 @@ CALL_MOST = 60
 # fifth of it to the other workflows.  The scan reads the count again after FLOOR_EVERY reads.
 FLOOR_MOST = 3000
 FLOOR_EVERY = 100
-# The most characters that GitHub keeps of the description of a status.
-DESCRIPTION_MOST = 140
-# The description of each cause of an `error` verdict.  Each is fixed text with no count, no time
-# and no run in it, so two runs with the same cause write the same bytes.  The workflow writes one
-# more, for a step that failed before the scan finished.
-SECRET = "the secret HELD_CONTENT_RULES is missing or differs from its pin"
+# The fault of each cause of an `error` verdict.  Each is fixed text with no count, no time and no
+# run in it, so two runs with the same cause write the same bytes.
+VARIABLE = "the variable HELD_CONTENT_RULES is missing or differs from its pin"
 SELF_TEST = "the self-test of the patterns failed"
 LISTING = "a folder listing came back cut short"
 FLOOR = "the request floor was reached, or GitHub answered with a rate limit"
-TOO_LARGE = "a file is over %d MB or the text is over %d MiB" % (MAX_BLOB >> 20, MAX_BYTES >> 20)
+TOO_LARGE = "a file is over %d MB" % (MAX_BLOB >> 20)
 INCOMPLETE = "the comparison was incomplete"
 READ = "a GitHub read failed"
 TIME = "the scan ran past its time"
 PLANTED = "a planted sample was not found"
+# The faults above, in this order.  A verdict gives no other fault.
+FAULTS = (VARIABLE, SELF_TEST, LISTING, FLOOR, TOO_LARGE, INCOMPLETE, READ, TIME, PLANTED)
 
 ALNUM = (b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789")
 # NUL is left out as well as the whitespace the detectors' own classes exclude: a canary written
@@ -249,8 +292,8 @@ PLACEHOLDER = re.compile(r"\{(\d+):([a-z0-9]+)\}")
 
 
 class Stop(Exception):
-    """Raised with the exit status this run must end with.  `cause` is the description of the
-    `error` verdict that the API mode writes for this stop, when the place of the stop knows it."""
+    """Raised with the exit status this run must end with.  `cause` is the fault of FAULTS that the
+    `error` verdict of the API mode gives for this stop, when the place of the stop knows it."""
 
     def __init__(self, status, message, cause=None):
         super().__init__(message)
@@ -268,7 +311,7 @@ def die(message, cause=None):
 
 
 class Detector:
-    """One row of a table.  `row` is the line of a private row in the text of the secret, and None
+    """One row of a table.  `row` is the line of a private row in the text of the variable, and None
     for a row of detectors.tsv.  `label` is how the messages of the table and of the self-test name
     the row: a public row by its name, a private row as `private row N` alone, because its name and
     its fields say what it looks for.  `hit` is how a hit line of report() names the row: a public
@@ -327,13 +370,13 @@ def parse_table(text, source, private=False):
 def load_detectors(public_only=False):
     """(public, private): the public table beside this script, then, unless public_only, the private
     table from HELD_CONTENT_RULES, which must match the row count and sha256 pinned in
-    private-detectors.sha256.  With public_only, private is empty and nothing of the secret is read.
+    private-detectors.sha256.  With public_only, private is empty and nothing of the variable is read.
 
-    The pin is why an absent secret cannot quietly halve the scan.  A secret that did not arrive
+    The pin is why an absent variable cannot quietly halve the scan.  A variable that did not arrive
     would otherwise turn the check into one that reads for credentials alone and says `clean`, so
-    without public_only it stops the run.  A `pull_request` run of a fork's change gets no secret:
-    held-content.yml gives `--public-only` and says so, and held-content-private.yml reads the
-    secret."""
+    without public_only it stops the run.  held-content.yml runs where no private table is, and
+    gives `--public-only` and says so.  The private workflow, which no release carries, reads the
+    variable."""
     public = parse_table(read_text(os.path.join(HERE, "detectors.tsv")), "detectors.tsv")
     if public_only:
         return public, []
@@ -341,27 +384,30 @@ def load_detectors(public_only=False):
     rows = [ln.split() for ln in pin.split("\n") if ln.strip() and not ln.lstrip().startswith("#")]
     if len(rows) != 1 or len(rows[0]) != 2 or not rows[0][1].isdigit():
         die("private-detectors.sha256 must hold one line `<sha256-hex> <row count>`",
-            cause=SECRET)
+            cause=VARIABLE)
     want_digest, want_rows = rows[0][0], int(rows[0][1])
     raw = os.environ.get("HELD_CONTENT_RULES")
     if not raw:
         die("HELD_CONTENT_RULES is not set, so %d of this check's detectors are missing. The "
-            "private table is an Actions secret of this repository; a job without it scans less "
-            "than this check claims to scan, so it stops here instead of reporting clean."
-            % want_rows, cause=SECRET)
-    # Normalised before hashing, so that a trailing newline GitHub's secret store keeps or drops
+            "private table is an Actions variable of the repository that runs the private workflow, "
+            "a workflow that no release carries. The output of that workflow is not public. A job "
+            "without the variable scans less than this check claims to scan, so it stops here "
+            "instead of reporting clean."
+            % want_rows, cause=VARIABLE)
+    # Normalised before hashing, so that a trailing newline GitHub's variable store keeps or drops
     # cannot turn a correct table into a pin mismatch: CRLF to LF, and exactly one final newline.
     raw = raw.replace("\r\n", "\n").rstrip("\n") + "\n"
     got = hashlib.sha256(raw.encode()).hexdigest()
     if got != want_digest:
         die("HELD_CONTENT_RULES does not match its pin in private-detectors.sha256 (sha256 %s, "
-            "pinned %s). To change the private table, change the pin on main of the internal "
-            "repository first, and set the new secret right after the release that publishes "
-            "that pin." % (got, want_digest), cause=SECRET)
+            "pinned %s). The private table runs in a workflow that no release carries, and its "
+            "output is not public. To change the private table, change the pin on main first, in "
+            "the repository that runs that workflow. Then set the new variable in that repository."
+            % (got, want_digest), cause=VARIABLE)
     private = parse_table(raw, "HELD_CONTENT_RULES", private=True)
     if len(private) != want_rows:
         die("HELD_CONTENT_RULES holds %d detectors; private-detectors.sha256 pins %d"
-            % (len(private), want_rows), cause=SECRET)
+            % (len(private), want_rows), cause=VARIABLE)
     names = {d.name for d in public}
     clash = [d.label for d in private if d.name in names]
     if clash:
@@ -394,7 +440,7 @@ def draw_canary(template, draw):
 
 def fresh_canaries(detectors):
     """[(detector, bytes)]: one fresh canary of each detector, drawn from /dev/urandom through its
-    own template.  The self-test draws them, and so does the API mode for the label LABEL."""
+    own template.  The self-test draws them, and so does the API mode with --demonstrate."""
     try:
         source = open("/dev/urandom", "rb")
     except OSError as exc:
@@ -553,13 +599,16 @@ def changed_blobs(base, head):
 
 
 def records_of(messages, changes, read):
-    """[(place, bytes)] for everything a change introduces, each place by number: `commit K` for a
-    line of the K-th of messages, `path K` for the name of the K-th of changes, and `path K line N`
-    for its line N.  messages holds the message of each commit, in the order of `git log
-    --reverse`.  changes holds (path, old blob id or None, new blob id or None) for each path, in
-    the order of `git diff --raw --no-renames`.  read(id, place) gives the bytes of a blob, and no
-    byte for None.  It reads the ids of blob_reads(changes), in their order.  `--commits` and the
-    API mode both build their records here, so both read the same three things.
+    """(place, bytes) for everything a change introduces, yielded one record at a time as it is
+    made, so no list of them is kept.  Each place is by number: `commit K` for a line of the K-th
+    of messages, `path K` for the name of the K-th of changes, and `path K line N` for its line N.
+    The records of one place come one after another.  messages holds the message of each commit,
+    in the order of `git log --reverse`.  changes holds (path, old blob id or None, new blob id or
+    None) for each path, in the order of `git diff --raw --no-renames`, or None in the place of a
+    path of another leg of `--commits --leg`: that path has no record, and each path after it
+    keeps its number.  read(id, place) gives the bytes of a blob, and no byte for None.  As its
+    records are read, it reads the ids of blob_reads(changes), in their order.  `--commits` and
+    the API mode both build their records here, so both read the same three things.
 
     Three sources, each of which has published held content before: the commit messages, the
     PATHNAMES (a file named after a thing we hold back names it whether or not it is opened), and,
@@ -568,34 +617,30 @@ def records_of(messages, changes, read):
     publishes at that path publishes nothing new, and without it every regenerated table would be
     refused on content that is already out -- and it is done here, against the old blob of the
     same path, so no line can be excused by a line of some other file."""
-    records, total = [], 0
     for number, message in enumerate(messages, 1):
         for line in message.split(b"\n"):
-            records.append(("commit %d" % number, line))
-            total += len(line)
-    for number, (path, old, new) in enumerate(changes, 1):
+            yield "commit %d" % number, line
+    for number, change in enumerate(changes, 1):
+        if change is None:
+            continue                            # a path of another leg: no record
+        path, old, new = change
         place = "path %d" % number
-        records.append((place, path))
-        total += len(path)
+        yield place, path
         if new is None:
             continue                            # deleted, or a submodule: no new text
         already = set(lines_of(read(old, place))[0])
         for line_number, line in enumerate(lines_of(read(new, place))[0], 1):
             if line in already:
                 continue
-            records.append(("%s line %d" % (place, line_number), line))
-            total += len(line)
-        if total > MAX_BYTES:
-            die("this change introduces more than %d bytes of text; nothing was judged"
-                % MAX_BYTES, cause=TOO_LARGE)
-    return records
+            yield "%s line %d" % (place, line_number), line
 
 
 def blob_reads(changes):
     """The ids that records_of gives to read for changes, in its order, with no None: for each path
-    with a new blob, its old blob when it has one, and then its new blob.  fetch_blobs and the API
-    mode take the reads of records_of from here, and a test holds records_of to them."""
-    return [oid for _path, old, new in changes if new is not None
+    with a new blob, its old blob when it has one, and then its new blob, and nothing for a None of
+    changes.  fetch_blobs and the API mode take the reads of records_of from here, and a test holds
+    records_of to them."""
+    return [oid for _path, old, new in filter(None, changes) if new is not None
             for oid in (old, new) if oid is not None]
 
 
@@ -616,8 +661,8 @@ def fetch_blobs(changes):
 
     The job checks out with `filter=blob:none`, so most blobs of the change are not in the clone.
     Without this fetch, `git cat-file --batch` fetches each missing blob with a `git fetch` of its
-    own: two for each changed path, so a large pull request can run past the 10 minutes of the
-    job.  This is the command that git runs for one missing object, with every id on its stdin.
+    own: two for each changed path, so a large pull request can run past the time of the job.
+    This is the command that git runs for one missing object, with every id on its stdin.
     It asks for the missing blobs alone: a blob that only this clone has, as the planted commit of
     a demonstration has, is not on the remote, and the remote refuses the whole request for it.  A
     full clone makes no fetch.  A fetch that fails stops the check (exit 2)."""
@@ -635,42 +680,53 @@ def fetch_blobs(changes):
             stdin=b"".join(oid + b"\n" for oid in missing))
 
 
-def records_for_commits(base, head):
+def records_for_commits(base, head, leg=None):
     """records_of for BASE..HEAD, read with git: `commit K` is the K-th commit of `git log
     --reverse BASE..HEAD`, and `path K` is the K-th path of `git diff --raw --no-renames BASE
-    HEAD`."""
+    HEAD`.  With leg, (K, N), they are the records of leg K of N legs (THE LEGS, in the docstring
+    of this file): the commit messages when K is 0, and each path P with P % N == K, which keeps
+    its number P.  Only the blobs of those paths are fetched and read.  Its one `git cat-file
+    --batch` is open while the records are read, and it is closed when they are used up, when the
+    scan stops, or when its caller closes this generator."""
     parts = git("log", "--reverse", "--no-show-signature", "--format=%H%x00%B%x00",
                 "%s..%s" % (base, head)).split(b"\0")
     messages = [parts[i + 1] for i in range(0, len(parts) - 1, 2) if parts[i].strip()]
     changes = changed_blobs(base, head)
+    if leg is not None:
+        k, n = leg
+        if k:
+            messages = []                       # leg 0 alone reads the commit messages
+        # A path of another leg stays in its place as None, so records_of numbers each path as a
+        # scan with no leg does.
+        changes = [change if number % n == k else None for number, change in enumerate(changes, 1)]
     fetch_blobs(changes)
     blobs = Blobs()
     try:
-        return records_of(messages, changes, blobs.read)
+        yield from records_of(messages, changes, blobs.read)
     finally:
         blobs.close()
 
 
 def records_for_files(paths):
-    """[(place, bytes)] for the files, each place by its name: `path FILE` and `FILE:N`."""
-    records, total = [], 0
+    """(place, bytes) for the files, yielded one record at a time, each place by its name:
+    `path FILE` and `FILE:N`."""
     for path in paths:
         try:
             with open(path, "rb") as handle:
-                blob = handle.read()
+                lines = lines_of(handle.read())[0]
         except OSError as exc:
             die("cannot read %s (%s)" % (path, exc))
-        records.append(("path %s" % path, path.encode()))
-        for number, line in enumerate(lines_of(blob)[0], 1):
-            records.append(("%s:%d" % (path, number), line))
-            total += len(line)
-        if total > MAX_BYTES:
-            die("more than %d bytes of text; nothing was judged" % MAX_BYTES)
-    return records
+        yield "path %s" % path, path.encode()
+        for number, line in enumerate(lines, 1):
+            yield "%s:%d" % (path, number), line
 
 
 # ------------------------------------------------------------------------------------------------
 # The scan and what it says
+
+
+# The most hit lines that report prints.  --commits and --files keep no more hits than these.
+HIT_LINES = 200
 
 
 def shown(detector, token):
@@ -682,38 +738,56 @@ def shown(detector, token):
     return text if len(text) <= 60 else text[:57] + "..."
 
 
-def scan(records, detectors):
-    """One hit per (record, detector) pair: (place, detector, matched bytes).
+# What scan returns: the count of the records, the count of the hits, the count of the places with
+# a hit, and the hits kept.
+Scanned = collections.namedtuple("Scanned", "count matches places hits")
+
+
+def scan(records, detectors, keep=None):
+    """The Scanned of records: it keeps the first `keep` hits, or every hit when keep is None.
+    A hit is (place, detector, matched bytes), one for each (record, detector) pair that matches.
+    The scan reads each record as it comes and keeps no record.  A hit counts a place when its
+    place is not the place of the hit before it: the records of one place come one after another,
+    so no set of the places is kept.  So a place counts again when a hit at another place comes
+    between two of its hits, and only then.  With --files, records that do not come one after
+    another can have one place: a file given twice, or two files whose places have one name, as
+    `path x:1` names the file `x:1` and line 1 of the file `path x`.  `--files b.txt b.txt` with
+    its hits at one place counts that place once, and each of its matches twice.
 
     A record is ONE LINE, so a detector only ever matches within a line: nothing here joins two.
     Every pattern in both tables is written to fit in one, and the canaries are single lines for
     the same reason -- a pattern that could straddle a line break would be a detector the
     self-test cannot vouch for."""
-    hits = []
+    count, matches, places, hits, last = 0, 0, 0, [], None
     for place, line in records:
+        count += 1
         for detector in detectors:
             found = detector.rx.search(line)
             if found:
-                hits.append((place, detector, found.group(0)))
-    return hits
+                matches += 1
+                if place != last:
+                    places, last = places + 1, place
+                if keep is None or len(hits) < keep:
+                    hits.append((place, detector, found.group(0)))
+    return Scanned(count, matches, places, hits)
 
 
-def report(hits, records, what, files):
-    """Print the verdict on the records of `what`, and return the exit: 0 when nothing matched, 3
-    when something did.  A hit names its place, and then its detector by Detector.hit.  The text
-    that matched is printed only with `--files` (`files`), and there only when
-    HELD_CONTENT_SHOW_MATCHES is set."""
-    if not hits:
+def report(scanned, what, files):
+    """Print the verdict on the records of `what` from `scanned`, what scan returned, with the first
+    HIT_LINES of its hits.  Return the exit: 0 when nothing matched, 3 when something did.  A hit
+    names its place, and then its detector by Detector.hit.  The text that matched is printed only
+    with `--files` (`files`), and there only when HELD_CONTENT_SHOW_MATCHES is set."""
+    if not scanned.matches:
         print("HELD CONTENT: clean: %d line(s) and pathname(s) of %s matched no detector."
-              % (len(records), what))
+              % (scanned.count, what))
         return 0
-    places = {place for place, _d, _t in hits}
     print("::error::HELD CONTENT: %d match(es) in %d place(s) of %s. This repository is public; "
-          "the matching text is not copied into this log." % (len(hits), len(places), what))
-    for place, detector, token in hits[:200]:
+          "the matching text is not copied into this log."
+          % (scanned.matches, scanned.places, what))
+    for place, detector, token in scanned.hits[:HIT_LINES]:
         print("  %s  %s%s" % (place, detector.hit, "  " + shown(detector, token) if files else ""))
-    if len(hits) > 200:
-        print("  ... and %d more" % (len(hits) - 200))
+    if scanned.matches > HIT_LINES:
+        print("  ... and %d more" % (scanned.matches - HIT_LINES))
     if files:
         print("Run this check on your own machine with HELD_CONTENT_SHOW_MATCHES=1 to see the "
               "text, or ask a maintainer. Nothing here may be merged while it matches.")
@@ -824,7 +898,7 @@ class GitHub:
     are under the floor.  The clock of the scan ends at `end`, and THE CLOCK, in the docstring of
     this file, says how long a read waits.  A request that fails stops the scan.  Neither an answer
     nor a header goes to the log: an answer can name a path or a commit, a header holds the token,
-    and this log is public."""
+    and the log of a run can be public."""
 
     def __init__(self, repo, clock=time.monotonic, sleep=time.sleep):
         self.repo, self.clock, self.sleep = repo, clock, sleep
@@ -1086,12 +1160,12 @@ def tree_changes(api, old, new):
 
 def pull_request_records(api, base_ref, head):
     """(records, the count of commits, the count of paths) for a pull request into the branch
-    base_ref whose head is `head`: records_of, over what commits_of and tree_changes read.
+    base_ref whose head is `head`.  records is records_of, over what commits_of and tree_changes
+    read, and none of it is read yet: each blob is read as the scan reads the records.
 
-    Before the first blob is read, the scan stops when it cannot read them all: a blob over
-    MAX_BLOB, or too few requests left for the blob reads.  The sizes are those of the folder
-    listings, and a blob that comes back with another size stops the scan.  MAX_BYTES counts the
-    text that the change introduces, in records_of, as in `--commits`.
+    Before it returns, and so before the first blob is read, the scan stops when it cannot read
+    them all: a blob over MAX_BLOB, or too few requests left for the blob reads.  The sizes are
+    those of the folder listings, and a blob that comes back with another size stops the scan.
 
     Each blob is read once.  It stays in memory only until the last read of its id, so the scan
     holds about the blobs of one path and not all the blobs of the change."""
@@ -1131,97 +1205,126 @@ def pull_request_records(api, base_ref, head):
     return records_of(messages, changes, read), len(messages), len(changes)
 
 
-def scan_pull_request(api, head, number, detectors):
-    """(state, text for the description) for pull request `number`, or None when its head is no
-    longer `head`.  The state is `success` or `failure`.  A stop is the caller's `error`."""
+def scan_pull_request(api, head, number, detectors, demonstrate):
+    """The object of pull request `number` in the verdict on `head`: `failure` with its places,
+    `success`, or `moved` when its head is no longer `head`.  With demonstrate, the scan is a
+    demonstration.  A stop is the caller's `error`."""
     pull = api.json("pull request %d" % number, "repos/%s/pulls/%d" % (api.repo, number))
     if object_id(pull, "head", "sha") != head:
         print("HELD CONTENT: pull request %d no longer has the head %s. It is not scanned."
               % (number, head))
-        return None
-    labels = [part(label, "name") for label in part(pull, "labels", kind=list)]
-    records, commits, paths = pull_request_records(api, part(pull, "base", "ref"), head)
-    # Only now, after every read succeeded: a demonstration that could not read the pull request
-    # shows nothing about the reads.
-    planted = fresh_canaries(detectors) if LABEL in labels else []
-    records += [("planted sample %d" % k, text) for k, (_d, text) in enumerate(planted, 1)]
-    hits = scan(records, detectors)
-    report(hits, records, "pull request %d at head %s" % (number, head), files=False)
+        return {"number": number, "state": "moved"}
+    records, _commits, _paths = pull_request_records(api, part(pull, "base", "ref"), head)
+    planted = []
+
+    def and_planted():
+        for record in records:
+            # THE CLOCK, in the docstring of this file: no request comes between many records,
+            # so the clock is read before each of them.
+            api.stop_when_late("the scan ran past its time before it searched every record")
+            yield record
+        # Only now, after every read succeeded: a demonstration that could not read the pull
+        # request shows nothing about the reads.
+        planted.extend(fresh_canaries(detectors) if demonstrate else ())
+        for k, (_d, text) in enumerate(planted, 1):
+            yield "planted sample %d" % k, text
+
+    scanned = scan(and_planted(), detectors)           # every hit, for the verdict
+    report(scanned, "pull request %d at head %s" % (number, head), files=False)
+    hits = scanned.hits
     if planted:
         found = {(place, detector) for place, detector, _token in hits}
         if any(("planted sample %d" % k, detector) not in found
                for k, (detector, _text) in enumerate(planted, 1)):
-            die("pull request %d has the label %s, and a detector did not find its own planted "
-                "sample" % (number, LABEL), cause=PLANTED)
-        print("HELD CONTENT: pull request %d has the label %s. Each of the %d detectors found its "
-              "own planted sample, so this verdict is a failure on purpose."
-              % (number, LABEL, len(planted)))
-    if hits:
-        places = dict.fromkeys(place for place, _detector, _token in hits)
-        return "failure", "pull request %d: %s" % (number, ", ".join(places))
-    return "success", "pull request %d: %d commit(s), %d path(s)" % (number, commits, paths)
+            die("pull request %d is a demonstration (--demonstrate), and a detector did not find "
+                "its own planted sample" % number, cause=PLANTED)
+        print("HELD CONTENT: pull request %d is a demonstration (--demonstrate). Each of the %d "
+              "detectors found its own planted sample, so this verdict is a failure on purpose."
+              % (number, len(planted)))
+    if not hits:
+        return {"number": number, "state": "success"}
+    # each (place, row) once, in the order of the hits
+    places = dict.fromkeys((place, detector.hit) for place, detector, _token in hits)
+    return {"number": number, "state": "failure", "places": [list(pair) for pair in places]}
 
 
-def scan_pull_requests(repo, head, numbers, verdict, public_only):
-    """Scan each pull request of numbers whose head is `head`, and write the one verdict on that
-    head to the file `verdict`: `failure` when a pull request failed, else `error` when one could
-    not be judged, else `success`.  Return 0, the exit of a run that wrote its verdict."""
+def scan_pull_requests(repo, head, numbers, verdict, public_only, demonstrate):
+    """Scan each pull request of numbers whose head is `head`, and write the verdict on that head
+    to the file `verdict`.  With demonstrate, each scan is a demonstration.  Return 0, the exit of
+    a run that wrote its verdict."""
     api = GitHub(repo)                      # the clock of the scan starts here
     try:
         detectors = checked_detectors(public_only)
     except Stop as stop:
         sys.stderr.write("::error::HELD CONTENT: %s\n" % stop.message)
-        return write_verdict(verdict, head, "error", stop.cause or SELF_TEST, numbers)
-    results, about, left = [], [], list(numbers)
+        fault = stop.cause or SELF_TEST
+        return write_verdict(verdict, head, demonstrate, [
+            {"number": number, "state": "error", "fault": fault} for number in numbers])
+    pull_requests, left = [], list(numbers)
     while left:
         number = left.pop(0)
         try:
-            result = scan_pull_request(api, head, number, detectors)
+            pull_requests.append(scan_pull_request(api, head, number, detectors, demonstrate))
         except Stop as stop:
             sys.stderr.write("::error::HELD CONTENT: pull request %d could not be judged: %s\n"
                              % (number, stop.message))
-            result = ("error", stop.cause or READ)
+            stopped = [number]
             if stop.cause in (FLOOR, TIME):
                 # After FLOOR the scan sends no more requests, and after TIME each later read
-                # stops at once, because the clock is out.  So this verdict is about the other
-                # numbers too.
-                about, left = about + left, []
-        if result is not None:
-            results.append(result)
-            about.append(number)
-    failed = [text for state, text in results if state == "failure"]
-    errors = [text for state, text in results if state == "error"]
-    if failed:
-        return write_verdict(verdict, head, "failure", "held content: " + "; ".join(failed), about)
-    if errors:
-        return write_verdict(verdict, head, "error", errors[0], about)
-    if results:
-        return write_verdict(verdict, head, "success", "no pattern matched: "
-                             + "; ".join(text for _state, text in results), about)
-    # `pull_requests` is empty, so the workflow posts nothing for this verdict
-    return write_verdict(verdict, head, "success",
-                         "no pull request has this head now, so nothing was scanned", about)
+                # stops at once, because the clock is out.  So the pull requests that are left
+                # get this error too.
+                stopped, left = stopped + left, []
+            pull_requests += [{"number": n, "state": "error", "fault": stop.cause or READ}
+                              for n in stopped]
+    return write_verdict(verdict, head, demonstrate, pull_requests)
 
 
-def write_verdict(path, head, state, description, numbers):
-    if len(description) > DESCRIPTION_MOST:
-        description = description[:DESCRIPTION_MOST - 3] + "..."
+def write_verdict(path, head, demonstration, pull_requests):
+    """Write the verdict on head, with the object of each pull request of pull_requests, to the
+    file path, as THE VERDICT, in the docstring of this file, says.  Then print the log line of the
+    verdict, which names no place.  Return 0."""
+    states = {entry["state"] for entry in pull_requests}
+    state = next((s for s in ("failure", "error", "success") if s in states), "moved")
     with open(path, "w") as handle:
-        json.dump({"state": state, "description": description, "pull_requests": numbers}, handle)
-    print("HELD CONTENT: the verdict on head %s is %s: %s" % (head, state, description))
+        json.dump({"head": head, "state": state, "demonstration": demonstration,
+                   "pull_requests": pull_requests}, handle)
+    print("HELD CONTENT: the verdict on head %s is %s.%s" % (head, state, "".join(
+        " Pull request %d: %s, %d place(s)." % (entry["number"], entry["state"],
+                                                 len(entry.get("places", ())))
+        for entry in pull_requests)))
     return 0
 
 
+# The K/N of `--leg K/N`: two numbers in decimal digits, with no sign and no leading zero.
+LEG = re.compile(r"(0|[1-9][0-9]*)/([1-9][0-9]*)")
+
+
 def main(argv):
-    # `--public-only` can stand anywhere among the arguments. The first other argument is the mode.
-    public_only = "--public-only" in argv
-    argv = [arg for arg in argv if arg != "--public-only"]
+    # `--public-only`, `--demonstrate` and `--leg K/N` can stand anywhere among the arguments. The
+    # first other argument is the mode.
+    public_only, demonstrate = "--public-only" in argv, "--demonstrate" in argv
+    argv = [arg for arg in argv if arg not in ("--public-only", "--demonstrate")]
+    leg = None
+    if "--leg" in argv:
+        at = argv.index("--leg")
+        found = LEG.fullmatch(argv[at + 1]) if at + 1 < len(argv) else None
+        if found is None or int(found.group(1)) >= int(found.group(2)):
+            die("--leg takes K/N, a leg K from 0 to N - 1 of N legs, in decimal digits")
+        leg = int(found.group(1)), int(found.group(2))
+        del argv[at:at + 2]
+        if "--leg" in argv:
+            die("--leg can be given once")
     if not argv:
         die("no mode given. Use --commits BASE HEAD, --files FILE..., --self-test, or "
-            "--pull-request REPO HEAD NUMBER... --verdict FILE, each with or without --public-only")
+            "--pull-request REPO HEAD NUMBER... [--demonstrate] --verdict FILE, each with or "
+            "without --public-only")
     mode, args = argv[0], argv[1:]
     if mode not in ("--self-test", "--commits", "--files", "--pull-request"):
         die("unknown mode %r" % mode)
+    if demonstrate and mode != "--pull-request":
+        die("only --pull-request takes --demonstrate: %s scans no pull request" % mode)
+    if leg is not None and mode != "--commits":
+        die("only --commits takes --leg: %s is not split into legs" % mode)
     if mode == "--self-test" and args:
         die("--self-test takes no other argument; it scans nothing")
     if mode == "--commits" and len(args) != 2:
@@ -1235,24 +1338,32 @@ def main(argv):
             "more, and then --verdict FILE")
     if public_only:
         print("HELD CONTENT: this run covers the patterns of detectors.tsv only (--public-only). "
-              "The private table runs in .github/workflows/held-content-private.yml.")
+              "The private table runs in a workflow that no release carries, and its output is not "
+              "public.")
 
     if mode == "--pull-request":
         numbers = list(dict.fromkeys(int(n) for n in args[2:-2]))
-        return scan_pull_requests(args[0], args[1], numbers, args[-1], public_only)
+        return scan_pull_requests(args[0], args[1], numbers, args[-1], public_only, demonstrate)
     detectors = checked_detectors(public_only)
 
     if mode == "--self-test":
         print("HELD CONTENT: nothing was scanned (--self-test).")
         return 0
     if mode == "--commits":
-        records = records_for_commits(args[0], args[1])
+        # git gives the records as the scan reads them.  A read that stops the scan closes their
+        # one `git cat-file --batch` in the generator's `finally`, and the `with` closes it when the
+        # scan is left in any other way.  HEAD is named after the last read, so `git log` runs
+        # first, and a HEAD that is no commit stops there.
+        with contextlib.closing(records_for_commits(args[0], args[1], leg)) as records:
+            scanned = scan(records, detectors, HIT_LINES)
         head = git("rev-parse", "--verify", args[1] + "^{commit}").decode("ascii").strip()
         what = "the commits up to head %s" % head
+        if leg is not None:
+            what = "leg %d/%d of %s" % (leg[0], leg[1], what)
     else:
-        records = records_for_files(args)
+        scanned = scan(records_for_files(args), detectors, HIT_LINES)
         what = "%d file(s)" % len(args)
-    return report(scan(records, detectors), records, what, files=mode == "--files")
+    return report(scanned, what, files=mode == "--files")
 
 
 if __name__ == "__main__":

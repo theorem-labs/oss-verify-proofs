@@ -1,11 +1,15 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma band_arith, which no proof uses, is taken out; comments are brought up
+   to date. *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Lib Require Import PropExec MState ITree Nodes Decode.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import Prelim Monad MSafe STree Malloc Prog KInv KStep KLink KEv Relim StepB Gap NFKern LB_Kernel.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import Prelim Monad MSafe.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import Malloc Prog KInv KStep KLink KEv Relim StepB Gap NFKern LB_Kernel.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Malloc Require Import ProgDeps.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
@@ -72,9 +76,9 @@ Proof.
 Qed.
 
 
-(* at vm_reserved also holds the vDSO pair (at most 2
+(* vm_reserved also holds the vDSO pair (at most 2
    entries, 0x14000 bytes; KLink kl_resv), so the reserved bound is 2^30 + 0x14000; and the run mmap base, which no
-   step changes (vm_only), is at least mmap_base_min: the window premise of the NULL-hint grants (NFKern, option 4)
+   step changes (vm_only), is at least mmap_base_min: the window premise of the NULL-hint grants (NFKern)
    reads it through mmap_top. *)
 Definition LNstat (h : VmMaps) : Prop :=
   bv_unsigned (vm_start_brk h) + 2^34 + 8 * PGSZ <= FLOOR
@@ -93,7 +97,7 @@ Lemma LN_frame L L' mo mo' :
   vm_maps (m_vmmaps mo') = vm_maps (m_vmmaps mo) -> vm_start_brk (m_vmmaps mo') = vm_start_brk (m_vmmaps mo) ->
   vm_limit (m_vmmaps mo') = vm_limit (m_vmmaps mo) -> vm_reserved (m_vmmaps mo') = vm_reserved (m_vmmaps mo) ->
   lcnt L' = lcnt L -> ld_brkreg L' = ld_brkreg L ->
-  vm_mmap_base (m_vmmaps mo') = vm_mmap_base (m_vmmaps mo) -> (* + (APPENDED) *)
+  vm_mmap_base (m_vmmaps mo') = vm_mmap_base (m_vmmaps mo) ->
   LN L' mo'.
 Proof.
   intros (C & (S1 & S2 & S3 & S4) & B) E1 E2 E3 E4 E5 E6 E7. split; [|split].
@@ -139,8 +143,8 @@ Proof.
       pose proof (HBR b l Hreg) as Eb. unfold BB in HBB. rewrite Hph, Hreg in HBB.
       unfold PGSZ in *. repeat split; try reflexivity; lia. }
   destruct PH as (Ebrk & Hp0 & Hreq & HreqF & NZ & LC & BRd).
-  (* a worker TRIAL sem727: KEv brk_model_next_grown (the donor port) needs both break endpoints
-     page-aligned; the two alignment facts, derived as Spec/LB_Kernel li_brk_grow derives them. *)
+  (* KEv brk_model_next_grown needs both break endpoints page-aligned; the two alignment facts, derived as Spec/LB_Kernel
+   li_brk_grow derives them. *)
   assert (HAL : bv_unsigned (vm_brk h) mod 4096 = 0 /\ req mod 4096 = 0).
   { destruct Hpre as [(cur & Hph & Hr)|(b & l & Hph & Hreg & Hr)]; rewrite Hph in P.
     - destruct P as (Ecur & Ebrk' & _ & _). split.
@@ -299,8 +303,8 @@ Proof.
   assert (Hlen3 : 0 < len < 2^64 /\ mmap_len len = mmap_len l0).
   { destruct Hlen as [-> | ->]; [split; [lia| reflexivity]| split; [lia| exact Hnn]]. }
   destruct Hlen3 as [Hlen1 Hlen2].
-  pose proof (nstep_munmap_exact a len l0 mo rsp mo' evs A2 ltac:(unfold PGSZ in A3; exact A3) ltac:(lia) ltac:(lia) Hlen1 Hlen2 (kl_wf _ _ _ HK) A5 Hst) as Emaps. (* + kl_wf (LB_Kernel vmwf form) *)
-  (* nstep_dec_munmap (Lib/Decode, LPS ) asks the other entries to be positive
+  pose proof (nstep_munmap_exact a len l0 mo rsp mo' evs A2 ltac:(unfold PGSZ in A3; exact A3) ltac:(lia) ltac:(lia) Hlen1 Hlen2 (kl_wf _ _ _ HK) A5 Hst) as Emaps. (* kl_wf gives the premise vmwf of LB_Kernel *)
+  (* nstep_dec_munmap (Lib/Decode) asks the other entries to be positive
      and apart from the unmapped one; from kl_wf, exactly as Spec/KEv discharges it. *)
   destruct (nstep_dec_munmap a len mo rsp mo' evs ltac:(lia) ltac:(lia) ltac:(lia)
               ltac:(intros q Hq9 Hqne;
@@ -387,13 +391,11 @@ Qed.
 Definition NMAX : Z := 2^17.
 Definition RMAX : Z := 2^29.
 
-Lemma band_arith : (NMAX + 1) * (RMAX + 4095) + 2^35 <= CEIL - FLOOR.
-Proof. rewrite CEIL_val, FLOOR_val. unfold NMAX, RMAX. cbn. lia. Qed.
 (* the band count with the vDSO pair's 2 (N_band_le). *)
 Lemma band_arith2 : (NMAX + 2 + 1) * (RMAX + 4095) + 2^35 <= CEIL - FLOOR.
 Proof. rewrite CEIL_val, FLOOR_val. unfold NMAX, RMAX. cbn. lia. Qed.
 
-(* + 2. At vm_reserved = R0 ++ rx (KLink kl_resv): the
+(* The bound has + 2 because vm_reserved = R0 ++ rx (KLink kl_resv): the
    image part R0 ends below start_brk, so out of the band, but the vDSO pair rx (at most 2 entries) sits under
    min (mmap_base, alloc_top) and can be inside it. LB_Embed takes the 2 into its N (band_arith2). *)
 Lemma N_band_le L pbrk mo : KL L pbrk mo -> LN L mo ->

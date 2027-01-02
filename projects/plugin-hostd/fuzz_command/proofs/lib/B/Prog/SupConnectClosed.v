@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10: the closing pattern of a Theorem Labs lane's PASS4-REFIT.md section F for the B sup_broadcast
+(* Modified by Theorem Labs, 2026-10: the closing pattern of a Theorem Labs lane's working note, not in this delivery, section F for the B sup_broadcast
    walk (lib/B/Prog/sup_broadcast.v, tsup_broadcast_spec_holds), as lib/A/Prog/SupRemoveAllRefitClosed.v does on A:
    the per-binary hypotheses the walk names discharged at the pinned image of fuzz_command.asan-ubsan
    (lib/B/Prog/CmdImg.v's instance PB_cmd, whose segments are tfibsegs, and the sink head YE2k.tfib_sink_head): LAWS is
@@ -9,7 +9,8 @@
    cmd_val_objs_PB (lib/B/Prog/CmdRecRest.v, CmdRecImg.v). What remains is the callees' contracts at every FP state
    (record, arg_line, answer), HB and MTL. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/B/Prog/sup_broadcast_closed.v, with its module names changed; 10 of its 39 lines of code are new or changed and 15 lines of the source are left out. *)
-(* The closing pattern of a Theorem Labs lane's PASS4-REFIT.md section F for sup_connect's walk on fuzz_command.asan-ubsan
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* The closing pattern of a Theorem Labs lane's working note, not in this delivery, section F for sup_connect's walk on fuzz_command.asan-ubsan
    (lib/B/Prog/sup_connect.v, tsup_connect_spec_holds), the B twin of A's SupRemoveAllRefitClosed.v: the per-binary
    record hypotheses the walk names are discharged at the pinned image (lib/B/Prog/CmdImg.v's instance PB_cmd, whose
    segments are tfibsegs, and the sink head YE2k.tfib_sink_head): LAWS is the core's AR_laws_ok, SIGP is
@@ -25,7 +26,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG0v
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YI16 YC5d YG0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m YB1v YB13.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require YE2k.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdSyms CmdList CmdPa CmdImg CmdBase CmdObj.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdImg A.Prog.CmdBase B.Prog.CmdObj.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdPaLib CmdRecFacts.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require CmdRecBase CmdRecImg CmdRecRest.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require record_c arg_s_c arg_line_c answer_c sup_connect_c.
@@ -41,7 +42,7 @@ Section closed. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 #[local] Notation SEGS := (@pa_segs _ cmd_listing PB_cmd).
 Variable B : asyms.
 Variable MT : YC5d.ameter_ops.
-(* the allocator record and the meter's laws (a Theorem Labs lane's RULING-STMT.md section 1) *)
+(* the allocator record and the meter's laws (a Theorem Labs lane's working note, not in this delivery, section 1) *)
 Hypothesis HB : CmdBSyms B.
 Hypothesis MTL : YC5d.ameter_laws MT.
 Theorem tsup_connect_closed

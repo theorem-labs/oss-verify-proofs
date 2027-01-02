@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the faster lia of WalkLia.v is loaded; `Proof using` keeps the variables of the
+   statement of fl_seg_d2 and fl_seg_de and fl_de_station. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import base decidable list.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Run.
@@ -10,6 +12,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.L
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.CkP Require Import RegsFull BridgeKit.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Plain Require Import PImg FlKit FlSeg1.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Plain Require Import RunDraw.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import WalkLia.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
@@ -84,7 +87,7 @@ Lemma fl_seg_d2 : forall (Q : machine_state -> Prop) (n cp cl b lo : Z) (c012 : 
   evt psegs Q (MS (mkR x1 (Z_to_bv 64 (usp + -208)) x3 x4 x5 x6 x7 (Z_to_bv 64 (usp + -40)) (Z_to_bv 64 cp) (Z_to_bv 64 0) x11 x12 x13 x14 x15 x16 x17
                        (Z_to_bv 64 n) x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
                   F (Z_to_bv 64 0x15ec4) fc None M (seg_rom psegs)).
-Proof.
+Proof using USP.
   intros Q n cp cl b lo c012 M F fc x1 x3 x4 x5 x6 x7 x11 x12 x13 x14 x15 x16 x17 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31
          LO LO0 NR CP CPL CL4 BR ST MI BC HK.
   change (2^20) with 1048576 in NR.
@@ -130,7 +133,7 @@ Lemma fl_seg_de : forall (Q : machine_state -> Prop) (cp s pb st rc2 lo : Z) (M 
   evt psegs Q (MS (mkR x1 (Z_to_bv 64 (usp + -208)) x3 x4 x5 x6 x7 (Z_to_bv 64 (usp + -40)) (Z_to_bv 64 cp) (Z_to_bv 64 rc2) x11 x12 x13 x14 x15 x16 x17
                        x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
                   F (Z_to_bv 64 0x15ee8) fc None M (seg_rom psegs)).
-Proof.
+Proof using USP USP16.
   intros Q cp s pb st rc2 lo M F fc x1 x3 x4 x5 x6 x7 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31
          LO LO0 CP S0 SHI PB ST2 RC ST MI R1 R2 R3 R4 R5 R6 R7 HK.
   change (2^64) with 18446744073709551616 in CP, PB.
@@ -182,7 +185,7 @@ Lemma fl_de_station : forall (pc0 pc1 : Z) (off : Z),
   evt psegs Q (MS (mkR x1 (Z_to_bv 64 (usp + -240)) x3 x4 x5 x6 x7 x8 (Z_to_bv 64 (usp + -200)) x10 x11 x12 x13 x14 x15 x16 x17
                        x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
                   F (Z_to_bv 64 pc0) fc None M (seg_rom psegs)).
-Proof.
+Proof using USP USP16.
   intros pc0 pc1 off HPC -> Q M F fc s blk x1 x3 x4 x5 x6 x7 x8 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31
          S0 SHI BR R1 R2 R3 R4 HK.
   change (2^64) with 18446744073709551616 in BR.

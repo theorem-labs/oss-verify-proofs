@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: the ajournal image clause is keyed on the journal footprint (~ inFP FP a) instead of a per-unit exemption, ported by path from omx-clap-core/fuzz_manifest at a working branch; off_img cites Reusable/YImgTop.v (IMG_LO / IMG_TOP), fuzz_state's own image bounds; awr_byte gains a write case, ported by path from omx-clap-core/fuzz_manifest at a working branch: an image byte in FP that is not an owned static (the donor's four cases are now awr_byte0, which awr_byte_present and aj_intrin_at keep), so awr_byte and awr_ok take segs and B, and awr_byte_cases and ajournal_after_write carry the image case; awr_byte and awr_ok also take fr0, the frames of the journal's entry state, and awr_byte gains a case for an FP byte of one of those frames, which awr_byte_cases and ajournal_after_write carry too. *)
 (* Modified by Theorem Labs, 2026-10: the malloc/free journal lemmas (aj_free_at, aj_free_at_io, aj_free_null_at, aj_free_null_at_io, aj_malloc_at, aj_malloc_at_io, aj_malloc_at04, aj_malloc_at04_io, aj_malloc, aj_free) no longer take In (call_trace0 ...) (as_universe B); the model laws get the trace length (call_trace_len) and the contracts the event bound. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the model's four new process-state fields); with libreac/fuzz_boxreg's repair of its copy of this file (its proofs/lib/Reusable/YCbq.v). *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From Stdlib Require Import FunctionalExtensionality.
@@ -530,6 +532,8 @@ pose proof Hr as Hr'. unfold in_zr, frame_rng in Hr'; cbn [fst snd] in Hr'. spli
 right; right; right; right. split; [exact Hfp|]. exists cid, pos. split; [exact Hin|].
 split; [exact (in_app_addr _ _ _ (conj Hh1 Hh2) Hr') | exact Hr].
 Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma ajournal_after_write : forall STK sp0 FP ly S W mem md own lyc Sc Wc memc mdc k memc' mdc' (Wr : Z -> Prop) S' own2,
 ajournal STK sp0 FP ly S W mem md own lyc Sc Wc memc mdc k ->
 (forall a, 0 <= a < 2 ^ 64 -> ~ Wr a -> aview segs (w_H Wc) memc' a = aview segs (w_H Wc) memc a) ->
@@ -894,6 +898,8 @@ Proof.
 intros X Y f g l x. induction l as [|y l IH]; intros E Hin; [destruct Hin|].
 cbn in E. injection E as E1 E2. destruct Hin as [<-|Hin]; [exact E1 | exact (IH E2 Hin)].
 Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma call_effect_journal : forall stk lyc Sc W regs memc mdc ly2 S2 W2 mem2 md2 (Eb : Z -> Prop) FP1 nf k1,
 AR segs B ly2 S2 W2 mem2 md2 -> layout_le (length (st_secs Sc)) lyc ly2 -> wle W W2 -> same_io mdc md2 ->
 (forall a, 0 <= a < 2 ^ 64 -> ~ aowned B lyc Sc a -> ~ aowned B ly2 S2 a -> ~ ascratch B stk regs a -> ~ Eb a ->

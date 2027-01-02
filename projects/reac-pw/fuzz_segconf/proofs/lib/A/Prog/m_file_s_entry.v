@@ -13,6 +13,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/check_reply_s1.v, with its module paths, module names and numbers changed; 492 of its 627 lines of code are new or changed and 392 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/mf_entry_1.v, with its module paths and module names changed; 23 of its 60 lines of code are new or changed and 590 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the Print Assumptions sentence is taken out. *)
 (* S_MF_ENTRY (lib/A/Prog/m_file_m.v): the first segment of m_file's walk on fuzz_segconf.asan (image A, m_file at
    0x85ebc), from the entry to the line-loop head 0x860d0 (MF_HEAD) or, for an empty text, to the release 0x86e70
    (MF_EXIT). 141 instructions: the prologue and the realignment of sp to 32 (s1); the use-after-return option
@@ -89,4 +90,3 @@ Qed.
 End i.
 End h.
 End g.
-Print Assumptions s_mf_entry.

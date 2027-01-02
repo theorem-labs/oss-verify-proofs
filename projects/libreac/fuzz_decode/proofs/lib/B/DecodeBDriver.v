@@ -40,12 +40,12 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.libreac.fuzz_decode.images Require Import AsanUbsan.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YK11 YK15 YK18 YK0c YK0e.
-From OSSVerify.Proofs.libreac.fuzz_decode.lib.B Require Import YK09 YA0c YA0e YA01 YA02.
+From OSSVerify.Proofs.libreac.fuzz_decode.lib Require Import Reusable.YK09 B.YA0c B.YA0e B.YA01 B.YA02.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.B Require Import YB12 YB1h YB01 YB1n.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import
 YG0f YG00 YG01 YG0n YG0d YG0q YK04 YA0i YA0n YI16.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YE00.
-From OSSVerify.Proofs.libreac.fuzz_decode.lib.B Require Import YE01 YCfn.
+From OSSVerify.Proofs.libreac.fuzz_decode.lib Require Import Reusable.YE01 B.YCfn.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YO05 YO09 YO06 YO01.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.A Require Import DecodeShape.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.B Require Import DecodeTFIB.

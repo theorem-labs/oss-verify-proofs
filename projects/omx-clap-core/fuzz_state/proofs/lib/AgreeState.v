@@ -2,15 +2,15 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.omx_clap_core.fuzz_state Require Statements.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import
-  YK11 YM05 YO0d YO0f YO09 YP09 YH00 YH02 YI06 YI14 YI16 YI5b YI5c YL01 YL0g YL0i YL0k YL0s.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import
-  ZTraceSpec ZAllocator Contract FrameAPI AllocSlots AllocRoom AgreeShape AgreeFrame.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require FrameProof SlotTopG.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK11 YM05 YO0d YO0f YO09 YP09 YH00 YH02 YI06
+  YI14 YI16 YI5b YI5c YL01 YL0g YL0i YL0k YL0s.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import ZTraceSpec ZAllocator Contract FrameAPI AllocSlots
+  AllocRoom AgreeShape AgreeFrame.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require FrameProof SlotTopG SlotAgree.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import Ledger GIInit LLVMFuzzerTestOneInput_c
   StatementHalts AG.StatementHaltsAg AG.LinkAg.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require FrameProof SlotTopG ZAllocator AllocCf ReallocCf
-  AgreeZlib FrameAPI SlotAgree.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require FrameProof SlotTopG ZAllocator AllocCf ReallocCf AgreeZlib
+  FrameAPI.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require YH02 YI5b YI5c YL0s.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Ledger GIInit StatementHalts.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.CF Require SlotCG.
@@ -53,7 +53,7 @@ Proof.
 Qed.
 
 Lemma state_ubsan_slot : forall (rc : RunCeil) (fx : FPState) (j : nat), (j < 4)%nat ->
-  @U.SlotAgree.lib_contract_cg fx rc (ag_shape checksum_shape) U.Reusable.YH02.src0_msyms (@U.ZAllocator.zlib_API rc)
+  @SlotAgree.lib_contract_cg fx rc (ag_shape checksum_shape) U.Reusable.YH02.src0_msyms (@U.ZAllocator.zlib_API rc)
     U.Reusable.YI5b.src0_sink_head U.Reusable.YI5c.src0_sink
     U.Prog.GIInit.omx_G U.FrameAPI.frame_RELRO (U.Prog.Ledger.omx_GI U.Reusable.YH02.src0_msyms) j
     U.FrameAPI.ENTRY U.Reusable.YL0s.RA_LIB U.Reusable.YL0s.EMPTY U.FrameAPI.SLOT_STACK.

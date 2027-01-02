@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/A4.v, with its module paths, module names, addresses and numbers changed; 2252 of its 2377 lines of code are new or changed and 886 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/R10A.v, with its numbers changed; 2171 of its 2324 lines of code are new or changed and 2224 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/R10.v -- GLUE for stage seg_R10 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput (lib/A/ACtl.v,
    piece W2, the round trip's turn b).  Written by a Theorem Labs lane (a Theorem Labs lane's stage lane), single writer.
    rule 24: no function proved (stage glue of a walk; At (2026-10-31), no released proof of this unit's LLVMFuzzerTestOneInput outside this unit).
@@ -69,7 +70,7 @@ Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YM05 OSSVerify.Proofs.li
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YE01 OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK0s.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YI00 OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YI04.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YG0v OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.APostBase.
-Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.ExecF OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.MState.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Regs6ss OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Mem.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Frame OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Step.
@@ -82,7 +83,7 @@ Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ACtlCutP OSSVerify.Proofs.libre
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ACfn OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.AF0m.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.MemNorm OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.MemNormTr.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ProgBridge.
-Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.rng_asan OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.ImgBounds.
+Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.rng_asan OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog.ImgBounds.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.CtrlBase OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.CtrlCallerJ.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.CtrlImg OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.CtrlList.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.CtrlPa OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.PaTable.
@@ -116,10 +117,10 @@ Lemma r10_ixn0 : forall b : nat, A.ACtlCutP.ixn 0 [Z.of_nat b] = b.
 Proof. intros b. exact (Nat2Z.id b). Qed.
 
 (* No segment of the image reaches IMG_HI. *)
-Lemma r10_seg_none : forall a, A.Prog.ImgBounds.IMG_HI <= a -> find_segment A.Img0.rsegs a 1 = None.
+Lemma r10_seg_none : forall a, B.Prog.ImgBounds.IMG_HI <= a -> find_segment A.Img0.rsegs a 1 = None.
 Proof.
   intros a Ha. destruct (find_segment A.Img0.rsegs a 1) as [s|] eqn:E; [|reflexivity].
-  exfalso. destruct (A.MemNormTr.find_segment_end_below A.Img0.rsegs A.Prog.ImgBounds.IMG_HI a 1 s
+  exfalso. destruct (A.MemNormTr.find_segment_end_below A.Img0.rsegs B.Prog.ImgBounds.IMG_HI a 1 s
                        A.MemNormTr.rsegs_below_img E ltac:(lia)) as [L|L]; lia.
 Qed.
 
@@ -134,7 +135,7 @@ Qed.
 
 (* Above the image a writable view is a present byte. *)
 Lemma r10_wv_some : forall (m : word -> option byte) (a : word),
-  A.Prog.ImgBounds.IMG_HI <= bv_unsigned a -> wview A.Img0.rsegs m a <> None -> m a <> None.
+  B.Prog.ImgBounds.IMG_HI <= bv_unsigned a -> wview A.Img0.rsegs m a <> None -> m a <> None.
 Proof.
   intros m a Ha H Hm. apply H. unfold wview. rewrite Hm, (r10_seg_none _ Ha). reflexivity.
 Qed.
@@ -158,9 +159,9 @@ Qed.
    call's view premises from them. *)
 Definition r10_off (x : Z) : Prop := 0 <= x < 2 ^ 64 /\ find_segment A.Img0.rsegs x 1 = None.
 
-Lemma r10_off_hi : forall x, A.Prog.ImgBounds.IMG_HI <= x < 2 ^ 64 -> r10_off x.
+Lemma r10_off_hi : forall x, B.Prog.ImgBounds.IMG_HI <= x < 2 ^ 64 -> r10_off x.
 Proof.
-  intros x Hx. split; [unfold A.Prog.ImgBounds.IMG_HI in Hx; lia|]. exact (r10_seg_none x ltac:(lia)).
+  intros x Hx. split; [unfold B.Prog.ImgBounds.IMG_HI in Hx; lia|]. exact (r10_seg_none x ltac:(lia)).
 Qed.
 
 Lemma r10_off_img : forall x, 0 <= x < 2 ^ 64 -> ~ lib.Reusable.YG0d.in_img segs x -> r10_off x.
@@ -239,7 +240,7 @@ Proof.
   split; [exact Hap|]. exists b. split; [|exact Hok].
   apply (r10_carry_byte H H' m m' _ b); [| exact Hh | exact Hb | exact Hv].
   apply r10_off_hi.
-  unfold A.AsanRT.shadow_addr, A.AsanRT.ASAN_K, A.Prog.ImgBounds.IMG_HI. unfold A.AsanRT.APPMEM_END in H2.
+  unfold A.AsanRT.shadow_addr, A.AsanRT.ASAN_K, B.Prog.ImgBounds.IMG_HI. unfold A.AsanRT.APPMEM_END in H2.
   pose proof (Z.div_pos (p + i) 8 ltac:(lia) ltac:(lia)).
   pose proof (Z.div_le_mono (p + i) (2 ^ 64) 8 ltac:(lia) ltac:(lia)). lia.
 Qed.
@@ -429,7 +430,7 @@ Proof.
     by (unfold A.AsanRT.in_shadow, A.AsanRT.LOWMEM_END, A.AsanRT.LOWSHADOW_END, A.AsanRT.HIGHSHADOW_BEG,
           A.AsanRT.HIGHMEM_BEG in Ha; lia).
   assert (Hu : bv_unsigned (lib.Lib.Mem.wa a) = a) by (apply lib.Lib.Mem.wa_unsigned; lia).
-  exact (r10_wv_some m' (lib.Lib.Mem.wa a) ltac:(rewrite Hu; unfold A.Prog.ImgBounds.IMG_HI; lia) (WM _ Hv)).
+  exact (r10_wv_some m' (lib.Lib.Mem.wa a) ltac:(rewrite Hu; unfold B.Prog.ImgBounds.IMG_HI; lia) (WM _ Hv)).
 Qed.
 
 (* ctl_rt_C across a write window inside the frame shadow (the arms' own metadata stores): asan_cells by
@@ -614,7 +615,7 @@ Proof.
     by (unfold A.AsanRT.shadow_addr, A.AsanRT.ASAN_K, lib.Reusable.YG0v.shadow_of_addr,
           lib.Reusable.YG0f.SHADOW_OFF; Z.div_mod_to_equations; lia).
   assert (Ho : r10_off (A.AsanRT.shadow_addr (p + i))).
-  { apply r10_off_hi. unfold A.AsanRT.shadow_addr, A.AsanRT.ASAN_K, A.Prog.ImgBounds.IMG_HI.
+  { apply r10_off_hi. unfold A.AsanRT.shadow_addr, A.AsanRT.ASAN_K, B.Prog.ImgBounds.IMG_HI.
     unfold A.AsanRT.APPMEM_END in HpE. Z.div_mod_to_equations. lia. }
   destruct (r10_rd_of_view H m _ _ Ho Hv) as (_ & b & _ & Hb & Hrd).
   exists b. split; [exact Hrd|]. unfold A.AsanRT.shadow_ok.
@@ -908,7 +909,7 @@ Proof.
     destruct (lib.Reusable.YA0n.w_H W3 x); [exact Hx|].
     destruct (Z_le_gt_dec (A.ACtlCutP.Sfr fr + lo) (bv_unsigned x));
       [destruct (Z_lt_ge_dec (bv_unsigned x) (A.ACtlCutP.Sfr fr + hi))|].
-    + apply r10_wv_some; [unfold A.Prog.ImgBounds.IMG_HI; lia|]. apply WM.
+    + apply r10_wv_some; [unfold B.Prog.ImgBounds.IMG_HI; lia|]. apply WM.
       unfold wview. destruct (mem3 x); [discriminate | exfalso; apply Hx; reflexivity].
     + rewrite MU; [exact Hx|]. cbn [lib.Lib.Frame.outside]. split; [lia | exact I].
     + rewrite MU; [exact Hx|]. cbn [lib.Lib.Frame.outside]. split; [lia | exact I].
@@ -1513,7 +1514,7 @@ Proof.
       assert (Hsh : forall j v (c : byte), 0 <= j < 512 -> lib.Lib.Mem.bytes_at A.Img0.rsegs m1 (Sh + j) [c] ->
                  bv_unsigned c = v -> lib.Reusable.YG0n.aview segs (lib.Reusable.YA0n.w_H W3) m1 (Sh + j) = Some v).
       { intros j v c Hj Hb Hv. rewrite <- Hv. apply r10_view_of.
-        - apply r10_off_hi. unfold A.Prog.ImgBounds.IMG_HI. lia.
+        - apply r10_off_hi. unfold B.Prog.ImgBounds.IMG_HI. lia.
         - replace (Sh + j) with (lib.Reusable.YG0f.shadow_addr fr + j)
             by (unfold Sh, A.ACtlCutP.Sfr, A.AsanRT.shadow_addr, A.AsanRT.ASAN_K, lib.Reusable.YG0f.shadow_addr,
                   lib.Reusable.YG0f.SHADOW_OFF; lia).
@@ -1614,7 +1615,7 @@ Proof.
     exact (proj2 (lib.Reusable.YG0d.al_client_img _ _ LAWS ly3 S3 W3 m1 md2 x HAR2 (or_intror (or_introl Hci)))). }
   assert (CSk : forall x, sp <= x < A.ACtlCut.c_sp cx ->
                   r10_cp (lib.Reusable.YA0n.w_H W3) (lib.Reusable.YA0n.w_H W2) m1 mem2 x).
-  { intros x Hx. split; [apply r10_off_hi; unfold A.Prog.ImgBounds.IMG_HI; lia|].
+  { intros x Hx. split; [apply r10_off_hi; unfold B.Prog.ImgBounds.IMG_HI; lia|].
     split; [exact (proj1 (r10_stk_vis cx ly3 S3 W3 m1 md2 k HJ2 x ltac:(unfold A.ACfn.LLVMF_STK; lia)))|].
     apply KS; [lia | rewrite Hsp2; unfold A.Prog.C_reac_ctrl_identity_reply.TREPLY_STK,
                       A.Prog.C_reac_ctrl_parse.REAC_CTRL_PARSE_STK; lia |].
@@ -1630,7 +1631,7 @@ Proof.
           lib.Reusable.YG0f.SHADOW_OFF; lia).
   assert (CSh : forall x, Sh <= x < Sh + 392 ->
                   r10_cp (lib.Reusable.YA0n.w_H W3) (lib.Reusable.YA0n.w_H W2) m1 mem2 x).
-  { intros x Hx. split; [apply r10_off_hi; unfold A.Prog.ImgBounds.IMG_HI; lia|].
+  { intros x Hx. split; [apply r10_off_hi; unfold B.Prog.ImgBounds.IMG_HI; lia|].
     pose proof (Hfsp (x - Sh) ltac:(lia)) as ((Hh & _) & _). rewrite ESh in Hh.
     replace (Sh + (x - Sh)) with x in Hh by lia. split; [exact Hh|].
     apply (KF 6 (A.ACtlCut.c_fpos cx) x Hinf).
@@ -1831,15 +1832,15 @@ Ltac r10b56_hide H := let T := type of H in change (A.Prog.Seg.R10B.r10b_box T) 
 
 (* Above the image a byte the core's view reads is a visible byte (mbyte falls back to the segments only). *)
 Lemma r10b56_aview_vis : forall (H : word -> bool) (m : word -> option byte) a,
-  A.Prog.ImgBounds.IMG_HI <= a < 2 ^ 64 -> lib.Reusable.YG0n.aview segs H m a <> None ->
+  B.Prog.ImgBounds.IMG_HI <= a < 2 ^ 64 -> lib.Reusable.YG0n.aview segs H m a <> None ->
   H (Z_to_bv 64 a) = false.
 Proof.
   intros H m a Ha Hv. destruct (H (Z_to_bv 64 a)) eqn:E; [|reflexivity]. exfalso. apply Hv.
-  unfold A.Prog.ImgBounds.IMG_HI in Ha.
+  unfold B.Prog.ImgBounds.IMG_HI in Ha.
   assert (Hu : bv_unsigned (Z_to_bv 64 a) = a) by exact (lib.Lib.Mem.wa_unsigned a ltac:(lia)).
   assert (Hr : lib.Reusable.YK11.seg_rom segs (Z_to_bv 64 a) = None).
   { apply (A.MemNorm.seg_rom_unmapped A.Img0.rsegs (Z_to_bv 64 a)). rewrite Hu.
-    apply r10_seg_none. unfold A.Prog.ImgBounds.IMG_HI. lia. }
+    apply r10_seg_none. unfold B.Prog.ImgBounds.IMG_HI. lia. }
   unfold lib.Reusable.YG0n.aview, lib.Reusable.YP09.mbyte, lib.Reusable.YK04.mrestrict. rewrite E.
   change (option_map (fun b : byte => bv_unsigned b) (lib.Reusable.YK11.seg_rom segs (Z_to_bv 64 a)) = None).
   rewrite Hr. reflexivity.
@@ -1875,7 +1876,7 @@ Proof.
   unfold A.ProgBridge.range_visible, A.AsanRT.shadow_addr, A.AsanRT.ASAN_K.
   split; [Z.div_mod_to_equations; lia|]. split; [Z.div_mod_to_equations; lia|].
   intros a Ha. apply (r10b56_aview_vis H m a).
-  - unfold A.Prog.ImgBounds.IMG_HI. Z.div_mod_to_equations. lia.
+  - unfold B.Prog.ImgBounds.IMG_HI. Z.div_mod_to_equations. lia.
   - apply HV. unfold lib.Reusable.YG0f.shadow_addr, lib.Reusable.YG0f.SHADOW_OFF. Z.div_mod_to_equations. lia.
 Qed.
 
@@ -1907,7 +1908,7 @@ Proof.
   unfold A.ProgBridge.range_visible, A.Prog.rng_asan.sh_al8_lo, A.Prog.rng_asan.sh_al8_hi,
     A.AsanRT.shadow_addr, A.AsanRT.ASAN_K.
   split; [Z.div_mod_to_equations; lia|]. split; [Z.div_mod_to_equations; lia|].
-  intros a Ha. apply (r10b56_aview_vis H m a); [unfold A.Prog.ImgBounds.IMG_HI; Z.div_mod_to_equations; lia|].
+  intros a Ha. apply (r10b56_aview_vis H m a); [unfold B.Prog.ImgBounds.IMG_HI; Z.div_mod_to_equations; lia|].
   replace a with (lib.Reusable.YG0v.shadow_of_addr lib.Reusable.YG0f.SHADOW_OFF lo +
                   (a - lib.Reusable.YG0v.shadow_of_addr lib.Reusable.YG0f.SHADOW_OFF lo)) by lia.
   rewrite HZ; [discriminate|].
@@ -1919,10 +1920,10 @@ Qed.
    in_frames case (the owned class-6 frame or its shadow) or its stack case [c_sp - LLVMF_STK, c_sp). *)
 Lemma r10b56_journal : forall cx fr spv k ly3 S3 W3 mem3 md3 (m' : word -> option byte) md',
   journal cx ly3 S3 W3 mem3 md3 k ->
-  fr = lib.Reusable.YG0f.frame_addr ly3 6 (A.ACtlCut.c_fpos cx) -> A.Prog.ImgBounds.IMG_HI <= fr ->
+  fr = lib.Reusable.YG0f.frame_addr ly3 6 (A.ACtlCut.c_fpos cx) -> B.Prog.ImgBounds.IMG_HI <= fr ->
   A.ACtlCut.c_sp cx - 32768 <= spv - A.Prog.reac_ctrl_identity_fragment_c.REAC_CTRL_IDENTITY_FRAGMENT_K ->
   spv <= A.ACtlCut.c_sp cx ->
-  A.Prog.ImgBounds.IMG_HI <= spv - A.Prog.reac_ctrl_identity_fragment_c.REAC_CTRL_IDENTITY_FRAGMENT_K ->
+  B.Prog.ImgBounds.IMG_HI <= spv - A.Prog.reac_ctrl_identity_fragment_c.REAC_CTRL_IDENTITY_FRAGMENT_K ->
   lib.Lib.Frame.munch ((A.ACtlCutP.Sfr fr + 306, A.ACtlCutP.Sfr fr + 313) :: A.Prog.Seg.R10B.r10b_W fr spv)
     mem3 m' ->
   lib.Lib.Frame.wmono A.Img0.rsegs mem3 m' ->
@@ -1932,13 +1933,13 @@ Lemma r10b56_journal : forall cx fr spv k ly3 S3 W3 mem3 md3 (m' : word -> optio
 Proof.
   intros cx fr spv k ly3 S3 W3 mem3 md3 m' md' HJ Efr Hfr Hw1 Hw2 Hw3 MU WM Hhid Hsbm.
   assert (HSh : 2147450880 <= A.ACtlCutP.Sfr fr).
-  { unfold A.ACtlCutP.Sfr, A.AsanRT.shadow_addr, A.AsanRT.ASAN_K. unfold A.Prog.ImgBounds.IMG_HI in Hfr.
+  { unfold A.ACtlCutP.Sfr, A.AsanRT.shadow_addr, A.AsanRT.ASAN_K. unfold B.Prog.ImgBounds.IMG_HI in Hfr.
     pose proof (Z.div_pos fr 8 ltac:(lia) ltac:(lia)). lia. }
   assert (Hlow : forall x, ~ lib.Lib.Frame.outside
                    ((A.ACtlCutP.Sfr fr + 306, A.ACtlCutP.Sfr fr + 313) :: A.Prog.Seg.R10B.r10b_W fr spv) x ->
-                   A.Prog.ImgBounds.IMG_HI <= x).
+                   B.Prog.ImgBounds.IMG_HI <= x).
   { intros x Hx. destruct (A.Prog.Seg.R10B.r10b_notout _ _ _ _ Hx) as [H|H].
-    - unfold A.Prog.ImgBounds.IMG_HI. lia.
+    - unfold B.Prog.ImgBounds.IMG_HI. lia.
     - destruct (A.Prog.Seg.R10B.r10b_W_in fr spv x H) as [H'|H']; lia. }
   eapply (lib.Reusable.YCbq.ajournal_exec segs B LAWS A.ACtlG.Kit.kit_segs_low)
     with (Wr := fun a => ~ lib.Lib.Frame.outside
@@ -1951,7 +1952,7 @@ Proof.
                          (bv_unsigned x)) as [Ho|Ho]; [exact Ho | exfalso; exact (Hx Ho)].
   - intros x Hx. unfold lib.Reusable.YK04.mrestrict in *.
     destruct (lib.Reusable.YA0n.w_H W3 x); [exact Hx|].
-    destruct (Z_le_gt_dec A.Prog.ImgBounds.IMG_HI (bv_unsigned x)) as [Hge|Hlt].
+    destruct (Z_le_gt_dec B.Prog.ImgBounds.IMG_HI (bv_unsigned x)) as [Hge|Hlt].
     + apply r10_wv_some; [exact Hge|]. apply WM.
       unfold wview. destruct (mem3 x); [discriminate | exfalso; apply Hx; reflexivity].
     + rewrite MU; [exact Hx|].
@@ -2119,7 +2120,7 @@ Proof.
   assert (EK : A.Prog.reac_ctrl_identity_fragment_c.REAC_CTRL_IDENTITY_FRAGMENT_K = 4656) by reflexivity.
   assert (EHM : A.AsanRT.HIGHMEM_BEG = 17594333495296) by reflexivity.
   assert (EAE : A.AsanRT.APPMEM_END = 140737488355328) by reflexivity.
-  assert (EIH : A.Prog.ImgBounds.IMG_HI = 6283264) by reflexivity.
+  assert (EIH : B.Prog.ImgBounds.IMG_HI = 6283264) by reflexivity.
   pose proof lib.Reusable.YCbq.asan_consts as (HAC & _).
   (* the journal's stack window, the entry stack's anchoring and the layout's stack range *)
   pose proof HJ as (_ & Hly & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & Hwin & Hstk & _).
@@ -2128,7 +2129,7 @@ Proof.
   try unfold A.ACfn.LLVMF_STK in Hwin, Hc2.
   (* the frame lies above the image (a Theorem Labs lane's ctl_frame_above_img); its bytes are present and visible *)
   pose proof (A.ProgWorld_Fs.ctl_frame_above_img B ly3 S3 W3 mem3 md3 6 (A.ACtlCut.c_fpos cx) HAR Hinf) as HGT.
-  change (A.Prog.ImgBounds.IMG_HI <= lib.Reusable.YG0f.frame_addr ly3 6 (A.ACtlCut.c_fpos cx)) in HGT.
+  change (B.Prog.ImgBounds.IMG_HI <= lib.Reusable.YG0f.frame_addr ly3 6 (A.ACtlCut.c_fpos cx)) in HGT.
   rewrite <- Efr in HGT.
   assert (Hfr0 : 0 <= fr) by lia.
   assert (Hfr8 : fr mod 8 = 0) by (clear - Hfr32; Z.div_mod_to_equations; lia).

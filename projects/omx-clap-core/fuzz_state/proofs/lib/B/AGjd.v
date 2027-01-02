@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGjd.v (a working branch, file sha256 e6897ec078e0) onto omx-clap-core/fuzz_state's asan-ubsan image (fuzz_state.asan-ubsan, pinned sha256 5ac5ce0954f8; addresses read from its unstripped build b1566a1ca816); module paths changed; its 3 image addresses moved by code-verified function pairs (7 port_addr_check 16f8a030c869 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; slow calls of lia get only the facts that they need. *)
 (* The machine facts of the hit-k seed of the frame-generic Allocate walk (requests of 0..48 bytes), read from the
    view [AGif0cgif.hview] (no allocator model): the k twin of AGiz, over the k hub AGj6 (RZ = 16, NPv = max n 1).
 
@@ -127,7 +129,7 @@ pose proof RZ_num as (RZr & RZ8 & Nlo & NPr & R8r & NPR8 & N8r & NPN8 & FILN).
 pose proof case0_sizes as (_ & RS & R8 & NP & FP & NS & RQ).
 pose proof (primary_geometry n ltac:(zlia) FP) as (G1 & G2 & G3 & G4 & G5). rewrite <- Hcl_class in *.
 pose proof (class_ok cl ltac:(zlia)) as (K1 & K2 & K3 & K4 & K5 & K6).
-rewrite RS, RQ, NS in G2. repeat split; try zlia.
+rewrite RS, RQ, NS in G2. repeat split; try (clear - G5 G4 G3 K4 G2; zlia).
 Qed.
 Lemma vw_Hcl : 1 <= cl <= 31.
 Proof using All. pose proof vw_cl_range. zlia. Qed.
@@ -328,6 +330,8 @@ Local Ltac h_reg_intro := unfold region_ok; cbn [YP09.r_base YP09.r_lo YP09.r_hi
 Local Ltac h_lit_region :=
 h_reg_intro; split; [zlia|]; split; [zlia|]; split; [intros o Ho; zlia|];
 repeat (apply Forall_cons; [apply chunk_lit; [apply cell_lit; vm_compute; reflexivity | cbn; zlia | cbn; zlia] |]); apply Forall_nil.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma REG0K_head_ok : Forall (region_ok tfibsegs E0 m0) (R_soG :: R_scrG :: R_slotG :: firstn 37 TAIL0KG).
 Proof using All.
 pose proof high_facts as (hf1 & hf2 & hf3 & hf4 & hf5 & hf6 & hf7 & hf8 & hf9).
@@ -534,6 +538,8 @@ first [ apply off_img_high; tac
 | apply off_SB; unfold kStoreBlockSize; tac
 | unfold off_img; unfold TFIB_IMG_LO; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; tac ].
 Local Ltac reg_intro := unfold region_ok; cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi YP09.r_chunks base_val].
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma REG0K_ok : Forall (region_ok tfibsegs E0 m0) REG0KG.
 Proof.
 pose proof HV as [HLY HIMG HTSD HCNT HVV HCONST HINST HCACHE HUNW HJUNK HCHUNK HSHADOW].
@@ -580,11 +586,17 @@ apply (chunk_atom _ _ 8 53%nat 0 (j4 mod 2 ^ 64)); [rewrite Z.sub_0_r; apply Z_t
 | pose proof (Z.mod_pos_bound j4 (2 ^ 64)); zlia | apply vw_val_mem_mod8; rewrite Z.add_0_r; exact Hj4 | cbn; pose proof (Z.mod_pos_bound j4 (2 ^ 64)); zlia | cbn; zlia]. }
 apply Forall_cons. {   reg_intro. unfold aP, aCNT. rewrite EaP. unfold w64. rewrite unsigned_lit_small by zlia.
 split; [zlia|]. split; [zlia|]. split.
-{ intros o Ho. apply apresent_writable_off; [off_by ltac:(unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; zlia) |]. destruct (Z.eq_dec o 0) as [->|]; [|destruct (Z.eq_dec o 1) as [->|]; [|destruct (Z.eq_dec o 2) as [->|]; [|replace o with 3 by zlia]]];
-[ eapply mbyte_off_apresent; [off_by ltac:(unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; zlia) | rewrite <- (eq_refl : Pv + Z.of_nat 0 = Pv + 0); exact (CV1 0%nat ltac:(zlia))]
-| eapply mbyte_off_apresent; [off_by ltac:(unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; zlia) | rewrite <- (eq_refl : Pv + Z.of_nat 1 = Pv + 1); exact (CV1 1%nat ltac:(zlia))]
-| eapply mbyte_off_apresent; [off_by ltac:(unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; zlia) | rewrite <- (eq_refl : Pv + Z.of_nat 2 = Pv + 2); exact (CV1 2%nat ltac:(zlia))]
-| eapply mbyte_off_apresent; [off_by ltac:(unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; zlia) | rewrite <- (eq_refl : Pv + Z.of_nat 3 = Pv + 3); exact (CV1 3%nat ltac:(zlia))] ]. }
+{ intros o Ho. apply apresent_writable_off; [off_by ltac:(unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; zlia)
+|]. destruct (Z.eq_dec o 0) as [->|]; [|destruct (Z.eq_dec o 1) as [->|];
+[|destruct (Z.eq_dec o 2) as [->|]; [|replace o with 3 by (clear - Ho n0 n1 n2; zlia)]]];
+[ eapply mbyte_off_apresent; [off_by ltac:(unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; zlia) | rewrite <-
+(eq_refl : Pv + Z.of_nat 0 = Pv + 0); exact (CV1 0%nat ltac:((clear; zlia)))]
+| eapply mbyte_off_apresent; [off_by ltac:(unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; zlia) | rewrite <-
+(eq_refl : Pv + Z.of_nat 1 = Pv + 1); exact (CV1 1%nat ltac:((clear; zlia)))]
+| eapply mbyte_off_apresent; [off_by ltac:(unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; zlia) | rewrite <-
+(eq_refl : Pv + Z.of_nat 2 = Pv + 2); exact (CV1 2%nat ltac:((clear; zlia)))]
+| eapply mbyte_off_apresent; [off_by ltac:(unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; zlia) | rewrite <-
+(eq_refl : Pv + Z.of_nat 3 = Pv + 3); exact (CV1 3%nat ltac:((clear; zlia)))] ]. }
 apply Forall_cons; [|apply Forall_nil].
 apply (chunk_atom _ _ 4 41%nat 0 cnt); [rewrite Z.sub_0_r; reflexivity | zlia | rewrite Z.add_0_r; exact CV1 | cbn; zlia | cbn; zlia]. }
 apply Forall_cons. {   reg_intro. unfold aP, aCSZ. rewrite EaP. unfold w64. rewrite unsigned_lit_small by zlia.

@@ -4,15 +4,16 @@
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN3e.v, with its module paths and addresses changed. *)
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/Reusable/YN3e.v for libdiginet/fuzz_decode; 16 image values moved to fuzz_decode's binaries by symbol and offset (provenance/evidence/k2/k2-values.tsv); module path OSSVerify.Proofs.libdiginet.fuzz_decode.lib. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the start-up port of YP08, YN3e, YN3e_cfw and YH01; the auxv memory facts (26 common pairs, the rseq pairs, AT_NULL) derived from the entry runs before the start-up cut; z_rand's full rseq, argv and envp arguments); internal commit ids in comments replaced by public commits or removed; launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef). *)
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YL02 and 9 other modules in place of removed files with the same code; Reusable.YK0h and 11 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From LinuxProcessSemantics.LinuxProcessSem Require Vdso.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YK11 YK0h YK0i YK14 YK1a YK1b YK15 YK0n YP0n.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP08 YP04 YL02 YN3u.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1a YK1b YK15 YK0n YP0n
+  YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP08 YP04 YL02 YN3u YO0d.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YH00 YH01 YN3h.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YO0d.
 From OSSVerify.libdiginet.fuzz_decode.images Require Import Ubsan.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

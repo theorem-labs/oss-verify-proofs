@@ -1,6 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10-29: the MEMNORM KEEP of the printf sites (lane CwSites, open row of the interface
    a working branch). The loop needs `memnorm tfibsegs mem -> memnorm tfibsegs mem'` across the
    driver's printf call, and no call rule can derive it from a post stated through views (YGcallMxmn.v header), so
@@ -64,8 +68,10 @@ Module MX := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YGcallMxmn.
 
 Section g. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {cp : CfParams}.
 
-(* YGcallMxmn.v:629 memnorm_frame_of, at a state stopped in an ecall (st_ok_ecall, YP0l.v:112, the same nine
-   conjuncts as st_ok): the writev node's frame. The proof is YGcallMxmn's, unchanged. *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
+(* YGcallMxmn.v:1010 memnorm_frame_of, at a state stopped in an ecall (st_ok_ecall, common/Reusable/YP0l.v, the same
+   nine conjuncts as st_ok): the writev node's frame. The proof is YGcallMxmn's, unchanged. *)
 Lemma memnorm_frame_of_ecall : forall (segs : list Segment) (H : word -> bool) E ss (ms : machine_state) (m' : word -> option byte),
 MN.memnorm segs (ms_mem ms) -> st_ok_ecall segs E ss (restrict H ms) -> frame_of E (ss_mem ss) (ms_mem ms) m' ->
 MN.memnorm segs m'.

@@ -1,9 +1,13 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/RT_IImgA_ok.v; relocated to plugin-hostd/fuzz_command.asan by the GXA address relocator (target fuzz_command.asan): module paths changed; 0 address numerals moved (address checker 0767e70e074a, predict mode, fm.asan -> fuzz_command.asan, symbol + offset; the relocator's table for this file); GXA symbol keys kept (0x1029e, 0x103b3, 0x10884, 0x10964, 0x10984, 0x109cc, 0x10b9c, 0x15f04, 0x15f44, 0x17d50, 0x17f40, 0x18704, 0x19534, 0x19668, 0x1973c, 0x1ae04, 0x1ae48, 0x1af98, 0x21334, 0x21738, 0x21920, 0x22e18, 0x34288, 0x35000, 0x7f000200, 0x7f000300, 0x7f000400, 0x7f000700, 0x7f000800). *)
 (* Modified by Theorem Labs, 2026-10: relocated from lib/A/<same path> to fuzz_command.asan-ubsan by the image-B address relocator (the A-to-B address map, keyed by the image maps' symbol names and by code; GXA symbol keys kept), whose check table lists every changed numeral *)
 (* Modified by Theorem Labs, 2026-10: copied from plugin-hostd/fuzz_reply lib/A/RT_IImgA_ok.v;
    the module path prefix is this harness's, the instance is
    RT_IImgA.v's A_img on fuzz_manifest.asan, and the measured addresses in the comments are
    fuzz_manifest's. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* The image facts that lib/CJ/RL/GXA/G_vfprintf_snf_closed.v takes as Context (its lines 29-78),
    proved at RT_IImgA.v's instance A_img on the pinned fuzz_manifest.asan.  Each fact is a
    vm_compute check of code bytes (CodeAtT), of read-only bytes (RoB) or of the symbol map's
@@ -116,9 +120,9 @@ Lemma fr_RL0_0_vsn : ZFact (@sym A_img_vsn 0x22e18 + 8 <= @sym A_img_vsn 0x34288
 Lemma fr_RL0_1_vsn : ZFact (@sym A_img_vsn 0x34288 + 8 <= @sym A_img_vsn 0x35000). Proof. inst. Qed.
 
 (* musl pop_arg and the builtin __extenddftf2 it calls (both called directly in this build, not
-   wrapped): G/G_pop_arg.v:441-446 and GX/G_pop_arg_x.v:33-37 take these image facts.  With them,
-   the released proofs pop_arg_contract_ok (G_pop_arg.v:611), pop_arg_x_contract_ok
-   (G_pop_arg_x.v:74) and extenddftf2_contract_ok (G_pop_arg.v:289) close at A_img: these are GXA's
+   wrapped): G/G_pop_arg.v:443-448 and GX/G_pop_arg_x.v:35-39 take these image facts.  With them,
+   the released proofs pop_arg_contract_ok (G_pop_arg.v:613), pop_arg_x_contract_ok
+   (G_pop_arg_x.v:81) and extenddftf2_contract_ok (G_pop_arg.v:291) close at A_img: these are GXA's
    SPEC_pop_arg / SPEC_pop_arg_x call contracts, DISCHARGED. *)
 Lemma fr_CODE_extenddftf2 : CodeAtT img_segs (sym 0x1af98) (G_extenddftf2.PROGAT_CODE_extenddftf2 A_img). Proof. inst. Qed.
 Lemma fr_RB_extenddftf2 : RelCode (sym 0x1af98) 400. Proof. inst. Qed.

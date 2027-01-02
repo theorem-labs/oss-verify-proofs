@@ -78,7 +78,7 @@ Hypothesis TS : TfibSyms B.
 Hypothesis IOK_ok : forall i, IOK i -> i = A_ALLOCATOR.
 Hypothesis HCF : refill_B3_classfull_cf.
 
-(* The Allocate-site refill walk at cgif (CfInstMiss's non-vacuity row, CfF1's iface_miss_cf_cgif premise). *)
+(* The Allocate-site refill walk at cgif (CfInstMiss's non-vacuity row, a Theorem Labs lane's iface_miss_cf_cgif premise). *)
 Theorem refill_walk_cf_reply : @refill_walk_cf fx rc CfImgA.CfImg_A cp AImg_reply AGImg_reply B IOK.
 Proof.
 exact (@refill_walk_cf_of_spec fx rc CfImgA.CfImg_A cp AImg_reply AGImg_reply B IOK ag_refill_ret_ok_reply

@@ -1,4 +1,5 @@
 (* Modified by Theorem Labs, 2026-10: new file, the definitions, frame lemmas and closing tactics the proofs of operations 5 (wake) and 6 (close) share (a Theorem Labs lane). *)
+(* Modified by Theorem Labs, 2026-12: the clause on the frame is split before its parts are simplified. *)
 (* fuzz_transport.c (FT):1193-1205 on top of WakeOk.v: op_begin (FT:388-394), the model's m_wake / m_close, the
    library's diginet_session_wake / _close (DS:119-158) with io_send and notice inline, the wake code check
    (FT:517-525) and settle(0) (FT:980-991, SettleOk.v). The operations' proofs: WakeOp5.v, WakeOp5T.v, WakeOp6.v;
@@ -326,15 +327,15 @@ Ltac oclose2 HC HK Hz Hw EW :=
 
 (* b8_frames after the wake sent its E2: the frame in flight on both sides is the E2 (no body, ncmds 0) *)
 Ltac frames_e2 Hw EW :=
-  wsame_rw Hw fp_wake_disj; try rewrite EW; wsimpq;
+  wsame_rw Hw fp_wake_disj;
   intros _; exists (@nil byte), 0;
   refine (conj _ (conj _ (conj _ (conj _ (conj _ _)))));
   [ apply Nat.le_0_l
   | vm_compute; reflexivity
   | split; [apply Z.le_refl | vm_compute; reflexivity]
-  | vm_compute; reflexivity
-  | unfold wake_frame; synrefl
-  | unfold wake_frame; synrefl ].
+  | try rewrite EW; wsimpq; vm_compute; reflexivity
+  | try rewrite EW; wsimpq; unfold wake_frame; synrefl
+  | try rewrite EW; wsimpq; unfold wake_frame; synrefl ].
 
 
 

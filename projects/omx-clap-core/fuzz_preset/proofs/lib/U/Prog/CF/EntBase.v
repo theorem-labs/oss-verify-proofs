@@ -1,23 +1,26 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 8 other modules in place of removed files with the same code; Reusable.YK0s and 17 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its Require sentences are grouped by folder. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM05 YL0i YL01 YL0g YI14 YI16.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Contract KindBGlue Img0 FrameAPI.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YM05 YL0i YL01 YL0g YI14 YI16.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import Contract KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Img0 FrameAPI.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Mem Frame.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import Ledger ReaderRes EntC1_Defs EntC1_Glue LLVMFuzzerTestOneInput_c.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import EntryDefs EntrySR.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require strtod_c.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require fuzz_alloc_ran_out_c.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import SRCF.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import Ledger ReaderRes EntC1_Glue
+  LLVMFuzzerTestOneInput_c.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import EntC1_Defs.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import EntryDefs EntrySR SRCF.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require strtod_c fuzz_alloc_ran_out_c.
 Import ListNotations.
 
-Module EMem := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.
-Module EFrame := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Frame.
-Module EMS := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.MState.
-Module EExec := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Exec.
+Module EMem := OSSVerify.Common.Lib.Mem.
+Module EFrame := OSSVerify.Common.Lib.Frame.
+Module EMS := OSSVerify.Common.Lib.MState.
+Module EExec := OSSVerify.Common.Lib.Exec.
 Local Open Scope Z_scope.
 
 Lemma ent_stk_sub : forall s m lo hi lo' hi', EFrame.stk s m lo hi -> lo <= lo' -> hi' <= hi -> lo' <= hi' ->

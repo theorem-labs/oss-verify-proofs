@@ -1,3 +1,8 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: MemNorm in place of a removed file with the same code. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in one place the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same; simpl_arr_sizes tries the goal alone before it rewrites in all hypotheses. *)
 (** Piece P1 of reac_segconf_parse_file (UBSan build, image 1696d6c34ffd, function at 0x15248): the entry, the
     setup before the line loop, and the return. Proof of [S_P1] of lib/U/Prog/reac_segconf_parse_file_pieces_c.v
     from [snprintf_contract] (lib/U/Prog/snprintf_c.v, SNPRINTF = 0x19a14). Written new.
@@ -30,7 +35,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import
   PropExec MState Mem Cells Exec Step Frame Tac Image Bytes ZBridge FP.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require MemNorm.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import SegModel.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require Import
   pin_spec seg_spec seg_query_facts pf_pieces_spec pfA_facts.
@@ -38,7 +43,13 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Prog Require Import printf_fact
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Prog Require Import
   refuse_c reac_segconf_parse_file_c reac_segconf_parse_file_pieces_c.
 Import ListNotations.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YM05.
 Open Scope Z_scope.
+(* simpl_arr_sizes of Lib/Tac.v rewrites in all hypotheses, at every store; the goal alone is mostly enough: try that
+   first *)
+Local Ltac simpl_arr_sizes ::=
+  try (rewrite ?u32s_length, ?u64s_length, ?upd_length; solve [slia]);
+  rewrite ?u32s_length, ?u64s_length, ?upd_length in *.
 
 (** * Generic facts *)
 
@@ -594,6 +605,8 @@ Qed.
 
 (** * DONE (0x15c30, the return) *)
 
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma p1u_done : H_DONE.
 Proof.
   unfold H_DONE, PF_PC_DONE.
@@ -663,6 +676,8 @@ Definition Post : machine_state -> Prop :=
     (Z.of_nat (length (rc_seg rcf))) m Wpf lo (fun m' => rconf_at rsegs m' c rcf).
 
 (** The numbers of the frame: the stack is deep enough and above the image. *)
+(* the lia of YM05.v again, so that the next lemma takes the same hypotheses of the section as before *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma p1u_Sbig : 0 <= lo /\ 0x54088 <= lo /\ lo + 7088 <= S /\ 7088 <= S /\ S < 2 ^ 63.
 Proof.
   destruct PRE as (RPRE & _).
@@ -697,6 +712,7 @@ Proof.
   split; [exact MI2|]. split; [exact TM2|]. split; [exact ST2 | exact Q2].
 Qed.
 
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma p1u_entry : forall (t0 t1 t2 a3 a4 a5 a6 a7 t3 t4 t5 t6 : word),
   evt rsegs Post
     (MS (mkR ra (Z_to_bv 64 S) gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 c) (Z_to_bv 64 tx) (Z_to_bv 64 lp)

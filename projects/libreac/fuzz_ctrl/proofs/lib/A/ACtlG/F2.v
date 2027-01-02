@@ -7,6 +7,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/ACtlW4b.v, with its module paths and module names changed; 782 of its 845 lines of code are new or changed and 4089 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/ACtlG/F12.v; 872 of its 915 lines of code are new or changed and 802 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/F2.v -- GLUE for stage seg_F2 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput
    (lib/A/ACtl.v:741-742).  Written by a Theorem Labs lane; re-pointed to the narrowed run
    F2Fs.f2_evt_Fs (BLOCK_RT_HI dropped; F2Fs.v is not in this delivery) by a Theorem Labs lane's sub-lane; route (C) L3 switch by a Theorem Labs lane (the
@@ -130,7 +131,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgBridge A.ProgWorld A.P
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ShadowRwOn A.ShadowRwOnT A.ACtlRtC A.Prog.sh_word_on.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgWorldVisHeap A.ProgWorldVisWin.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.MemNorm A.MemNormTr A.MemNormF.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.SlotModel A.Prog.ImgBounds A.Prog.rng_asan.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.SlotModel B.Prog.ImgBounds A.Prog.rng_asan.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.reac_ctrl_kind_name_c A.Prog.asan_memcpy_c.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.asan_memcpy_cF_on A.Prog.asan_memcpyF_on.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.Seg.F2F A.Prog.Seg.F2Fs_on A.Prog.Seg.F2 A.Prog.Seg.F1.
@@ -606,7 +607,7 @@ Proof.
   assert (Happsp : forall x, Asp <= x < Asp + 416 -> ART.app_mem x).
   { intros x Hx. unfold ART.app_mem, ART.LOWMEM_END, ART.HIGHMEM_BEG, ART.APPMEM_END. right. lia. }
   assert (Hnimgsp : forall x, Asp <= x < Asp + 416 -> ~ Reusable.YG0d.in_img segs x).
-  { intros x Hx. apply KM.kitmem_not_img_hi. unfold A.Prog.ImgBounds.IMG_HI. lia. }
+  { intros x Hx. apply KM.kitmem_not_img_hi. unfold B.Prog.ImgBounds.IMG_HI. lia. }
   assert (Hnimgph : forall x, phi <= x < phi + Reusable.YG00.req_size (CP.flen cx j) ->
                     ~ Reusable.YG0d.in_img segs x).
   { intros x Hx. exact (Reusable.YCbq.blk_img segs B LAWS ly3 S3 W3 mem3 md3 phi (CP.flen cx j) x HAR
@@ -804,7 +805,7 @@ Proof.
       destruct (Z_le_gt_dec ART.RT_HI phi) as [Hhi|Hhi]; [right; exact Hhi|].
       exfalso. apply (Hnimgph (Z.max phi ART.RT_LO)); [lia|].
       apply KM.kitmem_in_img.
-      unfold A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI, ART.RT_LO, ART.RT_HI in *. lia. }
+      unfold B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI, ART.RT_LO, ART.RT_HI in *. lia. }
     destruct Hdjin as [Hz0|(HinI & Hdj & Hp4096 & HpC)]; [lia|].
     destruct (Reusable.YG0d.al_blocks segs B LAWS ly3 S3 W3 mem3 md3 (CC.c_p cx) (CC.c_n cx) HAR HinI)
       as (_ & _ & _ & Hpapp & _ & _ & _).
@@ -852,11 +853,11 @@ Proof.
     assert (N_R216 : LSP.rw_cells A.Img0.rsegs (MN.normalize A.Img0.rsegs mem3) (Asp + 216) [LC.CB 8 j1]).
     { apply (MNT.rw_cells_normalize mem3 (Asp + 216) _ Hro); [|exact HR216].
       intros i Hi. cbn [LC.cells_size LC.csize] in Hi.
-      apply MNT.ro_addr_above_img. unfold A.Prog.ImgBounds.IMG_HI. lia. }
+      apply MNT.ro_addr_above_img. unfold B.Prog.ImgBounds.IMG_HI. lia. }
     assert (N_R232 : LSP.rw_cells A.Img0.rsegs (MN.normalize A.Img0.rsegs mem3) (Asp + 232) [LC.CB 8 j2]).
     { apply (MNT.rw_cells_normalize mem3 (Asp + 232) _ Hro); [|exact HR232].
       intros i Hi. cbn [LC.cells_size LC.csize] in Hi.
-      apply MNT.ro_addr_above_img. unfold A.Prog.ImgBounds.IMG_HI. lia. }
+      apply MNT.ro_addr_above_img. unfold B.Prog.ImgBounds.IMG_HI. lia. }
     (* the footprint of the copy *)
     assert (Hrng_win : LEF.rng (PB.RNG_W (Reusable.YA0n.w_H W3)) (sp - A.Prog.asan_memcpy_c.ASAN_MEMCPY_K)
                          A.Prog.asan_memcpy_c.ASAN_MEMCPY_K).
@@ -931,7 +932,7 @@ Proof.
         (or_intror (Happ_end phi (CP.flen cx j) (phi + CP.flen cx j) Hphapp ltac:(lia)))
         (Happ_end (CC.c_p cx) (CC.c_n cx) (CC.c_p cx + SM.t_body (CC.c_in cx) j + 7) Hpapp ltac:(lia))
         (Happ_end phi (CP.flen cx j) (phi + 7) Hphapp ltac:(lia))
-        (MNT.stk_normalize_ro mem3 (CC.c_sp cx - 32768) sp Hro ltac:(unfold A.Prog.ImgBounds.IMG_HI; lia) HSTK)
+        (MNT.stk_normalize_ro mem3 (CC.c_sp cx - 32768) sp Hro ltac:(unfold B.Prog.ImgBounds.IMG_HI; lia) HSTK)
         (MNT.asan_cells_normalize mem3 Hro Hcells)
         (A.ShadowRwOnT.shadow_rw_on_normalize _ mem3 Hro HSWR)
         (MN.mem_inv_normalize A.Img0.rsegs mem3)

@@ -193,6 +193,12 @@ proofs:
   - LICENSES/anthropic-proofs-NOTICE
   texts_location: the repository's top directory
   modified: each changed file carries one line under its licence header saying so
+  sources:
+  - 'files of lib/ whose licence lines name a file of the fuzz target libtasn1/asn1_get_length_der_fuzzer
+    (projects/libtasn1/asn1_get_length_der_fuzzer/proofs/) in some other way than that'
+  - 'lib/YK0e.v, lib/YK0a.v and lib/YA0e.v: the faster start-up checker of curl/fuzz_bufq, from projects/curl/fuzz_bufq/proofs/lib/R/Reusable/YK0d.v, YK09.v and YA0e.v'
+  - 'lib/PlanRegen.v: the ordered scan of its collector, from the start-up checker of another proof of this repository'
+  - 'lib/YA0h.v, lib/YB1k.v, lib/YB0p.v, lib/YB01rd.v, lib/YB00rd.v and the YB1l/YB0q certificate pieces: the intermediate-state soundness and certificate composition of curl/fuzz_bufq, from projects/curl/fuzz_bufq/proofs/lib/R/Reusable/YA0h.v and lib/R/A/AB1l.v, AB1m.v, AB1md.v, AB1m0.v, AB1m1.v and AB1m3.v, with this unit''s ProcInput, CONFIG_RSEQ flag and computed join state'
   written_here:
   - asan_agreement_decidable
   - asan_disagrees_at_most

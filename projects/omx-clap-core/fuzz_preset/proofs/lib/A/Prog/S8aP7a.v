@@ -2,16 +2,18 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumE.v, with its module paths and module names changed; 2503 of its 2694 lines of code are new or changed and 1724 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* fuzz_preset, slice S8a EX-VALUE, image A' (asan #102, pin 1be0f53d, unstripped twin bff8519b): sub-lane S8aP7a of piece 7
    (ev_item_step) of the walk of ex_value (A' 0x832a4), in the srealizes / SRr form, against the cut interface of
-   lib/A/Prog/S8aItems.v (S8aP7). Hand: h-walk-ctrl's S8aP7a.
+   lib/A/Prog/S8aItems.v (S8aP7). Hand: a Theorem Labs lane's S8aP7a.
    - p7a TRANSPORT KIT: ev_mid across a straight stretch (p7a_mid_frame, FRAME's ev_mid_frame widened) and across a
      caller-window call (p7a_mid_call); both general, used by segment 2 and by S8aP7's segment 4.
    - SEGMENT 2 (ev7_seg2_A, S8aItems.v ev7_seg2_stmt): C_KID 0x83878 -> C_KEY 0x839a0 on the object path, or the
      refusal join 0x83b54 -> P_EXIT 0x83d48.
    Section hypotheses: LAWS, WS, PSTI (S8aItemsWalk.v's header, copied verbatim; HSH derived from LAWS), STR (S8b),
-   SCMP, BLKAM8 (each with its owner below). SCMP: STAND-IN, owner c-libc-stdio. HYPOTHESIS CHANGE (stronger:
-   adds the memnorm keep; arodata_okP form). Supplier ps_strcmp_xrom_A @ c-libc-stdio-presetstr-ro; its
+   SCMP, BLKAM8 (each with its owner below). SCMP: STAND-IN, owner a Theorem Labs lane. HYPOTHESIS CHANGE (stronger:
+   adds the memnorm keep; arodata_okP form). Supplier ps_strcmp_xrom_A @ a Theorem Labs lane; its
    YGcallMxmn cites PresetRodata.arodata_okP, and so does the engine of record here (s1b, YGcallMxmn blob
    b47cf7942c3d, which Requires lib/Spec/PresetRodata.v 4eb7e95e7e93 and has no local copy): one arodata_okP home.
    HFHULL and HSTK64 are DELETED (the S8a memnorm interface's contract item 4): p7a_frame_hull / p7a_stk64 derive them
@@ -81,8 +83,8 @@ Hypothesis LAWS : AR_laws_x SEGS B ARx cf_head.
    whose only Section hypothesis is LAWS *)
 Lemma WS : ev_ws_loop_spec_FIX (fx := fx) (L := A_prog_listing) (PA := PA) B ARx SK.
 Proof. exact (S8aWs.ev_ws_loop B ARx SK LAWS). Qed.
-(* HSH is DERIVED (c-omx-hpreset 10:43Z): ev_hshadow_law is AR_laws_x's field alx_hshadow at hl := cf_head (journal
-   83da015952be, YCbqG.v:164); S8aItems.v ev_hshadow_of_laws *)
+(* HSH is DERIVED (a Theorem Labs lane 10:43Z): ev_hshadow_law is AR_laws_x's field alx_hshadow at hl := cf_head (journal
+   83da015952be, YCbqG.v:165); S8aItems.v ev_hshadow_of_laws *)
 Lemma HSH : ev_hshadow_law (L := A_prog_listing) (PA := PA) B ARx.
 Proof. exact (ev_hshadow_of_laws B ARx LAWS). Qed.
 (* STAND-IN: a Theorem Labs lane, the image binding of PrhImg: alloc.c's statics (prh_pst) are image bytes (true at prh_img_A: PRH_Img.v,
@@ -100,12 +102,12 @@ Let ev_segs_low : forall a, in_img SEGS a -> 0 <= a < kLowMemEnd := @pa_segs_low
 
 (* ======== END LOCAL KIT ======== *)
 
-(* STAND-IN: slice S8b (h-hpreset-7-walk-S8b), K0's ex_string text, at every float state: the call runs at the piece's
+(* STAND-IN: slice S8b (a Theorem Labs lane), K0's ex_string text, at every float state: the call runs at the piece's
    float state fxc, and tex_string_specX's cfg_at / fpostW are built at its implicit one *)
 Hypothesis STR : forall fxc : YK11.FPState,
   tex_string_specX (fx := fxc) (cp := cp) (L := A_prog_listing) (PA := PA) B ARx SK.
-(* STAND-IN, owner c-libc-stdio. HYPOTHESIS CHANGE (stronger: adds the memnorm keep; arodata_okP form). Supplier
-   ps_strcmp_xrom_A @ c-libc-stdio-presetstr-ro; it and the engine of record (s1b, YGcallMxmn
+(* STAND-IN, owner a Theorem Labs lane. HYPOTHESIS CHANGE (stronger: adds the memnorm keep; arodata_okP form). Supplier
+   ps_strcmp_xrom_A @ a Theorem Labs lane; it and the engine of record (s1b, YGcallMxmn
    blob b47cf7942c3d) both cite PresetRodata.arodata_okP (lib/Spec/PresetRodata.v 4eb7e95e7e93): one home. The strcmp
    row (YGcallMxmn.v astrcmp_realizes_xrom) at __wrap_strcmp, at every float state, at ev_pre's read-only bounds
    (fpre's arodata_okP, PRH_Base.v, converted by S8aItems.aro_prh_to_mxmn) *)
@@ -115,16 +117,16 @@ Hypothesis SCMP : forall fxc : YK11.FPState, YGcallMxmn.astrcmp_realizes_xrom (f
    from LAWS since the S8a memnorm interface: p7a_frame_hull / p7a_stk64 below. ROM is gone with the strcmp row's
    rom_view premise. BLK32 (a live block is shorter than 2 ^ 32, for keys[n]'s kx + 1 < 2 ^ 32) is gone: the kit's
    pj_cstrR carries `Z.of_nat (length s) + 1 < 2 ^ 32` itself, PRH_Reader.v:113.) *)
-(* STAND-IN, owner h-mani-a8 / c-omx-alloc, S8aNumE.v CUTFIX_blk_amem8 verbatim (
+(* STAND-IN, owner a Theorem Labs lane, S8aNumE.v CUTFIX_blk_amem8 verbatim (
    576-577; the other lanes' text lib/B/Prog/ExvB_Stmt.v eh_blk_amem8): a live block is a region of the string
    rows' amem_range8. The strcmp row (YGcallMxmn.v astrcmp_realizes_xrom, as YGcallMx.v astrcmp_realizes_x) asks amem_range8 for
    keys[n] and the scratch; no AR_laws_x field gives it (alx_blocks gives in_app only). At the preset instance:
-   block_amem_range8_cf (h-mani-a8, YGcfBlockRange.v). *)
+   block_amem_range8_cf (a Theorem Labs lane, YGcfBlockRange.v). *)
 Hypothesis BLKAM8 : forall ly S Hp W mem md p n,
   ARx ly S Hp W mem md -> In (p, n) (ablocks B ly S) -> YGcallMx.amem_range8 p (req_size n).
 
 (* ======== p7a TRANSPORT KIT ========
-   ev_mid (S8aIface.v:169) across what piece 7's segment 2 does between its cuts:
+   ev_mid (S8aIface.v:190) across what piece 7's segment 2 does between its cuts:
    - p7a_mid_frame: a stretch at one allocator state whose changed bytes Wr lie in [S1 - 2 ESTACK, S1 + 152) or in
      the written cells of `struct ex`. It is lane FRAME's ev_mid_frame (S8aItemsWalk.v, :304-436)
      with two changes: the stack part of Wr is widened from [S1, S1 + 152) to [S1 - 2 ESTACK, S1 + 152) (the strcmp
@@ -380,7 +382,7 @@ Qed.
    after a NUL at g up to the END OF g's GRANULE, are present when g lies in a live block [p, E): below E by alx_blocks'
    presence, in [E, (E + 7) / 8 * 8) by alx_blocks_tail (AR_laws_x field 15). Replaces the stand-in HULL
    (ev_hull_present_law), which claimed presence on [p, E - E mod 8 + 8): when E mod 8 = 0 that is the granule PAST
-   the block, false in the model (a Theorem Labs lane's internal file HSMAP-DESIGN.md §2(b)-(c)): the granule of E is not the granule of the
+   the block, false in the model (a Theorem Labs lane's internal working note, not in this delivery, §2(b)-(c)): the granule of E is not the granule of the
    block's last byte E - 1. *)
 Lemma p7a_tail_present : forall ly S Hp W mem md p n g a,
   ARx ly S Hp W mem md -> In (p, n) (ablocks B ly S) -> p <= g < p + req_size n ->
@@ -2440,7 +2442,7 @@ apply (pa_entry_st_ok_full (fx := fxc) (PI := PA)).
     rewrite (zcanon_id (nn * 8)) by (unfold M64; lia). rewrite zcanon_id by (unfold M64; lia). lia.
 Qed.
 
-(* ---- the strcmp call's premises (after S8aNumE.v :383-498, eve_* and evE_rom, restated) ---- *)
+(* ---- the strcmp call's premises (after S8aNumE.v :385-500, eve_* and evE_rom, restated) ---- *)
 Lemma p7a_garr8_aview : forall (H : word -> bool) m p l j, garr8 SEGS (mrestrict H m) p l -> (j < length l)%nat ->
   aview SEGS H m (p + Z.of_nat j) = Some (nth j l 0).
 Proof.

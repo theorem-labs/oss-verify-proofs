@@ -5,7 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: made for reac-pw/fuzz_qdisc image A (fuzz_qdisc.asan, sha256
    980e2b8458528060633e6c98fff20d2f46b97738c06eae4307d09f59c82c890e) from
    proofs/libreac/fuzz_knock/lib/A/APgMain7.v (its lemma rt_XP_aux / rt_X, lines 184-237),
-   with its module paths changed (h-small-a3).
+   with its module paths changed (a Theorem Labs lane).
    rule 24 (reuse): no function is proved here; this is SEGMENT S7, the exit block of
    LLVMFuzzerTestOneInput's walk.
 

@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -17,10 +19,10 @@ Lemma wr_at_app : forall segs m a n1 n2, (0 <= n1)%Z -> (0 <= n2)%Z ->
   wr_at segs m a (n1 + n2) <-> wr_at segs m a n1 /\ wr_at segs m (a + n1) n2.
 Proof.
   intros segs m a n1 n2 H1 H2. unfold wr_at. split.
-  - intros (Ha & Hb & H). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia.
+  - intros (Ha & Hb & H). OSSVerify.Common.Lib.AndN.rsplit; try lia.
     + intros i Hi. apply H. lia.
     + intros i Hi. replace (a + n1 + i)%Z with (a + (n1 + i))%Z by lia. apply H. lia.
-  - intros ((Ha & Hb & HA) & (Ha' & Hb' & HB)). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia.
+  - intros ((Ha & Hb & HA) & (Ha' & Hb' & HB)). OSSVerify.Common.Lib.AndN.rsplit; try lia.
     intros i Hi. destruct (Z.lt_ge_cases i n1).
     + apply HA. lia.
     + replace (a + i)%Z with (a + n1 + (i - n1))%Z by lia. apply HB. lia.

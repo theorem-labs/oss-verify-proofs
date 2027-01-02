@@ -19,7 +19,7 @@
 
    1. THE FORMS (Section gx): acall_pre_x, acall_post_x, malloc_leaf_x, amalloc_realizes_x, free_leaf_x,
       afree_realizes_x are YG0dcf.v's acall_pre_cf / acall_post_cf / malloc_leaf_cf / amalloc_realizes_cf /
-      free_leaf_cf / afree_realizes_cf (h-mani-a8) with
+      free_leaf_cf / afree_realizes_cf (a Theorem Labs lane) with
         ARcf segs B                                       -> ARx (Hp right after the state, as there),
         the trailing conjuncts of acall_pre_cf           -> QMm S mem, one predicate on the allocator state and the
                                                              call memory (QM S: its state part, for the model laws),
@@ -43,7 +43,7 @@
       is NOT kept: an instance's model may tick several times in one call; the journal's relative count k then grows
       by st_nev S2 - st_nev Sc, the call's own count).
 
-   3. THE CALL-SITE RULES (Section r): the x twins of cgif's YCbq.v, released at ossv/recipes
+   3. THE CALL-SITE RULES (Section r): the x twins of cgif's YCbq.v, released at a working branch
       proofs/cgif/cgif_file_fuzzer/lib/YCbq.v (this tree's copy, lib/Reusable/YCbq.v, is the same text two lines lower):
       call_effect_journal :856, acall_post_journal :956, acall_kept_of_journal :971, sep_blocks_pos :710,
       aj_free_at :990, aj_malloc_at :1352, aj_malloc :1715, aj_free :2109; the model laws are YG0d.v:525 model_laws.

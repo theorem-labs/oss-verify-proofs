@@ -53,6 +53,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_pcap/lib/B/Prog/PcapSourceOpen.v, with its module paths, module names and numbers changed; 695 of its 778 lines of code are new or changed and 1468 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/reac_code_emitEntry.v, with its module names changed; 721 of its 866 lines of code are new or changed and 633 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac-pw/fuzz_link, image A: kernel's ENTRY phase, +0x00 -> kin_poison (+0x194) (link-a/plan/kernel-plan.md (internal record, sha256 440bf3b40ab7) section 4).
 
    WHAT THE CODE DOES HERE (listing (internal path) (internal record, sha256 7bc02d6772b3)):
@@ -285,6 +287,8 @@ Hypothesis KI : KernImg pa_segs B.                                      (* kerne
 Hypothesis ASM8 : astack_malloc_sz_realizes pa_segs B 0x3df90 8.       (* StackSideInst.v link_stack_malloc_8 *)
 Hypothesis ASSF8 : aset_shadow_realizes pa_segs B 0x55f94 0xf8.        (* SetShadow.v link_set_shadow_f8 *)
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem kn_entry : forall POST, kfrom SK B POST (kin_poison B) -> kstart SK B POST.
 Proof.
 intros POST HNEXT cx HB.

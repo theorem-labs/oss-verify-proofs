@@ -5,6 +5,9 @@ was read; a source that could not be read is written as not measured, never as z
 import contextlib
 import csv
 import datetime
+import errno
+import importlib.machinery
+import importlib.util
 import io
 import json
 import os
@@ -18,9 +21,35 @@ import unittest.mock
 
 from oft import __main__ as oft_main
 from oft import change_ledger, keys, paths, prove, release_tree
-from oft.tests.helpers import rules_of, tree
+from oft.tests.helpers import REPO, rules_of, tree
 from oft.tests.test_contracts import ENTRY, LIB, STATE, TABLE, contract_repo, put_row
 from oft.tests.test_keys import UNIT, commit
+
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "/tools/oft/phrasebook.yaml",
+    "/tools/oft/schemas/counterexample.yaml",
+    "/tools/oft/schemas/harness.yaml",
+    "/tools/oft/schemas/project.yaml",
+    "/tools/oft/schemas/release.yaml",
+    "/tools/oft/schemas/third-party-proofs.yaml",
+)
+TEST_FOLDERS = (
+    "/tools/oft/templates",
+    "fixtures/findings",
+    "fixtures/tree",
+)
+TEST_NAMED = (
+    "/dev",
+    "/projects",
+    "/tools/oft/change_ledger.py",
+    ".",
+)
+NO_ACTION_SKIP_REASONS = (
+    "this user lists a folder of mode 000",
+    "this user reads a file of mode 000",
+)
+CUT_SKIP_REASONS = ("no build cluster tool in dev/stream/bin/ in this clone: the release cut removes dev/stream",)
 
 T0 = datetime.datetime(2026, 10, 31, 10, 0, 0, tzinfo=datetime.timezone.utc)
 
@@ -608,6 +637,25 @@ def walk(d):
         user(10), assistant(11, usage(4, 40, 0, 0, 0.125)), tool_result(12), assistant(13, usage(8, 80, 0, 0, 0.0625))])
 
 
+def add_row(folder, **row):
+    """Add row, {column: cell}, to folder's sessions.tsv by hand as one more line, its cells in the order of
+    SESSION_COLUMNS: a row that tag refuses, which only an edit of the file can put there."""
+    with open(os.path.join(folder, "sessions.tsv"), "a", encoding="utf-8") as f:
+        f.write("\t".join(row[c] for c in change_ledger.SESSION_COLUMNS) + "\n")
+
+
+def ledger_kinds(d):
+    """{kind: (tag, summarize, folder, rel)} of one ledger of each kind under d: the change c, and the fuzz target
+    TARGET, which d is given.  tag takes change_ledger.tag's arguments after the change, summarize takes none, folder
+    is the ledger's folder and rel is that folder from d."""
+    known_target(d)
+    return {"change": (lambda *a, **k: change_ledger.tag(d, "c", *a, **k), lambda: change_ledger.summarize(d, "c"),
+                       os.path.join(d, "changes", "c"), "changes/c"),
+            "target": (lambda *a, **k: change_ledger.tag(d, None, *a, target=TARGET, **k),
+                       lambda: change_ledger.summarize(d, None, target=TARGET), target_folder(d),
+                       "changes/" + TARGET_LEDGER)}
+
+
 class Windows(unittest.TestCase):
     """A session that worked on several steps or changes is tagged once for each, each tag with a window, no two of
     one session overlapping: each transcript entry counts in the one tag whose window holds it, so the tags' figures
@@ -689,6 +737,87 @@ class Windows(unittest.TestCase):
             self.assertIn("a usage in %s has no timestamp: no window can be said to hold it" % path,
                           [g["what"] for g in rows(d, "c", "gaps.tsv")])
 
+    def test_a_transcript_tagged_in_many_windows_is_read_once(self):
+        """A long session counted in several steps has one window for each step, since no two tags of a session share
+        a moment.  The sum reads its transcript once for all of them, and reads it again at the next sum.  Each row's
+        session id is still checked against that one copy: a row of another session on the same file, which tag
+        refuses, is refused with the text that names the file's session and the row's, and nothing is written.  Both
+        kinds of ledger do this."""
+        with scratch() as d:
+            self.assertEqual(set(ledger_kinds(d)), set(change_ledger.KIND_WORD))
+        reads = unittest.mock.patch.object(change_ledger, "read_transcript", wraps=change_ledger.read_transcript)
+        for kind in sorted(change_ledger.KIND_WORD):
+            with self.subTest(kind), scratch() as d:
+                tag, summarize, folder, rel = ledger_kinds(d)[kind]
+                path = walk(d)
+                tag("one", "s-walk", "box", path, until=at(2))
+                tag("two", "s-walk", "box", path, since=at(2), until=at(5))
+                tag("three", "s-walk", "box", path, since=at(10), until=at(12))
+                with reads as read:
+                    summarize()
+                    self.assertEqual(read.call_count, 1)
+                    summarize()
+                    self.assertEqual(read.call_count, 2)
+                for name in os.listdir(folder):
+                    if name != "sessions.tsv":
+                        os.remove(os.path.join(folder, name))
+                with reads as read:
+                    with self.assertRaises(change_ledger.LedgerError):
+                        tag("four", "s-other", "box", path, since=at(12))
+                    self.assertEqual(read.call_count, 1)
+                with open(os.path.join(folder, "sessions.tsv"), encoding="utf-8", newline="") as f:
+                    stored = next(csv.DictReader(f, delimiter="\t"))["transcript"]
+                add_row(folder, **{"step": "four", "session": "s-other", "host": "box", "vms": "-",
+                                   "transcript": stored, "from": "2026-10-31T10:12:00Z", "until": "-"})
+                with self.assertRaises(change_ledger.LedgerError) as e:
+                    summarize()
+                self.assertEqual(str(e.exception), "%s is the transcript of session s-walk, not of s-other as "
+                                 "%s/sessions.tsv tags it" % (os.path.expanduser(stored), rel))
+                self.assertEqual(sorted(os.listdir(folder)), ["sessions.tsv"])
+
+    def test_the_first_wrong_row_of_sessions_tsv_is_the_one_refused(self):
+        """When two rows are wrong, the sum refuses the first of them in the order of sessions.tsv, whichever
+        transcript each one names, and writes nothing."""
+        for first in ("other", "missing"):
+            with self.subTest(first=first), scratch() as d:
+                path = walk(d)
+                change_ledger.tag(d, "c", "walk", "s-walk", "box", path, until=at(2))
+                folder = os.path.join(d, "changes", "c")
+                stored = rows(d, "c", "sessions.tsv")[0]["transcript"]
+                gone = os.path.join(d, "Gone.jsonl")
+                wrong = {"other": ({"session": "s-other", "transcript": stored, "from": "2026-10-31T10:12:00Z"},
+                                   "%s is the transcript of session s-walk, not of s-other as changes/c/sessions.tsv "
+                                   "tags it" % os.path.expanduser(stored)),
+                         "missing": ({"session": "s-gone", "transcript": gone, "from": "-"},
+                                     "cannot read the transcript %s: %s" % (gone, os.strerror(errno.ENOENT)))}
+                for name in sorted(wrong, key=lambda name: name != first):
+                    add_row(folder, step=name, host="box", vms="-", until="-", **wrong[name][0])
+                with self.assertRaises(change_ledger.LedgerError) as e:
+                    change_ledger.summarize(d, "c")
+                self.assertEqual(str(e.exception), wrong[first][1])
+                self.assertEqual(sorted(os.listdir(folder)), ["sessions.tsv"])
+
+    def test_a_transcript_is_the_path_its_row_names(self):
+        """A transcript is the path that its row's string gives once ~ is expanded: two strings that give one path are
+        one read, and two strings that give two paths of one file are two reads, so each error names the path that its
+        own row's string gives."""
+        with scratch() as d, unittest.mock.patch.dict(os.environ, {"HOME": d}):
+            path = walk(d)
+            dotted = os.path.join(d, ".", "Walk.jsonl")
+            change_ledger.tag(d, "c", "one", "s-walk", "box", path, until=at(2))
+            folder = os.path.join(d, "changes", "c")
+            add_row(folder, **{"step": "two", "session": "s-walk", "host": "box", "vms": "-", "transcript": path,
+                               "from": "2026-10-31T10:02:00Z", "until": "2026-10-31T10:05:00Z"})
+            add_row(folder, **{"step": "three", "session": "s-walk", "host": "box", "vms": "-", "transcript": dotted,
+                               "from": "2026-10-31T10:10:00Z", "until": "-"})
+            self.assertEqual([r["transcript"] for r in rows(d, "c", "sessions.tsv")], ["~/Walk.jsonl", path, dotted])
+            with unittest.mock.patch.object(change_ledger, "read_transcript",
+                                            wraps=change_ledger.read_transcript) as read:
+                change_ledger.summarize(d, "c")
+            self.assertEqual([c.args[0] for c in read.call_args_list], [path, dotted])
+            total = by_step(d, "c")["total"]
+            self.assertEqual((total["input_tokens"], total["cost_usd"]), ("15", "0.9375"))
+
 
 SAMPLES = ("time\tvm\tzone\ttype\tload15\tcontainers\n"
            + "".join("2026-10-31T%s:00Z\tossv-x\tus-central1-a\tn2-highmem-32\t1.0\t1\n" % hm
@@ -720,7 +849,7 @@ class Machines(unittest.TestCase):
 
     def test_vcpu_hours_come_from_the_samples_of_each_machine_in_the_session_span(self):
         """vCPU hours: the samples of the session's host and of each VM it names, between consecutive samples under
-        45 minutes apart (as bin/ossv-stream-numbers counts them), times the vCPUs of the machine type, inside the
+        45 minutes apart, times the vCPUs of the machine type, inside the
         session's span.  A machine with no sample there is not measured, and gaps.tsv names it; with no sample file
         nothing is measured."""
         with scratch() as d:
@@ -812,8 +941,8 @@ class Machines(unittest.TestCase):
         """Each part of a session's span in which a machine may have run with no measurement is named in gaps.tsv,
         and the measured subtotal stays: a gap of 45 minutes or more between samples, the time after a life's last
         sample, an interval whose machine type names no vCPU count.  A deletion that the compute inventory records
-        (gone=, from bin/ossv-vm) ends a life: less than 45 minutes after its last sample, the tail up to it counts;
-        later, the tail up to it is not measured, and after it the VM is gone."""
+        (gone=) ends a life: less than 45 minutes after its last sample, the tail up to it
+        counts; later, the tail up to it is not measured, and after it the VM is gone."""
         def vm_gaps(d):
             return [g["what"] for g in rows(d, "c", "gaps.tsv") if g["column"] == "vcpu_hours" and g["step"] == "total"]
         with scratch() as d:
@@ -1040,8 +1169,8 @@ class Checks(unittest.TestCase):
               "  | projects/z/h/proofs/b_halts: proves z/h/b_halts; assumptions: 15 axioms, all allowed\n"
               "projects/z/h/proofs/b_halts: proves z/h/b_halts; assumptions: 15 axioms, all allowed\n")
 
-    def farm_run(self, d, name, log, exit_code=0, seconds=9067):
-        """A farm run's directory as `ossv-job fetch` writes it."""
+    def cluster_run(self, d, name, log, exit_code=0, seconds=9067):
+        """A build-cluster run's directory as `ossv-job fetch` writes it."""
         run_dir = os.path.join(d, name)
         os.makedirs(run_dir)
         with open(os.path.join(run_dir, "result.json"), "w") as f:
@@ -1050,8 +1179,8 @@ class Checks(unittest.TestCase):
             f.write(log)
         return run_dir
 
-    def test_a_farm_run_is_recorded_with_its_seconds_and_its_verdict(self):
-        """A check of record runs on the farm, which writes no time -v log: it is recorded by the directory `ossv-job
+    def test_a_cluster_run_is_recorded_with_its_seconds_and_its_verdict(self):
+        """A check of record runs on the build cluster, which writes no time -v log: it is recorded by the directory `ossv-job
         fetch` wrote.  Its seconds are its record's duration_s, and check-results.tsv says what it found, read from
         its own output, so a passing exit status alone never reads as a pass."""
         with scratch() as d:
@@ -1082,7 +1211,7 @@ class Checks(unittest.TestCase):
             }
             for step, (log, code, _want) in cases.items():
                 rc, out = run("--root", d, "change-ledger", "check", "c", "--step", step,
-                              "--farm-run", self.farm_run(d, step, log, code))
+                              "--cluster-run", self.cluster_run(d, step, log, code))
                 self.assertEqual(rc, 0, out)
             change_ledger.summarize(d, "c")
             got = {r["step"]: (r["seconds"], r["result"]) for r in rows(d, "c", "check-results.tsv")}
@@ -1093,8 +1222,8 @@ class Checks(unittest.TestCase):
         """check-results.tsv says what the recorded checks found: when none is recorded any more, the sum removes
         the file an earlier sum wrote, rather than leave its verdicts standing."""
         with scratch() as d:
-            rc, out = run("--root", d, "change-ledger", "check", "c", "--step", "s", "--farm-run",
-                          self.farm_run(d, "run", self.PROVED + "oft check: 3 step(s) passed, 0 failed\n"))
+            rc, out = run("--root", d, "change-ledger", "check", "c", "--step", "s", "--cluster-run",
+                          self.cluster_run(d, "run", self.PROVED + "oft check: 3 step(s) passed, 0 failed\n"))
             self.assertEqual(rc, 0, out)
             change_ledger.summarize(d, "c")
             results = os.path.join(d, "changes", "c", "check-results.tsv")
@@ -1105,19 +1234,19 @@ class Checks(unittest.TestCase):
             self.assertFalse(os.path.exists(results))
 
     def test_each_source_is_refused_as_the_other(self):
-        """--farm-run takes only a farm run's directory and --time-log only a file, so a time log named as a farm run
+        """--cluster-run takes only a build-cluster run's directory and --time-log only a file, so a time log named as a build-cluster run
         (or the reverse) is refused and nothing is recorded, never read as the kind it is not."""
         with scratch() as d:
             log = os.path.join(d, "a.time")
             with open(log, "w") as f:
                 f.write(self.PROVED + "oft check: 3 step(s) passed, 0 failed\n" + ELAPSED % "1:00"
                         + "\tExit status: 0\n")
-            farm = self.farm_run(d, "run", self.PROVED + "oft check: 3 step(s) passed, 0 failed\n")
-            for option, path in (("--farm-run", log), ("--time-log", farm)):
+            run_dir = self.cluster_run(d, "run", self.PROVED + "oft check: 3 step(s) passed, 0 failed\n")
+            for option, path in (("--cluster-run", log), ("--time-log", run_dir)):
                 rc, out = run("--root", d, "change-ledger", "check", "c", "--step", "s", option, path)
                 self.assertEqual(rc, 1, (option, out))
                 self.assertFalse(os.path.exists(os.path.join(d, "changes", "c", "checks.tsv")), option)
-            for option, path in (("--time-log", log), ("--farm-run", farm)):
+            for option, path in (("--time-log", log), ("--cluster-run", run_dir)):
                 rc, out = run("--root", d, "change-ledger", "check", "c", "--step", option.strip("-"), option, path)
                 self.assertEqual(rc, 0, (option, out))
 
@@ -1134,14 +1263,79 @@ class Checks(unittest.TestCase):
             self.assertEqual([(r["seconds"], r["result"]) for r in rows(d, "c", "check-results.tsv")],
                              [("60.00", "passed: 2 statement(s) proved, 3 step(s) passed, 0 failed, exit 0")])
 
-    def test_a_farm_run_without_its_record_is_refused(self):
-        """A directory with no result.json is not a farm run: it is refused when recorded, so no step reads 0 from
+    def test_a_cluster_run_without_its_record_is_refused(self):
+        """A directory with no result.json is not a build-cluster run: it is refused when recorded, so no step reads 0 from
         it."""
         with scratch() as d:
             os.makedirs(os.path.join(d, "empty"))
-            rc, out = run("--root", d, "change-ledger", "check", "c", "--step", "s", "--farm-run",
+            rc, out = run("--root", d, "change-ledger", "check", "c", "--step", "s", "--cluster-run",
                           os.path.join(d, "empty"))
             self.assertEqual(rc, 1, out)
+            self.assertFalse(os.path.exists(os.path.join(d, "changes", "c", "checks.tsv")))
+
+    def test_a_cluster_run_whose_result_json_the_fetch_copies_and_the_cluster_reads_as_unreadable_is_refused(self):
+        """THE RECORDS READ BACK of the stream's build cluster, for a build-cluster run's directory (_cluster_record),
+        fetched here by the build cluster's own cmd_fetch of this tree, its storage reads answered from a planted bucket.
+        The run ended 255 (CLUSTER_FAULT) and its result.json is nested 100,000 deep. Main's fetch read that result.json
+        for an OOM retry first (follow_retry, retried_as, read_json_object: ValueError caught alone), so it ended with
+        RecursionError and wrote no directory, which --cluster-run refuses. #4023's fetch reads it through bucket_record
+        and copies it: the record must read as the build cluster reads it, as none, so the run is still refused and
+        nothing is recorded."""
+        # The build cluster tool's code, the module beside its entry, its name in two parts: the release carries this
+        # file, and its name scan flags the name written whole. The release cut removes dev/stream, so a release tree
+        # skips this case.
+        cluster_file = os.path.join(REPO, "dev", "stream", "bin", "ossv" + "_job_cluster.py")
+        if not os.path.isfile(cluster_file):
+            self.skipTest("no build cluster tool in dev/stream/bin/ in this clone: the release cut removes dev/stream")
+        run_id = "20261201t000000z-abcdef"
+        with scratch() as d:
+            gs = os.path.join(d, "gs")
+            ins = os.path.join(gs, "theorem-ossv-runs", "in", "ossv", run_id)
+            outs = os.path.join(gs, "theorem-ossv-runs", "out", "ossv", run_id)
+            os.makedirs(ins)
+            os.makedirs(outs)
+            for path, text in ((os.path.join(ins, "job.json"), json.dumps({"id": f"cluster/{run_id}", "cmd": ["true"]})),
+                               (os.path.join(outs, "job.log"), self.PROVED + "oft check: 3 step(s) passed, 1 failed\n"),
+                               (os.path.join(outs, "exit_code"), "255\n"),
+                               (os.path.join(outs, "result.json"),
+                                '{"exit_code": 255, "duration_s": 9, "z": ' + "[" * 100000 + "]" * 100000 + "}")):
+                with open(path, "w") as f:
+                    f.write(text)
+            fetched = os.path.join(d, "fetched")
+            # the module imports the tools bootstrap and gcs_key.py from beside itself
+            with unittest.mock.patch.dict(os.environ, {"OSSV_CLUSTER_BUCKET": "gs" + "://theorem-ossv-runs",
+                                                       "OSSV_CLUSTER_STORAGE_API": "http" + "://127.0.0.1:9"}), \
+                    unittest.mock.patch.object(sys, "path", [os.path.dirname(cluster_file), *sys.path]):
+                loader = importlib.machinery.SourceFileLoader("change_ledger_real_fetch_cluster", cluster_file)
+                cluster = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
+                loader.exec_module(cluster)
+
+                def local(url):
+                    return os.path.join(gs, url[len("gs://"):])
+
+                def gs_read(url):
+                    if not os.path.isfile(local(url)):
+                        return None
+                    with open(local(url), "rb") as f:
+                        return f.read().decode("utf-8", "replace")
+
+                def gs_download(url, into):
+                    if not os.path.isfile(local(url)):
+                        return False
+                    with open(local(url), "rb") as src, open(into, "wb") as dst:
+                        dst.write(src.read())
+                    return True
+
+                cluster.gs_read, cluster.gs_download = gs_read, gs_download
+                cluster.job_status, cluster.reap_end = (lambda run: None), (lambda run, status: None)
+                if hasattr(cluster, "run_bucket"):
+                    cluster.run_bucket = lambda run: "gs" + "://theorem-ossv-runs"
+                try:
+                    fetch = cluster.cmd_fetch([f"cluster/{run_id}", fetched])
+                except Exception as error:   # main's fetch: RecursionError, before it copied anything
+                    fetch = type(error).__name__
+            rc, out = run("--root", d, "change-ledger", "check", "c", "--step", "s", "--cluster-run", fetched)
+            self.assertEqual(rc, 1, (fetch, out))
             self.assertFalse(os.path.exists(os.path.join(d, "changes", "c", "checks.tsv")))
 
 

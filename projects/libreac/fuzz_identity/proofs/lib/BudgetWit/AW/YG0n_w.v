@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from Reusable/YG0n.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Theorem Labs, 2026-11: cut for the usage path at 16 GiB: the pruning removed declarations that this path does not use; some unused declarations can remain. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed img_covered_b, esec, ALedger; added res_tail_ok). *)
+(* Modified by Theorem Labs, 2026-11: the comment on ASAN_VM_LMIN now says that YG08_w keeps Reusable/YG08.v's mroom_slack and rroom_slack as released and has no meter_room. *)
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -289,7 +290,8 @@ Definition w64 (z : Z) : word := Z_to_bv 64 z.
 Definition wiv (r : Z * Z) : word * word := (w64 (fst r), w64 (snd r)).
 (* Theorem Labs, 2026-11: ASAN_VM_LMIN is the statement's limit, 16 GiB (YA02_w.LIMIT), not the released 2^39.
    ALedger's al_limit (ASAN_VM_LMIN <= vm_limit) then holds on the 16 GiB run, and mroom/rroom below ask for room
-   under 16 GiB: Reusable/YG08.v's meter_room, mroom_slack and rroom_slack hold here as released (YG08_w). *)
+   under 16 GiB: Reusable/YG08.v's mroom_slack and rroom_slack hold here as released (YG08_w); YG08_w has no
+   meter_room. *)
 Definition ASAN_VM_LMIN : Z := 2 ^ 34.
 Definition E_BASE : Z := 2 ^ 30.
 

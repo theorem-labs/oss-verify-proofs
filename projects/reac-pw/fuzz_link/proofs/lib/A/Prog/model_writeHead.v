@@ -52,6 +52,8 @@
    lib/A/Prog/PcapHarnessTail.v:37). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_pcap/lib/B/Prog/PcapSourceOpen.v, with its module paths, module names and numbers changed; 574 of its 653 lines of code are new or changed and 1472 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* model_write (fuzz_link.asan 0x88100, listing offset AF_model_write = 0x5f34) on image A: the HEAD of its walk, from
    the contract's entry to the MID cut (+0x124 `beqz s6`) of lib/A/Prog/model_writeDefs.v. Template: the
    head of reac_link_alias_write's walk (lib/A/Prog/reac_link_alias_writeHead.v).
@@ -270,6 +272,8 @@ Ltac mw_save HRst U3_2 OLDA EREG :=
     reflexivity
   end.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem mw_head : mw_mid_obl SK B -> forall rlo rhi, model_write_acontract SK pa_segs rlo rhi B.
 Proof.
 intros MID rlo rhi.

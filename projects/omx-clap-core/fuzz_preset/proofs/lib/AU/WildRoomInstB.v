@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10: fuzz_preset B' (fuzz_preset.asan-ubsan, ELF sha256 c90d4fa54d43160b), THE SATISFIABILITY
    WITNESSES of the room conjunct of the trace carrier P'' at image B's universe lib/Reusable/YCej.v (the trace-carrier
    form, dd7d1838e568, as at a working branch) (a Theorem Labs lane's VERIFY rule 1, ruled
@@ -8,11 +9,11 @@
    ONE IMAGE: this file Requires image B's universe and driver traces only (YCej, YF0m); image A's are
    lib/A/WildRoomInstA.v. The image-free parts (K_LLVMF, init_depot_nil, wild_room_init_K, wild_room_run_fits, cw_of,
    wild_room_cw_fix / _init / _stored) are lib/Reusable/YCbqGwild.v's.
-   The start state is YG00.v init_state (lib/AU/PresetD1preB.v:260 at a working branch),
+   The start state is YG00.v init_state (lib/AU/PresetD1preB.v:261 at a working branch),
    whose depot is [] (YCbqGwild.init_depot_nil). Before the first entry call the driver stores only DRV_TRACES
    (lib/Reusable/YF0m.v), all fixed in YCej's universe (drv_fixed_B; lib/Reusable/YD2l.v's TfibB_syms does the same
    computation against the list form). CW_B w1 w2 is the cursor set: parse_items' and parse_string's frees
-   ([0x53964; 0x87f34] / [0x53964; 0x885e4], the internal file UNIVERSE-PER-RUN.md section 2) followed by the word the unwinder reads (on
+   ([0x53964; 0x87f34] / [0x53964; 0x885e4], the internal working note, not in this delivery, section 2) followed by the word the unwinder reads (on
    B' data words: t0 + len and pj_parse's unwritten slot); the witnesses hold for every word. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YG00 YG01.
@@ -54,7 +55,7 @@ Lemma wild_room_cw_init_B : forall w1 w2, YCbqGwild.wild_room YCej.Tfib_universe
 Proof. intros w1 w2. exact (YCbqGwild.wild_room_cw_init _ _ (CW_B_fits w1 w2)). Qed.
 Lemma wild_room_cw_stored_B : forall w1 w2, YCbqGwild.wild_room YCej.Tfib_universe (CW_B w1 w2) 0 (CW_B w1 w2).
 Proof. intros w1 w2. exact (YCbqGwild.wild_room_cw_stored _ _ (CW_B_fits w1 w2)). Qed.
-(* NEGATIVE CONTROL R1 (the internal file WILD-COUNT.md): one slot more than the universe holds is refused at every depot *)
+(* NEGATIVE CONTROL R1 (the internal working note, not in this delivery): one slot more than the universe holds is refused at every depot *)
 Lemma wild_room_R1_B : forall d, ~ YCbqGwild.wild_room YCej.Tfib_universe [] 3927 d.
 Proof. intros d. apply YCbqGwild.wild_room_too_big. rewrite B_wmax. cbn [length]. lia. Qed.
 (* C-TXTRACE: the tx_put realloc trace is in B's universe for ANY later words. 0x53d60 is

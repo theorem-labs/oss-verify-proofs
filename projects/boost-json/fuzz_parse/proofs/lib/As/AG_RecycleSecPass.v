@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: recorded proof terms re-threaded to the revision's definitions, lemmas added for the revision. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -205,7 +206,7 @@ Proof.
       (* LPS revision repair (75d69e00, checker 2c6b6db8).  This proof was a KReplay replay that
          destructured rs_model's PRE-REVISION vm_maps conjunct (map_remove) and applied
          @recycle_sec_sreach at its pre-revision arity; rs_model was restated in an earlier repair
-         (As/AS_SecRecycle2.v:58) to `vm_maps h' = maps_subtract (vm_maps h) a (a + msz)`.
+         (As/AS_SecRecycle2.v:60) to `vm_maps h' = maps_subtract (vm_maps h) a (a + msz)`.
          It is now plain text.  NO STATEMENT CHANGES.
          It is the twin of As/AG_RecycleSec.v's recycle_sec_arepq_at, which was written out in
          the same series from the plain-text sibling a donor tree:projects/openssl/
@@ -226,7 +227,7 @@ Proof.
          69632 (= 0x11000) and 2^40 are As/AS_SecRecycle.v:35's AR bound; 6128 is its DISJ:50
          and CHDR:64 offset; 2^20 its NCH:43 bound; 2^47 its DISJ bound; 6955400 and 6955312 are its
          TPR:38 and RNG:39 bounds.  2147446784, 17594333495296, 2415881728 and 2201439137792 are
-         this file's own BANDS (:166-174).  No cell address is written: SB32 .. GST keep the
+         this file's own BANDS (:168-176).  No cell address is written: SB32 .. GST keep the
          `AINST + k` form large_cells_of_arepq gives them, and hVISE and hCHDR are obtained by
          rewriting VISE and HD rather than by restating them. *)
       intros K. pose proof BND as B. pose proof ENT as (E1 & E2 & E3 & E4 & E5 & E6 & E7 & E8 & E9 & E10 & E11 & E12 & E13).
@@ -288,7 +289,7 @@ Proof.
       { eapply stk_transport_pt; [exact AGm| exact WMR| exact ST|]. intros aa Haa. clear - Haa WB2 B; try acb; lia. }
       assert (rTST : stk asegs mr (T + 2800) (T + 3168)).
       { eapply stk_transport_pt; [exact AGm| exact WMR| exact TST|]. intros aa Haa. clear - Haa WB1 WB2 BT B; lia. }
-      (* AINST is a literal of this tree (As/AllocRep.v:34), far below the window's 2147446784
+      (* AINST is a literal of this tree (As/AllocRep.v:36), far below the window's 2147446784
          lower bound; lia cannot see that through the Definition, so it is unfolded here. *)
       assert (rSST : stk asegs mr (AINST + 136) (AINST + 680)).
       { eapply stk_transport_pt; [exact AGm| exact WMR| exact SST|]. intros aa Haa. clear - Haa WB1; unfold AINST in *; lia. }
@@ -344,7 +345,7 @@ Proof.
       assert (SHDX : exists sbs, u8arr asegs mr (sh a) sbs /\ Z.of_nat (length sbs) = msz / 8).
       { (* poisoned_transport_pt asks for the WHOLE `poisoned m ...` fact; PH'/PL'/PR' are
            already in that shape here (their third component is only the u8arr over
-           poison_bytes, measured in a farm round), so they are kept whole and
+           poison_bytes, measured in a build-cluster round), so they are kept whole and
            the destructured halves are only what the shadow assembly below reads. *)
         pose proof PH' as PHf. pose proof PL' as PLf. pose proof PR' as PRf.
         destruct PH' as (_ & _ & PH). destruct PL' as (_ & _ & PLz). destruct PR' as (_ & _ & PRz).

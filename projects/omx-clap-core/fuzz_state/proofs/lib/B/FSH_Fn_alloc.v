@@ -269,7 +269,7 @@ Definition fuzz_realloc_spec : Prop :=
    hence `b < 2 ^ 64 - HEAD`. g_count / g_fail_at are not touched (failing() is in the callers).
    FP = FS_PSTAT_FP ++ [(b, b + 8)]: it writes g_live / g_peak AND exactly the 8 head bytes [b, b + 8) of a block that
    is already in ablocks at entry (made by the caller's runtime call), which ajournal's block clause only allows inside
-   FP (YCbq.v:361-362; awr_byte0 :461-465). Was FS_PSTAT_FP alone: unprovable (a Theorem Labs lane 2026-10-29T07:3xZ); then
+   FP (YCbq.v:361-362; awr_byte0 :463-467). Was FS_PSTAT_FP alone: unprovable (a Theorem Labs lane 2026-10-29T07:3xZ); then
    the whole block ablocks_fp [(b, n + HEAD)], which let own overwrite the user bytes realloc had just copied, so
    fuzz_realloc B's arm (c) could not be composed (a Theorem Labs lane, 08:5xZ). The 8-byte range keeps [b + 8, b + n + HEAD).
    Callers absorb it: on the success paths the block is the caller's temp block (ajournal_sub's in_tmp_block arm); the

@@ -1,22 +1,39 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 15 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge SysStep Walk ITree Nodes Decode Arr.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac Image
+  MachineStepsAndNumberGoals SysStep Walk ITree Nodes Decode Arr.
+Import OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Tac Image
+  MachineStepsAndNumberGoals.ZBridge
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.SysStep Walk ITree
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Decode Arr.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import SFModel.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import MallocRep F_malloc_free F_malloc_fast F_malloc_enframe MallocTree MallocFacts_A MallocKit_A.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl Monad.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import ProgDeps.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Section CANSEC1. Context {rc : runConstT}.
 Section ENFRAME.
 Variables (st2 : mstate) (m4 : mem) (g b : aptr) (r : region) (k n off : Z).
@@ -41,38 +58,39 @@ Hypothesis FIT : 16 * off + n + 4 <= stride.
 Hypothesis Q16 : (stride * k + 16 * off) / 16 < 65536.
 
 Lemma conc_b : B = r_base r + snd b.
-Proof. unfold B. apply (conc_region' st2 b r Hr). Qed.
+Proof using st2 b r Hr. ltac2:(PinC.pin_clear [@st2; @b; @r; @Hr; @B]). unfold B. apply (conc_region' st2 b r Hr). Qed.
 
 Lemma sk_nonneg : 0 <= stride * k.
-Proof. apply Z.mul_nonneg_nonneg; lia. Qed.
+Proof using st2 g b k off K0 S16. ltac2:(PinC.pin_clear [@st2; @g; @b; @k; @off; @K0; @S16]). apply Z.mul_nonneg_nonneg;
+  lia. Qed.
 End ENFRAME.
 
 
 Lemma actives_length : forall st, length (actives st) = 48%nat.
-Proof. intros. unfold actives. rewrite length_map, length_seq. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. unfold actives. rewrite length_map, length_seq. reflexivity. Qed.
 
 Lemma actives_nth : forall st sc, 0 <= sc < 48 -> nth_error (actives st) (Z.to_nat sc) = Some (pw st (active st sc)).
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st; @sc]).
   intros st sc Hsc. unfold actives. rewrite nth_error_map, nth_error_seq.
   replace (Z.to_nat sc <? 48)%nat with true by (symmetry; apply Nat.ltb_lt; lia). cbn. rewrite Z2Nat.id by lia. reflexivity.
 Qed.
 
 Lemma lowbit_testbit : forall v k, 0 <= k -> lowbit v = 2 ^ k -> Z.testbit v k = true.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@k; @Hk]).
   intros v k Hk E. unfold lowbit in E.
   assert (T : Z.testbit (Z.land v (- v)) k = true) by (rewrite E; apply Z.pow2_bits_true; lia).
   rewrite Z.land_spec in T. apply andb_prop in T. tauto.
 Qed.
 
 Lemma size_class_small : forall sc, 0 <= sc < 10 -> size_class sc = sc + 1.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@sc]).
   intros sc H.
   assert (E : sc = 0 \/ sc = 1 \/ sc = 2 \/ sc = 3 \/ sc = 4 \/ sc = 5 \/ sc = 6 \/ sc = 7 \/ sc = 8 \/ sc = 9) by lia.
   destruct E as [->|[->|[->|[->|[->|[->|[->|[->|[->| ->]]]]]]]]]; reflexivity.
 Qed.
 
 Lemma size_to_class_small : forall n, 0 <= n -> Z.shiftr (n + 3) 4 < 10 -> size_to_class n = Z.shiftr (n + 3) 4.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@n]).
   intros n Hn Hs. unfold size_to_class, IB. replace (n + 4 - 1) with (n + 3) by lia.
   replace (Z.shiftr (n + 3) 4 <? 10) with true by (symmetry; apply Z.ltb_lt; exact Hs). reflexivity.
 Qed.
@@ -89,7 +107,7 @@ Definition unk_agree (st : mstate) (o m1 : mem) : Prop :=
     m1 (wa (r_base r + off)) = o (wa (r_base r + off)).
 
 Lemma unk_agree_refl : forall st m, unk_agree st m m.
-Proof. intros st m rid r off h _ _ _ _ _. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear [@st; @r; @off]). intros st m rid r off h _ _ _ _ _. reflexivity. Qed.
 
 Section SLOT.
 Variables (st : mstate) (m1 o : mem) (g b : aptr) (r : region) (idx n : Z).
@@ -173,26 +191,28 @@ Record mrel (st st' : mstate) : Prop := mkMREL {
 }.
 
 Lemma mrel_refl st : mrel st st.
-Proof. split; [|reflexivity|reflexivity]. intros rid r H. exists r. repeat split; auto. lia. Qed.
+Proof using . ltac2:(PinC.pin_clear [@r]). split; [|reflexivity|reflexivity]. intros rid r H. exists r. repeat split;
+  auto. lia. Qed.
 
 Lemma mrel_trans st1 st2 st3 : mrel st1 st2 -> mrel st2 st3 -> mrel st1 st3.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@r]).
   intros [R1 N1 S1] [R2 N2 S2]. split; [| lia | congruence].
   intros rid r H. destruct (R1 rid r H) as (r' & H' & K' & B' & L'). destruct (R2 rid r' H') as (r'' & H'' & K'' & B'' & L'').
   exists r''. repeat split; auto; try congruence. lia.
 Qed.
 
 Lemma round_up_pg_eq x : round_up_pg x = x + (- x) mod 4096.
-Proof. unfold round_up_pg, PGSZ. change (4096 - 1) with (Z.ones 12). rewrite Z.land_ones by lia. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). unfold round_up_pg, PGSZ. change (4096 - 1) with (Z.ones 12). rewrite
+  Z.land_ones by lia. reflexivity. Qed.
 
 Lemma round_up_pg_mono x y : x <= y -> round_up_pg x <= round_up_pg y.
-Proof. intros H. rewrite !round_up_pg_eq. Z.div_mod_to_equations. lia. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros H. rewrite !round_up_pg_eq. Z.div_mod_to_equations. lia. Qed.
 
 Lemma malloc_fp_mono st sta stb lo sp a :
   (forall rid r, (s_regions sta) !! rid = Some r ->
      exists r', (s_regions stb) !! rid = Some r' /\ r_kind r' = r_kind r /\ r_base r' = r_base r /\ r_len r <= r_len r') ->
   malloc_fp st sta lo sp a -> malloc_fp st stb lo sp a.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @r; @Hr; @Hk]).
   intros HR [H|[H|H]]; [| right; left | right; right; exact H].
   - destruct H as [H|[H|[H|(rid & r & Hr & Hk & Ha)]]]; [left; left; exact H| left; right; left; exact H| left; right; right; left; exact H|].
     destruct (HR rid r Hr) as (r' & Hr' & K' & B' & L').
@@ -219,14 +239,17 @@ Hypothesis N0 : 0 <= n.
 Hypothesis NFIT : n + 4 <= 16 * size_class sc.
 
 Lemma get_meta_rec_st2 : get_meta_rec st2 g = m_set_avail (m_avail mr - 2 ^ k) mr.
-Proof. unfold st2. rewrite get_meta_rec_upd_same. reflexivity. Qed.
+Proof using st g k t. ltac2:(PinC.pin_clear [@st; @g; @k; @t; @st2]). unfold st2. rewrite get_meta_rec_upd_same.
+  reflexivity. Qed.
 
 Lemma fast_slot_ok : exists b r,
   slot_ok st2 g b r k n
   /\ (forall a, r_base r + snd b + 16 + get_stride mr * k - 4 <= a < r_base r + snd b + 16 + get_stride mr * k + get_stride mr - 4 ->
         free_slot_addr st a)
   /\ k < 32 /\ m_mem mr = Some b /\ (s_regions st) !! (fst b) = Some r.
-Proof.
+Proof using rc st LB sc n g k t MF ACT AV K0 LBK N0 NFIT. ltac2:(PinC.pin_clear [@rc; @st; @LB; @sc; @n; @g; @k; @t;
+  @MF; @ACT; @AV; @K0; @LBK; @N0; @NFIT; @mr; @b; @Hmem; @r; @Hr; @Hk; @B0; @B16; @SPAN; @S16; @SMOD; @S31; @NOGRP;
+  @off]).
   pose proof (mf_active _ _ MF) as FA. change (fact_active (strip st)) with (fact_active st) in FA.
   destruct (FA sc g ACT) as (SC48 & GSC & MEMnn). change (get_meta_rec st g) with mr in GSC, MEMnn.
   destruct (m_mem mr) as [b|] eqn:Hmem; [|congruence]. clear MEMnn.

@@ -1,0 +1,303 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import ZArith.
+From Stdlib Require Import NArith.
+From Stdlib Require Import List.
+From Stdlib Require Import Bool.
+From Stdlib Require Import Lia.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase.
+From LinuxProcessSemantics.LinuxProcessSem Require Import RiscvSemantics.
+From LinuxProcessSemantics.LinuxProcessSem Require Import MemImageType.
+From LinuxProcessSemantics.LinuxProcessSem Require Import State.
+From LinuxProcessSemantics.LinuxProcessSem Require Import Run.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Image.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import ZBridge.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Walk.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Arr.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require Monad.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require AsanCtrl.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require DeflateState.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require InflateState.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require DState.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require ZHooksD.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import GzStateS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require SysState.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require DslZlibS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require TrampSysStmt.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DUA Require ModelA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA Require Import ExecF.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require ABase.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import DAUSImg.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require ShadowA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require GzCallAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require GzWriteSAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require GzOpenSAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require GzDeflCvSAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require TrampSysStmt2SAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require StrErrorStmtSAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require GzStateKeepAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Bytes.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Frame.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA Require Shadow.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require StrError.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require LayoutA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require StackA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzCompPfAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzCompPf2AU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzCompPf8AU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzErrLitPfAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require LibBlkMapA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require SysCellsP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require GzDpostSeqAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require GzDpostSysAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require ShadowKitA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require FsKit.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzCompModelL.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzRunFacts.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Prog.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require Prelim.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ZHooksS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzWrite_m.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require ZliftSKitP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzStateP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require GzWriteDSAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require LocPin0SAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require LocPin0InstSAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zd Require ZdDeflRepA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import ShadowA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import LayoutA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import GzHandleSAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require Import GzWKitAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require Import GzCompPfAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require Import GzCompPf2AU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require Import GzCompPf7AU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require Import GzCompPf5AU GzCompPf8AU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require A_uwbodyFS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require Import GzCompPf6AU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require AciLocaleSAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DUA.Sp Require Import FpKitA.
+Module MemFrame := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Frame.
+Import ListNotations.
+Open Scope Z_scope.
+
+#[local] Abbreviation wz z := (Z_to_bv 64 z).
+#[local] Abbreviation gzc_any ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F pc fc m := (GzCompPfAU.gzc_any ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s9 s10 s11 s8 t3 t4 t5 t6 F pc fc m).
+#[local] Abbreviation munch := MemFrame.munch.
+#[local] Abbreviation wmono := MemFrame.wmono.
+#[local] Abbreviation WDA := TrampSysStmt2SAU.WRITE_DEPTH_A.
+#[local] Abbreviation lsan_cnt := StrErrorStmtSAU.lsan_cnt.
+#[local] Abbreviation PLAN_TABA := (TrampSysStmt.PLAN_TAB AddrAUS.d_fabsent).
+#[local] Abbreviation SYS_ENDA := (TrampSysStmt.SYS_END AddrAUS.d_fabsent).
+#[local] Abbreviation mem := (word -> option byte).
+#[local] Abbreviation aptrA := AsanCtrl.aptr.
+#[local] Abbreviation astateA := AsanCtrl.astate.
+#[local] Abbreviation DSA := (DState.dstate aptrA DslZlibS.zt DslZlibS.zobj).
+#[local] Abbreviation ablk3 := (aptrA * Z * Z)%type.
+#[local] Abbreviation alayout := ABase.alayout.
+#[local] Abbreviation ablock := ABase.ablock.
+#[local] Abbreviation PStateA := ModelA.PStateA.
+#[local] Abbreviation FRAME_A := GzWriteDSAU.GZCOMP_FRAME_AU.
+#[local] Abbreviation ab3_addr := LibBlkMapA.ab3_addr.
+#[local] Abbreviation ab3_size := LibBlkMapA.ab3_size.
+#[local] Abbreviation zexitP := ZliftSKitP.zexit.
+#[local] Abbreviation gs0S := ZHooksS.gs0.
+#[local] Abbreviation in_addr ia g := (GzStateP.gz_ptr_val ia (gz_next_in g)).
+#[local] Abbreviation wnxM := GzCompModelL.wnx.
+#[local] Abbreviation wnoM := GzCompModelL.wno.
+#[local] Abbreviation wsrcM := GzCompModelL.wsrc.
+#[local] Abbreviation ghostM := ZHooksS.gs0.
+#[local] Abbreviation inblkA X LB LBL :=
+  (forall a, X a -> exists k, In k (LB ++ LBL) /\ ab3_addr k <= a < ab3_addr k + ab3_size k).
+#[local] Abbreviation wst_entryA s10 ra sp gp tp t0 t1 t2 s1 a0 a1 a2 a3 a4 a5 a6 a7 xn nout t3 t4 t5 t6 F pc fc m p ea :=
+  (GzCompPfAU.gzc_any ra sp gp tp t0 t1 t2 (wz (shadow_of p + 1)) s1 a0 a1 a2 a3 a4 a5 a6 a7
+     (wz (2 ^ 31)) (wz SHB) (wz nout) (wz xn) (wz (shadow_of p + 3)) (wz (shadow_of p + 20))
+     (wz (p + 8)) (wz (p + 160)) s10 (wz ea) t3 t4 t5 t6 F pc fc m).
+#[local] Abbreviation wstA ra sp gp tp t0 t1 t2 s1 a0 a1 a2 a3 a4 a5 a6 a7 xn nout t3 t4 t5 t6 F pc fc m p ea :=
+  (wst_entryA (wz (shadow_of ea)) ra sp gp tp t0 t1 t2 s1 a0 a1 a2 a3 a4 a5 a6 a7 xn nout t3 t4 t5 t6 F pc fc m p ea).
+#[local] Abbreviation wslotsA m sp p ea :=
+  (rw_cells psegsAUS m (sp - 136) [C8 (wz (2 ^ 31 - 1))] /\ rw_cells psegsAUS m (sp - 120) [C8 (wz (shadow_of p + 9))]
+   /\ rw_cells psegsAUS m (sp - 112) [C8 (wz (p + 76))] /\ rw_cells psegsAUS m (sp - 128) [C8 (wz (p + 28))]).
+#[local] Abbreviation eslotsA m sp p flush ret :=
+  (rw_cells psegsAUS m (sp - 160) [C8 (wz p)] /\ rw_cells psegsAUS m (sp - 224) [C8 (wz (shadow_of p + 13))]
+   /\ rw_cells psegsAUS m (sp - 216) [C8 (wz (shadow_of p + 13))] /\ rw_cells psegsAUS m (sp - 144) [C8 (wz flush)]
+   /\ rw_cells psegsAUS m (sp - 136) [C8 (wz ret)] /\ rw_cells psegsAUS m (sp - 248) [C8 (wz (p + 104))]
+   /\ rw_cells psegsAUS m (sp - 232) [C8 (wz (p + 108))]).
+
+Section Compression.
+  Context {rc : runConstT}.
+  Variable AHEAPS : alayout -> footprint -> astateA -> list ablock -> mem -> Prop.
+  Variable apresS : list ablock -> Z -> (Z -> Prop) -> mem -> mem -> Prop.
+  Variable sched_rep : mem -> DSA -> Prop.
+  Variable sched_fp : Z -> Prop.
+  Variable rauxv_okA : mem -> Z -> Prop.
+  Variable sys_preA : Z -> mem -> SysState.sysS -> word -> word -> Z -> Prop.
+  Variable errno_preA : Z -> mem -> word -> word -> word -> Prop.
+  Variable sys_cellsA : mem -> SysState.sysS -> Prop.
+  Variable errno_addrA : word -> Z.
+  Variable sys_fpA : Z -> Prop.
+  Variable RATPA : Z.
+  Variable rt_cellsS : mem -> Prop.
+  Variable glob_shzS : mem -> Prop.
+  Variable atraces_okS : alayout -> Prop.
+  Variable aresv_okS : alayout -> Prop.
+  Variable LOCPS : Z.
+  Variables (DEFL_DEPTH_A TMALLOC_DEPTH_A FREE_DEPTH_A TSWRITE_DEPTH_A GZERROR_DEPTH_A : Z).
+  Variables (MEMSET_DEPTH_A MEMCPY_DEPTH_A STRERR_DEPTH_A ERRNO_DEPTH_A : Z).
+  Variables (DEFLATE_STK_A DRESET_STK_A : Z).
+  Hypothesis DEFL_FIT : 0 <= DEFLATE_STK_A <= DEFL_DEPTH_A.
+  Hypothesis DRST_FIT : 0 <= DRESET_STK_A <= DEFL_DEPTH_A.
+  Variables (CD CT : Z).
+  Hypothesis CD_GE : GzWriteSAU.GZCOMP_NOREC_DEPTH_AU DEFL_DEPTH_A TMALLOC_DEPTH_A FREE_DEPTH_A TSWRITE_DEPTH_A GZERROR_DEPTH_A
+                       MEMSET_DEPTH_A STRERR_DEPTH_A ERRNO_DEPTH_A <= CD.
+  #[local] Abbreviation call_preA :=
+    (@GzCallAU.gz_call_preA rc psegsAUS AddrAUS.img_lo AddrAUS.img_hi AHEAPS sched_rep rauxv_okA sys_preA errno_preA
+       errno_addrA RATPA rt_cellsS glob_shzS atraces_okS aresv_okS).
+  #[local] Abbreviation call_postA :=
+    (@GzCallAU.gz_call_postA rc psegsAUS AHEAPS apresS sched_rep sched_fp rauxv_okA sys_cellsA errno_addrA sys_fpA
+       rt_cellsS glob_shzS).
+  Hypothesis HPF : @GzCallAU.GZA_PRE_FRAME rc psegsAUS AddrAUS.img_lo AddrAUS.img_hi AHEAPS sched_rep rauxv_okA
+                     sys_preA errno_preA errno_addrA RATPA rt_cellsS glob_shzS atraces_okS aresv_okS.
+  Hypothesis L1 : GzCallAU.GZA_SYS_PRE psegsAUS sys_preA sys_cellsA.
+  Hypothesis L2 : GzCallAU.GZA_ERRNO_CELL psegsAUS errno_preA errno_addrA.
+  Hypothesis L3 : @GzCallAU.GZA_AHEAP_BELOW rc AHEAPS.
+  Hypothesis L5 : @GzCallAU.GZA_APRES_STK rc psegsAUS apresS.
+  Hypothesis X_OFFH : GzCallAU.GZA_AHEAP_OFF_XSYS AHEAPS sched_fp errno_addrA sys_fpA RATPA.
+  Hypothesis X_OFFL : GzCallAU.GZA_AHEAP_OFF_LOCALE AHEAPS RATPA LOCPS.
+  Hypothesis W_AHEAP : @GzCallAU.GZA_AHEAP_WR rc psegsAUS AHEAPS.
+  Hypothesis W_RAUXV : @GzCallAU.GZA_RAUXV_WR rc psegsAUS AHEAPS rauxv_okA.
+  Hypothesis W_SCHED : @GzCallAU.GZA_SCHED_WR rc psegsAUS AHEAPS sched_rep.
+  Hypothesis W_SYS : @GzCallAU.GZA_SYS_WR rc psegsAUS AHEAPS sys_cellsA.
+  Hypothesis W_ERRNO : @GzCallAU.GZA_ERRNO_WR rc psegsAUS AHEAPS errno_addrA RATPA.
+  Hypothesis W_RT : @GzCallAU.GZA_RT_WR rc psegsAUS AHEAPS rt_cellsS.
+  Hypothesis W_GLOB : @GzCallAU.GZA_GLOB_WR rc psegsAUS AHEAPS glob_shzS.
+  Hypothesis W_STKSH : @GzCallAU.GZA_STKSH_WR rc psegsAUS AHEAPS.
+  Hypothesis W_APRES : @GzCallAU.GZA_APRES_WR rc psegsAUS apresS.
+  Hypothesis A_TRANS : GzCallAU.GZA_APRES_TRANS apresS.
+  Hypothesis A_MONO : GzCallAU.GZA_APRES_MONO apresS.
+  Hypothesis A_LIST : GzCallAU.GZA_APRES_LIST apresS.
+  Hypothesis N_SYS : GzCallAU.GZA_SYS_NEXT psegsAUS sys_preA sys_cellsA.
+  Hypothesis N_ERRNO : GzCallAU.GZA_ERRNO_NEXT psegsAUS errno_preA errno_addrA.
+  Hypothesis LP_APRES : GzCallAU.GZA_LOCPIN_APRES psegsAUS apresS RATPA LOCPS.
+  Hypothesis LP0_APRES : LocPin0InstSAU.GZA_LOCPIN0_APRES psegsAUS apresS RATPA LOCPS.
+  Hypothesis LP_XSYS : GzCallAU.GZA_LOCPIN_XSYS sched_fp errno_addrA sys_fpA RATPA LOCPS.
+  Hypothesis E_ZAPART : @GzCallAU.GZA_ERRNO_ZAPART rc errno_addrA RATPA.
+  Hypothesis T_SCHED : GzCallAU.GZA_SCHED_T sched_rep.
+  Hypothesis SW_AHEAP : @GzCallAU.GZA_AHEAP_SWR rc psegsAUS AHEAPS errno_addrA sys_fpA RATPA.
+  Hypothesis SW_RAUXV : @GzCallAU.GZA_RAUXV_SWR rc psegsAUS AHEAPS rauxv_okA errno_addrA sys_fpA RATPA.
+  Hypothesis SW_SCHED : @GzCallAU.GZA_SCHED_SWR rc psegsAUS AHEAPS sched_rep errno_addrA sys_fpA RATPA.
+  Hypothesis SW_RT : @GzCallAU.GZA_RT_SWR rc psegsAUS AHEAPS errno_addrA sys_fpA RATPA rt_cellsS.
+  Hypothesis SW_GLOB : @GzCallAU.GZA_GLOB_SWR rc psegsAUS AHEAPS errno_addrA sys_fpA RATPA glob_shzS.
+  Hypothesis SW_STKSH : @GzCallAU.GZA_STKSH_SWR rc psegsAUS AHEAPS errno_addrA sys_fpA RATPA.
+  Hypothesis I_IMEM : GzCallAU.GZA_AHEAP_IMEM AHEAPS.
+  Hypothesis S_WIN : GzCallAU.GZA_SYS_WIN AddrAUS.img_lo AddrAUS.img_hi AddrAUS.d_fabsent glob_shzS.
+  Hypothesis H_RTCELLS : GzCallAU.GZA_RT_CELLS rt_cellsS.
+  Hypothesis H_SYSC : forall (m : mem) (s : SysState.sysS),
+    sys_cellsA m s <-> TrampSysStmt.sys_cells psegsAUS AddrAUS.d_fabsent m s.
+  Hypothesis H_EADDR : forall tp : word, errno_addrA tp = bv_unsigned tp + (-164).
+  Hypothesis E_SHZ : GzCallAU.GZA_ERRNO_SHZ psegsAUS errno_addrA RATPA glob_shzS.
+  Hypothesis E_AMEM : GzCallAU.GZA_ERRNO_AMEM errno_addrA RATPA.
+  Hypothesis H_ERRPLACE : AddrAUS.img_lo <= errno_addrA (Z_to_bv 64 RATPA)
+    /\ errno_addrA (Z_to_bv 64 RATPA) + 4 <= AddrAUS.img_hi
+    /\ errno_addrA (Z_to_bv 64 RATPA) mod 4 = 0.
+  Hypothesis O_SH : GzCallAU.GZA_AHEAP_OFF_SHADOW AHEAPS.
+  Hypothesis TSW_FIT : TrampSysStmt2SAU.WRITE_DEPTH_A <= TSWRITE_DEPTH_A.
+  Hypothesis H_SYSSHZ0 : forall m : mem, glob_shzS m ->
+    ShadowA.shz0 psegsAUS m (TrampSysStmt.PLAN_TAB AddrAUS.d_fabsent)
+      (TrampSysStmt.SYS_END AddrAUS.d_fabsent - TrampSysStmt.PLAN_TAB AddrAUS.d_fabsent).
+  Hypothesis H_WRITE : TrampSysStmt2SAU.tramp_sys_writeSAU_stmt.
+  Hypothesis H_TP_BIND : RATPA = ABase.ATP.
+  Hypothesis H_LOC_BIND : LOCPS = AciLocaleSAU.LOCP_SAU.
+  Hypothesis S_FPR : GzCallAU.GZA_SYS_FP_RANGE AddrAUS.d_fabsent sys_fpA.
+  Hypothesis E_SAPART : TrampSysStmt.SYS_END AddrAUS.d_fabsent <= errno_addrA (Z_to_bv 64 RATPA)
+    \/ errno_addrA (Z_to_bv 64 RATPA) + 4 <= TrampSysStmt.PLAN_TAB AddrAUS.d_fabsent.
+  Lemma gzca_hstoreA :
+    forall (ra sp tp : word) (fc0 fc : bv 32) (m0 : mem) (st0 : PStateA) (d0 : DSA) (L : alayout) (RNG RNG2 : footprint)
+           (LB LBL : list ablk3) (FK : list ablock) (lo B : Z) (X : Z -> Prop) (p : Z) (frame : list cell)
+           (m2 m3 : mem) (d2 : DSA),
+      call_preA CD CT L RNG m0 st0 d0 LB LBL FK ra sp tp fc0 lo B ->
+      call_postA CD sp tp L RNG LB LBL FK X lo m0 st0 d2 m2 LBL fc B RNG2 ->
+      inblkA X LB LBL -> (forall a, p <= a < p + 248 -> X a) ->
+      0 < p -> p + 248 <= ATOP ->
+      rw_cells psegsAUS m2 (bv_unsigned sp - FRAME_A) frame -> cells_size frame = Z.to_nat FRAME_A ->
+      stk psegsAUS m2 lo (bv_unsigned sp - FRAME_A) ->
+      MemFrame.munch [(p + 8, p + 172)] m2 m3 -> MemFrame.wmono psegsAUS m2 m3 -> mem_inv psegsAUS m3 ->
+      call_postA CD sp tp L RNG LB LBL FK X lo m0 st0 d2 m3 LBL fc B RNG2 /\
+      rw_cells psegsAUS m3 (bv_unsigned sp - FRAME_A) frame /\ stk psegsAUS m3 lo (bv_unsigned sp - FRAME_A).
+  Proof.
+    intros ra sp tp fc0 fc m0 st0 d0 L RNG RNG2 LB LBL FK lo B X p frame m2 m3 d2
+           PRE0 RP XIN XSB P0 PB FR FRS STk MU WM MI3.
+    pose proof PRE0 as ((P1 & P2 & P3 & P4 & P5 & P6 & P7 & P8 & P9 & P10 & P11 & P12 & P13 & P14 & P15 & P16) &
+                        (X1 & X2 & X3 & X4 & X5 & X6 & X7 & X8 & X9 & X10 & X11 & X12 & X13 & X14)).
+    pose proof RP as ((FPK & MI2 & STK2 & RX2 & AH2 & LR2 & AP2 & SC2 & EC2 & SR2 & KP2 & RT2 & GL2 & SZ2 & SW2) &
+                      XP & ND & IDS).
+    destruct (L1 _ _ _ _ _ _ P6) as (_ & _ & LD).
+    assert (CDF : 272 + 4176 <= CD).
+    { first [ pose proof CD_GE as H; pose proof TSW_FIT as H2;
+              unfold GzWriteSAU.GZCOMP_NOREC_DEPTH_AU,
+                     GzWriteSAU.GZCOMP_CALLEES_AU in H;
+              unfold TrampSysStmt2SAU.WRITE_DEPTH_A,
+                     TrampSysStmt.WRITE_DEPTH,
+                     TrampSysStmt2SAU.SYS_ICPT_STK,
+                     OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Callee6a.AM_STK in H2;
+              unfold GzWriteDSAU.GZCOMP_FRAME_AU in H; lia ]. }
+    pose proof (bv_unsigned_in_range _ sp) as SPR. unfold bv_modulus in SPR.
+    set (SP := bv_unsigned sp) in *.
+    assert (S47 : SP <= 2 ^ 47) by lia.
+    unfold GzWriteDSAU.GZCOMP_FRAME_AU in *.
+    assert (LA : ATOP <= lo) by (unfold GzCallAU.GZA_PAGE in P9; lia).
+    set (Wb := map (fun i => (p + 8 + Z.of_nat i, p + 8 + Z.of_nat i + 1)) (seq 0 164)).
+    assert (INS : forall (W : list (Z * Z)) a n, (exists iv, In iv W /\ fst iv <= a /\ a + n <= snd iv) ->
+                    MemFrame.inside W a n).
+    { first [ induction W as [| [l h] W IH]; cbn; intros a n (iv & Hi & H1 & H2); [destruct Hi |];
+              destruct Hi as [Hi | Hi]; [subst iv; left; cbn in *; lia | right; apply IH; exists iv; auto] ]. }
+    assert (MUb : MemFrame.munch Wb m2 m3).
+    { first [ intros x Hx; apply MU; cbn [MemFrame.outside]; split; [| exact I];
+              intros Hr; apply (MemFrame.inside_not_outside Wb (bv_unsigned x) 1 (bv_unsigned x));
+              [| lia | exact Hx];
+              apply INS; exists (p + 8 + Z.of_nat (Z.to_nat (bv_unsigned x - (p + 8))),
+                                 p + 8 + Z.of_nat (Z.to_nat (bv_unsigned x - (p + 8))) + 1);
+              split; [| cbn; lia];
+              unfold Wb; apply (in_map (fun i => (p + 8 + Z.of_nat i, p + 8 + Z.of_nat i + 1)));
+              apply in_seq; lia ]. }
+    assert (BOK : forall a, p <= a < p + 248 -> exists k : ablk3, In (GzCallAU.to_ablockS k) (GzCallAU.gz_blocksA LB LBL FK)
+                    /\ ab3_addr k <= a /\ a + 1 <= ab3_addr k + ab3_size k).
+    { intros a Ha. destruct (XIN a (XSB a Ha)) as (k & Hk & Hr). exists k. split; [| lia].
+      unfold GzCallAU.gz_blocksA. apply in_or_app. left. apply in_map. exact Hk. }
+    assert (WOKb : GzCallAU.gz_wr_okA (GzCallAU.gz_blocksA LB LBL FK) lo SP Wb).
+    { first [ unfold GzCallAU.gz_wr_okA; apply Forall_forall; intros iv Hiv; unfold Wb in Hiv;
+              apply in_map_iff in Hiv; destruct Hiv as (i & <- & Hi); apply in_seq in Hi;
+              right; cbn [fst snd]; apply BOK; lia ]. }
+    assert (WXb : Forall (fun iv => (lo <= fst iv /\ snd iv <= SP) \/
+                                    (forall a, fst iv <= a < snd iv -> X a \/ GzCallAU.gz_xsysA sched_fp errno_addrA sys_fpA tp a))
+                         Wb).
+    { first [ apply Forall_forall; intros iv Hiv; unfold Wb in Hiv;
+              apply in_map_iff in Hiv; destruct Hiv as (i & <- & Hi); apply in_seq in Hi;
+              right; cbn [fst snd]; intros a Ha; left; apply XSB; lia ]. }
+    assert (BLW : forall b, In b (GzCallAU.gz_blocksA LB LBL FK) -> ABase.ab_addr b + ABase.ab_size b <= ATOP)
+      by (intros b Hb; exact (proj2 (proj2 (L3 _ _ _ _ _ _ AH2 Hb)))).
+    destruct (W_STKSH L RNG2 _ _ m2 m3 lo SP Wb CD SZ2 SW2 AH2 P9 S47 LD MUb WM WOKb) as (K1 & K2).
+    split; [| split].
+    - first [ split; [| split; [exact XP | split; [exact ND | exact IDS]]];
+              split; [exact FPK |]; split; [exact MI3 |];
+              split; [apply (MemFrame.stk_transport_disjoint psegsAUS _ m2 m3 lo SP STK2 MU WM);
+                      cbn; lia |];
+              split; [exact (W_RAUXV L RNG2 _ _ m2 m3 lo SP Wb B RX2 AH2 P9 S47 P5 MUb WM WOKb) |];
+              split; [exact (W_AHEAP L RNG2 _ _ m2 m3 lo SP Wb AH2 P9 S47 MUb WM WOKb) |];
+              split; [exact LR2 |];
+              split; [exact (A_TRANS _ SP _ m0 m2 m3 AP2 (W_APRES _ lo SP _ Wb m2 m3 LA BLW MUb WM WXb)) |];
+              split; [exact (W_SYS L RNG2 _ _ m2 m3 lo SP Wb _ SC2 AH2 P9 S47 MUb WM WOKb) |];
+              split; [exact (W_ERRNO L RNG2 _ _ m2 m3 lo SP Wb tp _ EC2 AH2 P9 S47 X1 MUb WM WOKb) |];
+              split; [exact (W_SCHED L RNG2 _ _ m2 m3 lo SP Wb d2 SR2 AH2 P9 S47 MUb WM WOKb) |];
+              split; [exact KP2 |];
+              split; [exact (W_RT L RNG2 _ _ m2 m3 lo SP Wb RT2 AH2 P9 S47 MUb WM WOKb) |];
+              split; [exact (W_GLOB L RNG2 _ _ m2 m3 lo SP Wb GL2 AH2 P9 S47 MUb WM WOKb) |];
+              split; [exact K1 | exact K2] ].
+    - first [ apply (MemFrame.rw_cells_transport psegsAUS _ m2 m3 _ frame FR MU WM);
+              rewrite FRS; cbn; lia ].
+    - first [ apply (MemFrame.stk_transport_disjoint psegsAUS _ m2 m3 lo (SP - 272) STk MU WM);
+              cbn; lia ].
+  Qed.
+End Compression.

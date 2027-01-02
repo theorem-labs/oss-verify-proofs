@@ -1,9 +1,11 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma strstart_set_block_start, which no proof uses, is taken out; files
+   that nothing here uses are no longer loaded. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import ZIface DeflateState Trees DeflateLz DeflateBlk
-  TreeModel FillWinModel SendModel BitsModel AdlerModel ZChkAdl SymEx2Expr RefFlushPend1 RefDeflStored2 RefDeflStored3 RefDeflStored4 RefDeflStored5 RefDeflStored6 RefDeflStored7 RefDeflStored8.
+  TreeModel FillWinModel SendModel BitsModel AdlerModel ZChkAdl RefFlushPend1 RefDeflStored2 RefDeflStored3 RefDeflStored4 RefDeflStored5 RefDeflStored6 RefDeflStored7 RefDeflStored8.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -17,18 +19,6 @@ Definition upd_used (s : deflate_state) (used : Z) : deflate_state :=
 Definition used_post (ain0 : Z) (s : deflate_state) : deflate_state :=
   let used := sused ain0 s in
   hwpost (if negb (used =? 0) then set_block_start (upd_used s used) (ds_strstart (upd_used s used)) else s).
-
-
-
-
-Lemma strstart_set_block_start : forall s v, ds_strstart (set_block_start s v) = ds_strstart s.
-Proof. intros s v. destruct s; reflexivity. Qed.
-
-
-
-
-
-
 
 Section Tail.
 Variables (ws hs PBL ILEN OCAP : Z).

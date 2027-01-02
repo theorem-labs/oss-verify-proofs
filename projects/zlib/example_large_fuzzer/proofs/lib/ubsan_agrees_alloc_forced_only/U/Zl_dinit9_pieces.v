@@ -1,6 +1,10 @@
-(* reloc-zl14c *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: the licence lines above are added from the deleted file
+   projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/U/Zl_dinit9_pieces.v,
+   SHA-256 3ce3f583b823946121f897537cf092bc80b5d1f4bda58d5ea1230c83238ca79a, with the same code but for load lines and
+   folder names; a file that nothing here uses is no longer loaded; comments are brought up to date. *)
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Run.
@@ -11,7 +15,9 @@ From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_on
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import Prelim STree Malloc Monad Stdio ZApi ZHarness ZInst ZTarget ZApiL ZHarnessL ZInstL ZTargetL Target Driver Prog.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.P Require Import Startup_glue Z_kit.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.U Require Import Layout Exit Printf_lib Printf_stdio_iface Zlib_iface Zl_iface Driver_iface Drv_kit Zh_kit Z_dview Z_drep Z_dkit Printf_pieces Z_zrd Z_trees_iface Z_dend Z_dinit_kit Zl_dinit9_model Zl_dreset9 Z_dendk Z_ukit.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import ZProg ZIface DeflateState Deflate RefDeflateInitLib RefDeflSafeI5b HarnessSmall ZApiInst DeflateTaintRel ZTaint BoundPat ZPat FillWinModel.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import ZProg ZIface
+  DeflateState Deflate RefDeflateInitLib RefDeflSafeI5b HarnessSmall ZApiInst DeflateTaintRel ZTaint BoundPat
+  FillWinModel.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import Ceiling.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.P Require Import Rnd.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import StoreFast.
@@ -42,7 +48,6 @@ Section DINIT_PIECES.
   Hypothesis HBD : RHEAP_blocks_disjoint_stmt.
   Hypothesis HFRAME : RHEAP_frame_stmt.
 
-  (* [comment removed for export] *)
   Lemma dinit_zalloc : forall {A : Type} (K : option bptr -> MP A) (POST : A -> PState -> machine_state -> Prop)
          (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
          (F : bvmap 5 word) (fc : bv 32) (m : mem)
@@ -86,7 +91,6 @@ Section DINIT_PIECES.
   Qed.
 
 
-  (* [comment removed for export] *)
   Local Notation "x ;;- k" := (bind lops x (fun _ => k)) (at level 62, right associativity).
 
 
@@ -121,7 +125,6 @@ Section DINIT_PIECES.
       by (apply in_or_app; left; apply in_or_app; right; left; reflexivity).
     assert (RAS : 0 < As /\ As + 5968 <= lo).
     { pose proof (HBR _ _ _ (ps, As, 5968) HP INs) as (X1 & _ & _ & X2 & _). cbn [blk_addr blk_size fst snd] in X1, X2. lia. }
-    (* [comment removed for export] *)
     pose proof (HBR _ _ _ (ps, As, 5968) HP INs) as (_ & _ & _ & _ & IMGs). cbn [blk_addr blk_size fst snd] in IMGs.
     assert (EUS : bv_unsigned (wz S) = S) by (apply unsigned_lit; lia).
     assert (EUs : bv_unsigned (wz As) = As) by (apply unsigned_lit; lia).
@@ -173,7 +176,6 @@ Section DINIT_PIECES.
   Qed.
 
 
-  (* [comment removed for export] *)
   Lemma zalloc_res : forall (r : option bptr) (a0' : word) (s' : PState) (LBc : list block) (m' : mem) (n : Z),
     match r with
     | None => a0' = wz 0 /\ RHEAP s' LBc m'
@@ -207,7 +209,6 @@ Section DINIT_PIECES.
     eapply agree_on_trans; [exact (H p E)|]. apply (agree_on_of_munch W); [exact MU| exact WM| exact R0| exact R1| exact D].
   Qed.
 
-  (* [comment removed for export] *)
   Definition WI (S As : Z) : list ivl := [(S, S + 112); (As, As + 212); (As + 5881, As + 5968)].
 
   Lemma dinit_env_munch : forall m m' st OW LB (sp' : word) B lo errv canary S As ps,
@@ -241,7 +242,7 @@ Section DINIT_PIECES.
     all: pose proof (heap_sep st OW LB m (ps, As, 5968) bx HND HBD HP IN Hb) as SEP; cbn [blk_addr blk_size fst snd] in SEP; lia.
   Qed.
 
-  (* 1.4 UBSan (a worker's small U/Z_dinit.v, taken as is): deflateInit2_'s memset(s, 0, 5968) (zmemzero of the whole state) writes inside the state block only. *)
+  (* deflateInit2_'s memset(s, 0, 5968) (zmemzero of the whole state) writes inside the state block only. *)
   Definition WZ (As : Z) : list ivl := [(As, As + 5968)].
 
   Lemma dinit_env_munchZ : forall m m' st OW LB (sp' : word) B lo errv canary As ps,
@@ -301,7 +302,6 @@ Section DINIT_PIECES.
 End DINIT_PIECES.
 End WithCeiling0.
 
-(* [comment removed for export] *)
   Ltac in_ow E := rewrite E; repeat first [solve [left; reflexivity] | apply in_or_app; right].
 
   Ltac tr_up HPR H Hn :=

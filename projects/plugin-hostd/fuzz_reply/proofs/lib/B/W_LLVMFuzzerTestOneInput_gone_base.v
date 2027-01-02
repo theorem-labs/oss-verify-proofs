@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10-30: KF-COUNT F3: gn_runc, gn_cst, the GN_RI_* / GC1 / GT0 cost bound (A) *)
+(* Modified by Theorem Labs, 2026-10-30: a Theorem Labs lane F3: gn_runc, gn_cst, the GN_RI_* / GC1 / GT0 cost bound (A) *)
 (* Modified by Theorem Labs, 2026-10: ARM_gone of the ASan+UBSan walk of fuzz_reply's LLVMFuzzerTestOneInput on image B
    (fuzz_reply.asan-ubsan 0x849a0-0x849d0, 0x84a9c-0x84cb4, 0x84da4-0x84dac, 0x84e30-0x84e38; fuzz_reply.c:633-655 and
    :718-720), the image-B twin of lib/A/W_LLVMFuzzerTestOneInput_gone_base.v (a working branch),
@@ -502,7 +502,7 @@ Inductive gn_run (P : list byte) (m1 : lmod) : lmod -> Z -> nat -> nat -> Prop :
     gn_cshe_ok P (lm_gn m1) (gn_at1 (lm_gn m1) A h) (lm_O mc) h' h'' ds c ->
     gn_run P m1 (gn_set mc k h'') (gn_at1 (lm_gn m1) A h + c) i (S k)
 | gn_run_next : forall mc A i, gn_run P m1 mc A i 4%nat -> gn_run P m1 mc A (S i) 0%nat.
-(* KF-COUNT (fuzz_reply's secondary-allocation count, meter MT): gn_run with the meter cost of its calls.  Each
+(* A Theorem Labs lane (fuzz_reply's secondary-allocation count, meter MT): gn_run with the meter cost of its calls.  Each
    gn_run_call runs check_no_loss on the slot's source h (its post: mo_le .. (cnl_cost MT (hs_expected h) (hs_held h)),
    W_contract.v cnl_post) and then check_shape_ends on the source h' check_no_loss left (its post: mo_le ..
    (cshe_cost MT (hs_held h')), W_contract.v cshe_post); a skip and the latch call nothing.  q is the sum.  The
@@ -595,7 +595,7 @@ Definition GN_RI_read : Prop := forall cx t m hs qs c2 O2 cap2 out2 m1 k h,
   gn_rig_ok cx m hs qs c2 O2 cap2 ->
   (k < 4)%nat -> gn_reads m k = 1 -> nth k (lm_hs m1) None = Some h ->
   hl_recs (hs_pending h) = [] /\ hs_off h = 0.
-(* KF-COUNT: cst is no longer free.  The loop's state is reached from the LS state at most at relay_instance_gone's
+(* A Theorem Labs lane: cst is no longer free.  The loop's state is reached from the LS state at most at relay_instance_gone's
    cost plus the loop calls' costs so far (gn_runc's q, gn_cst), and check_no_loss's post is taken at its own cost,
    so the meter conjuncts are bounded at a counting meter (MT_sec), not only at ameter_triv. *)
 Definition GN_RI_step : Prop :=
@@ -638,7 +638,7 @@ Definition GN_RI_step : Prop :=
         (skipn (Z.to_nat (gn_at1 (lm_gn m1) A h)) (lm_O mc))
         (want_of (gn_pre cx m) (hl_recs (hs_held h'))) <> None) /\
      mo_ok MT Sy (hl_n (hs_held h') * mo_free MT)).
-(* KF-COUNT: cst is bounded as in GN_RI_step (the whole loop's q). *)
+(* A Theorem Labs lane: cst is bounded as in GN_RI_step (the whole loop's q). *)
 Definition GN_RI_end : Prop :=
   forall cx t m ly S hs qs c2 O2 cap2 out2 m1 mc A (lyx : alayout) (Sx : astate) cst q,
   RINV cx t m -> gn_op cx t m ->

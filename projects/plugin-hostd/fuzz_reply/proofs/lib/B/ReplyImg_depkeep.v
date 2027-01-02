@@ -1,14 +1,15 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (a Theorem Labs lane, row img-depkeep-B of a Theorem Labs lane's REPLY-IMG-ROWS.md (sha256 a33a582e3ffd; internal record), for the cf layer at
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Theorem Labs, 2026-10-30 (a Theorem Labs lane, row img-depkeep-B of a Theorem Labs lane's working note, not in this delivery (sha256 a33a582e3ffd; internal record), for the cf layer at
    plugin-hostd/fuzz_reply). The B twin of a Theorem Labs lane's lib/A/ReplyImg_depkeep.v (a working branch),
    mirrored line for line: same helper names, same Section c form, same premises.
    rule 24: no function proved (kind: image row; the constant cells and the depot's cells against the kept zones, at
    reply's image B, fuzz_reply.asan-ubsan).
 
    The row is the cf layer's image premise dep_keep_img B KEEP (lane F1, YGcfInstDepot.v:155 at a working branch;
-   the table text is CF-UNIT-HYPS-F1.md (sha256 d0647c7f8142; internal record) row 7), at its two zone pairs:
+   the table text is a working note, not in this delivery (sha256 d0647c7f8142; internal record) row 7), at its two zone pairs:
    - Allocate:   KEEP := fun ly a => ag_dzone ly a \/ ag_czone ly a                    ([dep_keep_a_B]);
    - Deallocate: KEEP := fun ly a => dg_dzone ly a \/ (dg_czone ly a /\ ~ dg_izone a)   ([dep_keep_d_B]).
    cgif's discharge is YGcfInstF1Wcgif.v:96 dep_keep_a_cgif / :109 dep_keep_d_cgif.  Reply does not carry the layer's
@@ -46,7 +47,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AGif2reply AGif0reply DGif0reply.
 (* Used qualified: their names (DZONE, IZONE, the class fields) would clash with each other. *)
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require AGis DGgi CLdepot ImgBaseAG ImgBaseDG.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require B.AGis B.DGgi A.CLdepot B.ImgBaseAG A.ImgBaseDG.
 Import ListNotations.
 Local Unset Lia Cache. Local Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".

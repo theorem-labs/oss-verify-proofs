@@ -12,6 +12,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Prog/trim.v, with its module paths and module names changed; 44 of its 65 lines of code are new or changed and 18 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/cross_check_a.v, with its module names changed; 116 of its 142 lines of code are new or changed and 39 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment 3 of the walk of cross_check on reac-pw/fuzz_segconf's ASan+UBSan IMAGE B
    (fuzz_segconf.asan-ubsan, pin c3796c0b38f3; cross_check 0x897cc): the epilogue, 0x899fc
    (CC_EPI = AF_cross_check + 0x230) to the return at 0x89a34. ADAPTED from the image-A G3 walk owner's image-A
@@ -57,8 +58,8 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require YG0q.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import SegModel.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require seg_spec.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaTable PaSym PaRun PaShadow PaStep SegSyms
-  SegList SegPa PaJournal SegPaLib PaLibG PaLibF.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaRun A.Prog.PaShadow A.Prog.PaStep B.Prog.SegSyms
+  B.Prog.SegList B.Prog.SegPa B.Prog.PaJournal B.Prog.SegPaLib B.Prog.PaLibG B.Prog.PaLibF.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import SegGlob SegObj SegPgBase SegABase PaFx.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import refuse_c cross_check_c cross_check_f cross_check_d.
 Import ListNotations.

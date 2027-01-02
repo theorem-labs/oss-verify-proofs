@@ -4,12 +4,15 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMdrainV1.v (Quarantine::Drain walk set; file sha256 d38434acc2a7) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 4 image addresses moved by code-verified function pairs (4 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py), and 12 pcs named in comments; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/DMdrainV1.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), and its fuzz_reply.asan-ubsan addresses relocated from fuzz_reply.asan (16 numerals; per-numeral report). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10-30 (lane a prior worker drain-merge, for WalkB1's lane B1): the MERGE arm's first half - from
    Quarantine::Drain's entry at 0x342b8 to Recycle's call of DoRecycle at 0x345c8, on the arm where the quarantine
    is over kQuarantineMax and Recycle's merge test holds, so Recycle calls MergeBatches (DMsegD.at_MB, the second
    outcome of DMsegD.postDm) before the dequeue loop.  The twin of DMdrainV0.nomerge_to_call (DMdrainV0.v:76-82, the
    no-merge arm, moved there from DMdrainU2.v; same post);
-   its post is the shared recycle tail's input DMdrainU9.recyc_cut_in (DMdrainU9.v:49-96).
+   its post is the shared recycle tail's input DMdrainU9.recyc_cut_in (DMdrainU9.v:51-98).
    The statements [merge_to_call_t] and [deq_pre_merge_t] were fixed first; [merge_to_call] and
    [deq_pre_merge] prove them.
    Chain: DMdrainG4.entry_free_hyps -> DMdrainT1.drain_entry_run -> DMsegD.at_MB -> DMmergeL.mb_ok (H1, MergeBatches
@@ -56,6 +59,8 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope Z_scope.
 Section f. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* The words the merge arm may have changed by DoRecycle's call, relative to Drain's entry memory, before the
    dequeue loop's own written set (DMdeq.DW): Drain's entry window YFgj.WIN, MergeBatches' own frame below
    Recycle's (DMwalkIF.mbwin's [spr - 16, spr) with spr = sp0 - 80), and the cell words of the transferred list,
@@ -306,7 +311,7 @@ Hypothesis QV : di_qview_t B ARX L24 QB.
 Hypothesis QBB : forall X, QB X -> qc_bytes (st_qglobal X) <= 2 ^ 30 /\ qc_bytes (st_qthread X) <= 2 ^ 29.
 
 (* DMdrainV0.nomerge_to_call's text (DMdrainV0.v:76-82) with the branch condition [= true]; the post
-   is the shared recycle tail's input DMdrainU9.recyc_cut_in (DMdrainU9.v:49-96). *)
+   is the shared recycle tail's input DMdrainU9.recyc_cut_in (DMdrainU9.v:51-98). *)
 Definition merge_to_call_t : Prop := forall inst ly X W regs mem md mat,
 drain_pre_cf B ARX L24 QB inst ly X W regs mem md ->
 kQuarantineMax < YFgj.LBv (st_qglobal X) (st_qthread X) ->

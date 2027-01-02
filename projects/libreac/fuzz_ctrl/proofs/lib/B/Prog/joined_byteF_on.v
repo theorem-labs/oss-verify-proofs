@@ -6,7 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/joined_byte.v; 39 of its 104 lines of code are new or changed and 150 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* lib/B/Prog/joined_byteF_on.v -- route (C): the proofs of the _on forms of image B's joined_byte (entry 0x836ac),
-   whose statements are in joined_byte_c_on.v.  joined_byteF.v is FROZEN (a Theorem Labs lane FROZEN-INTERFACES.md:37 (a working note, not in this delivery)), so by
+   whose statements are in joined_byte_c_on.v.  joined_byteF.v is FROZEN (a Theorem Labs lane's working note, not in this delivery), so by
    ASSIGN.md:79 (a working note, not in this delivery) these proofs are in this separate file and joined_byteF.v stays unchanged apart from comment text.  Writer:
    a Theorem Labs lane.  rule 24: no function proved.
 

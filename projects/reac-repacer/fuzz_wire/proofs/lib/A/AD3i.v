@@ -14,21 +14,21 @@
      0x800000). So the NB map comes first and the SB map second, and the S4 gate is stated on the post of the S8 map.
 
    THE ROOM PREMISE (the core's own, cgif form): at the entry of every allocator walk the core holds
-     AR tfibsegs B ly S W mem0 md0 (lib/Reusable/YG0n.v:795-796: ARm, ALedger, abudget_ok, amwf, ahs) and
-     qmeter S (YG0n.v:864), whose mroom S (YG0n.v:862) is  ameter S + VM_HEAD <= ASAN_VM_LMIN  with VM_HEAD = 2^30
-     (YG0n.v:860). mroom_slack (lib/Reusable/YG08.v:189-192) turns this into
+     AR tfibsegs B ly S W mem0 md0 (lib/Reusable/YG0n.v:821-822: ARm, ALedger, abudget_ok, amwf, ahs) and
+     qmeter S (YG0n.v:890), whose mroom S (YG0n.v:888) is  ameter S + VM_HEAD <= ASAN_VM_LMIN  with VM_HEAD = 2^30
+     (YG0n.v:886). mroom_slack (lib/Reusable/YG08.v:189-192) turns this into
        eager_used md + a + (VM_HEAD - 2 * k) <= vm_limit (m_vmmaps md)
      at any later state md of the walk whose eager use and world grew by at most k (the eager-map precedent is
      AFjs.v:484-494 slackS and its use at AFjs.v:577-578). That is the room Put's call has: depot_gates below spends
      it on the two depot maps, 2 * k + 11 * 2^20 <= 2^30 (k = 0 on the primary and free paths, d3i_k_sec on the
      secondary path, where the walk already mapped the secondary block and its shadow before Put).
-     Placement comes from the ledger: al_reserved, al_cover, al_top, al_img (YG0n.v:597, :603-605, :614, :595) give a
+     Placement comes from the ledger: al_reserved, al_cover, al_top, al_img (YG0n.v:621, :628-630, :639, :617) give a
      free NOB-spaced candidate below ASAN_CEIL by YF06.v's obstacle count (sec_grant_exists, YF06.v:157-196), here
      extended by the maps the walk added after the ledger state (X) and by the NB grant itself.
-     These proofs do not use al_perm (YG0n.v:611) nor perm_maps (YG0n.v:518-526). In this unit's kernel
+     These proofs do not use al_perm (YG0n.v:636) nor perm_maps (YG0n.v:527-535). In this unit's kernel
      (depot_has_trace = false, DepotCfg.v:16) both name (ly_NB, kNodesBlockSize) and (ly_SB, kStoreBlockSize) only
      once the blocks are mapped: perm_maps holds the empty extent (4096, 0) until then, and al_perm reads perm_live
-     (YG0n.v:527-531), which omits them (cgif maps the depot before main; knock does not). That ledger shape was a
+     (YG0n.v:536-540), which omits them (cgif maps the depot before main; knock does not). That ledger shape was a
      question for the porter, not a room one, and every lemma here holds with this ledger.
 
    THE PLACEMENT CONCLUSIONS are stated as the body of md_room (lib/A/AD3d.v,
@@ -37,12 +37,12 @@
 
    THE ONE-BLOCK LEMMA: the bound the core already proves is the universe one, not an event count:
    WireSyms B gives universe_ok (as_universe B) (AF0m.v:371 ts_universe; YG01.v:143-145: at most DEPOT_MAX = 4096 traces, each
-   of at most kUnwindMax = 30 frames, YG00.v:42), Wf gives the depot NoDup inside it (YG01.v:340), and AFem.v:36
-   depot_len_bound / AFem.v:40 depot_frames_bound bound the depot (the same two give AFem.v:146 TOT_range). So
+   of at most kUnwindMax = 30 frames, YG00.v:42), Wf gives the depot NoDup inside it (YG01.v:340), and AFem.v:42
+   depot_len_bound / AFem.v:46 depot_frames_bound bound the depot (the same two give AFem.v:152 TOT_range). So
    s_total (F) <= 32 + 31 * 4096 and F + n + 1 <= 127039 < kStoreFramesPerBlock = 2^20 (YG00.v:41): every Store's
    frames lie in block 0, and Alloc's new-block branch is refuted. Node ids: at most 4096 distinct traces, so the new
    id <= 4097 < 65536 = kDepotIdsPerBlock (YG00.v:40) and idx = id >> 16 = 0. The 32 in the F premise covers both
-   numberings of s_total: cgif's one-trace cell len(ly_tr0) + 1 + depot_frames S (YG0n.v:109, lo_tr0 YG0f.v:443) and
+   numberings of s_total: cgif's one-trace cell len(ly_tr0) + 1 + depot_frames S (YG0n.v:114, lo_tr0 YG0f.v:443) and
    knock's empty-at-main store, depot_frames S.
    The 30 is measured on fuzz_wire.asan: kStackTraceMax =
    255 (0x3d77c addi a4,zero,0xff, the CHECK malloc_context_size <= kStackTraceMax in __asan::InitializeFlags); the
@@ -51,6 +51,10 @@
    before parsing ASAN_OPTIONS; StackStore::Store clamps to 255 (0x6f8c8-0x6f8d0). So 30 holds when ASAN_OPTIONS sets
    neither malloc_context_size nor start_deactivated; the core states it as universe_ok (as_universe B). *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/A/AD3i.v (donor image sha256 61768cf4739b), with its module paths changed, names TfibSyms -> WireSyms. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 16 line numbers in comments corrected and 1 taken out. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -83,7 +87,7 @@ Lemma d3i_post_arith : forall e a l e' a',
 Proof. intros e a l e' a' H1 H2 H3. unfold kNodesBlockSize, kStoreBlockSize in *. lia. Qed.
 
 (* The secondary path: before Put the walk mapped the secondary block (eager use <= ms) and exposed it with its
-   shadow hull (world <= ms + (ms / 8 + 8192), AFjs.v:451 SH_hull); that growth still leaves the depot's room. *)
+   shadow hull (world <= ms + (ms / 8 + 8192), AFjs.v:453 SH_hull); that growth still leaves the depot's room. *)
 Lemma d3i_k_sec : forall ms, 0 < ms <= MALLOC_MAX + 4 * 4096 -> 2 * (ms + (ms / 8 + 8192)) + 11 * 2 ^ 20 <= 2 ^ 30.
 Proof.
 intros ms [H0 H1]. unfold MALLOC_MAX in H1.
@@ -355,7 +359,7 @@ Qed.
    first-use ecalls, in the register form of anon_node (YF05.v:151-163): the run is NOT budget-refused there.
    This core cannot take the mark from the statement's [~ run_scfg_budget_refused] premise: its obligation
    (WireTFIB.v:20-26 TFIB_T) is srealizes at target_alloc_limit with no budget premise, srealizes
-   (YK18.v:21-35) has no cut, and the agreement statements bound only the plain run. So the mark is shown from the
+   (YK18.v) has no cut, and the agreement statements bound only the plain run. So the mark is shown from the
    model: the NB map (flags 0x22) from MInv and the walk's gate (depot_room (1)); the SB map (flags 0x4022) is
    MAP_NORESERVE, which the mark never sets (Mmap.v mmap_noreserve_backed_ok). ===== *)
 Lemma depot_nb_not_budget_refused : forall segs regs pc mem rom md (A : list (Z * Z)),

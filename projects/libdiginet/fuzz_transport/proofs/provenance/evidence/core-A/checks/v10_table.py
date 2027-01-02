@@ -8,7 +8,7 @@ and over their released donor files; write the row table (OUT) and print both SU
   GS       global_settings.py (sha256 439f8e3bd463..., beside its SHA256SUMS and control files)
   LIB      the unit's lib (proofs/libdiginet/fuzz_transport/lib, the lib the run used): its Reusable/YImgTop.v (taken by
            path) is added
-  DONWT    a tree holding fuzz_grant's released lib at 25e3d17bdb50 (proofs/libreac/fuzz_grant/lib, NOT normalised)
+  DONWT    a tree holding fuzz_grant's released lib (proofs/libreac/fuzz_grant/lib, NOT normalised)
   OUT      the row table
   FILES    (optional) the list of the files read, one lib-relative path a line
 
@@ -81,9 +81,9 @@ unpaired, donor_only = 0, collections.Counter()
 with open(OUT, 'w') as fh:
     fh.write(f'# v10 global_settings 439f8e3bd463 on the files this core adds (the {staged} files of the run\'s stage-out\n'
              '# A/ and Reusable/, and Reusable/YImgTop.v taken by path), each row with the identical setting of its\n'
-             '# released donor file (fuzz_grant at 25e3d17bdb50).\n')
+             '# released donor file (fuzz_grant at internal).\n')
     fh.write(f'# target: {tsum} (rc {trc})\n# donor:  {dsum} (rc {drc})\n')
-    fh.write('file\tline\tclass\tlevel\tdonor_released_file@25e3d17bdb50\tdonor_line\tsetting\n')
+    fh.write('file\tline\tclass\tlevel\tdonor_released_file@internal\tdonor_line\tsetting\n')
     for f in files:
         pool = list(drows.get(DL + f, []))
         for ln, cls, lvl, txt in trows.get(TL + f, []):

@@ -1,4 +1,9 @@
-(** * OSSVerify.Core.ClassifierShapes: the statements about a named classifier
+(* Copyright (c) 2026 Theorem Labs, PBC *)
+(* SPDX-License-Identifier: MIT *)
+(* Modified by Theorem Labs, 2026-11: 81 of its 123 lines of code are new or changed; from linux-process-semantics theories/EquivalenceDefinition/Classifier.v *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   comments that gave a merged file's path give its new place; 2 comments are reworded. *)
+(** * ClassifierShapes: the statements about a named classifier (the library's copy of theories/ClassifierShapes.v)
 
     theories/Shapes.v leaves the classifier open: [agreement_decidable] says
     that SOME program decides the agreeing inputs, and a harness's
@@ -10,7 +15,7 @@
     A classifier answers yes, no or maybe: it exits 0 for yes, 1 for no and
     2 for maybe.  A crash, a hang or another exit code is not an answer.
     At one valid entry, an answer is an exit code that every run there
-    gives.  This is the form the project owner decided on 2026-11-03.  Each pair of builds has two classifiers, A and B, and
+    gives.  Each pair of builds has two classifiers, A and B, and
     these statements about them:
     - each always answers ([classifier_total3]);
     - each is sound: a yes means the property holds, and where the property
@@ -25,35 +30,31 @@
     without the patches ([Shapes.good_input]); B's is that each published
     build agrees with its original ([Classifier.agree_s]).
 
-    THESE SHAPES ARE COPIES.  The lps that this release pins
-    (release.yaml semantics) does not have those names yet.  So this file
-    carries their text VERBATIM, in module [LpsBet618] at the end, and
-    proves each shape equal to its copy by [reflexivity] ([_is_copy]).
-    [oft lint] checks that the copy is still byte for byte the text of
-    (rules.py, LPS_BET618_COPY), so a change to either cannot pass
-    unseen.
-
-    FOLLOW-UP, named so it is not lost: when release.yaml pins an lps that
-    has these names, give each shape an [_is_lps] lemma proved by
-    [reflexivity] against the lps name, as the shapes of Shapes.v have;
-    then remove [LpsBet618], the [_is_copy] lemmas and the lint pin.
+    THESE SHAPES ARE COPIES.  The linux-process-semantics (lps) that this
+    release pins (release.yaml, semantics) does not have their definitions;
+    a later lps has them.  So this file carries the text of those
+    definitions, in module [LpsBet618] at the end, and proves each shape
+    equal to its copy by [reflexivity] ([_is_copy]).  [oft lint] checks that
+    text in theories/ClassifierShapes.v, not in this copy.
 
     The exact forms come first ([classifier_total] and
-    [classifies_patch_diff], with Shapes.v's [classifies]): a proof of an
+    [classifies_patch_diff], with StatementForms.Shapes's [classifies]): a proof of an
     exact statement proves each new statement, with a maybe bound of 0, by
     the lemmas at the end of this file, which use no axiom.
 
-    Shapes.v holds the shapes of the other statements, and its code enters
-    their fingerprints; this file's code enters the fingerprints of the
-    classifier statements alone.  It declares no axiom or parameter and
-    leaves no proof unfinished. *)
+    StatementForms.v (module Shapes) is the library's copy of theories/Shapes.v.  The statements
+    use the files of theories/, and the code of those files, not of these
+    copies, enters their fingerprints.  This file declares no axiom or
+    parameter and leaves no proof unfinished. *)
 From Stdlib Require Import ZArith QArith List.
 From stdpp.bitvector Require Import bitvector.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase MemImageType StackLayout State Run.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import
   Equivalence MustExit FinInput Classifier Measure.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.ClsW.OSSV Require Import Images Shapes.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.ClsW.OSSV Require StatementForms.
+Import StatementForms.Images
+  StatementForms.Shapes.
 Import ListNotations.
 
 (** ** The exact forms
@@ -255,15 +256,12 @@ Lemma classifier_total_of_classifies_patch_diff : forall env plain_o plain san_o
   classifies_patch_diff env plain_o plain san_o san C -> classifier_total C.
 Proof. intros env plain_o plain san_o san C H f Hf en Hen. exact (proj2 (H f Hf en Hen)). Qed.
 
-(** ** The lps text these shapes copy
+(** ** The lps text that these shapes copy
 
-    The definitions added to lps at commit
-    , VERBATIM, out of
-    theories/EquivalenceDefinition/Classifier.v and Measure.v.  Nothing in
-    this repository states anything with them; they are here so that each
-    shape above is proved equal to the lps text ([_is_copy]).  oft lint
-    pins these bytes (rules.py, LPS_BET618_COPY).  This section goes when
-    the follow-up in this file's header is done. *)
+    The same text as module [LpsBet618] of theories/ClassifierShapes.v,
+    where [oft lint] checks it: definitions that a later lps has in its
+    theories/EquivalenceDefinition/Classifier.v and Measure.v.  It is here
+    so that each shape above is proved equal to it ([_is_copy]). *)
 Module LpsBet618.
 Definition verdict_maybe : word := Z_to_bv 64 2.
 

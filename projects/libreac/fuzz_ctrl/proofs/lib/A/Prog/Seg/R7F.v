@@ -7,6 +7,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/Tac_slot.v, with its module paths and module names changed; 852 of its 1017 lines of code are new or changed and 2392 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/R7.v, with its module paths and module names changed; 82 of its 148 lines of code are new or changed and 951 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* PROVENANCE (lead condition 4). Image A = fuzz_ctrl.asan, libreac v1.9.0:
    pinned (internal path)
    sha256 aac16e1fe72899697a16d67dbff08390c1096be98a2fab183e80ce995135704d (unstripped
@@ -77,7 +78,7 @@ Proof.
     F fc m A n -> -> -> RW HA0 HA1 Hu R64.
   (* the spill base does not wrap: solve_accs needs it for the ld at s1 + 64 *)
   assert (EA : bv_unsigned (Z_to_bv 64 A) = A) by
-    (apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit; lia).
+    (apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit; lia).
   step. r7F_if_false Hu.               (* 815ec beqz a0,8194c  (n != 0) *)
   step.                                (* 815f0 mv s2,a0 *)
   step.                                (* 815f4 addi a0,a0,-1493 *)
@@ -132,8 +133,8 @@ Qed.
 (* R7.v's second import block ("===== the cut and its exits ====="), which precedes r7_latch_evt: from here on
    seg_rom is YK11's, as the printed type of R7.r7_latch_evt shows (YK11.seg_rom A.Img0.rsegs). StepF is required
    again after it, so its step / if_false keep shadowing the evt engine's. *)
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import Mem Frame.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require MState Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import AsanRTInv PContract MemNorm AsanLift.
@@ -164,7 +165,7 @@ Proof.
   intros ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
     F fc m A V -> -> -> HA0 HA1 C128 R128;
   (assert (EA : bv_unsigned (Z_to_bv 64 A) = A) by
-    (apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit; lia);
+    (apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit; lia);
    r7F_st; r7F_st; r7F_st; r7F_st; r7F_st; apply ExecF.evtF_done; do 2 eexists; reflexivity).
 Qed.
 

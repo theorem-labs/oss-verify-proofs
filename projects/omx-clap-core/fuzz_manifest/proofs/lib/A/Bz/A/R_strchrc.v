@@ -3,6 +3,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: module names: Spec.StrFun and 1 other module in place of removed files with the same code. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -12,49 +16,49 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Import Tac Bytes.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Spec Require Import StrFun StrFun2.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Spec Require Import StrFun StrFun2.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Strw Require Import CallLit.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A Require Import R_strlen R_memchr.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A Require Import Img0.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require TacDiet2.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Step.transport_chunks segs m a bs ::= OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.TacDiet2.diet_transport_chunks segs m a bs.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Tac.footprint_after_store segs m a bs ::= OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.TacDiet2.diet_footprint_after_store segs m a bs.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Step.mem_after_store ::= OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.TacDiet2.diet_mem_after_store.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Tac.transport_after_call segs m m' MU WM ::= OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.TacDiet2.diet_transport_after_call segs m m' MU WM.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Step.addr_eq_tac ::= OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.TacDiet2.diet_addr_eq_tac.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.ZBridge.word_eq_tac ::= OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.TacDiet2.diet_word_eq_tac.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.ZBridge.mlia ::= OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.DietLia2.diet_zmlia.
-#[local] Ltac2 Set OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.DietLia2.RL.sec := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.transport_chunks segs m a bs ::= OSSVerify.Common.Lib.TacDiet2.diet_transport_chunks segs m a bs.
+Local Ltac OSSVerify.Common.Lib.Tac.footprint_after_store segs m a bs ::= OSSVerify.Common.Lib.TacDiet2.diet_footprint_after_store segs m a bs.
+Local Ltac OSSVerify.Common.Lib.Step.mem_after_store ::= OSSVerify.Common.Lib.TacDiet2.diet_mem_after_store.
+Local Ltac OSSVerify.Common.Lib.Tac.transport_after_call segs m m' MU WM ::= OSSVerify.Common.Lib.TacDiet2.diet_transport_after_call segs m m' MU WM.
+Local Ltac OSSVerify.Common.Lib.Step.addr_eq_tac ::= OSSVerify.Common.Lib.TacDiet2.diet_addr_eq_tac.
+Local Ltac OSSVerify.Common.Lib.ZBridge.word_eq_tac ::= OSSVerify.Common.Lib.TacDiet2.diet_word_eq_tac.
+Local Ltac OSSVerify.Common.Lib.ZBridge.mlia ::= OSSVerify.Common.Lib.DietLia2.diet_zmlia.
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietLia2.RL.sec := Ltac2.Init.true.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require StepFast.
-#[local] Ltac2 Set OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.StepFast.sfx_on := Ltac2.Init.true.   (* [comment removed for export] *)
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.StepFast.sf_step_core segs R F pc fc rv m ro.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Step.zstep ::= OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.StepFast.sf_zstep.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.   (* [comment removed for export] *)
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Destzna.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Tac.destruct_exs PO ::= OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Destzna.dk_exs PO.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Tac.destruct_ands PO ::= OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Destzna.dk_ands PO.
+Local Ltac OSSVerify.Common.Lib.Tac.destruct_exs PO ::= OSSVerify.Common.Lib.Destzna.dk_exs PO.
+Local Ltac OSSVerify.Common.Lib.Tac.destruct_ands PO ::= OSSVerify.Common.Lib.Destzna.dk_ands PO.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require WeqGuard TacDiet2.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.ZBridge.word_eq_tac ::= first [ exact eq_refl | OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.WeqGuard.weq_guard; OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.TacDiet2.diet_word_eq_tac ].
+Local Ltac OSSVerify.Common.Lib.ZBridge.word_eq_tac ::= first [ exact eq_refl | OSSVerify.Common.Lib.WeqGuard.weq_guard; OSSVerify.Common.Lib.TacDiet2.diet_word_eq_tac ].
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Stor0fe.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Step.mem_after_store ::= OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Stor0fe.sb_mem_after_store.
+Local Ltac OSSVerify.Common.Lib.Step.mem_after_store ::= OSSVerify.Common.Lib.Stor0fe.sb_mem_after_store.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Dieta54.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require AndN.   (* [comment removed for export] *)
-Local Ltac lia ::= OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
@@ -225,7 +229,7 @@ Section Strchrnul.
     apply evt_done. unfold strchrnul_post, strchrnul_off.
     replace (c =? 0)%Z with false by (symmetry; apply Z.eqb_neq; lia).
     repeat (lazymatch goal with |- ex _ => eexists end); split; [reflexivity|].
-    OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.AndN.and_splits; assumption.
+    OSSVerify.Common.Lib.AndN.and_splits; assumption.
   Qed.
 
   (* [comment removed for export] *)
@@ -513,5 +517,5 @@ Proof.
   { unfold mkR. destruct (Z.eqb_spec (bv_unsigned b) (bv_unsigned a1 mod 256)) as [E|NE].
     - rewrite (Heq E). reflexivity.
     - rewrite (Hne NE). reflexivity. }
-  OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.AndN.and_splits; assumption.
+  OSSVerify.Common.Lib.AndN.and_splits; assumption.
 Qed.

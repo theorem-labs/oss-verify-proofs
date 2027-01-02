@@ -1,9 +1,9 @@
 (** strtol(s, &end, 10)'s answer on the C string s, as the RELEASED musl strtol walk states it: plugin-hostd/fuzz_command,
-    origin/ossv/recipes, proofs/plugin-hostd/fuzz_command/lib/Prog/strtol_c.v (strtol_contract: a0 =
+    a working branch, proofs/plugin-hostd/fuzz_command/lib/Prog/strtol_c.v (strtol_contract: a0 =
     s10_val str, *endptr = A + s10_end str, for bytes_at A (str ++ [NUL])). That walk is relocated onto fuzz_headamp
-    (lib/Prog/strtol{,_c}.v, __intscan{,_c}.v, __shlim{,_c}.v, __errno_location{,_c}.v and lib/Spec/CType.v; U/ twins
-    for the UBSan build), so the model functions live there and this file only re-exports them: c_space, c_digit and
-    skip_space from lib/Spec/CType.v, and LMIN, ndig, dval, sign_split and the s10_* family from
+    (lib/Prog/strtol{,_c}.v, __intscan{,_c}.v, __shlim{,_c}.v, __errno_location{,_c}.v and lib/Spec/CType.v;
+    U/Prog/ twins for the UBSan build), so the model functions live there and this file only re-exports them: c_space,
+    c_digit and skip_space from lib/Spec/CType.v, and LMIN, ndig, dval, sign_split and the s10_* family from
     lib/Prog/__intscan_c.v. The unit holds ONE copy of each. fuzz_headamp's reading of the parse ([parse_key],
     Pod/Headamp.v) takes the relocated postcondition as it is, with no new strtol proof.
 

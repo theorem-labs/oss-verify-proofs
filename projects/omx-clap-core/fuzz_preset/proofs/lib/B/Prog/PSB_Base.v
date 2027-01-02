@@ -31,7 +31,7 @@
      1256  RET0    `li s2, 0`, the join of every refusing path; 1260 `mv a0, s2` and the epilogue
      1324  RETOK   the closing quote in decode: the NUL store's shadow check, the NUL at w, the q shadow re-check,
                    in->p = r + 1, `j` to the epilogue
-   Every UBSan check of B (21, the internal file B-U-TRAPS.md:196-216) branches to `unimp` at 1372; each is NOT TAKEN under the
+   Every UBSan check of B (21, the internal working note, not in this delivery) branches to `unimp` at 1372; each is NOT TAKEN under the
    premises; every ASan check branches to an errpath_* report call; each is NOT TAKEN (the shadow is 0 there).
    Numerals: the offsets above (DERIVED: byte offsets inside parse_string), register numbers (WORD), the decode
    constants 34 / 32 / 92 / -1 / 101 / 91 / 113 / 114 / 117 and the three surrogate words 55296 / 56320 /

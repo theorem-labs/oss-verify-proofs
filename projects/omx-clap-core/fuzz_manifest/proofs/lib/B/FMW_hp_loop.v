@@ -1,7 +1,7 @@
 (* has_prefixed on fm.asan-ubsan (G2, image B): the loop. From the five segment statements of the kit
    (lib/B/FMW_hp_kit.v seg_*_ok, proved in FMW_hp_seg{H,N,P,Q,T}.v) and the loop invariant INV of FMW_hp_model.v
    (no token starts before the current occurrence), the walk from the loop head at every occurrence a reaches
-   has_prefixed's post: fm's released plain proof lib/Prog/has_prefixed.v hp_loop :138, by induction on the text left. *)
+   has_prefixed's post: fm's released plain proof lib/Prog/has_prefixed.v hp_loop :144, by induction on the text left. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import

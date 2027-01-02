@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD2i.v, with its module paths changed and its addresses moved to libreac/fuzz_grant's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: grant A's file relocated to image B (fuzz_grant.asan-ubsan fde52226dc48) by port_core 53ec3af2afc9, A -> B; the numbers below are image B's unless a comment says image A. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 as reac-pw/fuzz_segconf's copy of this file is (the start-up layout read over the run's CONFIG_RSEQ flag: spellings, VT, cjust, rjust, entry_check over each flag's hand-off states; the thread-id and canary variables and the stack write width read from this unit's probes), with this unit's image-B addresses; launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require YK1b.
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require YK0h.
@@ -13,7 +14,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr.
 From OSSVerify.libreac.fuzz_grant.images Require Import AsanUbsan.
-From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YK11 YP0m YP09 YP0l YP08 YP03 YN3q YK00 YK04 YA0i YA0n YK0c YK0d YK0e YK0f. From OSSVerify.Proofs.libreac.fuzz_grant.lib.B Require Import YK09 YA01 YA0c YA0e YA0d YA02 YA0j.
+From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YK11 YP0m YP09 YP0l YP08 YP03 YN3q YK00 YK04 YA0i YA0n YK0c YK0d YK0e YK0f. From OSSVerify.Proofs.libreac.fuzz_grant.lib Require Import Reusable.YK09 B.YA01 B.YA0c B.YA0e B.YA0d B.YA02 B.YA0j.
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.B Require Import YB12 YB1h YB13 YB01r YD2j.
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YD1h.
 Import ListNotations.

@@ -121,7 +121,7 @@ Context {hl : Z}.
 Hypothesis LAWS : AR_laws_x SEGS B ARx hl.
 Hypothesis HP0 : forall ly S Hp W mem md, ARx ly S Hp W mem md -> Hp = [].
 Variable MT : ameter_ops.
-(* the room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record): ldrop_spec_x's room record; list_drop only frees, so its peak is 0 *)
+(* the room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record): ldrop_spec_x's room record; list_drop only frees, so its peak is 0 *)
 Variable RP : roomp.
 Variable CTX : list (list Z).
 Hypothesis HCTX : In [BASE + AF_fr_list_drop + 0x60] CTX.
@@ -483,7 +483,7 @@ split.
     + intros Hm. apply (ld_blk_disj_x ly S Hp W mem md _ _ _ _ a HAR Hrin Hvin Hrv Hra'). rewrite Hvreq. ldl. }
 split; [exact Hbl | split; [exact Hmole | exact HRM']].
 Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the walk at a world relation R, stated over a Theorem Labs lane's ldrop_spec_xR
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the walk at a world relation R, stated over a Theorem Labs lane's ldrop_spec_xR
    (W_contract_xR_g3.v; R right after ARx).  pb_list_drop_cx_xR is pb_list_drop_cx_x above with the journal init
    ajournal_gx_init_x -> ajournal_gx_init_xR (R_refl), ajournal_gx_AR_x / ajournal_gx_materialize_x -> their _xR
    twins, the runs -> paj_run_x_xG / paj_run_to_x_xG with paj_run_tok_xR / paj_run_to_tok_xR, the bind -> SRrG_bind SEGS

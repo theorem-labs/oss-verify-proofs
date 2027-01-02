@@ -1,13 +1,18 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); a duplicate definition deleted (one copy is kept in
+   asan_agrees_alloc_forced_only/AS/HexScanFast.v); it now imports asan_agrees_alloc_forced_only/AS/HexScanFast.v (for
+   byte_ok), which holds the kept copy. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 Unset Lia Cache.
 Import ListNotations.
 
-Definition byte_ok (s : PrimString.string) (off : N) : bool :=
-  match hex_byte_at s off with Some _ => true | None => false end.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import HexScanFast.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 
 Fixpoint scanN (s : PrimString.string) (fuel : nat) (base n : N) : bool :=
   match fuel with

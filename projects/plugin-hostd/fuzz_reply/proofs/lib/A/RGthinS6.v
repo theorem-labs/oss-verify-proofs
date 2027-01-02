@@ -8,7 +8,7 @@
    RGcfSegs2a.memnorm_se (m6b changes only a stack window above the image and errno, which lies in the image's
    writable window) and on a block by RGcfSegs2a.memnorm_pw (m6a leaves memory unchanged). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/RGcfSegs6.v, with its module paths and module names changed; 40 of its 202 lines of code are new or changed and 65 lines of the source are left out. *)
-(* Modified by a Theorem Labs lane (ReallocPrimary.RealSegA), 2026-10-30: from proofs/plugin-hostd/fuzz_reply/lib/A/RGthinS6.v (sha256 392007ed9ba4; internal record, reply A text, no relocation) with the statement edits preset A5 made to its copy (a Theorem Labs lane): the assert QA follows rl_stack's weakened bound (ASAN_CEIL <= a); module paths: lib.Reusable -> lib.A for AllocG DeallocG ReallocG RGtop. *)
+(* Modified by a Theorem Labs lane, 2026-10-30: from proofs/plugin-hostd/fuzz_reply/lib/A/RGthinS6.v (sha256 392007ed9ba4; internal record, reply A text, no relocation) with the statement edits preset A5 made to its copy (a Theorem Labs lane): the assert QA follows rl_stack's weakened bound (ASAN_CEIL <= a); module paths: lib.Reusable -> lib.A for AllocG DeallocG ReallocG RGtop. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* fuzz_reply.asan: the thin segment S6 (RGtop.seg_npost): Allocate's return into asan_realloc (its NULL-input
    call) -> realloc's return with a0 = the result, over the machine runs RGthinM2.m6a (a block) and RGthinM2.m6b (NULL:

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: statements written out as text. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -114,7 +115,7 @@ Section AllocSec.
      which this file applies, demands it as its 84th argument, and g is GAP's own witness, so it
      must come from above.
      FAITHFULNESS CONTROL (rule 22c): `About GAP` on the encoded original here, printed by
-     a farm round (image 2c6b6db8), reads this text minus the last
+     a build-cluster round (image 2c6b6db8), reads this text minus the last
      conjunct, character for character, and identically on both sides.  It carries no address and
      no literal. *)
   Hypothesis GAP : exists g : word, bv_unsigned g mod page_size = 0 /\ 0 < bv_unsigned g /\ bv_unsigned g + msz <= alloc_top (m_vmmaps mo)

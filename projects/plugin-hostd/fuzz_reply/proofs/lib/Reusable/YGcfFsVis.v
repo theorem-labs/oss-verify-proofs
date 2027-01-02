@@ -55,7 +55,7 @@ assert (D2 : a / 8 < b / 8 + 1441792) by (apply Z.div_lt_upper_bound; lia).
 rewrite K, Z.div_mul by lia. lia.
 Qed.
 
-(* h-rw-pre-5's exact text. *)
+(* A Theorem Labs lane's exact text. *)
 Definition ARx_frame_hull_vis (segs : list Segment) (B : asyms) (ARx : alayout -> astate -> list Z -> world segs -> (word -> option byte) -> Model -> Prop) : Prop :=
 forall ly S Hp W mem md cid pos, ARx ly S Hp W mem md -> In (cid, pos) (frames S) ->
 shadow_hull_vis (aview segs (w_H W) mem) (frame_addr ly cid pos) (fs_frame_bytes cid).

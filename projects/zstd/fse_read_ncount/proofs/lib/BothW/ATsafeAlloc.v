@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (nsafeA_grant supplies nsafe_mmap_rw's new place_declined_b premise for its null-hint mmap, by place_declined_b_null; TS_aembed's munmap case takes aok's new conjunct that the range's subtraction removes just its entry). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase Fs State Specs.
 From LinuxProcessSemantics.LinuxProcessSem.Sys.Mm Require Import Mmap.
@@ -9,7 +10,7 @@ From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Lib Require Import PropExec MStat
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.LibA Require Import AcctCore ExecF ITreeA ModelX MmXfer NodesA.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.AS Require Import BackingAlgebra.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Spec Require Import STree AsanCtrl AsanCtrlProps AsanEmbed AsanInv AsanTotalCore AsanNodeSem AsanTotal.
-From OSSVerify.Proofs.zstd.fse_read_ncount.lib.BothW Require Import AProto ATsafeCore ATsafeEv.
+From OSSVerify.Proofs.zstd.fse_read_ncount.lib Require Import BothW.AProto BothW.ATsafeCore AsanW.ATsafeEv.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Common Require Import RunDraw.
 Import ListNotations.
 Import ITree.Exc.

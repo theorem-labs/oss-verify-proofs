@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/B/YGcallx.v, with its module paths and module names changed; 66 of its 188 lines of code are new or changed and 1110 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
-(* Theorem Labs, 2026-10-30 (a Theorem Labs lane WalkB2, route R; integrator ReallocPrimary).
+(* Theorem Labs, 2026-10-30 (a Theorem Labs lane WalkB2, route R; a Theorem Labs lane).
    rule 24: no function proved here (the call-journal step of a re-hiding call, at the cf instance).
    POST_J_cf at fuzz_reply image B: call_effect_journal_rh_cf, the re-hide twin of Reusable/YGcallx.v's
    call_effect_journal_xw (the step from a callee's post to the journal across the call). Its world and frame premises

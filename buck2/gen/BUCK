@@ -1,0 +1,86 @@
+load("//buck2/platforms:defs.bzl", "IN_IMAGE")
+load("//buck2/rules/rocq:check.bzl", "oft_unit_facts")
+load("//buck2/rules/rocq:unit.bzl", "FACTS_TOOLCHAIN", "TOOLS_DIR")
+load(":golden.bzl", "PYDEPS", "SPLIT", "dune_check", "generator_code", "generators_audit", "golden_projects")
+# The project packages that have a build file, which buck2/gen/projects.py writes from the facts.
+load(":projects.bzl", "PROJECTS")
+
+export_file(name = "audit.py", src = "audit.py", visibility = ["PUBLIC"])
+
+# This package's files of the projects' generator's code (golden.bzl's generator_code), which //:generator_code lays
+# with the root's.
+filegroup(
+    name = "generator_code",
+    srcs = generator_code("buck2/gen/projects.py"),
+    visibility = ["PUBLIC"],
+)
+
+# The audit of the projects' generator's --check of the whole tree, so that every build fails where the generator loads
+# or runs a file that is not its code, or where a file that it writes is not its render (golden.bzl).
+generators_audit(
+    name = "generators_audit",
+    audit = "audit.py",
+    code = "//:generator_code",
+    generator = "buck2/gen/projects.py",
+    facts = ["//projects/{}:facts".format(p) for p in PROJECTS],
+    root = "//:facts_root",
+    common = "//:facts_common",
+    srcs = {
+        "buck2/gen/checker.bzl": "checker.bzl",
+        "buck2/gen/common_units.bzl": "common_units.bzl",
+        "buck2/gen/projects.bzl": "projects.bzl",
+        "buck2/gen/release_files.bzl": "release_files.bzl",
+    },
+    groups = [
+        "toolchains//rocq:image_list",
+    ],
+    pydeps = PYDEPS,
+    exec_compatible_with = IN_IMAGE,
+    visibility = ["PUBLIC"],
+)
+
+# The facts of every unit, from every project's facts files, the files that the facts read and that no project's build
+# file takes, and the stand-ins of common/'s .v files: `oft check --facts-to` loads the whole tree and checks its rules
+# before it writes any unit's facts, so this is one action that cannot be split. Each unit's checks read its own output
+# alone.
+oft_unit_facts(
+    name = "facts",
+    units = [],
+    srcs = {},
+    stand_ins = [],
+    tools = [],
+    tools_dir = TOOLS_DIR,
+    projects = ["//projects/{}:facts".format(p) for p in PROJECTS] + ["//:facts_root", "//:facts_common"],
+    pydeps = PYDEPS,
+    image = "toolchains//rocq:" + FACTS_TOOLCHAIN,
+)
+
+# The check that every project build file is there and holds its golden check (golden.bzl).
+golden_projects(
+    name = "projects",
+    facts = ["//projects/{}:facts".format(p) for p in PROJECTS],
+    goldens = ["//projects/{}:golden".format(p) for p in PROJECTS] if SPLIT else [],
+    root = "//:facts_root",
+    common = "//:facts_common",
+    code = "//:generator_code",
+    pydeps = PYDEPS,
+    exec_compatible_with = IN_IMAGE,
+    visibility = ["PUBLIC"],
+)
+
+# The check that every dune, dune-project, dune-file and dune-workspace file of the tree holds only what dune.py's
+# allowlist admits, which CI's build of every target runs (golden.bzl).
+dune_check(
+    name = "dune_check",
+    scanner = "dune.py",
+    packages = ["//:dune_files"] + ["//projects/{}:dune_files".format(p) for p in PROJECTS],
+    exec_compatible_with = IN_IMAGE,
+    visibility = ["PUBLIC"],
+)
+
+# Every file of this package, from which a tool test's action takes the files that it reads (buck2/python/gen.py).
+filegroup(
+    name = "py",
+    srcs = glob(["**"], exclude = ["**/*.pyc", "**/__pycache__/**"]),
+    visibility = ["PUBLIC"],
+)

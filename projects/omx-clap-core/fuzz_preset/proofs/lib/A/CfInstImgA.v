@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10-30: fuzz_preset (a Theorem Labs lane memnorm102): image rows of a Theorem Labs lane's generic cf instance layer at
    A' (#102 pin fuzz_preset.asan 1be0f53d96cb; image class AImg_A, A/AImgA.v: im_syms := TfibSyms,
    im_img_cover := AF0x.img_cover).
@@ -14,19 +16,19 @@
      TfibSyms' ts_inst / ts_depot / ts_store / ts_ial_lo / ts_ial_hi / ts_ial_flag): inst 0xa7858, so the four ranges
      end at or below inst + 720 = 0xa7b28, and every other area starts above it: store 0x17cd88, depot 0x18cd98,
      ialloc [0xac0c0, 0x12d0f0), flag 0x13a948.  One closed equation decides it (sapart_check, by vm_compute).
-     cgif discharges the same row by its numerals (YFf4.v:727 / :736 / :774); this unit's A/AFf4.v:727-777 states
+     cgif discharges the same row by its numerals (YFf4.v:727 / :736 / :774); this unit's A/AFf4.v:731-781 states
      the same areas through the same TfibSyms fields.
   - [img_junk_A] is IMG_JUNK, the final text (cgif/cgif_file_fuzzer lib/YGcfInstRcSec.v (file sha256 1677f901cdf5; donor not released) :135-137,
      body verbatim at IM := AImg_A): every byte of a junk range lies in one of the image's segments.  At A' TfibSyms'
      ts_junk (A/AF0m.v:1806) puts every junk range at (ANum z, n) with 0xa1000 <= z and z + n <= IMG_TOP = 0x600000,
-     and two of tfibsegs' segments tile that window: [0xa1000, 0xa3000) and [0xa3000, 0x600000) (A/AB13.v:105 /
-     :110-114; found by value here, junk_segs_check, by vm_compute).  (The earlier form with an image-cover premise,
+     and two of tfibsegs' segments tile that window: [0xa1000, 0xa3000) and [0xa3000, 0x600000) (A/AB13.v:106 /
+     :111-115; found by value here, junk_segs_check, by vm_compute).  (The earlier form with an image-cover premise,
      a Theorem Labs lane 03:58Z, is replaced by this one.)
    - [exh_off_A] is EXH_OFF (0 <= cf_exh_off < 128) at CfImg_A (cf_exh_off = 68, A/CfImgA.v:36).
    - [errb_obj_owned_A] is ERRB_OWN, YGcfInstBase.errb_obj_owned_t (cgif/cgif_file_fuzzer lib/YGcfInstBase.v (file sha256 52402d15ef76; donor not released) :87-88), at
      CfImg_A (cf_errbuf_obj = 0xaa728, A/CfImgA.v:34): the 56 bytes are error_message_buffer (8),
      error_report_callback (8), error_message_buf_mutex (16) and error_message_buffer_placeholder (24), and the 4th
-     extent of the generated Tfib_owned_static (A/AF0m.v:1784, [0xaa710, 0x5cd510)) holds all of them; one
+     extent of the generated Tfib_owned_static (A/AF0m.v:1786, [0xaa710, 0x5cd510)) holds all of them; one
      vm-checked equation (errb_own_check).
    - [ERRB_SEP_A] is ERRB_SEP_t (cgif/cgif_file_fuzzer lib/YGcfErrbSep.v (file sha256 f62c93ec3f86; donor not released) :26-29): ERRB_QAPART_A /\ ERRB_SEP_rest_A. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.

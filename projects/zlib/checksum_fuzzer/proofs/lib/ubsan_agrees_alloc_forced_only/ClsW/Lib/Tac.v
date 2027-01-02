@@ -1,29 +1,59 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: its Require line loads asan_agrees_alloc_forced_only/Lib/ExElim.v, word for word
+   the text of this library's ClsW/Lib/ExElim.v, which is deleted; its Require sentences load
+   asan_agrees_alloc_forced_only/Lib/PropExec.v, asan_agrees_alloc_forced_only/Lib/MState.v,
+   asan_agrees_alloc_forced_only/Lib/Mem.v, asan_agrees_alloc_forced_only/Lib/Cells.v,
+   asan_agrees_alloc_forced_only/Lib/Exec.v, asan_agrees_alloc_forced_only/Lib/Step.v,
+   asan_agrees_alloc_forced_only/Lib/Frame.v, asan_agrees_alloc_forced_only/Lib/Arr.v,
+   asan_agrees_alloc_forced_only/Lib/Image.v, asan_agrees_alloc_forced_only/Lib/StepDiet.v and
+   asan_agrees_alloc_forced_only/Lib/StepFast.v in place of deleted copies of the same code; lia's entry points first
+   run ZArithSel's hypothesis selection (Local redefinitions after its Requires); Proof using lines that clear unused
+   section variables on 52 section lemmas; 2 duplicate tactics deleted (one copy of each is kept in
+   asan_agrees_alloc_forced_only/Lib/Tac.v). *)
+(* Modified by Theorem Labs, 2026-12: its redefinitions of is_concrete_map, map_cbv_get, map_cbv_set, solve_load,
+   transport_chunks, mem_after_store and mem_after_store_opt made Local; names for the bodies it gives is_concrete_map,
+   map_cbv_get, map_cbv_set, solve_load, transport_chunks, mem_after_store and mem_after_store_opt; 3 Local
+   redefinitions of tactics from Stdlib's Zify and PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.ClsW.Lib Require Export PropExec MState Mem Cells Exec Step Frame Arr Image.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.ClsW.Lib Require Export StepDiet ExElim.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec Mem Cells Exec MachineStepsAndNumberGoals Frame Arr Image.
+Export MachineSteps_MStateAndPropExec.PropExec MachineSteps_MStateAndPropExec.MState Mem Cells Exec
+  MachineStepsAndNumberGoals.Step OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Frame
+  Arr Image.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_FastStepsAndStepDiet.
+Export MachineSteps_FastStepsAndStepDiet.StepDiet. From
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Export ExElim.
 From Ltac2 Require Ltac2.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
 
-Ltac is_concrete_map R ::=
+Ltac is_concrete_map_of_tac_2 R :=
   lazymatch R with
   | TNode _ _ _ => idtac
   | TEmpty => idtac
   | mkR _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ => idtac
   end.
-Ltac map_cbv_get ::=
+Local Ltac is_concrete_map R ::= is_concrete_map_of_tac_2 R.
+Ltac map_cbv_get_of_tac_2 :=
   let g := lazymatch goal with |- ?g => g end in
   let g' := eval cbv beta iota delta [tget mkR] in g in set_concl g'.
-Ltac map_cbv_set ::=
+Local Ltac map_cbv_get ::= map_cbv_get_of_tac_2.
+Ltac map_cbv_set_of_tac_2 :=
   let g := lazymatch goal with |- ?g => g end in
   let g' := eval cbv beta iota delta [tset mkR] in g in set_concl g'.
+Local Ltac map_cbv_set ::= map_cbv_set_of_tac_2.
 
 Ltac solve_load_image :=
   match goal with
@@ -45,12 +75,15 @@ Ltac solve_load_image :=
           end
       end
   end.
-Ltac solve_load ::= first [ solve_load_base | solve_load_image ].
+Ltac solve_load_of_tac_2 := first [ solve_load_base | solve_load_image ].
+Local Ltac solve_load ::= solve_load_of_tac_2.
 
 Ltac simpl_arr_sizes := rewrite ?u32s_length, ?u64s_length, ?upd_length in *.
 
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Definition dfact (P : Prop) : Prop := P.
 
 Record ibnd := IB { ib_l : option Z; ib_h : option Z; ib_L : option Z; ib_U : option Z; ib_PQ : option (Z * Z) }.
@@ -132,238 +165,288 @@ Definition store_ctx (a n X : Z) (b : ibnd) : Prop :=
 
 Lemma store_ctx_intro : forall a n X b,
   (0 <= a)%Z -> (a + n <= 2^64)%Z -> ib_ok X a (a + n) b -> store_ctx a n X b.
-Proof. intros a n X b Ha Hl Hb. exact (conj Ha (conj Hl Hb)). Qed.
+Proof using . ltac2:(PinC.pin_clear [@segs]). intros a n X b Ha Hl Hb. exact (conj Ha (conj Hl Hb)). Qed.
 
 Lemma rw_cells_frame_lit : forall m a bs X b A cs,
   store_ctx a (Z.of_nat (length bs)) X b -> rw_cells segs m A cs ->
   chk_lit b A (Z.of_nat (cells_size cs)) = true ->
   rw_cells segs (write_to_mem m (wa a) bs) A cs.
-Proof. intros m a bs X b A cs (Ha & Hl & Hb) H Hc. apply rw_cells_frame; auto. eapply chk_lit_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b A cs (Ha & Hl & Hb) H Hc. apply rw_cells_frame;
+  auto. eapply chk_lit_sound; eauto. Qed.
 
 Lemma rw_cells_frame_sb : forall m a bs X b c cs,
   store_ctx a (Z.of_nat (length bs)) X b -> rw_cells segs m (X + c) cs ->
   chk_sb b c (Z.of_nat (cells_size cs)) = true ->
   rw_cells segs (write_to_mem m (wa a) bs) (X + c) cs.
-Proof. intros m a bs X b c cs (Ha & Hl & Hb) H Hc. apply rw_cells_frame; auto. eapply chk_sb_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b c cs (Ha & Hl & Hb) H Hc. apply rw_cells_frame;
+  auto. eapply chk_sb_sound; eauto. Qed.
 
 Lemma rw_cells_frame_sb0 : forall m a bs X b cs,
   store_ctx a (Z.of_nat (length bs)) X b -> rw_cells segs m X cs ->
   chk_sb b 0 (Z.of_nat (cells_size cs)) = true ->
   rw_cells segs (write_to_mem m (wa a) bs) X cs.
-Proof. intros m a bs X b cs (Ha & Hl & Hb) H Hc. apply rw_cells_frame; auto. eapply chk_sb0_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b cs (Ha & Hl & Hb) H Hc. apply rw_cells_frame; auto.
+  eapply chk_sb0_sound; eauto. Qed.
 
 Lemma rw_cells_frame_h : forall m a bs X b A cs,
   store_ctx a (Z.of_nat (length bs)) X b -> rw_cells segs m A cs ->
   (A + Z.of_nat (cells_size cs) <= a \/ a + Z.of_nat (length bs) <= A)%Z ->
   rw_cells segs (write_to_mem m (wa a) bs) A cs.
-Proof. intros m a bs X b A cs (Ha & Hl & Hb) H Hd. apply rw_cells_frame; auto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b A cs (Ha & Hl & Hb) H Hd. apply rw_cells_frame;
+  auto. Qed.
 
 Lemma ro_cells_frame_lit : forall m a bs X b A cs,
   store_ctx a (Z.of_nat (length bs)) X b -> ro_cells segs m A cs ->
   chk_lit b A (Z.of_nat (cells_size cs)) = true ->
   ro_cells segs (write_to_mem m (wa a) bs) A cs.
-Proof. intros m a bs X b A cs (Ha & Hl & Hb) H Hc. apply ro_cells_frame; auto. eapply chk_lit_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b A cs (Ha & Hl & Hb) H Hc. apply ro_cells_frame;
+  auto. eapply chk_lit_sound; eauto. Qed.
 Lemma ro_cells_frame_sb : forall m a bs X b c cs,
   store_ctx a (Z.of_nat (length bs)) X b -> ro_cells segs m (X + c) cs ->
   chk_sb b c (Z.of_nat (cells_size cs)) = true ->
   ro_cells segs (write_to_mem m (wa a) bs) (X + c) cs.
-Proof. intros m a bs X b c cs (Ha & Hl & Hb) H Hc. apply ro_cells_frame; auto. eapply chk_sb_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b c cs (Ha & Hl & Hb) H Hc. apply ro_cells_frame;
+  auto. eapply chk_sb_sound; eauto. Qed.
 Lemma ro_cells_frame_sb0 : forall m a bs X b cs,
   store_ctx a (Z.of_nat (length bs)) X b -> ro_cells segs m X cs ->
   chk_sb b 0 (Z.of_nat (cells_size cs)) = true ->
   ro_cells segs (write_to_mem m (wa a) bs) X cs.
-Proof. intros m a bs X b cs (Ha & Hl & Hb) H Hc. apply ro_cells_frame; auto. eapply chk_sb0_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b cs (Ha & Hl & Hb) H Hc. apply ro_cells_frame; auto.
+  eapply chk_sb0_sound; eauto. Qed.
 Lemma ro_cells_frame_h : forall m a bs X b A cs,
   store_ctx a (Z.of_nat (length bs)) X b -> ro_cells segs m A cs ->
   (A + Z.of_nat (cells_size cs) <= a \/ a + Z.of_nat (length bs) <= A)%Z ->
   ro_cells segs (write_to_mem m (wa a) bs) A cs.
-Proof. intros m a bs X b A cs (Ha & Hl & Hb) H Hd. apply ro_cells_frame; auto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b A cs (Ha & Hl & Hb) H Hd. apply ro_cells_frame;
+  auto. Qed.
 
 Lemma bytes_at_write_other_lit : forall m a bs X b A cs,
   store_ctx a (Z.of_nat (length bs)) X b -> bytes_at segs m A cs ->
   chk_lit b A (Z.of_nat (length cs)) = true ->
   bytes_at segs (write_to_mem m (wa a) bs) A cs.
-Proof. intros m a bs X b A cs (Ha & Hl & Hb) H Hc. apply bytes_at_write_other; auto. eapply chk_lit_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b A cs (Ha & Hl & Hb) H Hc. apply
+  bytes_at_write_other; auto. eapply chk_lit_sound; eauto. Qed.
 Lemma bytes_at_write_other_sb : forall m a bs X b c cs,
   store_ctx a (Z.of_nat (length bs)) X b -> bytes_at segs m (X + c) cs ->
   chk_sb b c (Z.of_nat (length cs)) = true ->
   bytes_at segs (write_to_mem m (wa a) bs) (X + c) cs.
-Proof. intros m a bs X b c cs (Ha & Hl & Hb) H Hc. apply bytes_at_write_other; auto. eapply chk_sb_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b c cs (Ha & Hl & Hb) H Hc. apply
+  bytes_at_write_other; auto. eapply chk_sb_sound; eauto. Qed.
 Lemma bytes_at_write_other_sb0 : forall m a bs X b cs,
   store_ctx a (Z.of_nat (length bs)) X b -> bytes_at segs m X cs ->
   chk_sb b 0 (Z.of_nat (length cs)) = true ->
   bytes_at segs (write_to_mem m (wa a) bs) X cs.
-Proof. intros m a bs X b cs (Ha & Hl & Hb) H Hc. apply bytes_at_write_other; auto. eapply chk_sb0_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b cs (Ha & Hl & Hb) H Hc. apply bytes_at_write_other;
+  auto. eapply chk_sb0_sound; eauto. Qed.
 Lemma bytes_at_write_other_h : forall m a bs X b A cs,
   store_ctx a (Z.of_nat (length bs)) X b -> bytes_at segs m A cs ->
   (A + Z.of_nat (length cs) <= a \/ a + Z.of_nat (length bs) <= A)%Z ->
   bytes_at segs (write_to_mem m (wa a) bs) A cs.
-Proof. intros m a bs X b A cs (Ha & Hl & Hb) H Hd. apply bytes_at_write_other; auto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b A cs (Ha & Hl & Hb) H Hd. apply
+  bytes_at_write_other; auto. Qed.
 
 Lemma u8arr_frame_lit : forall m a bs X b A xs,
   store_ctx a (Z.of_nat (length bs)) X b -> u8arr segs m A xs ->
   chk_lit b A (Z.of_nat (length xs)) = true ->
   u8arr segs (write_to_mem m (wa a) bs) A xs.
-Proof. intros m a bs X b A xs (Ha & Hl & Hb) H Hc. apply u8arr_frame; auto. eapply chk_lit_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b A xs (Ha & Hl & Hb) H Hc. apply u8arr_frame; auto.
+  eapply chk_lit_sound; eauto. Qed.
 Lemma u8arr_frame_sb : forall m a bs X b c xs,
   store_ctx a (Z.of_nat (length bs)) X b -> u8arr segs m (X + c) xs ->
   chk_sb b c (Z.of_nat (length xs)) = true ->
   u8arr segs (write_to_mem m (wa a) bs) (X + c) xs.
-Proof. intros m a bs X b c xs (Ha & Hl & Hb) H Hc. apply u8arr_frame; auto. eapply chk_sb_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b c xs (Ha & Hl & Hb) H Hc. apply u8arr_frame; auto.
+  eapply chk_sb_sound; eauto. Qed.
 Lemma u8arr_frame_sb0 : forall m a bs X b xs,
   store_ctx a (Z.of_nat (length bs)) X b -> u8arr segs m X xs ->
   chk_sb b 0 (Z.of_nat (length xs)) = true ->
   u8arr segs (write_to_mem m (wa a) bs) X xs.
-Proof. intros m a bs X b xs (Ha & Hl & Hb) H Hc. apply u8arr_frame; auto. eapply chk_sb0_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b xs (Ha & Hl & Hb) H Hc. apply u8arr_frame; auto.
+  eapply chk_sb0_sound; eauto. Qed.
 Lemma u8arr_frame_h : forall m a bs X b A xs,
   store_ctx a (Z.of_nat (length bs)) X b -> u8arr segs m A xs ->
   (A + Z.of_nat (length xs) <= a \/ a + Z.of_nat (length bs) <= A)%Z ->
   u8arr segs (write_to_mem m (wa a) bs) A xs.
-Proof. intros m a bs X b A xs (Ha & Hl & Hb) H Hd. apply u8arr_frame; auto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b A xs (Ha & Hl & Hb) H Hd. apply u8arr_frame; auto.
+  Qed.
 
 Lemma u32arr_frame_lit : forall m a bs X b A ws,
   store_ctx a (Z.of_nat (length bs)) X b -> u32arr segs m A ws ->
   chk_lit b A (4 * Z.of_nat (length ws)) = true ->
   u32arr segs (write_to_mem m (wa a) bs) A ws.
-Proof. intros m a bs X b A ws (Ha & Hl & Hb) H Hc. apply u32arr_frame; auto. eapply chk_lit_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b A ws (Ha & Hl & Hb) H Hc. apply u32arr_frame; auto.
+  eapply chk_lit_sound; eauto. Qed.
 Lemma u32arr_frame_sb : forall m a bs X b c ws,
   store_ctx a (Z.of_nat (length bs)) X b -> u32arr segs m (X + c) ws ->
   chk_sb b c (4 * Z.of_nat (length ws)) = true ->
   u32arr segs (write_to_mem m (wa a) bs) (X + c) ws.
-Proof. intros m a bs X b c ws (Ha & Hl & Hb) H Hc. apply u32arr_frame; auto. eapply chk_sb_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b c ws (Ha & Hl & Hb) H Hc. apply u32arr_frame; auto.
+  eapply chk_sb_sound; eauto. Qed.
 Lemma u32arr_frame_sb0 : forall m a bs X b ws,
   store_ctx a (Z.of_nat (length bs)) X b -> u32arr segs m X ws ->
   chk_sb b 0 (4 * Z.of_nat (length ws)) = true ->
   u32arr segs (write_to_mem m (wa a) bs) X ws.
-Proof. intros m a bs X b ws (Ha & Hl & Hb) H Hc. apply u32arr_frame; auto. eapply chk_sb0_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b ws (Ha & Hl & Hb) H Hc. apply u32arr_frame; auto.
+  eapply chk_sb0_sound; eauto. Qed.
 Lemma u32arr_frame_h : forall m a bs X b A ws,
   store_ctx a (Z.of_nat (length bs)) X b -> u32arr segs m A ws ->
   (A + 4 * Z.of_nat (length ws) <= a \/ a + Z.of_nat (length bs) <= A)%Z ->
   u32arr segs (write_to_mem m (wa a) bs) A ws.
-Proof. intros m a bs X b A ws (Ha & Hl & Hb) H Hd. apply u32arr_frame; auto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b A ws (Ha & Hl & Hb) H Hd. apply u32arr_frame; auto.
+  Qed.
 
 Lemma u64arr_frame_lit : forall m a bs X b A ws,
   store_ctx a (Z.of_nat (length bs)) X b -> u64arr segs m A ws ->
   chk_lit b A (8 * Z.of_nat (length ws)) = true ->
   u64arr segs (write_to_mem m (wa a) bs) A ws.
-Proof. intros m a bs X b A ws (Ha & Hl & Hb) H Hc. apply u64arr_frame; auto. eapply chk_lit_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b A ws (Ha & Hl & Hb) H Hc. apply u64arr_frame; auto.
+  eapply chk_lit_sound; eauto. Qed.
 Lemma u64arr_frame_sb : forall m a bs X b c ws,
   store_ctx a (Z.of_nat (length bs)) X b -> u64arr segs m (X + c) ws ->
   chk_sb b c (8 * Z.of_nat (length ws)) = true ->
   u64arr segs (write_to_mem m (wa a) bs) (X + c) ws.
-Proof. intros m a bs X b c ws (Ha & Hl & Hb) H Hc. apply u64arr_frame; auto. eapply chk_sb_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b c ws (Ha & Hl & Hb) H Hc. apply u64arr_frame; auto.
+  eapply chk_sb_sound; eauto. Qed.
 Lemma u64arr_frame_sb0 : forall m a bs X b ws,
   store_ctx a (Z.of_nat (length bs)) X b -> u64arr segs m X ws ->
   chk_sb b 0 (8 * Z.of_nat (length ws)) = true ->
   u64arr segs (write_to_mem m (wa a) bs) X ws.
-Proof. intros m a bs X b ws (Ha & Hl & Hb) H Hc. apply u64arr_frame; auto. eapply chk_sb0_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b ws (Ha & Hl & Hb) H Hc. apply u64arr_frame; auto.
+  eapply chk_sb0_sound; eauto. Qed.
 Lemma u64arr_frame_h : forall m a bs X b A ws,
   store_ctx a (Z.of_nat (length bs)) X b -> u64arr segs m A ws ->
   (A + 8 * Z.of_nat (length ws) <= a \/ a + Z.of_nat (length bs) <= A)%Z ->
   u64arr segs (write_to_mem m (wa a) bs) A ws.
-Proof. intros m a bs X b A ws (Ha & Hl & Hb) H Hd. apply u64arr_frame; auto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b A ws (Ha & Hl & Hb) H Hd. apply u64arr_frame; auto.
+  Qed.
 
 Lemma u8ro_frame_lit : forall m a bs X b A xs,
   store_ctx a (Z.of_nat (length bs)) X b -> u8ro segs m A xs ->
   chk_lit b A (Z.of_nat (length xs)) = true ->
   u8ro segs (write_to_mem m (wa a) bs) A xs.
-Proof. intros m a bs X b A xs (Ha & Hl & Hb) H Hc. apply u8ro_frame; auto. eapply chk_lit_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b A xs (Ha & Hl & Hb) H Hc. apply u8ro_frame; auto.
+  eapply chk_lit_sound; eauto. Qed.
 Lemma u8ro_frame_sb : forall m a bs X b c xs,
   store_ctx a (Z.of_nat (length bs)) X b -> u8ro segs m (X + c) xs ->
   chk_sb b c (Z.of_nat (length xs)) = true ->
   u8ro segs (write_to_mem m (wa a) bs) (X + c) xs.
-Proof. intros m a bs X b c xs (Ha & Hl & Hb) H Hc. apply u8ro_frame; auto. eapply chk_sb_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b c xs (Ha & Hl & Hb) H Hc. apply u8ro_frame; auto.
+  eapply chk_sb_sound; eauto. Qed.
 Lemma u8ro_frame_sb0 : forall m a bs X b xs,
   store_ctx a (Z.of_nat (length bs)) X b -> u8ro segs m X xs ->
   chk_sb b 0 (Z.of_nat (length xs)) = true ->
   u8ro segs (write_to_mem m (wa a) bs) X xs.
-Proof. intros m a bs X b xs (Ha & Hl & Hb) H Hc. apply u8ro_frame; auto. eapply chk_sb0_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b xs (Ha & Hl & Hb) H Hc. apply u8ro_frame; auto.
+  eapply chk_sb0_sound; eauto. Qed.
 Lemma u8ro_frame_h : forall m a bs X b A xs,
   store_ctx a (Z.of_nat (length bs)) X b -> u8ro segs m A xs ->
   (A + Z.of_nat (length xs) <= a \/ a + Z.of_nat (length bs) <= A)%Z ->
   u8ro segs (write_to_mem m (wa a) bs) A xs.
-Proof. intros m a bs X b A xs (Ha & Hl & Hb) H Hd. apply u8ro_frame; auto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b A xs (Ha & Hl & Hb) H Hd. apply u8ro_frame; auto.
+  Qed.
 
 Lemma stk_write_h : forall m lo hi a bs X b,
   store_ctx a (Z.of_nat (length bs)) X b -> stk segs m lo hi -> stk segs (write_to_mem m (wa a) bs) lo hi.
-Proof. intros m lo hi a bs X b (Ha & Hl & Hb) H. apply stk_write; auto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m lo hi a bs X b (Ha & Hl & Hb) H. apply stk_write; auto. Qed.
 
 Definition call_ctx (m m' : word -> option byte) (X : Z) (B : list ibnd) : Prop :=
   exists W, munch W m m' /\ wmono segs m m' /\ ibs_ok X W B.
 
 Lemma call_ctx_intro : forall W m m' X B,
   munch W m m' -> wmono segs m m' -> ibs_ok X W B -> call_ctx m m' X B.
-Proof. intros W m m0 X B MU WM HB. exists W. exact (conj MU (conj WM HB)). Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros W m m0 X B MU WM HB. exists W. exact (conj MU (conj WM HB)).
+  Qed.
 
 Lemma bytes_at_transport_lit : forall m m' X B A bs,
   call_ctx m m' X B -> bytes_at segs m A bs -> chks_lit B A (Z.of_nat (length bs)) = true -> bytes_at segs m' A bs.
-Proof. intros m m' X B A bs (W & MU & WM & HB) H Hc. eapply bytes_at_transport; eauto. eapply chks_lit_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B A bs (W & MU & WM & HB) H Hc. eapply
+  bytes_at_transport; eauto. eapply chks_lit_sound; eauto. Qed.
 Lemma bytes_at_transport_sb : forall m m' X B c bs,
   call_ctx m m' X B -> bytes_at segs m (X + c) bs -> chks_sb B c (Z.of_nat (length bs)) = true -> bytes_at segs m' (X + c) bs.
-Proof. intros m m' X B c bs (W & MU & WM & HB) H Hc. eapply bytes_at_transport; eauto. eapply chks_sb_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B c bs (W & MU & WM & HB) H Hc. eapply
+  bytes_at_transport; eauto. eapply chks_sb_sound; eauto. Qed.
 Lemma bytes_at_transport_sb0 : forall m m' X B bs,
   call_ctx m m' X B -> bytes_at segs m X bs -> chks_sb B 0 (Z.of_nat (length bs)) = true -> bytes_at segs m' X bs.
-Proof. intros m m' X B bs (W & MU & WM & HB) H Hc. eapply bytes_at_transport; eauto. eapply chks_sb0_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B bs (W & MU & WM & HB) H Hc. eapply bytes_at_transport;
+  eauto. eapply chks_sb0_sound; eauto. Qed.
 
 Lemma rw_cells_transport_lit : forall m m' X B A cs,
   call_ctx m m' X B -> rw_cells segs m A cs -> chks_lit B A (Z.of_nat (cells_size cs)) = true -> rw_cells segs m' A cs.
-Proof. intros m m' X B A cs (W & MU & WM & HB) H Hc. eapply rw_cells_transport; eauto. eapply chks_lit_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B A cs (W & MU & WM & HB) H Hc. eapply
+  rw_cells_transport; eauto. eapply chks_lit_sound; eauto. Qed.
 Lemma rw_cells_transport_sb : forall m m' X B c cs,
   call_ctx m m' X B -> rw_cells segs m (X + c) cs -> chks_sb B c (Z.of_nat (cells_size cs)) = true -> rw_cells segs m' (X + c) cs.
-Proof. intros m m' X B c cs (W & MU & WM & HB) H Hc. eapply rw_cells_transport; eauto. eapply chks_sb_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B c cs (W & MU & WM & HB) H Hc. eapply
+  rw_cells_transport; eauto. eapply chks_sb_sound; eauto. Qed.
 Lemma rw_cells_transport_sb0 : forall m m' X B cs,
   call_ctx m m' X B -> rw_cells segs m X cs -> chks_sb B 0 (Z.of_nat (cells_size cs)) = true -> rw_cells segs m' X cs.
-Proof. intros m m' X B cs (W & MU & WM & HB) H Hc. eapply rw_cells_transport; eauto. eapply chks_sb0_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B cs (W & MU & WM & HB) H Hc. eapply rw_cells_transport;
+  eauto. eapply chks_sb0_sound; eauto. Qed.
 
 Lemma ro_cells_transport_lit : forall m m' X B A cs,
   call_ctx m m' X B -> ro_cells segs m A cs -> chks_lit B A (Z.of_nat (cells_size cs)) = true -> ro_cells segs m' A cs.
-Proof. intros m m' X B A cs (W & MU & WM & HB) H Hc. eapply ro_cells_transport; eauto. eapply chks_lit_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B A cs (W & MU & WM & HB) H Hc. eapply
+  ro_cells_transport; eauto. eapply chks_lit_sound; eauto. Qed.
 Lemma ro_cells_transport_sb : forall m m' X B c cs,
   call_ctx m m' X B -> ro_cells segs m (X + c) cs -> chks_sb B c (Z.of_nat (cells_size cs)) = true -> ro_cells segs m' (X + c) cs.
-Proof. intros m m' X B c cs (W & MU & WM & HB) H Hc. eapply ro_cells_transport; eauto. eapply chks_sb_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B c cs (W & MU & WM & HB) H Hc. eapply
+  ro_cells_transport; eauto. eapply chks_sb_sound; eauto. Qed.
 Lemma ro_cells_transport_sb0 : forall m m' X B cs,
   call_ctx m m' X B -> ro_cells segs m X cs -> chks_sb B 0 (Z.of_nat (cells_size cs)) = true -> ro_cells segs m' X cs.
-Proof. intros m m' X B cs (W & MU & WM & HB) H Hc. eapply ro_cells_transport; eauto. eapply chks_sb0_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B cs (W & MU & WM & HB) H Hc. eapply ro_cells_transport;
+  eauto. eapply chks_sb0_sound; eauto. Qed.
 
 Lemma u8arr_transport_lit : forall m m' X B A xs,
   call_ctx m m' X B -> u8arr segs m A xs -> chks_lit B A (Z.of_nat (length xs)) = true -> u8arr segs m' A xs.
-Proof. intros m m' X B A xs (W & MU & WM & HB) H Hc. eapply u8arr_transport; eauto. eapply chks_lit_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B A xs (W & MU & WM & HB) H Hc. eapply u8arr_transport;
+  eauto. eapply chks_lit_sound; eauto. Qed.
 Lemma u8arr_transport_sb : forall m m' X B c xs,
   call_ctx m m' X B -> u8arr segs m (X + c) xs -> chks_sb B c (Z.of_nat (length xs)) = true -> u8arr segs m' (X + c) xs.
-Proof. intros m m' X B c xs (W & MU & WM & HB) H Hc. eapply u8arr_transport; eauto. eapply chks_sb_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B c xs (W & MU & WM & HB) H Hc. eapply u8arr_transport;
+  eauto. eapply chks_sb_sound; eauto. Qed.
 Lemma u8arr_transport_sb0 : forall m m' X B xs,
   call_ctx m m' X B -> u8arr segs m X xs -> chks_sb B 0 (Z.of_nat (length xs)) = true -> u8arr segs m' X xs.
-Proof. intros m m' X B xs (W & MU & WM & HB) H Hc. eapply u8arr_transport; eauto. eapply chks_sb0_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B xs (W & MU & WM & HB) H Hc. eapply u8arr_transport;
+  eauto. eapply chks_sb0_sound; eauto. Qed.
 
 Lemma u32arr_transport_lit : forall m m' X B A ws,
   call_ctx m m' X B -> u32arr segs m A ws -> chks_lit B A (4 * Z.of_nat (length ws)) = true -> u32arr segs m' A ws.
-Proof. intros m m' X B A ws (W & MU & WM & HB) H Hc. eapply u32arr_transport; eauto. eapply chks_lit_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B A ws (W & MU & WM & HB) H Hc. eapply u32arr_transport;
+  eauto. eapply chks_lit_sound; eauto. Qed.
 Lemma u32arr_transport_sb : forall m m' X B c ws,
   call_ctx m m' X B -> u32arr segs m (X + c) ws -> chks_sb B c (4 * Z.of_nat (length ws)) = true -> u32arr segs m' (X + c) ws.
-Proof. intros m m' X B c ws (W & MU & WM & HB) H Hc. eapply u32arr_transport; eauto. eapply chks_sb_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B c ws (W & MU & WM & HB) H Hc. eapply u32arr_transport;
+  eauto. eapply chks_sb_sound; eauto. Qed.
 Lemma u32arr_transport_sb0 : forall m m' X B ws,
   call_ctx m m' X B -> u32arr segs m X ws -> chks_sb B 0 (4 * Z.of_nat (length ws)) = true -> u32arr segs m' X ws.
-Proof. intros m m' X B ws (W & MU & WM & HB) H Hc. eapply u32arr_transport; eauto. eapply chks_sb0_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B ws (W & MU & WM & HB) H Hc. eapply u32arr_transport;
+  eauto. eapply chks_sb0_sound; eauto. Qed.
 
 Lemma u64arr_transport_lit : forall m m' X B A ws,
   call_ctx m m' X B -> u64arr segs m A ws -> chks_lit B A (8 * Z.of_nat (length ws)) = true -> u64arr segs m' A ws.
-Proof. intros m m' X B A ws (W & MU & WM & HB) H Hc. eapply u64arr_transport; eauto. eapply chks_lit_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B A ws (W & MU & WM & HB) H Hc. eapply u64arr_transport;
+  eauto. eapply chks_lit_sound; eauto. Qed.
 Lemma u64arr_transport_sb : forall m m' X B c ws,
   call_ctx m m' X B -> u64arr segs m (X + c) ws -> chks_sb B c (8 * Z.of_nat (length ws)) = true -> u64arr segs m' (X + c) ws.
-Proof. intros m m' X B c ws (W & MU & WM & HB) H Hc. eapply u64arr_transport; eauto. eapply chks_sb_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B c ws (W & MU & WM & HB) H Hc. eapply u64arr_transport;
+  eauto. eapply chks_sb_sound; eauto. Qed.
 Lemma u64arr_transport_sb0 : forall m m' X B ws,
   call_ctx m m' X B -> u64arr segs m X ws -> chks_sb B 0 (8 * Z.of_nat (length ws)) = true -> u64arr segs m' X ws.
-Proof. intros m m' X B ws (W & MU & WM & HB) H Hc. eapply u64arr_transport; eauto. eapply chks_sb0_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B ws (W & MU & WM & HB) H Hc. eapply u64arr_transport;
+  eauto. eapply chks_sb0_sound; eauto. Qed.
 
 Lemma u8ro_transport_lit : forall m m' X B A xs,
   call_ctx m m' X B -> u8ro segs m A xs -> chks_lit B A (Z.of_nat (length xs)) = true -> u8ro segs m' A xs.
-Proof. intros m m' X B A xs (W & MU & WM & HB) H Hc. eapply u8ro_transport; eauto. eapply chks_lit_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B A xs (W & MU & WM & HB) H Hc. eapply u8ro_transport;
+  eauto. eapply chks_lit_sound; eauto. Qed.
 Lemma u8ro_transport_sb : forall m m' X B c xs,
   call_ctx m m' X B -> u8ro segs m (X + c) xs -> chks_sb B c (Z.of_nat (length xs)) = true -> u8ro segs m' (X + c) xs.
-Proof. intros m m' X B c xs (W & MU & WM & HB) H Hc. eapply u8ro_transport; eauto. eapply chks_sb_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B c xs (W & MU & WM & HB) H Hc. eapply u8ro_transport;
+  eauto. eapply chks_sb_sound; eauto. Qed.
 Lemma u8ro_transport_sb0 : forall m m' X B xs,
   call_ctx m m' X B -> u8ro segs m X xs -> chks_sb B 0 (Z.of_nat (length xs)) = true -> u8ro segs m' X xs.
-Proof. intros m m' X B xs (W & MU & WM & HB) H Hc. eapply u8ro_transport; eauto. eapply chks_sb0_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B xs (W & MU & WM & HB) H Hc. eapply u8ro_transport;
+  eauto. eapply chks_sb0_sound; eauto. Qed.
 
 End WithSegs.
 
@@ -707,12 +790,13 @@ Ltac footprint_after_store_sc segs m a bs SC X b :=
   | STq : stk segs m ?loq ?hiq |- _ => apply (stk_write_h segs m loq hiq a bs X b SC) in STq
   end.
 
-Ltac transport_chunks segs m a bs ::=
+Ltac transport_chunks_of_tac_2 segs m a bs :=
   lazymatch goal with
   | SC : store_ctx a _ ?X ?b |- _ => transport_chunks_sc segs m a bs SC X b
   | _ => store_ctx_pose true a bs ltac:(fun SC X b => transport_chunks_sc segs m a bs SC X b)
                                 ltac:(transport_chunks_orig segs m a bs)
   end.
+Local Ltac transport_chunks segs m a bs ::= transport_chunks_of_tac_2 segs m a bs.
 Ltac footprint_after_store segs m a bs :=
   lazymatch goal with
   | SC : store_ctx a _ ?X ?b |- _ => footprint_after_store_sc segs m a bs SC X b
@@ -720,7 +804,7 @@ Ltac footprint_after_store segs m a bs :=
                                 ltac:(footprint_after_store_orig segs m a bs)
   end.
 
-Ltac mem_after_store ::=
+Ltac mem_after_store_of_tac_2 :=
   lazymatch goal with
   | |- evt ?segs ?Q (MS ?R ?F ?pc ?fc ?rv (write_to_mem ?m (wa (?A + Z.of_nat ?kn)) ?bs) ?ro) =>
     let c' := cell_of_bytes bs in
@@ -754,6 +838,7 @@ Ltac mem_after_store ::=
         end
     end
   end.
+Local Ltac mem_after_store ::= mem_after_store_of_tac_2.
 
 Ltac ib_of_call X lo hi PQ :=
   let l := wd_off X lo in let h := wd_off X hi in
@@ -920,7 +1005,7 @@ Ltac norm_lit_store_bytes :=
            is_Zlit z; change (le1 (Z_to_bv 64 z)) with [Z_to_bv 8 z]
        end).
 
-Ltac mem_after_store_opt ::=
+Ltac mem_after_store_opt_of_tac_2 :=
   norm_lit_store_bytes;
   lazymatch goal with
   | |- evt ?segs _ (MS _ _ _ _ _ (write_to_mem ?m (wa (?A + Z.of_nat _)) _) _) =>
@@ -930,18 +1015,7 @@ Ltac mem_after_store_opt ::=
       end
   | _ => idtac
   end.
-
-Ltac fstep := step.
-
-Ltac fsteps n :=
-  lazymatch n with
-  | O => idtac
-  | S ?n' =>
-      lazymatch goal with
-      | |- evt _ _ (MS _ _ (Z_to_bv 64 _) _ _ _ _) => step; fsteps n'
-      | _ => idtac
-      end
-  end.
+Local Ltac mem_after_store_opt ::= mem_after_store_opt_of_tac_2.
 
 Ltac destruct_exs_loop PO :=
   let T := type of PO in let T' := eval hnf in T in
@@ -1129,4 +1203,4 @@ Ltac ftauto_leaf := lazymatch goal with |- ?g => tryif has_evar g then intuition
   first [exact I | assumption | reflexivity | solve [repeat first [left; reflexivity | right; reflexivity | right]] | intuition fail] end.
 Ltac ftauto := repeat match goal with |- _ /\ _ => split | |- True => exact I end; ftauto_leaf.
 
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.ClsW.Lib Require Export StepFast.
+Export MachineSteps_FastStepsAndStepDiet.StepFast.

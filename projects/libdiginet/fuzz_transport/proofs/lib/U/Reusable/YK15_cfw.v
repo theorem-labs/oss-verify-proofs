@@ -2,8 +2,8 @@
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YK11 YK0i YK0n YK15 YM06 YM06_cf YO0d.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable.R Require Import Cfg.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK11 YK0i YK0n YK15 YM06 YM06_cf YO0d.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.R Require Import Cfg.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U Require Import SlotAgree AgreeLift.
 Import ListNotations.
 Open Scope bv_scope.

@@ -20,6 +20,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_headamp/lib/A/HPgX01.v, with its module paths and module names changed; 355 of its 411 lines of code are new or changed and 1169 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_role/lib/A/RPgTopI.v for reac-pw/fuzz_headamp image A: module paths changed, role_ renamed to headamp_; image A's read-only range 0x9bc80 .. 0x9d068 (lib/A/HPgLib.v RO_LO / RO_HI, lib/A/HPgSiteA.v headamp_A_relro_img); role's two middle contracts become headamp's five and its three walk segments headamp's eight (E01, the three malloc steps, X01's two parts); every segment and piece a lane has proved is discharged here by that lane's theorem, with its runtime hypotheses taken here. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the three Print Assumptions sentences are taken out. *)
 (* reac-pw/fuzz_headamp image A (fuzz_headamp.asan, pinned sha256
    f3e0669d2819724922df0556b11c2dcd22d1e16fe7e0fe1535ce784b34436c47; addresses from the unstripped twin
    b5f352154c54a97c66fd92dfa228e8a854498f6cd313dba0107900546b043f9a): THE WHOLE RUN OF LLVMFuzzerTestOneInput AT IMAGE
@@ -356,7 +357,6 @@ all: first
 Qed.
 End i.
 
-Print Assumptions headamp_lib_x_A.
 
 (* ============================ the final statement at image A's own record ============================ *)
 (* HPgLib.headamp_lib_x_all_stmt's contract at the relocated frame's record: the symbols AD2l.TfibB, the
@@ -523,12 +523,9 @@ all: first
 Qed.
 End fin.
 
-Print Assumptions headamp_lib_x_all_fx.
 
 (* ============================ HPgLib's final statement, closed ============================ *)
 Theorem headamp_lib_x_all : HPgLib.headamp_lib_x_all_stmt.
 Proof.
 intros rc LS LEAF AFREE AMALLOC fx. exact (@headamp_lib_x_all_fx fx rc LS LEAF AFREE AMALLOC).
 Qed.
-
-Print Assumptions headamp_lib_x_all.

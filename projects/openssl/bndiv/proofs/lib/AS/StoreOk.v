@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (wrap_mem_window_defined and store_ok_wrap_window restated over the launch input `ProcInput`, with the stack window's lower bound now `stack_window_lo`). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith List Lia.
@@ -10,7 +11,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-From OSSVerify.Proofs.openssl.bndiv.lib.AS Require Import PropExec CatExec StepTac StreamSim AllocSim Footprint.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import AS.PropExec AS.CatExec AS.StepTac AS.StreamSim AS.AllocSim VCommon.Footprint.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.

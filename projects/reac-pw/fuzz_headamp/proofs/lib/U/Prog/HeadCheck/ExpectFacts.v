@@ -1,6 +1,10 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Spec.StrFun in place of a removed file with the same code; 2 comments reworded; 2 lemmas and 1 comment removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (** Facts for the UBSan walk of expect_of (fuzz_headamp.c:109-157; UBSan LLVMFuzzerTestOneInput 0x14198 -> 0x14784)
     beyond the image-independent ones of Prog/HeadCheck/Facts.v and PairFacts.v: strncmp(k, "reac.headamp.", 13)
-    under the UBSan library's strncmp_model, the key test `snez; addi -1; and` of the compiled pod_string, the
+    under Spec/StrFun.v's strncmp_model, the key test `snez; addi -1; and` of the compiled pod_string, the
     pointer-overflow bounds the sanitizer compares against (`~p`, kept as 2^64 - 1 - p), and x->rc's four bytes of the
     32-bit -1. No function of a binary is proved here. *)
 From Stdlib Require Import ZArith List Lia Bool.
@@ -8,25 +12,17 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame Tac FP.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib Require Import ZBridge.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Pod Require Import Cursor Model Accessors Headamp.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Spec Require StrFun.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Spec Require StrFun.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Prog.HeadCheck Require Import Facts PairFacts.
 Import ListNotations.
 Open Scope Z_scope.
 
-(** ** strncmp(k, "reac.headamp.", 13) under the UBSan library's model *)
-(** The UBSan library's strncmp model (U/Spec/StrFun.v) is the plain one (Spec/StrFun.v) word for word. *)
-Lemma strncmp_walk_u : forall l r k, U.Spec.StrFun.strncmp_walk l r k = lib.Spec.StrFun.strncmp_walk l r k.
-Proof. intros l r k. reflexivity. Qed.
-
-Lemma strncmp_model_u : forall l r n, U.Spec.StrFun.strncmp_model l r n = lib.Spec.StrFun.strncmp_model l r n.
-Proof. intros l r n. reflexivity. Qed.
-
+(** ** strncmp(k, "reac.headamp.", 13) under Spec/StrFun.v's model *)
 (** strncmp(k, prefix, 13) on the C string k: a byte difference, 0 exactly when k has the prefix. *)
 Lemma strncmp_prefix_u : forall k, ~ In NUL k ->
-  exists v, U.Spec.StrFun.strncmp_model (k ++ [NUL]) (HA_PREFIX ++ [NUL]) 13 = Some v /\ -256 < v < 256 /\
+  exists v, OSSVerify.Common.Spec.StrFun.strncmp_model (k ++ [NUL]) (HA_PREFIX ++ [NUL]) 13 = Some v /\ -256 < v < 256 /\
             (v = 0 <-> ha_prefix k = true).
-Proof. intros k HK. rewrite strncmp_model_u. exact (strncmp_prefix k HK). Qed.
+Proof. intros k HK. exact (strncmp_prefix k HK). Qed.
 
 (** ** pod_string's last-byte test: `lbu; snez; addi -1; and` with the body address *)
 Lemma snez_mask : forall (b : byte) A, 0 <= A < 2^64 ->

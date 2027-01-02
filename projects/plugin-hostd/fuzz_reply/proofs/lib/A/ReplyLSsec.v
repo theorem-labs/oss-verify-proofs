@@ -1,4 +1,4 @@
-(* fr_SEC: the secondary-allocation count clause of the top's LS instance (KF-COUNT #6), its keep lemmas and the meter
+(* fr_SEC: the secondary-allocation count clause of the top's LS instance (a Theorem Labs lane #6), its keep lemmas and the meter
    conjuncts of top_x's rows at the counting meter MT_sec.  proves no function (kind: invariant lemma).
 
    THE CLAUSE.  At MT := ReplyKfMeter.MT_sec nsec KMAX (mo_le s s' c := nsec s' <= nsec s + c, mo_ok s c :=

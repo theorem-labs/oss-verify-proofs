@@ -5,7 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* fuzz_preset lib/A, the #102 re-walk of tx_put on image A' (ASan build): segment S_END,
    the epilogue and the return, from the cut TP_PC_END (+332) to the text's caller-window post.
-   rule 24: proves function tx_put (reuse search: the internal file REWALK-102-PLAN.md section T3)
+   rule 24: proves function tx_put (reuse search: the internal working note, not in this delivery, section T3)
    PROVES tp_seg_END_holds : forall P, srr_inv_laws segs P -> tp_seg_END B SK CTX0 P (TxPut102A_Base.v on the batch kit,
    post tp_text_postW = PRH_Base.fpostWb at the text's wild-trace budget) for an
    ABSTRACT P with its laws only (call-free: no srr_inv_call).

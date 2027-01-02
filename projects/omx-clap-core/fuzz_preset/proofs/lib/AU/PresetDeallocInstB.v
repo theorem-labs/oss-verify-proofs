@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10-31: from proofs/plugin-hostd/fuzz_reply/lib/B/ReplyDeallocInstB.v (file sha256 c0f8eddb3dbe) onto omx-clap-core/fuzz_preset's ASan+UBSan image B' (fuzz_preset.asan-ubsan, pin d663f82d7f48, twin c90d4fa54d43); module paths changed; reply's instance and row names mapped to preset's (a reply suffix -> preset, Reply* -> Preset* where preset's file has that name); the header comment rewritten and the two free-contract theorems (afree_realizes_cf_rh_replyB_rc / _all, which compose with the WrapFree walk) left out; facts preset already states are cited (relro_seg); no image numeral in the file. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: one command that only wrote text is taken out. *)
 (* omx-clap-core/fuzz_preset's DEALLOCATE INSTANCE at image B' (fuzz_preset.asan-ubsan, pin d663f82d7f48), in the
    PRIMED form: a secondary free re-hides the dead map's shadow.
    rule 24: no function proved (kind: statement text; the composition of the cf layer's primed free instance at
@@ -57,7 +58,7 @@ Proof. intros i H. exact H. Qed.
 
 Section r. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 
-(* The unit's three Enqueue arms at the cf relation: CfF1's closed form at reply B (lib/B/YGcfInstEnqMisspreset.v:371 over
+(* The unit's three Enqueue arms at the cf relation: a Theorem Labs lane's closed form at reply B (lib/B/YGcfInstEnqMisspreset.v:371 over
    B3LeafCf's refill spec, the class-full arm by the relocated report). *)
 Lemma ENQA_preset : forall Hp, YGcfInstEnq.EnqArmsCf TfibB (ARX_cf TfibB IOK_preset Hp).
 Proof.
@@ -106,4 +107,3 @@ refine (adealloc_realizes_raw_cf_em_m_rh_cf TfibB IOK_preset (YGcfInstDrainR.ARX
 Qed.
 
 End r.
-Print Assumptions adealloc_realizes_raw_cf_em_m_rh_preset.

@@ -1,0 +1,30 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import ZArith List Bool.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require DslZlib.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Import ZIface InflateState InflateArms InfBack InflateInv
+  InfBackMu.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require ZArmsGen.
+Import ListNotations.
+Local Open Scope Z_scope.
+
+Definition bk_xinv (b : @bst ZArmsGen.ib_inst ZArmsGen.ib_outst) : Prop :=
+  let w := b_w b in let s := w_s w in let r := w_r w in
+  0 < is_wsize s <= 32768 /\ arr_len (is_window s) = 32768
+  /\ (forall j, 0 <= arr_get (is_window s) j < 256)
+  /\ arr_len (ic_input (w_c w)) = ir_next r + ir_have r
+  /\ zlength (snd (b_i b)) < 2 ^ 31
+  /\ 0 <= ZArmsGen.ibo_total (b_o b) <= DslZlib.IB_OUT_MAX
+  /\ 0 <= ZArmsGen.ibo_calls (b_o b) <= ZArmsGen.ibo_total (b_o b)
+  /\ 0 <= ZArmsGen.ibo_h (b_o b) < 2 ^ 64
+  /\ (snd (ZArmsGen.ib_in (b_i b)) = []
+      \/ (is_mode s = TYPE /\ ir_have r = 0 /\ ir_bits r = 0 /\ is_last s = 0))
+  /\ (is_last s = 0 \/ is_last s = 1)
+  /\ (is_mode s <> BAD -> ic_msg (w_c w) = MSG_NULL)
+  /\ 0 <= is_sane s < 2 ^ 31
+   
+  /\ (ZArmsGen.ibo_stopped (b_o b) = 0 \/ ZArmsGen.ibo_stopped (b_o b) = 1).
+
+ 
+Definition back_step_xinv_stmt : Prop :=
+  forall (b b' : @bst ZArmsGen.ib_inst ZArmsGen.ib_outst) (x : bool),
+    bk_finv b -> bk_xinv b -> back_step ZArmsGen.ib_in ZArmsGen.ib_out b = BOk bool x b' -> bk_xinv b'.

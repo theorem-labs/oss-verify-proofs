@@ -2,4 +2,4 @@
 (rocq.theory
  (name OSSVerify.Proofs.reac_pw.fuzz_segconf.asan_ubsan_agrees)
  (package rocq-oss-verify-reac-pw-proofs)
- (theories Stdlib stdpp ReadFile Flocq LinuxProcessSemantics OSSVerify.Core Ltac2 OSSVerify.reac_pw.fuzz_segconf OSSVerify.Proofs.reac_pw.fuzz_segconf.lib))
+ (theories Stdlib stdpp ReadFile Flocq LinuxProcessSemantics OSSVerify.Core Ltac2 OSSVerify.Common OSSVerify.reac_pw.fuzz_segconf OSSVerify.Proofs.reac_pw.fuzz_segconf.lib))

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: new file for LPS 727298f3, made from this unit's AsanInit.v: its init lemmas instantiated at the projections of one ProcInput. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 
 (** * The packed [AsanInit] interface.
 
@@ -13,7 +14,7 @@
       ph sp rdraw brk0 mbase argv envp fs stdin uid gid hw groups net nofile sigmask
       abterm vasz urnd tmp kern execfn chrdr sigdfl sigterm apc
 
-    (measured: a farm round, `About SINV0`).  Every consumer in the
+    (measured: a build-cluster round, `About SINV0`).  Every consumer in the
     AsMain*/AS_InstMain*/AsStartup cone holds the run's input as ONE [ProcInput] section
     variable, so spelling that out at each of the ~40 sites would be forty twenty-six
     argument applications.  This file packs it ONCE.
@@ -40,7 +41,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Section PK.
   Context {fx : OSSVerify.Proofs.boost_json.fuzz_parse.lib.PropExec.FPState}.
 
-  (** [ProcInput] has NO definitional eta -- measured, a farm round,
+  (** [ProcInput] has NO definitional eta -- measured, a build-cluster round,
       where `reflexivity` failed and the probe printed "ETA: NOT definitional".  So the
       rebuilt input and the input are equal only propositionally, and every lemma below
       that has to cross between them does it by [destruct]. *)
@@ -108,7 +109,7 @@ Section PK.
   Proof. unfold argHp. apply AsanInit.argH0_agree. Qed.
 
   (* [AsanInit.CEIL] is a section [Let], so it is inlined on discharge and there is no
-     name for it outside AsanInit (a farm round: "The reference
+     name for it outside AsanInit (a build-cluster round: "The reference
      AsanInit.CEIL was not found").  These two therefore take their types from the
      [AsanInit] lemma rather than restating it, which also guarantees they say exactly
      what it says.  The premise is at the caller's own [p]; [eq_ind_r] over [eta_inp]

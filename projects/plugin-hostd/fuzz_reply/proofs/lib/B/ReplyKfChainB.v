@@ -5,7 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/ReplyKfChain.v, with its module paths changed; 1 line of the source is left out. *)
 (* Modified by Theorem Labs, 2026-11: copied from proofs/plugin-hostd/fuzz_reply/lib/A/ReplyKfChain.v, with its module paths and module names changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* KF-COUNT: the ONE growth potential and g_out count chain shared by the per-trace count files (ReplyKfTrB.v,
+(* A Theorem Labs lane: the ONE growth potential and g_out count chain shared by the per-trace count files (ReplyKfTrB.v,
    ReplyKfTrRrB.v, ReplyKfTrRigB.v, ReplyKfTrSmB.v).  proves no function (kind: segment lemma).
    The image-B (asan-ubsan) twin of lib/A/ReplyKfChain.v: the same text over lib/B/W_contract.v.
    - kf_lg x = log2 (x / 32256), the potential of a block of x bytes.  A growth from s to c >= 2 s (send_line's g_out:

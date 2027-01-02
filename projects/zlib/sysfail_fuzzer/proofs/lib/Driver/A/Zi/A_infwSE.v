@@ -1,0 +1,165 @@
+(* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState.
+Import -(notations) DslBytes DslState.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface InflateState Inflate InflateHead GzHeader InflateCarDef.
+Import -(notations) ZIface InflateState GzHeader.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require DslZlibS.
+Import -(notations) DslZlibS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From Stdlib Require Import Sorting.Permutation.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac Image ZBridge Walk Arr RunConst Frame.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require Import Monad.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require AsanCtrl Stdio.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA Require ITreeAU2.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA Require Import ExecF.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require ABase AFake_iface AMalloc_iface.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import DASImg. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ShadowA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import StackA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import RTlsA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DUA Require Import ModelA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import ImplA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require RtCellsA Callee6a CalleeF6a FrameOccA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import LayoutA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require ZtRepA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require LibRepA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AUB21 Require Ck6aStmt.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require ZiRepA A_hookStmt A_irwStmt.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import VmRepA ZHooksD.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require Import ArmSpecSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require Import A_infwStmt.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require HarnessFacts Prog InflateIeq.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require ZRepA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require A_infwJR A_infwEntry.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require FrameA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require ShadowWrA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require InflateInvC InflateInvW.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require InflCtx6a InflA_En5a InflA_CallB InflA_CallF InflA_CallH.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ArmStmtSA.    
+Import ListNotations.
+Open Scope Z_scope.
+
+Local Notation FKBo0 F := (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.mkABlock
+                             (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.ABFake 0) F
+                             (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AFake_iface.fk_fsize 0)).
+Local Notation aptrA := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification.AsanCtrl.aptr.
+#[local] Abbreviation DS := (dstate aptrA DslZlibS.zt DslZlibS.zobj).
+#[local] Abbreviation ablock := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.ablock.
+#[local] Abbreviation alayout := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.alayout.
+#[local] Abbreviation ablk3 := (aptrA * Z * Z)%type.
+Local Notation wz z := (Z_to_bv 64 z).
+
+
+Section infw_entrySA_sec.
+  Context {rc : runConstT}.
+  Variable AI : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.AMallocIface.
+  Local Notation AHEAPa := (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.AHEAP AI).
+  Local Notation CI := (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.aci AI).
+  Variable RESV : list (Z * Z).
+
+  Definition infw_entrySA : Prop :=
+    forall (L : alayout) (RNG : footprint) (d : DS) (s : PStateA) (LB LBL : list ablk3) (FK : list ablock)
+           (HA : Z -> option Z) (m : mem)
+           (ra sp gp tp t0 t1 t2 s0 s1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
+           (FR : bvmap 5 word) (fc : bv 32) (lo pv flush inp outp out_cap hp : Z)
+           (inb : list Z) (z : zstrm) (ist : inflate_state) (hd : gz_header) (junk : list byte)
+           (sT : inflate_state) (S W : Z) (ans : option (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.Prog.blk * (Z -> Z))),
+       
+      A_irwStmt.zi_hook_preA AI RESV L RNG d s LB LBL FK m ra sp tp fc lo INFW_STACK_A ->
+      bv_unsigned sp < 2^47 ->    
+       
+      In [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.AMALLOC_PC; OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi.A_hookStmt.A_HOOK_MRA]
+         (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.al_U L) ->
+      In [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.AMALLOC_PC] (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.al_U L) ->
+       
+      uar_on psegsAS m -> shbase_ok psegsAS m ->
+      OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.FrameOccA.sm_free L (map to_ablock (LB ++ LBL) ++ FK) 0 ->
+      OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AFake_iface.afake_rng L RNG ->
+      ABase.ablk (ABase.al_fake L) (ABase.al_fake L + AFake_iface.FAKESZ) ->    
+      
+
+      ZiRepA.srep_infA m (LibRepA.bmapA (d_blocks d) LBL) HA pv z ist ->
+      pv mod 8 = 0 -> in_blocksA (LB ++ LBL) pv 112 ->
+      A_irwStmt.zi_apartA (LibRepA.bmapA (d_blocks d) LBL) pv ist lo sp ->
+      A_irwStmt.zi_strm_fpA RNG m (LibRepA.bmapA (d_blocks d) LBL) pv ist ->
+      InflateCarDef.CAR ist ->
+      zi_cursorsA m pv inp (zlength inb) outp out_cap ->
+      
+
+      bytes_at psegsAS m inp (Stdio.to_bytes inb) -> Forall (fun b => 0 <= b < 256) inb -> zlength inb + 4 < 2^31 ->
+      bytes_at psegsAS m (inp - 4) (Stdio.to_bytes [0; 0; 0; 0]) ->
+      AddrAS.img_hi <= inp - 4 -> amem_rng (inp - 4) (zlength inb + 4) ->
+      in_blocksA (LB ++ LBL) (inp - 4) (zlength inb + 4) ->
+      (inp + zlength inb <= lo \/ bv_unsigned sp <= inp - 4) ->
+      A_irwStmt.slice_okIA RNG m (inp - 4) (zlength inb + 4) ->
+      (forall a, inp - 4 <= a < inp + zlength inb ->
+         ~ LibRepA.fp_strmA pv a /\ ~ LibRepA.fp_blksA (LibRepA.bmapA (d_blocks d) LBL) (LibRepA.inf_blksA ist) a) ->
+      
+
+      rw_cells psegsAS m outp [CB (Z.to_nat out_cap) junk] -> 0 <= out_cap < 2^31 -> 0 < outp -> AddrAS.img_hi <= outp ->
+      (outp + out_cap <= lo \/ bv_unsigned sp <= outp) -> rng RNG outp out_cap ->
+      amem_rng outp out_cap ->    
+      (0 < out_cap ->
+         amem_rng outp out_cap /\ in_blocksA (LB ++ LBL) outp out_cap /\ A_irwStmt.slice_okIA RNG m outp out_cap) ->
+      (forall a, outp <= a < outp + out_cap ->
+         ~ LibRepA.fp_strmA pv a /\ ~ LibRepA.fp_blksA (LibRepA.bmapA (d_blocks d) LBL) (LibRepA.inf_blksA ist) a
+         /\ ~ (inp - 4 <= a < inp + zlength inb) /\ (hp <> 0 -> ~ hfpA HA (is_head ist) hd a)
+         /\ ~ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi.A_hookStmt.hook_XA a) ->
+      (out_cap = 0 -> ~ (pv < outp < pv + 112) /\ ~ (inp - 4 < outp < inp + zlength inb)
+        /\ ~ (exists b blk, In b (LibRepA.inf_blksA ist) /\ LibRepA.bmapA (d_blocks d) LBL b = Some blk
+                            /\ ab3_addr blk < outp < ab3_addr blk + ab3_size blk)) ->
+      Z_NO_FLUSH <= flush <= Z_TREES ->
+      
+
+      head_atA HA ist hp -> (hp <> 0 -> hrepA m HA (is_head ist) hd) ->
+      (is_head ist <> 0 -> hfitA hd) ->
+      (is_head ist <> 0 -> forall r, In r (ZtRepA.head_rangesA HA (is_head ist, hd)) ->
+           in_blocksA (LB ++ LBL) (fst r) (snd r) /\ amem_rng (fst r) (snd r) /\ AddrAS.img_hi <= fst r
+           /\ (fst r + snd r <= lo \/ bv_unsigned sp <= fst r) /\ A_irwStmt.slice_okIA RNG m (fst r) (snd r)) ->
+      (is_head ist <> 0 -> ZtRepA.ranges_apartA (ZtRepA.head_rangesA HA (is_head ist, hd))) ->
+      (is_head ist <> 0 -> forall a, hfpA HA (is_head ist) hd a ->
+           ~ LibRepA.fp_strmA pv a /\ ~ LibRepA.fp_blksA (LibRepA.bmapA (d_blocks d) LBL) (LibRepA.inf_blksA ist) a
+           /\ ~ (inp - 4 <= a < inp + zlength inb)) ->
+       
+      shz0 psegsAS m INF_LENFIX_A 2048 -> shz0 psegsAS m INF_DISTFIX_A 128 -> shz psegsAS m INF_ORDER_A 38 ->
+      OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AUB21.Ck6aStmt.ck_tabs_shz0 m ->
+       
+      hp = 0 -> InflateIeq.SEQ ist sT ->
+      is_mode ist = SYNC ->    
+      ZiRepA.srep_infA_at_hz (ZRepA.hka_za ZRepA.HKA_FA) (ZRepA.hka_zf ZRepA.HKA_FA) (ZRepA.hka_hdr ZRepA.HKA_FA) m
+        (LibRepA.bmapA (d_blocks d) LBL) HA pv z sT S W 0 ->
+      snd (HarnessFacts.inflate_p ivar_16 ans sT (mkZCall inb out_cap z) flush) = None ->
+      forall (m' : mem) (F : Z),
+         
+        OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.MemRel.agree_out ([(bv_unsigned sp - 640, 640)] ++ FrameA.fake_out L
+                   ++ stk_out (InflCtx6a.fa_ofA (bv_unsigned sp)) FrameA.SM_STK) m m' ->
+        
+
+        FrameA.fk_keep (map to_ablock (LB ++ LBL) ++ FK) m m' ->
+        (forall x, m x <> None -> m' x <> None) ->
+        mem_inv psegsAS m' -> RtCellsA.rt_cellsA m' -> stk psegsAS m' lo (bv_unsigned sp) ->
+        stk_shz0 psegsAS m' (InflCtx6a.fa_ofA (bv_unsigned sp)) FrameA.SM_STK ->
+        A_infwEntry.infw_fkokA L F ->
+        AHEAPa L RNG (psa_m s) (FKBo0 F :: map to_ablock (LB ++ LBL) ++ FK) m' ->
+        shz0 psegsAS m' F 64 -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.ShadowWrA.shw psegsAS m' F 64 ->
+        (exists (j0 j1 j2 : word) (jk : list byte),
+           rw_cells psegsAS m' F [C8 j0; C8 j1; C8 j2; CB 32 jk;
+                                C8 (wz (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AFake_iface.fflag L 0 F))]) ->
+        let v := A_infwEntry.infw_cvA (mkR ra sp gp tp t0 t1 t2 s0 s1 (wz pv) (wz flush) a2 a3 a4 a5 a6 a7
+                                          s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+                   (bv_unsigned sp) pv S inp outp W (zlength inb) out_cap (arr_len (is_window sT)) flush
+                   (zs_total_out z) F L in
+        let c := InflA_CallH.cpA [0; 0; 0; 0] (mkZCall inb out_cap z) in
+        let flagp := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AFake_iface.fflag L 0 F in
+         
+        InflCtx6a.ictxA v /\ InflCtx6a.IAFP v RNG /\ InflA_En5a.CMEMA v sT c m'
+         
+        /\ InflA_CallB.fkpA v RNG flagp
+        /\ (forall (M2 : mem) (put1 : Z),
+              put1 <= out_cap ->    
+              (forall x : word, ~ InflA_CallF.bodyXA v (ir_put (w_r (InflA_En5a.W1A sT c))) put1 (bv_unsigned x) ->
+                                M2 x = m' x) ->
+              (forall x, m' x <> None -> M2 x <> None) ->
+              InflA_CallB.fkfA v M2 flagp /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AUB21.Ck6aStmt.ck_tabs_shz0 M2)
+         
+        /\ (forall x : word, shadow_of F <= bv_unsigned x < shadow_of F + 8 -> m' x <> None).
+End infw_entrySA_sec.

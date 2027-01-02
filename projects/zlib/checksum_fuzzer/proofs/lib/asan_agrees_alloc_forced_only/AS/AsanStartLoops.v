@@ -1,22 +1,37 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentence loads Common/PropExec.v in place of a deleted copy
+   of the same code (the sentence is split, its names in the same order); lia's entry points first run ZArithSel's
+   hypothesis selection (Local redefinitions after its Requires); Proof using lines that clear unused section variables
+   on 7 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: its redefinition of
+   zify_convert_to_euclidean_division_equations_flag made Local. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import
-  PropExec CatExec CatSim SeqExec StoreOk Hoare.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import PropExec.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require
+  AsanTraceLemmasAndSymbolicSteps_CatExec AsanTraceLemmas_Writes StoreOk Hoare.
+Import AsanTraceLemmasAndSymbolicSteps_CatExec.CatExec AsanTraceLemmas_Writes.CatSim
+  AsanTraceLemmasAndSymbolicSteps_CatExec.SeqExec
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.StoreOk
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.Hoare.
 Unset Lia Cache.
 Local Instance asanreflect_fx : PropExec.FPState := PropExec.fx0.
 Import ListNotations.
 Open Scope bv_scope.
 Open Scope Z_scope.
 
-Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Lemma u_lit : forall z, 0 <= z < 2 ^ 64 -> bv_unsigned (Z_to_bv 64 z) = z.
 Proof. intros z Hz. rewrite Z_to_bv_unsigned. unfold bv_wrap. change (bv_modulus 64) with (2 ^ 64). apply Z.mod_small. lia. Qed.
 
@@ -103,7 +118,8 @@ Section EnvLoop.
     exists regs',
       msteps SEGS (mkst regs (Z_to_bv 64 x) M rom) (mkst regs' (Z_to_bv 64 (x + 12)) M rom)
       /\ env_post regs regs'.
-  Proof.
+  Proof using SEGS x w1 w2 w3 Hx F1 F2 F3 E1 E2 E3 D1 D2 D3 M rom e envc ptr He Rk Rn. ltac2:(PinC.pin_clear [@SEGS; @x;
+    @w1; @w2; @w3; @Hx; @F1; @F2; @F3; @E1; @E2; @E3; @D1; @D2; @D3; @M; @rom; @e; @envc; @ptr; @He; @Rk; @Rn; @Hnz]).
     induction n as [|n IH]; intros k regs Hkn H9.
     -
       assert (k = envc) by lia. subst k.
@@ -190,10 +206,10 @@ Section PnLoop.
     (forall a : word, bv_unsigned a < p \/ p + 8 <= bv_unsigned a -> M a = M0 a) /\ mem_grows M0 M.
 
   Lemma cellrel_refl : cellrel M0.
-  Proof. split; [intros; reflexivity | apply mem_grows_refl]. Qed.
+  Proof using M0 p. ltac2:(PinC.pin_clear [@M0; @p]). split; [intros; reflexivity | apply mem_grows_refl]. Qed.
 
   Lemma cellrel_wbytes : forall M (v : word), cellrel M -> cellrel (wbytes M (Z_to_bv 64 p) (word_to_le_bytes 8 v)).
-  Proof.
+  Proof using M0 p s Hp. ltac2:(PinC.pin_clear [@M0; @p; @s; @Hp; @M]).
     intros M v [H1 H2]. split.
     - intros a Ha. rewrite <- (H1 a Ha).
       destruct Ha as [Ha|Ha].
@@ -204,14 +220,16 @@ Section PnLoop.
 
   Lemma cellrel_rd : forall M j, cellrel M -> (j <= length s)%nat ->
     rdn SEGS M (Z_to_bv 64 (pn + Z.of_nat j)) 1 = Some [byte_at s j].
-  Proof.
+  Proof using SEGS M0 p pn s Hp Hpn Hapart Hrd. ltac2:(PinC.pin_clear [@SEGS; @M0; @p; @pn; @s; @Hp; @Hpn; @Hapart;
+    @Hrd; @M]).
     intros M j [H1 _] Hj. rewrite <- (Hrd j Hj). apply rdn_ext.
     - rewrite u_lit by lia. change (Z.of_nat 1) with 1. lia.
     - intros y Hy. rewrite u_lit in Hy by lia. change (Z.of_nat 1) with 1 in Hy. apply H1. lia.
   Qed.
 
   Lemma cellrel_st : forall M, cellrel M -> store_ok SEGS M (Z_to_bv 64 p) 8 = true.
-  Proof. intros M [_ H2]. eapply store_ok_mono; [exact H2 | exact Hst]. Qed.
+  Proof using SEGS M0 p Hst. ltac2:(PinC.pin_clear [@SEGS; @M0; @p; @Hst; @M]). intros M [_ H2]. eapply store_ok_mono;
+    [exact H2 | exact Hst]. Qed.
 
   Definition pn_post (regs regs' : bvmap 5 word) : Prop :=
     getr regs' 11 = Z_to_bv 64 (pn + Z.of_nat (length s) + 1)
@@ -219,7 +237,7 @@ Section PnLoop.
     /\ regs_agree (fun r => r = 11%bv \/ r = 13%bv) regs regs'.
 
   Lemma byte_u : forall b : byte, 0 <= bv_unsigned b < 256.
-  Proof. intros b. pose proof (u8_range b). lia. Qed.
+  Proof using s. ltac2:(PinC.pin_clear [@s]). intros b. pose proof (u8_range b). lia. Qed.
 
   Lemma pn_loop : forall l2 j regs M,
     skipn j s = l2 -> (j <= length s)%nat ->
@@ -230,7 +248,9 @@ Section PnLoop.
     exists regs' M',
       msteps SEGS (mkst regs (Z_to_bv 64 x) M rom) (mkst regs' (Z_to_bv 64 (x + 12)) M' rom)
       /\ pn_post regs regs' /\ cellrel M'.
-  Proof.
+  Proof using SEGS x w0 w1 w2 w3 w4 Hx F0 F1 F2 F3 F4 E0 E1 E2 E3 E4 D0 D1 D2 D3 D4 M0 rom p pn s Hp Hpn Hapart Hnz Hrd
+    Hst. ltac2:(PinC.pin_clear [@SEGS; @x; @w0; @w1; @w2; @w3; @w4; @Hx; @F0; @F1; @F2; @F3; @F4; @E0; @E1; @E2; @E3;
+    @E4; @D0; @D1; @D2; @D3; @D4; @M0; @rom; @p; @pn; @s; @Hp; @Hpn; @Hapart; @Hnz; @Hrd; @Hst; @M]).
     induction l2 as [|b l2 IH]; intros j regs M Hskip Hj H10 H11 H12 HM.
     -
       assert (Hjl : j = length s).

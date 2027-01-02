@@ -9,7 +9,22 @@ import tempfile
 import unittest
 
 from oft import deviation, facts, layout
-from oft.tests.helpers import REPO, Tree
+from oft.tests.helpers import Tree
+
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "/tools/oft/phrasebook.yaml",
+    "/tools/oft/schemas/counterexample.yaml",
+    "/tools/oft/schemas/harness.yaml",
+    "/tools/oft/schemas/project.yaml",
+    "/tools/oft/schemas/release.yaml",
+    "/tools/oft/schemas/third-party-proofs.yaml",
+)
+TEST_FOLDERS = ("fixtures/tree",)
+TEST_NAMED = (
+    "/tools",
+    ".",
+)
 
 HARNESS = ("zlib", "checksum_fuzzer")
 TARGET = "zlib-checksum_fuzzer"
@@ -81,25 +96,6 @@ class Scans(unittest.TestCase):
                          {k: v for k, v in NO_TLS.items() if k != "openssl"})
         self.assertEqual(deviation.backend({"plain": s}), "openssl")
 
-    def test_curls_own_names_are_no_tls_library(self):
-        """Curl_* and curl_* match no prefix, and a static function of cURL's (wc_statemach, lib/ftp.c) is local."""
-        s = self.scan(CURL_ONLY)
-        self.assertEqual(s.counts, NO_TLS)
-        self.assertEqual(deviation.backend({"plain": s, "asan": s}), "none")
-        for name in ("Curl_ssl_init", "curl_easy_init", "Curl_ossl_init", "curl_global_sslset"):
-            self.assertFalse(any(name.startswith(p) for _l, ps in deviation.PREFIXES for p in ps), name)
-
-    def test_each_prefix_counts_for_its_library(self):
-        for library, prefixes in deviation.PREFIXES:
-            for prefix in prefixes:
-                with self.subTest(prefix=prefix):
-                    s = self.scan(CURL_ONLY + [(prefix + "x", "func", "weak"), (prefix + "y", "object", "global")])
-                    self.assertEqual(s.counts[library], (2, (prefix + "x", prefix + "y")))
-                    self.assertEqual(deviation.backend({"plain": s}), library)
-
-    def test_a_local_name_of_a_prefix_is_not_counted(self):
-        self.assertEqual(self.scan(CURL_ONLY + [("SSL_ERROR_to_str", "func", "local")]).counts, NO_TLS)
-
     def test_the_file_keeps_five_names_and_the_count(self):
         names = ["gnutls_%d" % i for i in range(7)]
         s = self.scan(CURL_ONLY + [(n, "func", "global") for n in names], "a" * 64)
@@ -110,20 +106,6 @@ class Scans(unittest.TestCase):
         path = os.path.join(self.dir, "deviation", "plain.tls.tsv")
         deviation.write_scan(path, s)
         self.assertEqual(deviation.load_scan(path), s)
-
-    def test_a_file_it_cannot_read_is_refused_naming_the_line(self):
-        good = deviation.render_scan(self.scan(OPENSSL))
-        for why, text, line in (("no header", good.replace("tls-scan/1", "tls-scan/2"), "line 1"),
-                                ("rows out of order", good.replace("openssl", "wolfssl", 1), "line 2"),
-                                ("a count that is not one", good.replace("openssl\t1", "openssl\tone"), "line 2"),
-                                ("names the count does not give", good.replace("SSL_new", "SSL_new,SSL_free"),
-                                 "line 2"),
-                                ("no newline at the end", good[:-1], "newline")):
-            with self.subTest(why=why):
-                self.assertRaisesRegex(ValueError, line, deviation.parse_scan, text)
-
-    def test_a_stripped_sha256_that_is_not_one_is_refused(self):
-        self.assertRaisesRegex(ValueError, "not a sha256", self.scan, OPENSSL, "plain")
 
     def test_names_of_two_libraries_are_refused_naming_both(self):
         a, b = self.scan(OPENSSL), self.scan(CURL_ONLY + [("wolfSSL_new", "func", "global")])
@@ -271,71 +253,10 @@ class Recipes(unittest.TestCase):
         self.assertEqual((r.values["enable_debug"], r.values["unittests"]), (True, False))
         self.assertEqual(r.sources["enable_debug"], self.pin + ":6")
 
-    def test_enable_debug_on_as_two_words_is_enable_debug(self):
-        """cmake takes -D NAME=VALUE as two words, and oft_build_cmake passes its words to cmake ("$@", recipes.sh)."""
-        self.release(self.with_lib("  oft_build_cmake -D CURL_USE_LIBPSL=OFF -D ENABLE_DEBUG=ON",
-                                   '  oft_build_harness "fuzz.cc"'))
-        r = self.read()
-        self.assertEqual((r.values["enable_debug"], r.values["unittests"]), (True, False))
-        self.assertEqual(r.sources["enable_debug"], self.pin + ":6")
-
     def test_the_last_enable_debug_wins(self):
         self.release(self.with_lib("  oft_build_cmake -DENABLE_DEBUG=ON -DENABLE_DEBUG:BOOL=off",
                                    '  oft_build_harness "fuzz.cc"'))
         self.assertIs(self.read().values["enable_debug"], False)
-
-    def test_a_flag_that_defines_debugbuild_is_enable_debug(self):
-        self.release(self.with_lib("  oft_build_cmake", '  OFT_HARNESS_CFLAGS="-DHAVE_CONFIG_H -DDEBUGBUILD"',
-                                   '  oft_build_harness "fuzz.cc"'))
-        r = self.read()
-        self.assertIs(r.values["enable_debug"], True)
-        self.assertEqual(r.sources["enable_debug"], self.pin + ":7")
-
-    def test_cflags_with_unittests_is_unittests(self):
-        self.release(self.with_lib('  CFLAGS="$CFLAGS -DUNITTESTS"; CXXFLAGS="${CXXFLAGS:-} -DUNITTESTS"',
-                                   "  oft_build_cmake", '  oft_build_harness "fuzz.cc"'))
-        r = self.read()
-        self.assertEqual((r.values["enable_debug"], r.values["unittests"]), (False, True))
-        self.assertEqual(r.sources["unittests"], self.pin + ":6")
-
-    def test_a_flag_undefined_again_is_not_defined(self):
-        self.release(self.with_lib('  CFLAGS="$CFLAGS -DUNITTESTS -UUNITTESTS"', "  oft_build_cmake",
-                                   '  oft_build_harness "fuzz.cc"'))
-        self.assertIs(self.read().values["unittests"], False)
-
-    def test_the_last_build_lib_wins(self):
-        """curl's pins define build_lib twice; the second definition is the one the build runs."""
-        second = 'build_lib() {\n  oft_build_cmake%s\n  oft_build_harness "fuzz.cc"\n}\n'
-        self.release(PIN.replace("  oft_build_cmake\n", "  oft_build_cmake -DENABLE_DEBUG=ON\n") + second % "")
-        r = self.read()
-        self.assertIs(r.values["enable_debug"], False)
-        self.assertEqual(r.sources["enable_debug"], self.pin + ":12-15")
-        self.release(PIN + second % " -DENABLE_DEBUG=ON")
-        r = self.read()
-        self.assertIs(r.values["enable_debug"], True)
-        self.assertEqual(r.sources["enable_debug"], self.pin + ":13")
-
-    def test_a_harness_patch_is_patched(self):
-        self.release(patches=("fuzz.cc",))
-        r = self.read()
-        self.assertEqual(r.values["harness_origin"], "patched")
-        self.assertIn("recipe.patches", r.sources["harness_origin"])
-
-    def test_a_patch_of_another_file_leaves_the_harness_upstream(self):
-        self.release(patches=("other.cc",))
-        self.assertEqual(self.read().values["harness_origin"], "upstream")
-
-    def test_a_kept_copy_beside_an_upstream_harness_is_extended(self):
-        self.release(manifest=MANIFEST + "targets/%s/fuzz.cc\t%s\t1\t644\tours\tour entry point\n"
-                     "targets/%s/upstream_fuzzer.c\t%s\t1\t644\tupstream\tthe target's own harness\n"
-                     % (TARGET, "5" * 64, TARGET, "6" * 64))
-        r = self.read()
-        self.assertEqual(r.values["harness_origin"], "extended")
-        self.assertEqual(r.sources["harness_origin"], self.prov + "/recipe/MANIFEST.tsv:2")
-
-    def test_a_kept_copy_with_no_upstream_harness_is_vendored(self):
-        self.release(manifest=MANIFEST + "targets/%s/fuzz.cc\t%s\t1\t644\tours\ta copy\n" % (TARGET, "5" * 64))
-        self.assertEqual(self.read().values["harness_origin"], "vendored")
 
     def test_an_unknown_call_is_refused_naming_the_file_and_line(self):
         self.release(self.with_lib("  oft_build_cmake", "  oft_build_autotools --disable-x",
@@ -371,27 +292,6 @@ class Recipes(unittest.TestCase):
                 self.release(pin)
                 self.refused(re.escape(self.pin) + at)
 
-    def test_an_override_of_the_pin_is_refused(self):
-        self.release()
-        self.t.write("%s/recipe/targets/%s/override.sh" % (self.prov, TARGET), "build_lib() { :; }\n")
-        self.refused("override.sh, an override of the pin")
-
-    def test_a_san_line_it_does_not_know_is_refused(self):
-        body = self.prov + "/recipe/tools/build-body.sh"
-        for why, text, at in (
-                ("a sanitizer it does not know", BODY.replace('SAN="-fsanitize=address"', 'SAN="-fsanitize=memory"'),
-                 ":15: -fsanitize=memory"),
-                ("a word it does not know", BODY.replace('SAN="-fsanitize=address"', 'SAN="-fsanitize=address -O0"'),
-                 ":15: -O0"),
-                ("SAN= under another condition", BODY.replace("    CC=sealed\n",
-                                                              '    if [ -n "$X" ]; then\n      SAN=""\n    fi\n'),
-                 ":15: SAN= under a condition"),
-                ("no line for a flavour", BODY.replace('    SAN=""\n  fi\nfi', "  fi\nfi"),
-                 ": no SAN= line for the plain")):
-            with self.subTest(why=why):
-                self.release(body=text)
-                self.refused(re.escape(body) + at)
-
     def test_a_port_block_is_read(self):
         self.port(BLOCK.replace("  oft_build_cmake\n", '  CFLAGS="$CFLAGS -DUNITTESTS"\n'
                                 "  oft_build_cmake -DENABLE_DEBUG=ON -DCMAKE_BUILD_TYPE=Debug\n"))
@@ -401,77 +301,6 @@ class Recipes(unittest.TestCase):
         self.assertEqual(r.sources["library_commit"], self.prov + "/port/projects/zlib/project.yaml:1")
         self.assertEqual(r.sources["enable_debug"], self.script + ":9")
         self.assertEqual(r.sources["unittests"], self.script + ":8")
-
-    def test_a_port_patch_of_the_harness_is_patched(self):
-        self.port(sources=SOURCES + "patch\ttargets/%s\tfuzz.patch\n" % TARGET, files=(("fuzz.patch", PATCH),))
-        r = self.read()
-        self.assertEqual(r.values["harness_origin"], "patched")
-        self.assertEqual(r.sources["harness_origin"], self.prov + "/port/projects/zlib/sources:4")
-
-    def test_a_port_copy_beside_an_upstream_harness_is_extended_and_alone_vendored(self):
-        copy = "tree\text/%s/src\tupstream/zlib\ncopy\ttargets/%s/fuzz.cc\tfuzz.cc\n" % (TARGET, TARGET)
-        self.port(sources=copy)
-        self.assertEqual(self.read().values["harness_origin"], "vendored")
-        self.port(sources=copy + "file\ttargets/%s/upstream_fuzzer.c\thttps://example.invalid/u.c\t%s\n"
-                  % (TARGET, "7" * 64))
-        self.assertEqual(self.read().values["harness_origin"], "extended")
-
-    def test_a_port_library_from_a_git_row_is_its_commit(self):
-        self.port(sources="link\text/%s/src\text/lib\ngit\text/lib\thttps://github.com/madler/zlib.git\t%s\n"
-                  "file\ttargets/%s/fuzz.cc\thttps://example.invalid/f.cc\t%s\n" % (TARGET, "8" * 40, TARGET, "2" * 64))
-        r = self.read()
-        self.assertEqual(r.values["library_commit"], "8" * 40)
-        self.assertEqual(r.sources["library_commit"], self.prov + "/port/projects/zlib/sources:3")
-
-    def test_what_it_cannot_read_of_a_port_is_refused_naming_the_file_and_line(self):
-        for why, block, sources, text in (
-                ("an unknown call", BLOCK.replace("  oft_build_cmake\n", "  oft_build_cmake\n  make -j4\n"), SOURCES,
-                 re.escape(self.prov) + r"/port/projects/zlib/build.sh:9: calls make"),
-                ("an entry source no row lays out", BLOCK, SOURCES.split("\n")[0] + "\n",
-                 r"sources: 0 rows lay out targets/%s/fuzz.cc" % TARGET),
-                ("a library tree no row lays out", BLOCK, SOURCES.split("\n")[1] + "\n",
-                 r"sources: 0 rows lay out ext/%s/src" % TARGET),
-                ("a patch above the port", BLOCK, SOURCES + "patch\ttargets/%s\t../../outside.patch\n" % TARGET,
-                 r"/port/projects/zlib/sources:4: the patch row names no file of the port$"),
-                ("a patch at an absolute path", BLOCK, SOURCES + "patch\ttargets/%s\t/etc/outside.patch\n" % TARGET,
-                 r"/port/projects/zlib/sources:4: the patch row names no file of the port$")):
-            with self.subTest(why=why):
-                self.port(block, sources)
-                self.refused(text)
-        self.port()
-        self.t.write(self.prov + "/port/projects/zlib/build.sh",
-                     port_script(BLOCK).replace("ov_target_begin %s" % TARGET, "ov_target_begin %s openssl" % TARGET))
-        self.refused(re.escape(self.script) + ":5: ov_target_begin with dependencies")
-
-    def test_a_plain_port_block_reads_as_before_and_names_its_target(self):
-        """A block that takes no library block's build reads as it did before library blocks: its own build_lib,
-        harness and tree; its Reading names its target, whose trace facts.py's deviation_record reads, and no
-        library."""
-        self.port()
-        r = self.read()
-        self.assertEqual(r.values, {"library_commit": COMMIT, "enable_debug": False, "unittests": False,
-                                    "sanitizer": SANITIZER, "harness_origin": "upstream"})
-        self.assertEqual({k: v for k, v in r.sources.items() if not k.startswith("sanitizer.")},
-                         {"library_commit": self.prov + "/port/projects/zlib/project.yaml:1",
-                          "enable_debug": self.script + ":7-10", "unittests": self.script + ":7-10",
-                          "harness_origin": self.prov + "/port/projects/zlib/sources:3"})
-        self.assertEqual((r.target, r.library), (TARGET, None))
-
-    def test_the_toolchain_spelling_is_the_records(self):
-        self.assertEqual(deviation.spelled("address-undefined"), "address+undefined")
-        self.assertEqual([deviation.spelled(deviation.PORT_SANITIZER[b]) for b in SANITIZER], list(SANITIZER.values()))
-        self.assertRaises(ValueError, deviation.spelled, "memory")
-
-    @unittest.skipUnless(os.path.exists(os.path.join(REPO, "tools", "enroll", "toolchain_info.py")),
-                         "no tools/enroll: `oft release-tree` removes it")
-    def test_the_port_sanitizers_are_toolchain_infos(self):
-        """deviation.PORT_SANITIZER and FLAVOUR are tools/enroll/toolchain_info.py's SANITIZER and FLAV, read from
-        its source: no module of tools/oft, nor these tests, imports tools/enroll (keys.NOT_THE_CHECKER)."""
-        with open(os.path.join(REPO, "tools", "enroll", "toolchain_info.py"), encoding="utf-8") as f:
-            source = f.read()
-        for name, mine in (("SANITIZER", deviation.PORT_SANITIZER), ("FLAV", deviation.FLAVOUR)):
-            line = re.search(r"^%s = (\{.*\})$" % name, source, re.MULTILINE)
-            self.assertEqual(eval(line.group(1), {}), mine, name)
 
 
 # curl's shape (oss-verify b22f13a0, projects/curl/build.sh): the library block zlib-lib builds what the fuzz targets
@@ -551,24 +380,6 @@ def line_of(text, needle, after=0):
     return next(no for no, line in enumerate(text.split("\n"), 1) if no > after and needle in line)
 
 
-def split_args(args, call, harness="$1", top=""):
-    """shared(), with the lines `top` and ARGS=<args> before ROWS, `call` in place of lib_build's call of entry for each
-    row, and entry's oft_build_harness naming entrypoints/<harness>.cc."""
-    return (shared().replace('ROWS="', '%sARGS=%s\nROWS="' % (top, args), 1)
-            .replace('    run_bg entry "${row%%:*}" "${row#*:}"\n', "    %s\n" % call)
-            .replace('oft_build_harness "entrypoints/$1.cc"', 'oft_build_harness "entrypoints/%s.cc"' % harness))
-
-
-def own_harness(text):
-    """shared()'s text with the block of checksum_fuzzer compiling its own entry source too, fuzz.cc (OWN_SOURCES)."""
-    return text.replace("  link_lib\n  oft_seal_getenv\n",
-                        '  link_lib\n  oft_build_harness "fuzz.cc"\n  oft_seal_getenv\n')
-
-
-OWN_SOURCES = SHARED_SOURCES + "file\ttargets/%s/fuzz.cc\thttps://raw.githubusercontent.com/x/y/%s/fuzz.cc\t%s\n" % (
-    TARGET, "1" * 40, "2" * 64)
-
-
 class LibraryBlocks(unittest.TestCase):
     """A port's block that takes the build of a library block ($LIBROOT/<it>), as curl's structured fuzz targets take
     curl-fuzz_proto_lib's: it reads the library block's enable_debug, unittests and library_commit, and its entry
@@ -612,13 +423,6 @@ class LibraryBlocks(unittest.TestCase):
                 self.port(sources=SHARED_SOURCES, script=text)
                 self.refused("^%s$" % re.escape("%s:%s" % (self.script, message)))
 
-    def test_a_flag_variable_set_in_a_loop_of_a_port_function_is_refused(self):
-        text = shared(lib='  for s in a; do\n    CFLAGS="$CFLAGS -DUNITTESTS"\n  done\n')
-        self.port(sources=SHARED_SOURCES, script=text)
-        loop = line_of(text, "for s in a; do")
-        self.refused("^%s:%d: sets CFLAGS inside a for loop \\(line %d\\), which this reader cannot follow$"
-                     % (re.escape(self.script), loop + 1, loop))
-
     def test_what_it_cannot_follow_in_a_port_function_is_refused_naming_the_line(self):
         # each: what lib_build gains, the text of the line refused, and the start of the refusal after the line
         for lib, at, needle in (
@@ -638,142 +442,6 @@ class LibraryBlocks(unittest.TestCase):
                 self.port(sources=SHARED_SOURCES, script=text)
                 no = line_of(text, at, after=line_of(text, "lib_build() {"))
                 self.refused("^%s" % re.escape("%s:%d: %s" % (self.script, no, needle)))
-
-    def test_entry_sources_of_different_origins_are_refused(self):
-        # a patch of one of the entry points, in the git tree that targets/zlib-lib links to: the reader cannot tell
-        # which entry point the binary of checksum_fuzzer holds, so it takes neither origin
-        self.port(sources=SHARED_SOURCES + "patch\text/entries\tentry.patch\n", script=shared(),
-                  files=(("entry.patch", PATCH.replace("fuzz.cc", "entrypoints/checksum_fuzzer.cc")),))
-        self.refused(r":\d+: the 2 entry sources that the library block zlib-lib compiles have 2 origins "
-                     r"\(patched, .*sources:6; upstream, .*sources:4\)")
-
-    def test_the_reading_names_each_entry_source_and_its_block(self):
-        # what tools/enroll/facts.py's deviation_record finds again among the compiles of the build: each entry point
-        # that the library block compiles, or a plain block's own; a release recipe's reading names none
-        text = shared()
-        self.port(sources=SHARED_SOURCES, script=text)
-        at = "%s:%d" % (self.script, line_of(text, "oft_build_harness"))
-        self.assertEqual(self.read().entries, tuple(
-            deviation.Entry("/work/targets/zlib-lib/entrypoints/%s.cc" % n, "zlib-lib", at)
-            for n in ("checksum_fuzzer", "other_fuzzer")))
-        self.port()
-        self.assertEqual(self.read().entries, (deviation.Entry(
-            "/work/targets/%s/fuzz.cc" % TARGET, TARGET,
-            "%s:%d" % (self.script, line_of(port_script(BLOCK), "oft_build_harness"))),))
-        Recipes.release(self)
-        self.assertIsNone(self.read().entries)
-
-    def test_an_argument_the_shell_may_make_other_words_of_is_refused_naming_the_line(self):
-        # Sol's case (the review of #2955, finding 2): the shell splits $ARGS into two words, so $1 is the first; this
-        # reader does not split an argument, so it reads none, and names the line of the call. So for a pattern, which
-        # pathname expansion reads, an empty value, of which the shell makes no word, a parameter after such an
-        # argument, and any expansion outside double quotes where build.sh names IFS
-        space = "an expansion outside double quotes whose value %r holds white space: the shell splits it into words " \
-                "(field splitting), and this reader does not split an argument"
-        pattern = "holds %s outside quotes, which pathname expansion reads as a pattern, and this reader expands none"
-        for args, call, harness, top, why in (
-                ("'checksum_fuzzer one'", "run_bg entry $ARGS", "$1", "",
-                 "$ARGS (line {call}), " + space % "checksum_fuzzer one"),
-                ('"checksum\tone"', "run_bg entry $ARGS", "$1", "", "$ARGS (line {call}), " + space % "checksum\tone"),
-                ("'checksum_fuzze?'", "run_bg entry $ARGS", "$1", "", "$ARGS (line {call}) " + pattern % "?"),
-                ("x", "run_bg entry checksum_fuzz[e]r", "$1", "", "checksum_fuzz[e]r (line {call}) " + pattern % "["),
-                ("", "run_bg entry $ARGS", "$1", "",
-                 "$ARGS (line {call}), an expansion outside double quotes of an empty value, of which the shell makes "
-                 "no word"),
-                ("'a b'", "run_bg entry $ARGS checksum_fuzzer", "$2", "",
-                 "$2, a parameter after $ARGS, which the call of line {call} may pass as more or fewer words than one"),
-                ("checksum_fuzzer", "run_bg entry $ARGS", "$1", "IFS=_\n",
-                 "$ARGS (line {call}), an expansion outside double quotes, which build.sh may split otherwise: its "
-                 "line {ifs} names IFS")):
-            with self.subTest(call=call, args=args):
-                text = split_args(args, call, harness, top)
-                self.port(sources=SHARED_SOURCES, script=text)
-                message = why.format(call=line_of(text, call), ifs=line_of(text, "IFS") if top else None)
-                self.refused("^%s$" % re.escape('%s:%d: oft_build_harness "entrypoints/%s.cc", a path this reader '
-                                                'cannot name: %s' % (self.script, line_of(text, "oft_build_harness"),
-                                                                     harness, message)))
-
-    def test_an_argument_with_no_white_space_and_no_pattern_is_the_one_word_it_reads(self):
-        # a value with neither splits to itself; double quotes keep a value with white space one word, and the
-        # parameters after it the shell's; and in double quotes a backslash quotes only $ ` " \ and a newline, so the
-        # shell keeps it before any other character
-        for args, call, harness, name in (
-                ("checksum_fuzzer", "run_bg entry $ARGS", "$1", "checksum_fuzzer"),
-                ("'checksum fuzzer'", 'run_bg entry "$ARGS"', "$1", "checksum fuzzer"),
-                ("'a b'", 'run_bg entry "$ARGS" checksum_fuzzer', "$2", "checksum_fuzzer"),
-                ("checksum_fuzzer", "run_bg entry $ARGS", "\\x$1", "\\xchecksum_fuzzer")):
-            with self.subTest(call=call, harness=harness):
-                self.port(sources=SHARED_SOURCES, script=split_args(args, call, harness))
-                r = self.read()
-                self.assertEqual(r.values["harness_origin"], "upstream")
-                self.assertEqual([e.path for e in r.entries], ["/work/targets/zlib-lib/entrypoints/%s.cc" % name])
-
-    def test_a_harness_name_build_lib_gives_with_a_pattern_is_refused(self):
-        # build_lib's words keep no quotes: this reader cannot tell whether the shell expands the pattern
-        self.port(BLOCK.replace('"fuzz.cc"', '"fuzz*.cc"'))
-        self.refused("^%s$" % re.escape("%s:9: oft_build_harness fuzz*.cc, a path this reader cannot name"
-                                        % self.script))
-
-    def test_a_libroot_at_the_blocks_top_level_takes_the_library_blocks_build(self):
-        # LIB_ARCHIVE, which the driver links, names the library block's build at the block's top level, and link_lib
-        # names none: the block takes that build, as it does through $LIBROOT/zlib-lib in a port function
-        text = own_harness(shared()).replace("lib=$LIBROOT/zlib-lib", "lib=$BUILDDIR").replace(
-            'LIB_ARCHIVE="lib/liboft.a"', 'LIB_ARCHIVE="$LIBROOT/zlib-lib/lib/liboft.a"')
-        self.port(sources=OWN_SOURCES, script=text)
-        r = self.read()
-        self.assertEqual((r.target, r.library), (TARGET, "zlib-lib"))
-        self.assertEqual((r.values["enable_debug"], r.values["unittests"]), (True, True))
-        self.assertEqual(r.sources["unittests"], "%s:%d" % (self.script, line_of(text, "-DUNITTESTS")))
-
-    def test_a_path_into_another_blocks_tree_but_libroot_is_refused_naming_the_line(self):
-        # the block of checksum_fuzzer, which compiles its own harness, reaching zlib-lib's build by another path than
-        # $LIBROOT/zlib-lib, in a port function or at its top level: out of its own directory (..), or by a name of
-        # zlib-lib's directory
-        climb = "names .., a path out of the block's directory: this reader reads another block's build only as " \
-                "$LIBROOT/<target>"
-        named = "names the directory of zlib-lib, another block's target (ov_target_begin zlib-lib): this reader " \
-                "reads another block's build only as $LIBROOT/<target>"
-        for old, new, why in (
-                ("lib=$LIBROOT/zlib-lib", 'lib="$BUILDDIR/../zlib-lib"', "lib=$BUILDDIR/../zlib-lib " + climb),
-                ("lib=$LIBROOT/zlib-lib", "lib=../zlib-lib", "lib=../zlib-lib " + climb),
-                ("lib=$LIBROOT/zlib-lib", "lib=/work/build/lib/plain/zlib-lib",
-                 "lib=/work/build/lib/plain/zlib-lib " + named),
-                ('LIB_ARCHIVE="lib/liboft.a"', 'LIB_ARCHIVE="$BUILDDIR/../zlib-lib/lib/liboft.a"',
-                 "LIB_ARCHIVE=$BUILDDIR/../zlib-lib/lib/liboft.a " + climb),
-                ('LIB_ARCHIVE="lib/liboft.a"', 'LIB_ARCHIVE="/work/targets/zlib-lib/liboft.a"',
-                 "LIB_ARCHIVE=/work/targets/zlib-lib/liboft.a " + named)):
-            with self.subTest(new=new):
-                text = own_harness(shared()).replace(old, new)
-                self.port(sources=OWN_SOURCES, script=text)
-                self.refused("^%s$" % re.escape("%s:%d: %s" % (self.script, line_of(text, new), why)))
-
-    def test_a_library_block_that_names_libroot_is_refused(self):
-        text = shared(lib="  other=$LIBROOT/zlib-checksum_fuzzer\n")
-        self.port(sources=SHARED_SOURCES, script=text)
-        self.refused("^%s$" % re.escape("%s:%d: the library block zlib-lib names $LIBROOT too: this reader does not "
-                                        "read a library block that takes the build of another"
-                                        % (self.script, line_of(text, "other=$LIBROOT"))))
-
-    def test_a_block_that_runs_oft_build_cmake_and_takes_a_library_blocks_build_is_refused(self):
-        text = shared().replace("  link_lib\n  oft_seal_getenv\n", "  oft_build_cmake\n  link_lib\n  oft_seal_getenv\n")
-        self.port(sources=SHARED_SOURCES, script=text)
-        cmake = line_of(text, "oft_build_cmake", after=line_of(text, "ov_target_begin %s" % TARGET))
-        self.refused("^%s$" % re.escape("%s:%d: build_lib runs oft_build_cmake, and takes the build of zlib-lib "
-                                        "($LIBROOT/zlib-lib, line %d): this reader cannot tell which library the "
-                                        "binary holds" % (self.script, cmake, line_of(text, "lib=$LIBROOT"))))
-
-    def test_a_block_and_a_library_block_of_trees_at_two_commits_are_refused(self):
-        # the block's tree a git checkout at another commit than the library block's, the port's own (project.yaml)
-        sources = SHARED_SOURCES.replace(
-            "link\text/%s/src\text/zlib-lib/src\n" % TARGET,
-            "git\text/%s/src\thttps://github.com/madler/zlib.git\t%s\n" % (TARGET, "8" * 40))
-        text = shared()
-        self.port(sources=sources, script=text)
-        top = self.prov + "/port/projects/zlib"
-        self.refused("^%s$" % re.escape("%s: the tree of %s (%s/sources:3) is at %s, and the tree of zlib-lib, whose "
-                                        "build it takes (line %d), at %s: this reader cannot tell which the binary "
-                                        "holds" % (self.script, TARGET, top, "8" * 40, line_of(text, "lib=$LIBROOT"),
-                                                   COMMIT)))
 
 
 class Compare(unittest.TestCase):

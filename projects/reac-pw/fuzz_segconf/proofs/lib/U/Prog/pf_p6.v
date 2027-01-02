@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: MemNorm and 1 other module in place of removed files with the same code; 1 lemma and 1 comment removed. *)
 (** reac-pw/fuzz_segconf, UBSan build (image 1696d6c34ffd): piece P6 of reac_segconf_parse_file, the role branch
     (R:236-246 with reac_role_intent_parse inlined, RR:110-120; family F3). S_P6 of
     lib/U/Prog/reac_segconf_parse_file_pieces_c.v: ROLE -> INTENT and INTENT -> KREF or PROV.
@@ -21,8 +23,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import Tac Bytes ZBridge FP.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require MemNorm.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Spec Require StrFun.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import StrFun SegModel.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require Import pin_spec seg_spec pf_pieces_spec.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Prog Require Import seg_env refuse_c reac_segconf_parse_file_c.
@@ -33,11 +34,6 @@ Import ListNotations.
 Open Scope Z_scope.
 
 (** ** Local facts *)
-(** bcmp_c.v states its result with lib/U/Spec/StrFun's memcmp_model, O1 with lib/Spec/StrFun's: the same
-    function. *)
-Lemma p6u_memcmp_eq : forall n l r, U.Spec.StrFun.memcmp_model l r n = memcmp_model l r n.
-Proof. intros n l r. reflexivity. Qed.
-
 (** A mid-line context through pf_mem. *)
 Lemma p6u_ctx_mem : forall m0 m fc sp lo v c t s o ln d n,
   pf_ctx m0 fc sp lo v c t s o ln d n -> pf_mem m0 m sp lo c -> pf_ctx m fc sp lo v c t s o ln d n.
@@ -66,7 +62,7 @@ Lemma p6u_bcmp : forall (Q : machine_state -> Prop)
 Proof.
   intros Q ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
     F fc m LB rs v BC B0 B1 MM MI K.
-  eapply evt_cut; [eapply BC; [exact B0 | exact B1 | rewrite p6u_memcmp_eq; exact MM | exact MI]|].
+  eapply evt_cut; [eapply BC; [exact B0 | exact B1 | exact MM | exact MI]|].
   intros ms' (x5 & x6 & x7 & x11 & x12 & x13 & x14 & x15 & x16 & x17 & x28 & x29 & x30 & x31 & m' & -> & MU & WM
     & MI' & B0' & _).
   apply K; assumption.

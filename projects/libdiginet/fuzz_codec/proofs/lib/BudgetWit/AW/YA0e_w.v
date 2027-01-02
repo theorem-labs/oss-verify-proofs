@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/Reusable/YA0e.v (fuzz_knock's released ASan tree); module paths changed to libdiginet/fuzz_codec. *)
 (* Modified by Theorem Labs, 2026-11: made from Reusable/YA0e.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the CONFIG_RSEQ auxv layout; the vvar/vDSO pages; the reserved ledger with the vvar/vDSO pair; the channel-reader premise of fdchan; the mmap-base premise); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: line numbers taken out of 1 comment. *)
 (* Theorem Labs, 2026-11: cut to the declarations the usage path at 16 GiB uses. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -219,7 +220,7 @@ in_ivs (bv_unsigned a) (vm_noaccess (m_vmmaps model)) = false
 /\ page_in_ranges (page_base a) (m_vm_lazy model) = true) (a_maps cs);
 (* 75d69e00, THE BUDGET LINE -- the one no field-level screen finds, because the other
    half lives in the constructing file.  [a_totsz] is [img_hi A - img_lo A]
-   (YK09.v:2753 [init_acs_of_with]): a TIGHT expression over the IMAGE, not a huge
+   (YK09.v [init_acs_of_with]): a TIGHT expression over the IMAGE, not a huge
    constant, and this unit has no [resx_bytes]/[n_resx] absorber (none at main or
    at the base).  So once [co_res] carries the vvar/vDSO pair, a sum over [vm_reserved]
    grows by up to 20 pages (State.v:3847 [vdso_len_bounds], actual 24,576) against an

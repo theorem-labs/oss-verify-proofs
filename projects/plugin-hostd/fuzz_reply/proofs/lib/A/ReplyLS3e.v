@@ -94,7 +94,7 @@ Ltac ent_perm :=
 Section oent.
 Context {fx : YK11.FPState} {rc : YM05.RunCeil} {LSH : lib_shape}.
 Variable B : asyms.
-(* the meter (KF-COUNT): a Variable, implicit (read off the rules' mo_le arguments); no rule here reads it.  The
+(* the meter (a Theorem Labs lane): a Variable, implicit (read off the rules' mo_le arguments); no rule here reads it.  The
    exit's meter conclusion is ReplyLSI.v's (lsi_LS_exit_end, from its fr_SEC), not LS_exit_end3e's. *)
 Context {MT : ameter_ops}.
 
@@ -400,7 +400,7 @@ Variable ARx : alayout -> astate -> list Z -> world segs -> (word -> option byte
 Variable G_fr : list (Z * Z).
 Variable fr_FP : bvmap 5 word -> alayout -> astate -> world segs -> (word -> option byte) -> list (Z * Z).
 (* LS_exit_end at LS := fr_LS3c /\ fr_OUT /\ fr_ENT: the ARx text of exit_x.v:158-167 (integ) with row
-   B1c's ONE added premise `cap = gse_cap (lx_rf_run ..)`, NP dropped (ROOM-TEXTS.md:218-219 sha256 767baa12f13c; internal record), and fr_surv now a
+   B1c's ONE added premise `cap = gse_cap (lx_rf_run ..)`, NP dropped (a working note, not in this delivery, sha256 767baa12f13c; internal record), and fr_surv now a
    CONCLUSION.  Its two added premises are the walk's own facts, each at the site that holds it in
    lx_end_of_ffexit_x (integ lib/A/W_LLVMFuzzerTestOneInput_exit_x.v):
      HFH - fr_hblks W' mem' = the kept table and g_out.  The walk gets it in two steps: fr_hblks W3 mem3 =

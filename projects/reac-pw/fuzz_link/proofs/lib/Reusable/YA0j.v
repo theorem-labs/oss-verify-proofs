@@ -4,6 +4,9 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YA0j.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: ho_W, ho_W_H, ho_W_A and ho_start removed (HID has no sliver cut, so it cannot carry the world field w_H8). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the vvar/vDSO pair in the initial model and its reservations; the reserved tail past the image's segments and the maps kept clear of it). *)
+(* Modified by Theorem Labs, 2026-12: in part made from reac-pw/fuzz_qdisc lib/Reusable/YA0j.v,
+   SHA-256 e3e526c2afbe362ac914e56760ebe65ce2947fab8ee4fe7ee065c283d160cf4e: [ho_totsz] adds up the image's own segments
+   and the mappings, without the kernel's own pair (vvar and vDSO), as the field [co_totsz] in YA0e.v does now. *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -214,7 +217,7 @@ forall a : word, bv_unsigned (edenot E (am_base m)) <= bv_unsigned a < bv_unsign
 in_ivs (bv_unsigned a) (vm_noaccess (m_vmmaps model)) = false
 /\ page_in_ranges (page_base a) (m_vm_lazy model) = true) (a_maps ch).
 Proof. exact (co_kinds _ _ _ _ _ _ _ _ _ _ _ _ HC). Qed.
-Lemma ho_totsz : sum_sizes (vm_reserved (m_vmmaps model) ++ vm_maps (m_vmmaps model)) <= a_totsz ch.
+Lemma ho_totsz : sum_sizes (segments_reserved SEGS ++ vm_maps (m_vmmaps model)) <= a_totsz ch.
 Proof. exact (co_totsz _ _ _ _ _ _ _ _ _ _ _ _ HC). Qed.
 Lemma ho_zero : forall a : word, HID a = true ->
 in_ivs (bv_unsigned a) (vm_maps (m_vmmaps model)) = true ->

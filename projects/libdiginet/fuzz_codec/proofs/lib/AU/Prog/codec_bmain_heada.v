@@ -68,21 +68,23 @@ Lemma hd_kind_val : forall E, 0 <= bv_unsigned (ew E 22) < 256 ->
 U E hd_kind_e = bv_unsigned (ew E 22) mod 15.
 Proof.
 intros E Hx. rewrite (U_zev E hd_kind_e ltac:(vm_compute; reflexivity)).
-change (zev (rho_of E) hd_kind_e) with (hd_kindZ (rho_of E 22)).
+replace (zev (rho_of E) hd_kind_e) with (hd_kindZ (rho_of E 22)) by
+(cbv [hd_kindZ hd_kind_e hd_i_e hd_t hd_q zev]; reflexivity).
 apply hd_kindZ_ok. unfold rho_of. exact Hx.
 Qed.
 Lemma hd_i_val : forall E, 0 <= bv_unsigned (ew E 22) < 256 ->
 U E hd_i_e = bv_unsigned (ew E 22) / 15 mod 3.
 Proof.
 intros E Hx. rewrite (U_zev E hd_i_e ltac:(vm_compute; reflexivity)).
-change (zev (rho_of E) hd_i_e) with (hd_iZ (rho_of E 22)).
+replace (zev (rho_of E) hd_i_e) with (hd_iZ (rho_of E 22)) by (cbv [hd_iZ hd_i_e hd_t hd_q zev]; reflexivity).
 apply hd_iZ_ok. unfold rho_of. exact Hx.
 Qed.
 Lemma hd_a1_val : forall E, 0 <= bv_unsigned (ew E 22) < 256 ->
 U E hd_a1_e = 4 * (bv_unsigned (ew E 22) / 15 mod 3).
 Proof.
 intros E Hx. rewrite (U_zev E hd_a1_e ltac:(vm_compute; reflexivity)).
-change (zev (rho_of E) hd_a1_e) with (hd_a1Z (rho_of E 22)).
+replace (zev (rho_of E) hd_a1_e) with (hd_a1Z (rho_of E 22)) by
+(cbv [hd_a1Z hd_a1_e hd_i_e hd_t hd_q zev]; reflexivity).
 apply hd_a1Z_ok. unfold rho_of. exact Hx.
 Qed.
 End u.

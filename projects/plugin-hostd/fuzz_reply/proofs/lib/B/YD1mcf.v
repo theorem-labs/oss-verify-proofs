@@ -9,7 +9,7 @@
    (B/YD1w_cf.v).  Changes against the donor: every allocator predicate is over ARcf at Hp = []; the event room is
    gone, LIBROOM is preset's LIB_ROOM abudget_cf CF_LIB discharged from Wf_cf and qloose (lib_room_fr_of_wf); the
    live-state bounds, the surviving blocks and the footprint are YCfn_cf's (fr_live_pre_b, fr_live_post_b, fr_surv_b,
-   sink_token :: fr_FP_b); fr_LI, rom_view, NP and the readable stack above sp pass through.  KF-COUNT #7: the meter's
+   sink_token :: fr_FP_b); fr_LI, rom_view, NP and the readable stack above sp pass through.  A Theorem Labs lane #7: the meter's
    room MT_PRE asks the run count to leave this call's step, NS S + XNMAX <= NRUN (at MT_sec, NS is a Theorem Labs lane's nsec_cf
    and NRUN := cf_kmax), which the caller passes in; the post's `mo_le MT S S' (XN_LIB n)` gives the caller back the
    count's step NS S' <= NS S + XNMAX (NS_MO, XN_BND).  The room is asked for THIS call only (not `NS S <= NRUN`): at
@@ -77,7 +77,7 @@ Variable NP : astate -> Prop.
 Variable NS : astate -> Z.
 Variable NRUN : Z.
 Variable XNMAX : Z.
-(* route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the world relation of the call's step. The library run can free, so cut_x's
+(* route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the world relation of the call's step. The library run can free, so cut_x's
    contract at R (fr_lib_contract_cf_xR) gives the continuation only R W W' and its journal is ajournal_xR at R; the
    cf instance takes R := wle' tfibsegs RZ_cf (B/YD1pcf.v). The three laws in the route-R crew's order and names. *)
 Variable R : world tfibsegs -> world tfibsegs -> Prop.
@@ -155,7 +155,7 @@ Variables RLO RHI : Z.
 (* the meter's room for the call (the interface's pre `mo_ok MT S (XM_LIB n)`), from what the driver knows at every
    call: the live bytes leave the call's room (fr_live_pre), the non-primary room NP, the run count under its bound
    NRUN, the allocator's state invariant and qtight, for an input of less than 2 ^ 26 bytes.  The instance's meter is
-   KF-COUNT's MT_sec (a Theorem Labs lane's lib/B/ReplyKfMeterB.v) with NS := a Theorem Labs lane's nsec_cf; its witness is
+   a Theorem Labs lane's MT_sec (a Theorem Labs lane's lib/B/ReplyKfMeterB.v) with NS := a Theorem Labs lane's nsec_cf; its witness is
    lib/B/YD1w_cf_wit.v mt_pre_wit_B_sec (a Theorem Labs lane), under `NRUN + XM_LIB n <= KMAX` for every input length.  At
    ameter_triv it is `fun _ _ _ _ _ _ _ _ => I`. *)
 Hypothesis MT_PRE : forall S n, Wf_cf (as_universe B) S -> qtight S -> blocks_bytes S <= DRV_LIVE -> NP S -> NS S + XNMAX <= NRUN ->

@@ -1,0 +1,151 @@
+(* pc-inflate (Part D,           ): the plain (P) twin of                    , made by                  AddrU -> AddrP,
+   the DU image files -> DP, my U modules -> their P twins, ZiRepU -> ZiRepP / IS6 -> IS6P (mmap-port's plain
+   representation), HookU -> HookP. The z_stream / state cell views and inflateCopy's layer-1 statement over the plain image (statements only). *)
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Common.Dsl Require DslBytes DslState DslRun.
+Import -(notations) DslBytes DslState DslRun.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel Require ZIface InflateState Inflate InflateApi2 Api14.
+(* zlib 1.4 (                 ; read off the 1.4 plain image,                P inflateCopy): the twin of
+   DU/Zi/ZiCopyWalkU's 1.4 restatement: THE MODEL is Api14.inflateCopy14_m; wbits 68, whave 76, window 88, lencode
+   120, distcode 128, next 160, codes 1384; the window memcpy copies whave bytes (`lwu a2,76(s1)`); every failure
+   but dest = NULL stores dest->state = NULL (`sd s0,56(a2)` at + 0xf8). *)
+Import -(notations) ZIface InflateState.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require DslZlib.
+Import -(notations) DslZlib.
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Lib Require Import Tac Image ZBridge SysStep Walk ITree Nodes Decode Arr FP RunConst InitMem.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Malloc Require Import MallocBlocks Malloc_iface ProgDeps.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Spec Require Import Prelim Monad Stdio PState.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DP Require Import DPImg RMallocRep RMallocTree RMalloc_iface.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DP Require AddrP.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DP.Sp Require Import PSpPres.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.DslSpec Require Import KitFacts. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.DslSpec Require Import VmRep. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.DslSpec Require Import ArmSpec. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.DslSpec Require Import ZHooksD. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.DslSpec Require Import DslMonad. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.DslSpec Require Import DslPrimD. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.DslSpec Require Import DslZlibD. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.DslSpec Require Import LibInvD. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DP.Tr2 Require Import LibRepP.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DP.Zi Require Import ZiCopyP. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DP.Tr2.Sp Require Import HookP.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Import ITree.Exc.
+Open Scope Z_scope.
+
+#[local] Abbreviation DS := (dstate bptr DslZlib.zt DslZlib.zobj).
+#[local] Abbreviation mem := (word -> option byte).
+
+(** sizeof(z_stream), sizeof(inflate_state) *)
+Definition ZS_SIZE : Z := AddrP.osz_z_stream.
+Definition IST_SIZE : Z := AddrP.osz_inflate_state.
+(** stack inflateCopy may use below its entry sp: its frame (48) + a hook call (HOOK_STACK_P); memcpy is a leaf *)
+Definition ZC_STACK_P : Z := 16384.
+
+(** the z_stream's 112 bytes as inflateCopy reads them: state (56), zalloc (64), zfree (72), opaque (80) *)
+Definition zs_cells (z0 : list byte) (state za zf opq : Z) (z1 : list byte) : list cell :=
+  [CB 56 z0; C8 (Z_to_bv 64 state); C8 (Z_to_bv 64 za); C8 (Z_to_bv 64 zf); C8 (Z_to_bv 64 opq); CB 24 z1].
+
+(** the inflate_state's 7176 bytes as inflateCopy reads and writes them: strm (0), mode (8), wbits (56), window (72),
+    lencode (104), distcode (112), next (144); codes[] (1368 ..) lies in the last byte run *)
+Definition is_cells (strm mode : Z) (b1 : list byte) (wbits : Z) (b2 : list byte) (whave : Z) (b2' : list byte)
+    (win : Z) (b3 : list byte)
+    (lc dc : Z) (b4 : list byte) (nx : Z) (b5 : list byte) : list cell :=
+  [C8 (Z_to_bv 64 strm); C4 (Z_to_bv 64 mode); CB 56 b1; C4 (Z_to_bv 64 wbits); CB 4 b2; C4 (Z_to_bv 64 whave);
+   CB 8 b2'; C8 (Z_to_bv 64 win); CB 24 b3;
+   C8 (Z_to_bv 64 lc); C8 (Z_to_bv 64 dc); CB 24 b4; C8 (Z_to_bv 64 nx); CB 7008 b5].
+
+(** the cells above ARE the table's layout (a table with another layout fails here) *)
+Lemma layout_ok :
+  ZS_SIZE = 112 /\ AddrP.o_z_stream__state = 56 /\ AddrP.o_z_stream__zalloc = 64 /\ AddrP.o_z_stream__zfree = 72
+  /\ AddrP.o_z_stream__opaque = 80
+  /\ IST_SIZE = 7176 /\ IS_STRM = 0 /\ AddrP.o_inflate_state__mode = 8 /\ IS_WBITS = 68
+  /\ AddrP.o_inflate_state__whave = 76 /\ IS_WINDOW = 88
+  /\ IS_LENCODE = 120 /\ IS_DISTCODE = 128 /\ IS_NEXT = 160 /\ IS_CODES = 1384 /\ ENOUGH = 1444.
+Proof. vm_compute. repeat split. Qed.
+
+Section ZiCopyWalkP.
+  Context {rc : runConstT}.
+
+  (** what inflateCopy may write among the caller-visible addresses on Z_OK: dest's 112 bytes, and its zallocs' hook_X *)
+  Definition ccX (dst : Z) (a : Z) : Prop := (dst <= a < dst + ZS_SIZE) \/ hook_X a.
+
+  (** a byte range [A, A + n) misses every client address a hook call writes *)
+  Definition no_hookX (A n : Z) : Prop := forall a, A <= a < A + n -> ~ hook_X a.
+  (** ... and, for the range the walk WRITES (dest), every library static the post keeps: hook_X and the rest of
+               's block and schedule extension (         ) *)
+  Definition lib_X (a : Z) : Prop :=
+    hook_X a \/ (PAEF_BLOCK <= a < PAEF_BLOCK + 24) \/ (PAEF_EXT <= a < PAEF_EXT + 4096).
+  Definition no_libX (A n : Z) : Prop := forall a, A <= a < A + n -> ~ lib_X a.
+
+  Definition copy_walkP : Prop :=
+    forall (d : DS) (st : PState) (LB LBL : list block) (m : mem)
+           (ra sp gp tp t0 t1 t2 s0 s1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
+           (FR : bvmap 5 word) (fc : bv 32) (lo ab : Z) (errv : word)
+           (s : inflate_state) (src dst S win : Z) (z0 z1 dj b1 b2 b2' b3 b4 b5 wb : list byte)
+           (opq mode wbits whave lc dc nx : Z),
+      (* the hooks' PRE for the whole call (HookP.hook_pre, with inflateCopy's stack and two ticks) *)
+      RHEAP st (LB ++ LBL) m -> lbl_rel (d_blocks d) LBL -> aef_cells psegs PAEF_BLOCK PAEF_EXT m d ->
+      rw_cells psegs m RERRNO [C4 errv] -> rauxv_ok m ab -> mem_inv psegs m ->
+      stk psegs m lo (bv_unsigned sp) -> ATOP <= lo -> lo + ZC_STACK_P <= bv_unsigned sp -> bv_unsigned sp <= ab -> ab <= 2^47 ->
+      bv_unsigned sp mod 16 = 0 -> tp = Z_to_bv 64 RATP -> bv_unsigned ra mod 2 = 0 -> frm0 fc ->
+      0 <= d_sched32 d < 2^32 -> 0 <= d_alloc_n d -> d_alloc_n d + 2 < 2^31 -> Forall (fun b => 0 <= b < 256) (d_cfg d) ->
+      ids_ok (d_blocks d) (d_alloc_n d) ->
+      (* the source z_stream: its state, dsl.c's hooks *)
+      rw_cells psegs m src (zs_cells z0 S AddrP.f_fa_zalloc_hook AddrP.f_fa_zfree_hook opq z1) ->
+      0 < src -> src + ZS_SIZE <= 2^47 -> src mod 8 = 0 -> rclient_range (LB ++ LBL) (bv_unsigned sp) src ZS_SIZE -> no_hookX src ZS_SIZE ->
+      (* the source state *)
+      rw_cells psegs m S (is_cells src mode b1 wbits b2 whave b2' win b3 lc dc b4 nx b5) ->
+      0 < S -> S + IST_SIZE <= 2^47 -> S mod 8 = 0 -> rclient_range (LB ++ LBL) (bv_unsigned sp) S IST_SIZE -> no_hookX S IST_SIZE ->
+      0 <= mode < 2^31 -> 0 <= wbits < 2^32 -> codes_lo S <= nx <= codes_lo S + CODE_SIZE * ENOUGH ->
+      0 <= lc < 2^64 -> 0 <= dc < 2^64 ->
+      (* the source window, when the state has one *)
+      0 <= win ->
+      (win <> 0 -> 0 <= wbits <= 15 /\ win + 2^wbits <= 2^47 /\ rw_cells psegs m win [CB (Z.to_nat (2^wbits)) wb]
+                   /\ rclient_range (LB ++ LBL) (bv_unsigned sp) win (2^wbits) /\ no_hookX win (2^wbits)
+                   /\ 0 <= whave <= 2^wbits) ->
+      (* dest: 112 writable bytes, apart from the source's *)
+      rw_cells psegs m dst [CB 112 dj] -> 0 < dst -> dst + ZS_SIZE <= 2^47 -> dst mod 8 = 0 ->
+      rclient_range (LB ++ LBL) (bv_unsigned sp) dst ZS_SIZE -> no_libX dst ZS_SIZE -> dst + ZS_SIZE <= ab ->
+      (dst + ZS_SIZE <= src \/ src + ZS_SIZE <= dst) -> (dst + ZS_SIZE <= S \/ S + IST_SIZE <= dst) ->
+      (win <> 0 -> dst + ZS_SIZE <= win \/ win + 2^wbits <= dst) ->
+      (* the model state the bytes stand for (the fields inflateCopy reads) *)
+      is_mode s = mode -> is_wbits s = wbits -> is_whave s = whave -> (win = 0 <-> is_window_blk s = None) ->
+      implM psegs (zliftD raw_malloc raw_free req_fa G0 (fun hk => Api14.inflateCopy14_m hk s) d) st
+        (fun r st' ms' => let '(res, d') := r in let '(os, rcv) := res in
+           exists (t0' t1' t2' a1 a2' a3' a4' a5' a6' a7' t3' t4' t5' t6' : word) (FR' : bvmap 5 word) (fc' : bv 32) (m' : mem)
+                  (errv' : word) (nb : list (N * (bptr * Z))) (NL : list block),
+             ms' = MS (mkR ra sp gp tp t0' t1' t2' s0 s1 (Z_to_bv 64 rcv) a1 a2' a3' a4' a5' a6' a7'
+                         s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3' t4' t5' t6')
+                      FR' (ret_pc ra) fc' None m' (seg_rom psegs)
+             /\ frm0 fc'
+             (* the D-state: the replay's grants prepended, the counter advanced, nothing else *)
+             /\ d' = sd_alloc_n (sd_blocks d (nb ++ d_blocks d)) (d_alloc_n d')
+             /\ d_alloc_n d <= d_alloc_n d' <= d_alloc_n d + 2
+             /\ (forall b, In b (map fst nb) -> d_alloc_n d <= Z.of_N b < d_alloc_n d') /\ List.NoDup (map fst nb)
+             (* the heap: the grants' blocks join, in table order *)
+             /\ lbl_rel nb NL /\ RHEAP st' (LB ++ NL ++ LBL) m' /\ ps_so st' = ps_so st
+             /\ aef_cells psegs PAEF_BLOCK PAEF_EXT m' d'
+             /\ mem_inv psegs m' /\ stk psegs m' lo (bv_unsigned sp) /\ rw_cells psegs m' RERRNO [C4 errv'] /\ rauxv_ok m' ab
+             /\ -2^31 <= rcv < 2^31
+             /\ match os with
+                | None => rcv <> Z_OK /\ nb = [] /\ NL = []
+                          (* zlib 1.4: a failure stores dest->state = NULL *)
+                          /\ rpres (LB ++ LBL) (bv_unsigned sp) (ccX dst) m m'
+                          /\ exists dj', rw_cells psegs m' dst [CB 112 dj']
+                | Some s' =>
+                    rcv = Z_OK /\ rpres (LB ++ LBL) (bv_unsigned sp) (ccX dst) m m'
+                    /\ exists (blkS : block) (NS W' : Z),
+                         bmap (nb ++ d_blocks d) (NL ++ LBL) (is_self_blk s') = Some blkS /\ NS = blk_addr blkS + HOOK_HDR
+                         /\ match is_window_blk s' with
+                            | Some bw => exists blkW, bmap (nb ++ d_blocks d) (NL ++ LBL) bw = Some blkW
+                                                      /\ W' = blk_addr blkW + HOOK_HDR
+                            | None => W' = 0
+                            end
+                         /\ (W' = 0 <-> win = 0)
+                         /\ rw_cells psegs m' NS
+                              (is_cells dst mode b1 wbits b2 whave b2' W' b3 (rebase S NS lc) (rebase S NS dc) b4
+                                 (NS + (nx - S)) b5)
+                         /\ rw_cells psegs m' dst (zs_cells z0 NS AddrP.f_fa_zalloc_hook AddrP.f_fa_zfree_hook opq z1)
+                         (* zlib 1.4: the new window holds the source's first whave bytes; the rest is the grant's *)
+                         /\ (W' <> 0 -> exists wb', rw_cells psegs m' W' [CB (Z.to_nat (2^wbits)) wb']
+                                                    /\ firstn (Z.to_nat whave) wb' = firstn (Z.to_nat whave) wb)
+                end)
+        (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 dst) (Z_to_bv 64 src) a2 a3 a4 a5 a6 a7
+                 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+            FR (Z_to_bv 64 AddrP.f_inflateCopy) fc None m (seg_rom psegs)).
+End ZiCopyWalkP.

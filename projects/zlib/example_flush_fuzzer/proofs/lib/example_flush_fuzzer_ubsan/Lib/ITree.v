@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: 18 lemmas that no proof uses are taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Monad Specs Run.
@@ -186,26 +187,6 @@ Proof.
         apply (proj2 (IH rsp f mo1 _)). right. exists tr', r, mo2, tr2. repeat split; assumption.
 Qed.
 
-
-Lemma tsafe_bind : forall {A B} (t : itree A) (f : A -> itree B) mo,
-  tsafe (bind t f) mo <->
-  tsafe t mo /\ (forall tr r mo', tpath t mo tr r mo' -> tsafe (f r) mo').
-Proof.
-  intros A B t. induction t as [r|n k IH]; intros f mo; cbn in *.
-  - split.
-    + intros H. split; [exact I|]. intros tr r0 mo' (<- & -> & _). exact H.
-    + intros [_ H]. apply (H [] r mo). repeat split; reflexivity.
-  - split.
-    + intros [Hn Hk]. split.
-      * split; [exact Hn|]. intros rsp mo' evs Hst. exact (proj1 (proj1 (IH rsp f mo') (Hk _ _ _ Hst))).
-      * intros tr r mo' (rsp & mo1 & evs & tr' & Hst & Hp & ->).
-        exact (proj2 (proj1 (IH rsp f mo1) (Hk _ _ _ Hst)) tr' r mo' Hp).
-    + intros [[Hn Hk] Hf]. split; [exact Hn|]. intros rsp mo' evs Hst.
-      apply (proj2 (IH rsp f mo')). split; [eapply Hk; eassumption|].
-      intros tr r mo'' Hp. apply (Hf (evs ++ tr)). exists rsp, mo', evs, tr. repeat split; assumption.
-Qed.
-
-
 Definition leaves_unreachable_m {R} (t : itree R) (mo : Model) : Prop :=
   forall tr r mo', tpath t mo tr r mo' -> False.
 
@@ -251,39 +232,6 @@ Proof.
   split; reflexivity.
 Qed.
 
-Lemma sstep_not_halted : forall ms mo evs X,
-  sstep segs (mkCfg ms mo) evs X -> m_halted mo = None.
-Proof. intros ms mo evs X Hss. inversion Hss; subst; assumption. Qed.
-
-Lemma star_halted_nil : forall ms mo tr c',
-  m_halted mo <> None -> star segs (mkCfg ms mo) tr c' -> tr = [] /\ c' = mkCfg ms mo.
-Proof.
-  intros ms mo tr c' Hh Hstar. inversion Hstar; subst.
-  - split; reflexivity.
-  - exfalso. apply Hh. eapply sstep_not_halted; eassumption.
-Qed.
-
-Lemma mstep_sstep : forall ms ms' mo,
-  m_halted mo = None -> m_vm_lazy mo = [] -> mstep segs ms ms' ->
-  sstep segs (mkCfg ms mo) [] (SNext (mkCfg ms' mo)).
-Proof.
-  intros ms ms' mo Hh Hlz Hm. apply sstep_instr; [exact Hh| exact (proj1 Hm)|].
-  apply mi_account_step_mstep; assumption.
-Qed.
-
-Lemma msteps_star : forall ms ms' mo,
-  m_halted mo = None -> m_vm_lazy mo = [] -> msteps segs ms ms' ->
-  star segs (mkCfg ms mo) [] (mkCfg ms' mo).
-Proof.
-  intros ms ms' mo Hh Hlz Hm. induction Hm as [ms|ms ms1 ms2 H1 H2 IH].
-  - apply star_refl.
-  - change ([] : list event) with ([] ++ [] : list event).
-    eapply star_step; [apply mstep_sstep; eassumption| exact IH].
-Qed.
-
-
-
-
 Lemma is_prefix_app_l {A} : forall (l l1 l2 : list A),
   is_prefix l1 l2 -> is_prefix (l ++ l1) (l ++ l2).
 Proof. induction l; cbn; auto. Qed.
@@ -302,167 +250,9 @@ Qed.
 Definition tree_at {R} (t : itree R) Q (ms : machine_state) (mo : Model) : Prop :=
   impl t Q ms /\ leaves_unreachable_m t mo /\ m_halted mo = None /\ minv mo /\ tsafe t mo.
 
-Lemma tree_at_step : node_sound -> forall {R} n (k : resp -> itree R) Q ms1 mo rsp mo' evs,
-  at_node n ms1 -> (forall rsp, impl (k rsp) Q (nret ms1 rsp)) ->
-  leaves_unreachable_m (Vis n k) mo -> m_halted mo = None -> minv mo -> tsafe (Vis n k) mo ->
-  nstep n mo rsp mo' evs ->
-  tree_at (k rsp) Q (nret ms1 rsp) mo' /\ sstep segs (mkCfg ms1 mo) evs (SNext (mkCfg (nret ms1 rsp) mo')).
-Proof.
-  intros NS R n k Q ms1 mo rsp mo' evs Hat Hk Hl Hh Hinv Hsf Hst.
-  destruct (ns_sound NS n ms1 mo rsp mo' evs Hat Hh Hinv (proj1 Hsf) Hst) as (Hh' & Hinv' & Hss).
-  split; [|exact Hss]. split; [apply Hk|]. split; [eapply leaves_unreachable_m_step; eassumption|].
-  split; [exact Hh'|]. split; [exact Hinv'|]. eapply tsafe_step; eassumption.
-Qed.
-
-Lemma ttrace_exists : node_sound -> forall {R} (t : itree R) Q ms mo,
-  tree_at t Q ms mo -> exists full, ttrace t mo full.
-Proof.
-  intros NS R t. induction t as [r|n k IH]; intros Q ms mo HT.
-  - destruct HT as (_ & Hl & _). destruct (leaves_unreachable_m_ret r mo Hl).
-  - destruct HT as (Ht & Hl & Hh & Hinv & Hsf).
-    cbn in Ht. destruct Ht as (ms1 & Hm & Hat & Hk).
-    destruct (ns_progress NS n ms1 mo Hat Hh Hinv (proj1 Hsf)) as [(rsp & mo' & evs & Hst)|(code & mo' & Hex)].
-    + destruct (tree_at_step NS n k Q ms1 mo rsp mo' evs Hat Hk Hl Hh Hinv Hsf Hst) as [HT' _].
-      destruct (IH rsp Q (nret ms1 rsp) mo' HT') as (full' & Hfull').
-      exists (evs ++ full'). cbn. right. exists rsp, mo', evs, full'. repeat split; assumption.
-    + exists [ExitEv code (m_fs mo')]. cbn. left. exists code, mo'. split; [assumption|reflexivity].
-Qed.
-
-Lemma impl_sstep_inv : node_sound -> forall {R} (t : itree R) Q ms mo evs X,
-  tree_at t Q ms mo ->
-  sstep segs (mkCfg ms mo) evs X ->
-     (exists ms', X = SNext (mkCfg ms' mo) /\ evs = [] /\ mstep segs ms ms' /\ tree_at t Q ms' mo)
-  \/ (exists n k rsp mo', t = Vis n k /\ at_node n ms /\ X = SNext (mkCfg (nret ms rsp) mo')
-        /\ nstep n mo rsp mo' evs /\ tree_at (k rsp) Q (nret ms rsp) mo')
-  \/ (exists n k code mo', t = Vis n k /\ at_node n ms /\ X = SNext (mkCfg ms mo')
-        /\ nexit n mo code mo' /\ evs = [ExitEv code (m_fs mo')] /\ m_halted mo' = Some code).
-Proof.
-  intros NS R t Q ms mo evs X HT Hss. destruct HT as (Ht & Hl & Hh & Hinv & Hsf).
-  destruct (impl_inv t Q ms mo Ht Hl) as (n & k & ms1 & -> & Hm & Hat & Hk).
-  inversion Hm; subst.
-  -
-    destruct (ns_complete NS n ms1 mo evs X Hat Hh Hinv (proj1 Hsf) Hss)
-      as [(rsp & mo' & HX & Hst)|(code & mo' & HX & Hex & Hevs)].
-    + right; left. destruct (tree_at_step NS n k Q ms1 mo rsp mo' evs Hat Hk Hl Hh Hinv Hsf Hst) as [HT' _].
-      exists n, k, rsp, mo'. split; [reflexivity|]. split; [exact Hat|]. split; [exact HX|]. split; [exact Hst|exact HT'].
-    + right; right. destruct (ns_exit NS n ms1 mo code mo' Hat Hh Hinv (proj1 Hsf) Hex) as (Hh' & _).
-      exists n, k, code, mo'. repeat split; auto.
-  -
-    left. match goal with H1 : mstep segs ms ?x, H2 : msteps segs ?x ms1 |- _ =>
-      destruct (sstep_mstep_inv ms mo x evs X (ns_nolazy NS mo Hinv) H1 Hss) as (-> & ->);
-      exists x; split; [reflexivity|]; split; [reflexivity|]; split; [exact H1|];
-      split; [cbn; exists ms1; split; [exact H2|]; split; [exact Hat|exact Hk]|];
-      split; [exact Hl|]; split; [exact Hh|]; split; [exact Hinv|exact Hsf] end.
-Qed.
-
 Definition run_inv {R} Q (c : config) : Prop :=
   (exists t : itree R, tree_at t Q (cfg_ms c) (cfg_model c))
   \/ m_halted (cfg_model c) <> None.
-
-Lemma run_inv_sstep : node_sound -> forall {R} Q c evs X,
-  run_inv (R:=R) Q c -> sstep segs c evs X -> exists c', X = SNext c' /\ run_inv (R:=R) Q c'.
-Proof.
-  intros NS R Q [ms mo] evs X Hg Hss. destruct Hg as [(t & HT)|Hh]; cbn in *.
-  - destruct (impl_sstep_inv NS t Q ms mo evs X HT Hss)
-      as [(ms' & -> & _ & _ & HT')|[(n & k & rsp & mo' & _ & _ & -> & _ & HT')
-         |(n & k & code & mo' & _ & _ & -> & _ & _ & Hh')]].
-    + eexists; split; [reflexivity|]. left. exists t. exact HT'.
-    + eexists; split; [reflexivity|]. left. exists (k rsp). exact HT'.
-    + eexists; split; [reflexivity|]. right. cbn. congruence.
-  - exfalso. apply Hh. eapply sstep_not_halted; eassumption.
-Qed.
-
-Lemma run_inv_star : node_sound -> forall {R} Q c tr c',
-  star segs c tr c' -> run_inv (R:=R) Q c -> run_inv (R:=R) Q c'.
-Proof.
-  intros NS R Q c tr c' Hstar. induction Hstar as [c|c1 evs c2 tr c3 Hss Hstar IH]; intros Hg; [exact Hg|].
-  destruct (run_inv_sstep NS Q c1 evs (SNext c2) Hg Hss) as (c2' & E & Hg'). inversion E; subst. auto.
-Qed.
-
-Lemma star_ttrace_prefix : node_sound -> forall {R} Q c tr c',
-  star segs c tr c' ->
-  forall (t : itree R) ms mo, c = mkCfg ms mo -> tree_at t Q ms mo ->
-  exists full, ttrace t mo full /\ is_prefix tr full.
-Proof.
-  intros NS R Q c tr c' Hstar.
-  induction Hstar as [c|c1 evs c2 tr c3 Hss Hstar IH]; intros t ms mo -> HT.
-  - destruct (ttrace_exists NS t Q ms mo HT) as (full & Hf).
-    exists full. split; [exact Hf| apply is_prefix_nil].
-  - destruct (impl_sstep_inv NS t Q ms mo evs (SNext c2) HT Hss)
-      as [(ms' & E & -> & _ & HT')|[(n & k & rsp & mo' & -> & Hat & E & Hst & HT')
-         |(n & k & code & mo' & -> & Hat & E & Hex & -> & Hh')]]; inversion E; subst.
-    + exact (IH t ms' mo eq_refl HT').
-    + destruct (IH (k rsp) (nret ms rsp) mo' eq_refl HT') as (full' & Hf' & Hp').
-      exists (evs ++ full'). split.
-      * cbn. right. exists rsp, mo', evs, full'. repeat split; assumption.
-      * apply is_prefix_app_l. exact Hp'.
-    + destruct (star_halted_nil ms mo' tr c3) as [-> _]; [congruence|exact Hstar|].
-      exists [ExitEv code (m_fs mo')]. split.
-      * cbn. left. exists code, mo'. split; [assumption|reflexivity].
-      * cbn. split; [reflexivity|exact I].
-Qed.
-
-Lemma ttrace_star : node_sound -> forall {R} (t : itree R) Q ms mo full,
-  ttrace t mo full -> tree_at t Q ms mo ->
-  exists c', star segs (mkCfg ms mo) full c'.
-Proof.
-  intros NS R t. induction t as [r|n k IH]; intros Q ms mo full Hf HT.
-  - destruct HT as (_ & Hl & _). destruct (leaves_unreachable_m_ret r mo Hl).
-  - destruct HT as (Ht & Hl & Hh & Hinv & Hsf).
-    cbn in Ht. destruct Ht as (ms1 & Hm & Hat & Hk).
-    pose proof (msteps_star ms ms1 mo Hh (ns_nolazy NS mo Hinv) Hm) as Hs0.
-    cbn in Hf. destruct Hf as [(code & mo' & Hex & ->)|(rsp & mo' & evs & tr' & Hst & Hf' & ->)].
-    + destruct (ns_exit NS n ms1 mo code mo' Hat Hh Hinv (proj1 Hsf) Hex) as (_ & Hss).
-      exists (mkCfg ms1 mo'). change [ExitEv code (m_fs mo')] with ([] ++ [ExitEv code (m_fs mo')]).
-      eapply star_trans; [exact Hs0|]. apply star_one. exact Hss.
-    + destruct (tree_at_step NS n k Q ms1 mo rsp mo' evs Hat Hk Hl Hh Hinv Hsf Hst) as [HT' Hss].
-      destruct (IH rsp Q (nret ms1 rsp) mo' tr' Hf' HT') as (c' & Hs').
-      exists c'. change (evs ++ tr') with ([] ++ (evs ++ tr')).
-      eapply star_trans; [exact Hs0|]. eapply star_step; [exact Hss| exact Hs'].
-Qed.
-
-
-Theorem impl_run_traces2 : node_sound -> forall {R} (t : itree R) Q ms mo,
-  impl t Q ms -> leaves_unreachable_m t mo -> m_halted mo = None -> minv mo -> tsafe t mo ->
-  ms_svc_pending ms = None ->
-  forall tr, obs_trace segs (mkCfg ms mo) tr <-> exists full, ttrace t mo full /\ is_prefix tr full.
-Proof.
-  intros NS R t Q ms mo Ht Hl Hh Hinv Hsf _ tr.
-  assert (HT : tree_at t Q ms mo) by (repeat split; assumption). split.
-  - intros (tr' & c & Hstar & Hp).
-    destruct (star_ttrace_prefix NS Q (mkCfg ms mo) tr' c Hstar t ms mo eq_refl HT) as (full & Hf & Hp').
-    exists full. split; [exact Hf| eapply is_prefix_trans; eassumption].
-  - intros (full & Hf & Hp).
-    destruct (ttrace_star NS t Q ms mo full Hf HT) as (c' & Hs).
-    exists full, c'. split; assumption.
-Qed.
-
-Theorem impl_run_safe2 : node_sound -> forall {R} (t : itree R) Q ms mo,
-  impl t Q ms -> leaves_unreachable_m t mo -> m_halted mo = None -> minv mo -> tsafe t mo ->
-  ms_svc_pending ms = None ->
-  ~ reaches_error segs (mkCfg ms mo).
-Proof.
-  intros NS R t Q ms mo Ht Hl Hh Hinv Hsf _ (tr & c & evs & Hstar & Hss).
-  assert (Hg : run_inv (R:=R) Q c).
-  { eapply run_inv_star; [exact NS|exact Hstar|]. left. exists t. cbn. repeat split; assumption. }
-  destruct (run_inv_sstep NS Q c evs SError Hg Hss) as (c' & E & _). discriminate E.
-Qed.
-
-Theorem impl_run_modeled2 : node_sound -> forall {R} (t : itree R) Q ms mo,
-  impl t Q ms -> leaves_unreachable_m t mo -> m_halted mo = None -> minv mo -> tsafe t mo ->
-  ms_svc_pending ms = None ->
-  ~ reaches_unmodeled segs (mkCfg ms mo).
-Proof.
-  intros NS R t Q ms mo Ht Hl Hh Hinv Hsf Hsvc.
-  apply no_error_no_unmodeled. eapply impl_run_safe2; eassumption.
-Qed.
-
-
-
-
-
-
-
 
 Definition ebind {A B} (t : itree (exc A)) (f : A -> itree (exc B)) : itree (exc B) :=
   bind t (fun r => match r with Unr => Ret Unr | Ok a => f a end).
@@ -526,13 +316,6 @@ Proof.
   - intros H. left. exact H.
 Qed.
 
-Lemma tsafe_enode : forall {A} n (pl : resp -> option A) mo,
-  tsafe (enode n pl) mo <-> nsafe n mo.
-Proof.
-  intros A n pl mo. cbn. split; [intros [H _]; exact H|]. intros H. split; [exact H|].
-  intros rsp mo' evs _. destruct (pl rsp); exact I.
-Qed.
-
 Lemma tpath_ebind : forall {A B} (t : itree (exc A)) (f : A -> itree (exc B)) mo tr r mo',
   tpath (ebind t f) mo tr r mo' <->
   (tpath t mo tr Unr mo' /\ r = Unr)
@@ -556,32 +339,6 @@ Proof.
     right. exists tr1, a, mo1, tr2. repeat split; assumption.
   - intros [H|(tr1 & a & mo1 & tr2 & H1 & H2 & ->)]; [left; exact H|].
     right. exists tr1, (Ok a), mo1, tr2. repeat split; assumption.
-Qed.
-
-
-Lemma tsafe_ebind : forall {A B} (t : itree (exc A)) (f : A -> itree (exc B)) mo,
-  tsafe (ebind t f) mo <->
-  tsafe t mo /\ (forall tr a mo', tpath t mo tr (Ok a) mo' -> tsafe (f a) mo').
-Proof.
-  intros A B t f mo. unfold ebind. rewrite tsafe_bind. split.
-  - intros [Ht Hf]. split; [exact Ht|]. intros tr a mo' Hp. exact (Hf tr (Ok a) mo' Hp).
-  - intros [Ht Hf]. split; [exact Ht|]. intros tr [|a] mo' Hp; [exact I|]. exact (Hf tr a mo' Hp).
-Qed.
-
-Lemma leaves_unreachable_m_ebind : forall {A B} (t : itree (exc A)) (f : A -> itree (exc B)) mo,
-  leaves_unreachable_m (ebind t f) mo <->
-  (forall tr mo', tpath t mo tr Unr mo' -> False)
-  /\ (forall tr a mo1, tpath t mo tr (Ok a) mo1 -> leaves_unreachable_m (f a) mo1).
-Proof.
-  intros A B t f mo. unfold leaves_unreachable_m. split.
-  - intros H. split.
-    + intros tr mo' Hp. apply (H tr Unr mo'). apply tpath_ebind. left. split; [exact Hp|reflexivity].
-    + intros tr a mo1 Hp tr2 r mo' Hp2. apply (H (tr ++ tr2) r mo'). apply tpath_ebind. right.
-      exists tr, a, mo1, tr2. repeat split; assumption.
-  - intros [HU HO] tr r mo' Hp. apply tpath_ebind in Hp.
-    destruct Hp as [[Hp ->]|(tr1 & a & mo1 & tr2 & H1 & H2 & ->)].
-    + exact (HU _ _ Hp).
-    + exact (HO _ _ _ H1 _ _ _ H2).
 Qed.
 
 End ITree.

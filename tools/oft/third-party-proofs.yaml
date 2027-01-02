@@ -13,7 +13,7 @@
 # Rocq file of a fuzz target's proofs folder (lint.proof_rocq); its notice's first line is not after its last; and no
 # two rows name one path, in either layout.
 #
-# coq-community/huffman: the 18 files of the Huffman library under each of three proof folders of
+# coq-community/huffman: the 18 files of the Huffman library under each of six proof folders of
 # zlib/compress_fuzzer.  Its licence file, LICENSES/coq-community-huffman-LICENSE, comes into the tree with the files;
 # lint pins its bytes (PINNED_VERBATIM).
 files:
@@ -287,3 +287,369 @@ files:
   spdx: LGPL-2.1-or-later
   upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/WeightTree.v}
   notice: {first: 21, last: 21}
+- path: projects/zlib/compress_fuzzer/proofs/lib/ubsan_halts_any_exit/Huffman/AuxLib.v
+  sha256: 27974fa151308a4e429c500980a418f407b1d6607ae139661fcbf84a8fbe5c14
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/AuxLib.v}
+  notice: {first: 22, last: 22}
+- path: projects/zlib/compress_fuzzer/proofs/lib/ubsan_halts_any_exit/Huffman/BTree.v
+  sha256: 747df5f754d201fcd3e2aaa015e4b3eaf5ee2bf29124bd29a312eb0fb173d3b1
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/BTree.v}
+  notice: {first: 23, last: 23}
+- path: projects/zlib/compress_fuzzer/proofs/lib/ubsan_halts_any_exit/Huffman/Build.v
+  sha256: 59549338a4e37cc6d5f226a74b528780c1df73da9d1889817c7abec202c8f3fd
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/Build.v}
+  notice: {first: 22, last: 22}
+- path: projects/zlib/compress_fuzzer/proofs/lib/ubsan_halts_any_exit/Huffman/Code.v
+  sha256: 1ff052b2079d9a19082699b95cd748b980079bd5aeebe7aa318e0433b46a1eed
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/Code.v}
+  notice: {first: 23, last: 23}
+- path: projects/zlib/compress_fuzzer/proofs/lib/ubsan_halts_any_exit/Huffman/Cover.v
+  sha256: 78c4b0cd2776abfa800c206dec52763a0dacc02274af64f7e0463f6af4c9e9ae
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/Cover.v}
+  notice: {first: 22, last: 22}
+- path: projects/zlib/compress_fuzzer/proofs/lib/ubsan_halts_any_exit/Huffman/CoverMin.v
+  sha256: e66bb3a008a54a3315c45e02deb1f8d99b20d61627e8184e78ab998f149135da
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/CoverMin.v}
+  notice: {first: 22, last: 22}
+- path: projects/zlib/compress_fuzzer/proofs/lib/ubsan_halts_any_exit/Huffman/Frequency.v
+  sha256: fdde6e74724c59414ec293b7bd784ed74fc46ef0e432cb46d4f63b87a86fae93
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/Frequency.v}
+  notice: {first: 22, last: 22}
+- path: projects/zlib/compress_fuzzer/proofs/lib/ubsan_halts_any_exit/Huffman/HeightPred.v
+  sha256: 4baa408d55e55b7f40701312cc5dd1f0b3563a85601e187b381c9ec56ee37b82
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/HeightPred.v}
+  notice: {first: 22, last: 22}
+- path: projects/zlib/compress_fuzzer/proofs/lib/ubsan_halts_any_exit/Huffman/ISort.v
+  sha256: 6941f2e566ff5be57f4a6a68df4492a87831bb68c9b2c06b2a7544eb32c64fcc
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/ISort.v}
+  notice: {first: 22, last: 22}
+- path: projects/zlib/compress_fuzzer/proofs/lib/ubsan_halts_any_exit/Huffman/OneStep.v
+  sha256: bf0b85fd5a366e858866548ff29f41ad28f2a33b0e83a7dda1ce23a61c34cc71
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/OneStep.v}
+  notice: {first: 22, last: 22}
+- path: projects/zlib/compress_fuzzer/proofs/lib/ubsan_halts_any_exit/Huffman/Ordered.v
+  sha256: 9d864b63ff0664f4f87241b6126ad4c922d3679f5dda17fe1f5c77dfc0b9a7ac
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/Ordered.v}
+  notice: {first: 22, last: 22}
+- path: projects/zlib/compress_fuzzer/proofs/lib/ubsan_halts_any_exit/Huffman/OrderedCover.v
+  sha256: 648be2ff05f22bc007e427aad66fa496c76113cb0d2b82240a267acfc918aa0e
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/OrderedCover.v}
+  notice: {first: 22, last: 22}
+- path: projects/zlib/compress_fuzzer/proofs/lib/ubsan_halts_any_exit/Huffman/Prod2List.v
+  sha256: 42f94f75e8e4acc2b975967029368d650d0fac1ebc0dcbbd1657a6eef3008935
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/Prod2List.v}
+  notice: {first: 22, last: 22}
+- path: projects/zlib/compress_fuzzer/proofs/lib/ubsan_halts_any_exit/Huffman/SameSumLeaves.v
+  sha256: fb1565ddf917baec540010a80f9d885680ee767c0c53683c9836ae1d1a90db2d
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/SameSumLeaves.v}
+  notice: {first: 22, last: 22}
+- path: projects/zlib/compress_fuzzer/proofs/lib/ubsan_halts_any_exit/Huffman/SubstPred.v
+  sha256: 145fed49a057493566d4c91500d6fa666071ba9a418af7672b6dceb85094a6d1
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/SubstPred.v}
+  notice: {first: 22, last: 22}
+- path: projects/zlib/compress_fuzzer/proofs/lib/ubsan_halts_any_exit/Huffman/UniqueKey.v
+  sha256: 321e99a385ad6ff23b2bc760103ba184d7a07cd025ea058c922c0d75f381a92f
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/UniqueKey.v}
+  notice: {first: 22, last: 22}
+- path: projects/zlib/compress_fuzzer/proofs/lib/ubsan_halts_any_exit/Huffman/Weight.v
+  sha256: 1c27b16898d4df0273a755c1d033fe6521d870cdb8eade77b9337782f20b25d6
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/Weight.v}
+  notice: {first: 22, last: 22}
+- path: projects/zlib/compress_fuzzer/proofs/lib/ubsan_halts_any_exit/Huffman/WeightTree.v
+  sha256: 9fdccc7a0fe6ae568089e9dc5594b706cb575b4d53146d942bd23cfbea0608d4
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/WeightTree.v}
+  notice: {first: 22, last: 22}
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_ubsan_halts_any_exit/Huffman/AuxLib.v
+  sha256: 2b95c65e1fd43fd77322b617c4dec0d9da237e3e2d315982bbc62d78d5760385
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/AuxLib.v}
+  notice: {first: 22, last: 22}
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_ubsan_halts_any_exit/Huffman/BTree.v
+  sha256: 3f7a7d7e3b1c0900f6025ea5330bc8b23f9ae5e3de3e44947d2bd5cfea9dd950
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/BTree.v}
+  notice: {first: 23, last: 23}
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_ubsan_halts_any_exit/Huffman/Build.v
+  sha256: 0c9339462e896ae3040820cbf5dc81f7fe2190609049d7dcbea046af0243a09e
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/Build.v}
+  notice: {first: 22, last: 22}
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_ubsan_halts_any_exit/Huffman/Code.v
+  sha256: 7ee78b0ee8cab3b86433992e6368fb9d86ff0ae86a5f191f322b39c2699aebc5
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/Code.v}
+  notice: {first: 23, last: 23}
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_ubsan_halts_any_exit/Huffman/Cover.v
+  sha256: 48f4e21321165bf8190bc9b255b6945c8f9bcc5e2a0fd63c6bcbc45e1de7a0aa
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/Cover.v}
+  notice: {first: 22, last: 22}
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_ubsan_halts_any_exit/Huffman/CoverMin.v
+  sha256: a2b19a454ac0830e91185903f141aad0910a08811a8b3f5c007f1e3a71aa0b1e
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/CoverMin.v}
+  notice: {first: 22, last: 22}
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_ubsan_halts_any_exit/Huffman/Frequency.v
+  sha256: e4783c821750182bae80bac0e55ea9bbb93b67c46403df1d914495f255f44ba0
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/Frequency.v}
+  notice: {first: 22, last: 22}
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_ubsan_halts_any_exit/Huffman/HeightPred.v
+  sha256: 5330d64d9d1dca26436cd4780ebd6692b7d3e25c2651010ff15bc14ea2dbda37
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/HeightPred.v}
+  notice: {first: 22, last: 22}
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_ubsan_halts_any_exit/Huffman/ISort.v
+  sha256: ad60266ffa08b8b1db32bba2c875d082c09a36df2280a7e9f0b3b8a78bbce694
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/ISort.v}
+  notice: {first: 22, last: 22}
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_ubsan_halts_any_exit/Huffman/OneStep.v
+  sha256: d327d218d247b5826114d76b3eef5cc17846f4ff70a7ffda2b8fb140dcd0d62e
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/OneStep.v}
+  notice: {first: 22, last: 22}
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_ubsan_halts_any_exit/Huffman/Ordered.v
+  sha256: dc67bcc31d60089c05e2aae16bc9b05b1ffd72456023e23560ee40cfe4ec83bf
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/Ordered.v}
+  notice: {first: 22, last: 22}
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_ubsan_halts_any_exit/Huffman/OrderedCover.v
+  sha256: 3a546415fbb4925f1f2712b8a40f70b1a00cf9317237345203a3359df708fa90
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/OrderedCover.v}
+  notice: {first: 22, last: 22}
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_ubsan_halts_any_exit/Huffman/Prod2List.v
+  sha256: 950a9d13354961a01fe39a33a6264efa31276f30e817af717a9b247d7ba4b121
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/Prod2List.v}
+  notice: {first: 22, last: 22}
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_ubsan_halts_any_exit/Huffman/SameSumLeaves.v
+  sha256: 14b884b23aff6d4a1a7b1ebdeef92d51ed30d3cbfa6a191efd7a79b693ae82c4
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/SameSumLeaves.v}
+  notice: {first: 22, last: 22}
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_ubsan_halts_any_exit/Huffman/SubstPred.v
+  sha256: 1a390bbf78b7565b0ecf3225ae0f318f2197d5f31d84a26aa1bd5910f575b8ed
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/SubstPred.v}
+  notice: {first: 22, last: 22}
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_ubsan_halts_any_exit/Huffman/UniqueKey.v
+  sha256: 32720596f562562ac3aabe1efaf66eff57e643722a5beaf402c346da9352ef94
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/UniqueKey.v}
+  notice: {first: 22, last: 22}
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_ubsan_halts_any_exit/Huffman/Weight.v
+  sha256: d31d227d69931095dc5ed2d9bb77595d626ba85a31ff8d4521c733502b466bb4
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/Weight.v}
+  notice: {first: 22, last: 22}
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_ubsan_halts_any_exit/Huffman/WeightTree.v
+  sha256: 9542d9193d4aa1cfccee35d63116933e1b3f86631e7601b8133dc4c38ce3c550
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/WeightTree.v}
+  notice: {first: 22, last: 22}
+# lib/asan_halts_any_exit/Huffman: no file is byte for byte its upstream file.  Each has the changes that its
+# Modified by line (line 16) names, the same as its twin in lib/plain_halts_any_exit/Huffman above: the line
+# SPDX-License-Identifier: LGPL-2.1-or-later added as line 1 and the Modified by line added as line 16, the logical
+# path of its one From Huffman Require line changed to the logical path of the folder that holds it (AuxLib.v has no
+# such line), and 3 lines added (Unset Lia Cache, Unset Nia Cache, Unset Nra Cache).  The notice lines are the
+# upstream notice lines, 2 lower.
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_halts_any_exit/Huffman/AuxLib.v
+  sha256: 6c6410be2f9cce8b0f4976ba84c1df88b9293b761b6fba54810ae3c91efcc23c
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/AuxLib.v}
+  notice: {first: 21, last: 21}
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_halts_any_exit/Huffman/BTree.v
+  sha256: 44c26b93321c0b42742be86be33e2202997702345d18a04ff01175603f3f4646
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/BTree.v}
+  notice: {first: 22, last: 22}
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_halts_any_exit/Huffman/Build.v
+  sha256: d663b8dd7ed18e5baae78a8c4e62983efaceef25e5468311866772213e210ab8
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/Build.v}
+  notice: {first: 21, last: 21}
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_halts_any_exit/Huffman/Code.v
+  sha256: eb2add2637f9608f66b7c57a409f5fbc9b075c16aa2264286e864905c97a60ef
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/Code.v}
+  notice: {first: 22, last: 22}
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_halts_any_exit/Huffman/Cover.v
+  sha256: e57b418ee56eac93de4fa53c972e9231a2e73f208eeaab69490ec2804c84e7c3
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/Cover.v}
+  notice: {first: 21, last: 21}
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_halts_any_exit/Huffman/CoverMin.v
+  sha256: cbecaf9aec7798ecefe8ff302537882ad6980738cb80b3d421f0bd9cea5639cb
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/CoverMin.v}
+  notice: {first: 21, last: 21}
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_halts_any_exit/Huffman/Frequency.v
+  sha256: 5e8b8ef4a96eb6dad9ef02ae0c70a5d9966eb1316f783fc4aa9a729fbbd63f04
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/Frequency.v}
+  notice: {first: 21, last: 21}
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_halts_any_exit/Huffman/HeightPred.v
+  sha256: f094e1ed97fff3fd187d4eeb31c9e3cf2e0f1fdee6a1870d94bcfb7c1de45a46
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/HeightPred.v}
+  notice: {first: 21, last: 21}
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_halts_any_exit/Huffman/ISort.v
+  sha256: 49719ad6122ce9e4fe6704be1b60ead8aba9d4715a32319d188d9b4761617564
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/ISort.v}
+  notice: {first: 21, last: 21}
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_halts_any_exit/Huffman/OneStep.v
+  sha256: f83af4dbf1354258f408841f4d909bfecdb3f7c409a0eebd1c4377c174a13bf6
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/OneStep.v}
+  notice: {first: 21, last: 21}
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_halts_any_exit/Huffman/Ordered.v
+  sha256: 94fe6445611260c12aa4b7b574b9885e1877ab04cb4c377a9af59df221a0ba1e
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/Ordered.v}
+  notice: {first: 21, last: 21}
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_halts_any_exit/Huffman/OrderedCover.v
+  sha256: f6091a80e5ad0e21b90edac8ae13b016fda1dac26649438820312aee2082fecd
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/OrderedCover.v}
+  notice: {first: 21, last: 21}
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_halts_any_exit/Huffman/Prod2List.v
+  sha256: 89b383e06783d6fc8000850fff3509620ae8575ca56c68002ccb449e8bdb3244
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/Prod2List.v}
+  notice: {first: 21, last: 21}
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_halts_any_exit/Huffman/SameSumLeaves.v
+  sha256: a3525c399a019522d88daadce4bf4327476c8bde7dcb22fa8de7ad018b1c62b2
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/SameSumLeaves.v}
+  notice: {first: 21, last: 21}
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_halts_any_exit/Huffman/SubstPred.v
+  sha256: 611c1ed3d58fb7daa02bf7d2117a696f1a17ce98b384d65046e6b29ac158a6e7
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/SubstPred.v}
+  notice: {first: 21, last: 21}
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_halts_any_exit/Huffman/UniqueKey.v
+  sha256: 899c38ab9e10c08f6f4af2743c2c625953ef2dbee8d4f88f581247824a090c80
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/UniqueKey.v}
+  notice: {first: 21, last: 21}
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_halts_any_exit/Huffman/Weight.v
+  sha256: 2b04e724323be6b1b575e415ce13f3cc8535b48ea19ab1667d2ad4cfab43d202
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/Weight.v}
+  notice: {first: 21, last: 21}
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_halts_any_exit/Huffman/WeightTree.v
+  sha256: 6d69a78fa49349c81a3f335260923860f4fbba84e0fead14f4aa0e843166070c
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/WeightTree.v}
+  notice: {first: 21, last: 21}
+- path: projects/zlib/compress_roundtrip_full_fuzzer/proofs/lib/Core/Huffman/AuxLib.v
+  sha256: d0014178f7d08c54822db0cab269026bddf0ecdb21fc624a17315ec51bbc679a
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/AuxLib.v}
+  notice: {first: 24, last: 24}
+- path: projects/zlib/compress_roundtrip_full_fuzzer/proofs/lib/Core/Huffman/BTree.v
+  sha256: 357654680cff94dea79e541313bd639b9f461afc30931ff893c349ecac1ded81
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/BTree.v}
+  notice: {first: 26, last: 26}
+- path: projects/zlib/compress_roundtrip_full_fuzzer/proofs/lib/Core/Huffman/Build.v
+  sha256: 878517cc4ac5150d014928b82cdfe5306c421c26e0f493ba988d59153f01ee48
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/Build.v}
+  notice: {first: 25, last: 25}
+- path: projects/zlib/compress_roundtrip_full_fuzzer/proofs/lib/Core/Huffman/Code.v
+  sha256: 82365a91ff94199fbf9a8818f82998a461636e639a6b0e9cec213bba6a1a2a78
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/Code.v}
+  notice: {first: 26, last: 26}
+- path: projects/zlib/compress_roundtrip_full_fuzzer/proofs/lib/Core/Huffman/Cover.v
+  sha256: 4f4ccf6648cf1bae71a7c551513c9ad00e08e8b7c044e55c05804f6164a65202
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/Cover.v}
+  notice: {first: 25, last: 25}
+- path: projects/zlib/compress_roundtrip_full_fuzzer/proofs/lib/Core/Huffman/CoverMin.v
+  sha256: eee534c0903fc735ecf720b014807bd04c43251e7f2dde422711a998ce8f3039
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/CoverMin.v}
+  notice: {first: 25, last: 25}
+- path: projects/zlib/compress_roundtrip_full_fuzzer/proofs/lib/Core/Huffman/Frequency.v
+  sha256: a738b71ae1b2f7c199aaa3829eae66e4745464694636a65973c0ab3b19ea1081
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/Frequency.v}
+  notice: {first: 25, last: 25}
+- path: projects/zlib/compress_roundtrip_full_fuzzer/proofs/lib/Core/Huffman/HeightPred.v
+  sha256: 4a5e31a8051bd4b7be7b4daf912a6e8e069515fa1ff614899e3c2f40958bbb69
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/HeightPred.v}
+  notice: {first: 25, last: 25}
+- path: projects/zlib/compress_roundtrip_full_fuzzer/proofs/lib/Core/Huffman/ISort.v
+  sha256: fa0531e3bf26d1a655ae3d64c73ffe724f21a529ebb368adaa0f6794d732ef7a
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/ISort.v}
+  notice: {first: 25, last: 25}
+- path: projects/zlib/compress_roundtrip_full_fuzzer/proofs/lib/Core/Huffman/OneStep.v
+  sha256: 6f31b69095c1fa7b97ed2b1dc9ec3af1004b5075e21f7408c35ee7e49b022f7e
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/OneStep.v}
+  notice: {first: 25, last: 25}
+- path: projects/zlib/compress_roundtrip_full_fuzzer/proofs/lib/Core/Huffman/Ordered.v
+  sha256: c29103d1985880068678d02a6725b936d4c85adca0f08f5ce083333a3dcca4b4
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/Ordered.v}
+  notice: {first: 25, last: 25}
+- path: projects/zlib/compress_roundtrip_full_fuzzer/proofs/lib/Core/Huffman/OrderedCover.v
+  sha256: 69c798cdf37f1bcb933bfb4f67939f2d0c4f99407970de93dcd727ded6a24089
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/OrderedCover.v}
+  notice: {first: 25, last: 25}
+- path: projects/zlib/compress_roundtrip_full_fuzzer/proofs/lib/Core/Huffman/Prod2List.v
+  sha256: 148f302afe3087f856a421cbe3719be2f0badae2e761e40bf644387a3d2adb63
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/Prod2List.v}
+  notice: {first: 25, last: 25}
+- path: projects/zlib/compress_roundtrip_full_fuzzer/proofs/lib/Core/Huffman/SameSumLeaves.v
+  sha256: 56edf75e6bcddaaeb80b2e90dae559a7bbbc35970bb47f78a2ee9d56139ce5ca
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/SameSumLeaves.v}
+  notice: {first: 25, last: 25}
+- path: projects/zlib/compress_roundtrip_full_fuzzer/proofs/lib/Core/Huffman/SubstPred.v
+  sha256: 140fdb3ecaf4c4426677d0ba2b7765121ca6ef093cb0530beca3136aea27458e
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/SubstPred.v}
+  notice: {first: 25, last: 25}
+- path: projects/zlib/compress_roundtrip_full_fuzzer/proofs/lib/Core/Huffman/UniqueKey.v
+  sha256: 19ac6f6ec48502687bc86cb6eba14f88e6d9ae98dbdf09a97286de58154799de
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/UniqueKey.v}
+  notice: {first: 25, last: 25}
+- path: projects/zlib/compress_roundtrip_full_fuzzer/proofs/lib/Core/Huffman/Weight.v
+  sha256: 0808fa1c5f212a2cc90baf946cc2e6a1561b79585a5fd65d56ec3a4c5b7f9cd9
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/Weight.v}
+  notice: {first: 25, last: 25}
+- path: projects/zlib/compress_roundtrip_full_fuzzer/proofs/lib/Core/Huffman/WeightTree.v
+  sha256: 43448256389828d952af76020d0ae09bf69625c46692ee10506e3b5a3de65cd9
+  spdx: LGPL-2.1-or-later
+  upstream: {repository: coq-community/huffman, commit: cc7d4cc41ef623f85b417e723cd8e4c2e5be1f6a, path: theories/WeightTree.v}
+  notice: {first: 25, last: 25}

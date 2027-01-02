@@ -80,6 +80,8 @@ Proof.
     [ exact HS16 | exact LO | exact WOF | mrx_hyp | mrx_hyp | mrx_hyp | mrx_hyp | mrx_hyp | mrx_hyp | exact TK ].
 Qed.
 
+(* The names below are unfolded last when two terms are compared: without this lists of bytes are computed first. *)
+Local Strategy 1000 [upd put sub s32_at].
 (* 0x15780, once host_offset gave off (s3): OW.desk++, OW.desk_off, desk_named, OW.desk_p, OW.desk_body, then
    cmd e0 (M.foreign = 0, m_lost when ONLINE, 0x157c0) or e1 (M.e1_us, m_maybe_online / the foreign count). *)
 Lemma mrx_annc : desk_named_contract ->

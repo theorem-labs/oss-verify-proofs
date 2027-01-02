@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_codec/lib/A/Prog/check_personality_A.v, with its module names changed; 691 of its 735 lines of code are new or changed and 247 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_codec/lib/A/Prog/diginet_meter_encode_A.v, with its module paths and module names changed; 887 of its 941 lines of code are new or changed and 681 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: two cases are closed by exact, not by tauto. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -674,7 +675,8 @@ end.
     ~ ((spZ regs - (32 + 4096) <= shadow_of_addr SHADOW_OFF x < spZ regs) \/ (ip <= shadow_of_addr SHADOW_OFF x < ip + 16) \/
        (tx <= shadow_of_addr SHADOW_OFF x < tx + 65))).
   { intros x Hx. destruct (HSO x Hx) as [HS1 HS2]. split; [exact HS1|].
-    intros [Hz | [Hz | Hz]]; [tauto | tauto |]. unfold shadow_of_addr, SHADOW_OFF in Hz.
+    intros [Hz | [Hz | Hz]]; [exact (HS2 (or_introl Hz)) | exact (HS2 (or_intror Hz)) |].
+    unfold shadow_of_addr, SHADOW_OFF in Hz.
     pose proof (Z.div_mod x 8 ltac:(ta_lia)). pose proof (Z.mod_pos_bound x 8 ltac:(ta_lia)).
     clear - Hx Hz AMX C2 C3 C4 C5 H H0. lia. }
   clear KE Heff Hfr2. rename KE2 into KE.

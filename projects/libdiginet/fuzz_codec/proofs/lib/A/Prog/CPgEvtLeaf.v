@@ -30,12 +30,12 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Local Open Scope Z_scope.
 
-Module LPE := OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Lib.PropExec.
-Module LMS := OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Lib.MState.
-Module LFr := OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Lib.Frame.
-Module LEx := OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Lib.Exec.
-Module LRg := OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Lib.Regs6ss.
-Module LRB := OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Lib.RegisterBridge.
+Module LPE := OSSVerify.Common.Lib.PropExec.
+Module LMS := OSSVerify.Common.Lib.MState.
+Module LFr := OSSVerify.Common.Lib.Frame.
+Module LEx := OSSVerify.Common.Lib.Exec.
+Module LRg := OSSVerify.Common.Lib.Regs6ss.
+Module LRB := OSSVerify.Common.Lib.RegisterBridge.
 
 (* lib/Lib/Exec.v's runs are the kit's runs (lib/Reusable/YK0i.v). *)
 Lemma cel_msteps : forall segs ms ms', LEx.msteps segs ms ms' -> YK0i.msteps segs ms ms'.

@@ -9,6 +9,7 @@
    read back from the symbolic state at the cut. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/chain_words_s1.v, with its module paths and module names changed; 430 of its 477 lines of code are new or changed and 519 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The segment interface of the walk of pin_set_words on the ASan+UBSan build of plugin-hostd/fuzz_command (image B,
    fuzz_command.asan-ubsan, entry 0x8e17c), on the B statement lib/B/Prog/pin_set_words_c.v (a working branch:
    apost_baseF post, rounding-mode-0 pre, per-event meter), in the form of a Theorem Labs lane's A walk
@@ -22,7 +23,7 @@
      Tb  0x8e2dc .. ret             rc <> 0, or rc = 0 and lv2_refusals_forget(NULL); the epilogue
 
    B's code is A's with the roles of s1 and s2 swapped (A: s2 = tok[3], s1 = the result; B: s1 = tok[3], s2 = the
-   result) and nine UBSan checks, each branching to the `unimp` at 0x8e310 (B-PREP.md, pin_set_words section 3):
+   result) and nine UBSan checks, each branching to the `unimp` at 0x8e310 (a working note, not in this delivery, pin_set_words section 3):
    0x8e1cc/0x8e1d8 (H), 0x8e234/0x8e240/0x8e27c (M), 0x8e288/0x8e294/0x8e2ac/0x8e2b8 (Ta). The checks on tok
    (tok + 8k wraps, tok + 8k misaligned) are decided by the symbolic run from the atom fact on tok (in
    [4096, 0x7fffff800000], 8-aligned); the check on tok[4] + 8 (0x8e27c) from tok[4]'s block (atoks_atA).
@@ -50,7 +51,7 @@ BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0j YK0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP01 YP00 YP0i YCbn.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym PaStep PaSB.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaSB.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN3v YI00 YI04 YI08 YG0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG0v.
@@ -62,8 +63,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Spec Require Verbs VerbsRun 
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtString.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdChk.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaRun PaShadow PaJournal CmdSyms CmdList CmdPa CmdObj CmdRo CmdBase CmdRep.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdPaLib PaDenot PaLibG PaLibF PaLibH PaCall PaCallRun PaArt PaNoChain PaCallPg PaFx.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdObj B.Prog.CmdRo A.Prog.CmdBase B.Prog.CmdRep.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdPaLib A.Prog.PaDenot B.Prog.PaLibG B.Prog.PaLibF B.Prog.PaLibH B.Prog.PaCall B.Prog.PaCallRun B.Prog.PaArt B.Prog.PaNoChain B.Prog.PaCallPg B.Prog.PaFx.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdRecBase CmdRecImg.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import pin_set_words_s1 pin_set_words_s2 pin_set_words_s3.

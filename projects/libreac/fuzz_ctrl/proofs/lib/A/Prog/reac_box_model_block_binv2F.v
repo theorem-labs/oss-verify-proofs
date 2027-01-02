@@ -2,8 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/jsoncons/fuzz_bigint/lib/L5TCopyS.v, with its module paths and module names changed; 731 of its 745 lines of code are new or changed and 234 lines of the source are left out. *)
-(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/reac_box_model_block_binv2.v; 415 of its 921 lines of code are new or changed and 239 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: made from projects/libreac/fuzz_ctrl/proofs/lib/A/Prog/reac_box_model_block_binv2.v, which theorem-labs/oss-verify-proofs commit 6d15d8457aeecc77db61395ec8bcb3879b1d0f8b holds and this library no longer has; 415 of its 921 lines of code are new or changed and 239 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: no longer requires reac_box_model_block_binv.v and reac_box_model_block_binv2.v; four unfolds of BINV.RB, which changed nothing, are removed. *)
 (* Footprint (_F) re-run of reac_box_model_block_binv2.v at a working branch (proved v1.9
    run of record) over lib/Lib/StepF, from its proof scripts; the script edits include `hide_sec.`, rng and narrowed-shadow steps, and eleven declarations with a proof are new (five helpers, two OfF bounds and the four cl_*_of_F corollaries) with seven Lets.
    Image: fuzz_ctrl.asan (libreac v1.9.0), ELF sha256
@@ -53,13 +55,13 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog Require Import RcModel RcLib Rc
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT ShadowRwOn.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import RcAsanRT RcAsanFP RcAsanFPLib
   asan_stack_malloc_c asan_memset_c asan_memcpy_c build_dt1_single_c reac_box_model_block_c
-  reac_box_model_block_base reac_box_model_block_epi reac_box_model_block_binv reac_box_model_block_binv2.
+  reac_box_model_block_base reac_box_model_block_epi.
 (* the shared footprint vocabulary and the shared _F callee contracts (a Theorem Labs lane), and the footprint twins of the
    files this one's original requires *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import RngBytes.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import ImgBounds asan_memset_cF asan_memcpy_cF
-  rng_asan sh_word_on asan_memset_c_on asan_memset_cF_on asan_memcpy_c_on asan_memcpy_cF_on reac_box_model_block_c_on
-  reac_box_model_block_cF reac_box_model_block_baseF reac_box_model_block_epiF reac_box_model_block_binvF.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Prog.ImgBounds A.Prog.asan_memset_cF A.Prog.asan_memcpy_cF
+  A.Prog.rng_asan A.Prog.sh_word_on A.Prog.asan_memset_c_on A.Prog.asan_memset_cF_on A.Prog.asan_memcpy_c_on A.Prog.asan_memcpy_cF_on A.Prog.reac_box_model_block_c_on
+  A.Prog.reac_box_model_block_cF A.Prog.reac_box_model_block_baseF A.Prog.reac_box_model_block_epiF A.Prog.reac_box_model_block_binvF.
 (* Last: StepF's step / store_done / if_false (evtF goals) shadow Step's and Tac's (evt goals). *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import ExecF StepF.
 Import ListNotations.
@@ -67,8 +69,6 @@ Open Scope Z_scope.
 
 Module B := reac_box_model_block_base.
 Module BEPI := reac_box_model_block_epi.
-Module BINV := reac_box_model_block_binv.
-Module BINV2 := reac_box_model_block_binv2.
 Module BEPIF := reac_box_model_block_epiF.
 Module BASEF := reac_box_model_block_baseF.
 Module BINVF := reac_box_model_block_binvF.
@@ -350,7 +350,6 @@ Section MainF.
     assert (Rspc : 0 <= spc < 2 ^ 64) by (clear -HSPC HAlo HAhi Rsp HHM'; lia).
     pose proof (rs_rw_sub rsegs mc o 32 X kk nn HO32 Hkn) as HSub.
     destruct (stk_split rsegs mc (bv_unsigned sp - 4272) spc (bv_unsigned sp) JST ltac:(lia)) as [STlo _].
-    unfold BINV.RB.
     eapply evtF_cut.
     { eapply HMSF with (lo := bv_unsigned sp - 4272) (junk := firstn nn (skipn kk X));
         unfold ASAN_MEMSET_K; rewrite ?E0, ?E1, ?E2, ?Nat2Z.id, ?(unsigned_lit spc) by exact Rspc.
@@ -480,7 +479,6 @@ Section MainF.
     assert (Rspc : 0 <= spc < 2 ^ 64) by (clear -CF1 CF3 HHM' Rsp; lia).
     pose proof (rs_rw_sub rsegs mc o 32 X kk nn HO32 Hkn) as HSub.
     destruct (stk_split rsegs mc (bv_unsigned sp - 4272) spc (bv_unsigned sp) JST ltac:(lia)) as [STlo _].
-    unfold BINV.RB.
     eapply evtF_cut.
     { eapply HMCF with (lo := bv_unsigned sp - 4272) (junk := firstn nn (skipn kk X)) (src := src);
         unfold ASAN_MEMCPY_K; rewrite ?E0, ?E1, ?E2, ?Nat2Z.id, ?(unsigned_lit spc) by exact Rspc.
@@ -608,7 +606,6 @@ Section MainF.
     assert (Rspc : 0 <= spc < 2 ^ 64) by (clear -CF1 CF3 HHM' Rsp; lia).
     pose proof (rs_rw_sub rsegs mc A 56 J dd nn HL Hdn) as HSub.
     destruct (stk_split rsegs mc (bv_unsigned sp - 4272) spc (bv_unsigned sp) JST ltac:(lia)) as [STlo _].
-    unfold BINV.RB.
     eapply evtF_cut.
     { eapply HMSF with (lo := bv_unsigned sp - 4272) (junk := firstn nn (skipn dd J));
         unfold ASAN_MEMSET_K; rewrite ?E0, ?E1, ?E2, ?Nat2Z.id, ?(unsigned_lit spc) by exact Rspc.
@@ -733,7 +730,6 @@ Section MainF.
     destruct (stk_split rsegs mc (bv_unsigned sp - 4272) spc (bv_unsigned sp) JST ltac:(lia)) as [STlo _].
     destruct (stk_split rsegs mc (bv_unsigned sp - 4272) (spc - 2272) spc STlo ltac:(clear -CF1 CF3; lia))
       as [_ STbd].
-    unfold BINV.RB.
     eapply evtF_cut.
     { eapply HBDF with (ob := zeros 32) (D := D); unfold BUILD_DT1_SINGLE_K;
         rewrite ?E0, ?E1, ?E2, ?E3, ?Nat2Z.id, ?(unsigned_lit spc) by exact Rspc.

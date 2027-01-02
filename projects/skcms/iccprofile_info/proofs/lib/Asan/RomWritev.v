@@ -14,7 +14,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import Prelude.
-From OSSVerify.Proofs.skcms.iccprofile_info.lib.Asan Require Import CatSim FileSim RomBase.
+From OSSVerify.Proofs.skcms.iccprofile_info.lib Require Import Asan.CatSim Asan.FileSim Info.RomBase.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 

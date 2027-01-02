@@ -615,7 +615,7 @@ class F0m:
                 name = sym[0][2] if sym else '?'
                 dsize = desc[0][1] if desc else None
                 out.append(Slot(ln, 2 * k, lo, 'hex', 'TFIB_PROG_STATIC', 'prog-lo',
-                                lambda x, name=name: (any(y[2] == name for y in im.sym_exact(x)), 'PROG-STATIC',
+                                lambda x, name=name, lo=lo: (any(y[2] == name for y in im.sym_exact(x)), 'PROG-STATIC',
                                                       f'twin symbol {name} starts at {h(lo)}', lo)))
                 out.append(Slot(ln, 2 * k + 1, n, 'dec', 'TFIB_PROG_STATIC', 'prog-sz',
                                 lambda x, dsize=dsize, name=name: (x == dsize, 'PROG-STATIC',

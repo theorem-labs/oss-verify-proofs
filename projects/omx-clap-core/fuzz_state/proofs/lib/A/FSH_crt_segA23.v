@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/YE05.v, with its module paths changed; 2671 of its 2756 lines of code are new or changed and 333 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSH_crt_segA.v; 2111 of its 2334 lines of code are new or changed and 2533 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: a member of a short list is found by steps along the list, not by intuition or
+   tauto. *)
 (* check_round_trip (fs.asan 0x81a9c, 667 insns), build A, lane A23: the two straight-line pieces between the walk's
    two loops -
      segment 6  0x81f58 -> 0x81fb8 (the seg-5 loop exits at 0x81f58, the join with the l = 0 bypass): the NUL store
@@ -1814,9 +1816,11 @@ assert (HBO : WriterSpec.bytes_ok (c_bs cx)).
 assert (HNZ : ~ In 0 (WriterSpec.b64_enc (c_bs cx))) by exact (crt_enc_nz (c_bs cx) HBO).
 assert (HinX : In (c_text cx - HEAD, FSH_Fn_writer.enc_size (Z.of_nat (length (c_bs cx))) + HEAD)
   (ablocks B ly3 S3))
-  by (apply (Permutation_in _ (Permutation_sym KP)); apply in_or_app; right; cbn [In]; tauto).
+  by (apply (Permutation_in _ (Permutation_sym KP)); apply in_or_app; right; cbn; repeat
+  (first [left; reflexivity | right])).
 assert (HinW : In (c_want cx, (Z.of_nat (length (c_bs cx)) + 2) / 3 * 4 + 1) (ablocks B ly3 S3))
-  by (apply (Permutation_in _ (Permutation_sym KP)); apply in_or_app; right; cbn [In]; tauto).
+  by (apply (Permutation_in _ (Permutation_sym KP)); apply in_or_app; right; cbn; repeat
+  (first [left; reflexivity | right])).
 assert (HCT : cstr_ok tfibsegs W3 memT (c_text cx) (WriterSpec.b64_enc (c_bs cx))).
 { apply (crt_cstr_of_rblock B ly3 S3 U3 W3 memT mdT (c_text cx) (WriterSpec.b64_enc (c_bs cx))
     (FSH_Fn_writer.enc_size (Z.of_nat (length (c_bs cx)))) HARU KH HinX (proj1 (proj2 K7)));
@@ -1997,9 +2001,11 @@ assert (HNZ : ~ In 0 (WriterSpec.b64_enc (c_bs cx)))
 pose proof (a23_strip_len0 (HState.zs (c_tb cx))) as SL. rewrite a23_zs_len0 in SL.
 assert (HinX : In (c_text cx - HEAD, FSH_Fn_writer.enc_size (Z.of_nat (length (c_bs cx))) + HEAD)
   (ablocks B ly3 S3))
-  by (apply (Permutation_in _ (Permutation_sym KP)); apply in_or_app; right; cbn [In]; tauto).
+  by (apply (Permutation_in _ (Permutation_sym KP)); apply in_or_app; right; cbn; repeat
+  (first [left; reflexivity | right])).
 assert (HinS : In (same, Z.of_nat (length (c_tb cx)) + 1) (ablocks B ly3 S3))
-  by (apply (Permutation_in _ (Permutation_sym KP)); apply in_or_app; right; cbn [In]; tauto).
+  by (apply (Permutation_in _ (Permutation_sym KP)); apply in_or_app; right; cbn; repeat
+  (first [left; reflexivity | right])).
 assert (HCT : cstr_ok tfibsegs W3 memT (c_text cx) (WriterSpec.b64_enc (c_bs cx))).
 { apply (crt_cstr_of_rblock B ly3 S3 U3 W3 memT mdT (c_text cx) (WriterSpec.b64_enc (c_bs cx))
     (FSH_Fn_writer.enc_size (Z.of_nat (length (c_bs cx)))) HARU KH HinX (proj1 (proj2 K7)));
@@ -2261,7 +2267,8 @@ split.
     (same + Z.of_nat (length (B64Canon.b64_strip (HState.zs (c_tb cx))))) 0 1).
   + apply (a23_block_addr_noU B ly3 S3 U3 W3 (ms_mem ms3) md3 same (Z.of_nat (length (c_tb cx)) + 1)
       (same + Z.of_nat (length (B64Canon.b64_strip (HState.zs (c_tb cx))))) 1
-      HARU KH ltac:(apply (Permutation_in _ (Permutation_sym KP)); apply in_or_app; right; cbn [In]; tauto)
+      HARU KH ltac:(apply (Permutation_in _ (Permutation_sym KP)); apply in_or_app; right; cbn; repeat
+      (first [left; reflexivity | right]))
       ltac:(lia) ltac:(lia)
       ltac:(unfold req_size; destruct (Z.eqb_spec (Z.of_nat (length (c_tb cx)) + 1) 0); lia)).
     intros q Hq.
@@ -2390,7 +2397,8 @@ pose proof (a23_strip_len0 (HState.zs (c_tb cx))) as SL. rewrite a23_zs_len0 in 
 pose proof (Nat2Z.is_nonneg (length (B64Canon.b64_strip (HState.zs (c_tb cx))))) as SL0.
 (* the frame is apart from `same`'s block *)
 assert (HinS : In (same, Z.of_nat (length (c_tb cx)) + 1) (ablocks B ly3 S3))
-  by (apply (Permutation_in _ (Permutation_sym KP)); apply in_or_app; right; cbn [In]; tauto).
+  by (apply (Permutation_in _ (Permutation_sym KP)); apply in_or_app; right; cbn; repeat
+  (first [left; reflexivity | right])).
 assert (HFS : crt_F cx + 512 <= same \/ same + Z.of_nat (length (c_tb cx)) + 1 <= crt_F cx).
 { pose proof (sep_block_frame tfibsegs B (AR_laws_ok tfibsegs B) ly3 S3 W3 _ md3 same _ 3 (c_pos cx)
     (ARU_AR tfibsegs B ly3 S3 U3 W3 (ms_mem ms3) md3 HARU) HinS Hin3) as Hd.

@@ -1,33 +1,40 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: files of asan_halts_any_exit are loaded in place of their namesakes in
+   plain_halts_any_exit and ubsan_halts_any_exit; the lemma rraw_malloc_bridge, which no proof uses, is taken out;
+   comments are brought up to date. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge SysStep SFModel ITree Nodes Decode Arr.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.World Require Import Tgt_example_small_fuzzer_ubsan.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Malloc Require Export MallocTree.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require Import Tac Image ZBridge SysStep
+  SFModel ITree Nodes Decode Arr.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.World Require Import
+  Tgt_example_small_fuzzer_ubsan.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Malloc Require Export MallocTree.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.MallocU Require Export RMallocRep.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import STree Malloc MallocCtrl Monad Prog.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import STree Malloc.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import MallocCtrl.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import Monad Prog.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.
 
 
 
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Ceiling.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.P Require Import Rnd.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Malloc Require Import CeilWin.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require Import Ceiling.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.P Require Import Rnd.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Malloc Require Import CeilWin.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac std_lia__ := lia.
 Local Ltac lia := first [std_lia__ | try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *; std_lia__].
 Local Ltac std_nia__ := nia.
 Local Ltac nia := first [std_nia__ | try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *; std_nia__].
-Local Ltac OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.ZBridge.flia ::= first [ assumption | OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.ZBridge.slim; lia | lia ].
-Local Ltac OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.ZBridge.mlia ::= Z.div_mod_to_equations; lia.
-Local Ltac OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.Step.slia ::= first [ exact I | lia | split; [lia|exact I] ].
+Local Ltac OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.ZBridge.flia ::= first [ assumption | OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.ZBridge.slim; lia | lia ].
+Local Ltac OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.ZBridge.mlia ::= Z.div_mod_to_equations; lia.
+Local Ltac OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.Step.slia ::= first [ exact I | lia | split; [lia|exact I] ].
 Section WithCeiling0. Context {CE__ : Ceiling} {RN__ : RunRnd}.
 Definition rimplT {R} (o : mem) (t : Malloc.M R) (s : PState)
            (Q : R -> PState -> machine_state -> Prop) (ms : machine_state) : Prop :=
@@ -269,9 +276,9 @@ Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
          intros [[o1 r] s2] ms2; cbn; intros [HQ HL]; split; [exact HQ| apply (leaf_of_vis o _ k z); [exact I| exact HL]].
 Qed.
 
-(* the auxv [StackLayout.auxv_entries] lays at
-   727298f3, as mallocng's [__malloc_init] scan sees it: the keys are literal, the values other than AT_RANDOM's
-   are [vs], and the CONFIG_RSEQ pair is there when [r] (the launch's [la_rseq]) says so. *)
+(* the auxv that [StackLayout.auxv_entries] lays, as mallocng's [__malloc_init] scan sees it: the keys are literal,
+   the values other than AT_RANDOM's are [vs], and the CONFIG_RSEQ pair is there when [r] (the launch's [la_rseq])
+   says so. *)
 Definition rauxv_list (vs : list Z) (r : bool) (rnd : Z) : list word :=
   map wz ([33; nth 0 vs 0; 40; nth 1 vs 0; 41; nth 2 vs 0; 42; nth 3 vs 0; 43; nth 4 vs 0;
            44; nth 5 vs 0; 45; nth 6 vs 0; 46; nth 7 vs 0; 47; nth 8 vs 0; 51; nth 9 vs 0;
@@ -280,37 +287,6 @@ Definition rauxv_list (vs : list Z) (r : bool) (rnd : Z) : list word :=
            12; nth 20 vs 0; 13; nth 21 vs 0; 14; nth 22 vs 0; 23; nth 23 vs 0; 25; rnd;
            31; nth 24 vs 0]
           ++ (if r then [27; 28; 28; 32] else []) ++ [0; 0]).
-
-Lemma rraw_malloc_bridge : forall st s n (o : mem) Q1 Q ms,
-  strip st = ps_m s ->
-  rimplT o (malloc st n) s Q1 ms ->
-  (forall st' (p : optr) s' ms' (r : option bptr),
-     Q1 (st', p) s' ms' -> ptr_rel p r ->
-     (forall b, r = Some b -> snd b = fresh_off (strip st') (fst b) n) ->
-     Q r (set_m (strip st') s') ms') ->
-  implM usegs (raw_malloc n) s Q ms.
-Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
-  intros st s n o Q1 Q ms Hst H HQ. unfold raw_malloc.
-  eapply (implM_bind usegs _ _ _ (fun a s1 ms1 => a = s /\ s1 = s /\ ms1 = ms)).
-  { apply implM_get. apply evt_done. repeat split; reflexivity. }
-  intros s0 s1 ms1 (-> & -> & ->). cbv beta.
-  eapply (implM_bind usegs _ _ _ (fun r s' ms' => exists st' p, Q1 (st', p) s' ms' /\ MREL (o, (st', p)) r)).
-  { rewrite <- Hst. eapply (rimplT_strel MREL o (malloc st n) (cmalloc (strip st) n) s Q1).
-    - unfold mrun. apply malloc_control. apply pans_mem_range.
-    - exact H.
-    - intros o1 [st' p] [cs c] s' ms' HR H1. exists st', p. split; [exact H1|].
-      unfold MREL in *. cbn in *. exact HR. }
-  intros [cs c] s' ms' (st' & p & H1 & HR). cbv beta iota.
-  eapply (implM_bind usegs _ _ _ (fun _ s2 ms2 => s2 = set_m cs s' /\ ms2 = ms')).
-  { apply implM_upd. apply evt_done. split; reflexivity. }
-  intros [] s2 ms2 [-> ->]. apply implM_ret. apply evt_done.
-  unfold MREL in HR. cbn in HR. destruct HR as [Hs Hp]. subst cs.
-  eapply HQ; [exact H1| |].
-  - destruct p as [pf|], c as [c|]; cbn in Hp |- *; try exact Hp.
-  - intros b Hb. destruct c as [c|]; [|discriminate]. inversion Hb; subst. reflexivity.
-Qed.
-
-
 
 Definition rauxv_ok (m : mem) (B : Z) : Prop :=
   exists av (vs : list Z) (r : bool) rnd,

@@ -1,5 +1,5 @@
 (* copied by path from a working branch, unchanged *)
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz Require BvWfKernel.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require B.Bz.BvWfKernel.
 (* [comment removed for export] *)
 From LinuxProcessSemantics.LinuxProcessSem Require Import MemImageType.
 From OSSVerify.omx_clap_core.fuzz_state.images Require Import Asan AsanUbsan.

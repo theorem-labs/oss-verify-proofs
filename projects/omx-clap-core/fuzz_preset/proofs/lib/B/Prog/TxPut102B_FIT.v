@@ -1,10 +1,12 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/ExsB_Sym.v, with its module paths and module names changed; 866 of its 927 lines of code are new or changed and 312 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia get only the facts that they need. *)
 (* fuzz_preset lib/B, the #102 re-walk of tx_put on image B' (asan-ubsan pin d663f82d7f488d30): segment S_FIT of
    lib/B/Prog/TxPut102B_Base.v (tp_seg_FIT): from the rejoin TP_PC_FIT (B' 0x852d0, +256) to the epilogue TP_PC_END
    (B' 0x85360, +400).
-   rule 24: proves function tx_put (reuse search: the internal file REWALK-102-PLAN.md section T3)
+   rule 24: proves function tx_put (reuse search: the internal working note, not in this delivery, section T3)
    *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
@@ -41,6 +43,8 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the symbolic state at TP_PC_FIT ----
    atoms: 8 = t (s0), 9 = n (s1), 18 = s (s2), 22 = the shadow offset (s6), 32 = b1, 33 = len0.
    Registers: s3 = t + 8, s10 = t >> 3 and s7 = shadow (t + 8) are rebuilt as the engine's own forms, so the token
@@ -165,7 +169,7 @@ split.
     rewrite E8, E9, E22, E32, E33.
     rewrite !unsigned_lit_small by (unfold SHADOW_OFF; lia).
     change (2 ^ 3) with 8. rewrite !Z.pow_0_r, !Z.mod_1_r.
-    repeat match goal with |- _ /\ _ => split end; try exact I; unfold SHADOW_OFF in *; lia.
+    repeat match goal with |- _ /\ _ => split end; try exact I; unfold SHADOW_OFF in *; (clear - Ht Hta Hn Hb1 Hl; lia).
 - unfold sh_ok, fit_SH. apply Forall_cons; [|apply Forall_nil].
   apply (shent_ok_of_range segs (w_H W) mem E fit_Bx 8%nat t 16 t 0 16 Hra).
   + unfold fit_Bx. rewrite U_SOff, E22, Z.add_0_r, unsigned_lit_small by (unfold SHADOW_OFF; lia).
@@ -788,10 +792,12 @@ pose proof (st_ok_pi_add_region _ _ _ fit_nul HS6 eq_refl HRO56 HDJ56) as HS7. c
 assert (SHOK7 : sh_ok segs fit_Bx fit_SH2 E6 (mrestrict (w_H W3) (ms_mem ms4))).
 { unfold sh_ok, fit_SH2. apply Forall_cons; [|apply Forall_cons; [|apply Forall_nil]].
   - apply (shent_ok_of_range segs (w_H W3) (ms_mem ms4) E6 fit_Bx 8%nat (tp_t D) 16 (tp_t D) 0 16);
-    [ apply (fit_ra_stack ly3 S3 Hp3 W3 (ms_mem ms4) _ (tp_t D) 16 (proj1 HJ)); rewrite ?Elo, ?Ehi; lia
+    [ apply (fit_ra_stack ly3 S3 Hp3 W3 (ms_mem ms4) _ (tp_t D) 16 (proj1 HJ)); rewrite ?Elo, ?Ehi;
+    (clear - Hslo Ht1 FTP Htop2 Hdtop Ht2; lia)
     | exact UBX6
-    | rewrite U_SOff, Ut6, Z.add_0_r; apply zcanon_id; unfold M64; lia | lia | lia
-    | intros x Hx; unfold SHADOW_OFF; lia].
+    | rewrite U_SOff, Ut6, Z.add_0_r; apply zcanon_id; unfold M64; (clear - Ht47 Ht46; lia) | (clear; lia) |
+    (clear; lia)
+    | intros x Hx; unfold SHADOW_OFF; (clear - Ht46 Hx; lia)].
   - apply (shent_ok_of_range segs (w_H W3) (ms_mem ms4) E6 fit_Bx 56%nat b1 cap1
       (b1 + tp_len0 D + tp_n D) 0 1);
     [ | exact UBX6 | exact U56 | lia | lia
@@ -801,10 +807,11 @@ assert (SHOK7 : sh_ok segs fit_Bx fit_SH2 E6 (mrestrict (w_H W3) (ms_mem ms4))).
       [pose proof (tpk_shadow_lo x ltac:(lia)); lia | pose proof (tpk_shadow_lo x ltac:(lia)); lia] |].
     apply (tpk_ra_keep (aview segs (w_H W3) (ms_mem ms2)));
     [ intros x Hx; apply Hfr5;
-      [ pose proof (tpk_shadow_lo x ltac:(lia)); lia
-      | pose proof (fit_sh_off b1 cap1 x (b1 + tp_len0 D) (b1 + tp_len0 D + tp_n D) Hbamr ltac:(lia)
-          ltac:(lia) ltac:(lia)); lia
-      | pose proof (tpk_shadow_lo x ltac:(lia)); rewrite ?V2, ?HSP; lia ] |].
+      [ pose proof (tpk_shadow_lo x ltac:((clear - C1 Hb4096 Hbceil Hx; lia))); (clear - C1 H; lia)
+      | pose proof (fit_sh_off b1 cap1 x (b1 + tp_len0 D) (b1 + tp_len0 D + tp_n D) Hbamr ltac:((clear - Rl; lia))
+          ltac:((clear - HNEED; lia)) ltac:((clear - C1 Hb4096 Hbceil Hx; lia))); (clear - H; lia)
+      | pose proof (tpk_shadow_lo x ltac:((clear - C1 Hb4096 Hbceil Hx; lia))); rewrite ?V2, ?HSP;
+      (clear - Hceil Hslo FTP HES H; lia) ] |].
     apply (tpk_ra_keep (aview segs (w_H W3) mem3));
     [ intros x Hx; apply KV2;
       [pose proof (tpk_shadow_lo x ltac:(lia)); lia | pose proof (tpk_shadow_lo x ltac:(lia)); lia]
@@ -872,7 +879,9 @@ assert (KHEAD : forall a j, In (a, j) (tp_Lam D) -> forall i, 0 <= i < 8 ->
   { apply (sep_blocks_x segs B ARX LAWS ly3 S3 Hp3 W3 mem3 md3); [exact HARJ | exact Hab | exact Hblk|].
     intros Heq. injection Heq as Eb Ec. apply (Hbnl a j Hin). lia. }
   unfold zdisjoint in Hdj. cbn [fst snd] in Hdj. rewrite Hrq1 in Hdj.
-  apply KVE; [lia | lia | lia | lia | lia]. }
+  apply KVE; [(clear - C1 Hi Hj0 HW8 H4096 Hce Hrq; lia) | (clear - Hceil Hslo Ht1 FTP Hi Hj0 HW8 Hce Hrq; lia) |
+  (clear - HNEED Hltxt Hi Hj0 HW8 Hrq Hdj; lia) | (clear - Hceil Hslo FTP HES Hi Hj0 HW8 Hce Hrq; lia) |
+  (clear - HNEED HSLEN Hltxt Hi Hj0 HW8 Hrq Hdj; lia)]. }
 assert (KROD : arodata_okP segs pa_relro_lo pa_relro_hi B (aview segs (w_H W3) (ms_mem msE))).
 { intros a Ha Ho He.
   assert (Hi : in_img segs a)
@@ -901,9 +910,9 @@ destruct HRN as (_ & _ & _ & HRNc). destruct HRR as (_ & _ & _ & HRRc).
 pose proof (fit_val_mem_chunk1z _ _ _ (Forall_inv HRNc)) as VNUL.
 pose proof (fit_val_mem_chunk8 _ _ _ 8 _ (Forall_inv HRRc)) as VLEN.
 pose proof (fit_val_mem_chunk8 _ _ _ 0 _ (Forall_inv (Forall_inv_tail HRRc))) as VB1.
-rewrite !ew_ewset_other in VNUL, VLEN, VB1 by lia.
+rewrite !ew_ewset_other in VNUL, VLEN, VB1 by (clear; lia).
 rewrite X56, unsigned_lit_small in VNUL by lia. rewrite Ut6 in VLEN, VB1.
-rewrite U_SAlu, !U_SOff, !ew_ewset_other, !OLD6, !OLD5 in VLEN by lia.
+rewrite U_SAlu, !U_SOff, !ew_ewset_other, !OLD6, !OLD5 in VLEN by (clear; lia).
 rewrite <- !U_SOff in VLEN. rewrite UN, UL0 in VLEN. cbn [zalu_raw] in VLEN.
 rewrite zcanon_id in VLEN by (unfold M64; lia).
 replace (tp_n D + tp_len0 D) with (tp_len0 D + tp_n D) in VLEN by lia.
@@ -914,18 +923,24 @@ assert (HRECE : prhtx_rec W3 (ms_mem msE) (tp_t D) b1 (tp_len0 D + tp_n D) cap1 
 { split; [lia|]. split; [lia|]. split; [lia|]. split; [left; reflexivity|].
   split; [exact VB1|]. split; [exact VLEN|]. split.
   - apply (prh_val_mem_keep _ _ _ _ _ Mc). intros j Hj. apply prh_mbyte_of_aview.
-    apply KVE; [lia | lia | lia | lia | lia].
+    apply KVE; [(clear - Ht46 Ht32 Hj; lia) | (clear; lia) | (clear - HNEED Hceil Hslo Ht1 Hbceil FTP; lia) |
+    (clear - Ht1; lia) | (clear - HNEED Hceil Hslo Ht1 Hbceil FTP; lia)].
   - apply (prh_val_mem_keep _ _ _ _ _ Mf). intros j Hj. apply prh_mbyte_of_aview.
-    apply KVE; [lia | lia | lia | lia | lia]. }
+    apply KVE; [(clear - Ht46 Ht32 Hj; lia) | (clear; lia) | (clear - HNEED Hceil Hslo Ht1 Hbceil FTP; lia) |
+    (clear - Ht1; lia) | (clear - HNEED Hceil Hslo Ht1 Hbceil FTP; lia)]. }
 (* ---- the buffer's bytes at the end ---- *)
 assert (HBYE : bytes_at W3 (ms_mem msE) b1 ((tp_txt D ++ tp_src D) ++ [0])).
 { unfold bytes_at. apply garr8_app. split.
   - apply garr8_app. split.
     + apply (fit_garr8_move W3 W3 mem3 (ms_mem msE) b1 b1 (tp_txt D) HTXT).
-      intros j Hj. apply KVE; [lia | lia | lia | lia | lia].
+      intros j Hj. apply KVE; [(clear - HNEED HSLEN C1 Hb4096 Hbceil Hltxt Hj; lia) |
+      (clear - HNEED HSLEN Hceil Hslo Ht1 Hbceil Hltxt FTP Hj; lia) | (clear - Hltxt Hj; lia) |
+      (clear - HNEED HSLEN Hceil Hslo Hbceil Hltxt FTP HES Hj; lia) | (clear - HSLEN Hltxt Hj; lia)].
     + rewrite Hltxt.
       apply (fit_garr8_move W3 W3 (ms_mem ms2) (ms_mem msE) (tp_s D) (b1 + tp_len0 D) (tp_src D) Hsby2).
-      intros j Hj. rewrite (KVC (b1 + tp_len0 D + Z.of_nat j) ltac:(lia) ltac:(lia) ltac:(lia)).
+      intros j Hj. rewrite (KVC (b1 + tp_len0 D + Z.of_nat j)
+      ltac:((clear - HNEED HSLEN C1 Hb4096 Hbceil Hltxt Hj; lia))
+      ltac:((clear - HNEED HSLEN Hceil Hslo Ht1 Hbceil FTP Hj; lia)) ltac:((clear - HSLEN Hj; lia))).
       exact (Hcopy (Z.of_nat j) ltac:(lia)).
   - rewrite length_app, Nat2Z.inj_add, Hltxt, HSLEN.
     intros j Hj. cbn [length] in Hj. assert (j = 0%nat) by lia. subst j.
@@ -939,13 +954,16 @@ assert (HRAE : range_addressable (aview segs (w_H W3) (ms_mem msE)) SHADOW_OFF b
 { apply (tpk_ra_keep (aview segs (w_H W3) mem3)); [|exact Hbra].
   intros x Hx. pose proof (tpk_shadow_lo x ltac:(lia)) as Hsx.
   pose proof (fit_sh_off b1 cap1 x b1 (b1 + cap1) Hbamr ltac:(lia) ltac:(lia) ltac:(lia)).
-  apply KVE; [lia | lia | lia | lia | lia]. }
+  apply KVE; [(clear - C1 Hsx; lia) | (clear - Hceil Hslo Ht1 FTP Hsx; lia) | (clear - HNEED Hltxt H; lia) |
+  (clear - Hceil Hslo FTP HES Hsx; lia) | (clear - HNEED HSLEN Hltxt H; lia)]. }
 assert (HHUE : shadow_hull_vis (aview segs (w_H W3) (ms_mem msE)) b1 cap1).
 { apply (tpk_hull_keep (aview segs (w_H W3) mem3)); [|exact Hbhull].
   intros sx Hsx. pose proof (tpk_hull_lo b1 cap1 sx ltac:(lia) ltac:(lia) ltac:(lia) Hsx) as Hlo.
-  pose proof (fit_hull_off b1 cap1 b1 cap1 sx b1 (b1 + cap1) Hbamr ltac:(lia) ltac:(lia) ltac:(lia)
-    ltac:(lia) ltac:(lia) Hsx).
-  apply KVE; [lia | lia | lia | lia | lia]. }
+  pose proof (fit_hull_off b1 cap1 b1 cap1 sx b1 (b1 + cap1) Hbamr ltac:((clear; lia)) ltac:((clear; lia))
+  ltac:((clear - Rb; lia))
+    ltac:((clear - Hcap1; lia)) ltac:((clear - C1 Hbceil; lia)) Hsx).
+  apply KVE; [(clear - C1 Hlo; lia) | (clear - Hceil Hslo Ht1 FTP Hlo; lia) | (clear - HNEED Hltxt H; lia) |
+  (clear - Hceil Hslo FTP HES Hlo; lia) | (clear - HNEED HSLEN Hltxt H; lia)]. }
 assert (HINVE : prhtx_inv B (tp_Lam D) ly3 S3 W3 (ms_mem msE) b1 (tp_len0 D + tp_n D) cap1
   (tp_txt D ++ tp_src D)).
 { split; [rewrite length_app, Nat2Z.inj_add, Hltxt, HSLEN; reflexivity|]. right.
@@ -958,8 +976,11 @@ assert (HPLE : prhtx_place ly3 S3 W3 (tp_regs D) (ms_mem msE) (tp_dw D) (tp_t D)
 assert (HSRCE : bytes_at W3 (ms_mem msE) (tp_s D) (tp_src D)).
 { apply (tpk_bytes_at_rng W3 W3 mem3 (ms_mem msE)); [|exact Hsby].
   intros a Ha. rewrite HSLEN in Ha.
-  apply KVE; [lia | pose proof (HDISJ a ltac:(lia)) as [Hx _]; lia |
-    pose proof (HSDJ a ltac:(lia)); lia | lia | pose proof (HSDJ a ltac:(lia)); lia]. }
+  apply KVE; [(clear - C1 Hs4096 Hsceil Ha; lia) | pose proof (HDISJ a ltac:((clear - Ha; lia))) as [Hx _];
+  (clear - Hx; lia) |
+    pose proof (HSDJ a ltac:((clear - Ha; lia))); (clear - HNEED Hltxt H; lia) |
+    (clear - Hceil Hslo Hsceil FTP HES Ha; lia) | pose proof (HSDJ a ltac:((clear - Ha; lia)));
+    (clear - HNEED Hltxt Ha H; lia)]. }
 assert (HLEDE : prh_ledger B ly3 S3 Hp3 W3 (ms_mem msE) (tp_Lam D) (tp_peak D) (tp_cnt D) (tp_fail D) (tp_ran D)
   (tp_most D) (tp_own D)).
 { apply (prh_ledger_kept_aview B ly3 S3 Hp3 W3 mem3 ly3 S3 Hp3 W3 (ms_mem msE)); [exact HLED3 | exact KPST | | |].
@@ -970,7 +991,9 @@ assert (HSAVE : tp_saved D W3 (ms_mem msE)).
 { assert (KSAV : forall a v, spZ (tp_regs D) - 104 <= a -> a + 8 <= spZ (tp_regs D) ->
     val_mem segs (mrestrict (w_H W3) mem3) a 8 v -> val_mem segs (mrestrict (w_H W3) (ms_mem msE)) a 8 v).
   { intros a v Ha1 Ha2 Hv. apply (prh_val_mem_keep _ _ _ _ _ Hv). intros j Hj. apply prh_mbyte_of_aview.
-    apply KVE; [lia | lia | lia | lia | lia]. }
+    apply KVE; [(clear - HSTKHI Hceil Hslo H47 C1 FTP Ha1 Ha2 Hj; lia) | (clear - Ht1 Ha2 Hj; lia) |
+    (clear - HNEED Hceil Hslo Hbceil FTP Ha1; lia) | (clear - Ha1; lia) |
+    (clear - HNEED Hceil Hslo Hbceil FTP Ha1; lia)]. }
   pose proof HSAV as (S1' & S2' & S3' & S4' & S5' & S6' & S7' & S8' & S9' & S10' & S11' & S12' & S13').
   repeat split; apply KSAV; solve [lia | assumption]. }
 (* ---- the END cut ---- *)

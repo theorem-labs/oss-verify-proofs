@@ -25,7 +25,7 @@
    - blk_off_imgP (W_kit.v) is re-derived as sm_blk_off_x from the image law alx_img (field 17, which gives
      W_kit_x's IMGC at this image, sm_imgc_x) and the client-image law; its size premise 0 <= n (W_kit_x's BLKN)
      is a premise of sm_blk_off_x / sm_blk_kept_x, which every caller has. So no IMGC / BLKN Section hypothesis.
-   - Route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record); a Theorem Labs lane's top_x at R): Section smxR proves the R twins lf_arm_close_xR /
+   - Route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record); a Theorem Labs lane's top_x at R): Section smxR proves the R twins lf_arm_close_xR /
      lf_arm_eintr_xR / lf_arm_sendmax_xR / lf_arm_default_xR, each exactly cut_x's Section wR hypothesis ARM_close_R /
      ARM_eintr_R / ARM_sendmax_R / ARM_default_R.  A twin's arguments are its strict theorem's, followed by
      R R_refl R_trans WLE_R (all three laws in every twin: top_x's one bullet shape).  The walks are written once,
@@ -640,7 +640,7 @@ Let BR := paj_branch (PI := PB_fr).
 Ltac wle_inst := first [ eassumption | intros ? ? H; exact H | intros ?; apply wle_refl
   | intros ? ? ? H1 H2; eapply wle_trans; [exact H1 | exact H2] ].
 
-(* ---------------------------------------------------------------- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0)
+(* ---------------------------------------------------------------- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0)
    The four arms at a world relation R that contains wle, as cut_x's Section wR states them (ARM_close_R ..
    ARM_default_R): the cut journal runs from the entry, so it is over R (ajournal_gx_xR .. R ..).  The arms call no
    allocator and move no world, so each walk is the strict walk over the R journal (the runs paj_run_x_xR /

@@ -29,7 +29,7 @@ Require Import
   OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.YE39
   OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.YE3a.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import FMcs0 FMstrcspn_front0.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt Require Import WrapRo WrapRoM.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.Rt.WrapRo AU.Rt.WrapRoM.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A Require PPgWrap.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require Import YM05.
 Import ListNotations.

@@ -132,7 +132,6 @@ all: first
 Qed.
 End i.
 
-Print Assumptions tx_value_A_inst.
 Set Printing Implicit.
 About tx_value_A_inst.
 Unset Printing Implicit.

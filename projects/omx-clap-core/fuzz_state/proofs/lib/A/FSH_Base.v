@@ -111,9 +111,9 @@ Definition G_COUNT : Z := 0x5da600.           (* g_count, .bss *)
 Definition FS_GOT_canary : Z := 0xa0378.
 Definition FS_canary : Z := 0x5faf70.
 (* the ASan shadow-offset cell: sym __asan_shadow_memory_dynamic_address 0xa7f38 (8 bytes) and the one .got word equal
-   to it, 0x9f6f0 (unstripped twin, pyelftools), in the relocated core's names (lib/A/AB1w.v:594, :605). FsShadowSyms is
-   the one named shadow-cell hypothesis of fs's runtime walks, text of a working branch
-   lib/A/FSstrlen.v:587-589. It is discharged by lib/A/ACeg.v's TfibLib (tl_got_shadow, tl_shadow_cell; A_GOT_shadow
+   to it, 0x9f6f0 (unstripped twin, pyelftools), in the relocated core's names (lib/A/AB1w.v:1495, :1506). FsShadowSyms
+   is the one named shadow-cell hypothesis of fs's runtime walks, text of a working branch
+   lib/A/FSstrlen.v:588-590. It is discharged by lib/A/ACeg.v's TfibLib (tl_got_shadow, tl_shadow_cell; A_GOT_shadow
    0x9f6f0, A_shadow_glob 0xa7f38) once lib/A/ACej.v builds. The two numerals are image A's, so it is here and not in
    FSH_Gen.v; lib/B/FSH_Base.v states B's. *)
 Definition FsShadowSyms (B : asyms) : Prop :=
@@ -149,7 +149,8 @@ Definition STRTOD_GLOBALS_TOP : Z := 0x5fd000.
    a callee needs) for the six, FRAME_f + the most a callee needs for the rest; so LLVMFuzzerTestOneInput's bound is at
    least 4096 + its frame (ENTRY). On the fallback path the six also write their real frame's STACK SHADOW (0xf1 / 0xf8 /
    0xf3 redzones, 0xf5 or 0 at exit), which AR's zero stack shadow (YG0n.v:187-190, 217) does not allow: the fallback is
-   live only if __asan_stack_malloc_* answers NULL, i.e. its class is full (YG00.v:569-578); FSH_Fn_FORM.md section 2. ---- *)
+   live only if __asan_stack_malloc_* answers NULL, i.e. its class is full (YG00.stack_malloc); FSH_Fn_FORM.md section
+   2. ---- *)
 Definition FRAME_LLVMF : Z := 96 + 31 + 64.                    (* X = 64, class-0 frame at 0x80f84 *)
 Definition FRAME_check_no_overread : Z := 160 + 31 + 128.      (* X = 128, class 1 at 0x81238 *)
 Definition FRAME_check_bounded_alloc : Z := 16.

@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from projects/libreac/fuzz_knock/proofs/lib/A/AD2a.v (donor image sha256 61768cf4739b), with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/AD2a.v of this library by derive_y.py: module names A.Axyz -> AU.Yxyz, addresses moved from libdiginet/fuzz_codec's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/AD2a.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput and its premises; the top-anchored stack strings; the CONFIG_RSEQ auxv layout; the channel-reader premise of fdchan; addresses relocated). *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: 5 line numbers in comments corrected. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.AU Require YImgTopU.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -30,11 +32,11 @@ Hypothesis HDIR : dir_arm_tfa B.
 Variables (sp brk mbase : word) (inp : ProcInput) (rnd : EntryDraw)
 (xw : nat -> word) (xd : nat -> list byte) (a0 p : list byte).
 (* The entry stack is TOP-anchored at 75d69e00: [YP08.z_strs] counts DOWN from
-   [bv_unsigned (ed_top rnd)], not up from [bv_unsigned sp] (YP08.v:200-203 against
-   YP08.v:494-505, where [zsp] and [ztop] are two different abbreviations and
-   [layout_facts]'s fourth and seventh conjuncts separate them, YP08.v:756-761).  So this
+   [bv_unsigned (ed_top rnd)], not up from [bv_unsigned sp] (YP08.v:202-205 against
+   YP08.v:506-507, where [zsp] and [ztop] are two different abbreviations and
+   [layout_facts]'s fourth and seventh conjuncts separate them, YP08.v:755-759).  So this
    section carries the entry draw, and with it the launch premises YP08's own section header
-   now takes (YP08.v:477-493).  Premise order and names copied from the ported donor
+   now takes (YP08.v:482-497).  Premise order and names copied from the ported donor
    YL0q Section b / YL0p.v:39-45: [Hsp Hargv Hva Hve Hvl Hlau Hvi], with
    [entry_stack_fits] DROPPED -- [entry_launch_ok_va] implies it
    ([entry_launch_ok_va_fits], 75d69e00 Run.v:3718-3722) and nothing here consumed it as a
@@ -78,7 +80,7 @@ Qed.
    :475-479; at f1006fe8:415-418 and :447-450 neither had one), because [State.read_cstr_aux]
    now tests [access_okb a 1] at every byte it steps.  For this file the string is argv[1].
    It is TOP-anchored now, so the bound comes from [YP08.z_argv_fits] against [SP_HI]
-   (0x800000000000 = 2^47 = TASK_SIZE = kHighMemEnd, YP08.v:311, YG0f.v:14, State.v:403) --
+   (0x800000000000 = 2^47 = TASK_SIZE = kHighMemEnd, YP08.v:307, YG0f.v:14, State.v:403) --
    NOT from [Hfit], which bounded the old sp-relative form.  Same derivation as YL0q:655-664.
    [eapply] rather than positional application so the argument list is settled by
    unification. *)
@@ -443,7 +445,7 @@ eapply (srz_openat_toolong_lazy tfibsegs (w_H W) (w_A W) regs _ mem (seg_rom tfi
 assert (Hlenf : length (firstn 4096 p) = 4096%nat) by (rewrite length_firstn; lia).
 apply (read_cstr_toolong_of_rdn tfibsegs mem _ (firstn 4096 p) Hlenf).
 + intros Hin. apply Hnul1. rewrite <- (firstn_skipn 4096 p). apply in_app_iff. left. exact Hin.
-+ (* 75d69e00's TASK_SIZE premise on [read_cstr_toolong_of_rdn] (YK0p.v:340); this branch
++ (* 75d69e00's TASK_SIZE premise on [read_cstr_toolong_of_rdn] (YK0p.v); this branch
      has [4096 <= length p], so [Hts] gives it. *)
 lia.
 + pose proof (rdn_firstn tfibsegs mem (length (p ++ [NUL])) _ (p ++ [NUL]) 4096 Hrd ltac:(rewrite length_app; cbn; lia)) as Hf.

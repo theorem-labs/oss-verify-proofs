@@ -3,19 +3,23 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: made from proofs/cgif/cgif_file_fuzzer/lib/YL0v.v, with its module paths, addresses and numbers changed; 9 of its 714 lines of code are new or changed and 9 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the string-tail block top; fpf_memchr's zeta-reduction of runs_main's lets and its argv spelling; the string scans over the runs ProcInput owns). *)
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YK0k and 11 other modules in place of removed files with the same code; Reusable.YK0h and 13 other modules in place of removed files that only loaded them; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder; other line numbers in 1 comment. *)
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import
-YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0k YK0n YP0n.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import
-YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0f YP04.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YO05 YO00.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0k YK0n
+  YP0n.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03
+  YP0f YP04.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require Import YO05 YO00.
 From OSSVerify.reac_repacer.fuzz_egress.images Require Import Ubsan.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YN3v YH00 YH01 YH03 YN3e YN35 YN3f YN3g YN34 YN3i YN3b.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YM05.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require Import YN3v YM05.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YH00 YH01 YH03 YN3e YN35 YN3f YN3g YN34
+  YN3i YN3b.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
@@ -629,9 +633,9 @@ apply (bytes_at_wbytes_out m (zsp + woff + Z.of_nat (length s)) bs) in HKb;
 replace d2 with (Z_to_bv 64 (zsp + woff + Z.of_nat (length s))) in * by (f_equal; evalE; lia);
 (* `bytes_at_app` must be NAMED. YN3e's Section e carries `Local Set Default Proof Using "All"`
    over (inp, mbase, sp, brk, rnd, Hsp, Hva, Hve, Hvl, Hlau), so YN3e.bytes_at_app discharges
-   with five leading explicit section parameters, and YN3e is Required AFTER YN3v (:17), so it
+   with five leading explicit section parameters, and YN3e is Required AFTER YN3v (:20), so it
    shadows the parameter-free YN3v.bytes_at_app this tactic's four `_`s were written against.
-   Measured at a farm round: HKb and the posed `bytes_at_wbytes_same` both have
+   Measured at a build-cluster round: HKb and the posed `bytes_at_wbytes_same` both have
    exactly the types bytes_at_app wants, and the application still fails. *)
 let HK' := fresh "HK'" in
 pose proof (YN3v.bytes_at_app _ _ _ _ HKb (bytes_at_wbytes_same m (zsp + woff + Z.of_nat (length s)) bs

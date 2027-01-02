@@ -2,6 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/CrcB.v, with its module paths and module names changed; 1535 of its 1608 lines of code are new or changed and 441 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one command that only wrote text is taken out. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -205,6 +208,8 @@ Hypothesis HRQ : RQ_crt t + cf_head < cf_malloc_max.
    caller's rp_os (fuzz_strdup's hull budget paid from the position, lib/A/PresetHullPay.v hull_budget_of_room_pos) *)
 Hypothesis HOS4 : (length rp_os <= 4)%nat.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ======================================================================================================== *)
 (* ---- THE SYMBOLIC STATE AT U (+0x1ec), the probe's (measured): the stack spill window of the
    realigned sp (base s1 = atom 9, sp1 + 0x48 .. + 0x60), the frame's own shadow (base s2 = atom 18, the 23 bytes the
@@ -587,7 +592,7 @@ cbv [YO0f.le_byte]. change (8 * Z.of_nat 1) with 8. change (8 * Z.of_nat 0) with
 unfold bv_wrap. change (bv_modulus 8) with 256. rewrite !Z.mod_small; lia.
 Qed.
 (* the hull is IMAGE B's, [IMG_LO_B, IMG_TOP_B), in the allocator lane's FuzzStrdupB form
-   (lib/B/Prog/FuzzStrdupB.v:131-135 sd_hull_img): never image A's
+   (lib/B/Prog/FuzzStrdupB.v:144-146 sd_hull_img): never image A's
    IMG_LO / IMG_TOP *)
 Lemma crt3U_hull_img : forall p nn s, 0 < nn -> IMG_LO_B + 64 <= p -> p + nn + 64 <= IMG_TOP_B ->
   shadow_addr p / 8 * 8 <= s < shadow_addr (p + nn - 1) / 8 * 8 + 8 ->
@@ -1772,5 +1777,3 @@ Qed.
 End g.
 End f.
 End t3s.
-
-Print Assumptions crt3_U.

@@ -56,11 +56,11 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.GXA Require
 AsanFacts G_printf_core_common G_printf_snfsink G_vfprintf_snf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.Reloc Require Import RStep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YB1v RT_IImgA FMgxa_bridge FMgxaSeamBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtPFShared.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require A.Rt.RtPFShared.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require FMgxaSeamCall FMgxaSeamGuard.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtPFPf.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require FMgxaSeamPf FMgxaSeamNormG.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtPFupoison.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require A.Rt.RtPFPf.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require A.FMgxaSeamPf A.FMgxaSeamNormG.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require A.Rt.RtPFupoison.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
@@ -89,10 +89,10 @@ Module AF := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.GXA.AsanFacts.
 Module GC := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.GXA.G_printf_core_common.G_printf_iface.
 Module GS := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.GXA.G_printf_snfsink.
 Module GV := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.GXA.G_vfprintf_snf.
-Module NG := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.FMgxaSeamNormG.
-Module SPF := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt.RtPFPf.
-Module SSH := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt.RtPFShared.
-Module GPF := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.FMgxaSeamPf.
+Module NG := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.FMgxaSeamNormG.
+Module SPF := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Rt.RtPFPf.
+Module SSH := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Rt.RtPFShared.
+Module GPF := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.FMgxaSeamPf.
 
 #[local] Existing Instance A_img.
 

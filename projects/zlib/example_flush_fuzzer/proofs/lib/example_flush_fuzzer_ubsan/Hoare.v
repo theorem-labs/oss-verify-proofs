@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK0s.v at , lines 6-8, 10-11, 15-27, 32-34, 43-50, 89-97, 193-214, comments removed. *)
+(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK0s.v at theorem-labs/oss-verify-proofs@c5665593c2d8, lines 6-8, 10-11, 15-27, 32-34, 43-50, 89-97, 193-214, comments removed. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import

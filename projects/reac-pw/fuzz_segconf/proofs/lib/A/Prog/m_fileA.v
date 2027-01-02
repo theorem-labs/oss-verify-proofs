@@ -13,13 +13,15 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/check_reply_s1.v, with its module paths, module names and numbers changed; 375 of its 436 lines of code are new or changed and 466 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Prog/m_file_s_entry_2.v, with its module paths and module names changed; 52 of its 83 lines of code are new or changed and 405 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the two Print Assumptions sentences are taken out, and two comments on them have
+   other words. *)
 (* m_file on fuzz_segconf.asan (image A, 0x85ebc, 4,496 bytes): its walk, the contract of lib/A/Prog/m_file_c.v at
    the entry BASE + AF_m_file and image A's pure parameters (lib/A/Prog/SegInstA.v), at the current FP state.
    The close of the G2 walk owner's m_file walk.
 
    No instruction is executed here. The walk is cut into the thirteen segments of lib/A/Prog/m_file_m.v
    (S_MF_ENTRY, EXIT, TAIL, FRONT, LONGP, HDRA, HDRB, KEYA, KROLE, KMOD, KIGNP, KKNOCKP, KDONE; the G2 walk owner's
-   cut guide MF-CUTS-A.md, sections 2-4), each proved in its own file:
+   cut guide working note, not in this delivery, sections 2-4), each proved in its own file:
      s_mf_entry   lib/A/Prog/m_file_s_entry.v
      s_mf_exit    lib/A/Prog/m_file_s_exit.v
      s_mf_tail    lib/A/Prog/m_file_s_tail.v
@@ -124,12 +126,10 @@ apply (m_file_contract_of_parts B).
 - exact (m_file_s_kknock.s_mf_kknockp B VOBJS SIGP SSP RELRO IEQ M_REFUSE).
 - exact (m_file_s_tail.s_mf_kdone B VOBJS).
 Qed.
-(* inside the Sections: the Section hypotheses as the theorem's assumptions *)
+(* inside the Sections: About names the Section hypotheses that the theorem uses *)
 About m_file_walk.
-Print Assumptions m_file_walk.
 End e.
 End f.
 End d.
-(* closed: the hypotheses are arguments; only the standard axioms remain *)
+(* closed: the hypotheses are arguments *)
 About m_file_walk.
-Print Assumptions m_file_walk.

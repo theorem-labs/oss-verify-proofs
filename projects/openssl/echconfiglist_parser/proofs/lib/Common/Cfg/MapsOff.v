@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the WF preservation proofs follow the new checks: brk grants and cuts as page ranges, munmap and mremap via maps_subtract, place_declined_b and linux_place_is on freely placed mmap, the mprotect vDSO/vvar gate, fixed-mmap overflow, new syscall arms and the vDSO arms of sstep_cfg). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/openssl/echconfiglist_parser/lib/Common/LimSim/LimSimWf.v; 337 of its 510 lines of code are new or changed and 292 lines of the source are left out; taken from projects/openssl/echconfiglist_parser/proofs/lib/Common/LimSim/LimSimWf.v, lines 5-24, 53-490 and 508, as in the LPS 727298f3 update. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* Theorem Labs, 2026-11 (LPS 727298f3): no entry of the mapping ledger [vm_maps] meets the window
    [vlo, vhi) ([maps_off]), kept by every system call the specification admits and by every step
    of the run relation, from a model where the window sits inside an entry of the launch's
@@ -447,7 +448,7 @@ Section MapsOff.
          autorewrite with arm_unfold in H.
     (* Each alternative is tried in the model's form ([NoaccessOwned.checked_table_preserves_na]):
        [eapply] on the conclusion, then [eassumption] against the arm's checker hypothesis.  The
-       earlier form, [exact (lemma .. H ..)] and [apply .. in H], never finished: a timed farm
+       earlier form, [exact (lemma .. H ..)] and [apply .. in H], never finished: a timed build-cluster
        build of it ran past 600 s on [exact (check_mmap_preserves_mo .. H VI Hmo)] tried against
        another arm's checker hypothesis, the elaborator converting one checker into the other. *)
     all: first

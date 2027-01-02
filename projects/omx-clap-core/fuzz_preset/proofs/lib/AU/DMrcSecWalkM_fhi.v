@@ -2,6 +2,11 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in two places the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same; slow calls of lia get only the facts that they need. *)
+(* Modified by Theorem Labs, 2026-12: settings of lia that change no proof removed; comments on settings of lia say why
+   the lemmas below keep section hypotheses. *)
 (* Theorem Labs, 2026-10-30 (lane B1, slice H4, row srrm-walk; integrator a Theorem Labs lane): the f_hi arm of the secondary
    recycle walk (DMrcSecWalk.segGD_f_hi: own = false, small = true, kLowMemEnd <= map) re-run on the materialized-page
    (M) engine (YA0pM: srr_run_shM / srr_run_to_shM / SRr_ret_atM), so the post also bounds the materialized pages
@@ -47,6 +52,8 @@ Variables (regs0 : bvmap 5 word) (mem0 : word -> option byte) (md0 : Model).
 Variables (map len idx n q qi ql lst j1 j2 j3 j4 j5 j6 vra vs0 vs1 vs2 : Z).
 Variables (own small : bool).
 Variable mat0 : list word.
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Let sp0 : Z := bv_unsigned (getr regs0 2).
 Let T : Z := ly_T ly.
 Let SB : Z := ly_space ly.
@@ -262,10 +269,10 @@ destruct Hlst as (X1 & X2 & X3). destruct Hdisj as [D1 D2].
 clear SEED Hpres Hmaph Hqi Hql Hlsth Htsd Hsh_pres Hjst Hjunk Hns Hmut Hq Hra Htp Hregs Hsaved Hsp_al.
 unfold SHEv in *.
 destruct r as [b lo hi wlo whi cs]. unfold mF_rdok in Hb. cbn [YP09.r_base YP09.r_lo YP09.r_hi] in Hb, Hr.
-apply Bool.orb_true_iff in Hb as [Hb|Hb]; [apply Z.leb_le in Hb; exfalso; lia|].
+apply Bool.orb_true_iff in Hb as [Hb|Hb]; [apply Z.leb_le in Hb; exfalso; (clear - Hr Hb; lia)|].
 destruct b as [k|]; cbn [base_val] in Hr.
 2: { apply andb_prop in Hb as [H1 H2]. apply Z.leb_le in H1. apply Z.leb_le in H2.
-split; [unfold DMrcSecMat.RDW; right; left; lia|].
+split; [unfold DMrcSecMat.RDW; right; left; (clear - Hr H1 H2; lia)|].
 split; [clear - Hr H1 H2; unfold TFIB_IMG_LO, TFIB_IMG_END in *; lia|].
 split; [left; clear - Hr H2 dSH1; unfold TFIB_IMG_END in *; lia|].
 intros _. clear - P1 Hr H1 H2. unfold zone3, zone3cases, TFIB_IMG_LO, TFIB_IMG_END, kLowShadowBeg, kHighMemBeg in *. lia. }
@@ -280,7 +287,7 @@ revert Hb. destruct (Nat.eqb_spec k 32) as [->|K32]; cbv beta iota; intros Hb.
 { apply andb_prop in Hb as [H1 H2]. apply Z.leb_le in H1. apply Z.leb_le in H2.
 rewrite (HE 32%nat ltac:(lia)), EqT in Hr. unfold w64 in Hr.
 rewrite unsigned_lit_small in Hr by (clear - L1 L2; numconst; lia).
-split; [unfold DMrcSecMat.RDW; right; right; left; unfold kThreadObjSize in *; lia|].
+split; [unfold DMrcSecMat.RDW; right; right; left; unfold kThreadObjSize in *; (clear - Hr H1 H2; lia)|].
 split; [clear - Hr H1 H2 L1 L2; numconst; lia|].
 split; [clear - Hr H1 H2 L1 dSH1 dSH2; unfold kThreadObjSize, zone3, zone3cases, TFIB_IMG_LO, TFIB_IMG_END, kLowShadowBeg, kHighMemBeg in *; lia|].
 intros _. clear - Hr H1 H2 D1. unfold kThreadObjSize in *. lia. }
@@ -288,7 +295,7 @@ revert Hb. destruct (Nat.eqb_spec k 33) as [->|K33]; cbv beta iota; intros Hb.
 { apply andb_prop in Hb as [H1 H2]. apply Z.leb_le in H1. apply Z.leb_le in H2.
 rewrite (HE 33%nat ltac:(lia)), EqC in Hr. unfold w64 in Hr.
 rewrite unsigned_lit_small in Hr by (clear - L4 L5; numconst; lia).
-split; [unfold DMrcSecMat.RDW; right; right; right; left; lia|].
+split; [unfold DMrcSecMat.RDW; right; right; right; left; (clear - Hr H1 H2; lia)|].
 split; [clear - Hr H1 H2 L4 L5; numconst; lia|].
 split; [clear - Hr H1 H2 L4 dSH1 dSH2; unfold zone3, zone3cases, TFIB_IMG_LO, TFIB_IMG_END, kLowShadowBeg, kHighMemBeg in *; lia|].
 intros _. clear - Hr H1 H2 D2. lia. }
@@ -296,7 +303,7 @@ revert Hb. destruct (Nat.eqb_spec k 34) as [->|K34]; cbv beta iota; intros Hb.
 { apply andb_prop in Hb as [Hb H2]. apply andb_prop in Hb as [Hn H1]. apply Z.leb_le in H1. apply Z.leb_le in H2.
 rewrite (HE 34%nat ltac:(lia)), EqMAP in Hr. unfold w64 in Hr.
 rewrite unsigned_lit_small in Hr by (clear - P1 P2 P4; numconst; lia).
-split; [unfold DMrcSecMat.RDW; right; right; right; right; right; left; lia|].
+split; [unfold DMrcSecMat.RDW; right; right; right; right; right; left; (clear - Hr P4 H1 H2; lia)|].
 split; [clear - Hr H1 H2 P1 P2 P4; numconst; lia|].
 split; [clear - Hr H1 H2 P1 P4 dSH1 dSH2; unfold zone3, zone3cases, TFIB_IMG_LO, TFIB_IMG_END, kLowShadowBeg, kHighMemBeg in *; lia|].
 intros NM. rewrite NM in Hn. discriminate Hn. }
@@ -320,7 +327,7 @@ revert Hb. destruct (Nat.eqb_spec k 41) as [->|K41]; cbv beta iota; intros Hb.
 { apply andb_prop in Hb as [H1 H2]. apply Z.leb_le in H1. apply Z.leb_le in H2.
 rewrite (HE 41%nat ltac:(lia)), EqLAST in Hr. unfold w64 in Hr.
 rewrite unsigned_lit_small in Hr by (clear - X1 X2; numconst; lia).
-split; [unfold DMrcSecMat.RDW; right; right; right; right; right; right; lia|].
+split; [unfold DMrcSecMat.RDW; right; right; right; right; right; right; (clear - Hr H1 H2; lia)|].
 split; [clear - Hr H1 H2 X1 X2; numconst; lia|].
 split; [clear - Hr H1 H2 X1 dSH1 dSH2; unfold zone3, zone3cases, TFIB_IMG_LO, TFIB_IMG_END, kLowShadowBeg, kHighMemBeg in *; lia|].
 intros _. clear - Hr H1 H2 Hown. lia. }
@@ -345,11 +352,15 @@ pose proof (Z.div_mod hi 4096 ltac:(lia)) as D. rewrite Hm in D.
 assert (hi / 4096 <= a / 4096) by (apply Z.div_le_mono; lia).
 destruct (Z.ltb_spec (a / 4096 * 4096) hi); [lia|]. rewrite andb_false_r. reflexivity.
 Qed.
+(* the lia of YM05.v again: callers pass section hypotheses to the lemma below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma mF_empty : forall lo hi p, hi <= lo -> page_outside_range lo hi p = true.
 Proof.
 intros lo hi p H. unfold page_outside_range.
 destruct (Z.leb_spec lo (bv_unsigned p)); destruct (Z.ltb_spec (bv_unsigned p) hi); try lia; reflexivity.
 Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma mF_PB : SHAv map <= DMrcSecMat.PBv map.
 Proof. unfold DMrcSecMat.PBv. pose proof (Z.mod_pos_bound (SHAv map + 4095) 4096 ltac:(lia)). lia. Qed.
 Lemma mF_PE : DMrcSecMat.PEv map len <= SHEv map len /\ DMrcSecMat.PEv map len mod 4096 = 0.
@@ -535,8 +546,8 @@ apply (st_ok_pin_regU _ _ _ 8%bv (SOff 50%nat 0)) in HS;
 [ | intros X; discriminate
 | pin_prep; cbn [zev zalu_raw]; unfold zalu_raw; rewrite ?R34, ?R35, ?R50, ?Z.add_0_r; land_lits;
 repeat match goal with |- context [Z.land (zcanon ?k) 63] => let cc := eval vm_compute in (Z.land (zcanon k) 63) in change (Z.land (zcanon k) 63) with cc end;
-rewrite !Z.shiftr_div_pow2 by zlia; change (2 ^ 3) with 8;
-unfold CNTv in *; clear - P1 P2 P4 dL8 dM8 dCNT; numconst; zcanon_simp; zlia ].
+rewrite !Z.shiftr_div_pow2 by (clear; zlia); change (2 ^ 3) with 8;
+unfold CNTv in *; clear - P1 P2 P4 dL8 dM8 dCNT; numconst; zcanon_simp; (clear - dM8; zlia) ].
 cbn [ss_pc ss_regs ss_mem ss_resv ss_facts sr_set] in HS.
 srr_run_shM tfibtbl_rtM_ok HS. meq_acc K0. mstepA HE0m. dbg HS.
 lazymatch type of HS with st_ok _ _ _ (restrict _ ?msx) => rename msx into msM end.
@@ -556,7 +567,9 @@ eapply (MS 56%nat E0 _ _ _ (SHAv map) (CNTv len) 0x34fbc);
 | intros r Hr | intros r a Hr | ].
 1-2: cbn [ss_mem In] in Hr; unfold rho_of in R32, R33, R34, R39, R40, R41; repeat (destruct Hr as [<-|Hr];
 [ cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rewrite ?BV2, ?R32, ?R33, ?R34, ?R39, ?R40, ?R41;
-unfold T, sp0 in *; clear - dK1 dK2 L1 L2 L4 L5 P1 P2 P4 A1 A2 A3 A4 A5 A6 X1 X2 dSH1 dSH2 dSH3; unfold GDEPTH; numconst; first [zlia | match goal with |- ?g => idtac "REGFAIL" g end] |]); destruct Hr.
+unfold T, sp0 in *; clear - dK1 dK2 L1 L2 L4 L5 P1 P2 P4 A1 A2 A3 A4 A5 A6 X1 X2 dSH1 dSH2 dSH3; unfold GDEPTH;
+numconst; first [(clear - P1 P4 dSH1 dSH2 dK1 A1 A2 A3 A5 L4 L1 X1 A4 dK2; zlia) | match goal with |- ?g => idtac
+"REGFAIL" g end] |]); destruct Hr.
 intros regs5 mem5 mat5 HS5 H10c Hfr5 Hpr5 Hfill HMS. clear HS. rename HS5 into HS. evalS HS.
 rewrite ?wvb_collapse.
 assert (MR5 : forall p : word, In p mat5 -> mF_gB p).
@@ -598,8 +611,9 @@ apply (st_ok_pin_regU _ _ _ 10%bv (SOff 55%nat 0)) in HS;
 [ | intros X; discriminate
 | pin_prep; cbn [zev zalu_raw]; unfold zalu_raw; rewrite ?Q34, ?Q35, ?Q48, ?Q55, ?Z.add_0_r; land_lits;
 repeat match goal with |- context [Z.land (zcanon ?k) 63] => let cc := eval vm_compute in (Z.land (zcanon k) 63) in change (Z.land (zcanon k) 63) with cc end;
-rewrite !Z.shiftr_div_pow2 by zlia; change (2 ^ 3) with 8;
-unfold SHEv, SHAv, CNTv in *; clear - P1 P2 P4 dSH1 dSH2 dSH3 dL8 dM8 dCNT; numconst; zcanon_simp; zlia ].
+rewrite !Z.shiftr_div_pow2 by (clear; zlia); change (2 ^ 3) with 8;
+unfold SHEv, SHAv, CNTv in *; clear - P1 P2 P4 dSH1 dSH2 dSH3 dL8 dM8 dCNT; numconst; zcanon_simp; (clear - dM8; zlia)
+].
 cbn [ss_pc ss_regs ss_mem ss_resv ss_facts sr_set] in HS.
 srr_run_shM tfibtbl_rtM_ok HS. acc2 KW5 K5. mstepB HE5.
 eassert (JOIN : forall (E' : env) regs6 mem6 mat6, (forall k, (k < 56)%nat -> ew E' k = ew E0 k) -> MEQP WIN2 mem6 ->

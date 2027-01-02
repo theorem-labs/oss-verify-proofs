@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas rz_msteps and rz_conseq, which no proof uses, are taken out. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase Fs MemImageType RiscvSemantics State Run.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan Require Import CatSim ShapeAlg.
@@ -30,13 +31,4 @@ Lemma rz_now : forall segs ms model (Q : TSet),
   Q (mkCfg ms model) -> realizes segs (mkCfg ms model) Q.
 Proof. intros segs ms model Q H. exists ms. split; [apply mst_refl | exact H]. Qed.
 
-Lemma rz_msteps : forall segs ms model (Q : TSet),
-  realizes segs (mkCfg ms model) Q ->
-  exists ms', msteps segs ms ms' /\ Q (mkCfg ms' model).
-Proof. intros segs ms model Q H. exact H. Qed.
-
-
-Lemma rz_conseq : forall segs c (Q Q' : TSet),
-  realizes segs c Q -> (forall c', Q c' -> Q' c') -> realizes segs c Q'.
-Proof. intros segs c Q Q' (ms' & H & HQ) Himp. exists ms'. split; [exact H | apply Himp; exact HQ]. Qed.
 End FXG.

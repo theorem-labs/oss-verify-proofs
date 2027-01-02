@@ -15,6 +15,8 @@
    not from pj_set_spec. Each Section binds the sink head explicitly, (SK : YI16.sink_head), and every statement and
    callee contract passes it with @ (owner rule, a Theorem Labs lane). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* pj_set_holds : FSH_Fn_reader.pj_set_spec for fs.asan-ubsan's pj_set (0x83adc, pf.c:373-391), the success form with
    the key absent. rule 24: pj_set proved new on image B (a Theorem Labs lane's lookup, CONFIRM 05:5xZ; the lib/B/Prog/pj_set*.v
    on a working branch read as template only). The chain: stage A -> pj_get
@@ -1084,17 +1086,17 @@ Lemma pS_zero_below : forall (W : world tfibsegs) m m' v, same_below m m' alloc_
 Proof.
 intros W m m' v SB H0 H1 ((Hal & (Hs1 & Hs2 & Hs)) & (Hb1 & Hb2 & Hb)).
 assert (E : forall a, v <= a < v + 56 ->
-  mrestrict (w_H W) m' (OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Mem.wa a) =
-  mrestrict (w_H W) m (OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Mem.wa a))
-  by (intros a Ha; unfold OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Mem.wa;
+  mrestrict (w_H W) m' (OSSVerify.Common.Lib.Mem.wa a) =
+  mrestrict (w_H W) m (OSSVerify.Common.Lib.Mem.wa a))
+  by (intros a Ha; unfold OSSVerify.Common.Lib.Mem.wa;
       apply (fsw_mrestrict_belowZ (w_H W) m m' a SB); lia).
 split; [split; [exact Hal|] |].
 - split; [exact Hs1|]. split; [exact Hs2|]. intros a Ha. destruct (Hs a Ha) as (Hw & bb & Hr).
   split.
   + unfold wview in *. rewrite (E a Ha). exact Hw.
-  + exists bb. unfold OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Mem.mrd in *. rewrite (E a Ha). exact Hr.
+  + exists bb. unfold OSSVerify.Common.Lib.Mem.mrd in *. rewrite (E a Ha). exact Hr.
 - split; [exact Hb1|]. split; [exact Hb2|]. intros i Hi. pose proof (Hb i Hi) as Hbi.
-  rewrite repeat_length in Hi. unfold OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Mem.mrd in *.
+  rewrite repeat_length in Hi. unfold OSSVerify.Common.Lib.Mem.mrd in *.
   rewrite (E (v + Z.of_nat i) ltac:(lia)). exact Hbi.
 Qed.
 (* the key string misses fuzz/alloc.c's statics: a heap string is client memory, a table string is checked

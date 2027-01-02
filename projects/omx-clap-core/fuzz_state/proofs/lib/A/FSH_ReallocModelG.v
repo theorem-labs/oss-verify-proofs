@@ -8,8 +8,8 @@
    FS_AREALLOC_B). Each of them does `Require Export` of this file.
 
    Why a new file: the donor cgif_file has no ASan realloc at all (a Theorem Labs lane premise-check section 0: asyms,
-   model ops YG00.v:410/539, contracts YG0d.v:253-276 all lack it). The source is cgif_rgb_fuzzer's released
-   realloc set. Its model lives in cgif_rgb lib/YG0f.v, whose NAME clashes with fs's own Reusable/YG0f.v
+   model ops [malloc] and [free] of YG00.v, contracts YG0d.v:253-276 all lack it). The source is cgif_rgb_fuzzer's
+   released realloc set. Its model lives in cgif_rgb lib/YG0f.v, whose NAME clashes with fs's own Reusable/YG0f.v
    (cgif_file's, no realloc), so the realloc-specific part is relocated here instead of overwriting it
    (a Theorem Labs lane's "second instance beside the model" ruling, via a Theorem Labs lane 20:19Z).
 
@@ -26,8 +26,8 @@
      this file names no trace numeral.
 
    Everything this file rests on already exists in fs's tree, unchanged (measured):
-     Reusable/YG00.v  malloc :410, free :539, bind/ret/tick/set_nev/set_internal_inited, sptr/PNull :75-79,
-                      req_size, EV_MAX :37, MALLOC_MAX :38
+     Reusable/YG00.v malloc, free,
+                      bind/ret/tick/set_nev/set_internal_inited, sptr/PNull, req_size, EV_MAX, MALLOC_MAX
      Reusable/YG01.v  malloc_post, free_post, BigInv, qtight, Wf, mgrow, fgrow, blocks, blocks_bytes,
                       universe_ok, atok, aregime
      Reusable/YG0l.v  bud_ok, wcost, hcost
@@ -49,7 +49,7 @@ YK11 YM05 YA0n YG00 YG01 YG0l YG0d YG0f YG0n.
 Import ListNotations.
 Local Open Scope Z_scope.
 (* SINK GUARD (a Theorem Labs lane 02:29Z): a SUCCESS here (the build errors naming this line) means a WRONG sink instance resolved. *)
-Fail Definition probe_SK : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI16.sink_head := _.
+Fail Definition probe_SK : OSSVerify.Common.Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI14.sink_syms := _.
 
 Section e. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.

@@ -1,5 +1,6 @@
 (* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -86,7 +87,7 @@ Section CDModel.
 Proof.
   (* LPS revision repair (75d69e00, checker 2c6b6db8), rule 11g, same cure as As//Bs
      AG_Refill3.v.  The replay that stood here rebuilt amaps_in_ledger's OLD first conjunct:
-     the farm's error was its reconstructed term "has type ... In (Z_to_bv 64 (mp_base mp),
+     the build cluster's error was its reconstructed term "has type ... In (Z_to_bv 64 (mp_base mp),
      Z_to_bv 64 (mp_size mp)) (vm_maps (m_vmmaps mo')) /\ 0 <= mp_base mp < 2 ^ 64 ...
      while it is expected to have type amaps_in_ledger s2 mo'".  The STATEMENT above is
      unchanged; only the proof moves, written out rather than re-encoded.

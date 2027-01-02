@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs: the secondary-request count of relay_remove's request trace (W_contract.rr_tr). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/ReplyKfTrRr.v, with its module paths changed; 60 of its 102 lines of code are new or changed and 124 lines of the source are left out. *)
-(* KF-COUNT row #5, relay_remove: the count nsec_tr (ReplyKfNsec.v) of the requests rr_tr makes, in the form agreed for
+(* A Theorem Labs lane row #5, relay_remove: the count nsec_tr (ReplyKfNsec.v) of the requests rr_tr makes, in the form agreed for
    the drains (per drained entry, the bytes the drain consumes pay for its begins).  proves no function (kind: segment
    lemma).
    - kf_rr: for fd >= 0 and the first entry e of fd: 21 * (count of rr_tr) + (when e is open, the partial line the

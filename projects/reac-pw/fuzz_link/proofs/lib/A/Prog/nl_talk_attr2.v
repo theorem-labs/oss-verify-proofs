@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-10: the malloc/free journal lemmas (aj_free_at, aj_free_at_io, aj_free_null_at, aj_free_null_at_io, aj_malloc_at, aj_malloc_at_io, aj_malloc_at04, aj_malloc_at04_io, aj_malloc, aj_free) no longer take In (call_trace0 ...) (as_universe B); the model laws get the trace length (call_trace_len) and the contracts the event bound. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/Reusable/YCbq.v, with its module paths and module names changed; 1154 of its 1305 lines of code are new or changed and 3194 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/LinkWalkSide.v, with its module paths and module names changed; 1431 of its 1477 lines of code are new or changed and 1259 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* nl_talk on image A (fuzz_link.asan 0x88974), THE ATTRIBUTE PHASE, part 2: the symbolic states at the cuts, the
    segments between them, the two loops by induction on the fuel of link_spec's attr_scan / kind_scan, and the phase
    lemma nt_attr. Part 1 (nl_talk_attr.v) holds the cut invariants na_c1 (+0x338), na_c2 (+0x470), na_c3 (+0x3ac),
@@ -175,6 +177,8 @@ Lemma na_bu : forall v, 0 <= v < 2 ^ 64 -> bv_unsigned (w64 v) = v.
 Proof. intros v Hv. unfold w64. apply unsigned_lit_small. exact Hv. Qed.
 
 (* one attribute header (the outer loop: +0x338, +0x454) *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma na_st1 : forall cx fp k2 ly3 S3 W3 rg mm md3 c rest bs pc p,
   nt_base SK B cx ->
   na_core SK B cx fp k2 ly3 S3 W3 (mkst rg (w64 (BASE + pc)) mm (seg_rom SEGS)) md3 c rest bs ->

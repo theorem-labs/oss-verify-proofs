@@ -23,7 +23,7 @@
      by sa_addr rd name n. The kit's abcmp_realizes (lib/Reusable/YG0d.v:361-380) asks both ranges addressable and
      apart from its 2 * ESTACK window, and n < 2 ^ 32: n = strlen(name_i) <= 15 on the only path that calls it.
    - where each object lies: the block by sa_heap (calloc(1, 0x2414) at LLVMFuzzerTestOneInput 0x84f94,
-     PREMISES-A.md section 2.3), never by an address bound against the image's end; name by sa_loc (m_file passes
+     a working note, not in this delivery, section 2.3), never by an address bound against the image's end; name by sa_loc (m_file passes
      a pointer into its text block, a heap block; LLVMFuzzerTestOneInput passes its probe buffer, in its class-3
      side-stack frame, and the literal at 0x21040). The real stack window [sp - STK, sp) is apart from all three
      places, so the plain apart premises are not restated (reac_segconf_find_c.v gives the kit facts).

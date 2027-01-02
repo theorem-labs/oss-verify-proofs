@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* reac_box_model_block (0x85b44) on fuzz_ctrl's ASan build, image A: the GLUE PROOF of the cgif caller-journal contract
    whose statement is lib/A/Prog/C_reac_box_model_block.v (pb_reac_box_model_block_stmt, treac_box_model_block_spec).
    Callers Require only the statement file; this file Requires it qualified.  rule 24: no function is proved here (glue
@@ -65,7 +66,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Img0 A.AsanRT A.ProgBridge
   A.ProgWorldVisFrame A.ProgWorldVisWin A.ProgWorldVisHeap A.Prog.CtrlRo.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.asan_stack_malloc_c A.Prog.RcAsanFP A.Prog.RcAsanFPLib
   A.Prog.reac_box_model_block_c A.Prog.reac_box_model_block_cF A.Prog.rng_asan A.Prog.reac_box_model_block_base
-  A.Prog.ImgBounds A.Prog.memset A.Prog.asan_memsetF A.Prog.asan_memsetF_on A.Prog.asan_memcpyF_on
+  B.Prog.ImgBounds A.Prog.memset A.Prog.asan_memsetF A.Prog.asan_memsetF_on A.Prog.asan_memcpyF_on
   A.Prog.build_dt1_singleF
   A.Prog.reac_box_model_block_baseF A.Prog.reac_box_model_block_epi A.Prog.reac_box_model_block_epiF
   A.Prog.reac_box_model_blockF.

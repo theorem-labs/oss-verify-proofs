@@ -1,9 +1,5 @@
 set -euo pipefail
-if [ -n "$RECORD_KEY" ] && [ -z "$SINCE" ]; then
-  echo "::error title=re-run this run::the plan job read lint record $RECORD_KEY and chose this job's checkout by it, and that record does not hold here (the step above says why), so lint would read files this checkout leaves out. Re-run the whole run (gh run rerun <id>, not --failed, which keeps the plan job's old answers): its plan job reads the record again and chooses the checkout and the runner by what it finds."
-  exit 1
-fi
-python - "${SINCE:-$BASE}" <<'EOF'
+python - "$BASE" <<'EOF'
 import os, subprocess, sys, time
 started = time.monotonic()
 git = ["git", "-C", "head", "-c", "core.quotePath=false"]
@@ -67,3 +63,11 @@ if checkout:
     print("::error::git checkout of the %d left-out file(s) that lint reads exited %d" % (len(want), checkout))
     sys.exit(1)
 EOF
+# the interface this script needs of the base's guard, named here: a guard that implements another, or answers
+# anything but true, stops the step
+guard=base/tools/publish/checkout_inputs.py
+if [ -e "$guard" ]; then
+  narrow=$(python3 "$guard" --narrowing checkout-inputs/1)
+  [ "$narrow" = true ] || { echo "::error::$guard --narrowing checkout-inputs/1 answered '$narrow', not true"; exit 1; }
+  python3 base/tools/publish/pr_checkout.py lint
+fi

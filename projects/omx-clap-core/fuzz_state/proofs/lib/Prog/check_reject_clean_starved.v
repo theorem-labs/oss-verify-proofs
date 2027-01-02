@@ -4,6 +4,12 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require Import PropExec M
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import Img0.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import fuzz_alloc_live_c fuzz_alloc_fail_c check_reject_clean_c.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Open Scope Z_scope.
 
 Lemma crs_fail0 : forall c, bv_unsigned c < 2 ^ 63 -> fail_at_of c (Z_to_bv 64 0) = c.
@@ -260,6 +266,9 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import Ledger Ki
   check_as_written_c fuzz_malloc_c preset_base64_decode_c preset_base64_encode_c check_reject_clean_starved_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require WriterSpecFacts HsKindB.
 Local Open Scope Z_scope.
+
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 
 Lemma crs_fs_hi : forall a, 0x55000 <= a -> find_segment rsegs a 1 = None.
 Proof. intros a Ha. apply (HsKindB.find_segment_above rsegs 0x55000 a 1 HsKindB.rsegs_top); lia. Qed.

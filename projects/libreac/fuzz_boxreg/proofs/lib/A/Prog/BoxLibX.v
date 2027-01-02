@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/ACfn.v (origin/ossv/recipes c8557374ad2), as fuzz_grant's lib/A/ACfn.v (a working branch 03b974dd117) copies it, with its module paths changed, its addresses moved to libreac/fuzz_boxreg's ASan build (fuzz_boxreg.asan), and the three changes below. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/ACfn.v (theorem-labs/oss-verify-proofs@a6839bb9e433), as fuzz_grant's lib/A/ACfn.v copies it, with its module paths changed, its addresses moved to libreac/fuzz_boxreg's ASan build (fuzz_boxreg.asan), and the three changes below. *)
 (* The whole-run contract of LLVMFuzzerTestOneInput on fuzz_boxreg.asan (0x7ff4c, 1065 instructions): the hypothesis
    that the ported ASan top (TFIB_T, lib/A/BoxTFIB.v) consumes, in cgif's shape (tfib_lib_pre_x, tfib_lib_post_x,
    tfib_lib_contract_x, tfib_lib_contract_x_all). Statement only.
@@ -31,8 +31,8 @@
      ak_path), so cgif's sink record has no instance here. The sink and meta invariants are therefore two variables
      of the section, SINKN (in place of asink_none segs tfib_K) and METAI (in place of ameta_inv segs tfib_K), which
      the ported top instantiates; tfib_lib_contract_x_all takes them as its two last arguments. fuzz_grant instead
-     copies lib/Reusable/YE00.v and lib/Reusable/YE01.v (a working branch f8f56869a0c) and lib/A/AB1v.v and
-     lib/A/AE2k.v (03b974dd117, its tfib_K moved to fuzz_grant.asan), and its lib/A/ACfn.v uses them unchanged.
+     copies lib/Reusable/YE00.v and lib/Reusable/YE01.v and lib/A/AB1v.v and
+     lib/A/AE2k.v (its tfib_K moved to fuzz_grant.asan), and its lib/A/ACfn.v uses them unchanged.
    - arodata_okS segs B RLO RHI is BoxBase.v's arodata_okP segs RLO RHI B: the same read-only predicate (in_roP is
      arodata_okS's premise), with the arguments in BoxBase.v's order.
    - segs is BoxImg.v's box_segs (images.Asan's loaded segments, cgif's tfibsegs of lib/A/AB1v.v), and the sink head
@@ -96,7 +96,7 @@ METAI ly (rd W mem) M /\
 mo_ok MT S (XM_LIB n) /\
 (* the rounding mode at the harness entry, which the walk hands to reac_boxreg_declare and
    reac_boxreg_set_name, and they to the snprintf wrapper (lib/A/Rt/SnprintfDef.v). This is the core's own
-   fx-slot premise (a Theorem Labs lane, bd0315ce146 ACfn.v:104 tfib_lib_pre_xf). *)
+   fx-slot premise (a Theorem Labs lane, ACfn.v:104 tfib_lib_pre_xf). *)
 Z.land (Z.shiftr (bv_unsigned (@fp_csr fx)) 5) 7 = 0.
 Definition tfib_lib_post_x (regs : bvmap 5 word) (ly : alayout) (S : astate) (W : world segs) (mem : word -> option byte) (md : Model)
 (p n : Z) (M : Z) (l : lleaf)

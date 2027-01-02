@@ -2,8 +2,8 @@
    parametric read_members walk (lib/B/Prog/read_members.v, read_members_holds) at the whole-program listing's image
    PA := PI_prog_B (lib/B/PAImg_prog.v, IMG_TOP_B of lib/Reusable/YImgTop.v d2a97d3111ce), the B' asyms record
    B := YD2l.TfibB (lib/Reusable/YD2l.v 95803a8b9493, over YF0m f82202ebccdf, YF0l 4a405a3dba65, YCej 8a099324acb0,
-   YImgCellsB f1cc7493a79d: h-pre-b3's #102 records, by path)
-   and the allocator instance ARx := ARcf rsegs TfibB at CfParams_preset (h-mani-a8's second instance).
+   YImgCellsB f1cc7493a79d: a Theorem Labs lane's #102 records, by path)
+   and the allocator instance ARx := ARcf rsegs TfibB at CfParams_preset (a Theorem Labs lane's second instance).
    DISCHARGED HERE: the laws and the PALib core (lib/B/PALibB.v 5baa19c890f7, exvi_eh_laws / exvi_eh_palib, by path from
    the same branch); RM_IMG (RM_IMG_at_Bp) and the pure image facts of PI_prog_B (the rmB_ lemmas), each by vm_compute over a
    boolean check whose soundness is proved below.
@@ -159,7 +159,7 @@ split; [apply rm_ro_b_ok; exact Hr|]. split; [|split; [|exact (rmB_rsh_b_ok a Hs
   congruence.
 Qed.
 
-(* ======== RM_IMG at the B' record (h-verbs-1's ruling: discharged at the instance by vm_compute) ======== *)
+(* ======== RM_IMG at the B' record (a Theorem Labs lane's ruling: discharged at the instance by vm_compute) ======== *)
 Definition rmB_keys_b : bool :=
   forallb (fun kn => rmB_kept_b (fst kn) (snd kn + 1) &&
     forallb rmB_pres_b (rm_rng (fst kn / 64 * 64) ((fst kn + snd kn) / 64 * 64 + 64 - fst kn / 64 * 64)))

@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumA.v, with its module paths and module names changed; 509 of its 547 lines of code are new or changed and 740 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 (* fuzz_preset image A, slice S6: a Theorem Labs lane's program walk of pj_get_str (32 instructions) over the ONE image-A program
    listing (lib/A/Listing_prog.v, a Theorem Labs lane), generic in the image facts (Context PAImg A_prog_listing) and in the
    allocator relation ARx (LAWS : AR_laws_x .. cf_head), concluding the text tpj_get_str_specX from the text
@@ -21,7 +23,7 @@
    the kit's preview walkkit-next over listing v4 (a working branch). The code after the call runs from a FRESH seat (pa_entry_st_ok_full) of the state the call returns,
    whose node region names the member's type and str words.
    Rule 24: no donor (proof-index pj_get_str 2026-10-29: released hits are the plain / UBSan images' pj_get_str
-   only; grep of the cold/h-hpreset-7-* and cold/h-rw-pre-* lane heads by name and A / B entry address).
+   only; grep of the working-branch lane heads by name and A / B entry address).
    RE-FIT 2026-10-29 onto the #102 kit walkkit-next (PRH_FnPj.v 908f34f0beaa, PRH_Base.v fdb45545469b,
    S1Ledger.v 8cf15eeb6311, S6PjStrcmp.v 08bc26a7e4e3): the ledger prh_ledger .. ran most own is threaded through
    gs_lam_low and the call of pj_get; fpre's last conjunct frm_zero (FRM0-ENTRY) passes from the entry's fpre to
@@ -61,6 +63,8 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* pj_get_str's offset in the listing (DERIVED: its slot times 4, PAImg_prog A_entry_pj_get_str) *)
 Definition AF_gs : Z := 4 * Z.of_nat (A_prog_slot AS_pj_get_str).
 (* the shadow base atom (an extra env slot, 32) and the span the token engine checks it against *)

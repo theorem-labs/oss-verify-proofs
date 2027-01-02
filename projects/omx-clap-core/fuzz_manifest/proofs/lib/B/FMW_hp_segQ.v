@@ -1,7 +1,7 @@
 (* has_prefixed on fm.asan-ubsan (G2, image B), loop segment POST 0x824f0..0x8251c (lv2_locate.c:71-73): the byte
    after the location occurrence at = t + a. The UBSan pointer-overflow guard of `at + |location|` (0x824f8
    bltu ~at, |location|; trap `unimp` 0x825a0) is shown not taken inline with B5's fm_kill_trap (lib/B/FMTrapB.v,
-   FM-B-TRAPS.md row 7, class K2 fmt_not_ltu_not: t + a + |location| < 2 ^ 64); the ASan check of at[|location|]
+   a working note, not in this delivery, row 7, class K2 fmt_not_ltu_not: t + a + |location| < 2 ^ 64); the ASan check of at[|location|]
    (0x82504..0x82510, slow path 0x82548, report 0x825a8) runs on the token engine; name_char (at[|location|]) is
    called at 0x82518 (kit hp_call_nc); its answer 0 -> return 1 (0x82560, epilogue 0x82564), else the loop tail.
    Proves the kit's seg_post_ok (lib/B/FMW_hp_kit.v). *)
@@ -92,7 +92,7 @@ pose proof (gframe_of_frame tfibsegs W E _ 2 8 8 (spZ regs) (spZ (cx_regs0 cx) -
   (spZ (cx_regs0 cx) - 120) m _ HFr ltac:(vm_compute; reflexivity) Usp ltac:(rewrite hp_stk; lia) ltac:(lia)) as G1.
 clear HF HFr HG.
 srr_branch_with tbl_hp_ok HS.
-{ (* UBSan guard 0x824f8 (FM-B-TRAPS.md row 7, K2 fmt_not_ltu_not): ~at <u |location| needs
+{ (* UBSan guard 0x824f8 (a working note, not in this delivery, row 7, K2 fmt_not_ltu_not): ~at <u |location| needs
      U at + U |location| >= 2 ^ 64, but at + |location| <= t + |text| < alloc_ceiling < 2 ^ 47 *)
   FMTrapB.fm_kill_trap Hc. }
 clear Hc.

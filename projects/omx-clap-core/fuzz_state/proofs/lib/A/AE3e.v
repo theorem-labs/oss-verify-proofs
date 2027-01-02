@@ -4,6 +4,9 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AE3e.v, with its module paths changed and its addresses moved to omx-clap-core/fuzz_state's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: five words are fuzz_state.asan's own: the jal words at __stdio_write+0x8c / +0x114 (F_17b98, F_17c20) reach __syscall_ret 0x8cda8 by -0x54e8 / -0x5570 (0xb19fa0ef, Jal 1 2075416; 0xa91fa0ef, Jal 1 2075280), and F_17bf4, F_17c24, F_17c40 are again 0x000a0593, 0x000a0993, 0x000a3703, which the address move had rewritten as if they were .data addresses. wl_done closes with YK15's realizes_emit_nil: fuzz_state's YK15 (from fuzz_manifest) has rz_cut and so no realizes_nonempty. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (writev's node obligation sys_rob, proved from the pending call); with libreac/fuzz_boxreg's repair of its copy of this file (its proofs/lib/A/AE3e.v). *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
+(* Modified by Theorem Labs, 2026-12: settings of lia that change no proof removed. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -21,6 +24,8 @@ Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
 Open Scope Z_scope.
 Section d. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma t_alt_wall' : forall (ch : word) (rest : list byte) (T : TSet),
 (1 <= length rest)%nat ->
 t_eq (t_alt (fun i : wr_index rest =>
@@ -190,6 +195,8 @@ End e.
 End d.
 Notation ZV z := (Z_to_bv 64 z) (only parsing).
 Section f. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma zv_mod : forall a, Z_to_bv 64 (a mod 2^64) = Z_to_bv 64 a.
 Proof. intros a. apply Z_to_bv64_eq_mod. apply Z.mod_mod. lia. Qed.
 Lemma u_zv : forall a, bv_unsigned (Z_to_bv 64 a) = a mod 2^64.
@@ -495,6 +502,8 @@ chain_step;
 | eapply step_sd_at with (a := aa) (v := vv); [ exact F | reflexivity | exact D | atac | vtac | oktac ]
 | step_simpl ].
 Section t. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma wbytes_out : forall bs m (addr x : word),
 bv_unsigned addr + Z.of_nat (length bs) <= 2^64 ->
 (bv_unsigned x < bv_unsigned addr \/ bv_unsigned addr + Z.of_nat (length bs) <= bv_unsigned x) ->

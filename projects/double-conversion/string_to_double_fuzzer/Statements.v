@@ -94,8 +94,8 @@ Definition ubsan_halts_may_fail : Prop :=
     build ever faults, aborts or leaves the model, and the two write the same
     bytes and exit with the same status.  An ASan report aborts, so a proof
     shows that ASan reports nothing on any such input: no memory error that this
-    build's ASan detects happens in the code it instruments (the harness,
-    double-conversion and the driver, less the code the harness README lists as
+    build's ASan detects happens in the code it instruments (the harness and
+    double-conversion, less the code the harness README lists as
     uninstrumented).  Stated with abort() read as death by SIGABRT rather than
     as a step the model does not cover; the statement still forbids it.
 
@@ -116,10 +116,9 @@ Definition ubsan_agrees : Prop :=
 (** As [asan_agrees], for the ASan+UBSan build, with 2 GiB for the plain build.
     An ASan report aborts and a failed UBSan check traps, so a proof shows that
     neither sanitizer fires on any such input in the code they instrument (the
-    harness, double-conversion and the driver, less the code the harness README
-    lists as uninstrumented).  Stated with abort() read as death by SIGABRT
-    rather than as a step the model does not cover; the statement still forbids
-    it. *)
+    harness and double-conversion, less the code the harness README lists as
+    uninstrumented).  Stated with abort() read as death by SIGABRT rather than
+    as a step the model does not cover; the statement still forbids it. *)
 Definition asan_ubsan_agrees : Prop :=
   agrees_abort_modelled Budgets.Asan.lim_source Budgets.Asan.lim_target Images.plain Images.asan_ubsan.
 

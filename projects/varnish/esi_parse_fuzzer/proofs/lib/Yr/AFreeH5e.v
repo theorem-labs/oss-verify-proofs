@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -25,10 +27,10 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Import ExN ExW.  
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require AndN.   (* [comment removed for export] *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietDL3.DL.projn := Ltac2.Init.true.   (* [comment removed for export] *)
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietDL3.DL.projn := Ltac2.Init.true.   (* [comment removed for export] *)
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 Local Open Scope Z_scope.
@@ -47,7 +49,7 @@ Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Diet8z6.dli
 Notation wz z := (Z_to_bv 64 z) (only parsing).
 
 (* [comment removed for export] *)
-Ltac slia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits;
+Ltac slia ::= OSSVerify.Common.Lib.AndN.and_splits;
   first [ exact I | lia
         | lazymatch goal with
           | |- ?x + _ <= ?y \/ _ <= _ => apart_guided x y
@@ -74,7 +76,7 @@ Local Ltac fside E ::=
   | |- apart _ _ _ _ => fail
   | |- forall _ : word, _ => fail
   | |- forall _ : machine_state, _ => fail
-  | |- poison_consts _ => unfold poison_consts; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; fside_asm
+  | |- poison_consts _ => unfold poison_consts; OSSVerify.Common.Lib.AndN.and_splits; fside_asm
   | |- aobj _ _ => lazymatch goal with |- ?g => tryif has_evar g then try fside_asm else faobj end
   | |- aobjK _ _ => apply aobjK_i; faobj
   | |- pz_in _ _ => lazymatch goal with |- ?g => tryif has_evar g then try fside_asm else fpz end
@@ -188,7 +190,7 @@ Context {Clg : Ceiling}.
     change (80 * 24) with 1920. change (128 * 24) with 3072.
     split. { eapply munch_trans; [eapply munch_weaken; [| exact MU1] | eapply munch_weaken; [| exact MU2]]; unfold sub_fp; cbn [outside]; intros y Hy; clear - Hy; lia. }
     split; [exact (wmono_trans _ _ _ _ WM1 WM2)|]. split; [exact MI2|].
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; first [kcellz | eassumption].
+    OSSVerify.Common.Lib.AndN.and_splits; first [kcellz | eassumption].
   Qed.
 
   (* [comment removed for export] *)
@@ -267,7 +269,7 @@ Context {Clg : Ceiling}.
     split. { eapply munch_trans; [eapply munch_weaken; [| exact MU0] | eapply munch_trans; [eapply munch_weaken; [| exact MU1] | eapply munch_weaken; [| exact MU2]]];
              unfold sub_fp; cbn [outside]; intros y Hy; clear - Hy; lia. }
     split; [exact (wmono_trans _ _ _ _ WM0' (wmono_trans _ _ _ _ WM1 WM2))|]. split; [exact MI2|].
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; first [kcellz | eassumption].
+    OSSVerify.Common.Lib.AndN.and_splits; first [kcellz | eassumption].
   Qed.
 
   (* [comment removed for export] *)
@@ -332,7 +334,7 @@ Context {Clg : Ceiling}.
     (* [comment removed for export] *)
     intros. apply evt_done. unfold enq_refill_post0, enq_refill_W0. cbv zeta.
     hot_eexists_all. split; [reflexivity|].
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; first [eassumption | kcellz].
+    OSSVerify.Common.Lib.AndN.and_splits; first [eassumption | kcellz].
   Qed.
 
   (* [comment removed for export] *)
@@ -367,7 +369,7 @@ Context {Clg : Ceiling}.
                     | lazymatch goal with |- apart _ _ _ _ => revert SEP_tr SEP_ts SEP_rs Abt Abr Albt Albr Albb; clear; unfold apart; intros; lia end ]).
     intros. apply evt_done. unfold enq_refill_postF, enq_refill_WF. cbv zeta.
     hot_eexists_all. split; [reflexivity|].
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; first [eassumption | kcellz].
+    OSSVerify.Common.Lib.AndN.and_splits; first [eassumption | kcellz].
   Qed.
   End Tail.
 

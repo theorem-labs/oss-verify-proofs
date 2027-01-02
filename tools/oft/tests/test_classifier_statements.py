@@ -10,6 +10,18 @@ from oft.tests import test_classifier_images as ci
 from oft.tests.helpers import edit, errors, tree
 from oft.tests.test_release_tree import add_proof
 
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "/tools/oft/phrasebook.yaml",
+    "fixtures/lps-classifier-names-block.v",
+)
+TEST_FOLDERS = (
+    "/tools/oft/schemas",
+    "/tools/oft/templates",
+    "fixtures/tree",
+)
+TEST_NAMED = ("README.md",)
+
 UNIT, HARNESS, PROJECT = ci.UNIT, ci.HARNESS, "projects/zlib/project.yaml"
 SID = "zlib/checksum_fuzzer/"
 

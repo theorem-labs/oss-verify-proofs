@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_decode/lib/B/Prog/LLVMFuzzerTestOneInput_segX_exit_td.v, with its module paths, module names and numbers changed; 635 of its 665 lines of code are new or changed and 322 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fuzz_preset lib/A, slice S4 (parse_string, image A): the two TAIL stretches of the walk, proved against the
    contract S4_PsBase.v (this row's; at walk-S4-gp blob a59ce5bfcbe3), in the GENERIC-P form (a Theorem Labs lane
    12:18Z): ps_ret0_walkP : ps_seg_ret0P P (from PS_RET0) and ps_retok_walkP : ps_seg_retokP P (from PS_RETOK), each
@@ -435,7 +437,7 @@ Hypothesis PST_ok : forall a, Exists (in_zr a) PST -> in_img segs a /\ ~ Exists 
 (* the harness head is at least a word (the kit's prh_head_wide, PRH_Base.v blob ef7c8ca98529): the success tail needs it,
    since at cf_head = 0 the block's head word IS the user's first word, the NUL store at w = out would overwrite it,
    and ps_Qres's success arm (the ledger's head value Q + 1 AND pj_cbytesR's NUL at out) would be contradictory (text
-   "", Q = 0). Discharged at the preset instance by a Theorem Labs lane's preset_head_wide (CfParamsPreset.v:103). ret0 does not
+   "", Q = 0). Discharged at the preset instance by a Theorem Labs lane's preset_head_wide (CfParamsPreset.v:204). ret0 does not
    use it. *)
 Hypothesis HW : prh_head_wide.
 

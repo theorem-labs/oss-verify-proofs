@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the stack image is pimg under the run_ok premise, the auxv is the launch's pair list for either rseq case, and the stack region's lower bound is 4 MiB below the entry sp instead of 8 MiB; launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef): the stack pieces and the auxv pair list are read at the section's own stack pointer. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
@@ -139,7 +140,7 @@ Proof.
       AT_L2_CACHESIZE, AT_L2_CACHEGEOMETRY, AT_L3_CACHESIZE, AT_L3_CACHEGEOMETRY, AT_MINSIGSTKSZ, AT_HWCAP,
       AT_PAGESZ, AT_CLKTCK, AT_PHDR, AT_PHENT, AT_PHNUM, AT_BASE, AT_FLAGS, AT_ENTRY, AT_UID, AT_EUID, AT_GID,
       AT_EGID, AT_SECURE, AT_RANDOM, AT_EXECFN, AT_RSEQ_FEATURE_SIZE, AT_RSEQ_ALIGN;
-    (* [cbn] above may leave [zpair] folded over each pair (the farm's 727298f3 build of
+    (* [cbn] above may leave [zpair] folded over each pair (the build cluster's 727298f3 build of
        this lemma stopped at [Forall_nil] with every [zpair (..)] still in the list):
        unfold it, so each conjunct below sees the [bv_unsigned] literals. *)
     (try unfold zpair); cbn [fst snd];

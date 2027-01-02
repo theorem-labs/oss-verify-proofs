@@ -8,6 +8,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/Prog/CF/check_no_overread.v, with its module paths, module names and numbers changed; 1316 of its 1472 lines of code are new or changed and 1628 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/Prog/CF/check_round_trip_calls.v; 242 of its 427 lines of code are new or changed and 1287 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/Prog/CF/check_round_trip_sd7.v, with its addresses changed; 999 of its 1126 lines of code are new or changed and 300 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes ZBridge.
@@ -45,6 +47,8 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog.CF Require Import CFS Co
 
 #[local] Set Default Proof Using "All".
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* The document the function builds and writes: {"format": "org.openmixer.preset/2", "carries": "state",
    "state": {"encoding": "base64", "context": "preset", "bytes": <the encoded body>}}. The members of "format" and
    "carries" (CRT_FORMAT, CRT_FMT2, CRT_CARRIES, crt_doc8) are those of check_round_trip_st8.v. *)

@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/jsoncons/fuzz_bigint/lib/L5TCopyS.v, with its module paths and module names changed; 3501 of its 3539 lines of code are new or changed and 210 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/reac_ctrl_parseF.v, with its module paths, module names, addresses and numbers changed; 1785 of its 2030 lines of code are new or changed and 3294 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: the plain half, Section RPostF outside Module RPostFOn, is removed, since no proof used it; comments name lemmas of reac_ctrl_parseF.v in place of its line numbers. The source lib/B/Prog/reac_ctrl_parseF.v named above is projects/libreac/fuzz_ctrl/proofs/lib/B/Prog/reac_ctrl_parseF.v of theorem-labs/oss-verify-proofs commit 1993f7b908b36a9ac1fcb4577d6ea3fa7fd1e147; this library's file of that name keeps only what other files use of it. *)
 (* reac_ctrl_parse, image A (asan, fuzz_ctrl v1.9.0): the stretch after __asan_stack_malloc_1, RE-BASED for the
    cgif-form walk (a Theorem Labs lane 23:53Z ruling (2): a re-based Section copy, the instruction proofs verbatim, every
    re-proved helper named here).  The walk instantiates the Section's base memory m with the memory at the return of
@@ -15,12 +17,12 @@
      the release store (munch (Wf2 fra j 1 ++ [(ob, ob + 36)]) m m1); QX uses it;
    - L_exit_x: reac_ctrl_parseF_post.v's, with HEXIT's extra premise (intro'd as HXW) and its last lines building
      RelSt2 (the exact writes: munch_trans of HXW and the exit's own MUe);
-   - L_restore2: reac_ctrl_parseF.v's L_restore (:1825) whose post also states the final memory (ms_mem ms = m');
+   - L_restore2: ParseFOn.L_restore of reac_ctrl_parseF.v, whose post also states the final memory (ms_mem ms = m');
    - post_release_F2: reac_ctrl_parseF_rel.v's post_release_F with L_restore2 for L_restore, so its post states the
      final memory too;
-   - post_call_F2 (new): the entry's side arm (reac_ctrl_parseF.v :1792-1796 steps, verbatim) from premises the walk
+   - post_call_F2 (new): the entry's side arm (ParseFOn.entry of reac_ctrl_parseF.v, its steps verbatim) from premises the walk
      supplies at the return memory (flag jj 1 there, 0 at m; the back pointer; the class-1 flag array; SAVES);
-   - post_all_F2 (new): post_call_F2, the release store (reac_ctrl_parseF.v :2512-2538, as reac_ctrl_parseF_cut.v (not in this delivery)
+   - post_all_F2 (new): post_call_F2, the release store (in ParseFOn.L_exit of reac_ctrl_parseF.v, as reac_ctrl_parseF_cut.v (not in this delivery)
      steps it) and post_release_F2, to QF: Qp, the exact writes from m, and flag jj back to 0.
    Provenance, the image and the const-cell check: reac_ctrl_parseF_cut.v's header. *)
 From Stdlib Require Import ZArith List Lia Bool.
@@ -28,7 +30,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes ZBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Spec Require Import StrFun.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Spec.StrFun.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog Require Import RcKind RcKindLib RcLib RcParse RcParseLib RcAsan RcAsanLib RcBoxLib.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import RcAsanRT RcAsanFP RcAsanFPLib
   asan_stack_malloc_c asan_memset_c asan_memcpy_c memcmp_c bcmp_wrap_c kind_of_link1_c kind_of_link1F
@@ -45,7 +47,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import reac_ctrl_pars
 Local Ltac OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.StepF.acc_hint ::= acc_hintF.
 Local Ltac OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.StepF.mem_after_store_opt ::= rcpF_store_opt.
 
-(* reac_ctrl_parseF.v:374-384, the store tracking of the rd_mono facts, here as this file's own. *)
+(* footprint_after_store of reac_ctrl_parseF.v, the store tracking of the rd_mono facts, here as this file's own. *)
 Local Ltac footprint_after_store segs m a bs ::=
   repeat match goal with
   | MU : munch ?Wq ?mq m |- _ =>
@@ -58,785 +60,12 @@ Local Ltac footprint_after_store segs m a bs ::=
             | fail 100 "cannot transport stk hypothesis" STq ]
   end.
 
-Section RPostF.
-  Variables (ra gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word) (fc : bv 32)
-    (m : word -> option byte) (f n o S FS : Z) (fr junk : list byte) (RNG : ExecF.footprint).
-  (* the callees, in their image-A footprint forms (above: __asan_memset / __asan_memcpy a Theorem Labs lane's shared texts;
-     kind_of_link1's from kind_of_link1_c.v) *)
-  Hypothesis HMSET : asan_memset_contract_F.
-  Hypothesis HMCPY : asan_memcpy_contract_F.
-  Hypothesis HBCMPW : bcmp_wrap_contract_F.
-  Hypothesis HKOL : kind_of_link1_contract_F.
-  Hypothesis Rf : 0 <= f < 2^64.
-  Hypothesis Rn : 0 <= n < 2^64.
-  Hypothesis Ro : 0 <= o < 2^64.
-  Hypothesis RS : 8800 <= S < 2^64.
-  Hypothesis S16 : S mod 16 = 0.
-  Hypothesis ST0 : stk rsegs m (S - 8800) S.
-  Hypothesis MI0 : mem_inv rsegs m.
-  Hypothesis Lfr : length fr = 50%nat.
-  Hypothesis HF : 50 <= n -> 0 < f /\ f + 50 <= 2^64 /\ (f + 50 <= S - 8800 \/ S <= f).
-  Hypothesis Hrd : forall i, In i (cp_rd n fr) -> mrd rsegs m (wa (f + Z.of_nat i)) = nth_error fr i.
-  Hypothesis HOK : o <> 0 ->
-    o mod 4 = 0 /\ o + 36 <= 2^64 /\ rw_cells rsegs m o [CB 36 junk] /\
-    (o + 36 <= S - 8800 \/ S <= o) /\ (50 <= n -> o + 36 <= f \/ f + 50 <= o).
-  Hypothesis AC0 : asan_cells m.
-  Hypothesis SR0 : shadow_rw m.
-  Hypothesis HHM : HIGHMEM_BEG <= S - 8800.
-  Hypothesis HAE : S <= APPMEM_END.
-  Hypothesis AW0 : addressable m (S - 8800) 8800.
-  Hypothesis AF0 : 50 <= n -> addressable m f 50.
-  Hypothesis AO0 : o <> 0 -> addressable m o 36 /\ app_mem (o + 36) /\ (o + 36 <= GOT_CF \/ CF + 256 <= o).
-  Hypothesis ABC : addressable m REAC_CTRL_PARSE_BC 6.
-  Hypothesis HBCMP : bytes_at rsegs m REAL_BCMP (le8 (wa BCMP)).
-  Hypothesis HMEMCMP : bytes_at rsegs m REAL_MEMCMP (le8 (wa MEMCMP)).
-  Hypothesis HGCF : bytes_at rsegs m GOT_CF (le8 (wa CF)).
-  Hypothesis HCF254 : bytes_at rsegs m (CF + 254) [Z_to_bv 8 1].
-  Hypothesis HCF255 : bytes_at rsegs m (CF + 255) [Z_to_bv 8 1].
-  (* The free frames X (class-1 frames in use by the caller, flag 1 at m, index below fs_M 1) and the side-stack
-     premise in the free-frame form (fpx: the data ranges are apart from fp_wx [1] FS X, which leaves out X's frames
-     and their shadow). *)
-  Variable X : list (nat * Z).
-  Hypothesis XF0 : Forall (fun ci => fst ci = 1%nat /\ bytes_at rsegs m (fs_flag FS (fst ci) (snd ci)) [Z_to_bv 8 1]) X.
-  Hypothesis XB0 : Forall (fun ci => 0 <= snd ci < fs_M 1) X.
-  Hypothesis FP0 : fpx [1%nat] m (bv_unsigned tp) FS (S - 8800) S (reac_ctrl_parse_W o S) (reac_ctrl_parse_D f n o) X.
-  Hypothesis TLS0 : reac_ctrl_parse_tls m (bv_unsigned tp) FS (S - 8800) S.
-
-  (* ---- The footprint premises of the run.  The shadow covers are QUANTIFIED (shcov / shblk / shkov): a ground
-     rng premise whose bounds hold a division would make every later lia pay for that division's Euclidean
-     equations.  The ranges without a division stay ground, since StepF's solve_acc1 matches them in the
-     context. SKW covers [S - 288, S - 128) only: the span of the real-stack frame [A - 128, A), its one use. ---- *)
-  Hypothesis RBY : rng_bytes RNG.
-  Hypothesis RIMG : rng RNG 0x10000 0x5ee000.
-  Hypothesis RWIN : rng RNG (S - 8800) 8800.
-  Hypothesis SCW : shcov RNG (S - 8800) 8800.
-  Hypothesis SKW : shkov RNG (S - 288) 160.
-  Hypothesis RINF : 50 <= n -> rng RNG f 50.
-  Hypothesis SCF : 50 <= n -> shcov RNG f 50.
-  Hypothesis SKF : 50 <= n -> shkov RNG f 50.
-  Hypothesis ROUT : o <> 0 -> rng RNG o 36.
-  Hypothesis SCO : o <> 0 -> shcov RNG o 36.
-  Hypothesis SKO : o <> 0 -> shkov RNG o 36.
-  Hypothesis RBC : rng RNG REAC_CTRL_PARSE_BC 6.
-  Hypothesis SKBC : shkov RNG REAC_CTRL_PARSE_BC 6.
-  Hypothesis RFSS : rng RNG FS (fs_frame FS 0 0 - FS).
-  Hypothesis RFLG : rng RNG (fs_flag FS 1 0) (fs_M 1).
-  Hypothesis RFRM : rng RNG (fs_frame FS 1 0) (fs_frame FS 1 (fs_M 1) - fs_frame FS 1 0).
-  Hypothesis SCFR : shcov RNG (fs_frame FS 1 0) (fs_frame FS 1 (fs_M 1) - fs_frame FS 1 0).
-  Hypothesis SKFR : shkov RNG (fs_frame FS 1 0) (fs_frame FS 1 (fs_M 1) - fs_frame FS 1 0).
-  Hypothesis RFW1 : Forall (fun iv => rng RNG (fst iv) (snd iv - fst iv)) (fp_w [1%nat] FS).
-  Hypothesis RTLS : forall DT TS C T DB k, asan_tls_cells m (bv_unsigned tp) DT TS C T DB k ->
-    Forall (fun iv => rng RNG (fst iv) (snd iv - fst iv)) (fp_tls (bv_unsigned tp) DT TS C T DB k).
-
-  (* reac_ctrl_parseF.v's Section SetupF names at this Section's variables (their generalized forms, applied to
-     the same-named variables and hypotheses; read off `About` of each). *)
-  Local Notation A := (@reac_ctrl_parseF.A S).
-  Local Notation HA1 := (@reac_ctrl_parseF.HA1 f n o S fr Rf Rn Ro RS S16 Lfr).
-  Local Notation STW0 := (@reac_ctrl_parseF.STW0 m S ST0).
-  Local Notation SAVES := (@reac_ctrl_parseF.SAVES ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10).
-  Local Notation Wf := (@reac_ctrl_parseF.Wf S FS).
-  Local Notation FK := (@reac_ctrl_parseF.FK m S FS).
-  Local Notation FLG := (@reac_ctrl_parseF.FLG FS).
-  Local Notation OB := (@reac_ctrl_parseF.OB o).
-  Local Notation app_range := (@reac_ctrl_parseF.app_range f n o S fr Rf Rn Ro Lfr).
-  Local Notation fk_facts := (@reac_ctrl_parseF.fk_facts tp m f n o S FS fr Rf Rn Ro RS S16 ST0 Lfr SR0 HHM HAE X FP0).
-  Local Notation rngF_frame := (@reac_ctrl_parseF.rngF_frame m f n o S FS fr RNG Rf Rn Ro RS S16 Lfr RWIN RFRM).
-  Local Notation rngF_frame_cov := (@reac_ctrl_parseF.rngF_frame_cov m f n o S FS fr RNG Rf Rn Ro RS S16 Lfr SCW SCFR).
-  Local Notation rngF_frame_kov := (@reac_ctrl_parseF.rngF_frame_kov m f n o S FS fr RNG Rf Rn Ro RS S16 Lfr SKW SKFR).
-  Local Notation rngF_win_sh8 := (@reac_ctrl_parseF.rngF_win_sh8 f n o S fr RNG Rf Rn Ro S16 Lfr HHM HAE RBY SCW).
-  Local Notation rngF_frame_blk := (@reac_ctrl_parseF.rngF_frame_blk tp m f n o S FS fr RNG Rf Rn Ro RS S16 ST0 Lfr SR0 HHM HAE X FP0 SCW SCFR).
-  Local Notation rngF_ob := (@reac_ctrl_parseF.rngF_ob m f n o S FS fr RNG Rf Rn Ro RS S16 Lfr RWIN ROUT RFRM).
-  Local Notation rngF_ob_cov := (@reac_ctrl_parseF.rngF_ob_cov m f n o S FS fr RNG Rf Rn Ro RS S16 Lfr SCW SCO SCFR).
-  Local Notation rngF_ob_kov := (@reac_ctrl_parseF.rngF_ob_kov m f n o S FS fr RNG Rf Rn Ro RS S16 Lfr SKW SKO SKFR).
-  Local Notation x_flag_in := (@reac_ctrl_parseF.x_flag_in m FS X XF0 XB0).
-  Local Notation x_ne_j := (@reac_ctrl_parseF.x_ne_j m f n o S FS fr Rf Rn Ro Lfr X XF0).
-  Local Notation D_apart_frame := (@reac_ctrl_parseF.D_apart_frame tp m f n o S FS fr Rf Rn Ro RS Lfr X XF0 FP0).
-  Local Notation dj_pair := (@reac_ctrl_parseF.dj_pair tp m f n o S FS X FP0).
-  Local Notation BI := (@reac_ctrl_parseF.BI ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 m S).
-  Local Notation KB := (@reac_ctrl_parseF.KB ra gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc m f n o S FS RNG).
-  Local Notation fwords := (@reac_ctrl_parseF.fwords ra gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc m f n o S FS fr RNG Rf Rn Ro RS S16 ST0 Lfr SR0 HHM HAE X FP0 RWIN SCW RFRM SCFR).
-  Local Notation aJ := (@reac_ctrl_parseF.aJ tp f n o S FS X).
-  Local Notation aCL := reac_ctrl_parseF.aCL.
-  Local Notation Qp := (@reac_ctrl_parseF.Qp ra gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc m f n o S FS fr X).
-  Local Notation L_restore := (@reac_ctrl_parseF.L_restore ra gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc m f n o S FS fr RNG Rf Rn Ro Lfr X XF0 XB0 RWIN).
-  Local Notation aout_rt := (@reac_ctrl_parseF.aout_rt tp m f n o S FS fr junk Rf Rn Ro RS Lfr HOK HHM HAE AO0 X FP0).
-  Local Notation aJ_free := (@reac_ctrl_parseF.aJ_free tp m f n o S FS fr junk Rf Rn Ro RS Lfr HOK AC0 SR0 HHM HAE AO0 X FP0 TLS0).
-  Local Notation Wex := (@reac_ctrl_parseF.Wex o S FS X).
-  Local Notation Wexw := (@reac_ctrl_parseF.Wexw o S FS).
-  Local Notation Wex_sub_w := (@reac_ctrl_parseF.Wex_sub_w o S FS X).
-  Local Notation sh_hi_small_out := (@reac_ctrl_parseF.sh_hi_small_out m f n o S fr junk Rf Rn Ro RS Lfr HOK HHM AO0).
-  Local Notation wex_sh_out := (@reac_ctrl_parseF.wex_sh_out tp m f n o S FS fr junk Rf Rn Ro RS S16 Lfr HOK HHM HAE AO0 X FP0).
-  Local Notation Wex_free := (@reac_ctrl_parseF.Wex_free tp m f n o S FS fr junk Rf Rn Ro RS S16 ST0 Lfr HOK AC0 SR0 HHM HAE AO0 X FP0 TLS0).
-  Local Notation Wex_subfp := (@reac_ctrl_parseF.Wex_subfp tp m f n o S FS fr Rf Rn Ro RS S16 ST0 Lfr SR0 HHM HAE X XF0 FP0).
-  Local Notation subWf_Wex := (@reac_ctrl_parseF.subWf_Wex m f n o S FS fr Rf Rn Ro RS Lfr X).
-  Local Notation Wsmall_outside := (@reac_ctrl_parseF.Wsmall_outside f n o S fr Rf Rn Ro Lfr).
-  Local Notation ob_facts := (@reac_ctrl_parseF.ob_facts tp m f n o S FS fr junk Rf Rn Ro RS S16 ST0 Lfr HF HOK SR0 HHM HAE AO0 X XF0 FP0).
-  Local Notation ob_wex := (@reac_ctrl_parseF.ob_wex m f n o S FS fr Rf Rn Ro RS S16 Lfr X).
-  Local Notation Wex_subW := (@reac_ctrl_parseF.Wex_subW tp m f n o S FS fr Rf Rn Ro RS S16 ST0 Lfr SR0 HHM HAE X XF0 FP0).
-  Local Notation L_exit := (@reac_ctrl_parseF.L_exit ra gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc m f n o S FS fr junk RNG Rf Rn Ro RS S16 ST0 Lfr HOK AC0 SR0 HHM HAE AW0 AO0 X XF0 XB0 FP0 TLS0 RWIN SCW RFLG RFRM SCFR).
-  Local Notation Wall := (@reac_ctrl_parseF.Wall S FS).
-  Local Notation mu_all := (@reac_ctrl_parseF.mu_all m f n o S FS fr Rf Rn Ro RS S16 Lfr).
-  Local Notation f_facts := (@reac_ctrl_parseF.f_facts tp m f n o S FS fr junk Rf Rn Ro RS S16 ST0 Lfr HF HOK SR0 HHM HAE AF0 AO0 X XF0 FP0).
-  Local Notation body_rt := (@reac_ctrl_parseF.body_rt tp m f n o S FS fr junk Rf Rn Ro RS S16 ST0 Lfr HF HOK SR0 HHM HAE AW0 AO0 X XF0 FP0).
-  Local Notation flag_out_Wf := (@reac_ctrl_parseF.flag_out_Wf tp m f n o S FS fr Rf Rn Ro RS S16 ST0 Lfr SR0 HHM HAE X FP0).
-  Local Notation L_join := (@reac_ctrl_parseF.L_join ra gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc m f n o S FS fr junk RNG Rf Rn Ro RS S16 ST0 Lfr HF HOK AC0 SR0 HHM HAE AW0 AO0 X XF0 XB0 FP0 TLS0 RWIN SCW RFLG RFRM SCFR).
-  Local Notation BJ := (@reac_ctrl_parseF.BJ S).
-  Local Notation stk_join_call := (@reac_ctrl_parseF.stk_join_call f n o S fr Rf Rn Ro RS Lfr).
-  Local Notation bj_call := (@reac_ctrl_parseF.bj_call f n o S fr Rf Rn Ro RS Lfr).
-  Local Notation bj_call0 := (@reac_ctrl_parseF.bj_call0 f n o S fr Rf Rn Ro RS Lfr).
-  Local Notation ob_mx := (@reac_ctrl_parseF.ob_mx m f n o S FS fr Rf Rn Ro RS S16 Lfr AW0).
-  Local Notation af_mx := (@reac_ctrl_parseF.af_mx tp m f n o S FS fr junk Rf Rn Ro RS S16 ST0 Lfr HF HOK SR0 HHM HAE AW0 AF0 AO0 X XF0 FP0).
-  Local Notation af_mx2 := (@reac_ctrl_parseF.af_mx2 tp m f n o S FS fr junk Rf Rn Ro RS S16 ST0 Lfr HF HOK SR0 HHM HAE AW0 AF0 AO0 X XF0 FP0).
-  Local Notation ro_mx := (@reac_ctrl_parseF.ro_mx tp m f n o S FS fr junk Rf Rn Ro RS S16 ST0 Lfr HF Hrd HOK SR0 HHM HAE AF0 AO0 X XF0 FP0).
-  Local Notation abc_mx := (@reac_ctrl_parseF.abc_mx tp m f n o S FS fr junk Rf Rn Ro RS S16 ST0 Lfr HF HOK SR0 HHM HAE AW0 AO0 ABC X XF0 FP0).
-  Local Notation cl_mx := (@reac_ctrl_parseF.cl_mx tp m f n o S FS fr junk Rf Rn Ro RS S16 ST0 Lfr HF HOK SR0 HHM HAE AO0 HBCMP HMEMCMP HGCF HCF254 HCF255 X XF0 FP0).
-  Local Notation abc_mx2 := (@reac_ctrl_parseF.abc_mx2 tp m f n o S FS fr junk Rf Rn Ro RS S16 ST0 Lfr HF HOK SR0 HHM HAE AW0 AO0 ABC X XF0 FP0).
-  Local Notation cl_mx2 := (@reac_ctrl_parseF.cl_mx2 tp m f n o S FS fr junk Rf Rn Ro RS S16 ST0 Lfr HF HOK SR0 HHM HAE AO0 HBCMP HMEMCMP HGCF HCF254 HCF255 X XF0 FP0).
-  Local Notation L_kind := (@reac_ctrl_parseF.L_kind ra gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc m f n o S FS fr junk RNG Rf Rn Ro RS S16 ST0 Lfr HF HOK AC0 SR0 HHM HAE AW0 AO0 X XF0 XB0 FP0 TLS0 RWIN SCW SKW ROUT SCO SKO RFLG RFRM SCFR SKFR).
-  Local Notation L_be0 := (@reac_ctrl_parseF.L_be0 ra gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc m f n o S FS fr junk RNG Rf Rn Ro RS S16 ST0 Lfr HF HOK AC0 SR0 HHM HAE AW0 AO0 X XF0 XB0 FP0 TLS0 RWIN SCW SKW ROUT SCO SKO RFLG RFRM SCFR SKFR).
-  Local Notation L_bdc := (@reac_ctrl_parseF.L_bdc ra gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc m f n o S FS fr junk RNG Rf Rn Ro RS S16 ST0 Lfr HF HOK AC0 SR0 HHM HAE AW0 AO0 X XF0 XB0 FP0 TLS0 RWIN SCW SKW ROUT SCO SKO RFLG RFRM SCFR SKFR).
-  Local Notation body_copy := (@reac_ctrl_parseF.body_copy ra gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc m f n o S FS fr junk RNG HMCPY HBCMPW HKOL Rf Rn Ro RS S16 ST0 Lfr HF Hrd HOK AC0 SR0 HHM HAE AW0 AF0 AO0 ABC HBCMP HMEMCMP HGCF HCF254 HCF255 X XF0 XB0 FP0 TLS0 RBY RIMG RWIN SCW SKW RINF SCF SKF ROUT SCO SKO RBC SKBC RFLG RFRM SCFR SKFR).
-  Local Notation body_tail := (@reac_ctrl_parseF.body_tail ra gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc m f n o S FS fr junk RNG HMCPY HBCMPW HKOL Rf Rn Ro RS S16 ST0 Lfr HF Hrd HOK AC0 SR0 HHM HAE AW0 AF0 AO0 ABC HBCMP HMEMCMP HGCF HCF254 HCF255 X XF0 XB0 FP0 TLS0 RBY RIMG RWIN SCW SKW RINF SCF SKF ROUT SCO SKO RBC SKBC RFLG RFRM SCFR SKFR).
-  Local Notation body_main := (@reac_ctrl_parseF.body_main ra gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc m f n o S FS fr junk RNG HMSET HMCPY HBCMPW HKOL Rf Rn Ro RS S16 ST0 Lfr HF Hrd HOK AC0 SR0 HHM HAE AW0 AF0 AO0 ABC HBCMP HMEMCMP HGCF HCF254 HCF255 X XF0 XB0 FP0 TLS0 RBY RIMG RWIN SCW SKW RINF SCF SKF ROUT SCO SKO RBC SKBC RFLG RFRM SCFR SKFR).
-  Local Notation body_holds := (@reac_ctrl_parseF.body_holds ra gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc m f n o S FS fr junk RNG HMSET HMCPY HBCMPW HKOL Rf Rn Ro RS S16 ST0 Lfr HF Hrd HOK AC0 SR0 HHM HAE AW0 AF0 AO0 ABC HBCMP HMEMCMP HGCF HCF254 HCF255 X XF0 XB0 FP0 TLS0 RBY RIMG RWIN SCW SKW RINF SCF SKF ROUT SCO SKO RBC SKBC RFLG RFRM SCFR SKFR).
-  (* the cut points of reac_ctrl_parseF_bnd.v, at this Section's variables *)
-  Local Notation PreCall := (@reac_ctrl_parseF_bnd.PreCall ra gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc m f n o S).
-  Local Notation RelFacts := (@reac_ctrl_parseF_bnd.RelFacts ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 m n o S FS fr X).
-  Local Notation RelSt := (@reac_ctrl_parseF_bnd.RelSt ra gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc m n o S FS fr X).
-
-
-  (* reac_ctrl_parseF_rbody.v's KBx, fwords_x and Wf2 at this Section's variables (body_holds_x is applied by eapply). *)
-  Local Notation Wf2 := (@reac_ctrl_parseF_rbody.Wf2 S FS).
-  Local Notation KBx := (@reac_ctrl_parseF_rbody.KBx ra gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc m f n o S FS RNG).
-  Local Notation fwords_x := (@reac_ctrl_parseF_rbody.fwords_x ra gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc m f n o S FS fr RNG Rf Rn Ro RS S16 ST0 Lfr SR0 HHM HAE X FP0 RWIN SCW RFRM SCFR).
-
-  (* reac_ctrl_parseF.v :1412-1438, the store tactics of the frame block and the exit *)
-  Ltac wst a nn tac :=
-    lazymatch goal with
-    | |- evtF _ _ _ (MS _ _ _ _ _ ?mm _) =>
-        let HS := fresh "HS" in
-        assert (HS : store_ok rsegs mm (wa a) nn = true)
-          by (eapply wv_store_ok;
-                [ let i := fresh "i" in let Hi := fresh "Hi" in intros i Hi; tac | eassumption | lia | lia ])
-    end.
-
-  Ltac wstb a nn base fact :=
-    lazymatch goal with
-    | |- evtF _ _ _ (MS _ _ _ _ _ ?mm _) =>
-        let HS := fresh "HS" in
-        assert (HS : store_ok rsegs mm (wa a) nn = true)
-          by (eapply wv_store_ok;
-                [ let i := fresh "i" in let Hi := fresh "Hi" in intros i Hi;
-                  match goal with |- wview _ _ (wa ?X) <> None => replace X with (base + (X - base)) by lia end;
-                  apply fact; lia
-                | eassumption | lia | lia ])
-    end.
-
-  (* A tracked poison store of one shadow byte at base + off (= base + Z.of_nat nn): the stored byte joins the
-     frame-shadow cells so that the box's addressability can be read back. *)
-  Ltac sstep base off nn fact :=
-    wstb (base + off) 1%nat base fact; step;
-    replace (base + off) with (base + Z.of_nat nn) by lia;
-    rewrite rc_le1_lit; mem_after_store.
-
-  (* RelSt of reac_ctrl_parseF_bnd.v for the frame fra, with the exact writes from m to the memory at the store. *)
-  Definition RelSt2 (fra : Z) : machine_state -> Prop :=
-    fun ms => exists (j : Z) (mc m1 : word -> option byte)
-                     (x1 x5 x6 x7 x9 x11 x12 x13 x14 x15 x16 x19 x20 x21 x22 x25 x26 x28 x29 x30 x31 : word),
-      ms = MS (mkR x1 (Z_to_bv 64 A) gp tp x5 x6 x7 (Z_to_bv 64 S) x9 (Z_to_bv 64 (fst (ctrlparse n fr)))
-                   (Z_to_bv 64 (fs_flag FS 1 j)) x11 x12 x13 x14 x15 x16 (Z_to_bv 64 fra) x19 x20 x21 x22
-                   (Z_to_bv 64 (fra / 8 + ASAN_K)) (Z_to_bv 64 fra) x25 x26 s11 x28 x29 x30 x31)
-              F (Z_to_bv 64 0x83990) fc None m1 (seg_rom rsegs) /\
-      RelFacts fra j mc m1 /\
-      (exists ob, OB fra ob /\ munch (Wf2 fra j 1 ++ [(ob, ob + 36)]) m m1).
-
-  (* The exit's post: Qp for the real-stack frame (fv = 0), RelSt2 at the release store for a side-stack frame. *)
-  Definition QX (fv : Z) : machine_state -> Prop :=
-    fun ms => (fv = 0 /\ Qp ms) \/ (fv <> 0 /\ RelSt2 fv ms).
-
-  (* reac_ctrl_parseF_post.v's (not in this delivery) L_exit_x (L_exit of reac_ctrl_parseF.v :2308 up to the release store), with HEXIT's
-     exact-writes premise, which it carries to RelSt2. *)
-  Lemma L_exit_x : forall fra fv spc j nn w120 mc
-      (x1 x5 x6 x7 x9 x10 x11 x12 x13 x14 x15 x16 x19 x20 x21 x22 x25 x26 x28 x29 x30 x31 : word),
-    FK fra fv spc j nn w120 ->
-    munch (Wex fra) m mc ->
-    wmono rsegs m mc -> rd_mono m mc -> mem_inv rsegs mc ->
-    asan_cells mc -> shadow_rw mc -> stk rsegs mc (S - 8800) S ->
-    rw_cells rsegs mc (S - 96) SAVES ->
-    (o <> 0 -> rw_cells rsegs mc o [CB 36 (snd (ctrlparse n fr))]) ->
-    (exists h', bytes_at rsegs mc (fs_hint FS 1) (le8 h')) ->
-    (exists flags', bytes_at rsegs mc (fs_flag FS 1 0) flags' /\ Z.of_nat (length flags') = fs_M 1 /\
-       Forall (fun bb => bb = Z_to_bv 8 0 \/ bb = Z_to_bv 8 1) flags') ->
-    (nn = 1 -> bytes_at rsegs mc (fra + 120) (le8 w120)) ->
-    (forall x, fs_flag FS 1 0 <= x < fs_flag FS 1 0 + fs_M 1 -> ~ (fs_flag FS 1 j <= x < fs_flag FS 1 j + nn) ->
-       mrd rsegs mc (wa x) = mrd rsegs m (wa x)) ->
-    (exists ob, OB fra ob /\ munch (Wf2 fra j nn ++ [(ob, ob + 36)]) m mc) ->
-    evtF rsegs RNG (QX fv)
-      (MS (mkR x1 (Z_to_bv 64 spc) gp tp x5 x6 x7 (Z_to_bv 64 S) x9 (Z_to_bv 64 (fst (ctrlparse n fr)))
-               x10 x11 x12 x13 x14 x15 x16 (Z_to_bv 64 fv) x19 x20 x21 x22 (Z_to_bv 64 (fra / 8 + ASAN_K))
-               (Z_to_bv 64 fra) x25 x26 s11 x28 x29 x30 x31)
-          F (Z_to_bv 64 0x83920) fc None mc (seg_rom rsegs)).
-  Proof.
-    intros fra fv spc j nn w120 mc x1 x5 x6 x7 x9 x10 x11 x12 x13 x14 x15 x16 x19 x20 x21 x22 x25 x26 x28 x29 x30 x31
-      HK MU WM RM MI AC SR ST SV HBox Hhint Hflags Hw120 FKP HXW.
-    pose proof (rngF_frame fra fv spc j nn w120 HK) as RGFRM.
-    pose proof (rngF_frame_blk fra fv spc j nn w120 HK) as SBFRM.
-    pose proof HA1 as (HA32 & HAlo & HAhi).
-    pose proof FP0 as (DTq & TSq & Cq & Tq & DBq & kq & _ & _ & (Pfs0 & Pfs1 & Pfs2 & Pfsapp & Pfsstk) & _ & _ & _ & HFSb & _ & HWd & HDd).
-    unfold ASAN_GT in Pfs2. unfold FS_SIZE in HFSb.
-    destruct (fk_facts fra fv spc j nn w120 HK) as (FR8 & FRlo & FRhi & Fsp & FW & FAP & FRA & SW & SH1 & SH2).
-    assert (Ush : bv_unsigned (Z_to_bv 64 (fra / 8 + ASAN_K)) = fra / 8 + ASAN_K)
-      by (apply unsigned_lit; clear -SH1 SH2; lia).
-    assert (Ufra : bv_unsigned (Z_to_bv 64 fra) = fra)
-      by (apply unsigned_lit; clear -FRlo FRhi HAhi RS Pfs0; lia).
-    assert (HHMl : 17594333495296 <= S - 8800)
-      by (pose proof HHM as HH0; unfold HIGHMEM_BEG in HH0; exact HH0).
-    (* the munch from m (over Wex, whose fp_wx part has an abstract X) is kept out of the store tracking; the exit's
-       own writes are tracked from mc on the tight footprints MUe / MUx, and the two are composed at the end *)
-    pose proof (conj MU I) as MUn. clear MU.
-    pose proof HK as HKc.
-    pose proof (munch_refl [(shadow_addr fra, shadow_addr fra + 16); (fra, fra + 128)] mc) as MUe.
-    pose proof (munch_refl [(shadow_addr fra, shadow_addr fra + 16); (fra, fra + 128);
-                            (fs_flag FS 1 j, fs_flag FS 1 j + 1)] mc) as MUx.
-    pose proof (wmono_refl rsegs mc) as WMe.
-    pose proof (munch_refl [(shadow_addr fra, shadow_addr fra + 16); (fra, fra + 8)] mc) as MUw.
-    unfold shadow_addr in MUe, MUx, MUw.
-    step.
-    wstb (fra / 8 + ASAN_K + 4) 1%nat (fra / 8 + ASAN_K) SW. step. rewrite ?Ush. store_done.
-    wstb (fra / 8 + ASAN_K + 5) 1%nat (fra / 8 + ASAN_K) SW. step. rewrite ?Ush. store_done.
-    wstb (fra / 8 + ASAN_K + 6) 1%nat (fra / 8 + ASAN_K) SW. step. rewrite ?Ush. store_done.
-    wstb (fra / 8 + ASAN_K + 7) 1%nat (fra / 8 + ASAN_K) SW. step. rewrite ?Ush. store_done.
-    wstb (fra / 8 + ASAN_K + 8) 1%nat (fra / 8 + ASAN_K) SW. step. rewrite ?Ush. store_done.
-    step. step.
-    wstb fra 8%nat fra FW. step. store_done.
-    destruct HK as [(Efv & Efra & Espc & Ej & Enn) | (Hj & Efra & Efv & Espc & Ew120 & Enn & Hfl0)].
-    - (* real-stack frame: fv = 0 *)
-      subst fv. step.
-      replace (bv_eqb (Z_to_bv 64 0) (Z_to_bv 64 0)) with true by reflexivity. cbv iota.
-      match goal with |- evtF _ _ _ (MS _ _ _ _ _ ?mcur _) =>
-        pose proof (shadow_rw_mono m mcur SR0 WM RM) as SRc;
-        pose proof (shadow16_stk mcur fra SRc ltac:(clear -FRlo Pfs0; lia) FRA
-                      ltac:(clear -SH1; lia) ltac:(clear -SH2; lia)) as STsh
-      end.
-      pose proof (stk_carve rsegs _ (fra / 8 + ASAN_K) (fra / 8 + ASAN_K + 16) 16%nat STsh ltac:(clear -SH1; lia))
-        as [STsh' [junkS SHC]].
-      replace (fra / 8 + ASAN_K + 16 - Z.of_nat 16) with (fra / 8 + ASAN_K) in SHC by lia.
-      sstep (fra / 8 + ASAN_K) 4 4%nat SW. sstep (fra / 8 + ASAN_K) 5 5%nat SW.
-      sstep (fra / 8 + ASAN_K) 6 6%nat SW. sstep (fra / 8 + ASAN_K) 7 7%nat SW.
-      sstep (fra / 8 + ASAN_K) 0 0%nat SW. sstep (fra / 8 + ASAN_K) 1 1%nat SW.
-      sstep (fra / 8 + ASAN_K) 2 2%nat SW. sstep (fra / 8 + ASAN_K) 3 3%nat SW.
-      sstep (fra / 8 + ASAN_K) 12 12%nat SW. sstep (fra / 8 + ASAN_K) 13 13%nat SW.
-      sstep (fra / 8 + ASAN_K) 14 14%nat SW. sstep (fra / 8 + ASAN_K) 15 15%nat SW.
-      sstep (fra / 8 + ASAN_K) 8 8%nat SW. sstep (fra / 8 + ASAN_K) 9 9%nat SW.
-      sstep (fra / 8 + ASAN_K) 10 10%nat SW. sstep (fra / 8 + ASAN_K) 11 11%nat SW.
-      assert (EM1 : fs_M 1 = 8192) by reflexivity.
-      assert (EFL : fs_flag FS 1 0 = FS + 20480)
-        by (unfold fs_flag; cbn [Z.of_nat Pos.of_succ_nat];
-            change (2 ^ 15) with 32768; change (2 ^ (15 - 1)) with 16384; lia).
-      pose proof (FAP 0 ltac:(lia)) as Hfraapp. rewrite Z.add_0_r in Hfraapp.
-      assert (Hfe : fra + 128 <= APPMEM_END) by (clear -FRhi HAhi RS HAE; unfold APPMEM_END in *; lia).
-      destruct SHC as [[_ HB16] _]. cbn [cells_bytes cbytes app] in HB16.
-      destruct Hhint as [h' Hh]. destruct Hflags as [flags' (Hfl & Hfllen & HflF)].
-      lazymatch goal with |- evtF _ _ _ (MS _ _ _ _ _ ?mf _) =>
-        assert (MU : munch (Wex fra) m mf)
-          by (apply (munch_trans _ m mc mf (proj1 MUn)); eapply munch_weaken; [|exact MUe];
-              intros y Hy; unfold reac_ctrl_parseF.Wex, shadow_addr in Hy; cbn [outside] in Hy |- *;
-              destruct Hy as (H1 & H2 & _); exact (conj H1 (conj H2 I)))
-      end.
-      apply (evtF_mono _ _ Qp); [| intros ms' Hq; left; split; [reflexivity | exact Hq]].
-      eapply L_restore.
-      + exact SV.
-      + eapply munch_weaken; [exact (Wex_subfp fra 0 spc j nn w120 HKc) | exact MU].
-      + exact WM.
-      + exact MI.
-      + exact ST.
-      + intros Ho. eapply acl_rw; [exact (HBox Ho) | exact MUe | exact WMe |].
-        intros y Hy. apply Wsmall_outside; [clear -FRlo Pfs0; lia | exact FRA | exact SH1 | exact SH2 | |].
-        * destruct (AO0 Ho) as (AOa & _ & _). pose proof (acl_app_in m o 36 (y - o) AOa ltac:(cbn [cells_size csize] in Hy; lia)) as Hya.
-          replace (o + (y - o)) with y in Hya by lia. exact Hya.
-        * destruct (HOK Ho) as (_ & _ & _ & HowS & _). rewrite Efra.
-          cbn [cells_size csize] in Hy. destruct HowS as [Hc|Hc]; [left | right]; clear -Hy Hc HAlo HAhi RS; lia.
-      + lazymatch goal with |- aJ ?mf =>
-          assert (Hz16 : forall g, 0 <= g <= 15 ->
-                    exists b, mrd rsegs mf (wa (fra / 8 + ASAN_K + g)) = Some b /\ bv_signed b = 0);
-          [ destruct HB16 as (_ & _ & Hr); intros g Hg; exists (Z_to_bv 8 0); split; [|vm_compute; reflexivity];
-            pose proof (Hr (Z.to_nat g) ltac:(cbn [length]; lia)) as Hg';
-            replace (fra / 8 + ASAN_K + Z.of_nat (Z.to_nat g)) with (fra / 8 + ASAN_K + g) in Hg' by lia;
-            rewrite Hg';
-            assert (Hc : g=0\/g=1\/g=2\/g=3\/g=4\/g=5\/g=6\/g=7\/g=8\/g=9\/g=10\/g=11\/g=12\/g=13\/g=14\/g=15) by lia;
-            repeat (destruct Hc as [Hc|Hc]); subst g; vm_compute; reflexivity
-          | ];
-          assert (AFR : addressable mf fra 128)
-            by (apply frame_all_addr; [clear -FRlo Pfs0; lia | exact FR8 | exact Hfe | exact FAP | exact Hz16]);
-          assert (ABLO : addressable mf (S - 8800) (fra - (S - 8800)));
-          [ apply (acl_addr_munch (Wex fra) m mf (S - 8800) (fra - (S - 8800)));
-            [ apply (acl_addr_sub m (S - 8800) 8800 (S - 8800) (fra - (S - 8800)) AW0);
-                [ lia | clear -FRlo HAlo HAhi RS Efra; rewrite Efra; lia | clear -FRlo HAlo HAhi RS Efra; rewrite Efra; lia ]
-            | exact MU
-            | intros i Hi; apply wex_sh_out;
-                [ clear -FRlo Pfs0; lia | exact FR8 | exact Hfraapp | exact Hfe
-                | clear -Hi FRlo HAlo HAhi RS Efra; rewrite Efra in *; lia | left; clear -Hi; lia ] ]
-          | ];
-          assert (AABOVE : addressable mf (fra + 128) (S - (fra + 128)));
-          [ apply (acl_addr_munch (Wex fra) m mf (fra + 128) (S - (fra + 128)));
-            [ apply (acl_addr_sub m (S - 8800) 8800 (fra + 128) (S - (fra + 128)) AW0);
-                [ clear -FRlo HAlo HAhi RS Efra; rewrite Efra; lia | clear -FRhi HAhi RS Efra; rewrite Efra; lia
-                | clear -FRhi HAhi RS Efra; rewrite Efra; lia ]
-            | exact MU
-            | intros i Hi; apply wex_sh_out;
-                [ clear -FRlo Pfs0; lia | exact FR8 | exact Hfraapp | exact Hfe
-                | clear -Hi FRhi HAlo HAhi RS Efra; rewrite Efra in *; lia | right; clear -Hi; lia ] ]
-          | ];
-          assert (AWfinal : addressable mf (S - 8800) 8800);
-          [ pose proof (acl_addr_join mf (S - 8800) (fra - (S - 8800)) 128 ABLO
-                         ltac:(replace (S - 8800 + (fra - (S - 8800))) with fra by (clear; lia); exact AFR)
-                         ltac:(lia)) as J1;
-            pose proof (acl_addr_join mf (S - 8800) (fra - (S - 8800) + 128) (S - (fra + 128)) J1
-                         ltac:(replace (S - 8800 + (fra - (S - 8800) + 128)) with (fra + 128) by (clear; lia); exact AABOVE)
-                         ltac:(clear -FRhi HAhi RS Efra; rewrite Efra; lia)) as J2;
-            exact (acl_addr_sub mf (S - 8800) (fra - (S - 8800) + 128 + (S - (fra + 128))) (S - 8800) 8800 J2
-                     ltac:(lia) ltac:(lia) ltac:(clear; lia))
-          | ];
-          assert (Hfree : asan_cells mf /\ shadow_rw mf /\
-                    fpx [1%nat] mf (bv_unsigned tp) FS (S - 8800) S (reac_ctrl_parse_W o S) (reac_ctrl_parse_D f n o) X /\
-                    reac_ctrl_parse_tls mf (bv_unsigned tp) FS (S - 8800) S);
-          [ apply (Wex_free fra 0 spc j nn w120 mf HKc MU WM RM);
-            [ exists h'; eapply fl_bytes; [exact Hh | exact MUe |];
-              intros y Hy; unfold fs_hint in Hy; rewrite length_le8 in Hy; cbn [Z.of_nat] in Hy;
-              apply Wsmall_outside;
-                [ clear -FRlo Pfs0; lia | exact FRA | exact SH1 | exact SH2
-                | apply Pfsapp; unfold FS_SIZE; lia
-                | left; lia ]
-            | exists flags'; split; [|split; [exact Hfllen | exact HflF]];
-              eapply fl_bytes; [exact Hfl | exact MUe |];
-              intros y Hy; rewrite Hfllen, EM1, EFL in Hy;
-              apply Wsmall_outside;
-                [ clear -FRlo Pfs0; lia | exact FRA | exact SH1 | exact SH2
-                | apply Pfsapp; unfold FS_SIZE; lia
-                | left; lia ] ]
-          | ];
-          destruct Hfree as (Hac & Hsw & Hfp & Htl);
-          split; [exact Hac|]; split; [exact Hsw|]; split; [exact AWfinal|]; split; [exact Hfp | exact Htl]
-        end.
-      + intros x Hx.
-        assert (Hxr : FS + 20480 <= x < FS + 28672) by (rewrite EFL, EM1 in Hx; clear -Hx; lia).
-        lazymatch goal with |- mrd rsegs ?mf (wa x) = _ =>
-          rewrite (munch_mrd_out _ mc mf x MUe ltac:(clear -Hxr Pfs0 HFSb RS; lia)
-                     ltac:(apply Wsmall_outside;
-                             [ clear -FRlo Pfs0; lia | exact FRA | exact SH1 | exact SH2
-                             | apply Pfsapp; unfold FS_SIZE; clear -Hxr; lia
-                             | left; clear -Hxr FRlo; lia ]))
-        end.
-        apply FKP; [exact Hx | rewrite Enn; clear; lia].
-    - (* side-stack frame: fv = fra <> 0 *)
-      subst fv.
-      pose proof (Hw120 Enn) as Hw120'.
-      step.
-      rewrite (rc_neq0_64 fra) by (clear -FRlo FRhi HAhi RS Pfs0; lia). cbn [negb]. cbv iota.
-      step.
-      wstb (fra / 8 + ASAN_K + 4) 1%nat (fra / 8 + ASAN_K) SW. step. rewrite ?Ush. store_done.
-      wstb (fra / 8 + ASAN_K + 5) 1%nat (fra / 8 + ASAN_K) SW. step. rewrite ?Ush. store_done.
-      wstb (fra / 8 + ASAN_K + 6) 1%nat (fra / 8 + ASAN_K) SW. step. rewrite ?Ush. store_done.
-      wstb (fra / 8 + ASAN_K + 7) 1%nat (fra / 8 + ASAN_K) SW. step. rewrite ?Ush. store_done.
-      wstb (fra / 8 + ASAN_K + 0) 1%nat (fra / 8 + ASAN_K) SW. step. rewrite ?Ush. store_done.
-      wstb (fra / 8 + ASAN_K + 1) 1%nat (fra / 8 + ASAN_K) SW. step. rewrite ?Ush. store_done.
-      wstb (fra / 8 + ASAN_K + 2) 1%nat (fra / 8 + ASAN_K) SW. step. rewrite ?Ush. store_done.
-      wstb (fra / 8 + ASAN_K + 3) 1%nat (fra / 8 + ASAN_K) SW. step. rewrite ?Ush. store_done.
-      wstb (fra / 8 + ASAN_K + 12) 1%nat (fra / 8 + ASAN_K) SW. step. rewrite ?Ush. store_done.
-      wstb (fra / 8 + ASAN_K + 13) 1%nat (fra / 8 + ASAN_K) SW. step. rewrite ?Ush. store_done.
-      wstb (fra / 8 + ASAN_K + 14) 1%nat (fra / 8 + ASAN_K) SW. step. rewrite ?Ush. store_done.
-      wstb (fra / 8 + ASAN_K + 15) 1%nat (fra / 8 + ASAN_K) SW. step. rewrite ?Ush. store_done.
-      wstb (fra / 8 + ASAN_K + 8) 1%nat (fra / 8 + ASAN_K) SW. step. rewrite ?Ush. store_done.
-      wstb (fra / 8 + ASAN_K + 9) 1%nat (fra / 8 + ASAN_K) SW. step. rewrite ?Ush. store_done.
-      wstb (fra / 8 + ASAN_K + 10) 1%nat (fra / 8 + ASAN_K) SW. step. rewrite ?Ush. store_done.
-      wstb (fra / 8 + ASAN_K + 11) 1%nat (fra / 8 + ASAN_K) SW. step. rewrite ?Ush. store_done.
-      pose proof (fl_bytes _ mc _ (fra + 120) (le8 w120) Hw120' MUw
-        ltac:(intros x Hx; rewrite length_le8 in Hx; cbn [Z.of_nat] in Hx; cbn [outside];
-              split; [| split; [| exact I]];
-              [ intros [HL HR]; apply (acl_app_not_shadow x);
-                [ replace x with (fra + (x - fra)) by lia; apply FAP; lia
-                | replace x with (fra / 8 + ASAN_K + (x - (fra / 8 + ASAN_K))) by lia;
-                  apply frame_shadow_in;
-                  [ clear -FRlo Pfs0; lia | exact FRA | clear -SH1; lia | clear -SH2; lia | lia ] ]
-              | intros [HL HR]; clear -Hx HL HR; lia ])) as Hw120m.
-      pose proof (bytes_ro8 _ (fra + 120) w120 Hw120m) as Hw120c.
-      step.
-      subst w120.
-      assert (EM1 : fs_M 1 = 8192) by reflexivity.
-      rewrite EM1 in Hj.
-      assert (EFL0 : fs_flag FS 1 0 = FS + 20480)
-        by (unfold fs_flag; cbn [Z.of_nat Pos.of_succ_nat];
-            change (2 ^ 15) with 32768; change (2 ^ (15 - 1)) with 16384; lia).
-      assert (EFLj : fs_flag FS 1 j = FS + 20480 + j)
-        by (unfold fs_flag; cbn [Z.of_nat Pos.of_succ_nat];
-            change (2 ^ 15) with 32768; change (2 ^ (15 - 1)) with 16384; lia).
-      assert (Rfl : 0 <= fs_flag FS 1 j < 2 ^ 64)
-        by (rewrite EFLj; clear -Pfs0 HFSb HAE Hj; unfold APPMEM_END in *; lia).
-      assert (Uflag : bv_unsigned (Z_to_bv 64 (fs_flag FS 1 j)) = fs_flag FS 1 j)
-        by (apply unsigned_lit; exact Rfl).
-      assert (SOK : store_ok rsegs m1 (wa (fs_flag FS 1 j)) 1 = true).
-      { eapply (wv_store_ok m m1 (fs_flag FS 1 j) 1%nat).
-        - intros i Hi. replace (fs_flag FS 1 j + i) with (fs_flag FS 1 j) by (cbn in Hi; lia).
-          apply (stk_wv m FS (FS + FS_SIZE) (fs_flag FS 1 j) Pfsstk).
-          rewrite EFLj; clear -Pfs0 HFSb Hj; unfold FS_SIZE; lia.
-        - exact WM.
-        - clear -Rfl; lia.
-        - clear -Rfl; cbn; lia. }
-      assert (RGFLj : rng RNG (fs_flag FS 1 j) 1).
-      { assert (EMj : fs_M 1 = 8192) by reflexivity.
-        eapply rng_sub; [exact RFLG | rewrite !fs_flag1; lia | rewrite !fs_flag1; lia]. }
-      apply evtF_done. right. split; [clear -FRlo Pfs0; lia|].
-      subst spc nn. unfold RelSt2.
-      exists j, mc, m1, x1, x5, x6, x7, x9, x11, x12, x13, x14, x15, x16, x19, x20, x21, x22, x25, x26, x28, x29,
-        x30, x31.
-      split; [reflexivity|].
-      split.
-      { unfold reac_ctrl_parseF_bnd.RelFacts.
-        refine (conj HKc (conj (proj1 MUn) (conj MUe (conj MUx (conj WMe (conj WM (conj RM (conj MI (conj ST
-          (conj SV (conj HBox (conj Hhint (conj Hflags (conj FKP Hw120m)))))))))))))). }
-      (* the exact writes from m: the body's (HXW) and the exit's own (MUe: the frame shadow and the frame) *)
-      destruct HXW as [ob [HOB MUa]]. exists ob. split; [exact HOB|].
-      eapply munch_trans; [exact MUa|].
-      eapply munch_weaken; [|exact MUe]. intros x Hx. unfold reac_ctrl_parseF_rbody.Wf2 in Hx. cbn [app outside] in Hx |- *.
-      destruct Hx as (_ & _ & _ & H4 & H5 & _ & _). unfold shadow_addr in H5.
-      split; [exact H5|]. split; [exact H4 | exact I].
-  Qed.
-
-
-  (* L_restore of reac_ctrl_parseF.v (:1825), its post also stating the final memory (the restore stores nothing). *)
-  Lemma L_restore2 : forall (m' : word -> option byte)
-      (x1 x5 x6 x7 x9 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x28 x29 x30 x31 : word) (spc : Z),
-    rw_cells rsegs m' (S - 96) SAVES ->
-    munch (reac_ctrl_parse_fp o S ++ fp_wx [1%nat] FS X ++ [(shadow_addr (S - 8800), shadow_addr S)]) m m' ->
-    wmono rsegs m m' -> mem_inv rsegs m' -> stk rsegs m' (S - 8800) S ->
-    (o <> 0 -> rw_cells rsegs m' o [CB 36 (snd (ctrlparse n fr))]) -> aJ m' ->
-    (forall x, fs_flag FS 1 0 <= x < fs_flag FS 1 0 + fs_M 1 -> mrd rsegs m' (wa x) = mrd rsegs m (wa x)) ->
-    evtF rsegs RNG (fun ms => Qp ms /\ ms_mem ms = m')
-      (MS (mkR x1 (Z_to_bv 64 spc) gp tp x5 x6 x7 (Z_to_bv 64 S) x9 (Z_to_bv 64 (fst (ctrlparse n fr)))
-               x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 s11 x28 x29 x30 x31)
-          F (Z_to_bv 64 0x839d8) fc None m' (seg_rom rsegs)).
-  Proof.
-    intros m' x1 x5 x6 x7 x9 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x28 x29 x30 x31 spc
-      FR MU WM MI ST HBox HaJ HFK.
-    unfold SAVES in FR.
-    replace (S - 96) with (S + -96) in FR by lia.
-    do 14 step. step.
-    apply evtF_done. split; [|reflexivity]. unfold Qp. destruct HaJ as (AC & SW & AW & FP & TL).
-    do 14 eexists. exists m'. split; [reflexivity|].
-    split; [exact MU|]. split; [exact WM|]. split; [exact MI|]. split; [exact ST|].
-    split; [exact HBox|]. split; [exact AC|]. split; [exact SW|]. split; [exact AW|].
-    split; [exact FP|]. split; [|split; [|exact TL]].
-    - apply Forall_forall. intros ci Hin. destruct (proj1 (Forall_forall _ _) XF0 ci Hin) as (_ & Hb).
-      destruct (x_flag_in ci Hin) as (E & L1 & L2).
-      apply (bytes_keep m m' _ _ Hb). intros x Hx. cbn [length Z.of_nat Pos.of_succ_nat] in Hx.
-      rewrite E in Hx. apply HFK. clear -Hx L1 L2. lia.
-    - intros fl Hl Hb. apply (bytes_keep m m' _ _ Hb). intros x Hx. apply HFK.
-      pose proof (len_le_M fl Hl) as Hl'. clear -Hx Hl'. lia.
-  Qed.
-
-  (* reac_ctrl_parseF_rel.v's post_release_F with L_restore2 (its post states the final memory): L_exit's side arm
-     after the release store: `j 0x839d8`, then L_restore. *)
-  Lemma post_release_F2 : forall (fra j : Z) (mc m1 : word -> option byte)
-      (x1 x5 x6 x7 x9 x11 x12 x13 x14 x15 x16 x19 x20 x21 x22 x25 x26 x28 x29 x30 x31 : word),
-    RelFacts fra j mc m1 ->
-    evtF rsegs RNG (fun ms => Qp ms /\ ms_mem ms = write_to_mem m1 (wa (fs_flag FS 1 j)) [Z_to_bv 8 0])
-      (MS (mkR x1 (Z_to_bv 64 A) gp tp x5 x6 x7 (Z_to_bv 64 S) x9 (Z_to_bv 64 (fst (ctrlparse n fr)))
-               (Z_to_bv 64 (fs_flag FS 1 j)) x11 x12 x13 x14 x15 x16 (Z_to_bv 64 fra) x19 x20 x21 x22
-               (Z_to_bv 64 (fra / 8 + ASAN_K)) (Z_to_bv 64 fra) x25 x26 s11 x28 x29 x30 x31)
-          F (Z_to_bv 64 0x83994) fc None (write_to_mem m1 (wa (fs_flag FS 1 j)) [Z_to_bv 8 0]) (seg_rom rsegs)).
-  Proof.
-    intros fra j mc m1 x1 x5 x6 x7 x9 x11 x12 x13 x14 x15 x16 x19 x20 x21 x22 x25 x26 x28 x29 x30 x31 HR.
-    unfold reac_ctrl_parseF_bnd.RelFacts in HR.
-    destruct HR as (HKc & MUn0 & MUe & MUx & WMe & WM & RM & MI & ST & SV & HBox & Hhint & Hflags & FKP & Hw120m).
-    pose proof (conj MUn0 I) as MUn. clear MUn0.
-    pose proof HA1 as (HA32 & HAlo & HAhi).
-    pose proof FP0 as (DTq & TSq & Cq & Tq & DBq & kq & _ & _ & (Pfs0 & Pfs1 & Pfs2 & Pfsapp & Pfsstk) & _ & _ & _ & HFSb & _ & HWd & HDd).
-    unfold ASAN_GT in Pfs2. unfold FS_SIZE in HFSb.
-    destruct (fk_facts fra fra A j 1 (Z_to_bv 64 (fs_flag FS 1 j)) HKc) as (FR8 & FRlo & FRhi & Fsp & FW & FAP & FRA & SW & SH1 & SH2).
-    pose proof HKc as HK.
-    destruct HK as [(Efv & _) | (Hj & Efra & _ & _ & _ & _ & Hfl0)]; [exfalso; clear -Efv FRlo Pfs0; lia|].
-      assert (EM1 : fs_M 1 = 8192) by reflexivity.
-      rewrite EM1 in Hj.
-      assert (EFL0 : fs_flag FS 1 0 = FS + 20480)
-        by (unfold fs_flag; cbn [Z.of_nat Pos.of_succ_nat];
-            change (2 ^ 15) with 32768; change (2 ^ (15 - 1)) with 16384; lia).
-      assert (EFLj : fs_flag FS 1 j = FS + 20480 + j)
-        by (unfold fs_flag; cbn [Z.of_nat Pos.of_succ_nat];
-            change (2 ^ 15) with 32768; change (2 ^ (15 - 1)) with 16384; lia).
-      assert (Rfl : 0 <= fs_flag FS 1 j < 2 ^ 64)
-        by (rewrite EFLj; clear -Pfs0 HFSb HAE Hj; unfold APPMEM_END in *; lia).
-      assert (Uflag : bv_unsigned (Z_to_bv 64 (fs_flag FS 1 j)) = fs_flag FS 1 j)
-        by (apply unsigned_lit; exact Rfl).
-      assert (SOK : store_ok rsegs m1 (wa (fs_flag FS 1 j)) 1 = true).
-      { eapply (wv_store_ok m m1 (fs_flag FS 1 j) 1%nat).
-        - intros i Hi. replace (fs_flag FS 1 j + i) with (fs_flag FS 1 j) by (cbn in Hi; lia).
-          apply (stk_wv m FS (FS + FS_SIZE) (fs_flag FS 1 j) Pfsstk).
-          rewrite EFLj; clear -Pfs0 HFSb Hj; unfold FS_SIZE; lia.
-        - exact WM.
-        - clear -Rfl; lia.
-        - clear -Rfl; cbn; lia. }
-    replace (wa (fs_flag FS 1 j)) with (wa (fs_flag FS 1 0 + j)) by (unfold wa; f_equal; rewrite EFLj, EFL0; lia).
-      destruct Hflags as [flags' (Hfl & Hfllen & HflF)].
-      destruct Hhint as [h' Hh].
-      pose proof (FAP 0 ltac:(lia)) as Hfrapp. rewrite Z.add_0_r in Hfrapp.
-      assert (EFR1 : fs_frame FS 1 0 = FS + 1085440)
-        by (unfold fs_frame, fs_B; cbn [Z.of_nat Pos.of_succ_nat]; lia).
-      assert (EFM : fs_frame FS 1 (fs_M 1) = FS + 2134016)
-        by (unfold fs_frame, fs_B, fs_M; cbn [Z.of_nat Pos.of_succ_nat];
-            change (2 ^ (14 - 1)) with 8192; change (2 ^ 1) with 2; change (2 ^ 20) with 1048576; lia).
-      assert (EFRj : fs_frame FS 1 j = FS + 1085440 + j * 128)
-        by (unfold fs_frame, fs_B; cbn [Z.of_nat Pos.of_succ_nat];
-            change (2 ^ 20) with 1048576; change (2 ^ 1) with 2; lia).
-      assert (Hfrw : fra + 128 <= S - 8800)
-        by (rewrite Efra, EFRj; clear -Pfs0 HFSb Hj; unfold FS_SIZE in HFSb; lia).
-      assert (Hfrge : FS + 1085440 <= fra) by (rewrite Efra, EFRj; clear -Hj; lia).
-      assert (Afl : 0 <= fs_flag FS 1 0 + j /\ fs_flag FS 1 0 + j + 1 <= 2 ^ 64)
-        by (rewrite EFL0; clear -Pfs0 HFSb HAE Hj; unfold APPMEM_END in *; lia).
-      assert (Hfe : fra + 128 <= APPMEM_END) by (clear -Hfrw HAE; unfold APPMEM_END in *; lia).
-      (* the flag array [fs_flag FS 1 0, +fs_M 1) is apart from the frame and its shadow *)
-      assert (Hdj : forall x, fs_flag FS 1 0 <= x < fs_flag FS 1 0 + Z.of_nat (length flags') ->
-                    outside [(fra / 8 + ASAN_K, fra / 8 + ASAN_K + 16); (fra, fra + 128)] x).
-      { intros x Hx. rewrite Hfllen, EM1 in Hx.
-        assert (Hxa : app_mem x) by (apply Pfsapp; rewrite EFL0 in Hx; unfold FS_SIZE; clear -Hx Pfs0 HFSb; lia).
-        cbn [outside]. split; [| split; [| exact I]].
-        - intros [HL HR]. apply (acl_app_not_shadow x Hxa).
-          replace x with (fra / 8 + ASAN_K + (x - (fra / 8 + ASAN_K))) by lia.
-          apply frame_shadow_in; [clear -FRlo Pfs0; lia | exact FRA | clear -SH1; lia | clear -SH2; lia | lia].
-        - intros [HL HR]. rewrite EFL0 in Hx. clear -Hx HL Hfrge; lia. }
-      pose proof (fl_bytes _ mc m1 (fs_flag FS 1 0) flags' Hfl MUe Hdj) as Hflm1.
-      pose proof (bytes_at_write_inside rsegs m1 (fs_flag FS 1 0) flags' j [Z_to_bv 8 0] Hflm1
-        ltac:(clear -Hj; lia)
-        ltac:(cbn [length]; pose proof Hfllen as HL; rewrite EM1 in HL; clear -HL Hj; lia)) as Hnfl.
-      (* facts about m2 = write_to_mem m1 (wa (fs_flag FS 1 0 + j)) [Z_to_bv 8 0] *)
-      pose proof (rw_cells_frame rsegs m1 (S - 96) SAVES (fs_flag FS 1 0 + j) [Z_to_bv 8 0] SV
-        ltac:(clear -Afl; lia) ltac:(clear -Afl; cbn [length]; lia)
-        ltac:(right; cbn [length]; rewrite EFL0; clear -Pfs0 HFSb Hj; lia)) as SV2.
-      pose proof (wmono_write rsegs m m1 (wa (fs_flag FS 1 0 + j)) [Z_to_bv 8 0] WM) as WM2.
-      pose proof (mem_inv_store rsegs m1 (wa (fs_flag FS 1 0 + j)) [Z_to_bv 8 0] MI
-        ltac:(cbn [length]; replace (fs_flag FS 1 0 + j) with (fs_flag FS 1 j) by (rewrite EFLj, EFL0; lia);
-              exact SOK)) as MI2.
-      pose proof (stk_write rsegs m1 (S - 8800) S (fs_flag FS 1 0 + j) [Z_to_bv 8 0] ST
-        ltac:(clear -Afl; lia) ltac:(clear -Afl; cbn [length]; lia)) as ST2.
-      pose proof (rd_mono_write m m1 (wa (fs_flag FS 1 0 + j)) [Z_to_bv 8 0] RM) as RM2.
-      pose proof (munch_write _ mc m1 (fs_flag FS 1 0 + j) [Z_to_bv 8 0] MUx
-        ltac:(clear -Afl; lia) ltac:(clear -Afl; cbn [length]; lia)
-        ltac:(cbn [lib.Lib.Frame.inside length]; right; right; left; split; [rewrite EFLj, EFL0; clear -Hj; lia | rewrite EFLj, EFL0; clear -Hj; lia])) as MUx2.
-      pose proof (wmono_write rsegs mc m1 (wa (fs_flag FS 1 0 + j)) [Z_to_bv 8 0] WMe) as WMe2.
-      set (m2 := write_to_mem m1 (wa (fs_flag FS 1 0 + j)) [Z_to_bv 8 0]) in *.
-      assert (MU2 : munch (Wex fra) m m2).
-      { apply (munch_trans _ m mc m2 (proj1 MUn)). eapply munch_weaken; [|exact MUx2].
-        intros y Hy. unfold Wex, shadow_addr in Hy. cbn [outside] in Hy |- *.
-        destruct Hy as (H1 & H2 & H3). split; [exact H1|]. split; [exact H2|]. split; [|exact I].
-        apply acl_out_app_inv in H3 as [_ H4]. destruct (wx_out_hint_flag FS X y H4) as (_ & Hfa).
-        intros [HL HR]. apply Hfa. rewrite EFLj in HL, HR. rewrite EFL0, EM1. clear -HL HR Hj; lia. }
-      step.
-      eapply L_restore2.
-      + exact SV2.
-      + eapply munch_weaken; [exact (Wex_subfp fra fra A j 1 (Z_to_bv 64 (fs_flag FS 1 j)) HKc) | exact MU2].
-      + exact WM2.
-      + exact MI2.
-      + exact ST2.
-      + intros Ho.
-        eapply acl_rw; [exact (HBox Ho) | exact MUx2 | exact WMe2 |].
-        intros x Hx. cbn [cells_size csize] in Hx.
-        assert (Hxa : app_mem x)
-          by (destruct (AO0 Ho) as (AOa & _ & _); pose proof (acl_app_in m o 36 (x - o) AOa ltac:(lia)) as H;
-              replace (o + (x - o)) with x in H by lia; exact H).
-        assert (HinO : In (o, o + 36) (reac_ctrl_parse_D f n o))
-          by (unfold reac_ctrl_parse_D; apply in_or_app; right;
-              rewrite (proj2 (Z.eqb_neq o 0) Ho); left; reflexivity).
-        pose proof (D_apart_frame o (o + 36) j HinO ltac:(clear; lia) ltac:(rewrite EM1; exact Hj) Hfl0) as Hofr.
-        pose proof (dj_pair o (o + 36) _ _ HinO (proj2 (fp_wx_hint_flag_in FS X))) as Hofl.
-        cbn [outside]. split; [| split; [| split; [| exact I]]].
-        * intros [HL HR]. apply (acl_app_not_shadow x Hxa).
-          replace x with (fra / 8 + ASAN_K + (x - (fra / 8 + ASAN_K))) by lia.
-          apply frame_shadow_in; [clear -FRlo Pfs0; lia | exact FRA | clear -SH1; lia | clear -SH2; lia | lia].
-        * intros [HL HR]. rewrite Efra in HL, HR. clear -Hx HL HR Hofr; lia.
-        * intros [HL HR]. rewrite EFLj in HL, HR. rewrite EFL0, EM1 in Hofl. clear -Hx HL HR Hofl Hj; lia.
-      + (* aJ m2 *)
-        assert (AWfinal : addressable m2 (S - 8800) 8800).
-        { apply (acl_addr_munch (Wex fra) m m2 (S - 8800) 8800 AW0 MU2).
-          intros i Hi. apply wex_sh_out;
-            [ clear -FRlo Pfs0; lia | exact FR8 | exact Hfrapp | exact Hfe
-            | clear -Hi; lia | right; clear -Hi Hfrw; lia ]. }
-        assert (Hfree : asan_cells m2 /\ shadow_rw m2 /\
-                  fpx [1%nat] m2 (bv_unsigned tp) FS (S - 8800) S (reac_ctrl_parse_W o S) (reac_ctrl_parse_D f n o) X /\
-                  reac_ctrl_parse_tls m2 (bv_unsigned tp) FS (S - 8800) S).
-        { apply (Wex_free fra fra A j 1 (Z_to_bv 64 (fs_flag FS 1 j)) m2 HKc MU2 WM2 RM2).
-          - exists h'. eapply fl_bytes; [exact Hh | exact MUx2 |].
-            intros y Hy. unfold fs_hint in Hy. rewrite length_le8 in Hy. cbn [Z.of_nat] in Hy.
-            cbn [outside]. split; [| split; [| split; [| exact I]]].
-            + intros [HL HR]. apply (acl_app_not_shadow y).
-              * apply Pfsapp. unfold FS_SIZE; clear -Hy Pfs0; lia.
-              * replace y with (fra / 8 + ASAN_K + (y - (fra / 8 + ASAN_K))) by lia.
-                apply frame_shadow_in; [clear -FRlo Pfs0; lia | exact FRA | clear -SH1; lia | clear -SH2; lia | lia].
-            + intros [HL HR]. clear -Hy HL HR Hfrge; lia.
-            + intros [HL HR]. rewrite EFLj in HL, HR. clear -Hy HL HR Hj; lia.
-          - exists (upd_bytes flags' (Z.to_nat j) [Z_to_bv 8 0]). split; [exact Hnfl|]. split.
-            + rewrite upd_bytes_length by (cbn [length]; pose proof Hfllen as HL; rewrite EM1 in HL; clear -HL Hj; lia). exact Hfllen.
-            + unfold upd_bytes. apply Forall_app. split; [| apply Forall_app; split].
-              * pose proof HflF as HFa. rewrite <- (firstn_skipn (Z.to_nat j) flags') in HFa.
-                apply Forall_app in HFa. exact (proj1 HFa).
-              * constructor; [left; reflexivity | constructor].
-              * pose proof HflF as HFb.
-                rewrite <- (firstn_skipn (Z.to_nat j + length [Z_to_bv 8 0])%nat flags') in HFb.
-                apply Forall_app in HFb. exact (proj2 HFb). }
-        destruct Hfree as (Hac & Hsw & Hfp & Htl).
-        split; [exact Hac|]. split; [exact Hsw|]. split; [exact AWfinal|]. split; [exact Hfp | exact Htl].
-      + (* the flag array: flag j is 0 again (as at m, FK), the rest as at mc (FKP) *)
-        intros x Hx.
-        assert (Hxr : FS + 20480 <= x < FS + 28672) by (rewrite EFL0, EM1 in Hx; clear -Hx; lia).
-        destruct (Z.eq_dec x (fs_flag FS 1 0 + j)) as [Exj|Exj].
-        * subst x.
-          assert (A0 : mrd rsegs m (wa (fs_flag FS 1 0 + j)) = Some (Z_to_bv 8 0)).
-          { destruct Hfl0 as (_ & _ & H0). pose proof (H0 0%nat ltac:(cbn [length]; lia)) as A0.
-            cbn [Z.of_nat nth_error] in A0. rewrite Z.add_0_r in A0.
-            replace (fs_flag FS 1 0 + j) with (fs_flag FS 1 j) by (rewrite EFLj, EFL0; lia). exact A0. }
-          rewrite A0. unfold m2, mrd. cbn [write_to_mem].
-          first [rewrite bv_eqb_refl | unfold bv_eqb; rewrite Z.eqb_refl]. reflexivity.
-        * assert (Hout : outside [(fra / 8 + ASAN_K, fra / 8 + ASAN_K + 16); (fra, fra + 128);
-                                  (fs_flag FS 1 j, fs_flag FS 1 j + 1)] x).
-          { pose proof (Hdj x ltac:(rewrite Hfllen; exact Hx)) as (Ho1 & Ho2 & _).
-            cbn [outside]. split; [exact Ho1|]. split; [exact Ho2|]. split; [|exact I].
-            rewrite EFLj. rewrite EFL0 in Exj. clear -Exj; lia. }
-          rewrite (munch_mrd_out _ mc m2 x MUx2 ltac:(clear -Hxr Pfs0 HFSb RS; lia) Hout).
-          apply FKP; [exact Hx | rewrite EFLj; rewrite EFL0 in Exj; clear -Exj; lia].
-  Qed.
-
-  (* RE-BASED entry of the stretch after __asan_stack_malloc_1 (new).  The walk supplies these premises from the world
-     at the return: m is the return memory with flag jj read as 0, mc0 the return memory; ra is any word (the callee
-     need not keep it; the epilogue reloads it from SAVES).  The four steps (0x835ec .. 0x835f8) and the branch are
-     entry's side arm (reac_ctrl_parseF.v :1792-1793), verbatim; the end is reac_ctrl_parseF_post.v's (not in this delivery) post_call_F's. *)
-  Lemma post_call_F2 : forall (xra u0 u1 u2 x1 x2 x3 x4 x5 x6 x7 u3 u4 u5 u6 : word) (mc0 : word -> option byte)
-      (flags : list byte) (jj : Z),
-    0 <= jj < fs_M 1 ->
-    munch [(fs_flag FS 1 jj, fs_flag FS 1 jj + 1)] m mc0 -> wmono rsegs m mc0 -> rd_mono m mc0 ->
-    mem_inv rsegs mc0 -> rw_cells rsegs mc0 (S - 96) SAVES ->
-    bytes_at rsegs m (fs_flag FS 1 jj) [Z_to_bv 8 0] ->
-    bytes_at rsegs mc0 (fs_flag FS 1 0) flags -> Z.of_nat (length flags) = fs_M 1 ->
-    Forall (fun b => b = Z_to_bv 8 0 \/ b = Z_to_bv 8 1) flags ->
-    bytes_at rsegs mc0 (fs_frame FS 1 jj + 120) (le8 (Z_to_bv 64 (fs_flag FS 1 jj))) ->
-    evtF rsegs RNG (RelSt2 (fs_frame FS 1 jj))
-      (MS (mkR xra (Z_to_bv 64 A) gp tp u0 u1 u2 (Z_to_bv 64 S) (Z_to_bv 64 A) (Z_to_bv 64 (fs_frame FS 1 jj))
-               x1 x2 x3 x4 x5 x6 x7 s2 s3 (Z_to_bv 64 o) (Z_to_bv 64 f) (Z_to_bv 64 n) s7 s8 (wa ASAN_K) s10 s11
-               u3 u4 u5 u6)
-          F (Z_to_bv 64 0x835ec) fc None mc0 (seg_rom rsegs)).
-  Proof.
-    intros xra u0 u1 u2 x1 x2 x3 x4 x5 x6 x7 u3 u4 u5 u6 mc0 flags jj Hjj MU0 WM0 RM0 MI2 FR2 HFj0 HFl HFln HFb H120.
-    pose proof HA1 as (HA32 & HAlo & HAhi).
-    pose proof FP0 as (DTq & TSq & Cq & Tq & DBq & kq & _ & _ & (P1 & P2 & P3 & P4 & P5) & _ & _ & _ & HFSb & _).
-    unfold ASAN_GT in P3. unfold FS_SIZE in HFSb.
-    assert (HKs : FK (fs_frame FS 1 jj) (fs_frame FS 1 jj) A jj 1 (Z_to_bv 64 (fs_flag FS 1 jj))).
-    { right. split; [exact Hjj|]. split; [reflexivity|]. split; [reflexivity|].
-      split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity | exact HFj0]. }
-    destruct (fk_facts _ _ _ _ _ _ HKs) as (FR8s & FRlos & FRhis & _ & _ & FAPs & FRAs & _ & SH1s & SH2s).
-    assert (FL2 : FLG (fs_frame FS 1 jj) 1 (Z_to_bv 64 (fs_flag FS 1 jj)) mc0).
-    { split; [exists flags; split; [exact HFl | split; [exact HFln | exact HFb]] | intros _; exact H120]. }
-    assert (MU3 : munch (Wf2 (fs_frame FS 1 jj) jj 1) m mc0).
-    { eapply munch_weaken; [|exact MU0]. intros x Hx. unfold reac_ctrl_parseF_rbody.Wf2 in Hx. cbn [outside] in Hx |- *.
-      destruct Hx as (_ & _ & H3 & _). split; [exact H3 | exact I]. }
-    step. step. step. step.
-    rewrite (rc_neq0_64 (fs_frame FS 1 jj)) by lia. cbn [negb]. cbv iota.
-    assert (KBQ : KBx QX)
-      by (eapply reac_ctrl_parseF_rbody.body_holds_x; first [exact L_exit_x | eassumption]).
-    apply (evtF_mono _ _ (QX (fs_frame FS 1 jj))).
-    2:{ intros ms' [[E _] | [_ Hr]]; [exfalso; clear -E FRlos P1; lia | exact Hr]. }
-    eapply (fwords_x (fs_frame FS 1 jj) (fs_frame FS 1 jj) A jj 1 (Z_to_bv 64 (fs_flag FS 1 jj)));
-      [exact HKs | | exact FL2 | exact KBQ].
-    refine (conj MU3 (conj WM0 (conj RM0 (conj MI2 FR2)))).
-  Qed.
-
-  (* The post of the whole stretch after the call: Qp, the exact writes from m, and flag jj read as 0 again. *)
-  Definition QF (jj : Z) : machine_state -> Prop :=
-    fun ms => Qp ms /\
-      (exists ob, OB (fs_frame FS 1 jj) ob /\
-         munch (Wf2 (fs_frame FS 1 jj) jj 1 ++ [(ob, ob + 36)]) m (ms_mem ms)) /\
-      bytes_at rsegs (ms_mem ms) (fs_flag FS 1 jj) [Z_to_bv 8 0].
-
-  (* The stretch after the call, whole (new composition): post_call_F2, the release store `sb zero, 0(a1)` at 0x83990
-     (reac_ctrl_parseF.v :2512-2538, stepped as reac_ctrl_parseF_cut.v (not in this delivery) steps it), post_release_F2. *)
-  Lemma post_all_F2 : forall (xra u0 u1 u2 x1 x2 x3 x4 x5 x6 x7 u3 u4 u5 u6 : word) (mc0 : word -> option byte)
-      (flags : list byte) (jj : Z),
-    0 <= jj < fs_M 1 ->
-    munch [(fs_flag FS 1 jj, fs_flag FS 1 jj + 1)] m mc0 -> wmono rsegs m mc0 -> rd_mono m mc0 ->
-    mem_inv rsegs mc0 -> rw_cells rsegs mc0 (S - 96) SAVES ->
-    bytes_at rsegs m (fs_flag FS 1 jj) [Z_to_bv 8 0] ->
-    bytes_at rsegs mc0 (fs_flag FS 1 0) flags -> Z.of_nat (length flags) = fs_M 1 ->
-    Forall (fun b => b = Z_to_bv 8 0 \/ b = Z_to_bv 8 1) flags ->
-    bytes_at rsegs mc0 (fs_frame FS 1 jj + 120) (le8 (Z_to_bv 64 (fs_flag FS 1 jj))) ->
-    evtF rsegs RNG (QF jj)
-      (MS (mkR xra (Z_to_bv 64 A) gp tp u0 u1 u2 (Z_to_bv 64 S) (Z_to_bv 64 A) (Z_to_bv 64 (fs_frame FS 1 jj))
-               x1 x2 x3 x4 x5 x6 x7 s2 s3 (Z_to_bv 64 o) (Z_to_bv 64 f) (Z_to_bv 64 n) s7 s8 (wa ASAN_K) s10 s11
-               u3 u4 u5 u6)
-          F (Z_to_bv 64 0x835ec) fc None mc0 (seg_rom rsegs)).
-  Proof.
-    intros xra u0 u1 u2 x1 x2 x3 x4 x5 x6 x7 u3 u4 u5 u6 mc0 flags jj Hjj MU0 WM0 RM0 MI2 FR2 HFj0 HFl HFln HFb H120.
-    eapply evtF_cut;
-      [exact (post_call_F2 xra u0 u1 u2 x1 x2 x3 x4 x5 x6 x7 u3 u4 u5 u6 mc0 flags jj Hjj MU0 WM0 RM0 MI2 FR2 HFj0
-                HFl HFln HFb H120) |].
-    intros ms RSt. unfold RelSt2 in RSt.
-    destruct RSt as (j & mc & mr & y1 & y5 & y6 & y7 & y9 & y11 & y12 & y13 & y14 & y15 & y16 & y19 & y20 & y21
-                     & y22 & y25 & y26 & y28 & y29 & y30 & y31 & Ems & RF & (ob & HOB & MUa)).
-    subst ms.
-    pose proof RF as RF'. unfold reac_ctrl_parseF_bnd.RelFacts in RF'.
-    destruct RF' as (HKc & _ & _ & _ & _ & WMr & _).
-    pose proof FP0 as (DTq & TSq & Cq & Tq & DBq & kq & _ & _ & (Pfs0 & Pfs1 & Pfs2 & Pfsapp & Pfsstk) & _ & _ & _
-                       & HFSb & _).
-    unfold ASAN_GT in Pfs2. unfold FS_SIZE in HFSb.
-    destruct (fk_facts _ _ _ _ _ _ HKc) as (FR8 & FRlo & _).
-    pose proof HKc as HK.
-    destruct HK as [(Efv & _) | (Hj & Efra & _ & _ & _ & _ & _)]; [exfalso; clear -Efv FRlo Pfs0; lia|].
-    assert (EFRk : forall k, fs_frame FS 1 k = FS + 1085440 + k * 128)
-      by (intros k; unfold fs_frame, fs_B; cbn [Z.of_nat Pos.of_succ_nat];
-          change (2 ^ 20) with 1048576; change (2 ^ 1) with 2; lia).
-    assert (Ejj : jj = j) by (rewrite !EFRk in Efra; clear -Efra; lia).
-    subst jj.
-    (* the release store `sb zero, 0(a1)` at 0x83990: reac_ctrl_parseF.v :2512-2538, as reac_ctrl_parseF_cut.v (not in this delivery) *)
-    assert (EM1 : fs_M 1 = 8192) by reflexivity.
-    rewrite EM1 in Hj.
-    assert (EFL0 : fs_flag FS 1 0 = FS + 20480)
-      by (unfold fs_flag; cbn [Z.of_nat Pos.of_succ_nat];
-          change (2 ^ 15) with 32768; change (2 ^ (15 - 1)) with 16384; lia).
-    assert (EFLj : fs_flag FS 1 j = FS + 20480 + j)
-      by (unfold fs_flag; cbn [Z.of_nat Pos.of_succ_nat];
-          change (2 ^ 15) with 32768; change (2 ^ (15 - 1)) with 16384; lia).
-    assert (Rfl : 0 <= fs_flag FS 1 j < 2 ^ 64)
-      by (rewrite EFLj; clear -Pfs0 HFSb HAE Hj; unfold APPMEM_END in *; lia).
-    assert (Uflag : bv_unsigned (Z_to_bv 64 (fs_flag FS 1 j)) = fs_flag FS 1 j)
-      by (apply unsigned_lit; exact Rfl).
-    assert (SOK : store_ok rsegs mr (wa (fs_flag FS 1 j)) 1 = true).
-    { eapply (wv_store_ok m mr (fs_flag FS 1 j) 1%nat).
-      - intros i0 Hi0. replace (fs_flag FS 1 j + i0) with (fs_flag FS 1 j) by (cbn in Hi0; lia).
-        apply (stk_wv m FS (FS + FS_SIZE) (fs_flag FS 1 j) Pfsstk).
-        rewrite EFLj; clear -Pfs0 HFSb Hj; unfold FS_SIZE; lia.
-      - exact WMr.
-      - clear -Rfl; lia.
-      - clear -Rfl; cbn; lia. }
-    assert (RGFLj : rng RNG (fs_flag FS 1 j) 1).
-    { assert (EMj : fs_M 1 = 8192) by reflexivity.
-      eapply rng_sub; [exact RFLG | rewrite !fs_flag1; lia | rewrite !fs_flag1; lia]. }
-    step.
-    replace (le1 (Z_to_bv 64 0)) with [Z_to_bv 8 0] by (vm_compute; reflexivity).
-    (* the stretch [just after the release store .. ret], then the post's exact writes and flag *)
-    eapply evtF_mono;
-      [exact (post_release_F2 (fs_frame FS 1 j) j mc mr y1 y5 y6 y7 y9 y11 y12 y13 y14 y15 y16 y19 y20 y21 y22 y25
-                y26 y28 y29 y30 y31 RF) |].
-    intros ms' [HQ Hm]. split; [exact HQ|]. rewrite Hm. split.
-    - exists ob. split; [exact HOB|]. eapply munch_trans; [exact MUa|].
-      apply (munch_write _ mr mr (fs_flag FS 1 j) [Z_to_bv 8 0] (munch_refl _ mr));
-        [clear -Rfl; lia | cbn [length Z.of_nat]; clear -Rfl; lia |].
-      unfold reac_ctrl_parseF_rbody.Wf2. cbn [app lib.Lib.Frame.inside length Z.of_nat]. right; right; left. lia.
-    - apply bytes_at_write_same; [clear -Rfl; lia | cbn [length Z.of_nat]; clear -Rfl; lia].
-  Qed.
-
-End RPostF.
-
 (* ==== Route (C) (a Theorem Labs lane 09:20Z; wave lead a Theorem Labs lane, ASSIGN.md (a working note, not in this delivery) and its 09:58Z ruling): Module RPostFOn
-   re-derives Section RPostF above, with the same names and scripts, for reac_ctrl_parseF.v's Module ParseFOn: the
+   holds Section RPostF for reac_ctrl_parseF.v's Module ParseFOn: the
    callees' `_F_on` contracts, SR0 : shadow_rw_on (reac_ctrl_parse_shadow_R f n o S FS) m, every reac_ctrl_parseF.v /
    split-file Section name redirected to its route-(C) module (ParseFOn, BndFOn, PreFOn, RelFOn, BodyFOn, PostFOn, RBodyFOn; the
    notation arguments read off `About` of each), and reac_ctrl_parseF.v's shadow edits where these scripts carry them
-   (the region lemmas srw_* / frame_in_R; the post's forall-P form). Section RPostF above stays byte-identical outside comments.
+   (the region lemmas srw_* / frame_in_R; the post's forall-P form).
    rule 24: no function proved beyond reac_ctrl_parseF.v's own run (proof-index reac_ctrl_parse 2026-10-29
    00:3xZ, exit 0: 12 named files + 8 lemma rows, plain / ubsan builds of other units; checker a Theorem Labs lane: CONFIRM). ==== *)
 (* This delivery then edited comment text only: the code is unchanged from release, the comments are not. *)
@@ -1001,7 +230,7 @@ Section RPostF.
   Local Notation KBx := (@reac_ctrl_parseF_rbody.RBodyFOn.KBx ra gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc m f n o S FS RNG).
   Local Notation fwords_x := (@reac_ctrl_parseF_rbody.RBodyFOn.fwords_x ra gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc m f n o S FS fr RNG Rf Rn Ro RS S16 ST0 Lfr SR0 HHM HAE X FP0 RWIN SCW RFRM SCFR).
 
-  (* reac_ctrl_parseF.v :4823-4849, the store tactics of the frame block and the exit *)
+  (* reac_ctrl_parseF.v's wst, wstb and sstep (Module ParseFOn), the store tactics of the frame block and the exit *)
   Ltac wst a nn tac :=
     lazymatch goal with
     | |- evtF _ _ _ (MS _ _ _ _ _ ?mm _) =>
@@ -1045,7 +274,7 @@ Section RPostF.
   Definition QX (fv : Z) : machine_state -> Prop :=
     fun ms => (fv = 0 /\ Qp ms) \/ (fv <> 0 /\ RelSt2 fv ms).
 
-  (* reac_ctrl_parseF_post.v's (not in this delivery) L_exit_x (L_exit of reac_ctrl_parseF.v :5721 up to the release store), with HEXIT's
+  (* reac_ctrl_parseF_post.v's (not in this delivery) L_exit_x (ParseFOn.L_exit of reac_ctrl_parseF.v up to the release store), with HEXIT's
      exact-writes premise, which it carries to RelSt2. *)
   Lemma L_exit_x : forall fra fv spc j nn w120 mc
       (x1 x5 x6 x7 x9 x10 x11 x12 x13 x14 x15 x16 x19 x20 x21 x22 x25 x26 x28 x29 x30 x31 : word),
@@ -1294,7 +523,7 @@ Section RPostF.
   Qed.
 
 
-  (* L_restore of reac_ctrl_parseF.v (:1825), its post also stating the final memory (the restore stores nothing). *)
+  (* ParseFOn.L_restore of reac_ctrl_parseF.v, its post also stating the final memory (the restore stores nothing). *)
   Lemma L_restore2 : forall (m' : word -> option byte)
       (x1 x5 x6 x7 x9 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x28 x29 x30 x31 : word) (spc : Z),
     rw_cells rsegs m' (S - 96) SAVES ->
@@ -1497,7 +726,7 @@ Section RPostF.
   (* RE-BASED entry of the stretch after __asan_stack_malloc_1 (new).  The walk supplies these premises from the world
      at the return: m is the return memory with flag jj read as 0, mc0 the return memory; ra is any word (the callee
      need not keep it; the epilogue reloads it from SAVES).  The four steps (0x835ec .. 0x835f8) and the branch are
-     entry's side arm (reac_ctrl_parseF.v :5205-5206), verbatim; the end is reac_ctrl_parseF_post.v's (not in this delivery) post_call_F's. *)
+     the side arm of ParseFOn.entry in reac_ctrl_parseF.v, verbatim; the end is reac_ctrl_parseF_post.v's (not in this delivery) post_call_F's. *)
   Lemma post_call_F2 : forall (xra u0 u1 u2 x1 x2 x3 x4 x5 x6 x7 u3 u4 u5 u6 : word) (mc0 : word -> option byte)
       (flags : list byte) (jj : Z),
     0 <= jj < fs_M 1 ->
@@ -1545,7 +774,7 @@ Section RPostF.
       bytes_at rsegs (ms_mem ms) (fs_flag FS 1 jj) [Z_to_bv 8 0].
 
   (* The stretch after the call, whole (new composition): post_call_F2, the release store `sb zero, 0(a1)` at 0x83990
-     (reac_ctrl_parseF.v :5925-5951, stepped as reac_ctrl_parseF_cut.v (not in this delivery) steps it), post_release_F2. *)
+     (in ParseFOn.L_exit of reac_ctrl_parseF.v, stepped as reac_ctrl_parseF_cut.v (not in this delivery) steps it), post_release_F2. *)
   Lemma post_all_F2 : forall (xra u0 u1 u2 x1 x2 x3 x4 x5 x6 x7 u3 u4 u5 u6 : word) (mc0 : word -> option byte)
       (flags : list byte) (jj : Z),
     0 <= jj < fs_M 1 ->
@@ -1582,7 +811,7 @@ Section RPostF.
           change (2 ^ 20) with 1048576; change (2 ^ 1) with 2; lia).
     assert (Ejj : jj = j) by (rewrite !EFRk in Efra; clear -Efra; lia).
     subst jj.
-    (* the release store `sb zero, 0(a1)` at 0x83990: reac_ctrl_parseF.v :5925-5951, as reac_ctrl_parseF_cut.v (not in this delivery) *)
+    (* the release store `sb zero, 0(a1)` at 0x83990: in ParseFOn.L_exit of reac_ctrl_parseF.v, as reac_ctrl_parseF_cut.v (not in this delivery) *)
     assert (EM1 : fs_M 1 = 8192) by reflexivity.
     rewrite EM1 in Hj.
     assert (EFL0 : fs_flag FS 1 0 = FS + 20480)
@@ -1809,7 +1038,7 @@ Section RCutF.
     destruct PC as (t0c & t1c & t2c & a1c & a2c & a3c & a4c & a5c & a6c & a7c & t3c & t4c & t5c & t6c & m1 & Ems & MU & WM
                     & RM & MI & FR & STA).
     subst ms.
-    (* __asan_stack_malloc_1 by SMAL, as entry applies it (reac_ctrl_parseF.v :4964-4966, :4992-4999, :5002-5065) *)
+    (* __asan_stack_malloc_1 by SMAL, as ParseFOn.entry of reac_ctrl_parseF.v applies it *)
     pose proof HA1 as (HA32 & HAlo & HAhi).
     pose proof HHM as HHM'. pose proof HAE as HAE'. unfold HIGHMEM_BEG, APPMEM_END in HHM', HAE'.
     pose proof (fpx_fp_nil _ _ _ _ _ _ _ _ _ FP0) as FPm. unfold reac_ctrl_parse_W in FPm.

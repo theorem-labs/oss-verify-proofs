@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the KLB facts kb_vdso_in and kb_vdso_disj are carried through the mmap, munmap and mprotect steps; mprotect's vDSO/vvar gate is discharged by vdso_gate_apart, kb_resv_top is read two-sided, and munmap's safety goals are re-closed). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
@@ -235,7 +236,7 @@ Proof.
       - right. unfold edisj in Dj. rewrite B5, B6 in Dj. unfold elo, ehi in Dj. cbn [fst snd] in Dj. lia. }
     assert (SF : mmsafe (NMunmap a len) mo).
     { cbn. change (pgup len) with (mmap_len len). rewrite Hlen2, TASK_SIZE_val. unfold MmNodes.wz. fold aw nw.
-      (* At :229 (a farm round): after `splits; auto; try lia` the first remaining
+      (* At :229 (a build-cluster round): after `splits; auto; try lia` the first remaining
          goal is now the "b = aw -> s = nw" one (the page-alignment goal no longer survives
          to this point), so the positional closers met the wrong goals.  Each closer is now
          tried on every remaining goal; each fails on any goal but its own. *)

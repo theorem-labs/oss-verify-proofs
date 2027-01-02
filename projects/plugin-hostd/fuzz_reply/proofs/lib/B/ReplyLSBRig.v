@@ -1,6 +1,6 @@
 (* proves no function (kind: invariant lemma): the image-B HLSRIG premise of the entry walk of fuzz_reply's
    LLVMFuzzerTestOneInput, GN_LS_rig in C3's peak form with its four proposed premises (lib/B/ReplyLSBArms.v
-   GN_LS_rig_p_T, whose meter conjunct is the LS instance's since KF-COUNT #6), at LS := ReplyLSB.fr_LS B CR,
+   GN_LS_rig_p_T, whose meter conjunct is the LS instance's since a Theorem Labs lane #6), at LS := ReplyLSB.fr_LS B CR,
    RINV := ReplyRINVB.fr_RINV, MMAX := fr_MMAX *)
 (* THE PORT.  A's proof is B1cTopxLS's lib/A/ReplyLS3cTopxRig.v (a working branch, the file):
    fr_LS3_gone_rig_c1 :402 (tr_max tr < MMAX), fr_LS3_gone_rig_c2p :610 (blocks_bytes S + tr_peak tr

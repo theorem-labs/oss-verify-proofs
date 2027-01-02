@@ -32,6 +32,8 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the state after `add a0, copy, n` (0x80d60 for Q3, 0x80dd8 for Q4): a0 (atom 10) = copy + n, its one byte a
    writable region; s8 (atom 24) = the shadow base; the shadow entry says the byte at a0 is addressable ---- *)
 Definition cnoC2_blk : YP09.region := YP09.mkRegion (Some 10%nat) 0 1 0 1 [].

@@ -1,15 +1,28 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12. Share the stream representation and return rules. *)
+(* Modified by Theorem Labs, 2027-01: files of asan_halts_any_exit are loaded in place of their namesakes in
+   plain_halts_any_exit and ubsan_halts_any_exit; the lemma client_inner0, which no proof uses, is taken out; some
+   files that nothing here uses are no longer loaded; the faster step tactics of asan_halts_any_exit/Lib/WalkStore.v
+   are loaded; `Proof using` keeps the variables of the statements of fp_sub, W0_image, zls_of_inv, W0_high, W0_stack
+   and client_inner. *)
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.Contracts.Stream Require Private.
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge SysStep ITree Nodes Decode Arr FP MonadX.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Malloc Require Import MallocBlocks Malloc_iface.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require Import Tac Image ZBridge SysStep
+  ITree Nodes Arr FP MonadX.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Malloc Require Import MallocBlocks Malloc_iface.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.MallocU Require Import RMallocRep RMallocTree RMalloc_iface.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Prelim STree Malloc Monad Stdio ZApi ZHarness ZInst ZTarget Target Driver Prog.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.P Require Import Startup_glue.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import Prelim STree.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import Monad Stdio.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import ZApi ZHarness.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import ZInst.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import ZTarget.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import Target Driver Prog.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.P Require Import Startup_glue.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U Require Layout Exit.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U Require F_fwritex.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U Require F_fprintf.
@@ -18,28 +31,36 @@ From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U Requi
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U Require Zh_kit Zh_stderr.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U Require Driver_iface.
 Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U.Layout OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U.Exit OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U.F_fwritex.Printf_lib OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U.F_fprintf.F_vsnprintf OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U.Printf_pieces OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U.F_fprintf OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U.Printf_stdio_iface OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U.Zlib_iface OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U.Driver_iface OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U.Drv_kit OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U.Layout.F_memcmp OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U.Zh_kit OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U.Zh_stderr OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U.Driver_iface.Zh_iface.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Ceiling.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.P Require Import Rnd.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import StoreFast.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require Import Ceiling.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.P Require Import Rnd.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require Import StoreFast.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib Require Import asan_halts_any_exit.Lib.WalkStore.
 
 Module Zh_deflate.
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge SysStep ITree Nodes Decode Arr FP MonadX.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Malloc Require Import MallocBlocks Malloc_iface.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require Import Tac Image ZBridge SysStep
+  ITree Nodes Arr FP MonadX.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Malloc Require Import MallocBlocks Malloc_iface.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.MallocU Require Import RMallocRep RMallocTree RMalloc_iface.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Prelim STree Malloc Monad Stdio ZApi ZHarness ZInst ZTarget Target Driver Prog.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.P Require Import Startup_glue.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import Prelim STree.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import Monad Stdio.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import ZApi ZHarness.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import ZInst.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import ZTarget.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import Target Driver Prog.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.P Require Import Startup_glue.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U Require Layout Exit.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U Require F_fwritex.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U Require Printf_stdio_iface Zlib_iface Driver_iface Drv_kit Zh_kit Zh_stderr.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U Require Driver_iface.
 Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U.Layout OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U.Exit OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U.F_fwritex.Printf_lib OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U.Printf_stdio_iface OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U.Zlib_iface OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U.Driver_iface OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U.Drv_kit OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U.Zh_kit OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U.Zh_stderr OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U.Driver_iface.Zh_iface.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Ceiling.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.P Require Import Rnd.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import StoreFast.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require Import Ceiling.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.P Require Import Rnd.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require Import StoreFast.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib Require Import asan_halts_any_exit.Lib.WalkStore.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
@@ -116,13 +137,13 @@ Section TD.
 
     Lemma fp_sub : forall to n, 0 <= to -> 0 <= n -> to + n <= cl ->
       sub_fp ([(lo, usp + -160); (SS, SS + ZS_SIZEOF); (C + to, C + to + n)] ++ map (fun b => (blk_addr b, blk_addr b + blk_size b)) LBz) W0.
-    Proof.
+    Proof using D0 DC DLEN SP16 m0 ra.
       intros to n H0 Hn H x Hx. unfold W0 in Hx. apply outside_app in Hx. destruct Hx as [Hx1 Hx2]. apply outside_app. split; [| exact Hx2].
       cbn [outside] in Hx1 |- *. lia.
     Qed.
 
     Lemma W0_image : forall a, 0x2b000 <= a < 0x5e000 -> outside W0 a.
-    Proof.
+    Proof using CR DC DLEN LBZR LOG LOSP SP16 m0 ra.
       intros a Ha. unfold W0. apply outside_app. split.
       - cbn [outside]. unfold GLOBALS_TOP, ZH_TEST_STACK, LX_PRINTF_STACK, ZS_SIZEOF in *. destruct CR as (_ & _ & _ & _ & CI). lia.
       - clear LBZC LBZD. induction LBz as [|b L IH]; cbn [map outside]; [exact I|]. split.
@@ -142,15 +163,16 @@ Section TD.
     Hypothesis ZLS0 : zl_statics m0.
 
     Lemma zls_of_inv : forall m, munch W0 m0 m -> wmono usegs m0 m -> zl_statics m.
-    Proof.
+    Proof using CR DC DLEN LBZR LOG LOSP SP16 ZLS0 ra.
       intros m MU WM. eapply zl_statics_agree; [exact (agree_on_of_munch _ _ _ MU WM)| | exact ZLS0].
       intros a Ha. apply W0_image. unfold zls_addr, ZL_RELRO_LO, ZL_RELRO_HI, ZL_GOT_LO, ZL_GOT_HI, ZH_STATICS, ZL_MREPL in Ha. lia.
     Qed.
 
     Lemma zrd_pub : forall m m' ds, zr_d R m SS LBz ds -> munch [(SS, SS + 48)] m m' -> wmono usegs m m' -> zr_d R m' SS LBz ds.
     Proof.
-      intros m m' ds ZR MU WM. eapply (zr_d_frame R); [exact ZR|]. intros a Ha Hin.
-      apply (agree_on_of_munch _ _ _ MU WM a Ha). cbn [outside]. split; [| exact I].
+      intros m m' ds ZR MU WM. refine (Private.keep SS (in_block LBz) (owned_d R SS LBz ds) m m'
+        (fun _ H => H) ZR _). intros a Ha Hin.
+      refine (proj1 (agree_on_of_munch _ _ _ MU WM a Ha _)). cbn [outside]. split; [| exact I].
       destruct Hin as [Hin|(b & Hb & Hr)]; [unfold ZS_PUB, ZS_SIZEOF in *; lia|].
       destruct (LBZR b Hb) as (_ & _ & _ & BC & _). unfold ZH_TEST_STACK, LX_PRINTF_STACK, ZS_PUB in *. lia.
     Qed.
@@ -300,7 +322,7 @@ Section TD.
     Qed.
 
     Lemma W0_high : forall a, B <= a -> outside W0 a.
-    Proof.
+    Proof using CR D0 DC DHI DLEN LBZR LOC LOSP SPB m0 ra.
       intros a Ha. unfold W0. apply outside_app. split.
       - cbn [outside]. unfold ZH_TEST_STACK, LX_PRINTF_STACK, ZS_SIZEOF in *. destruct CR as (_ & _ & _ & CC & _). lia.
       - clear LBZC LBZD. induction LBz as [|b L IH]; cbn [map outside]; [exact I|]. split.
@@ -309,7 +331,7 @@ Section TD.
     Qed.
 
     Lemma W0_stack : forall a, usp + -160 <= a -> ~ (SS <= a < SS + ZS_SIZEOF) -> outside W0 a.
-    Proof.
+    Proof using CR D0 DC DHI DLEN LBZR LOC LOSP m0 ra.
       intros a Ha Hs. unfold W0. apply outside_app. split.
       - cbn [outside]. unfold ZH_TEST_STACK, LX_PRINTF_STACK in *. destruct CR as (_ & _ & _ & CC & _). lia.
       - clear LBZC LBZD. induction LBz as [|b L IH]; cbn [map outside]; [exact I|]. split.
@@ -342,7 +364,7 @@ Section TD.
   Qed.
 
   Lemma client_inner : forall X a, lx_client LB usp X a -> lx_client LB (usp + -160) [(SS, SS + ZS_SIZEOF)] a.
-  Proof.
+  Proof using D0 DHI DLEN LBR LOC LOG LOSP.
     intros X a [_ Hc]. split.
     - cbn [rin_ivs fst snd]. intros [Hi|[]]. unfold ZS_SIZEOF in Hi. destruct Hc as [Hc|[(b & Hb & Hr)|[Hc _]]]; [lia| |].
       + destruct (LBR b Hb) as (_ & _ & _ & BC & _). unfold ZH_TEST_STACK, LX_PRINTF_STACK in *. lia.
@@ -516,7 +538,7 @@ Section TD.
     { intros b Hb. exact (heap_sep _ _ _ _ b (cp, C, cl) HND HBD HP2 Hb INC). }
     assert (LBZD : forall b, In b LBz -> blk_addr b + blk_size b <= D \/ D + zlength d <= blk_addr b).
     { intros b Hb. pose proof (heap_sep _ _ _ _ b bd HND HBD HP2 Hb INBD) as X. pose proof (LBZR b Hb) as (_ & _ & BS0 & _). lia. }
-    unfold zs_pub in PUB2. cbv beta delta [MallocRep.wz] in PUB2. change (wint Z_OK) with (Z_to_bv 64 0).
+    unfold header_at, zs_pub in PUB2. cbv beta delta [MallocRep.wz] in PUB2. change (wint Z_OK) with (Z_to_bv 64 0).
     pose proof (munch_refl [(SS, SS + 48)] m2) as MUz. pose proof (wmono_refl usegs m2) as WMz.
     unfold implM. iprefix.
     zstep. if_false. zstep. zstep. zstep. zstep.
@@ -701,14 +723,6 @@ Section TI.
       + apply HX. cbn [rin_ivs fst snd]. left. lia.
     - destruct Hc as [Hc|[Hc|Hc]]; [left; lia| right; left; exact Hc| right; right; exact Hc].
   Qed.
-  Lemma client_inner0 : forall a, lx_client LB usp XX a -> lx_client LB (usp + -160) [(SS, SS + ZS_SIZEOF)] a.
-  Proof.
-    intros a [HX Hc]. split.
-    - cbn [rin_ivs fst snd]. intros [Hi|[]]. unfold ZS_SIZEOF in Hi. destruct Hc as [Hc|[(b & Hb & Hr)|[Hc _]]]; [lia| |].
-      + destruct (LBR b Hb) as (_ & _ & _ & BC & _). unfold ZH_TEST_STACK, LX_PRINTF_STACK in *. lia.
-      + unfold ZH_TEST_STACK, LX_PRINTF_STACK, GLOBALS_TOP in *. lia.
-    - destruct Hc as [Hc|[Hc|Hc]]; [left; lia| right; left; exact Hc| right; right; exact Hc].
-  Qed.
 
   Lemma pres_munch : forall W m m', munch W m m' -> wmono usegs m m' ->
     (forall a, usp <= a \/ (0x2b000 <= a < 0x5e000 /\ ~ stderr_addr a)
@@ -790,8 +804,9 @@ Section TI.
     Lemma zri_pub : forall m m' LBz is, (forall b, In b LBz -> rblock_range (blk_addr b) (blk_size b)) ->
       zr_i R m SS LBz is -> munch [(SS, SS + 48)] m m' -> wmono usegs m m' -> zr_i R m' SS LBz is.
     Proof.
-      intros m m' LBz is LBZR ZR MU WM. eapply (zr_i_frame R); [exact ZR|]. intros a Ha Hin.
-      apply (agree_on_of_munch _ _ _ MU WM a Ha). cbn [outside]. split; [| exact I].
+      intros m m' LBz is LBZR ZR MU WM. refine (Private.keep SS (in_block LBz) (owned_i R SS LBz is) m m'
+        (fun _ H => H) ZR _). intros a Ha Hin.
+      refine (proj1 (agree_on_of_munch _ _ _ MU WM a Ha _)). cbn [outside]. split; [| exact I].
       destruct Hin as [Hin|(b & Hb & Hr)]; [unfold ZS_PUB, ZS_SIZEOF in *; lia|].
       destruct (LBZR b Hb) as (_ & _ & _ & BC & _). unfold ZH_TEST_STACK, LX_PRINTF_STACK, ZS_PUB in *. lia.
     Qed.

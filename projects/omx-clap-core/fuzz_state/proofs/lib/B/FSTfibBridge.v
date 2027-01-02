@@ -1,5 +1,5 @@
 (* IMAGE B (fs.asan-ubsan) port of lib/A/FSTfibBridge.v (fs's bridge from the harness contract to the driver's
-   library-invariant contract; obligations B8 / B9 of FSCloseB: LIK_B / LI0_B), row F10 of fs-FREE-PIECES.md, ported by
+   library-invariant contract; obligations B8 / B9 of FSCloseB: LIK_B / LI0_B), row F10 of a working note, not in this delivery, ported by
    a Theorem Labs lane for a Theorem Labs lane (ENTRY). A's text with A's names (LI_fs, LIK_fs, LI0_fs, fs_lib_xI_all), over B's core twins
    lib/B/YB1v.v / YCfn.v / YD1w.v (A's AB1v / ACfn / AD1w) and B's own static cells (lib/B/FSPstat.v, lib/B/FSH_Base.v):
    g_fail_at 0xa41c0 (.data, SIZE_MAX), g_live / g_peak / g_count 0x5daac0 / 0x5daae0 / 0x5dab00 (.bss, 0), read from

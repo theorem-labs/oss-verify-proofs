@@ -39,8 +39,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.G Require G_fmt_fp_lib G
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.GX Require Import Printf_model.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.GX Require G_printf_core_common.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.GXA Require AsanFacts G_vfprintf_snf.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import
-RT_IImgA FMsnprintfPf FMsnprintfShared FMgxaSeamBase FMgxaSeamPf FMgxaSeamDef FMgxaSeamShadow FMgxaSeamCells.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import
+B.RT_IImgA A.FMsnprintfPf A.FMsnprintfShared B.FMgxaSeamBase A.FMgxaSeamPf B.FMgxaSeamDef B.FMgxaSeamShadow B.FMgxaSeamCells.
 Import ListNotations.
 Local Open Scope Z_scope.
 

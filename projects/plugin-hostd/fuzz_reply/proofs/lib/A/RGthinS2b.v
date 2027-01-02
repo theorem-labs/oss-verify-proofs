@@ -7,7 +7,7 @@
    (YGcfReallocComposeKeep.wrap_realloc_walk_keep_cf): the memnorm keep right after RGtop.rwin, proved by
    RGcfSegs2a.memnorm_pw (m2b leaves memory unchanged). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/RGcfSegs2b.v, with its module paths and module names changed; 37 of its 139 lines of code are new or changed and 59 lines of the source are left out. *)
-(* Modified by a Theorem Labs lane (ReallocPrimary.RealSegA), 2026-10-30: from proofs/plugin-hostd/fuzz_reply/lib/A/RGthinS2b.v (sha256 2da9e759f416; internal record, reply A text, no relocation); module paths: lib.Reusable -> lib.A for AllocG DeallocG ReallocG RGtop; no other change. *)
+(* Modified by a Theorem Labs lane, 2026-10-30: from proofs/plugin-hostd/fuzz_reply/lib/A/RGthinS2b.v (sha256 2da9e759f416; internal record, reply A text, no relocation); module paths: lib.Reusable -> lib.A for AllocG DeallocG ReallocG RGtop; no other change. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* fuzz_reply.asan: the thin segment S2b (RGtop.seg_mid_b): REAL(memcpy)'s return -> Reallocate's `jal Deallocate`,
    over the machine run RGthinM.m2b (ported from cgif_rgb's YF67.v:43 c1_tail after its memcpy call and YF78.v's

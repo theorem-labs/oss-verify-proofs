@@ -7,6 +7,8 @@
    a Theorem Labs lane's lib/A/Prog/GrantEntryHead.v (a working branch) restated over PAImg pcap_listing. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_pcap/lib/A/Prog/PcapHarnessPE.v, with its module paths and module names changed; 595 of its 658 lines of code are new or changed and 1244 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac_link_alias_read (fuzz_link.asan 0x8867c, AF_reac_link_alias_read = 0x64b0, 760 bytes) on image A:
    the HEAD of its walk, from the contract's entry to the MID cut (+0x118 `beqz s5`) of
    lib/A/Prog/reac_link_alias_readDefs.v, and the composition of the three obligations into the contract.
@@ -207,6 +209,8 @@ Proof. intros a Ha. rewrite HSEGS. exact (AB13.tfib_rom_all a Ha). Qed.
 
 Let errno_low := pal_env B TL.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem ar_head : ar_mid_obl SK B -> ar_send_obl SK B -> ar_exit_obl SK B ->
   reac_link_alias_read_acontract SK pa_segs PCAP_RLO PCAP_RHI B.
 Proof.

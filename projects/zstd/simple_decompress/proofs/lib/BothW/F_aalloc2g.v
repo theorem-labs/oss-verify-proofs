@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -12,7 +13,7 @@ From OSSVerify.Proofs.zstd.simple_decompress.lib.Lib Require Import ITree Nodes 
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Spec Require Import STree AsanCtrl AsanEmbed.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.BothW Require Import BImg AProto ABase ADepot_iface.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.LibA Require Import StepF.
-From OSSVerify.Proofs.zstd.simple_decompress.lib.BothW Require Import AKit AKit2 AModelFacts APrimFacts F_memset F_apoison F_aalloc_s.
+From OSSVerify.Proofs.zstd.simple_decompress.lib Require Import BothW.AKit BothW.AKit2 AsanT.AModelFacts AsanT.APrimFacts BothW.F_memset BothW.F_apoison BothW.F_aalloc_s.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Common Require Import RunDraw.
 Import ListNotations.
 Open Scope Z_scope.

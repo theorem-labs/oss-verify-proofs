@@ -8,7 +8,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10-30: the header points to YGcfSecsStep.v for the model-level steps. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30: the run's user-secondary count for reply's KF-COUNT (Main 2026-10-30). nsec_cf
+(* Theorem Labs, 2026-10-30: the run's user-secondary count for reply's Theorem Labs lane (Main 2026-10-30). nsec_cf
    (YG0ncf.v) counts the USER st_secs entries (sec_user_cf, YGcfNames.v: 0 <= sm_size; the errbuf's control entries
    carry a negative sm_size and stay out). This file states it at the three st_secs steps over the state shapes
    (nsec_cf_alloc: a granted secondary appends one user entry; nsec_cf_kill: a recycle kills an entry in place;

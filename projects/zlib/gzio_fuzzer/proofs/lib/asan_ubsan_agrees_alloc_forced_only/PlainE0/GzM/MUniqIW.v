@@ -1,0 +1,33 @@
+(* SPDX-License-Identifier: MIT *)
+
+From Stdlib Require Import ZArith List Lia.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import ITree Nodes Ceiling.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Spec Require Import Monad.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Spec Require Prog Malloc.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.GzInst Require Import GzSt.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.GzI Require IInstance.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.GzM Require Import MHandle MOkP MOkPP MUniqA MUniqW.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.GzMW Require Import MWarm.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Local Open Scope Z_scope.
+
+Section IW.
+Context {CE__ : Ceiling}.
+Variable ns : node -> Model -> resp -> Model -> list event -> Prop.
+
+Lemma u_iinit_w_inst : u_iinit_w (@IInstance.iblocks gptr) (IInstance.gi_init2_of g_malloc) ns.
+Proof.
+  intros S s0 W N HL. unfold IInstance.gi_init2_of.
+  eapply ospecP_bind;
+    [apply (u_malloc_w_all ns S s0 IInstance.GI_STATE_SIZE W); [unfold WARM_L; lia| unfold IInstance.GI_STATE_SIZE, WARM_N; lia]|].
+  intros r. apply ospecP_pointwise. intros s mo (p & -> & Ni & Wp). apply ospecP_ret. intros s' mo' [-> ->].
+  exists p. split; [reflexivity|].
+  cbn [iblk IInstance.iblocks map app ablk fst]. split; [constructor; assumption| exact Wp].
+Qed.
+
+Lemma ib_len_inst : forall i : gptr, (length (IInstance.iblocks i) <= 5)%nat.
+Proof. intros i. cbn. lia. Qed.
+
+End IW.

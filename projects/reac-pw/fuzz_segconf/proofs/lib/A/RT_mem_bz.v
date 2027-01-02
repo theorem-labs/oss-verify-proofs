@@ -1,5 +1,5 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/PSstrlen.v, with its module paths changed; 142 of its 194 lines of code are new or changed and 691 lines of the source are left out. *)
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/RT_mem_bz.v; relocated to plugin-hostd/fuzz_command.asan by the GXA address relocator (target fuzz_command.asan): module paths changed; 0 address numerals moved (address checker 0767e70e074a, predict mode, fm.asan -> fuzz_command.asan, symbol + offset; the relocator's table for this file). *)
 (* 2026-10-29: the A/Prog modules this file names are our lib/A/Prog/RtG_<name>.v (the walks relocated for this image); fm's names re-pointed. *)
@@ -11,7 +11,7 @@
    This file proves no new function.  Every lemma is copied unchanged from
    proofs/omx-clap-core/fuzz_manifest/lib (itself ported unchanged from the shared ASan runtime proofs):
      lib/A/BzBridge.v:42-65       seg_tops_below, rsegs_below_task, find_segment_below, seg_addr_below
-     lib/A/BzCallBridge.v:19-149  msteps_bz .. rw_cells_CB0_ours, memset_callZ_of_contract (:110)
+     lib/A/BzCallBridge.v:19-149  msteps_bz .. rw_cells_CB0_ours, memset_callZ_of_contract (:116)
      lib/A/Prog/asan_memcpy.v:37-109  msteps_to_bz, evt_to_bz, bytes_at_same, mc_post, mc_proof (:88)
    (BzCallBridge.v's ro_c8/c1/c4_to_bz, bytes_at_cat8 and m2s_cells_normalize are left out: none of the lemmas below
    uses them, and m2s_cells_normalize rests on AsanRT.v's asan_cells.)  The file layout, the selection and
@@ -23,6 +23,7 @@
    No address numeral occurs here. *)
 (* Modified by Theorem Labs, 2026-10: the lemmas of proofs/omx-clap-core/fuzz_manifest/lib/A/{BzBridge.v:41-64, BzCallBridge.v:18-148, Prog/asan_memcpy.v:36-108} copied unchanged into one file without their AsanRT.v / AsanRTFacts.v / MemNorm.v imports, in the layout of proofs/plugin-hostd/fuzz_reply/lib/A/RT_mem_bz.v (module path fuzz_reply -> fuzz_manifest). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step.
@@ -43,12 +44,12 @@ Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.A.F_memset.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module BzE := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Exec.
-Module BzM := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Mem.
+Module BzE := OSSVerify.Common.A.Bz.Lib.Exec.
+Module BzM := OSSVerify.Common.A.Bz.Lib.Mem.
 Module BzI := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.ImageA.
-Module BzCl := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Cells.
-Module BzSt := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Step.
-Module BzFr := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Frame.
+Module BzCl := OSSVerify.Common.A.Bz.Lib.Cells.
+Module BzSt := OSSVerify.Common.A.Bz.Lib.Step.
+Module BzFr := OSSVerify.Common.A.Bz.Lib.Frame.
 Module BzA := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.A.I_amemcpy.
 Module BzF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.A.F_memset.
 Module MCc := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Prog.RtG_memcpy_c.

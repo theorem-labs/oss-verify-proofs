@@ -1,16 +1,30 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 25 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken; 3 comments are reworded. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState Frame.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec Frame.
+Import MachineSteps_MStateAndPropExec.PropExec MachineSteps_MStateAndPropExec.MState
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Frame.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Definition regs_eqv (R R' : bvmap 5 word) : Prop := forall r, reg_get R r = reg_get R' r.
 
 Lemma regs_eqv_refl : forall R, regs_eqv R R.
@@ -158,7 +172,7 @@ Lemma interp_eff_accesses_eqv : forall t t', eff_eqv t t' -> forall m,
   | MachineUnmodeled, MachineUnmodeled => True
   | _, _ => False
   end.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros t t' H. induction H; intros m; cbn [interp_eff_accesses access_value accessed_ranges fst snd]; auto.
   - destruct (ov_read_bytes segs m a (width_bytes n)) as [bs|];
     [|destruct (range_meets_vvar segs a (width_bytes n)); exact I].
@@ -174,11 +188,11 @@ Proof.
 Qed.
 
 Lemma ms_reg_eqv : forall ms ms' r, ms_eqv ms ms' -> ms_reg ms r = ms_reg ms' r.
-Proof. intros ms ms' r (HR & _). unfold ms_reg. rewrite (HR r). reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros ms ms' r (HR & _). unfold ms_reg. rewrite (HR r). reflexivity. Qed.
 
 Lemma decode_exec_accesses_eqv : forall ms ms' w, ms_eqv ms ms' ->
   res_eqv (decode_exec_accesses segs ms w) (decode_exec_accesses segs ms' w).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms ms' w Heqv. pose proof (ms_reg_eqv ms ms' 17 Heqv) as H17.
   destruct ms as [R F pc svc rv fc m ro], ms' as [R' F' pc' svc' rv' fc' m' ro'].
   destruct Heqv as (HR & HF & Hpc & Hsvc & Hrv & Hfc & Hm & Hro); simpl in *; subst.
@@ -194,14 +208,14 @@ Qed.
 
 Lemma step_accesses_eqv : forall ms ms', ms_eqv ms ms' ->
   res_eqv (RiscvSemantics.step_accesses segs ms) (RiscvSemantics.step_accesses segs ms').
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms ms' Heqv. pose proof Heqv as (_ & _ & Hpc & _ & _ & _ & Hm & _).
   unfold RiscvSemantics.step_accesses, ms_pc. rewrite <- Hpc, <- Hm.
   destruct (fetch_word segs (ms_pc_val ms)); [apply decode_exec_accesses_eqv; exact Heqv|].
   destruct (fetch_word_ov segs (ms_mem ms) (ms_pc_val ms)); [apply decode_exec_accesses_eqv; exact Heqv|].
   destruct (fetch_tail_any segs (ms_mem ms) (ms_pc_val ms)); [apply decode_exec_accesses_eqv; exact Heqv|].
   unfold fetch_failure.
-  (* : a pc in the vDSO text is MachineUnmodeled; split every test, both sides agree *)
+  (* a pc in the vDSO text is MachineUnmodeled; split every test, both sides agree *)
   repeat match goal with |- context [if ?b then _ else _] => destruct b end; exact I.
 Qed.
 
@@ -212,7 +226,7 @@ Lemma mi_account_step_eqv : forall ms ms' mo, ms_eqv ms ms' ->
   | MachineUnmodeled, MachineUnmodeled => True
   | _, _ => False
   end.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms ms' mo Heqv. pose proof (step_accesses_eqv ms ms' Heqv) as K. unfold mi_account_step.
   destruct (RiscvSemantics.step_accesses segs ms) as [r| |]; destruct (RiscvSemantics.step_accesses segs ms') as [r'| |];
     simpl in K; try exact K; try contradiction.
@@ -221,10 +235,11 @@ Qed.
 
 
 Lemma syscall_args_eqv : forall ms ms', ms_eqv ms ms' -> syscall_args ms = syscall_args ms'.
-Proof. intros ms ms' (HR & _). unfold syscall_args, ms_gpr. rewrite !HR. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros ms ms' (HR & _). unfold syscall_args, ms_gpr. rewrite !HR. reflexivity.
+  Qed.
 
 Lemma sys_input_eqv : forall ms ms' x8, ms_eqv ms ms' -> sys_input segs ms x8 = sys_input segs ms' x8.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms ms' x8 Heqv. pose proof (syscall_args_eqv ms ms' Heqv) as Ha.
   destruct ms as [R F pc svc rv fc m ro], ms' as [R' F' pc' svc' rv' fc' m' ro'].
   destruct Heqv as (HR & HF & Hpc & Hsvc & Hrv & Hfc & Hm & Hro); simpl in *; subst.
@@ -233,7 +248,7 @@ Qed.
 
 Lemma apply_effect_eqv : forall ms ms' eff, ms_eqv ms ms' ->
   ms_eqv (apply_effect ms eff) (apply_effect ms' eff).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros [R F pc svc rv fc m ro] [R' F' pc' svc' rv' fc' m' ro'] eff
          (HR & HF & Hpc & Hsvc & Hrv & Hfc & Hm & Hro); simpl in *; subst.
   unfold apply_effect, set_reg; simpl. repeat split; simpl; auto using regs_eqv_set.
@@ -241,24 +256,24 @@ Qed.
 
 Lemma advance_past_svc_eqv : forall ms ms', ms_eqv ms ms' ->
   ms_eqv (advance_past_svc ms) (advance_past_svc ms').
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros [R F pc svc rv fc m ro] [R' F' pc' svc' rv' fc' m' ro']
          (HR & HF & Hpc & Hsvc & Hrv & Hfc & Hm & Hro); simpl in *; subst.
   unfold advance_past_svc, ms_pc; simpl. repeat split; auto.
 Qed.
 
-(* : helpers for the three vDSO arms of [sstep] / [sstep_cfg] and the vDSO shapes of [unmodeled_at].
+(* helpers for the three vDSO arms of [sstep] / [sstep_cfg] and the vDSO shapes of [unmodeled_at].
    [vdso_post] reads registers only through [ms_reg] (x0 reads as 0) and [ms_sp] (x2), so [ms_eqv] states
    agree on everything it reads. *)
 Lemma vd_unmodeled_eqv : forall ms1 ms2 mo, ms_eqv ms1 ms2 ->
   mi_account_step segs ms1 mo = MachineUnmodeled -> mi_account_step segs ms2 mo = MachineUnmodeled.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms1 ms2 mo H E. pose proof (mi_account_step_eqv ms1 ms2 mo H) as K. rewrite E in K.
   destruct (mi_account_step segs ms2 mo) as [[a b]| |]; [hnf in K; contradiction | hnf in K; contradiction | reflexivity].
 Qed.
 
 Lemma vd_set_reg_eqv : forall ms1 ms2 r v, ms_eqv ms1 ms2 -> ms_eqv (set_reg ms1 r v) (set_reg ms2 r v).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros ms1 ms2 r v H. unfold set_reg. destruct (bv_eqb r 0); [exact H|].
   destruct H as (HR & Hf & Hp & Hs & Hrv & Hfc & Hm & Hrom). simpl.
   repeat split; simpl; auto using regs_eqv_set; try (apply regs_eqv_set; exact HR).
@@ -266,7 +281,7 @@ Qed.
 
 Lemma vd_write_regs_eqv : forall rs vs ms1 ms2, ms_eqv ms1 ms2 ->
   ms_eqv (vdso_write_regs ms1 rs vs) (vdso_write_regs ms2 rs vs).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   induction rs as [|r rs IH]; intros [|v vs] ms1 ms2 H; cbn; try exact H.
   apply IH, vd_set_reg_eqv, H.
 Qed.
@@ -274,7 +289,7 @@ Qed.
 Lemma vd_tail_eqv : forall ms1 ms2 m eff ra, ms_eqv ms1 ms2 ->
   ms_eqv (vdso_set_pc (apply_effect (vdso_with_mem ms1 m) eff) ra)
          (vdso_set_pc (apply_effect (vdso_with_mem ms2 m) eff) ra).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros ms1 ms2 m eff ra H. destruct H as (HR & Hf & Hp & Hs & Hrv & Hfc & Hm & Hrom).
   unfold vdso_set_pc, apply_effect, vdso_with_mem, set_reg. simpl.
   repeat match goal with |- context [if ?b then _ else _] => destruct b end;
@@ -283,7 +298,7 @@ Qed.
 
 Lemma vd_post_eqv : forall ms1 ms2 model f eff, ms_eqv ms1 ms2 ->
   ms_eqv (vdso_post segs ms1 model f eff) (vdso_post segs ms2 model f eff).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms1 ms2 model f eff H. pose proof H as H0. destruct H as (HR & Hf & Hp & Hs & Hrv & Hfc & Hm & Hrom).
   assert (Esp : ms_sp ms1 = ms_sp ms2).
   { unfold ms_sp. first [ (apply HR; reflexivity)
@@ -303,7 +318,7 @@ Qed.
 
 Lemma vd_call_unmodeled_eqv : forall ms1 ms2 model fn, ms_eqv ms1 ms2 ->
   vdso_call_unmodeled segs ms1 model fn -> vdso_call_unmodeled segs ms2 model fn.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms1 ms2 model fn H Hun. unfold vdso_call_unmodeled in *.
   destruct Hun as [Hun | [(k & Hk & Hsp) | (k & e & m' & ev & Hk & Hsp & Hor)]].
   - left; exact Hun.
@@ -315,7 +330,7 @@ Definition cfg_eqv (c c' : config) : Prop :=
   ms_eqv (cfg_ms c) (cfg_ms c') /\ cfg_model c = cfg_model c'.
 
 Lemma cfg_eqv_sym : forall c c', cfg_eqv c c' -> cfg_eqv c' c.
-Proof. intros c c' [H1 H2]. split; [apply ms_eqv_sym; exact H1| congruence]. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros c c' [H1 H2]. split; [apply ms_eqv_sym; exact H1| congruence]. Qed.
 
 Definition to_eqv (X X' : step_to) : Prop :=
   match X, X' with
@@ -327,7 +342,7 @@ Definition to_eqv (X X' : step_to) : Prop :=
 Lemma sstep_eqv : forall ms ms' mo evs X, ms_eqv ms ms' ->
   sstep segs (mkCfg ms mo) evs X ->
   exists X', sstep segs (mkCfg ms' mo) evs X' /\ to_eqv X X'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms ms' mo evs X Heqv Hst.
   pose proof (mi_account_step_eqv ms ms' mo Heqv) as Hres.
   pose proof Heqv as (_ & _ & _ & Hsvc & _ & _ & _ & _).
@@ -340,7 +355,7 @@ Proof.
     exists SError. split; [apply sstep_instr_fault; auto; congruence| exact I].
   - exists SError. split; [|exact I].
     apply sstep_instr_unmodeled; first [assumption | congruence | eapply vd_unmodeled_eqv; eassumption | rewrite <- Epc; assumption].
-  - (* : sstep_vdso_call *)
+  - (* sstep_vdso_call *)
     eexists. split.
     + eapply sstep_vdso_call;
         first [ eassumption | congruence | eapply vd_unmodeled_eqv; eassumption
@@ -383,14 +398,14 @@ Qed.
 
 Lemma sstep_cfg_eqv : forall c c' evs X, cfg_eqv c c' ->
   sstep segs c evs X -> exists X', sstep segs c' evs X' /\ to_eqv X X'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros [ms mo] [ms' mo'] evs X [Hms Hmo] Hst; simpl in Hms, Hmo; subst.
   apply (sstep_eqv ms ms'); assumption.
 Qed.
 
 Lemma star_eqv : forall c tr c1, star segs c tr c1 ->
   forall c', cfg_eqv c c' -> exists c1', star segs c' tr c1' /\ cfg_eqv c1 c1'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros c tr c1 H. induction H as [c | c evs c2 tr c3 Hst Hstar IH]; intros c' Heqv.
   - exists c'. split; [apply star_refl| exact Heqv].
   - destruct (sstep_cfg_eqv c c' evs (SNext c2) Heqv Hst) as (X' & Hst' & HX).
@@ -400,14 +415,14 @@ Proof.
 Qed.
 
 Lemma obs_trace_eqv : forall c c' tr, cfg_eqv c c' -> obs_trace segs c tr -> obs_trace segs c' tr.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros c c' tr Heqv (tr' & c1 & Hstar & Hp).
   destruct (star_eqv c tr' c1 Hstar c' Heqv) as (c1' & Hstar' & _).
   exists tr', c1'. split; assumption.
 Qed.
 
 Lemma reaches_error_eqv : forall c c', cfg_eqv c c' -> reaches_error segs c -> reaches_error segs c'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros c c' Heqv (tr & c1 & evs & Hstar & Hst).
   destruct (star_eqv c tr c1 Hstar c' Heqv) as (c1' & Hstar' & H1).
   destruct (sstep_cfg_eqv c1 c1' evs SError H1 Hst) as (X' & Hst' & HX).
@@ -416,7 +431,7 @@ Proof.
 Qed.
 
 Lemma unmodeled_at_eqv : forall c c', cfg_eqv c c' -> unmodeled_at segs c -> unmodeled_at segs c'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros [ms mo] [ms' mo'] [Hms Hmo] Hun; simpl in Hms, Hmo; subst.
   unfold unmodeled_at in *. cbn [cfg_ms cfg_model] in *. destruct Hun as (Hh & Hcase).
   pose proof Hms as (_ & _ & Hpc & Hsvc & _ & _ & _ & _).
@@ -431,7 +446,7 @@ Qed.
 
 Lemma reaches_unmodeled_eqv : forall c c', cfg_eqv c c' ->
   reaches_unmodeled segs c -> reaches_unmodeled segs c'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros c c' Heqv (tr & c1 & Hstar & Hun).
   destruct (star_eqv c tr c1 Hstar c' Heqv) as (c1' & Hstar' & H1).
   exists tr, c1'. split; [exact Hstar'| eapply unmodeled_at_eqv; eassumption].
@@ -439,7 +454,7 @@ Qed.
 
 Lemma all_traces_error_eqv : forall c, all_traces_error segs c ->
   forall c', cfg_eqv c c' -> all_traces_error segs c'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros c H. induction H as [c Hprog Hnext IH]; intros c' Heqv.
   constructor.
   - destruct Hprog as (evs & to & Hst).
@@ -455,7 +470,7 @@ Theorem behaviour_eqv : forall ms ms' mo, ms_eqv ms ms' ->
   (reaches_error segs (mkCfg ms mo) <-> reaches_error segs (mkCfg ms' mo)) /\
   (all_traces_error segs (mkCfg ms mo) <-> all_traces_error segs (mkCfg ms' mo)) /\
   (reaches_unmodeled segs (mkCfg ms mo) <-> reaches_unmodeled segs (mkCfg ms' mo)).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms ms' mo Heqv.
   assert (H1 : cfg_eqv (mkCfg ms mo) (mkCfg ms' mo)) by (split; [exact Heqv| reflexivity]).
   pose proof (cfg_eqv_sym _ _ H1) as H2.

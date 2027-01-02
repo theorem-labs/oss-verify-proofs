@@ -1,3 +1,10 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 3 other modules in place of removed files with the same code; Reusable.YK0s and 18 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; the symbolic step is the faster one of StepFast.v; slow calls of lia and
+   tauto get only the facts that they need. *)
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes ZBridge.
@@ -8,8 +15,16 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import memset
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import ReaderKB.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require skip_ws_c.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Open Scope Z_scope.
 
+(* up to the next loads: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition pp_pro_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word) (fc : bv 32)
     (m : word -> option byte) (text len out : Z) : machine_state -> Prop :=
   fun ms' => exists (t0' t1' t2' a2' a3' a4' a5' a6' a7' t3' t4' t5' t6' : word) (m' : word -> option byte) (j : list byte),
@@ -251,12 +266,13 @@ Qed.
 
 From LinuxProcessSemantics.LinuxProcessSem Require Import StackLayout Fs Monad Specs.
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require YK14.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Contract.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require MemNorm.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YK14.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import Contract.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require MemNorm.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Import Regs6ss RegisterBridge.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PjTree.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require PjRoundTrip.
@@ -266,9 +282,12 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require strtod_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import SRCF.
 Module YK11 := YK11.
 Module YM05 := YM05.
-Module MemNorm := U.MemNorm.
+Module MemNorm := MemNorm.
 Module strtod_c := U.Prog.strtod_c.
 Local Open Scope Z_scope.
+
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 
 Section KB.
 Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
@@ -558,7 +577,7 @@ Proof.
     - destruct ARM as (_ & (p' & d' & _ & _ & _ & _ & _ & W) & _). exact W. }
   assert (NE1 : forall a, ~ (out <= a < out + 56) -> ~ alloc_statics a -> ~ pj_in_set (spZ regs - 40) a ->
                   ~ blk_set D a -> ~ rd_writes (spZ regs - 40) out D a).
-  { intros a N1 N2 N3 N4 [H|[H|[H|H]]]; tauto. }
+  { intros a N1 N2 N3 N4 [H|[H|[H|H]]]; (clear - N1 H N3 N4 N2; tauto). }
   assert (RPA : rpost B API PJ_PARSE_K L A regs mem md (pj_parse_writes out) (fun _ _ => False) L A regs mem1 md).
   { assert (LB1 : 0 <= ms_libc B + 8 /\ ms_libc B + 16 <= alloc_ceiling).
     { pose proof (OWL _ _ _ _ (ms_libc B + 8) HM ltac:(right; unfold static_owned; right; right; left; lia)).
@@ -584,11 +603,14 @@ Proof.
     - exact HAC.
     - lia.
     - intros a Ha Hs He. unfold scratch_k, pj_parse_writes in Hs, He.
-      apply NE1; [tauto | tauto | unfold pj_in_set; lia | apply BLKH; lia].
+      apply NE1; [(clear - He; tauto) | (clear - He; tauto) | unfold pj_in_set; (clear - HK Hs; lia) | apply BLKH;
+      (clear - Ha; lia)].
     - intros a Ha Hs He. pose proof (rk_img_bound SEG a Ha). unfold scratch_k, pj_parse_writes in Hs, He.
-      apply NE1; [tauto | tauto | unfold pj_in_set; lia | apply BLKI; exact Ha].
+      apply NE1; [(clear - He; tauto) | (clear - He; tauto) | unfold pj_in_set; (clear - HAC HCEIL HK H; lia) | apply
+      BLKI; exact Ha].
     - intros p n i Hp Hp1 Hi He. destruct (mr_blocks B _ (aa_laws API) L A mem md p n i HM Hp Hi) as (_ & R1 & R2 & _).
-      unfold pj_parse_writes in He. apply NE1; [tauto | tauto | unfold pj_in_set; lia |].
+      unfold pj_parse_writes in He. apply NE1; [(clear - He; tauto) | (clear - He; tauto) | unfold pj_in_set;
+      (clear - HAC HK Hi R2; lia) |].
       exact (BLKB p n i Hp (S2' p n Hp ltac:(tauto)) Hi).
     - intros p n _ _ F. exact F.
     - intros a Ha Hd. unfold scratch_k in Ha, Hd. rewrite S1 in Hd.
@@ -597,7 +619,8 @@ Proof.
       destruct Hq as [Hq|Hq].
       + right. destruct WRQ2 as (_ & _ & W). unfold writable_at.
         replace a with (spZ regs - 40 + (a - (spZ regs - 40))) by lia. apply W. lia.
-      + left. apply NE1; [lia | intros Hs; pose proof (STL a Hs); lia | unfold pj_in_set; lia | apply BLKH; lia]. }
+      + left. apply NE1; [(clear - OUTS Ha Hd; lia) | intros Hs; pose proof (STL a Hs); (clear - HAC HCEIL Ha Hd H; lia)
+      | unfold pj_in_set; (clear - Hq; lia) | apply BLKH; (clear - HAC Ha Hd; lia)]. }
   assert (AUXB2 : st_init_done A1 = false ->
     (spZ regs <= out /\ auxv_pre B (ly_sec L) (out + 56) mem2) \/
     (out + 56 <= spZ regs - PJ_PARSE_K /\ auxv_pre B (ly_sec L) (spZ regs) mem2)).
@@ -662,7 +685,7 @@ Proof.
     split.
     { destruct RDC2 as (RO2 & RG2 & (g & RD2)). split; [|split].
       - apply (MemNorm.ro_agree_same _ mem2 mem2' RO2). intros w Hw. apply MUs. cbn [outside]. split; [|exact I].
-        revert Hw. unfold OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.ro_addr.
+        revert Hw. unfold OSSVerify.Common.Lib.Mem.ro_addr.
         match goal with |- context [find_segment ?sg ?ad ?nn] => destruct (find_segment sg ad nn) as [s|] eqn:E end;
           intros Hw; [|discriminate Hw].
         rewrite ?SEG in E. destruct (rk_fs_some _ _ _ _ E) as (Hin & Hs1 & Hs2). pose proof (rk_seg_top s Hin). lia.
@@ -775,16 +798,18 @@ Proof.
       - exact HAC.
       - lia.
       - intros a Ha Hs He. unfold pj_free_writes, scratch_k, pj_parse_writes in *.
-        intros (_ & [H|[H|H]]); [tauto | exact (BLKH a ltac:(lia) H) | tauto].
+        intros (_ & [H|[H|H]]); [(clear - He H; tauto) | exact (BLKH a ltac:((clear - Ha; lia)) H) |
+        (clear - He H; tauto)].
       - intros a Ha Hs He. unfold pj_free_writes, pj_parse_writes in *.
-        intros (_ & [H|[H|H]]); [tauto | exact (BLKI a Ha H) | tauto].
+        intros (_ & [H|[H|H]]); [(clear - He H; tauto) | exact (BLKI a Ha H) | (clear - He H; tauto)].
       - intros p n i Hp Hp1 Hi He. unfold pj_free_writes, pj_parse_writes in *.
-        intros (_ & [H|[H|H]]); [tauto | exact (BLKB p n i Hp Hp1 Hi H) | tauto].
+        intros (_ & [H|[H|H]]); [(clear - He H; tauto) | exact (BLKB p n i Hp Hp1 Hi H) | (clear - He H; tauto)].
       - intros p n Hp Hp1 HF. unfold freed in HF. apply (NB _ _ HF).
         replace (ptr_addr L p + 16 - 16) with (ptr_addr L p) by lia. replace (n - 16 + 16) with n by lia.
         exact (rk_blk_of_user L A p n Hp).
       - intros a Ha Hd. left. unfold pj_free_writes, scratch_k in *. rewrite F2 in Hd.
-        intros (_ & [H|[H|H]]); [lia | apply (BLKH a); [lia | exact H] | pose proof (STL a H); lia]. }
+        intros (_ & [H|[H|H]]); [(clear - OUTS Ha Hd H; lia) | apply (BLKH a); [(clear - HAC Ha Hd; lia) | exact H] |
+        pose proof (STL a H); (clear - HAC HCEIL Ha Hd H0; lia)]. }
     split; [exact RDC3|]. split; [exact LG3|]. split; [exact RUNN|].
     split; [exact OKS|]. split; [exact CNT1|]. split; [exact FA1|]. split; [exact PK1|].
     split; [unfold zb in HP1; rewrite length_map in HP1; change (Z.of_nat (MAXD - 0)) with 32 in HP1; lia|].

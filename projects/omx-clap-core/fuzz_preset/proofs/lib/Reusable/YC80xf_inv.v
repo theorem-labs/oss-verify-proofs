@@ -1,8 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Theorem Labs, 2026-10: fuzz_preset, the twins of YC80xf.v's runners that carry a memory invariant P across the
-   symbolic run, as YSRrMemnorm.v (h-w6u-pre's override-free split, blob
-   898b7550dec7) carries it for YC80x.v's runners. Written once at the lead's approval (h-hpreset-7 11:20Z), for the
+   symbolic run, as YSRrMemnorm.v (a Theorem Labs lane's override-free split, blob
+   898b7550dec7) carries it for YC80x.v's runners. Written once at the lead's approval (a Theorem Labs lane 11:20Z), for the
    walks that also write an output through a caller's pointer into a frame of the journal's entry state (YCbqG.v
    wr_fp_frame). GENERIC in
    P : (word -> option byte) -> Prop with its laws PLAW : srr_inv_laws segs P (YSRrMemnorm.v), as SRr_msteps_inv is.

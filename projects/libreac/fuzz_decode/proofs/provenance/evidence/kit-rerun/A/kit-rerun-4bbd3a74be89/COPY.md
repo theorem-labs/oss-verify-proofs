@@ -2,7 +2,7 @@
 
 This directory holds a copy of another lane's re-run of the image-A alloc-reloc record on cmpkit 4bbd3a74be89. The
 copy is that record with named tokens put in where the original names a host path, a branch, a session or lane name,
-a date or a time. Nothing else differs. `copycheck.py` beside this file proves it from the original's bytes in git.
+a date or a time. Nothing else differs, except that the private commit ids of its files were later taken out or replaced by the word internal. For the copy as it was before that change, `copycheck.py` beside this file proves it from the original's bytes in git.
 
 ## 1. The original
 
@@ -64,7 +64,7 @@ token. With the original's files, it is enough to rebuild the copy.
 Section 4 and the checker's docstring give the details.
 - Every listed span is a whole token of its class.
 - Each path token always replaces the same path, and each path always gets the same token.
-- The original with the spans replaced is the copy, byte for byte.
+- The original with the spans replaced is the copy as it was before its private commit ids were taken out, byte for byte.
 - No removed text is left anywhere in this directory.
 - `COPY.diff` and the file table below match. copycheck.py writes COPY.diff (`--write-diff`) and the file table
   (`--write-table`) itself, and without those options checks them line for line.
@@ -99,9 +99,9 @@ change.
 - plant_controls.py has 14 spans, 8 in its docstring and 6 in comments.
 - No span of luitrace.py or plant_controls.py is a path the code reads. Their code is unchanged.
 
-The rest of every line, and every other line, is the original's byte for byte. No span adds an environment read
-(run.sh line 5 reads `$HUB`, as the original does), and no import changes. Two of the run.sh lines (6 and 23) change
-only a comment.
+The rest of every line, and every other line, is the original's byte for byte, except the private commit ids that were later taken out or replaced by the word internal (as the first paragraph says). No span adds an environment read
+(run.sh line 5 reads `$HUB`, as the original does), and no import changes. In two of the run.sh lines (6 and 23) the spans are
+in a comment.
 
 | line | token | the line as shipped |
 |---|---|---|
@@ -218,7 +218,7 @@ run.sh runs in: a symlink (or copy) named `DONOR_TWIN`, `DECODE_A_TWIN`, `DECODE
 
 ### 3.1 The hand-trace scripts, run from the copy
 
-The copy's luitrace.py (sha256 `3f3ff007156b85dcfce882255fc60aaf293ce8682a0dee57e61ec00dd488294d`, the file as shipped
+The copy's luitrace.py (sha256 `9aec3f007e207e87e4824865a2ac1087469bc0e60095b891677315e59a960087`, the file as shipped
 here) was run in a scratch directory on the original inputs, with python 3.12.3, pyelftools 0.33 and capstone 5.0.7:
 - C = `cgif_file_fuzzer.asan-ubsan`, sha256 `ce511d541cdabbe3c8df3f672dc517e8b5a7edd37b280a7483043b438de0adf7` (DONOR_TWIN);
 - A = `fuzz_decode.asan`, sha256 `4cb0a852e8262acb5ed0fa075a6bee7b1a25192189b168e777c760a4bfd65ae2` (DECODE_A_TWIN).
@@ -242,24 +242,24 @@ and copycheck.py checks every row.
 
 | file | original file sha256 (12 hex) | sha256 as shipped | spans |
 |---|---|---|---|
-| `COPY.diff` | - | `aa47e8b189e00ed60ca4193f4fe8edff349c9dcde07da3357a6a465debbf2d6a` | 0 |
+| `COPY.diff` | - | `960ab67aabfc7a8e02bbb506aa6ac315cc5fb50942d79aa14e0086303d6e574a` | 0 |
 | `KIT-RERUN.md` | `510be3d58e19` | `ddcfcfa5e36bd456e579dde539a601d3b8d2948638a6f8453a68c5f1d7fc65d7` | 32 |
 | `LUI-HANDTRACE.md` | `0a84f5028823` | `f77b0ff6100f59b4101d1ed5aa9ebb908e869d618dd40419ca97d7d6d8623f2b` | 44 |
 | `SCANS-86da41d3ef68.md` | `fc4110d36cee` | `f698dd22516b97f19e4833780f932447cd50f3f98219de91dd1cdc01dda4092c` | 17 |
 | `copy-edits.tsv` | - | `90f33a4039604efcdb6eb2870af5e8279d7becfb91d4ee442122169d6ecbadc0` | 0 |
-| `copycheck.py` | - | `1f938d7f96119fdde99871e8089d11043443a01ada6b6aa371b4a970084ba03b` | 0 |
+| `copycheck.py` | - | `80fcb8efdd21ecdde26a84689fcf595ece4b5aba30ce71c1b5b0807e46b12e1c` | 0 |
 | `dupnames.py` | `d0880e787820` | `0842c9a2158a50e7a4eafca8a7c119eba6f012a9c47fd0ee44d2f637e810ba00` | 2 |
 | `dupzone.py` | `b3d90a3bdd56` | `fcca6e8412916fd2759a397b8f6424c9d3130faf7155ee0fbdccd753baa8cb37` | 2 |
 | `fulldiff.py` | `ee27ec111ade` | `45502f973e6040690d86ca8fedb708054ac690275f371e919af5797f879e9fd7` | 2 |
 | `headers.py` | `b65e11968446` | `b65e119684468462fc20541b16b2e4efc7d7b8555bc443c1b183fd576c9427dd` | 0 |
-| `luitrace.py` | `c3409fe33a88` | `3f3ff007156b85dcfce882255fc60aaf293ce8682a0dee57e61ec00dd488294d` | 40 |
+| `luitrace.py` | `c3409fe33a88` | `9aec3f007e207e87e4824865a2ac1087469bc0e60095b891677315e59a960087` | 40 |
 | `nmcount.py` | `0a1a4c4bacc7` | `b18f21c5e802a8a82592ff0e494368cdd7cd68c1587e5bf2931918bd4de6cdef` | 2 |
 | `numerals.py` | `dbcab24e7538` | `dbcab24e7538aaac17884f90d6a6efb04c15b88878910a4a4b53154b956d4d11` | 0 |
 | `out/ambiscan-86da41d3ef68.out` | `bedfa33f8109` | `65e4e4745a9bfb7e91b20efc8bdfbaf9fe14176abc1e0fb9b57945f2e2f7cf11` | 2 |
 | `out/dupnames.out` | `b2a1850b20d3` | `c3cea134e6303c972294fcf954b33da4114ea6484f3331b652e348e8d1feff1b` | 3 |
 | `out/dupzone.out` | `fe6daa43a560` | `fe6daa43a5604d70ede6812e2270e68bcad9e51d87e45c242c60920fcae18090` | 0 |
 | `out/fulldiff.out` | `7c1237a30a24` | `35e584a911f6a39802b7bda9ab2e89e578e9d9f1763f9c3e28c87e703ac7868f` | 2 |
-| `out/headers.out` | `70db95c6a3ce` | `5c52416dc6d62fed00ddd9553d8cfecad78ab346609b86d43c1a0f6903edcfdf` | 1 |
+| `out/headers.out` | `70db95c6a3ce` | `4ee92ff33015f674b7282aabed2e8d9ac8bb84c9add56174c0e35b9643c3241f` | 1 |
 | `out/luiscan-86da41d3ef68.out` | `4aaea46a8e2d` | `5102bbc4ba074207f72feb8f87c21f9198c5c76faf0d131778569ab4fa2eb86d` | 2 |
 | `out/luitrace-bases.out` | `6f0005630ab3` | `45a2335d3230140cb554f76af5c3c84775db9946d4b8c9928c1919d6366dead0` | 2 |
 | `out/luitrace-deadarg.out` | `5609d1373d8e` | `0c2f4aba9621260d6fd76d6358b26d268b24da9d320733b7910fe0740b5c1cb1` | 2 |
@@ -280,7 +280,7 @@ and copycheck.py checks every row.
 | `out/ownctl.out` | `52d46e2dee8f` | `acda530712a18e9f170db1df6aa34a65d5b521ef0d5974c05d6ef28f184e9df4` | 3 |
 | `out/plant-controls.out` | `cd91dd415d06` | `33b72bce7ca72e29aaeca1f5011beef728c7bc7b1456b21d1c1dc98db6ad8e7a` | 14 |
 | `out/probe_tbl.out` | `b31b07d7525b` | `aa231e67b707d05b2ff99e31b39ba5479581b1748b978049978761e39a8e28e3` | 3 |
-| `out/resolve-kit.out` | `05c6ff4e5850` | `4b563dbd73e240cb960779113451101a6b1b9c43e0da07bf023fea630f895f6b` | 2 |
+| `out/resolve-kit.out` | `05c6ff4e5850` | `4fb39856b38f4db92934f31aa82a68742c6dec4658aaa3adb3fb61ac4894dcd7` | 2 |
 | `out/resolve-kit.tsv` | `ac8703efb975` | `ac8703efb9752e66173a470b2c118ed38ec5069eb706929fa070f522e6fd90b7` | 0 |
 | `out/run-strictcmp2.out` | `677c17346228` | `a8617069a85bc373d8ecf839dcff976d0f9bba8c524f62db1a518f6020521b72` | 2 |
 | `out/scans-kitsha.out` | `b66daf86c1a6` | `b66daf86c1a662405ce55ce05e82020593d4155cc9618703c6f0bde00dc02019` | 0 |
@@ -290,6 +290,6 @@ and copycheck.py checks every row.
 | `ownctl.py` | `bdc9e837acd8` | `0d6a4ac6dd90e1afb44c7f7b843558e314ef2df346554257eefe43242fb5a80f` | 2 |
 | `plant_controls.py` | `77db029aa262` | `ecfb1bb9ee4dc1a3e57db9bb1450c08d8c6034267c9d762f7f56039f0a24b722` | 14 |
 | `probe_tbl.py` | `827516da8990` | `f5c1b37e03d154f8e125fa8d24e3d7112c1ba4c11c021b88b0a90153d0a5e734` | 2 |
-| `resolve.py` | `b6f2612cac18` | `a52ca3837a4ccb804aae083109009532fc2e858e64005f7d54acda28671c2318` | 2 |
-| `run.sh` | `fa153ce7d741` | `d897c3de0da0c69e9165c299efab0e887583ae5fc00fe99f02bab44fa07985e4` | 9 |
+| `resolve.py` | `b6f2612cac18` | `24f8dfa0ab518561d790b4cd807dd7e894d3abbe42c98e81fa88703cadb4c896` | 2 |
+| `run.sh` | `fa153ce7d741` | `d886103b5ce72f8ca9c9b8441edf7c5ce5c698b451fa998700e243095660612f` | 9 |
 | `symcheck.py` | `14d5908def19` | `9ab07cd9920ec27b73e9b66a67974c013a5eb43117d097708a7fdbedc2a67e22` | 2 |

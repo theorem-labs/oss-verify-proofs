@@ -7,7 +7,7 @@
    loop enters A/AD1wcf.v's loop_L_x on the clipped view (A/AD2d_fp.v pe_to_LF) with the interface's call-0 invariant
    (A/AD1w_cf_inv.v fr_lib_inv_init_ok, from A/AD2d_fp.v sPE_gf_start), the read-only view (A/AD1r_fp.v
    rom_view_of_arodata) and no harness block yet (A/AFrInit_fp.v fr_hblks_init); the run count's room for the loop's
-   at most 4 calls (KF-COUNT #7) is the Section hypothesis NS_START at the start state init_state, paying the driver's
+   at most 4 calls (a Theorem Labs lane #7) is the Section hypothesis NS_START at the start state init_state, paying the driver's
    mallocs before the loop's first call (counted by A/AD1vcf.v ns_pre) and the 4 calls. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack; the model's channel reader that fdchan asks for beside the descriptor (cs_ok's co_rdr, proved at the launch)). *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
@@ -97,7 +97,7 @@ valid_argv (in_argv inp) -> valid_envp (in_envp inp) ->
 valid_launch inp -> entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp -> valid_input inp ->
 valid_fs (in_fs inp) ->
 fs_lookup (in_fs inp) p = Some data -> 6 + config_len data <= dlen data -> 0 < payload_len data ->
-(* KF-COUNT #7: the run count after the driver's mallocs so far (A/AD1vcf.v ns_pre) *)
+(* A Theorem Labs lane #7: the run count after the driver's mallocs so far (A/AD1vcf.v ns_pre) *)
 NS S <= NS init_state + ns_pre cap ->
 let E3 := E_P (edset (havoc (YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp))
 [a0; p] (in_envp inp) (in_execfn inp) xw xd) K_M1 ws) 2 data) data (sptr_addr B ly pb + 2 + config_len data) in
@@ -110,7 +110,7 @@ Variable NP : astate -> Prop.
 Hypothesis HB : TfibSyms B.
 Hypothesis ARL : AR_laws_cf tfibsegs B.
 Variable xst : nat -> (word -> bool) -> (word -> option byte) -> Prop.
-(* KF-COUNT #7: the run count, its run bound and its per-call step bound (A/AD1mcf.v), and the count's room at the
+(* A Theorem Labs lane #7: the run count, its run bound and its per-call step bound (A/AD1mcf.v), and the count's room at the
    START STATE init_state (A/AD1pcf.v tfib_drv_main: ARcf_nil_init's state at the hand-off; the file arm's first
    malloc runs from it).  The driver's allocator calls between init_state and the loop's first call, each adding at
    most 1 to the count (A/CfRBridgeRules.v nsec_malloc_cf / nsec_free_cf at NS):

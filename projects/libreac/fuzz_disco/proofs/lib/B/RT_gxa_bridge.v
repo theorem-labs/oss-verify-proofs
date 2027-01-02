@@ -2,18 +2,19 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/PSbz_str.v, with its module paths and module names changed; 123 of its 193 lines of code are new or changed and 89 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Copied from lib/A/RT_gxa_bridge.v (a working branch), itself copied from a working branch proofs/plugin-hostd/fuzz_reply/lib/A/RT_gxa_calls.v and A/FRbz_str.v; changed: module path lib.A -> lib.B (the image-B Bz kernel), instance RecAsanA.N_img_asan -> RecAsanB.N_img_asan_ubsan, module alias RTA -> RTB. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib Require Import Tac ImageA SysStep.
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib Require Import Mem Bytes Cells Step.
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A Require Import Shadow R_small R_m2s R_thread I_consts I_qck.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Common.PropExec.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.MState.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Exec.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Mem.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Frame.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require Import A.Bz.Lib.Tac B.Bz.Lib.ImageA A.Bz.Lib.SysStep.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require Import A.Bz.Lib.Mem A.Bz.Lib.Bytes A.Bz.Lib.Cells A.Bz.Lib.Step.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require Import A.Bz.A.Shadow B.Bz.A.R_small B.Bz.A.R_m2s B.Bz.A.R_thread B.Bz.A.I_consts B.Bz.A.I_qck.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Common.PropExec.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.MState.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Exec.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Mem.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Frame.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.CJ.Lib.PropExec.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.CJ.Lib.MState.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.CJ.Lib.Exec.
@@ -26,11 +27,11 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
 
-Module BzP := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Common.PropExec.
-Module BzS := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.MState.
-Module BzE := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Exec.
-Module BzM := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Mem.
-Module BzF := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Frame.
+Module BzP := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Common.PropExec.
+Module BzS := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.MState.
+Module BzE := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Exec.
+Module BzM := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Mem.
+Module BzF := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Frame.
 Module CJP := OSSVerify.Proofs.libreac.fuzz_disco.lib.CJ.Lib.PropExec.
 Module CJS := OSSVerify.Proofs.libreac.fuzz_disco.lib.CJ.Lib.MState.
 Module CJE := OSSVerify.Proofs.libreac.fuzz_disco.lib.CJ.Lib.Exec.

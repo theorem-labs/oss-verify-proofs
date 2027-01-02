@@ -4,7 +4,13 @@
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YP0n.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/Reusable/YP0n.v for libdiginet/fuzz_transport; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_transport.lib. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the run_segments lift (RomStableK, sys_rob in node_ok); the TIOCGWINSZ arm closed explicitly; the hint-taking mmap refusability and linux_place_is placement; check_mmap_fixed_overflow unfolded beside check_mmap; the check_mprotect vDSO gate; the place_declined_b premise of the mmap decline threaded to its callers); internal commit ids in comments replaced by public commits or removed. *)
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YM00 in place of a removed file with the same code; Reusable.R.Cfg and 12 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+(* Modified by Theorem Labs, 2026-12: a Strategy line has named definitions unfolded first in a comparison of terms, so
+   that the other side is not computed. *)
+(* Modified by Theorem Labs, 2026-12: module name: Reusable.YK0p in place of a removed file that only loaded the same
+   shared file. *)
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -12,11 +18,11 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import DispatchCompute.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YK16 YK0n YK11 YK0i YK0h YK14 YK0v YK0p YK02 YK15.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YM00.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable.Z Require Import Placement.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable.R Require Import Place Cfg.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import RomBase RomWritev.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK16 YK0n YK11 YK0i YK0h YK14 YK0v YK02 YK15
+  YM00 RomBase RomWritev.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK0p.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.Z Require Import Placement.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.R Require Import Place Cfg.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 (* Not imported: its page_round_up_Z_aligned would shadow the one this file uses. *)
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Placement.
@@ -124,6 +130,8 @@ Lemma pend_cstr_ext : forall regs pc mem rom rom' a, rom_ext rom rom' ->
 read_cstr (ms_read_byte (pend_at regs pc mem rom)) a <> CstrFault ->
 read_cstr (ms_read_byte (pend_at regs pc mem rom')) a = read_cstr (ms_read_byte (pend_at regs pc mem rom)) a.
 Proof. intros regs pc mem rom rom' a Hr Hnf. apply read_cstr_ext; [apply pend_mem_ext; exact Hr | exact Hnf]. Qed.
+(* The names below are unfolded first when two terms are compared: without this the other side is computed. *)
+Local Strategy expand [read_cstr].
 Lemma pend_oci_ext : forall regs pc mem rom rom', rom_ext rom rom' ->
 read_cstr (ms_read_byte (pend_at regs pc mem rom)) (getr regs 11) <> CstrFault ->
 open_copyins (pend_at regs pc mem rom') = open_copyins (pend_at regs pc mem rom).

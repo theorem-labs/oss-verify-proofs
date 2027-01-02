@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the conversions take the new AsanInit arguments and the launch premise, read argv's strings at the top of the launch's block, and take the run's CONFIG_RSEQ flag that the layout node reads; and launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef). *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -813,7 +815,7 @@ Lemma kread_bytes_sound : forall E M k n b off zs,
              /\ forall j, (j < n)%nat -> rdn SEGS M (Z_to_bv 64 (estart E (SA b off) + Z.of_nat j)) 1 = Some [nth j bs (Z_to_bv 8 0)].
 Proof.
   intros E M k n. induction n as [|n IH]; intros b off zs HK Hr Hlo Hhi.
-  - cbn in Hr. injection Hr as <-. exists []. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try reflexivity. intros j Hj. lia.
+  - cbn in Hr. injection Hr as <-. exists []. OSSVerify.Common.Lib.AndN.rsplit; try reflexivity. intros j Hj. lia.
   - cbn [kread_bytes] in Hr.
     destruct (kreadZ SEGS k b off 1) as [z|] eqn:Hz; [|discriminate].
     destruct (kread_bytes SEGS n k b (off + 1)) as [rest|] eqn:Hrest; [|discriminate]. injection Hr as <-.

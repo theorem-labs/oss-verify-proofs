@@ -1,3 +1,7 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment, for the shared proof library. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* preset_base64_decode (fs.asan 0x8481c), part L4 of the Theorem Labs lane walk (a Theorem Labs lane), helper a Theorem Labs lane:
    one loop iteration on a base64 letter or any other byte that is not whitespace, not '=' and not the NUL. From the head
    0x848bc through `memchr (g_b64, c, 65)` to either the next head (the sextet taken, at most one byte stored at q + n)
@@ -239,7 +243,7 @@ Variable B : asyms.
 Hypothesis HSS : FsShadowSyms B.
 (* the image facts (FSH_Rt.v:73-76), a Theorem Labs lane's decLB_g64 takes them *)
 Hypothesis HIMG : fs_img_facts tfibsegs B.
-(* the memchr interceptor's contract at fs.asan's PC_memchr (FSH_Gen.v:474, FSH_Rt.v FsRt.fr_memchr) *)
+(* the memchr interceptor's contract at fs.asan's PC_memchr (FSH_Gen.v:478, FSH_Rt.v FsRt.fr_memchr) *)
 Hypothesis HMEMCHR : amemchr_realizesU tfibsegs B PC_memchr.
 
 (* the byte of this arm: no NUL in the text (cstr), a byte (bytes_ok) *)

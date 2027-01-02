@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: no longer imports AF_huf_z4s31b, which no proof here uses. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zstd.huf_decompress.lib.Spec Require Import FseNCount FuzzProducer HufPure_FseDecomp HufPure_HufX1 HufPure_HufX2.
 From stdpp Require Import gmap.
@@ -16,7 +17,7 @@ From OSSVerify.Proofs.zstd.huf_decompress.lib.Common Require Import RunDraw.
 From OSSVerify.Proofs.zstd.huf_decompress.lib.BothW Require Import AF_huf_reloadi.
 From OSSVerify.Proofs.zstd.huf_decompress.lib.Common Require Import KXCell KXCell2.
 From OSSVerify.Proofs.zstd.huf_decompress.lib.BothW Require Import AF_huf_reloadi AF_huf_z4s3b.
-From OSSVerify.Proofs.zstd.huf_decompress.lib.BothW Require Import AF_huf_z4s31k AF_huf_z4s31b.
+From OSSVerify.Proofs.zstd.huf_decompress.lib.BothW Require Import AF_huf_z4s31k.
 Import ListNotations. Import KXS.
 Open Scope Z_scope.
 Set Warnings "-notation-for-abbreviation".

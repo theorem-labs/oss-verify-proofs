@@ -69,7 +69,7 @@ Hypothesis TS : TfibSyms B.
 Variable rtree : Z -> M unit.
 (* The miss fields: c5 AGif0n.AIfaceM, as AGin. *)
 Hypothesis IFM : AGif0n.AIfaceM B U mt ARX AOX rpre nmax lmax lpost dpost mtag stag rtree.
-(* ERRNO-KEPT (the _e twins only): the refill with errno kept, and h-decbox-a9's errno-apart image Props. *)
+(* ERRNO-KEPT (the _e twins only): the refill with errno kept, and a Theorem Labs lane's errno-apart image Props. *)
 Hypothesis IFME : ErrnoG.AIfaceME B U mt ARX AOX rpre nmax lmax lpost dpost mtag stag rtree.
 Hypothesis EAI : ErrnoApart.errno_in_img.
 Hypothesis EAS : ErrnoApart.errno_apart_shadow_ag.

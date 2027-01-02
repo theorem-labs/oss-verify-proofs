@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD2f.v, with its module paths changed and its addresses moved to libreac/fuzz_pcap's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: the carried copy line above describes libreac/fuzz_pcap's file, and the addresses of this file's code, which it says were moved to libreac/fuzz_pcap's ASan build, are fuzz_link.asan's; the ADAPTED block below came with this file from libreac/fuzz_pcap and stays as carried. Its STDOUT [0xa6090, 0xa6178) and SOBUF [0x652318, 0x652728) are this file's STDOUT_LO to SOBUF_HI, its R_A5a_1 and R_A5a_2 are lib/A/AD2j.v's, the A_INITFLAG 0x5dca90 it calls pcap's is this file's A_INITFLAG, and its instructions at 0x82034, 0x82080 and 0x820b8 are this image's (lib/A/Prog/LinkEntryA.v, lib/A/Prog/LinkEntryW.v). The 0x6359d0 it calls cgif's flag is not cgif's: cgif/cgif_file_fuzzer's lib/A/AD2f.v has A_INITFLAG 0x5d8650, the number fuzz_pcap's copy of the block gives, which the copy to this library moved. Its hull [0x5d3f40, 0x5d3f80), its lib/A/Prog/PcapEntryA.v and PcapEntry.v, which this library does not have, its line references into PcapEntryA.v and lib/A/AD20.v, which give lines of those files as they were at the copy, and its counts and indexes, from the 14 R_A1 regions and the 33 regions of IMG_REGIONS to the flag at index 23 and R_A7b at index 28, are fuzz_pcap's; its reference to lib/A/AD1y.v gives the lines of DRV_G_LO and DRV_G_HI in this library's lib/A/AD1y.v as they were before this change, one line above them now; its donor lines are lines of cgif's files at the commit the block was adapted from. Here the hull [DRV_G_LO, DRV_G_HI) is [0x5dcac0, 0x631300), link's harness globals, the entry constants are lib/A/Prog/LinkEntryA.v's and lib/A/Prog/LinkEntry.v's, and lib/A/AD2j.v's IMG_REGIONS has 68 regions, 47 of them R_A1 regions, with R_A5a_1 at index 58 and R_A7b at index 63, the counts on which this file's S_Pm_layout and IMG_B_eq rest; the two comments of this file that gave fuzz_pcap's hull and files as this library's now give these, and the lines of cgif's AD2f.v that hold what they cite, its Require Export of ACeg and ACfl at 13 and IMG_L and IMG_LC at 151-152, where they gave 14 and 152-153; the references of its ordinary comments into lib/A/AD1y.v name what they cite, where they gave line numbers. *)
 (* ADAPTED by Theorem Labs, 2026-10 (a Theorem Labs lane), beyond relocation. Donor = cgif A/AD2f.v;
    "donor :N" is a donor line.
    1. ACfl -> Prog/PcapEntry + Prog/PcapEntryA (porter ruling 1): A_LLVMF / RA_LLVMF / A_EMPTY / LLVMF_STK /
@@ -40,9 +41,9 @@ From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require Import YK11 YK00 YP
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require Import YK04.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.A Require Import AB1v AF0m AD2j AD2i AD1t AD20 AD1y AD24 AD2h.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require Import YO05.
-(* ADAPTED (porter ruling 1): cgif's A/ACfl.v is not ported; fuzz_pcap's entry-call constants (A_LLVMF
+(* ADAPTED (porter ruling 1): cgif's A/ACfl.v is not ported; the entry-call constants (A_LLVMF
    0x827d4, RA_LLVMF 0x820c8, A_EMPTY 0x5dcaa0, LLVMF_STK and the harness globals G_HARNESS) are
-   lib/A/Prog/PcapEntryA.v's, EV_LIB and LIVE_LIB lib/A/Prog/PcapEntry.v's. Donor AD2f.v:14
+   lib/A/Prog/LinkEntryA.v's, EV_LIB and LIVE_LIB lib/A/Prog/LinkEntry.v's. Donor AD2f.v:13
    `Require Export ACeg ACfl`. *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.A Require Export ACeg.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.Prog Require Export LinkEntry LinkEntryA.
@@ -185,9 +186,9 @@ Definition clip_out (lo hi : Z) (r : YP09.region) : list YP09.region :=
 if ((hi <=? r_lo r) || (r_hi r <=? lo))%bool then [r] else
 (if (r_lo r <? lo)%bool then [clip_region (r_lo r) lo r] else []) ++ (if (hi <? r_hi r)%bool then [clip_region hi (r_hi r) r] else []).
 (* ADAPTED (porter ruling 3): the image regions the loop state keeps across the PROGRAM call must also leave
-   out the harness globals' hull [DRV_G_LO, DRV_G_HI) = [0x5d3f40, 0x5d3f80) (AD1y.v:20-21), because the call
-   writes G_HARNESS (PcapEntryA.v:23) and the donor's harness writes nothing outside its window. The hull is
-   clipped out exactly the way STDOUT and SOBUF already are (donor AD2f.v:152-153). *)
+   out the harness globals' hull [DRV_G_LO, DRV_G_HI) = [0x5dcac0, 0x631300) (AD1y.v), because the call
+   writes G_HARNESS (lib/A/Prog/LinkEntryA.v) and the donor's harness writes nothing outside its window. The hull is
+   clipped out exactly the way STDOUT and SOBUF already are (donor AD2f.v:151-152). *)
 Definition IMG_L0 : smem := Eval vm_compute in flat_map (fun r => flat_map (clip_out DRV_G_LO DRV_G_HI) (flat_map (clip_out SOBUF_LO SOBUF_HI) (clip_out STDOUT_LO STDOUT_HI r))) IMG_B.
 Definition IMG_L : smem := Eval vm_compute in flat_map (fun r => flat_map (clip_out DRV_G_LO DRV_G_HI) (flat_map (clip_out OFL_LO OFL_HI) (flat_map (clip_out SOBUF_LO SOBUF_HI) (clip_out STDOUT_LO STDOUT_HI r)))) IMG_B.
 Definition IMG_LC : smem := Eval vm_compute in flat_map (fun r => flat_map (clip_out DRV_G_LO DRV_G_HI) (flat_map (clip_out OFL_LO OFL_HI) (flat_map (clip_out SOBUF_LO SOBUF_HI) (clip_out STDOUT_LO STDOUT_HI r)))) IMG_E.
@@ -325,6 +326,6 @@ Proof. vm_compute. repeat split; reflexivity. Qed.
 Lemma IMG_L_wf : regions_wf IMG_L = true. Proof. reflexivity. Qed.
 (* NEW (porter ruling 3, for lib/A/AD1r.v): every image region of the loop state avoids the harness globals'
    hull. `tl` drops the stack window [WIN208], whose base is Some 0 and which region_avoids_G passes anyway;
-   the lemma is stated over tl L_mem because that is the list AD1r walks. region_avoids_G: AD1y.v:221. *)
+   the lemma is stated over tl L_mem because that is the list AD1r walks. region_avoids_G: AD1y.v. *)
 Lemma L_mem_avoids_G : forallb region_avoids_G (tl L_mem) = true.
 Proof. vm_compute. reflexivity. Qed.

@@ -1,4 +1,4 @@
-(* Modified by Theorem Labs, 2026-10: copied from omx-clap-core/fuzz_manifest lib/A/RT_gxa_inst.v (a working branch efa2842e125); only the module path prefix, the image named in comments and the comment's wrapper addresses are changed; the fm_* names are kept so ported consumers cite them unchanged. *)
+(* Modified by Theorem Labs, 2026-10: copied from omx-clap-core/fuzz_manifest lib/A/RT_gxa_inst.v; only the module path prefix, the image named in comments and the comment's wrapper addresses are changed; the fm_* names are kept so ported consumers cite them unchanged. *)
 (* GXA's two top theorems, instantiated on the pinned fuzz_boxreg.asan.
 
    lib/CJ/RL/GXA holds the format-general ASan printf core, proved and Qed over an abstract image

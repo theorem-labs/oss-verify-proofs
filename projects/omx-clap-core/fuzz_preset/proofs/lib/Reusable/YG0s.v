@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YG0s.v, with its module paths changed; its addresses are still cgif_file_fuzzer.asan's. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -17,6 +19,8 @@ Local Open Scope Z_scope.
 Section j. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Ltac splits := repeat lazymatch goal with |- _ /\ _ => split end.
 Ltac show := match goal with |- ?g => idtac g end.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma le_byte_8 : forall v k, le_byte v 8 k = (v mod 2 ^ 64) / 2 ^ (8 * Z.of_nat k) mod 256.
 Proof. intros v k. unfold le_byte. rewrite Z.shiftr_div_pow2 by lia. reflexivity. Qed.
 Lemma le_bytes8 : forall v, 0 <= v < 2 ^ 64 ->

@@ -18,7 +18,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ProgWorldVisWin ProgWorldV
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ProgBridge MemNorm MemNormF MemNormTr AF0m AB1v AsanRT Img0.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require asan_stack_malloc_c RcAsanFP RcAsanFPLib rng_asan.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require reac_ctrl_parse_c CtrlBase.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require ImgBounds.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.ImgBounds.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Mem Frame ExecF MState Regs6ss.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -50,7 +50,7 @@ Module PB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ProgBridge.
 Module MN := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.MemNorm.
 Module MNT := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.MemNormTr.
 Module ART := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.AsanRT.
-Module IB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.ImgBounds.
+Module IB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog.ImgBounds.
 Module SMC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.asan_stack_malloc_c.
 Module LM := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Mem.
 Module LF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Frame.

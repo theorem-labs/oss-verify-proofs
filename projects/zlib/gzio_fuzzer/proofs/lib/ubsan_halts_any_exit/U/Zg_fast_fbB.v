@@ -1,0 +1,177 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-11: made from projects/zlib/example_small_fuzzer/proofs/lib/ubsan_halts_any_exit/U/Z_slow.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths, module names and numbers changed; 145 of its 169 lines of code are new or changed and 1298 lines of the source are left out. *)
+
+From Stdlib Require Import ZArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.P Require Import Z_kit.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.U Require Import Z_dview Z_drep Z_dkit Z_trees_iface Z_defl_iface Z_slow_model Z_slow_frame Z_slow_kit Z_flushpend Z_ukit Zgs_fbA Zg_defl_iface Zg_fast_kit.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk FillWinModel DeflateSafe DeflateOverlay
+  RefDeflFast1 RefDeflFastM RefDeflFast6 RefDeflSafeLF RefDeflSafeFB.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit Require KReplay.
+(* kr_t_Zg_fast_fbB: the encoded 1.3.1 proofs, dropped with them *)
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+Local Notation wz := (Z_to_bv 64).
+
+Section SITE.
+Variables (L : dlay) (flush : Z) (inp : list Z) (rest0 : list byte) (lo : Z) (r : sregs) (fj : list byte) (F : bvmap 5 word) (fc : bv 32) (me : mem).
+Hypothesis CTX : slow_ctx L inp rest0 lo r me.
+Hypothesis HTFBLK : tr_flush_block_stmtE.
+Hypothesis HTFB : tr_flush_bits_stmt.
+
+Lemma fast_fbB : forall (Q : machine_state -> Prop) (X : deflate_state)
+    (x1 x5 x6 x7 x11 x12 x13 x14 x15 x16 x17 x28 x29 x30 x31 : word) (m : mem),
+  FINV L flush rest0 lo r fj me X m ->
+  flush_ok X 1 -> fb_entry X 1 -> ds_lit_bufsize X = 16384 -> ds_w_size X = 32768 -> 0 <= cs_avail_out (ds_strm X) < 2^31 ->
+  (length (cs_out_rev (ds_strm (flush_block_only X 1))) <= length rest0)%nat ->
+  FK L flush rest0 lo r fj F fc me Q Z_FAST_FINB (flush_block_only X 1) ->
+  evt usegs Q (MS (fastR L flush r x1 x5 x6 x7 (wz (ds_strstart X)) x11 x12 x13 x14 x15 x16 x17 x28 x29 x30 x31) F (wz 0x22e14) fc None m (seg_rom usegs)).
+Proof using HTFB HTFBLK CTX inp.
+  intros until m. intros (DR & DOUT & OLB & FR & STK & MU & WM & MI) FOK FE LBS WSX RAO ROOM HK.
+  unfold dout in DOUT.
+  pose proof (outv_length rest0 (ds_strm X) (unbox _ OLB)) as OLX.
+  pose proof (fbo2_facts X 1 FOK LBS RAO) as F2. destruct F2 as (FPK & LIT & AVL & SF2 & _ & OR2).
+  destruct CTX as [LOsp SP16 LAY BEL IO RELRO DIN]. unfold Z_SLOW_STACK in LOsp.
+  pose proof DR as DR0. destruct DR as [ZS ST]. open_DST ST. open_A GA. lay_open LAY. below_open BEL. pose proof IO as I0. io_open I0.
+  destruct (fbo_buf_ok X 1 FOK WSX) as (BOK & ELEN & EBP & EBN).
+  destruct (flush_ok_fbo X 1 FOK LBS) as (FBS & BI & Rdiff & Rbs & Rss & Rla & Rwb & BI9 & PB10 & RP10 & RPO10 & RPOL & RTO).
+  unfold fastR. unfold fast_frame in FR. unfold slow_W in MU.
+  assert (RBS : - 2^63 <= ds_block_start X < 2^63) by lia.
+  assert (ESP : bv_unsigned (wz (bv_unsigned (r_sp r) + -112)) = bv_unsigned (r_sp r) + -112) by (apply unsigned_lit; lia).
+  assert (RL : relro_clean m) by (apply (slow_relro L inp rest0 lo r me CTX); exact MU).
+  unfold FK in HK. unfold Z_FAST_FBB.
+  zs. zs.
+  if_cases KB; zify_cond KB.
+  - (* block_start < 0 : buf = NULL, the window pointer is 0 *)
+    assert (NEG : ds_block_start X < 0) by (change (2^63) with 9223372036854775808 in RBS; Z.div_mod_to_equations; lia).
+    do 5 zs.
+    if_cases K1.
+    + exfalso. zify_cond K1. change 9223372036854775808 with (2^63) in K1. rewrite ?zb_lxor_sign in K1 by lia. apply K1.
+      assert (E1 : (2 ^ 63 <? (ds_block_start X mod 18446744073709551616 + 2 ^ 63) mod 2 ^ 64) = false) by (apply Z.ltb_nlt; lia).
+      assert (E2 : (((ds_strstart X - ds_block_start X mod 18446744073709551616) mod 18446744073709551616 + 2 ^ 63) mod 2 ^ 64 <? (ds_strstart X + 2 ^ 63) mod 2 ^ 64) = false) by (apply Z.ltb_nlt; lia).
+      rewrite E1, E2. reflexivity.
+    + do 3 zs.
+      call (HTFBLK L X (fb_buf X) (fb_len X) 1 lo).
+      1:{ exact DR0. } 1:{ exact MI. } 1:{ exact RL. } 1:{ rewrite ESP. exact STK. }
+      1:{ rewrite ESP. unfold Z_TRFB_STACK. lia. }
+      1:{ rewrite ESP. lia. }
+      1:{ rewrite ESP. below_close. }
+      1:{ exact BI. } 1:{ exact FBS. } 1:{ exact FE. } 1:{ exact BOK. }
+      1:{ unfold fb_len. apply wrap64_range. } 1:{ lia. }
+      1:{ reflexivity. }
+      1:{ rewrite (EBN NEG). reflexivity. }
+      1:{ apply Z_to_bv_eqm; unfold fb_len, wrap64; change 18446744073709551615%Z with (Z.ones 64); rewrite Z.land_ones by lia; change (2^64) with 18446744073709551616; Z.div_mod_to_equations; lia. }
+      1:{ reflexivity. }
+      name_mem mA.
+      change (tr_flush_block X (fb_buf X) (fb_len X) 1) with (fbo1 X 1) in POST.
+      pose proof (tfb_keep X 1) as (SS & LAq & EO & EAO).
+      pose proof (fbo_eq X 1) as EFB.
+      destruct POST as [ZS1 ST1]. open_zs ZS1. destruct ST1 as [GA1 GB1 GC1 GD1 Glt1 Gdt1 Gbt1 Gblc1 Gheap1 Gdep1 Gwin1 Gprev1 Ghead1 Gpend1 LENS1 LAY1]. open_A GA1.
+      pose proof (munch_refl [(dl_As L, dl_As L + 212)] mA) as MUf.
+      pose proof (wmono_refl usegs mA) as WMf.
+      do 4 zs. name_mem mB.
+      tr_groups MUf WMf.
+      assert (MIB : mem_inv usegs mB) by exact MI0.
+      assert (DOUTB : dout mB L rest0 (ds_strm (fbo2 X 1))) by (unfold dout, outv; rewrite SF2, OR2; exact DOUT).
+      assert (ST2 : DST mB L (fbo2 X 1)).
+      { unfold fbo2. constructor; [do 5 eexists; unfold dsA_cells; dsred; close_cells GA1| exact GB1| exact GC1| exact GD1| exact Glt1| exact Gdt1| exact Gbt1| exact Gblc1| exact Gheap1| exact Gdep1
+                 | exact Gwin1| exact Gprev1| exact Ghead1| exact Gpend1| close_lens LENS1 | exact LAY1]. }
+      assert (DR2 : DREP mB L (fbo2 X 1)).
+      { split; [ rewrite SF2; do 4 eexists; first [ exact ZS1 | (eapply rw_cells_sim; [exact ZS1| cells_sim_tac]) ] | exact ST2 ]. }
+      clear MUf.
+      call (flush_pending_spec HTFB L (fbo2 X 1) rest0 (zlength inp) lo).
+      1:{ exact DR2. }
+      1:{ exact DOUTB. }
+      1:{ exact MIB. }
+      1:{ exact PC. }
+      1:{ rewrite ESP. lia. }
+      1:{ rewrite ESP. below_close. }
+      1:{ exact IO. }
+      1:{ exact FPK. } 1:{ exact LIT. } 1:{ exact AVL. }
+      1:{ rewrite <- (fbo_fp X 1). exact ROOM. }
+      1:{ reflexivity. }
+      rewrite <- (fbo_fp X 1) in POST.
+      rewrite <- (fbo_fp X 1) in PC0.
+      apply box in ROOM. rewrite ESP in PC.
+      assert (SI : FINV L flush rest0 lo r fj me (flush_block_only X 1) x44).
+      { split; [exact PC0 |]. split; [exact POST |]. split; [exact ROOM |]. split; [exact FR |]. split; [exact PC |].
+        split; [exact MU |]. split; [eassumption | exact MI]. }
+      eapply HK. exact SI.
+  - (* block_start >= 0 *)
+    assert (POS : 0 <= ds_block_start X) by (change (2^63) with 9223372036854775808 in RBS; Z.div_mod_to_equations; lia).
+    do 4 zs.
+    if_cases K2.
+    + zify_cond K2. exfalso.
+      assert (LN : 0 <= Z.land (ds_block_start X) 4294967295) by (apply Z.land_nonneg; right; lia).
+      assert (E32 : Z.land (ds_block_start X) 4294967295 = ds_block_start X mod 4294967296) by (change 4294967295 with (Z.ones 32); rewrite Z.land_ones by lia; reflexivity).
+      assert (LU : Z.land (ds_block_start X) 4294967295 <= 4294967295) by (rewrite E32; pose proof (Z.mod_pos_bound (ds_block_start X) 4294967296 ltac:(lia)); lia).
+      match goal with H : (((_ + _) mod _) < _)%Z |- _ => rewrite Z.mod_small in H by lia; lia end.
+    + do 4 zs.
+      if_cases K3.
+      * zify_cond K3. exfalso.
+        assert (LN3 : 0 <= Z.land (ds_block_start X) 4294967295) by (apply Z.land_nonneg; right; lia).
+        assert (E32' : Z.land (ds_block_start X) 4294967295 = ds_block_start X mod 4294967296) by (change 4294967295 with (Z.ones 32); rewrite Z.land_ones by lia; reflexivity).
+        assert (LU3 : Z.land (ds_block_start X) 4294967295 <= 4294967295) by (rewrite E32'; pose proof (Z.mod_pos_bound (ds_block_start X) 4294967296 ltac:(lia)); lia).
+        assert (B1 : (0 <? dl_Aw L) = true) by (apply Z.ltb_lt; lia).
+        assert (B2 : ((dl_Aw L + Z.land (ds_block_start X) 4294967295) mod 18446744073709551616 <? 1) = false) by (apply Z.ltb_nlt; rewrite Z.mod_small by lia; lia).
+        rewrite B1, B2 in K3. vm_compute in K3. discriminate K3.
+      * do 4 zs.
+        if_cases K4.
+        -- do 3 zs.
+          call (HTFBLK L X (fb_buf X) (fb_len X) 1 lo).
+          1:{ exact DR0. } 1:{ exact MI. } 1:{ exact RL. } 1:{ rewrite ESP. exact STK. }
+          1:{ rewrite ESP. unfold Z_TRFB_STACK. lia. }
+          1:{ rewrite ESP. lia. }
+          1:{ rewrite ESP. below_close. }
+          1:{ exact BI. } 1:{ exact FBS. } 1:{ exact FE. } 1:{ exact BOK. }
+          1:{ unfold fb_len. apply wrap64_range. } 1:{ lia. }
+          1:{ reflexivity. }
+          1:{ rewrite (EBP POS). fold (wrap32 (ds_block_start X)). rewrite wrap32_id by lia. reflexivity. }
+          1:{ apply Z_to_bv_eqm; unfold fb_len, wrap64; change 18446744073709551615%Z with (Z.ones 64); rewrite Z.land_ones by lia; change (2^64) with 18446744073709551616; Z.div_mod_to_equations; lia. }
+          1:{ reflexivity. }
+          name_mem mA.
+          change (tr_flush_block X (fb_buf X) (fb_len X) 1) with (fbo1 X 1) in POST.
+          pose proof (tfb_keep X 1) as (SS & LAq & EO & EAO).
+          pose proof (fbo_eq X 1) as EFB.
+          destruct POST as [ZS1 ST1]. open_zs ZS1. destruct ST1 as [GA1 GB1 GC1 GD1 Glt1 Gdt1 Gbt1 Gblc1 Gheap1 Gdep1 Gwin1 Gprev1 Ghead1 Gpend1 LENS1 LAY1]. open_A GA1.
+          pose proof (munch_refl [(dl_As L, dl_As L + 212)] mA) as MUf.
+          pose proof (wmono_refl usegs mA) as WMf.
+          do 4 zs. name_mem mB.
+          tr_groups MUf WMf.
+          assert (MIB : mem_inv usegs mB) by exact MI0.
+          assert (DOUTB : dout mB L rest0 (ds_strm (fbo2 X 1))) by (unfold dout, outv; rewrite SF2, OR2; exact DOUT).
+          assert (ST2 : DST mB L (fbo2 X 1)).
+          { unfold fbo2. constructor; [do 5 eexists; unfold dsA_cells; dsred; close_cells GA1| exact GB1| exact GC1| exact GD1| exact Glt1| exact Gdt1| exact Gbt1| exact Gblc1| exact Gheap1| exact Gdep1
+                     | exact Gwin1| exact Gprev1| exact Ghead1| exact Gpend1| close_lens LENS1 | exact LAY1]. }
+          assert (DR2 : DREP mB L (fbo2 X 1)).
+          { split; [ rewrite SF2; do 4 eexists; first [ exact ZS1 | (eapply rw_cells_sim; [exact ZS1| cells_sim_tac]) ] | exact ST2 ]. }
+          clear MUf.
+          call (flush_pending_spec HTFB L (fbo2 X 1) rest0 (zlength inp) lo).
+          1:{ exact DR2. }
+          1:{ exact DOUTB. }
+          1:{ exact MIB. }
+          1:{ exact PC. }
+          1:{ rewrite ESP. lia. }
+          1:{ rewrite ESP. below_close. }
+          1:{ exact IO. }
+          1:{ exact FPK. } 1:{ exact LIT. } 1:{ exact AVL. }
+          1:{ rewrite <- (fbo_fp X 1). exact ROOM. }
+          1:{ reflexivity. }
+          rewrite <- (fbo_fp X 1) in POST.
+          rewrite <- (fbo_fp X 1) in PC0.
+          apply box in ROOM. rewrite ESP in PC.
+          assert (SI : FINV L flush rest0 lo r fj me (flush_block_only X 1) x44).
+          { split; [exact PC0 |]. split; [exact POST |]. split; [exact ROOM |]. split; [exact FR |]. split; [exact PC |].
+            split; [exact MU |]. split; [eassumption | exact MI]. }
+          eapply HK. exact SI.
+        -- exfalso. zify_cond K4. change 9223372036854775808 with (2^63) in *. rewrite ?zb_lxor_sign in * by lia.
+           rewrite ?Z.mod_small in K4 by lia.
+           destruct (2 ^ 63 <? ds_block_start X + 2 ^ 63) eqn:E1; destruct (ds_strstart X - ds_block_start X + 2 ^ 63 <? ds_strstart X + 2 ^ 63) eqn:E2;
+           rewrite ?E1, ?E2 in K4; vm_compute in K4; try discriminate K4; lia.
+Qed.
+End SITE.

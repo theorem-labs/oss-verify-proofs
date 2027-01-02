@@ -1,14 +1,23 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 12 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc MI_Inv LB_Inv.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(LiaTuning.lia_tuned).
 Lemma zsum_nil : zsum [] = 0. Proof. reflexivity. Qed.
 Lemma zsum_cons x l : zsum (x :: l) = x + zsum l. Proof. reflexivity. Qed.
 Lemma zsum_app l1 l2 : zsum (l1 ++ l2) = zsum l1 + zsum l2.
@@ -128,30 +137,43 @@ Context `{Countable K} `{EqDecision K} {V : Type}.
 Implicit Types m : gmap K V.
 
 Lemma mtl_nodup m : List.NoDup (map_to_list m).
-Proof. apply NoDup_ListNoDup. apply NoDup_map_to_list. Qed.
+Proof using K EqDecision0 H V. ltac2:(PinC.pin_clear [@K; @EqDecision0; @H; @V]). apply NoDup_ListNoDup. apply
+  NoDup_map_to_list. Qed.
 Lemma mtl_nodup_keys m : List.NoDup (map fst (map_to_list m)).
-Proof. apply NoDup_ListNoDup. apply NoDup_fst_map_to_list. Qed.
+Proof using K EqDecision0 H V. ltac2:(PinC.pin_clear [@K; @EqDecision0; @H; @V]). apply NoDup_ListNoDup. apply
+  NoDup_fst_map_to_list. Qed.
 Lemma mtl_in m k v : In (k, v) (map_to_list m) <-> m !! k = Some v.
-Proof. rewrite <- list_elem_of_In. apply elem_of_map_to_list. Qed.
+Proof using K EqDecision0 H V. ltac2:(PinC.pin_clear [@K; @EqDecision0; @H; @V]). rewrite <- list_elem_of_In. apply
+  elem_of_map_to_list. Qed.
 Lemma mtl_insert m k v : m !! k = None -> Permutation (map_to_list (<[k := v]> m)) ((k, v) :: map_to_list m).
-Proof. intros Hk. apply map_to_list_insert. exact Hk. Qed.
+Proof using K EqDecision0 H V. ltac2:(PinC.pin_clear [@K; @EqDecision0; @H; @V]). intros Hk. apply map_to_list_insert.
+  exact Hk. Qed.
 Lemma mtl_delete m k v : m !! k = Some v -> Permutation (map_to_list m) ((k, v) :: map_to_list (delete k m)).
-Proof. intros Hk. rewrite <- (insert_delete_id m k v Hk) at 1. apply map_to_list_insert. apply lookup_delete_eq. Qed.
+Proof using K EqDecision0 H V. ltac2:(PinC.pin_clear [@K; @EqDecision0; @H; @V]). intros Hk. rewrite <-
+  (insert_delete_id m k v Hk) at 1. apply map_to_list_insert. apply lookup_delete_eq. Qed.
 Lemma mtl_insert_old m k v v0 : m !! k = Some v0 ->
   Permutation (map_to_list (<[k := v]> m)) ((k, v) :: map_to_list (delete k m)).
-Proof. intros Hk. rewrite <- (insert_delete_eq m k v). apply map_to_list_insert. apply lookup_delete_eq. Qed.
+Proof using K EqDecision0 H V. ltac2:(PinC.pin_clear [@K; @EqDecision0; @H; @V]). intros Hk. rewrite <-
+  (insert_delete_eq m k v). apply map_to_list_insert. apply lookup_delete_eq. Qed.
 
 Definition msum (f : K * V -> Z) m : Z := zsum (map f (map_to_list m)).
 Lemma msum_insert f m k v : m !! k = None -> msum f (<[k := v]> m) = f (k, v) + msum f m.
-Proof. intros Hk. unfold msum. rewrite (zsum_map_perm f _ _ (mtl_insert m k v Hk)). cbn [map]. apply zsum_cons. Qed.
+Proof using K EqDecision0 H V. ltac2:(PinC.pin_clear [@K; @EqDecision0; @H; @V]). intros Hk. unfold msum. rewrite
+  (zsum_map_perm f _ _ (mtl_insert m k v Hk)). cbn [map]. apply zsum_cons. Qed.
 Lemma msum_delete f m k v : m !! k = Some v -> msum f m = f (k, v) + msum f (delete k m).
-Proof. intros Hk. unfold msum. rewrite (zsum_map_perm f _ _ (mtl_delete m k v Hk)). cbn [map]. apply zsum_cons. Qed.
+Proof using K EqDecision0 H V. ltac2:(PinC.pin_clear [@K; @EqDecision0; @H; @V]). intros Hk. unfold msum. rewrite
+  (zsum_map_perm f _ _ (mtl_delete m k v Hk)). cbn [map]. apply zsum_cons. Qed.
 Lemma msum_insert_old f m k v v0 : m !! k = Some v0 -> msum f (<[k := v]> m) = f (k, v) + msum f m - f (k, v0).
-Proof. intros Hk. unfold msum. rewrite (zsum_map_perm f _ _ (mtl_insert_old m k v v0 Hk)). cbn [map]. rewrite zsum_cons. pose proof (msum_delete f m k v0 Hk) as E. unfold msum in E. lia. Qed.
+Proof using K EqDecision0 H V. ltac2:(PinC.pin_clear [@K; @EqDecision0; @H; @V]). intros Hk. unfold msum. rewrite
+  (zsum_map_perm f _ _ (mtl_insert_old m k v v0 Hk)). cbn [map]. rewrite zsum_cons. pose proof (msum_delete f m k v0 Hk)
+  as E. unfold msum in E. lia. Qed.
 Lemma msum_ext f g m : (forall k v, m !! k = Some v -> f (k, v) = g (k, v)) -> msum f m = msum g m.
-Proof. intros Hfg. unfold msum. apply zsum_map_ext. intros [k v] Hin. apply Hfg. apply mtl_in. exact Hin. Qed.
+Proof using K EqDecision0 H V. ltac2:(PinC.pin_clear [@K; @EqDecision0; @H; @V]). intros Hfg. unfold msum. apply
+  zsum_map_ext. intros [k v] Hin. apply Hfg. apply mtl_in. exact Hin. Qed.
 Lemma msum_nonneg f m : (forall k v, m !! k = Some v -> 0 <= f (k, v)) -> 0 <= msum f m.
-Proof. intros Hf. unfold msum. apply zsum_map_nonneg. intros [k v] Hin. apply Hf. apply mtl_in. exact Hin. Qed.
+Proof using K EqDecision0 H V. ltac2:(PinC.pin_clear [@K; @EqDecision0; @H; @V]). intros Hf. unfold msum. apply
+  zsum_map_nonneg. intros [k v] Hin. apply Hf. apply mtl_in. exact Hin. Qed.
 Lemma msum_empty f : msum f (∅ : gmap K V) = 0.
-Proof. unfold msum. rewrite map_to_list_empty. reflexivity. Qed.
+Proof using K EqDecision0 H V. ltac2:(PinC.pin_clear [@K; @EqDecision0; @H; @V]). unfold msum. rewrite
+  map_to_list_empty. reflexivity. Qed.
 End MTL.

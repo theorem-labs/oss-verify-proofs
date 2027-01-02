@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-11: made from projects/jsoncons/fuzz_json_cursor/proofs/lib/Pm10NoSpin.v at bde727a7971, with OSSVerify.*.fuzz_json_cursor renamed to OSSVerify.*.fuzz_bigint and its two lemmas renamed src11_no_spin_b and src11_no_spin_site to src0_no_spin_b and src0_no_spin_site, to match this tree's Src0 prefix for the plain build. *)
+(* Modified by Theorem Labs, 2026-11: made from projects/jsoncons/fuzz_json_cursor/proofs/lib/Pm10NoSpin.v at theorem-labs/oss-verify-proofs@c5665593c2d8, with OSSVerify.*.fuzz_json_cursor renamed to OSSVerify.*.fuzz_bigint and its two lemmas renamed src11_no_spin_b and src11_no_spin_site to src0_no_spin_b and src0_no_spin_site, to match this tree's Src0 prefix for the plain build. *)
 (* The plain build's image contains no self-jump word in any read-only
    executable segment, so [srz_spin] is unavailable for it.  The scan below
    reads the image's own bytes: [no_spin_b] fetches every even address of every

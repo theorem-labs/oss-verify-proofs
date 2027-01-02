@@ -2,6 +2,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10-30: the malloc interceptor BODY's return field (omx-clap-core/fuzz_preset image A, asan, pin
    1be0f53d96cb): Allocate's return -> the body's return (raZ regs: the body is entered by a call, and the wrapper's
    `j` leaves ra unchanged, so this is also the wrapper's return). It is lib/A/WrapMallocARetG.v's wm_ret_gen (Section b,
@@ -18,7 +19,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YK04 Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0v YG0n YG0d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05 YGcfNames YG01cf YG00cf YG0ncf YG0dcf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YGcfRoomPre YGcfRoom YG0scf YG0qcf YG0lawscf YGcfApath.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfBlockRange.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.YGcfBlockRange.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AllocG RGtop YGcfRmodel.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YAkMemnorm.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfMallocCompose.

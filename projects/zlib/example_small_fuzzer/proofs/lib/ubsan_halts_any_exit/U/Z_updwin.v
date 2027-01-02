@@ -1,12 +1,17 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: files of asan_halts_any_exit are loaded in place of their namesakes in
+   plain_halts_any_exit and ubsan_halts_any_exit; the faster step tactics of asan_halts_any_exit/Lib/WalkMem.v are
+   loaded; comments are brought up to date. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U Require Import Z_ikit Z_infl_pure2 Z_updwin_pure Zh_kit Z_ukit.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Z Require Import ZIface InflateState RefUpdWin1.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require Import ZIface.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require Import InflateState RefUpdWin1.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib Require Import asan_halts_any_exit.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -168,7 +173,7 @@ Proof.
     destruct C01 as [-> | ->].
     + change (map (Z_to_bv 8) (arr_slice src (put - 0) 0)) with (@nil byte) in SRC.
       unfold PC_UW_BODY. zs. rewrite W0z. zs. br_true. zs. rewrite Hwb. zs. zs. br_false. do 3 zs.
-      (* 1.4 UBSan: whave (76) and wnext (80) are two word stores (sw, sw); 1.3.1 cleared both with one sd zero,64 through a recast *)
+      (* 1.4 UBSan: whave (76) and wnext (80) are two word stores (sw, sw) *)
       zs. zs.
       zs. br_true.
       rewrite ESA.
@@ -178,7 +183,7 @@ Proof.
         | eassumption | exact MU | exact WM | reflexivity ].
     + change (map (Z_to_bv 8) (arr_slice src (put - 1) 1)) with [Z_to_bv 8 (arr_get src (put - 1))] in SRC.
       unfold PC_UW_BODY. zs. rewrite W0z. zs. br_true. zs. rewrite Hwb. zs. zs. br_false. do 3 zs.
-      (* 1.4 UBSan: whave (76) and wnext (80) are two word stores (sw, sw); 1.3.1 cleared both with one sd zero,64 through a recast *)
+      (* 1.4 UBSan: whave (76) and wnext (80) are two word stores (sw, sw) *)
       zs. zs.
       zs. br_true.
       rewrite ESA.

@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: cgif_file_fuzzer lib/A/AE6x.v's proof of the memchr interceptor (entry walk, musl body, shadow check) with AE7d.v's 2144-byte frame and eight saved registers, restated for the strlen interceptor of libreac/fuzz_disco over lib/Rt/StrlenDef.v's contract; module paths. *)
 (* Modified by Theorem Labs, 2026-10: copied from lib/A/Rt/Strlen.v for the asan-ubsan image of libreac/fuzz_disco: lib/A AB1v, AE34, AF0l, AF0m, AF0x, AB1w, AE20, AE2y, AE3a and lib/A/Rt McUnowned, StrlenOfM, StrlenMusl, StrlenChk replaced by lib/Reusable YB1v, YE34, YF0l, YF0m, YF0x, YB1w, YE20, YE2y, YE3a and lib/Y/Rt McUnowned, StrlenOfM, StrlenMusl, StrlenChk; the trampoline is YB1w's tfib_A___wrap_strlen. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -22,7 +23,7 @@ From OSSVerify.Proofs.libreac.fuzz_disco.lib.Reusable Require Import YN32.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Reusable Require Import YE3a.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Reusable Require YE39.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Rt Require Import ConstsViewDef StrlenDef.
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.Y.Rt Require Import McUnowned StrlenOfM StrlenMusl StrlenChk.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require Import Y.Rt.McUnowned A.Rt.StrlenOfM Y.Rt.StrlenMusl Y.Rt.StrlenChk.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Reusable Require Import YM05.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

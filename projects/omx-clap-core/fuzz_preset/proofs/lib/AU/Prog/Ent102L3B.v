@@ -60,7 +60,7 @@
   projections prh_ledger_most / _own / _bounds, prh_run_at, prh_cons_from): generic over the listing class, the same
   files on both images.
   rule 24: proves function LLVMFuzzerTestOneInput, segment L3 on image B' (reuse search: origin/main,
-  origin/ossv/recipes, origin/ossv/candidates, origin/release/*, the internal lemma index and live heads, via
+  working branches, the internal lemma index and live heads, via
   `proof-index seg_L3_B LLVMFuzzerTestOneInput 0x81844 0x81884 0x81888`, index v5 built 2026-10-29T16:10:25Z, run
   16:32Z, record, the internal file rule24-LL3B.txt: seg_L3_B 0 hits; LLVMFuzzerTestOneInput's 7
   released fuzz_preset hits are the plain / ubsan contracts LLVMFuzzerTestOneInput_c.v, not an ASan #102 walk; a

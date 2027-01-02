@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the shared definitions of answer's ASan+UBSan walk (plugin-hostd/fuzz_command, fuzz_command.asan-ubsan, entry 0x8aa10, 209 instructions), the B re-walk of lib/A/Prog/answer_s1.v (a working branch, in the form of proofs/cgif/cgif_file_fuzzer/lib/A/AChc.v): the entry context, the post, the invariant of the body between the frame's allocation and its release, and the three cut points the segment walks meet at (BODY after the shadow fills, HEAD of syntax_instantiate's loop, JOIN before hand_back); the walk tactics of cgif's lib/A/ACkc.v over fuzz_command's listing; and the facts every segment carries over a journal of the walk. Changes from A, for a Theorem Labs lane's statement (statement passes 4, 4b and 5; unchanged): B's listing offsets (BASE = 0x86530, AF_answer = 0x44e0); an_pre without astack_pres and with the rounding-mode premise (lib/B/Prog/answer_c.v:107); the FP-existential post apost_baseF in an_post (:136); HEAD at B's loop head 0x8abcc with B's loop registers (s3 = the shape cursor, a2 = s3 - 1, a3 = the depth, a7 = |out|, a1 = ~buf, a4 = '<', a5 = -1, a6 = '>'), not A's. Each cut statement holds at the ambient FP state; after the snprintf call (the only call that moves it) JOIN is used at the FP state the call returns (PaFx.v's srr_after_artF). The Section-free helpers A's file carries (sp1_facts, land_m32, denot_and_m32, zr_apart) and the record facts HPROG, ML, SMP, FFL are a Theorem Labs lane's kit's (CmdSnText.snt_*, CmdRecAns.rca_HPROG, CmdRecRest.cmd_model_laws, cmd_stack_malloc_progress, cmd_frame_flag_law); the segments use those. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -19,11 +20,11 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d YCbq YC5d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-PaTable PaSym PaStep PaRun PaShadow PaJournal CmdSyms CmdList CmdPa CmdPaLib PaCall PaDenot.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaLibG PaLibF PaLibH PaSB PaCallRun.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtString RtStack RtShadow RtFormat.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdRep CmdObj CmdRo PaArt.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdPaLib B.Prog.PaCall A.Prog.PaDenot.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.PaLibG B.Prog.PaLibF B.Prog.PaLibH A.Prog.PaSB B.Prog.PaCallRun.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Rt.RtDefs B.Rt.RtString A.Rt.RtStack A.Rt.RtShadow B.Rt.RtFormat.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.PaArt.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import mix_call_c hand_back_c answer_c PaFx.
 Import ListNotations.

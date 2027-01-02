@@ -2,9 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10-31: from proofs/plugin-hostd/fuzz_reply/lib/B/MemnormDcommonRh.v (file sha256 7bf9fd19007e) onto omx-clap-core/fuzz_preset's ASan+UBSan image B' (fuzz_preset.asan-ubsan, pin d663f82d7f48, twin c90d4fa54d43); module paths changed; reply's image-instance names mapped to preset's B' instance (AGif2reply / AImg_reply -> AGif2cgif / AImg_cgif) and its row names to preset's (Reply* -> Preset*, *reply -> *preset); its 2 image numerals moved by symbol from fuzz_reply.asan-ubsan (pin 10ffb5f9202a) to B' (port_addr_check 3d2eee813cce predictions; object addresses written in decimal, jump-table offsets and list indices by the same stage map), 0 list indices re-picked, and 2 addresses named in comments; facts preset already states are cited, not restated; comment references to people and refs dropped; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
 (* lib/B MemnormDcommon.v (image B: the arm whose last batch has room, memnorm kept) at round 3 part 3, over DIfaceRh.DIface_rh: the
    Hypothesis IF and its field names (the di_ prefix renamed to DIfaceRh.dih_) only; the scripts are MemnormDcommon's.
-   For WalkSigDrh's instance at the primed top, whose interface instance is DIfaceRh.DIface_rh (CfF2a's
+   For WalkSigDrh's instance at the primed top, whose interface instance is DIfaceRh.DIface_rh (a Theorem Labs lane's
    YGcfInstFree.diface_rh_cf): a DIface_rh -> DIface projection cannot exist, and a released DIface at drain_body_cf would
    claim the released drain, which a real recycle breaks.
    rule 24: no function proved (kind: restatement of an already proved arm over a weaker interface record). *)
@@ -18,8 +19,8 @@
    and first word and the last batch's cells WINB), DGgi.DZONE, DGgi.IZONE and the freed block's shadow
    [SPv p, + CNT8v nn); none of those zones holds a read-only byte or reaches TASK_SIZE ([memnorm_dmem_c]), from the
    seed's free_hyps record:
-   - a WIN byte is off the image (DGgi.WIN_zone, DGgi.v:395) and below ASAN_CEIL or kHighMemEnd (DGgi.LYB :222,
-     DGgi.derived_ranges :305, fh_Hsp :162);
+   - a WIN byte is off the image (DGgi.WIN_zone, DGgi.v:395) and below ASAN_CEIL or kHighMemEnd (DGgi.LYB :227,
+     DGgi.derived_ranges :310, fh_Hsp :167);
    - DZONE's static part [0x177f88, 0x5c8710) and IZONE lie in tfibsegs' read-write segments
      (MemnormSafecgif.mn_safe_rw); its node and store blocks are zone3 (off the image, YF0x zone3_off_img) and below
      ASAN_CEIL (LYB);
@@ -37,8 +38,8 @@
    and first word and the last batch's cells WINB), DGgi.DZONE, DGgi.IZONE and the freed block's shadow
    [SPv p, + CNT8v nn); none of those zones holds a read-only byte or reaches TASK_SIZE ([memnorm_dmem_c]), from the
    seed's free_hyps record:
-   - a WIN byte is off the image (DGgi.WIN_zone, DGgi.v:395) and below ASAN_CEIL or kHighMemEnd (DGgi.LYB :222,
-     DGgi.derived_ranges :305, fh_Hsp :162);
+   - a WIN byte is off the image (DGgi.WIN_zone, DGgi.v:395) and below ASAN_CEIL or kHighMemEnd (DGgi.LYB :227,
+     DGgi.derived_ranges :310, fh_Hsp :167);
    - DZONE's static part [0x17d5c8, 0x5cdd50) and IZONE lie in tfibsegs' read-write segments
      (MemnormSafecgif.mn_safe_rw); its node and store blocks are zone3 (off the image, YF0x zone3_off_img) and below
      ASAN_CEIL (LYB);

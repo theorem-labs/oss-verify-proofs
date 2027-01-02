@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: the link of fuzz_identity's ASan+UBSan (image B) entry function to the B closer. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The B twin of lib/A/Prog/IdentEntryLink.v. The B closer is
    lib/B/IdentTopB.v, the B twin of lib/A/IdentTop.v; where fuzz_grant's AGrantT.v:40 assumes LIBX_ALL, it has the lemma
      identb_lib_all : forall rc, @tfib_lib_contract_x_all rc identity_shape <B record> ameter_triv XL0 XL0 RLO RHI
@@ -54,7 +55,7 @@ From OSSVerify.Proofs.libreac.fuzz_identity.lib.Prog.Seg Require Agree.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import IdentBSkGuard.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import
 IdentBSyms IdentBList IdentBPa IdentBPaLib IdentBImg IdentBFrame IdentBProgSig.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Rt Require Import StrlenDef StrcmpDef MemchrDef SetShadowDef.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import B.Rt.StrlenDef B.Rt.StrcmpDef B.Rt.MemchrDef A.Rt.SetShadowDef.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require
 LLVMFuzzerTestOneInput LLVMFuzzerTestOneInput_inv LLVMFuzzerTestOneInput_top LLVMFuzzerTestOneInput_walk
 buf_of check_str put_dec reac_box_catalogue reac_box_catalogue_defect reac_box_family_of reac_box_family_stem

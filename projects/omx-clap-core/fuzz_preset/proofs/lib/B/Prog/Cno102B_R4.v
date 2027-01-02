@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/CrcB.v, with its module paths and module names changed; 1165 of its 1242 lines of code are new or changed and 437 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/Cno102B_E2.v, with its module paths and module names changed; 856 of its 961 lines of code are new or changed and 1137 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: a name is unfolded through the goal, not in the hypothesis, so that the kernel
+   does not compute the unfolded side. *)
 (* rule 24: no function proved *)
 (* rule 24: proves no function (kind: segment lemma) *)
 (* fuzz_preset, image B' (#102 pins: asan-ubsan sha256 d663f82d7f488d30): segments CB4 / CB5 / CB6 (Read1-3, the GUARD
@@ -267,6 +269,7 @@ Lemma r4_hs_hi : forall (W : world SEGS) fxk regs mem md Q off off' rd j,
   SRr SEGS W (@cnb_cfg SEGS fxk (cnb_pc off) regs mem md) Q.
 Proof.
 intros W fxk regs mem md Q off off' rd j Hpl Hrd Ho -> HK.
+revert Hpl; unfold B_prog_tpi_cno; intros Hpl.
 pose proof (cert_slot asym (clookup pa_tbl) VAL SIGMA B_prog_listing pa_cert (CNB_OFF + off) (PHi rd j) Hpl)
   as (Hck & _ & _).
 unfold pi_slot_check in Hck. cbv zeta in Hck.
@@ -293,6 +296,7 @@ Lemma r4_hs_ldhi : forall (W : world SEGS) fxk regs mem md Q off off' rd rs j a0
   SRr SEGS W (@cnb_cfg SEGS fxk (cnb_pc off) regs mem md) Q.
 Proof.
 intros W fxk regs mem md Q off off' rd rs j a0 o b Hpl Hrd Ho -> Hs Hb HK.
+revert Hpl; unfold B_prog_tpi_cno; intros Hpl.
 pose proof (cert_slot asym (clookup pa_tbl) VAL SIGMA B_prog_listing pa_cert (CNB_OFF + off)
   (PLdHi rd rs j a0 o SZ1 false) Hpl) as (Hck & _ & _).
 unfold pi_slot_check in Hck. cbv zeta in Hck.

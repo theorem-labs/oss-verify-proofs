@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: statements written out as text, amaps_in_ledger's former body kept as amaps_in_ledger_pre with the lemma that gives the restated body from it. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -516,7 +517,7 @@ Section HCW3.
 
 (* LPS revision repair (75d69e00, checker 2c6b6db8).  amaps_in_ledger written out as explicit
    text (rule 11; never re-encoded), transcribed from `Print amaps_in_ledger` of the encoded
-   definition in a farm round (image sha256:2c6b6db8...e590fe;
+   definition in a build-cluster round (image sha256:2c6b6db8...e590fe;
    the two sides printed character-identical bodies), with EXACTLY ONE change: the ledger
    membership of the first conjunct is now asked only of an entry whose ledger-word size is
    non-zero.  OLD, beside NEW:
@@ -529,8 +530,8 @@ Section HCW3.
    produces maps_subtract (LazyLedger.v:567-572), and maps_subtract drops exactly the entries
    whose nz_at (LazyLedger.v:456) test fails -- a zero-size entry based at a + msz.  Nothing in
    this tree's state predicate excludes such an entry: placed_ok has no as_maps component (26
-   components printed, a farm round), WF's body is 24 conjuncts and not one
-   mentions as_maps (a farm round), and a zero-size entry satisfies both arms
+   components printed, a build-cluster round), WF's body is 24 conjuncts and not one
+   mentions as_maps (a build-cluster round), and a zero-size entry satisfies both arms
    of nooverlap and of entries_nowrap.  So a reachable post-munmap ledger refutes the old
    conjunct for such an entry, exactly as rs_model's vm_maps conjunct was refuted in an
    earlier repair, and the conjunct is restated the same way.  The guard is the bv-level one

@@ -422,7 +422,7 @@ Definition DST (pc : Z) (cx : lfcx) (Hpe : list Z) (t : Z)
 (* ------------------------------------------------------------------ what the other lanes owe *)
 Variable MMAX : Z.                                  (* W7's request bound, dr_spec's parameter *)
 Hypothesis TL : PALib B.                            (* the allocator instance (W_kit.v) *)
-(* the room round (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (a), (d)): drain's and check_no_loss's room record RP, at RM := the cut's
+(* the room round (a working note, not in this delivery (sha256 767baa12f13c; internal record) (a), (d)): drain's and check_no_loss's room record RP, at RM := the cut's
    NP (the cf instance: rp_RM := fun S _ => room_live_cf S = NP, so RP_NP is iff_refl) *)
 Variable RP : roomp.
 Hypothesis RP_NP : forall S k, rp_RM RP S k <-> NP S.
@@ -637,7 +637,7 @@ Hypothesis LS_drain_step : forall cx t m ly S (S1 : astate) (ly' : alayout) (S' 
   ls3_dpost m j h e' h1 -> ls3_cpost h1 E' H' ->
   0 <= t < OPS_MAX ->
   LSx cx (t + 1) (dr_step m (dr_k' cx m) si h'' j e' c' O' cap' out') ly' S'.
-(* the live counts at the cut leave room for the arm's peak (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (c), CORRECTION 2):
+(* the live counts at the cut leave room for the arm's peak (a working note, not in this delivery (sha256 767baa12f13c; internal record) (c), CORRECTION 2):
    a Theorem Labs lane's row fr_LS3cp_cnt_drain (lib/A/ReplyLScnt.v:371) with its guards, over the
    room record's count fields (at the cf instance they are ReplyCnt's Psec / P24 / Lsec / L24 / Pcls / LPRIM; the
    top plugs it with ReplyLScntRP.v's lsc_rp_of_acnt).  Its peak is the row's pk_drain m h j (ReplyLScnt.v:152) with
@@ -4834,7 +4834,7 @@ Lemma lf_arm_drain_x_check : forall cx Hp t W c,
 Proof. exact lf_arm_drain_x. Qed.
 
 (* ================================================================== route R *)
-(* The arm at a world relation R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0; the layout of the 14 twins: a nested Section at the end of the
+(* The arm at a world relation R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0; the layout of the 14 twins: a nested Section at the end of the
    strict one, the laws in this order, then the R callee specs in the strict order).  The cut's journal runs from the
    entry, so across earlier operations' frees / reallocs; drain and check_no_loss may re-hide, so their steps are
    SRrG segs R and their journals are at R. *)

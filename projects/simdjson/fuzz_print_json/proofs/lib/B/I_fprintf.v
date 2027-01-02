@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the stdio call proof discharges the new channel-reader premise of the materialization-stability lemma. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
@@ -9,7 +10,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.simdjson.fuzz_print_json.lib.AS Require Import ShapeAlg AsanAcct.
 From OSSVerify.Proofs.simdjson.fuzz_print_json.lib.Lib Require Import Tac ITree Nodes Decode SysStep ImageA RzCPS NodesA.
 From OSSVerify.Proofs.simdjson.fuzz_print_json.lib.Spec Require Import Prelim Monad Stdio Canon PrintfModel PrintfFormats ProgDetDriver.
-From OSSVerify.Proofs.simdjson.fuzz_print_json.lib.P Require Import Printf_pieces Printf_bridge.
+From OSSVerify.Proofs.simdjson.fuzz_print_json.lib Require Import U.Printf_pieces P.Printf_bridge.
 From OSSVerify.Proofs.simdjson.fuzz_print_json.lib.A Require Import Shadow X_bridge X_bridge2.
 From OSSVerify.Proofs.simdjson.fuzz_print_json.lib.B Require Import Layout R_small R_m2s I_consts I_qck RT_iface D_iface D_defs D_kit D_clx I_iodefs I_lift F_achk F_printf_iface Printf_stdio_iface F_stdio_write F_fwritex_stderr F_stdio_flush F_fprintf I_pck I_pcbits I_pchead I_pcfmt I_vprintfw I_fprintfw I_fpbridge I_vprintf F_fwrite FX_lib F_pop_arg F_pkit X_open I_read.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

@@ -17,7 +17,8 @@
    the cut-free segment lemmas with the cut-free slot). *)
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import YK11 YM05 YO0f YO0d YO09 YL0g YL0i YI14 YI16 YL01.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require Import YK11 YM05 YO0f YO0d YO09 YL0g YI16.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import YL0i YI14 YL01.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U Require Import Contract Img0 FrameAPI SlotAgree.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Prog Require Import LLVMFuzzerTestOneInput_c SlotInvCF.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Prog Require RateTop.

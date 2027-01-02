@@ -8,7 +8,7 @@
    hand_back, the free wrapper, the release by the flag store, return). The snprintf wrapper is the shared contract
    (RtPFCmd.asnprintf_sh) and returns at some FP state fx1: the walk is proved for any entry FP state
    (tanswer_code_holds_any) and runs the code after that call at fx1 (PaFx.st_ok_pi_restrict_xfx, ac_postF), as a Theorem Labs lane's
-   PASS4-REFIT.md section A.5 (in place). The frame chains at the calls come from afn_pre's chain (achain_push at the
+   working note, not in this delivery, section A.5 (in place). The frame chains at the calls come from afn_pre's chain (achain_push at the
    frame pointer, achain_chain_pre for the free wrapper's chain_pre).
    B code (capstone over the pin's .symtab, sha256 658cefbe...): answer_code at 0x8c9f8 = BASE + AF_answer_code
    (0x86530 + 0x64c8), 496 bytes, 124 instructions, the same instruction stream as A's 0x8cac4 up to PC-relative
@@ -24,6 +24,7 @@
    indices as A. The format literal's shadow (zsh_lit_21d40, ac_lit_hull) is proved from AR and the allocator record,
    where the A walk carried ZSH_lit_21d00 / HULL_lit_21d00 as hypotheses. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation Znumtheory.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -34,12 +35,12 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YP0m
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN3v YI04 YI00 YG0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q YG0v.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d YCbq YC5d YM05 YG05 YG0q.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym PaStep PaRun PaShadow PaJournal.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdSyms CmdList CmdPa CmdPaLib PaCall PaCallRun PaDenot PaLibF PaLibG PaLibH PaSB PaArt PaNoChain.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdPaLib B.Prog.PaCall B.Prog.PaCallRun A.Prog.PaDenot B.Prog.PaLibF B.Prog.PaLibG B.Prog.PaLibH A.Prog.PaSB B.Prog.PaArt B.Prog.PaNoChain.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtFormat RtAPI.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtPFupoison RtPFPf RtPFShared RtPFSx RtPFCmd.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Rt.RtPFupoison A.Rt.RtPFPf A.Rt.RtPFShared A.Rt.RtPFSx B.Rt.RtPFCmd.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdRep CmdObj CmdRo CmdZsh.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdZsh.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import hand_back_c answer_code_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdRecFacts.
@@ -957,7 +958,7 @@ eapply SRr_bind.
     split; [apply (apresent_writable SEGS); exact Hp|]. split; [exact Hno|]. rewrite Qsp3, Hes. rewrite FS in Hslo.
     clear - Ha HTL HFceil Hceil Hslo Hsp1. lia.
   - (* the shared contract's band premise reads 8 bytes past the written part (a Theorem Labs lane's `+ 8`): the 17 bytes and 8
-       more lie in the 128-byte fake frame (F + 32 + 25 <= F + 128), PASS4-REFIT.md E.0's amem_range_sub_app form *)
+       more lie in the 128-byte fake frame (F + 32 + 25 <= F + 128), a working note, not in this delivery, E.0's amem_range_sub_app form *)
     rewrite HSL. exact (amem_range_sub_app F 128 (F + 32) (Z.of_nat (length T) + 1 + 8) HFapp HFceil ltac:(clear - Hes; lia) ltac:(clear - HTL; lia)
     ltac:(clear - Hes; lia)).
   - rewrite HSL. intros x Hx. exists 0. split; [|left; reflexivity]. unfold shadow_of_addr. rewrite <- SB_SHADOW_OFF.

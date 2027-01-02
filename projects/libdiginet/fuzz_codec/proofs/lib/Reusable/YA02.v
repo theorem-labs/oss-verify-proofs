@@ -4,6 +4,9 @@
 (* Modified by Theorem Labs, 2026-10: copied from projects/cgif/cgif_file_fuzzer/proofs/lib/YA02.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/Reusable/YA02.v (fuzz_knock's released ASan tree); module paths changed to libdiginet/fuzz_codec. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput and its premises; the top-anchored stack strings; the CONFIG_RSEQ auxv layout; the vvar/vDSO pages; the reserved ledger with the vvar/vDSO pair; munmap's refusal under a may-fail allocator; the channel-reader premise of fdchan; the mmap-base premise; addresses relocated); launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 2 comments reworded. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded; line numbers taken out of 9 comments. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -157,7 +160,7 @@ Let L1 := Z.of_nat (length (nth 1 argv [])).
 (* the plan's CONFIG_RSEQ flag as 0 or 1: YK09's [rseq_z] at the free field *)
 Let RZ := rseq_z rseq.
 (* [StackLayout.block_items mod 2]: STACK_ROUND's 8-byte gap, in words.  This is
-   the plan's variable [V_G] at index 9 (YK09.v:2273-2282). *)
+   the plan's variable [V_G] at index 9 (YK09.v). *)
 Let G := Z.of_nat (block_items argv envp mod 2).
 (* V_W CHANGED MEANING, not merely value.
      OLD  W := (|bsb| - 16 - (8*argc + 8*envc + 184)) / 8
@@ -169,7 +172,7 @@ Let G := Z.of_nat (block_items argv envp mod 2).
    because the strings moved ABOVE the random bytes.  The old formula is not
    stale, it is FALSE. *)
 Let W := Z.of_nat (block_pad_len rseq sp top argv envp execfn).
-(* argv[0]'s first byte.  YK0h.v:281-283 has
+(* argv[0]'s first byte.  YK0h.v has
    [cat_string_off = block_head_size + block_pad_len], so this IS the model's
    [usp + CHEAD + W]. *)
 Let STR0 := usp + Z.of_nat (cat_string_off rseq sp top argv envp execfn).
@@ -314,7 +317,7 @@ Proof. pose proof pad_bounds_Z. pose proof pad_eq. lia. Qed.
    whose [arch_align_stack] pad is near 4095 bytes lays a block longer than the
    span, and the span says nothing about the strings' NULs or the exec file name.
    Its replacement is the EQUALITY [length_entry_stack_image_launch]
-   (75d69e00 Common/PropExec.v:2534), vendored at YK11.v:2091. *)
+   (75d69e00 Common/PropExec.v:2534), vendored in common/Reusable/YK11.v. *)
 Lemma length_bsb_eq : Z.of_nat (length bsb) = stack_image_size sp top.
 Proof.
 unfold bsb, stack_image_size.
@@ -506,7 +509,7 @@ Qed.
 (* STATEMENT CHANGED, old beside new:
      OLD  uE E0 e_atr8 = usp / 8 + argc + envc + W
      NEW  uE E0 e_atr8 = usp / 8 + argc + envc + G
-   The plan's [e_atr8] reads [EVar V_G] where it read [EVar V_W] (YK09.v:2296),
+   The plan's [e_atr8] reads [EVar V_G] where it read [EVar V_W] (YK09.v),
    because the quantity it bounds is the shadow of the argument block below the
    random bytes -- the auxv size cancels out of it, which is why it is the one
    expression of this family that takes no [r].  [W] and [G] are no longer
@@ -609,7 +612,7 @@ Qed.
    [max (top - stack_max_size) (mbase + guard_gap)], and [top > sp] always
    ([pad_eq] with [lstr_lo]), so [stack_window_lo > usp - 8388608] on every run --
    no hypothesis recovers the old window.  [stack_window_depth] is
-   [stack_max_size - stack_window_reach] (YK1b.v:117-122, 6144513), which is what
+   [stack_max_size - stack_window_reach] (YK1b.v, 6144513), which is what
    [stack_window_lo_valid] bounds the fill by.  Consumers re-checked: [Mr0_below]
    and [stack_window_ok] below (both restated), and [atrandom_ok] /
    [rdn_Mr0_stack], which only ever apply it at or above sp. *)
@@ -625,7 +628,7 @@ fold SIMG. rewrite Hs. unfold stack_window_depth, stack_window_reach, stack_max_
 replace (Z.leb (stack_window_lo (in_kernel inp) mbase rdraw) (bv_unsigned a)) with true by (symmetry; apply Z.leb_le; lia).
 replace (Z.ltb (bv_unsigned a) (bv_unsigned sp)) with true by (symmetry; apply Z.ltb_lt; lia). reflexivity.
 Qed.
-(* STATEMENT UNCHANGED at 8388608: [stack_window_lo_ge_sp] (YK1b.v:187) gives
+(* STATEMENT UNCHANGED at 8388608: [stack_window_lo_ge_sp] (YK1b.v) gives
    [sp - stack_max_size <= stack_window_lo], so nothing BELOW the old window is
    filled either.  Only the filled side shrank. *)
 Lemma FULL0_low : forall a : word, bv_unsigned a < usp - 8388608 -> FULL0 a = None.
@@ -744,7 +747,7 @@ Qed.
      OLD  (0 <= i <= 9) -> ..
      NEW  (0 <= i <= 26 + 2 * RZ) -> ..
    Same two reasons as [auxv_word_ok]; the plan claims pair [26 + 2 * r]
-   (YK09.v:2742), which 9 excludes at either build. *)
+   (YK09.v), which 9 excludes at either build. *)
 Lemma auxw_ok : forall i ty v,
 (0 <= i <= 26 + 2 * RZ) ->
 nth (Z.to_nat (2 * i)) AUXW (Z_to_bv 64 0) = Z_to_bv 64 ty ->
@@ -768,27 +771,10 @@ Proof.
 intros a Ha. pose proof usp_lo. pose proof len_av. pose proof stack_window_depth_val.
 rewrite Mr0_visible; [apply FULL0_below; lia | unfold TOP, CEIL; lia | apply not_argH0; lia].
 Qed.
-(* STATEMENT CHANGED, old beside new -- this is the ONE place in this cone where
-   the plan's zero window is proved from the model, and the old width is FALSE at
-   every launch (see [FULL0_below]):
-     OLD  kentry_ok .. (KWr (SA e_sp0 (-8388608)) (ELit 8388608))
-          /\ kentry_ok .. (KZero (SA e_sp0 (-8388608)) (ELit 8388608))
-     NEW  the same two at [-stack_window_depth] / [stack_window_depth]
-   *** BLOCKED ON YK09, WHICH THIS LANE DOES NOT OWN. ***  YK09.v:2739's
-   [init_kn_with] still names the two entries at [-8388608] / [8388608], so
-   [init_kn_with_ok]'s two [exact SW1] / [exact SW2] bullets below will not match
-   until YK09 moves them to [-stack_window_depth] / [stack_window_depth] (as the
-   donor's plan file did).  The goal that cannot be closed at the old width is
-     kentry_ok segs E0 Mr0 (KZero (SA e_sp0 (-8388608)) (ELit 8388608))
-   whose last obligation is
-     forall i, 0 <= i < 8388608 -> Mr0 (Z_to_bv 64 (usp - 8388608 + i)) = Some 0,
-   and for [i < utop - usp] the address is below
-   [stack_window_lo = max (utop - stack_max_size) (mbase + guard_gap)], where
-   [wrap_mem] (YK11.v:2314-2324) returns None.  [utop > usp] on every launch
-   ([pad_eq] with [lstr_lo]), so no instantiation of the free fields rescues it.
-   The same move is owed by [YA01.init_kn_g]'s window facts and the Drv libs'
-   [has_window].  Nothing here reads [kb_rseq], and [stack_window_lo_valid]
-   discharges [kb_aslr] internally, so the new statement holds at every build. *)
+(* The initial KWr/KZero facts use the launch-independent zero-fill depth
+   guaranteed by [stack_window_lo_valid]; [YK09.init_kn_with] names the same two
+   entries at [-stack_window_depth] / [stack_window_depth].  The old width,
+   8388608, is FALSE at every launch (see [FULL0_below]). *)
 Lemma stack_window_ok :
 kentry_ok segs E0 Mr0 (KWr (SA e_sp0 (-stack_window_depth)) (ELit stack_window_depth))
 /\ kentry_ok segs E0 Mr0 (KZero (SA e_sp0 (-stack_window_depth)) (ELit stack_window_depth)).
@@ -877,7 +863,7 @@ Qed.
      OLD  Hst : .. = usp + |bsb| - 16   NEW  .. = usp + CHEAD - 16
      OLD  Hu  : .. = usp + off          NEW  .. = usp + CHEAD - 16
    [snd (e_atrb RZ)] is [24 + AUXSZ RZ] because [e_atrandom] now adds the auxv's
-   own size (YK09.v:2295); no literal can be right at both builds, and the tie to
+   own size (YK09.v); no literal can be right at both builds, and the tie to
    the model's [auxv_size] is the hypothesis-free [AUXSZ_of]. *)
 Lemma atrandom_ok : kentry_ok segs E0 Mr0 (KBlob (SA (fst (e_atrb RZ)) (snd (e_atrb RZ))) (ELit 16) K_RND).
 Proof.
@@ -985,7 +971,7 @@ apply bv_eq. rewrite Hp, word_add_nat, u64_lit by (unfold CHEAD, usp in *; lia).
 pose proof u_e_atrandom as U. unfold uE in U. rewrite U. unfold CHEAD, usp. lia.
 Qed.
 (* AT_NULL, the one claimed pair whose index moves with the flag: pair [26 + 2*RZ]
-   (YK09.v:2742, [auxv_words_null] above).  A symbolic [nth] no [cbn] can reduce,
+   (YK09.v, [auxv_words_null] above).  A symbolic [nth] no [cbn] can reduce,
    so this is the one case split. *)
 Lemma auxv_null_ok : know_ok segs E0 Mr0 (auxw (26 + 2 * RZ) 0 (ELit 0)).
 Proof.
@@ -1090,7 +1076,7 @@ apply Forall_cons; [apply kr_ok; rewrite U2; lia|].
 apply Forall_cons; [apply kr_ok; unfold eaddz, uE; rewrite mkAlu_denot, edenot_lit, u_add64, u64_lit by lia;
 pose proof u_e_atrandom as U; unfold uE in U; rewrite U; rewrite Z.mod_small by lia; lia|].
 (* [KRange e_atr8 .. (0xFFFFFFFFFC5 - 4*r)]: [8 * e_atr8 = e_atrandom - 456 - 32*r]
-   (YA01.v:720), so the bound IS [usp + CHEAD <= 2^47].  [AUXSZ] unfolded only so
+   (YA01.v), so the bound IS [usp + CHEAD <= 2^47].  [AUXSZ] unfolded only so
    [lia] sees a linear term in [RZ]. *)
 apply Forall_cons; [apply kr_ok; rewrite u_e_atr8; unfold AUXSZ in *; lia|].
 apply Forall_cons; [apply kr_ok; rewrite u_e_sp0; lia|].

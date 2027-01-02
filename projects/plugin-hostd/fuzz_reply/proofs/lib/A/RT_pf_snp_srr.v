@@ -3,7 +3,7 @@
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: fuzz_reply.asan's snprintf at __wrap_snprintf (0x421dc = SIGMA WS_snprintf, RT_pf_Tbl.v
    PF_WRAP_SNPRINTF) at the SRr level, for reply's ONE format, at a generic allocator relation ARx, with the FP state
-   KEPT (route (C) of SNP-ROUTE.md (sha256 5a5fabe9f628; internal record) section 7.5).
+   KEPT (route (C) of a working note, not in this delivery (sha256 5a5fabe9f628; internal record) section 7.5).
 
    No function is walked here.  The walk is the evt-level interceptor chain in its keep-FP form, CHAIN_K below
    (RT_pf_stmt_k.v snprintf_icpt_stmt_k: ___interceptor_snprintf -> ___interceptor_vsnprintf -> musl vsnprintf ->
@@ -88,7 +88,7 @@ Variable ARx : alayout -> astate -> list Z -> world SEGS -> (word -> option byte
    VFB_GUARD's `A + |fmt| <= sym 0x22e18`), its %s argument with the slack to its granule end apart from the
    destination and app_mem 7 bytes past each byte (GXA/G_printf_core_common.v:257-270), and its destination off the
    image (RT_pf_stmt_k.v:115).
-   (a) this narrowing was granted (SNP-ROUTE.md (sha256 5a5fabe9f628; internal record) section 7.5; the location premises on the same ground,
+   (a) this narrowing was granted (a working note, not in this delivery (sha256 5a5fabe9f628; internal record) section 7.5; the location premises on the same ground,
        2026-10-30) because every walked application satisfies all four literally: W_rig_top.v:3029 (RIG_FMT,
        W_rig_top.v:1351), W_LLVMFuzzerTestOneInput_gone_p1.v:650 (p1_fmt / p1_ps, :114-116) and
        W_LLVMFuzzerTestOneInput_gone_p1_x.v:480 all pass "%s %d " at f = VAL (A_OBJ 20) = 0x20f80, the %s string

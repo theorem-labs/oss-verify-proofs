@@ -66,7 +66,7 @@
      PcapSourceOpenB.op_from_read.
    The walk 0x815d8..0x815f8 is one run of the plain engine (it has no shadow check: the three stores are the
    instrumentation's own shadow writes) over a seated state with one chunk-free region, F's shadow with the write
-   window 4..7 (a Theorem Labs lane's SHADOW-SPEEDUP.md (sha256 8a139366a4e4; internal record) items 1-3: fresh seat, atoms for addresses, no chunks the stores do
+   window 4..7 (a Theorem Labs lane's working note, not in this delivery (sha256 8a139366a4e4; internal record) items 1-3: fresh seat, atoms for addresses, no chunks the stores do
    not read).
 
    ASan report edges: the range 0x815d8..0x815f8 has no branch, so no __asan_report entry edge. pcap_source_open's

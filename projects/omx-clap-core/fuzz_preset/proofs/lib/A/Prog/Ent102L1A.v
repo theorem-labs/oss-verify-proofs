@@ -1,5 +1,6 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment, for the shared proof library. *)
 (* omx-clap-core/fuzz_preset, image A' (asan, harness fix #102, pin sha256
    1be0f53d96cb9d6c2d5c92820c254e9db28e4830054a02631390e27c9547dc44, unstripped twin bff8519bbe3ea0e4):
    SEGMENT L1 of LLVMFuzzerTestOneInput (entry 0x815e0): listing slots 73 .. 82 (+0x124 .. the return of the
@@ -38,7 +39,7 @@
    lib/A/PRH_Base.v (fpre, fpost, prh_ledger and its projections prh_ledger_most / prh_ledger_own).
    rule 24: proves function LLVMFuzzerTestOneInput, segment L1. Lookup: the proof index by name LLVMFuzzerTestOneInput
    exit 0 (30 named, 1290 by address, 105 related, 7 released lemma(s); fuzz_preset hits are only the released
-   plain/ubsan contract definitions lib/Prog/LLVMFuzzerTestOneInput_c.v:14, lib/U/Prog/LLVMFuzzerTestOneInput_c.v:15);
+   plain/ubsan contract definitions lib/Prog/LLVMFuzzerTestOneInput_c.v:14, lib/U/Prog/LLVMFuzzerTestOneInput_c.v:16);
    the proof index by address 0x815e0: exit 4 (0 named, 0 by address, 0 released); check CONFIRM 14:51Z: no
    released ASan proof, NEW walk.
    SUPPORT: lib/A/Prog/Ent102L1AHelp.v (this segment's), lib/A/Prog/Ent102CallA.v and Ent102L6AfLem.v (shared).

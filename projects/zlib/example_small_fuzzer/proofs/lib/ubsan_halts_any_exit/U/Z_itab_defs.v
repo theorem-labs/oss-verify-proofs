@@ -1,22 +1,26 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: files of asan_halts_any_exit are loaded in place of their namesakes in
+   plain_halts_any_exit and ubsan_halts_any_exit; 4 lemmas that no proof uses are taken out; some files that nothing
+   here uses are no longer loaded. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U Require Z_ikit Zh_kit.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U Require Z_itab_kit.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U Require Z_itab_kit.
 Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U.Z_ikit OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U.Zh_kit OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U.Z_itab_kit.Z_infl_iface OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U.Z_itab_kit.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Z Require Import ZProg ZIface InflateState Inftrees ItableModel RefInflateSafeTY.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require Import ZProg ZIface.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require Import InflateState Inftrees RefInflateSafeTY.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 Local Notation wz := (Z_to_bv 64).
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
-Ltac OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.Step.simpl_sizes ::=
+Ltac OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.Step.simpl_sizes ::=
   try match goal with |- context [length (_ ++ _)] => rewrite !length_app end;
   cbn [cells_size csize length cbytes Nat.add Z.of_nat Pos.of_succ_nat Pos.succ];
   rewrite ?length_le8, ?length_le4, ?length_le2, ?length_le1;
@@ -121,28 +125,6 @@ Record ITM (X : itx) (low : list cell) (cnt ofs wk tb : arr) (m : mem) : Prop :=
   tm_mu : munch (tx_W1 X) (tx_m0 X) m;
   tm_wm : wmono usegs (tx_m0 X) m
 }.
-
-Lemma ITM_isA : forall X low cnt ofs wk tb m, itx_ok X -> IST (tx_m0 X) (tx_L X) (tx_s X) -> ITM X low cnt ofs wk tb m -> isA m (tx_L X) (tx_s X).
-Proof.
-  intros X low cnt ofs wk tb m XO ST TM. apply (isA_munch (tx_m0 X) m _ _ (tx_W1 X)); [exact (ist_A _ _ _ ST)| exact (tm_mu _ _ _ _ _ _ _ TM)| exact (tm_wm _ _ _ _ _ _ _ TM)|].
-  pose proof (xo_As X XO) as HA. unfold tx_W1. cbn [disjoint_from]. split; [lia| split; [lia| exact I]].
-Qed.
-Lemma ITM_isT : forall X low cnt ofs wk tb m, itx_ok X -> IST (tx_m0 X) (tx_L X) (tx_s X) -> ITM X low cnt ofs wk tb m -> isT m (tx_L X) (tx_s X).
-Proof.
-  intros X low cnt ofs wk tb m XO ST TM. apply (isT_munch (tx_m0 X) m _ _ (tx_W1 X)); [exact (ist_T _ _ _ ST)| exact (tm_mu _ _ _ _ _ _ _ TM)| exact (tm_wm _ _ _ _ _ _ _ TM)|].
-  pose proof (xo_As X XO) as HA. unfold tx_W1. cbn [disjoint_from]. split; [lia| split; [lia| exact I]].
-Qed.
-Lemma ITM_ilens : forall X low cnt ofs wk tb m, itx_ok X -> IST (tx_m0 X) (tx_L X) (tx_s X) -> ITM X low cnt ofs wk tb m -> ilens m (tx_L X) (tx_s X).
-Proof.
-  intros X low cnt ofs wk tb m XO ST TM. apply (ilens_munch (tx_m0 X) m _ _ (tx_W1 X)); [exact (ist_lens _ _ _ ST)| exact (tm_mu _ _ _ _ _ _ _ TM)| exact (tm_wm _ _ _ _ _ _ _ TM)|].
-  pose proof (xo_As X XO) as HA. unfold tx_W1. cbn [disjoint_from]. split; [lia| split; [lia| exact I]].
-Qed.
-Lemma ITM_iwin : forall X low cnt ofs wk tb m, itx_ok X -> IST (tx_m0 X) (tx_L X) (tx_s X) -> ITM X low cnt ofs wk tb m -> iwin m (tx_L X) (tx_s X).
-Proof.
-  intros X low cnt ofs wk tb m XO ST TM. apply (iwin_munch (tx_m0 X) m _ _ (tx_W1 X)); [exact (ist_win _ _ _ ST)| exact (tm_mu _ _ _ _ _ _ _ TM)| exact (tm_wm _ _ _ _ _ _ _ TM)|].
-  intros NE. pose proof (xo_win X XO NE) as W1. destruct (ist_lay _ _ _ ST) as [_ LW]. destruct (LW NE) as [_ AP].
-  pose proof (xo_As X XO) as HA. unfold apart in AP. unfold tx_W1. cbn [disjoint_from]. split; [lia| split; [lia| exact I]].
-Qed.
 
 Lemma IST_result : forall X m tb nxt bts wk,
   itx_ok X -> isA m (tx_L X) (it_res_state (tx_s X) (tx_dsel X) tb nxt bts wk) ->

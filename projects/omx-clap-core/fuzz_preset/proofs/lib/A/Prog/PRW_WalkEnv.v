@@ -6,7 +6,7 @@
    that lane's branch (a merge of it drags the PRH_Base.v / PRH_FnTx.v / PRH_Img.v into conflict).
    Rule 24: no function is proved here. Nothing new is stated: every declaration is MOVED.
    ORIGIN. Each declaration below is moved BY PATH, CHARACTER FOR CHARACTER (statement, proof and the comment above it),
-   from the S10 lane, branch origin/cold/h-hpreset-7-walk-S10
+   from the S10 lane, a working branch
    (read with `git show:proofs/omx-clap-core/fuzz_preset/lib/A/Prog/<file>`):
      lib/A/Prog/S10TxKit.v     blob 25f898edb9f8c51a28d23c9084825466d4552c17
        :33-112   s10_pairwise_perm, s10_zdisjoint_sym, s10_rdword_some, s10_chain_ex_n, s10_chain_of_present,
@@ -30,7 +30,7 @@
    SET. Built on K0 walkkit + the engine fold, by path:
    lib/Reusable/YCbqG.v blob 83da015952be (=) and lib/A/Img0.v / Listing_prog.v
    / PAImg_prog.v (image A asan d83eb25d). This file's 204-file closure differs from S10's tree only in
-   PRH_Base.v, YCbqG.v, Listing_prog.v and PAImg_prog.v (S10 has listing v4), and from h-w6u-rep's crs2 tree
+   PRH_Base.v, YCbqG.v, Listing_prog.v and PAImg_prog.v (S10 has listing v4), and from a Theorem Labs lane's crs2 tree
    only in PRH_Base.v and YCbqG.v. Of those, the moved pieces cite only PRH_Base's fabortW (the same text
    in all three) and the listing's names PI_prog_A / A_prog_listing.
    STAYED IN S10 (not moved): tx_string's own functional model, pcs, frame and entry segments (S10TxString.v :49-105,

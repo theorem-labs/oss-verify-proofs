@@ -113,9 +113,9 @@ Lemma fr_RL0_0_vsn : ZFact (@sym N_img_vsn 0x22e18 + 8 <= @sym N_img_vsn 0x34288
 Lemma fr_RL0_1_vsn : ZFact (@sym N_img_vsn 0x34288 + 8 <= @sym N_img_vsn 0x35000). Proof. inst. Qed.
 
 (* musl pop_arg and the builtin __extenddftf2 it calls (both called directly in this build, not
-   wrapped): G/G_pop_arg.v:441-446 and GX/G_pop_arg_x.v:33-37 take these image facts.  With them,
-   the released proofs pop_arg_contract_ok (G_pop_arg.v:611), pop_arg_x_contract_ok
-   (G_pop_arg_x.v:74) and extenddftf2_contract_ok (G_pop_arg.v:289) close at N_img: these are GXA's
+   wrapped): G/G_pop_arg.v:443-448 and GX/G_pop_arg_x.v:35-39 take these image facts.  With them,
+   the released proofs pop_arg_contract_ok (G_pop_arg.v:613), pop_arg_x_contract_ok
+   (G_pop_arg_x.v:80) and extenddftf2_contract_ok (G_pop_arg.v:291) close at N_img: these are GXA's
    SPEC_pop_arg / SPEC_pop_arg_x call contracts, DISCHARGED. *)
 Lemma fr_CODE_extenddftf2 : CodeAtT img_segs (sym 0x1af98) (G_extenddftf2.PROGAT_CODE_extenddftf2 N_img_asan). Proof. inst. Qed.
 Lemma fr_RB_extenddftf2 : RelCode (sym 0x1af98) 400. Proof. inst. Qed.

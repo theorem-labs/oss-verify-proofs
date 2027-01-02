@@ -59,7 +59,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Reusable.YG00 Reusable.YG01 
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Reusable.YG0d Reusable.YCbq Reusable.YE01 Reusable.YC5d.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.AB1v A.Img0 A.AsanRT A.AsanRTFacts A.ACfn.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ACtlCut A.ACtlCutP A.ProgBridge.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.ImgBounds A.Prog.rng_asan.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.ImgBounds A.Prog.rng_asan.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgWorldVisWin A.ProgWorldVisFrame A.ProgWorldVisHeap.
 (* lib/Lib by ABSOLUTE path too: lib/A/Bz/Lib and lib/AZ/Lib carry modules of the same short names. *)
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Mem.
@@ -91,13 +91,13 @@ Proof.
 Qed.
 
 (* No image byte at or above IMG_HI. *)
-Lemma kitmem_not_img_hi : forall a, A.Prog.ImgBounds.IMG_HI <= a ->
+Lemma kitmem_not_img_hi : forall a, B.Prog.ImgBounds.IMG_HI <= a ->
   ~ Reusable.YG0d.in_img segs a.
 Proof.
   intros a Ha (sg & Hin & Hr).
   pose proof (in_map (fun s : Segment => (Z.of_N (seg_base s), Z.of_N (seg_size s))) segs sg Hin) as H.
   change A.AB1v.tfibsegs with A.Img0.rsegs in H. rewrite A.ProgBridge.rsegs_spans in H.
-  unfold A.Prog.ImgBounds.IMG_HI in Ha.
+  unfold B.Prog.ImgBounds.IMG_HI in Ha.
   repeat (destruct H as [H | H]; [injection H as E1 E2; rewrite <- E1, <- E2 in Hr; lia |]).
   destruct H.
 Qed.
@@ -111,10 +111,10 @@ Proof.
   exfalso. apply Hn. rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Mem.wa_unsigned a Ha) in E. exact (kitmem_find_segment_img rsegs a s E).
 Qed.
 
-Lemma kitmem_rom_none_hi : forall a, A.Prog.ImgBounds.IMG_HI <= a < 2 ^ 64 ->
+Lemma kitmem_rom_none_hi : forall a, B.Prog.ImgBounds.IMG_HI <= a < 2 ^ 64 ->
   OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.PropExec.seg_rom rsegs (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Mem.wa a) = None.
 Proof.
-  intros a Ha. apply kitmem_rom_none_img; [unfold A.Prog.ImgBounds.IMG_HI in Ha; lia|].
+  intros a Ha. apply kitmem_rom_none_img; [unfold B.Prog.ImgBounds.IMG_HI in Ha; lia|].
   apply kitmem_not_img_hi. lia.
 Qed.
 
@@ -127,10 +127,10 @@ Proof.
 Qed.
 
 (* Every byte of [IMG_LO, IMG_HI) is an image byte. *)
-Lemma kitmem_in_img : forall a, A.Prog.ImgBounds.IMG_LO <= a < A.Prog.ImgBounds.IMG_HI ->
+Lemma kitmem_in_img : forall a, B.Prog.ImgBounds.IMG_LO <= a < B.Prog.ImgBounds.IMG_HI ->
   Reusable.YG0d.in_img segs a.
 Proof.
-  intros a Ha. unfold A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI in Ha.
+  intros a Ha. unfold B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI in Ha.
   pose proof A.ProgBridge.rsegs_spans as SP.
   assert (G : forall b z, In (b, z) [(0x10000, 0x20000); (0x30000, 0x6e000); (0x9e000, 0x3000); (0xa1000, 0x55d000)] ->
                 b <= a < b + z -> Reusable.YG0d.in_img segs a).
@@ -220,7 +220,7 @@ Lemma kitmem_input_apart : forall {fx : OSSVerify.Proofs.libreac.fuzz_ctrl.lib.R
     (A.ACtlCut.own6 cx) ly3 S3 W3 mem3 md3 k ->
   Reusable.YG01.frames S3 = A.ACtlCut.own6 cx ->
   Permutation (Reusable.YG0d.ablocks B ly3 S3) (Reusable.YG0d.ablocks B (A.ACtlCut.c_ly cx) (A.ACtlCut.c_S cx)) ->
-  A.Prog.ImgBounds.IMG_HI <= Reusable.YG0f.frame_addr ly3 6 (A.ACtlCut.c_fpos cx) ->
+  B.Prog.ImgBounds.IMG_HI <= Reusable.YG0f.frame_addr ly3 6 (A.ACtlCut.c_fpos cx) ->
   Z.of_nat (length (A.ACtlCut.c_in cx)) = A.ACtlCut.c_n cx /\ 0 <= A.ACtlCut.c_p cx /\
   A.ACtlCut.c_p cx + A.ACtlCut.c_n cx <= OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YM05.alloc_ceiling /\
   (A.ACtlCut.c_p cx + A.ACtlCut.c_n cx <= Reusable.YG0f.frame_addr ly3 6 (A.ACtlCut.c_fpos cx) \/
@@ -233,7 +233,7 @@ Proof.
   pose proof (@OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YM05.alloc_ceiling_value rc) as [[Hc0 _] _].
   assert (Hinf : In (6, A.ACtlCut.c_fpos cx) (Reusable.YG01.frames S3)) by (rewrite HF; left; reflexivity).
   split; [symmetry; exact Hlen|].
-  unfold A.Prog.ImgBounds.IMG_HI in Himg.
+  unfold B.Prog.ImgBounds.IMG_HI in Himg.
   destruct Hcase as [(E0 & Ep) | (Hn & Hin)].
   - rewrite E0, Ep. unfold A.ACfn.A_EMPTY, Reusable.YG0f.kLowShadowBeg. lia.
   - assert (Hin3 : In (A.ACtlCut.c_p cx, A.ACtlCut.c_n cx) (Reusable.YG0d.ablocks B ly3 S3))
@@ -289,7 +289,7 @@ Qed.
 
 (* a Theorem Labs lane: ajournal_exec's mem_grows premise for a run whose writes are one high window it leaves present. *)
 Lemma kitmem_grows_munch_stk : forall (H : word -> bool) (m m' : word -> option byte) (lo hi : Z),
-  OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Frame.munch [(lo, hi)] m m' -> OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Frame.stk A.Img0.rsegs m' lo hi -> A.Prog.ImgBounds.IMG_HI <= lo ->
+  OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Frame.munch [(lo, hi)] m m' -> OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Frame.stk A.Img0.rsegs m' lo hi -> B.Prog.ImgBounds.IMG_HI <= lo ->
   OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK1b.mem_grows
     (Reusable.YK04.mrestrict H m) (Reusable.YK04.mrestrict H m').
 Proof.
@@ -586,7 +586,7 @@ Proof.
             assert (HNI : forall x, lo <= x < lo + Z.of_nat (length sh) -> ~ Reusable.YG0d.in_img segs x)
               by (intros ? ?; apply kitmem_not_img_hi; rewrite Hl in *;
                   unfold A.ACtlCutP.Sfr, A.ACtlCutP.FRAME_SHADOW, A.ACtlCutP.FRAME_BYTES, A.AsanRT.shadow_addr,
-                    A.AsanRT.ASAN_K, A.Prog.ImgBounds.IMG_HI in *; Z.div_mod_to_equations; lia);
+                    A.AsanRT.ASAN_K, B.Prog.ImgBounds.IMG_HI in *; Z.div_mod_to_equations; lia);
             destruct (kitmem_bytes_grow m m' lo sh G Hb HNI) as (bs & Hl' & Hb');
             exists bs; split; [exact Hb' | rewrite Hl'; exact Hl]
           end
@@ -632,7 +632,7 @@ Lemma kitmem_asan_cells_img : forall (WR : list OSSVerify.Proofs.libreac.fuzz_ct
   A.AsanRT.asan_cells m'.
 Proof.
   intros WR m m' AC MU HW.
-  assert (HO : forall x, A.Prog.ImgBounds.IMG_LO <= x < A.Prog.ImgBounds.IMG_HI -> OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Frame.outside WR x).
+  assert (HO : forall x, B.Prog.ImgBounds.IMG_LO <= x < B.Prog.ImgBounds.IMG_HI -> OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Frame.outside WR x).
   { intros x Hx. destruct (kitmem_outside_dec WR x) as [Ho|Ho]; [exact Ho|].
     exfalso. exact (HW x Ho (kitmem_in_img x Hx)). }
   unfold A.AsanRT.asan_cells in *.
@@ -640,7 +640,7 @@ Proof.
   repeat split; (eapply kitmem_bytes_munch; [eassumption | exact MU | ]);
     intros x Hx; apply HO; rewrite ?OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Mem.length_le8, ?OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Mem.length_le4 in Hx; cbn [length] in Hx;
     cbn [Z.of_nat Pos.of_succ_nat Pos.succ] in Hx;
-    unfold A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI, A.AsanRT.CELL_K, A.AsanRT.UAR, A.AsanRT.INITED,
+    unfold B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI, A.AsanRT.CELL_K, A.AsanRT.UAR, A.AsanRT.INITED,
       A.AsanRT.REPLACE, A.AsanRT.CANPOISON, A.AsanRT.HIEND, A.AsanRT.MIDBEG, A.AsanRT.MIDEND, A.AsanRT.REAL_MEMCPY,
       A.AsanRT.REAL_MEMSET, A.AsanRT.GOT_CELL_K, A.AsanRT.GOT_UAR, A.AsanRT.GOT_REPLACE, A.AsanRT.GOT_HIEND,
       A.AsanRT.GOT_MIDBEG, A.AsanRT.GOT_MIDEND, A.AsanRT.GOT_REAL_MEMSET in *; lia.
@@ -692,7 +692,7 @@ Proof.
   destruct (A.AsanRTFacts.in_shadow_range a Ha) as [R1 R2].
   apply (kitmem_mrd_grow m m'); [lia | | exact G | exact Hb].
   apply kitmem_not_img_hi. unfold A.AsanRT.in_shadow, A.AsanRT.LOWMEM_END, A.AsanRT.LOWSHADOW_END,
-    A.AsanRT.HIGHSHADOW_BEG, A.AsanRT.HIGHMEM_BEG, A.Prog.ImgBounds.IMG_HI in *. lia.
+    A.AsanRT.HIGHSHADOW_BEG, A.AsanRT.HIGHMEM_BEG, B.Prog.ImgBounds.IMG_HI in *. lia.
 Qed.
 
 (* ---------------------------------------------------------------------------------------------------------

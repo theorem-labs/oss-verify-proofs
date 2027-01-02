@@ -86,21 +86,3 @@ Proof. exact (model_write.model_write_aproof_img SK B LAWS TL LV TS HSEGS index_
 Theorem model_read_aproof_pcapb : forall rlo rhi, model_read_acontract SK pa_segs rlo rhi B.
 Proof. exact (model_read.model_read_aproof_img SK B LAWS TL LV TS HSEGS index_of_aproof_pcapb talk_aproof_pcapb). Qed.
 End inst.
-
-Print Assumptions fuzz_socket_aproof_pcapb.
-Print Assumptions fuzz_send_aproof_pcapb.
-Print Assumptions fuzz_recv_aproof_pcapb.
-Print Assumptions fuzz_if_nametoindex_aproof_pcapb.
-Print Assumptions index_of_aproof_pcapb.
-Print Assumptions check_socket_aproof_pcapb.
-Print Assumptions check_refused_aproof_pcapb.
-Print Assumptions check_verdict_aproof_pcapb.
-Print Assumptions check_write_aproof_pcapb.
-Print Assumptions check_mark_aproof_pcapb.
-Print Assumptions check_bounds_aproof_pcapb.
-Print Assumptions check_read_aproof_pcapb.
-Print Assumptions check_requests_aproof_pcapb.
-Print Assumptions check_marks_aproof_pcapb.
-Print Assumptions model_write_aproof_pcapb.
-Print Assumptions model_read_aproof_pcapb.
-Print Assumptions talk_aproof_pcapb.

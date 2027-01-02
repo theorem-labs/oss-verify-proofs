@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by gabelogan195, 2026-11: copied from projects/openssl/bndiv/proofs/lib/Lib/LimFit.v at commit f92feaf8b7, whole, with the module path OSSVerify.Proofs.openssl.bndiv.lib.Lib changed to OSSVerify.Proofs.jsoncons.fuzz_msgpack_encoder.lib.Halts.Lim and nothing else. *)
-(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the fit lemmas follow the model's Linux placement (linux_place, through the lemma place_top) and the MAP_FIXED overflow arm in mmap_fit, brk's shrink cut (brk_unmap_cut) and page-range grow arm in brk_fit, munmap's cut (maps_subtract) in both model-changing arms of munmap_fit, and mremap's TASK_SIZE gate, room gate and cut in mremap_fit, with comments on these changes; fits_map_remove, which nothing here uses, is removed. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 by taking every line below these licence lines from projects/skcms/iccprofile_info/proofs/lib/Halts/Lim/LimFit.v as the model update ports it, with its module path changed, and its comments that named skcms/iccprofile_info's files as this tree's say whose files they are: the fit lemmas follow the model's Linux placement (linux_place, through the lemma place_top) and the MAP_FIXED overflow arm in mmap_fit, brk's shrink cut (brk_unmap_cut) and page-range grow arm in brk_fit, munmap's cut (maps_subtract) in both model-changing arms of munmap_fit, and mremap's TASK_SIZE gate, room gate and cut in mremap_fit, with comments on these changes; fits_map_remove, which nothing here uses, is removed. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase Fs State Monad Specs.
@@ -156,7 +156,8 @@ Proof.
     unfold brk_grants. destruct (brk_is_grow req x (vm_brk (m_vmmaps m))) eqn:Eg; [| apply fits_nil].
     (* brk's GROW arm is a PAGE RANGE: [brk_grants] is
        [brk_page_range (page_round_up_Z (bv_unsigned old)) (page_round_up_Z (bv_unsigned r))]
-       -- the very shape skcms proves for itself at Asan/AllocSim.v:374 [brk_grants_grow] --
+       -- the very shape skcms/iccprofile_info proves for itself at
+       projects/skcms/iccprofile_info/proofs/lib/Asan/AllocSim.v:374 [brk_grants_grow] --
        so [apply fits_cons] does not match the head until [brk_page_range] is unfolded.
        This arm follows the model's proof of the same obligation, the grow arm of
        [brk_model_next_fit] ([c0dd863a:theories/LinuxProcessSem/Checks/MapsFit.v:133-166]).
@@ -206,7 +207,7 @@ Proof.
      ([c0dd863a:theories/LinuxProcessSem/Sys/Mm/Mmap.v:1679-1685]), whose [vm_maps] is
      [maps_subtract (vm_maps h) (bv_unsigned addr) (bv_unsigned addr + bv_unsigned n)],
      not [map_remove].  There is a bridge in this tree
-     ([Asan/MmapSim.v:160] [maps_subtract_exact]), but it is NOT needed: [fits] does not care
+     ([Mh_0038.v:5649] [maps_subtract_exact]), but it is NOT needed: [fits] does not care
      about the exact shape, only that every entry is in range, and [fits_maps_subtract] (:25)
      gives that with no side conditions at all.
      The PARTIAL arm ([c0dd863a:theories/LinuxProcessSem/Sys/Mm/Mmap.v:2982-2988]) has the same shape: it modifies by

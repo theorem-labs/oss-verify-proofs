@@ -4,7 +4,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/jsoncons/fuzz_bigint/lib/L5TCopyS.v, with its module paths and module names changed; 1137 of its 1175 lines of code are new or changed and 210 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/reac_box_model_block.v; 1090 of its 1202 lines of code are new or changed and 1063 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/P5.v, with its module names changed; 1590 of its 1705 lines of code are new or changed and 1087 lines of the source are left out. *)
-(* Segment R21 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A): [0x81924, 0x81abc] (plan-asan 2 row R21).
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Segment R21 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A): [0x81924, 0x81abc] (a working note, not in this delivery, 2 row R21).
    Latch 0x81924 .. 0x8195c: the eight 1-byte stores of 0xf8 into the frame's shadow bytes S(fr) + 296 .. + 312
    (s3 = S(fr)), s8 := 36, s7 := b + 1, a0 := [s1 + 128], a1 := 7, `bne s7,a1,815cc`: back to the round-trip head
    Inv_A815cc at turn b + 1 when b <= 5, else 0x8195c `j 81990`. Tail 0x81990 .. 0x81abc (b = 6): the compares of the
@@ -13,7 +14,7 @@
    each row load behind an instrumented check whose error path (0x82c2c .. 0x82c8c, 0x82d4c .. 0x82d54) is not
    reached because the row is addressable (registered globals, frame_AG); every `j 82bf4` is not taken by the
    round-trip model facts (B3Rtm.v). With has_identity_record = 0 the code jumps to 0x81ac8 (exit Inv_A81ac8);
-   else the strcmp wrapper (Section Hypothesis, plan-asan 8.2) compares the two names, which are equal, and returns
+   else the strcmp wrapper (Section Hypothesis, a working note, not in this delivery, 8.2) compares the two names, which are equal, and returns
    0 to 0x81ac0 (exit Inv_A81ac0).  Push 5b: FRA carries ro_agree, not mem_inv, so the wrapper runs on the
    normalized memory (MemNorm.evt_normalize, B3Norm's mem_rel transports).  The entry is the official
    Inv_A81924_at (SlotInv.v push 6c); the latch's back edge gives the official Inv_A815cc_at (S b) its
@@ -352,8 +353,8 @@ Qed.
    (the AH / stklo premises per frame-location arm, as A/Prog/Seg/P2.v does for one byte); the strcmp wrapper call
    moves it by the local r21_callee_keep (B3FrCl.b3_fr_cl, the push-5b frame transport across a write set that is
    app memory below sp).  The round-trip model facts are B3Rtm.v. ---- *)
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06 YN2e YK1j.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06 A.Reusable.YN2e B.Reusable.YK1j.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require MState Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Image.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import AsanRTInv PContract MemNorm AsanLift KindBGlue.
@@ -365,7 +366,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require MemMono.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require Import Tac_rt_b2 Tac_rt2_b2 Tac_slot
   Tac_fs B3Rtm.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require B3FrCl.
-Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 
 Open Scope Z_scope.
 

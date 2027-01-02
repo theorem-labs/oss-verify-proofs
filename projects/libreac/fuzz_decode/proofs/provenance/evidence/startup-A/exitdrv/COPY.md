@@ -6,7 +6,7 @@ the citation had no target in the shipped tree; since that commit line 5 cites t
 (`README.md`, "Where the headers point"). This directory holds that record, `EXITDRV.md`, and the four run outputs
 that were beside it. Two of the five files are byte-identical to the original. In `EXITDRV.md`, `exitdrv.run2.out` and
 `gate.drvivs.txt`, a named token is put in where the original names a host path, a worker, an internal
-tool, a lane, or a path into a worker's own work directory. Nothing else differs. `copycheck.py` beside this file
+tool, a lane, or a path into a worker's own work directory. Nothing else differs, except two later changes: line 5 of EXITDRV.md now names, in place of the donor's internal branch and commit, the public commit that holds the same donor folder, and line 5 of gate.drvivs.txt no longer names a commit id. For the copy as it was before those two changes, `copycheck.py` beside this file
 proves it from the original's bytes in git. `README.md` states the record's one erratum (image B) and where the lib
 headers point.
 
@@ -63,7 +63,7 @@ original. No span holds a newline, so every line keeps its number, and no line i
 
 `EXITDRV.md` has 26 spans (HUB 1, OWNER_WORKER 2, PORTER_WORKER 4, MAP_TOOL 3, MAP_KIT 1, LANE_1 1, LANE_2 1, LANE_3 1,
 WORKDIR 7, WORKDIR_NOTE_1 2, WORKDIR_NOTE_2 2, WORKDIR_LOG 1), `exitdrv.run2.out` 47 (MAP_TOOL) and
-`gate.drvivs.txt` 1 (LANE_2). Dates are kept as the original has them, and so is the donor's branch name.
+`gate.drvivs.txt` 1 (LANE_2). Dates are kept as the original has them. Later, the donor's branch and commit on line 5 of EXITDRV.md were replaced by the public commit that holds the same donor folder, and line 5 of gate.drvivs.txt no longer names a commit id.
 
 `COPY.diff` is the diff original -> copy. It has one hunk per changed line. The `-` line is the original line with
 every removed span shown as `<redacted>`. The `+` line is the copy's line. The removed text is not in this tree.
@@ -76,7 +76,7 @@ The checker's docstring gives the details.
   three or more digits, no run of eight or more hex digits; the build log's compact date-time stamp is the one allowed
   run of digits).
 - Each token always replaces the same text, WORKDIR aside, and each removed text always gets the same token.
-- The original with the spans replaced is the copy, byte for byte; a file with no span is the original, byte for byte.
+- The original with the spans replaced is the copy as it was before the two later changes named above (line 5 of EXITDRV.md and line 5 of gate.drvivs.txt), byte for byte; a file with no span is the original, byte for byte.
 - No removed text is left anywhere in this directory as a whole token.
 - `COPY.diff`, the file table below and `SHA256SUMS` match the files. copycheck.py writes COPY.diff (`--write-diff`)
   and the file table (`--write-table`) itself, and without those options checks them line for line.
@@ -114,12 +114,12 @@ this table from the originals in git and the files here, and copycheck.py checks
 
 | file | original file sha256 (12 hex) | sha256 as shipped | spans |
 |---|---|---|---|
-| `COPY.diff` | - | `7ed74886805dfcedcf13236c1d9286a8457656bf504da53846bc48235d7061bf` | 0 |
-| `EXITDRV.md` | `337cd4a543e5` | `25ddc26fb32cb9b34c3f30b97be458b723f089af0eec37a548ad51582c3d7cf9` | 26 |
+| `COPY.diff` | - | `a10d067732a832974d4ca6b7540b928fe5cb033e5a3529adff4bb37f6488de22` | 0 |
+| `EXITDRV.md` | `337cd4a543e5` | `c092e76d22bd5027a6638e37c3d10b593be9dd1e7fad6c55e1a19029f5fdca99` | 26 |
 | `README.md` | - | `d8592ce7eb8c72e83bf4e20e855a8fe20d4f98231cf939689d69243c1948b3fc` | 0 |
 | `ae37data.af0m-run4.out` | `2e0e3db7f7c7` | `2e0e3db7f7c753da6e50d6080c10e1d796aab51aadadc07e86941c6256e66aa0` | 0 |
 | `ae37data.af0m-run5.out` | `e69e6aae9aa2` | `e69e6aae9aa2fd78b43e740218c2ea0599590e19ded619303a925834a170e679` | 0 |
 | `copy-edits.tsv` | - | `19329cca732d96e7d3c0399a91dfbc6ac84bea587c87217097ab7190a208a235` | 0 |
-| `copycheck.py` | - | `f143fc4f14cadf4e4d7bb234276c7a54a7ecd17b0a1c4f13614131de1aa74c7c` | 0 |
+| `copycheck.py` | - | `25dfa8f380f2e8f0b6a1c7be33a099aebfb4baf26e665c57e4781aebf5c9ce01` | 0 |
 | `exitdrv.run2.out` | `2dec73eee925` | `24a4e1bdf3c74e45de9635a465f286df217302e93a2a7919b05cc83308bf2d42` | 47 |
-| `gate.drvivs.txt` | `0cc0ff1c22f6` | `9263dd1298aab8803701058a7a4ff202e3a6ed6ddf7c6714d3fae72e1a79b56e` | 1 |
+| `gate.drvivs.txt` | `0cc0ff1c22f6` | `91bbda34c45c415ad57c672c75decc17b36e43030a6bef94fd8318dfadc8ee29` | 1 |

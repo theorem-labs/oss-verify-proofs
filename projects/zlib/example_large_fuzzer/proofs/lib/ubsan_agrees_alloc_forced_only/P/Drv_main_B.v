@@ -1,8 +1,10 @@
-(* reloc-zl14c *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: the licence lines above are added from the deleted file
+   projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/P/Drv_main_B.v,
+   SHA-256 3160b51adc1c3c59ab9e40f80cc785d3c193cbfc57df0da1cad712119c6ed22c, with the same code but for load lines and
+   folder names; the faster step tactics of Lib/WalkMem.v are loaded; comments are brought up to date. *)
 From Stdlib Require Import ZArith List Lia Bool Permutation Strings.String.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Run.
@@ -26,15 +28,11 @@ Notation wz := MallocRep.wz.
 Notation pph := Src_zlib_example_large_fuzzer_repro.M.phdrs.
 Ltac rpc := apply ret_pc_even; [lia| reflexivity].
 
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-
-(* [comment removed for export] *)
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import Ceiling.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.P Require Import Rnd.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Malloc Require Import CeilWin.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib Require Import ubsan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
-(* [comment removed for export] *)
 Local Lemma implM_unfold__ : forall {St A : Type} (segs : list LinuxProcessSemantics.LinuxProcessSem.MemImageType.Segment)
   (c : @OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec.Monad.M St A) (s : St)
   (Q : A -> St -> LinuxProcessSemantics.LinuxProcessSem.RiscvSemantics.machine_state -> Prop) ms,
@@ -42,7 +40,6 @@ Local Lemma implM_unfold__ : forall {St A : Type} (segs : list LinuxProcessSeman
   OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib.ITree.impl segs (OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib.Nodes.at_node segs) (c s)
     (OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib.ITree.epost (fun p => Q (fst p) (snd p))) ms.
 Proof. intros St A segs c s Q ms H. exact H. Qed.
-(* [comment removed for export] *)
 Local Ltac std_lia__ := lia.
 Local Ltac lia := first [std_lia__ | try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *; std_lia__].
 Local Ltac std_nia__ := nia.
@@ -79,7 +76,6 @@ Proof.
   pose proof (bv_unsigned_in_range 8 b) as R. unfold bv_modulus in R. cbn in R. lia.
 Qed.
 
-(* [comment removed for export] *)
 Lemma implM_of_enode : forall {A} (n : node) (pl : resp -> option A) (P : A -> machine_state -> Prop) (s : PState) ms,
   impl psegs (at_node psegs) (enode n pl) (epost P) ms ->
   implM psegs (msys n pl) s (fun a s' ms' => P a ms' /\ s' = s) ms.
@@ -98,7 +94,6 @@ Proof.
   - cbn [cells_size csize Nat.add]. split; [lia|]. split; [lia|]. intros i Hi. lia.
 Qed.
 
-(* [comment removed for export] *)
 Lemma shiftr26_zero_iff : forall a, 0 <= a -> Z.shiftr a 26 = 0 <-> a < 67108864.
 Proof.
   intros a Ha. rewrite Z.shiftr_div_pow2 by lia. change (2 ^ 26) with 67108864.
@@ -107,7 +102,6 @@ Proof.
   pose proof (Z.div_le_mono 67108864 a 67108864 ltac:(lia) G) as M. rewrite Z.div_same in M by lia. lia.
 Qed.
 
-(* [comment removed for export] *)
 Lemma lb_remove_second : forall p b1 b2, blk_id b2 = p -> List.NoDup (map blk_id [b1; b2]) -> lb_remove p [b1; b2] = [b1].
 Proof.
   intros p [[p1 A1] n1] [[p2 A2] n2] E ND. cbn [blk_id fst] in E. subst p2. cbn [map blk_id fst] in ND.
@@ -118,8 +112,6 @@ Proof.
   - replace (bptr_eqb p p) with true by (symmetry; apply bptr_eqb_eq; reflexivity). cbn. reflexivity.
 Qed.
 
-(* [comment removed for export] *)
-(* [comment removed for export] *)
 Section CTXB.
   Variables (sp0 : word) (argv envp : list (list byte)) (uid : word) (TID : Z).
   Notation usp0 := (bv_unsigned sp0).
@@ -132,9 +124,8 @@ Section CTXB.
   Lemma sp_facts : 0x7fff80000000 <= usp0 <= 0x800000000000 /\ usp0 mod 16 = 0 /\ alloc_ceiling <= LO' /\ LO' + 6144513 = usp0 /\ 0x5c000 <= LO'.
   Proof. destruct VSP as (A & B & C). unfold ceil_ok in CEIL. unfold LO, sp_window_lo, sp_window_hi, stack_max_size in *. repeat split; lia. Qed.
 
-  (* [comment removed for export] *)
   Definition EXTRA (mm : mem) (s : PState) : Prop :=
-    stdout_file mm (ps_so s) /\ stderr_wfile0 mm /\ zl_statics0 mm /\ rdrv_statics mm.   (* [comment removed for export] *)
+    stdout_file mm (ps_so s) /\ stderr_wfile0 mm /\ zl_statics0 mm /\ rdrv_statics mm.
 
   Definition extra_addr (a : Z) : Prop := stdout_addr a \/ stderr_addr a \/ zls_addr a \/ drv_addr a.
 
@@ -165,10 +156,8 @@ Section CTXB.
     split; [tre AG HP A9|]. split; [tre AG HP A10|]. split; [tre AG HP A11| tre AG HP A12].
   Qed.
 
-  (* [comment removed for export] *)
   Definition base_addr (a : Z) : Prop := estat_addr a \/ lxs_addr a \/ usp0 <= a.
 
-  (* [comment removed for export] *)
   Lemma BASE_heap : forall LB m m' s' LB', BASE' m -> rheap_pres LB (usp0 + -128) m m' ->
     mem_inv psegs m' -> stk psegs m' LO' (usp0 + -128) -> rauxv_ok m' usp0 -> RHEAP s' LB' m' -> BASE' m'.
   Proof.
@@ -190,7 +179,6 @@ Section CTXB.
     unfold extra_addr, stdout_addr, stderr_addr, zls_addr, ZL_RELRO_LO, ZL_RELRO_HI, ZL_GOT_LO, ZL_GOT_HI, ZH_STATICS, ZL_MREPL, drv_addr, RINIT_FLAG, RATX_FIN, ralloc_static, RMallocRep.RLIBC, RMallocRep.RCTX, RMallocRep.RERRNO, RMallocRep.RSSP_GUARD, RMallocRep.RGOT_SSP in *. lia.
   Qed.
 
-  (* [comment removed for export] *)
   Definition WOK (iv : Z * Z) : Prop :=
     (LO' <= fst iv /\ snd iv <= usp0 + -128) \/ (fst iv = RMallocRep.RERRNO /\ snd iv = RMallocRep.RERRNO + 4)
     \/ (snd iv <= alloc_ceiling /\ (snd iv <= 0x10000 \/ 0x5c000 <= fst iv))
@@ -241,7 +229,6 @@ Section CTXB.
     unfold extra_addr, stdout_addr, stderr_addr, zls_addr, ZL_RELRO_LO, ZL_RELRO_HI, ZL_GOT_LO, ZL_GOT_HI, ZH_STATICS, ZL_MREPL, drv_addr, RINIT_FLAG, RATX_FIN, RMallocRep.RERRNO in *. lia.
   Qed.
 
-  (* [comment removed for export] *)
   Lemma EXTRA_stdio : forall W m m' s s', Forall WOKE W -> munch W m m' -> wmono psegs m m' -> ps_so s' = ps_so s ->
     stderr_wfile0 m' -> EXTRA m s -> EXTRA m' s'.
   Proof.
@@ -265,7 +252,6 @@ Section CTXB.
     destruct H as [[H|[H|[H|H]]]|H]; [left; lia| right; left; lia| right; right| right; left; lia| right; left; lia]. apply (HB (lo1, hi1)); [exact Hin| cbn; lia| cbn; lia].
   Qed.
 
-  (* [comment removed for export] *)
   Lemma MFRAME_heap : forall LB m m' pd a b c d, rheap_pres LB (usp0 + -128) m m' -> MFRAME sp0 argv m pd a b c d -> MFRAME sp0 argv m' pd a b c d.
   Proof. intros LB m m' pd a b c d HP FR. unfold MFRAME in *. eapply rheap_pres_rw_cells; [exact HP| exact FR| left; cbn; lia]. Qed.
   Lemma MFRAME_munch : forall W m m' pd a b c d, Forall WOKE W -> munch W m m' -> wmono psegs m m' -> MFRAME sp0 argv m pd a b c d -> MFRAME sp0 argv m' pd a b c d.
@@ -274,10 +260,6 @@ Section CTXB.
     intros x Hx. cbn in Hx. apply WOKE_outside; [exact HW| left; lia].
   Qed.
 
-  (* [comment removed for export] *)
-  (* [comment removed for export] *)
-
-  (* [comment removed for export] *)
   Lemma at_exit_intro : forall (code : Z) (s : PState) (LB : list block) (SP : Z) (ra t0 t1 t2 s0 s1 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
       (F : bvmap 5 word) (fc : bv 32) (m : mem) (lo : Z),
     stk psegs m lo SP -> lo <= SP - 176 -> 0x5c000 <= lo -> 0 <= SP < 2^64 ->
@@ -298,8 +280,6 @@ Section CTXB.
   Qed.
 End CTXB.
 
-(* [comment removed for export] *)
-(* [comment removed for export] *)
 Section B.
   Variables (sp0 : word) (argv envp : list (list byte)) (uid : word) (arg0 arg1 : list byte) (TID : Z) (PAD : list byte) (S4 S5 S6 S7 S8 S9 S10 S11 : word).
   Hypothesis VSP : valid_sp sp0.
@@ -323,19 +303,16 @@ Section B.
   Notation FRAME' mm := (MFRAME sp0 argv mm PAD S7 S6 S5 S4).
   Notation IMGB := (img_at sp0 argv envp uid).
 
-  (* [comment removed for export] *)
   Notation GST pc x1 t0 t1 t2 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 t3 t4 t5 t6 F fc mm :=
     (MS (mkR x1 (Z_to_bv 64 (usp0 + -128)) (Z_to_bv 64 0x10800) (Z_to_bv 64 RATP) t0 t1 t2 (Z_to_bv 64 2) x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 S8 S9 S10 S11 t3 t4 t5 t6)
         F (Z_to_bv 64 pc) fc None mm (seg_rom psegs)).
 
   Lemma IMGB_bound : usp0 + Z.of_nat (length IMGB) <= 2^64.
-  (* port727 (a worker): by img_at_end; the hypothesis list is the old one plus GEOM, so the lemmas over it
-     keep their argument lists *)
+  (* by img_at_end, which needs GEOM *)
   Proof using VSP VARGV VENVP GEOM.
     destruct (img_at_end sp0 argv envp uid GEOM) as [IME TW]. lia.
   Qed.
 
-  (* [comment removed for export] *)
   Lemma exit2_tail : forall (s : PState) (LB : list block) (x1 t0 t1 t2 x9 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 t3 t4 t5 t6 : word)
       (F : bvmap 5 word) (fc : bv 32) (mm : mem),
     stk psegs mm LO' (usp0 + -128) ->
@@ -348,7 +325,6 @@ Section B.
     apply evt_done. eapply (at_exit_intro TID HT 2 s LB); [exact ST| lia| lia| lia| exact ES| exact HP| exact SOF| exact SEF| exact MI| exact ATX].
   Qed.
 
-  (* [comment removed for export] *)
   Lemma fprintf_exit : forall (d : diag_msg) {R} (K : M PState R) (Q : R -> PState -> machine_state -> Prop) (s : PState) (LB : list block)
       x1 t0 t1 t2 x9 (a1v a2v : word) x13 x14 x15 x16 x17 s2 s3 s4 s5 s6 s7 t3 t4 t5 t6 (F : bvmap 5 word) (fc : bv 32) (mm : mem),
     diag_args d mm a1v a2v LO' (usp0 + -128) ->
@@ -390,7 +366,6 @@ Section B.
     eapply (exit2_tail s LB); [exact ST3| exact ES3| exact HP2| exact SOF2| apply stderr_wfile_file; exact SEW| exact MI3| exact IB2].
   Qed.
 
-  (* [comment removed for export] *)
   Lemma fwrite_exit : forall {R} (K : M PState R) (Q : R -> PState -> machine_state -> Prop) (s : PState) (LB : list block)
       x1 t0 t1 t2 x9 x14 x15 x16 x17 s2 s3 s4 s5 s6 s7 t3 t4 t5 t6 (F : bvmap 5 word) (fc : bv 32) (mm : mem),
     BASE' mm -> RHEAP s LB mm -> EXTRA' mm s ->
@@ -435,16 +410,11 @@ Section B.
     eapply (exit2_tail s LB); [exact ST3| exact ES3| exact HP2| exact SOF2| apply stderr_wfile0_file; exact SEW| exact MI3| exact IB2].
   Qed.
 
-  (* [comment removed for export] *)
-  (* [comment removed for export] *)
-
-  (* [comment removed for export] *)
   Definition BUF (mm : mem) (s : PState) (bufp : bptr) (A cap : Z) (DATA junk : list byte) : Prop :=
     RHEAP s [(bufp, A, cap)] mm /\ A = ptr_addr s bufp
     /\ rw_cells psegs mm A [CB (length DATA) DATA; CB (Z.to_nat (cap - Z.of_nat (length DATA))) junk]
     /\ (65536 <= cap <= MAX_INPUT /\ exists k, 0 <= k /\ cap = 2 ^ k) /\ Z.of_nat (length DATA) <= cap /\ rblock_range A cap.
 
-  (* [comment removed for export] *)
   Definition STG (mm : mem) : Prop := stk psegs mm RSTAGE (RSTAGE + 65536).
 
   Lemma STG_heap : forall LB mm mm', rheap_pres LB (usp0 + -128) mm mm' -> STG mm -> STG mm'.
@@ -460,11 +430,9 @@ Section B.
     intros W mm mm' MU WM HO SG. unfold STG in *. eapply stk_agree; [eapply agree_on_of_munch; [exact MU| exact WM]| exact SG| exact HO].
   Qed.
 
-  (* [comment removed for export] *)
   Notation RST pc x1 t0 t1 t2 x9 a0 a1 a2 a3 a4 a5 a6 a7 P1v len fd cap x23 t3 t4 t5 t6 F fc mm :=
     (GST pc x1 t0 t1 t2 x9 a0 a1 a2 a3 a4 a5 a6 a7 (Z_to_bv 64 P1v) (Z_to_bv 64 len) (Z_to_bv 64 fd) (Z_to_bv 64 cap) (Z_to_bv 64 RSTAGE) x23 t3 t4 t5 t6 F fc mm).
 
-  (* [comment removed for export] *)
   Definition RDHEAD (fd P1v : Z) (st : rd_st) (s : PState) (ms : machine_state) : Prop :=
     exists (x1 t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 : word) (F : bvmap 5 word) (fc : bv 32) (mm : mem)
            (A : Z) (DATA junk : list byte) (errv : word),
@@ -473,7 +441,6 @@ Section B.
       /\ BUF mm s (rd_buf st) A (rd_cap st) DATA junk /\ STG mm
       /\ FRAME' mm /\ BASE' mm /\ EXTRA' mm s /\ rw_cells psegs mm RMallocRep.RERRNO [C4 errv] /\ frm0 fc.
 
-  (* [comment removed for export] *)
   Definition RDBRK (fd P1v : Z) (bufp : bptr) (content : list Z) (s : PState) (ms : machine_state) : Prop :=
     exists (x1 t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 x23 t3 t4 t5 t6 : word) (F : bvmap 5 word) (fc : bv 32) (mm : mem)
            (A cap : Z) (DATA junk : list byte) (errv : word),
@@ -489,7 +456,6 @@ Section B.
     | inr (RdDone b c) => RDBRK fd P1v b c s ms
     end.
 
-  (* [comment removed for export] *)
   Definition rd_read_part (fd : Z) (path : list Z) (len : Z) (st1 : rd_st (ptr:=bptr)) : M PState (rd_st + rd_result) :=
     s <- mget ;;
     let buf := pstage in
@@ -518,8 +484,6 @@ Section B.
     = (g <- rd_grow_part st ;; match g with None => mret (inr RdExit) | Some st1 => rd_read_part fd path (zlength (rd_content st)) st1 end).
   Proof. intros. reflexivity. Qed.
 
-  (* [comment removed for export] *)
-  (* [comment removed for export] *)
   Lemma rd_read : forall (fd P1v : Z) (st1 : rd_st) (s : PState) x1 t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 (x23 : word) t3 t4 t5 t6
       (F : bvmap 5 word) (fc : bv 32) (mm : mem) (A : Z) (DATA junk : list byte) (errv : word),
     3 <= fd < 2^32 -> nth_error (argv_ptrs (ed_top run_draw) argv envp run_execfn) 1 = Some (Z_to_bv 64 P1v) ->
@@ -540,14 +504,12 @@ Section B.
     set (LEN := Z.of_nat (length DATA)) in *. set (CNT := Z.min (rd_cap st1 - LEN) 65536).
     assert (ELEN : LEN = Z.of_nat (length DATA)) by reflexivity. assert (ECNT : CNT = Z.min (rd_cap st1 - LEN) 65536) by reflexivity. clearbody LEN CNT.
     assert (LEN0 : 0 <= LEN) by lia. assert (CNT1 : 1 <= CNT <= 65536 /\ CNT <= rd_cap st1 - LEN) by lia.
-    (* [comment removed for export] *)
     eapply (implM_evt psegs) with (P := fun ms1 => ms1 = GST 0x15aa8 x1 t0 t1 t2 (Z_to_bv 64 A) (Z_to_bv 64 65536) a1 (Z_to_bv 64 CNT) a3 a4 a5 a6 a7 (Z_to_bv 64 P1v) (Z_to_bv 64 LEN) (Z_to_bv 64 fd) (Z_to_bv 64 (rd_cap st1)) (Z_to_bv 64 RSTAGE) x23 t3 t4 t5 t6 F fc mm).
     { zstep. zstep. zstep. if_cases K; zify_cond K.
       - apply evt_done. replace CNT with (rd_cap st1 - LEN) by lia. replace (rd_cap st1 + - LEN) with (rd_cap st1 - LEN) by lia. reflexivity.
       - zstep. apply evt_done. replace CNT with 65536 by lia. reflexivity. }
     cbv beta. intros ms1 ->.
     unfold implM. iprefix. zstep. zstep. zstep.
-    (* [comment removed for export] *)
     destruct (stk_split psegs mm RSTAGE (RSTAGE + CNT) (RSTAGE + 65536) SG ltac:(lia)) as [SGlo REST].
     destruct (stk_carve psegs mm RSTAGE (RSTAGE + CNT) (Z.to_nat CNT) SGlo ltac:(lia)) as [_ [sjk DST]].
     replace (RSTAGE + CNT - Z.of_nat (Z.to_nat CNT)) with RSTAGE in DST by lia. clear SGlo.
@@ -581,8 +543,7 @@ Section B.
     { rewrite <- ELEN. eapply rw_cells_agree; [eapply agree_on_of_munch; [exact MUc| exact WMc]| exact BLK|]. intros x Hx. cbn in Hx |- *. lia. }
     clear MUc WMc BA WOKW REST DST BLK SG. 
     destruct a as [e|bs]; cbn [Drv_sys.read_ret] in *.
-    - (* [comment removed for export] *)
-      destruct RES as (DST2 & ERR2 & He).
+    - destruct RES as (DST2 & ERR2 & He).
       pose proof BA2 as (ST3 & MI3 & ES3 & AUX3 & SSP3 & LXS3 & IMG3). unfold LO in ST3.
       pose proof LXS3 as (G1 & G2).
       pose proof VARGV as (_ & _ & ARGLEN & NONUL & _).
@@ -609,10 +570,8 @@ Section B.
       unfold implM. iprefix.
       zstep. if_cases K0; zify_cond K0; try (exfalso; revert K0 Hbs CAPR LEN0 CNT1 LENR; clear; intros; rewrite ?unsigned_lit in K0 by lia; lia). clear K0.
       zstep. zstep. if_cases K1; zify_cond K1.
-      + (* [comment removed for export] *)
-        replace (length bs =? 0)%nat with false by (symmetry; apply Nat.eqb_neq; intros E; rewrite E in K1; apply K1; reflexivity).
+      + replace (length bs =? 0)%nat with false by (symmetry; apply Nat.eqb_neq; intros E; rewrite E in K1; apply K1; reflexivity).
         assert (LBS : (1 <= length bs)%nat) by (destruct bs; [exfalso; apply K1; reflexivity| cbn; lia]).
-        (* [comment removed for export] *)
         pose proof DST2 as SRC. apply (proj1 (rw_cells_app _ _ _ [CB (length bs) bs] _)) in SRC. destruct SRC as [SRC STG2b].
         pose proof (rw_cells_bytes_at _ _ _ _ SRC) as SRCB. cbn [cells_bytes cbytes app] in SRCB. rewrite app_nil_r in SRCB.
         pose proof BLK2 as BLKx. rewrite <- ELEN in BLKx. apply (proj1 (rw_cells_app _ _ _ [CB (length DATA) DATA] _)) in BLKx. destruct BLKx as [BLK1 BLKj].
@@ -648,7 +607,6 @@ Section B.
         { eapply rw_cells_agree; [eapply agree_on_of_munch; [exact MUd| exact WMd]| exact DST2|]. intros y Hy. cbn in Hy |- *. lia. }
         assert (SGc : stk psegs m3 (RSTAGE + CNT) (RSTAGE + 65536)).
         { eapply stk_agree; [eapply agree_on_of_munch; [exact MUd| exact WMd]| exact REST2|]. intros y Hy. cbn. lia. }
-        (* [comment removed for export] *)
         pose proof (Str_cpy.rw_cells_CB_join _ _ _ _ _ _ _ BLK1' ltac:(replace (A + Z.of_nat (length DATA)) with (A + LEN) by lia; replace (length bs) with (Z.to_nat (Z.of_nat (length bs))) by lia; exact DSTB')) as BLKab.
         assert (BLK3 : rw_cells psegs m3 A [CB (length (DATA ++ bs)) (DATA ++ bs);
                                            CB (Z.to_nat (rd_cap st1 - Z.of_nat (length (DATA ++ bs)))) (skipn (length bs) junk)]).
@@ -656,13 +614,11 @@ Section B.
           - replace (length DATA + length bs)%nat with (length DATA + Z.to_nat (Z.of_nat (length bs)))%nat by lia. exact BLKab.
           - cbn [cells_size csize Nat.add]. replace (A + Z.of_nat (length DATA + length bs + 0)) with (A + LEN + Z.of_nat (length bs)) by lia.
             replace (Z.to_nat (rd_cap st1 - Z.of_nat (length DATA + length bs))) with (Z.to_nat (rd_cap st1 - LEN) - length bs)%nat by lia. exact RESTB'. }
-        (* [comment removed for export] *)
         pose proof (stk_release psegs m3 RSTAGE RSTAGE _ (stk_empty psegs m3 RSTAGE ltac:(lia)) SGab ltac:(lia)) as SGlo3.
         cbn [cells_size csize Nat.add] in SGlo3.
         replace (RSTAGE + Z.of_nat (length bs + (Z.to_nat CNT - length bs + 0)))%Z with (RSTAGE + CNT)%Z in SGlo3 by lia.
         pose proof (stk_merge psegs m3 RSTAGE (RSTAGE + CNT) (RSTAGE + 65536) SGlo3 SGc ltac:(lia)) as SG3.
         clear MUd WMd WOKV SRC STG2b DSTB RESTB REST2 BLK1 BLK1' RESTB' SGc SGab SGlo3 BLKab DSTB' BLK2 DST2.
-        (* [comment removed for export] *)
         zstep. zstep.
         apply evt_done.
         lazymatch goal with |- impl _ _ (?tm _) _ ?msx => apply (implM_unfold__ psegs tm s (POSTBODY fd P1v) msx) end.
@@ -675,8 +631,7 @@ Section B.
         split; [rewrite HC; unfold u8s_of_bytes; rewrite map_app; reflexivity|].
         split; [| split; [exact SG3| split; [exact FR3| split; [exact BA3| split; [exact EX3| split; [exact ERR3| exact FRM]]]]]].
         split; [exact P3|]. split; [exact HA|]. split; [exact BLK3|]. unfold MAX_INPUT. split; [split; [lia| exact CAPK]|]. split; [rewrite length_app; lia| exact BR].
-      + (* [comment removed for export] *)
-        assert (Ebs : bs = []) by (destruct bs; [reflexivity| cbn [length] in K1; exfalso; rewrite ?unsigned_lit in K1 by lia; lia]). subst bs.
+      + assert (Ebs : bs = []) by (destruct bs; [reflexivity| cbn [length] in K1; exfalso; rewrite ?unsigned_lit in K1 by lia; lia]). subst bs.
         cbn [length Nat.eqb]. apply evt_done.
         lazymatch goal with |- impl _ _ (?tm _) _ ?msx => apply (implM_unfold__ psegs tm s (POSTBODY fd P1v) msx) end.
         apply implM_ret. apply evt_done.

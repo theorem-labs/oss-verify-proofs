@@ -2,8 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD23.v, with its module paths changed and its addresses moved to libreac/fuzz_knock's ASan build; AB1v's tfibsegs is A/AWalkFw0.v's; the steps that use AD1y's image bounds unfold YImgTop.IMG_LO and YImgTop.IMG_TOP before their arithmetic. *)
-(* Modified by Theorem Labs, 2026-10: derived from lib/A/AD23.v of this library by derive_y.py: module names A.Axyz -> AU.Yxyz, addresses moved from libreac/fuzz_knock's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/AD23.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
-(* Modified by Theorem Labs, 2026-10 (a Theorem Labs lane, rev6b): the doubling malloc reads acall_post's grow-then-le layout clause as plain layout_le through lib/Reusable/KnLayoutGle.v's gle_le_blk (a block is live, so the depot is not empty); no statement changed. *)
+(* Modified by Theorem Labs, 2026-10: derived from lib/A/AD23.v of this library: module names A.Axyz -> AU.Yxyz, addresses moved from libreac/fuzz_knock's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/AD23.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
+(* Modified by Theorem Labs, 2026-10 (a Theorem Labs lane): the doubling malloc reads acall_post's grow-then-le layout clause as plain layout_le through lib/Reusable/KnLayoutGle.v's gle_le_blk (a block is live, so the depot is not empty); no statement changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed blk_of_frame_r, EL, eagree, mc_reseat, E3_0, E3_6 and 2 more; added efn); cs_ok's channel-reader field co_rdr, proved at the launch and carried to the fdchan sites. *)
 From OSSVerify.Proofs.libreac.fuzz_knock.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.libreac.fuzz_knock.lib.Reusable Require YImgTop.

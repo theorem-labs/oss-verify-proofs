@@ -13,6 +13,8 @@
    FSH_Fn_reader and the other lib/B FSW files); the image-agnostic FSupoison, FSupoisonU, FSH_YC20, FSH_Gen stay lib/A's.
    rule 24: proves no function (kind: segment lemma). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* Reader walk kit: the reader statements' data premises (FSH_Fn_reader.v rnode / pobj / rd_blocks_ok, FSH_Gen.v
    fs_rblock) carried across a memory change that keeps every byte below alloc_ceiling (same_below m m' alloc_ceiling,
    FSW_K.v), e.g. from a function's entry to a program call after a prologue that writes only its frame, or from a
@@ -108,10 +110,10 @@ intros B ly S W mx md m v HAR ([((cid & pos & Hin & Hc & _ & H1 & H2) & _)|((b &
 - destruct (fsw_ablock_low B ly S W mx md _ _ HAR Hin) as (A1 & A2 & A3). unfold HEAD in *. lia.
 Qed.
 (* the shadow hull of an object of n bytes at o inside a LIVE FAKE FRAME of frames S is visible: the frame arm of the
-   hull premise the ASan memset / memcpy intrinsics take (Reusable/YG0d.v:309-310 shadow_hull_vis, whose first cell is
+   hull premise the ASan memset / memcpy intrinsics take (Reusable/YG0d.v:318-319 shadow_hull_vis, whose first cell is
    shadow_addr o rounded DOWN to a multiple of 8, and whose last ends the cell of shadow_addr (o + n - 1)). The heap
-   arm is Reusable/YCbq.v:1981 shadow_hull_vis_of_block and this mirrors its shape. The rounding reaches no cell below
-   the frame's own shadow: a frame is 64-aligned and a whole number of 64-byte units (Reusable/YG0s.v:442 frame_facts;
+   arm is Reusable/YCbq.v:1974 shadow_hull_vis_of_block and this mirrors its shape. The rounding reaches no cell below
+   the frame's own shadow: a frame is 64-aligned and a whole number of 64-byte units (Reusable/YG0s.v:446 frame_facts;
    al_frames gives only mod 32, under which shadow_addr (frame_addr ly cid pos) could sit 4 bytes above a cell
    boundary), so shadow_addr (frame_addr ly cid pos) is 8-aligned and every cell of the hull is a shadow byte of the
    frame, present by al_frames. Port of ACem.v:192-226 (frame_al64 and shadow_hull_vis_of_frame), inlined at tfibsegs.
@@ -237,7 +239,7 @@ destruct HP as [Hpl Hw]. split.
 - intros i Hi. apply (fsw_writable_below (w_H W) m m' (v + i) Hs ltac:(lia)). exact (Hw i Hi).
 Qed.
 
-(* ---- the data premises across a PROGRAM call: the callee's post is the journal ajournal (YCbq.v:349-371) from the caller's
+(* ---- the data premises across a PROGRAM call: the callee's post is the journal ajournal (YCbq.v:351-373) from the caller's
    (lyc, Sc, W, unpoison Uc memc) to (ly', S', W', unpoison U' mem') with own = []. The journal keeps the bytes (not the
    shadow bytes) of a block live at both ends, and the bytes and shadow bytes of a fake frame live before, each byte off
    FP1; a block it frees lies in FP1 (so a block with one byte off FP1 survives). The predicates read the RAW memories:

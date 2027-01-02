@@ -11,7 +11,7 @@
    YGcfRehidePost / YGcfRecStep, and the per-image cf files of this carry) name lib/A; a sentence is split at a directory
    change, the module order kept.
 *)
-(* The cf call forms under the re-hide (F1 priming row R1, the layer source; TkSecLink, 2026-10-30).
+(* The cf call forms under the re-hide (F1 priming row R1, the layer source; a Theorem Labs lane, 2026-10-30).
 
    The free path can hide shadow pages again (the secondary recycle's madvise, F1 core YA0nH / YG0dH /
    YGcfRehidePost), so a caller that binds across a free needs the free contract in the primed form: the

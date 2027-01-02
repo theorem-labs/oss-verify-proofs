@@ -3,12 +3,13 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YD2a.v (donor image sha256 1c29845fe605), with its module paths changed, names TfibSyms -> GrantSyms. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3, with libreac/fuzz_boxreg's port of its copy of this file (changed EL, HWXi, EL3, EL2, cstr_len_le, open_prefix and 10 more; added efn, ztop, Hva2, ztop_le, argv1_task_size); the channel reader that fdchan asks for at LPS 727298f3 carried beside the descriptor fact, from cs_ok's co_rdr. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Sem.
 From OSSVerify.libreac.fuzz_grant.images Require Import AsanUbsan.
-From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YK11 YK00 YK14 YK15 YK18 YK0p YP0n YP0m YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0g YN3q YK04 YA0i YA0n YA0o YA0p YA0m YG00 YG0f YG0n YG0d. From OSSVerify.Proofs.libreac.fuzz_grant.lib.B Require Import YK09 YA0e YB1v YB12 YB1h YB13 YF0m YD2j YD2i YD1t YD1v YD1y.
+From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YK11 YK00 YK14 YK15 YK18 YK0p YP0n YP0m YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0g YN3q YK04 YA0i YA0n YA0o YA0p YA0m YG00 YG0f YG0n YG0d. From OSSVerify.Proofs.libreac.fuzz_grant.lib Require Import Reusable.YK09 B.YA0e B.YB1v B.YB12 B.YB1h B.YB13 B.YF0m B.YD2j B.YD2i B.YD1t B.YD1v B.YD1y.
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YO05 YO09 YO06 YO01.
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YM05.
 Import ListNotations.

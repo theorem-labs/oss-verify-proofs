@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/A/AD22.v (donor image sha256 61768cf4739b), with its module paths changed and its addresses moved to reac-pw/fuzz_pin's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/AD22.v of this library by derive_y.py: module names A.Axyz -> AU.Yxyz, addresses moved from reac-pw/fuzz_pin's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/AD22.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's channel-reader fact for fdchan's third conjunct; the CONFIG_RSEQ-sized auxiliary vector; the launch's ProcInput, mmap base and entry draw; the reader fact threaded through the read loop; fdchan's third conjunct, the channel-reader flag, carried in cs_ok (co_rdr) and threaded to the fd sites; the launch's string area with the exec file name). *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -47,7 +48,7 @@ Hypothesis ARL : AR_laws tfibsegs B.
 Hypothesis RDERR : rderr_leaf_tfa B.
 Theorem tfib_rd0_dir : rd0_dir_tfa B.
 Proof.
-(* [rd0_dir_tfa] is launch-indexed now (YD1v.v:279-294): it carries [brk mbase rnd] and the
+(* [rd0_dir_tfa] is launch-indexed now (YD1v.v:280-295): it carries [brk mbase rnd] and the
    three launch premises in place of [entry_stack_fits], in YL0q's order
    [Hsp Hargv Hva Hve Hvl Hlau Hvi]. *)
 intros sp brk mbase inp xw xd ws W ms md ly S a0 p pb rnd
@@ -113,7 +114,7 @@ apply (RDERR E2 W (ms_regs ms') (ms_mem ms') md' ly S (bv_unsigned sp) p
 - rewrite (st_ok_restrict_reg tfibsegs (w_H W) E2 S_DIR ms' 12%bv HS2). pose proof S_DIR_facts as (_ & _ & _ & D12 & _). rewrite D12. cbn [sv_denot]. rewrite Z.add_0_r.
 rewrite (proj1 HE2 2%nat) by (unfold K_M1; lia). subst EL.
 (* [YP08.ew2'] carries the full section prefix and the unused window parameters
-   (YP08:482-496,819-831); [Hargv] converts its [in_argv inp] spelling. *)
+   (YP08:482-497,820-832); [Hargv] converts its [in_argv inp] spelling. *)
 assert (H2 : bv_unsigned (ew (YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp))
 (in_argv inp) (in_envp inp) (in_execfn inp) xw xd) 2)
 = z_argv (bv_unsigned (ed_top rnd)) (in_argv inp) (in_envp inp) (in_execfn inp) 1)
@@ -126,7 +127,7 @@ rewrite Hargv in H2. rewrite H2. reflexivity.
 - rewrite (st_ok_restrict_reg tfibsegs (w_H W) E2 S_DIR ms' 4%bv HS2); reflexivity.
 - lia.
 - (* TOP-anchored: [argv_str_fits'] now wants [bv_unsigned top <= kHighMemEnd]
-     (YD1v.v:74-75), which is [YP08.top_le] against [SP_HI = kHighMemEnd = 2^47]. *)
+     (YD1v.v:75-76), which is [YP08.top_le] against [SP_HI = kHighMemEnd = 2^47]. *)
 assert (Htl : bv_unsigned (ed_top rnd) <= kHighMemEnd).
 { pose proof (YP08.top_le TSEGS TPH inp mbase AsanUbsan.M.init_pc sp brk rnd Hsp Hva Hve Hvl Hlau) as H.
 unfold SP_HI, kHighMemEnd in *. lia. }

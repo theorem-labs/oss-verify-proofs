@@ -1,28 +1,64 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* AS/AsanInit = our text + 's own edits to theories/Common/AsanInit.v, 3-way merged (proposal md5 ); the old text is kept aside *)
-(* AS/AsanInit = our text + 's own edits to theories/Common/AsanInit.v, 3-way merged (proposal md5 ); the old text is kept aside. t9: init_cs_ok proves co_rdr *)
+(* Modified by Theorem Labs, 2026-12: its Require sentence loads Common/PropExec.v in place of a deleted copy
+   of the same code (the sentence is split, its names in the same order); the Require of ArgvEnv removed, as another
+   of its Requires already loads it (the Import of ArgvEnv kept). *)
+(* Modified by Theorem Labs, 2026-12: its redefinition of
+   zify_convert_to_euclidean_division_equations_flag made Local. *)
+(* Modified by Theorem Labs, 2026-12: the proofs of u_e_sp0, u_e_pd, u_sp8 and u_e_atr8 remove the innermost mod first,
+   with the new local tactic drop_mods, and u_e_atr8 first replaces the quotients by variables; 1 comment is new. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken; 6 comments are reworded. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AS/AsanInit.v, SHA-256
+   1de6326e0d173677d320d77c80da8063a4a5567a5f7e2cb18f2331866f66b257; only the target's name and the library's path;
+   names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
+(* AS/AsanInit: this library's text, with the edits that linux-process-semantics made to theories/Common/AsanInit.v *)
+(* init_cs_ok proves cs_ok's co_rdr, the channel reader, too *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Vdso Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import
-  PropExec CatExec CatSim SeqExec StoreOk StreamSim StepTac ShapeAlg AgentLib StartupAux RefLayout ArgvEnv
-  AsanAcct AsanAcctShape AsanPlacement BackingAlgebra.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AxSymExec3 AxSymExec3Sound AxSymRun3 AsanPlan AsanPlanSound.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AsanCeil.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import PropExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require
+  AsanTraceLemmasAndSymbolicSteps_CatExec AsanTraceLemmas_Writes StoreOk HexScanFastAnd2More
+  AsanTraceLemmasAndSymbolicSteps_DrainSim ShapeAlg BackingAlgebraAnd2More RefMemcpyLibAnd4More
+  AsanTraceLemmas_EntryStackAndArgvEnv AxSymExec3And3More AsanSymbolicStepsAndStartupPlan.
+Import AsanTraceLemmasAndSymbolicSteps_CatExec.CatExec
+  AsanTraceLemmas_Writes.CatSim
+  AsanTraceLemmasAndSymbolicSteps_CatExec.SeqExec
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS.StoreOk
+  HexScanFastAnd2More.StreamSim
+  AsanTraceLemmasAndSymbolicSteps_DrainSim.StepTac
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS.ShapeAlg
+  BackingAlgebraAnd2More.AgentLib
+  RefMemcpyLibAnd4More.StartupAux
+  AsanTraceLemmas_EntryStackAndArgvEnv.RefLayout
+  AsanTraceLemmas_EntryStackAndArgvEnv.ArgvEnv
+  AxSymExec3And3More.AsanAcct
+  AsanSymbolicStepsAndStartupPlan.AsanAcctShape
+  AsanSymbolicStepsAndStartupPlan.AsanPlacement
+  BackingAlgebraAnd2More.BackingAlgebra.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AxSymExec3Sound
+  AsanPlan AsanStartupPlanAndTraceLemmas.
+Import AxSymExec3And3More.AxSymExec3 AxSymExec3Sound AsanSymbolicStepsAndStartupPlan.AxSymRun3 AsanPlan
+  AsanStartupPlanAndTraceLemmas.AsanPlanSound.
+Import BackingAlgebraAnd2More.AsanCeil.
 From Stdlib Require Import Zify.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AsanPlanCore_data.
 Unset Lia Cache.
 Import ListNotations.
-Import AX2. Import AX2S. Import AP. Import APS.
+Import AX2. Import AX2S. Import AsanPlanCore_data.APC_2 AP. Import APS.
 Open Scope Z_scope.
 Local Ltac Stdlib.micromega.Lia.lia ::=
   first [ intros; Zify.zify_pre_hook; zify_elim_let; zify_op; (Zify.zify_iter_specs); Zify.zify_saturate; Zify.zify_post_hook; xlia zchecker
         | Zify.zify; xlia zchecker ].
 
-Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 
 Definition LIMIT : Z := source_alloc_limit.
 
@@ -77,7 +113,7 @@ Section Init.
   Hypothesis Hhw : valid_hwcap hw.
   (* the launch input is general in every field valid_input leaves free (nofile, sigmask,
      abort declaration, urandom, kernel build, execfn, SIGPIPE default); the channel reader is true and SIGPIPE is
-     not terminal (valid_input pins both); the private /tmp is folded into fs by the caller, as before. *)
+     not terminal (valid_input pins both); the private /tmp is folded into fs by the caller. *)
   Variables nof sigm : word.
   Variable abt : bool.
   Variable urnd : InputStream.
@@ -102,22 +138,17 @@ Section Init.
 
   Lemma inp_argv : in_argv inp = argv.        Proof. reflexivity. Qed.
   Lemma inp_envp : in_envp inp = envp.        Proof. reflexivity. Qed.
-  Lemma inp_uid : in_uid inp = uid.           Proof. reflexivity. Qed.
-  Lemma inp_gid : in_gid inp = gid.           Proof. reflexivity. Qed.
-  Lemma inp_hwcap : in_hwcap inp = hw.        Proof. reflexivity. Qed.
-  Lemma inp_kernel : in_kernel inp = recorded_kernel kb. Proof. reflexivity. Qed.
   Lemma inp_execfn : in_execfn inp = execfn.  Proof. reflexivity. Qed.
   Lemma inp_rseq : kb_rseq (in_kernel inp) = rseq. Proof. reflexivity. Qed.
-  Lemma la_rseq_eq : la_rseq la = rseq.       Proof. reflexivity. Qed.
   Lemma RZ_range : 0 <= RZ <= 1.              Proof. exact (rseq_z_range rseq). Qed.
   Lemma auxv_count_RZ : Z.of_nat (auxv_count rseq) = 27 + 2 * RZ.
   Proof. unfold RZ, rseq, rseq_z, auxv_count. destruct (kb_rseq kb); reflexivity. Qed.
 
   Let bsb := entry_stack_image inp mbase ph entryw sp rdraw.
-  (* at the whole image is bsb. *)
+  (* SIMG is bsb, the whole image of the entry stack. *)
   Let SIMG := bsb.
   Let usp := bv_unsigned sp.
-  (* CEIL is AsanPlanCore's constant (our stack-window design), not a run parameter. *)
+  (* CEIL is AsanPlanCore's constant, not a run parameter. *)
   Lemma ceil_le_sp : CEIL <= usp - stack_max_size.
   Proof.
     destruct Hsp as (Hlo & _ & _). unfold sp_window_lo in Hlo. unfold CEIL, stack_max_size, usp in *. lia.
@@ -173,10 +204,7 @@ Section Init.
     intros E E' M [Hag _] [H1 H2]. split; [|exact H2]. intros n Hn. rewrite <- (Hag n) by (unfold NX0 in *; lia). apply H1. exact Hn.
   Qed.
 
-
-  Lemma Hlo' : (sp_window_lo <= bv_unsigned sp)%Z. Proof. destruct Hsp as (?&?&?); assumption. Qed.
   Lemma Hhi' : (bv_unsigned sp <= sp_window_hi)%Z. Proof. destruct Hsp as (?&?&?); assumption. Qed.
-  Lemma Hal' : (bv_unsigned sp mod 16 = 0)%Z. Proof. destruct Hsp as (?&?&?); assumption. Qed.
   Lemma Hav0 : (0 < length argv)%nat. Proof. destruct Hva as [[? ?] _]; lia. Qed.
 
   Lemma len_av : 1 <= argc <= 1024.
@@ -196,11 +224,6 @@ Section Init.
     pose proof (AUXSZ_of rseq) as HA. unfold AUXSZ in HA. change (rseq_z rseq) with RZ in HA.
     unfold CHEAD, G, argc, envc, block_head_size, block_items.
     lia.
-  Qed.
-
-  Lemma chead_range : 480 <= CHEAD <= 10752.
-  Proof.
-    pose proof chead_eq. pose proof len_av. pose proof len_ev. pose proof gap_range. pose proof RZ_range. lia.
   Qed.
 
   Lemma lstr_lo : 2 <= LSTR.
@@ -268,9 +291,6 @@ Section Init.
     exact (entry_stack_image_no_wrap Sv48 inp mbase ph entryw sp brk0 rdraw Hlau).
   Qed.
 
-  Lemma bsb_len_hi : Z.of_nat (length bsb) <= 2101782.
-  Proof. unfold bsb. exact (bsb_bound Sv48 inp mbase ph entryw sp brk0 rdraw Hlaunch Hlau). Qed.
-
   Lemma usp_fit : usp + Z.of_nat (length bsb) <= 2 ^ 47.
   Proof.
     rewrite length_bsb_eq. unfold stack_image_size. fold utop usp.
@@ -329,32 +349,32 @@ Section Init.
   Lemma uE0_L1 : uE E0 (EVar V_L1) = L1.
   Proof. pose proof L1_range. unfold uE. cbn [edenot E0 ev nth vals0 V_L1]. rewrite u64_lit by lia. reflexivity. Qed.
 
-  Lemma edenot_uid : uid = edenot E0 (EVar V_UID).
-  Proof. reflexivity. Qed.
-
   Lemma uE0_uid : uE E0 (EVar V_UID) = bv_unsigned uid.
   Proof. reflexivity. Qed.
 
-  Lemma edenot_hw : hw = edenot E0 (EVar V_HW).
-  Proof. reflexivity. Qed.
   Lemma uE0_hw : uE E0 (EVar V_HW) = bv_unsigned hw.
   Proof. reflexivity. Qed.
   Lemma hw_range : 0 <= bv_unsigned hw <= 0x3FFFFF.
   Proof. destruct Hhw as [Hx | Hx]; rewrite Hx; split; vm_compute; intros Hc; discriminate Hc. Qed.
 
+  (* Removes [x mod n] where [x] holds no [mod] and is below [n], as often as it can, so from the inside out: no side
+     condition then holds a [mod], which lia would have to split.  A [mod] around one that cannot be removed stays. *)
+  Local Ltac drop_mods :=
+    repeat match goal with |- context [?x mod ?n] =>
+      lazymatch x with context [_ mod _] => fail | _ => rewrite (Z.mod_small x n) by lia end end.
   Lemma u_e_sp0 : uE E0 e_sp0 = usp.
   Proof.
     pose proof usp_lo. pose proof usp_hi. pose proof usp_al. destruct uE0 as (U1 & U2 & _). pose proof uE0_sp as U9.
     unfold e_sp0, eadd, escale, uE in *. rewrite !mkAlu_denot, !mkMd_denot, !edenot_lit.
     rewrite !u_add64, !u_mul64, !u64_lit by lia. rewrite U1, U2, U9.
-    rewrite !Z.mod_small by lia. lia.
+    drop_mods. lia.
   Qed.
   Lemma u_e_pd : uE E0 e_pd = usp - usp mod 4096.
   Proof.
     pose proof usp_lo. pose proof usp_hi. pose proof usp_al. destruct uE0 as (U1 & _). pose proof uE0_sp as U9.
     unfold e_pd, eadd, escale, uE in *. rewrite !mkAlu_denot, !mkMd_denot, !edenot_lit.
     rewrite !u_add64, !u_mul64, !u64_lit by lia. rewrite U1, U9.
-    rewrite !Z.mod_small by lia. lia.
+    drop_mods. lia.
   Qed.
 
   Lemma edenot_e_sp0 : edenot E0 e_sp0 = sp.
@@ -376,7 +396,7 @@ Section Init.
     pose proof usp_lo. pose proof usp_hi. pose proof usp_al. destruct uE0 as (U1 & U2 & _). pose proof uE0_sp as U9.
     unfold eadd, escale, uE in *. rewrite !mkAlu_denot, !mkMd_denot, !edenot_lit.
     rewrite !u_add64, !u_mul64, !u64_lit by lia. rewrite U1, U2, U9.
-    rewrite !Z.mod_small by lia. lia.
+    drop_mods. lia.
   Qed.
 
   Lemma u_e_envp : uE E0 e_envp = usp + 8 * argc + 16.
@@ -434,7 +454,16 @@ Section Init.
     unfold e_atr8, eadd, escale, uE in *. rewrite !mkAlu_denot, !mkMd_denot, !edenot_lit.
     rewrite !u_add64, !u_mul64, !u64_lit by lia.
     rewrite !mkAlu_denot, !mkMd_denot, !edenot_lit, !u_add64, !u_mul64, !u64_lit in U9 by lia.
-    rewrite U1, U2, U3, U4, U8, U10 in *. rewrite !Z.mod_small by lia. rewrite !Z.mod_small in U9 by lia. lia.
+    rewrite U1, U2, U3, U4, U8, U10 in *.
+    assert (Q1 : 0 <= usp / 32768 <= 2 ^ 32) by lia.
+    assert (Q2 : 0 <= usp mod 4096 / 16 < 256) by (pose proof (Z.mod_pos_bound usp 4096 ltac:(lia)); lia).
+    assert (Q3 : 0 <= usp mod 32768 / 4096 < 8) by (pose proof (Z.mod_pos_bound usp 32768 ltac:(lia)); lia).
+    revert Q1 Q2 Q3 U9. generalize (usp / 32768) (usp mod 4096 / 16) (usp mod 32768 / 4096) (usp / 8).
+    intros q1 q2 q3 q4 Q1 Q2 Q3 U9.
+    drop_mods.
+    repeat match type of U9 with context [?x mod ?n] =>
+      lazymatch x with context [_ mod _] => fail | _ => rewrite (Z.mod_small x n) in U9 by lia end end.
+    lia.
   Qed.
 
 
@@ -445,7 +474,7 @@ Section Init.
       (init_model (segments_reserved segs) brk0 mbase sp lim inp).
 
   Let cs0 := init_acs_of RZ A.
-  Let cs0z := init_acs_of_zero RZ A.   (* carried under the leave-out rule; no user *)
+  Let cs0z := init_acs_of_zero RZ A.   (* not used below *)
   Let hid0 := hid A argH0 E0 cs0 model0.
   Let Mr0 := Mr A argH0 E0 cs0 model0 FULL0.
 
@@ -610,9 +639,6 @@ Section Init.
     rewrite rdn_Mr0_stack; [| lia | change (Z.of_nat 8) with 8; lia | exact Hvis].
     rewrite Hrd. rewrite n_to_le_8_spec. reflexivity.
   Qed.
-
-  Lemma spb_eq : split_lit e_sp0 = (e_sp0, 0).
-  Proof. reflexivity. Qed.
 
   Let AUXW := auxv_words la ph entryw uid gid hw
                 (at_random_ptr sp rseq argv envp) (at_execfn_ptr top execfn).
@@ -801,7 +827,8 @@ Section Init.
     assert (Hu : bv_unsigned (at_random_ptr sp rseq argv envp) = usp + CHEAD - 16).
     { rewrite Hp, word_add_nat, u64_lit by (unfold usp in *; lia). unfold CHEAD. lia. }
     specialize (Hrd (Z.to_nat i) 1%nat ltac:(lia)). fold bsb in Hrd.
-    rewrite (AsanCeil.firstn1_skipn_nth _ _ (Z_to_bv 8 0)) in Hrd by (rewrite length_at_random_bytes; lia).
+    rewrite (BackingAlgebraAnd2More.AsanCeil.firstn1_skipn_nth _ _ (Z_to_bv 8 0)) in Hrd by (rewrite
+      length_at_random_bytes; lia).
     assert (Ha : (at_random_ptr sp rseq argv envp + nat_to_word (Z.to_nat i))%bv = Z_to_bv 64 (usp + CHEAD - 16 + i)).
     { apply bv_eq. rewrite word_add_nat, Hu, u64_lit, u64_lit; unfold usp in *; lia. }
     rewrite Ha in Hrd.
@@ -1080,12 +1107,6 @@ Section Init.
         by (symmetry; exact (vdso_top_init_model (segments_reserved segs) brk0 mbase sp lim inp)).
       apply incl_appr, incl_refl.
     - (* co_rdr; the input sets the channel reader to true *) reflexivity.
-  Qed.
-
-  Theorem init_cfg_eq :
-    init_config segs apc ph sp brk0 mbase rdraw lim inp = cfg_of segs R0 (a_entry A) FULL0 model0.
-  Proof.
-    unfold init_config, cfg_of, FULL0, entryw. rewrite init_mkst, Hapc. reflexivity.
   Qed.
 
   (* the run's list is segs ++ vsegs (Run.run_segments).  A tail that reserves

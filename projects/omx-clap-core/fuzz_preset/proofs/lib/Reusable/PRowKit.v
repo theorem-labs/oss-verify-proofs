@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Theorem Labs, 2026-10: fuzz_preset, the image-free kit of c-libc-stdio's runtime-row lanes (preset's
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
+(* Theorem Labs, 2026-10: fuzz_preset, the image-free kit of a Theorem Labs lane's runtime-row lanes (preset's
    po_asan_memcpy_cf / po_memcpy_icpt_cf / po_asan_memset_cf / po_memset_icpt_cf / po_memcmp_cf / po_bcmp_cf restated
    as YGcallMxmn.v's _xm texts over the generic ARx).
    rule 24: proves no function (kind: segment lemma).
@@ -15,9 +16,10 @@
 
    WHY NOT YGcallMxmn.memnorm_new_wview: the proof below is that lemma's argument specialised to the two ranges, written
    over YAkMemnorm only. YGcallMxmn.v's Require closure contains YCbq.v -> YM04.v, which redefines YM03.lf_lia_orig
-   (YM04.v:36), and the donor walks' closure (A/AE30.v, A/AE6k.v, Reusable/YE30.v, Reusable/YE6k.v) does not: a walk
-   copy that Required this kit would run its lia calls under a different lia than the donor's. This file's closure is
-   YAkMemnorm.v, YK04.v, YP09.v and YG0n.v (and their closures), all inside the donors' closure but YAkMemnorm.v.
+   (common/Reusable/YM04.v), and the donor walks' closure (A/AE30.v, A/AE6k.v, Reusable/YE30.v, Reusable/YE6k.v) does
+   not: a walk copy that Required this kit would run its lia calls under a different lia than the donor's. This file's
+   closure is YAkMemnorm.v, YK04.v, YP09.v and YG0n.v (and their closures), all inside the donors' closure but
+   YAkMemnorm.v.
 
    Numerals: 64 (WORD: bit width), 0 (DERIVED: the empty destination of prk_memnorm_keep_win). No ADDRESS. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.

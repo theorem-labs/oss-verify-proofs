@@ -1,0 +1,127 @@
+# Written by buck2/python/gen.py. Do not edit.
+
+load("//buck2/python:defs.bzl", "ossv_py_check", "ossv_py_paths", "ossv_py_test")
+
+filegroup(
+    name = "py",
+    srcs = glob(
+        ["**", "**/.*", "**/.*/**"],
+        exclude = [
+            "**/*.pyc",
+            "**/.git/**",
+            "**/.pytest_cache/**",
+            "**/.ruff_cache/**",
+            "**/.venv/**",
+            "**/__pycache__/**",
+            "**/_build/**",
+        ],
+    ),
+    visibility = ["PUBLIC"],
+)
+
+ossv_py_paths(
+    name = "py.paths",
+    exports = [":py"],
+    visibility = ["PUBLIC"],
+)
+
+ossv_py_test(
+    name = "test_main_gate",
+    test = "workflow_steps/tests/test_main_gate.py",
+    files = [
+        "tools/oft/__init__.py",
+        "tools/oft/layout.py",
+        "tools/oft/tests/__init__.py",
+        "tools/oft/tests/stale_base.py",
+        "tools/oft/tests/tmpdir.py",
+        "workflow_steps/main_gate.py",
+        "workflow_steps/tests/test_main_gate.py",
+    ],
+    modules = [
+        "tools/oft/__init__.py",
+        "tools/oft/layout.py",
+        "tools/oft/tests/__init__.py",
+        "workflow_steps/main_gate.py",
+        "workflow_steps/tests/test_main_gate.py",
+    ],
+    programs = [
+        "tools/oft/__init__.py",
+        "tools/oft/layout.py",
+        "tools/oft/tests/__init__.py",
+        "tools/oft/tests/stale_base.py",
+        "tools/oft/tests/tmpdir.py",
+        "workflow_steps/main_gate.py",
+    ],
+    folders = [],
+    exports = [
+        "//buck2/python:paths-root",
+        "//tools/oft/tests:py.paths",
+        "//workflow_steps/tests:py.paths",
+    ],
+    group = "tools",
+    cwd = ".",
+    pythonpath = ["workflow_steps/tests"],
+    options = ["-o", "python_functions=ossv_never_a_name", "-o", "python_classes=ossv_never_a_name", "-n", "4", "--dist", "loadscope"],
+    order = [
+        "workflow_steps/tests/test_main_gate.py::Base",
+        "workflow_steps/tests/test_main_gate.py::Results",
+        "workflow_steps/tests/test_main_gate.py::Label",
+    ],
+)
+
+ossv_py_test(
+    name = "test_new_workflow_size",
+    test = "workflow_steps/tests/test_new_workflow_size.py",
+    files = [
+        ".github/workflows/workflow-size.yml",
+        "workflow_steps/new_workflow_size.py",
+        "workflow_steps/tests/test_new_workflow_size.py",
+    ],
+    modules = [
+        "workflow_steps/new_workflow_size.py",
+        "workflow_steps/tests/test_new_workflow_size.py",
+    ],
+    programs = [
+        "workflow_steps/new_workflow_size.py",
+    ],
+    folders = [],
+    exports = [
+        "//buck2/python:paths-root",
+        "//workflow_steps/tests:py.paths",
+    ],
+    group = "tools",
+    cwd = ".",
+    pythonpath = ["workflow_steps/tests"],
+    options = ["-o", "python_functions=ossv_never_a_name", "-o", "python_classes=ossv_never_a_name", "-n", "4", "--dist", "loadscope"],
+    order = [
+        "workflow_steps/tests/test_new_workflow_size.py::Step",
+        "workflow_steps/tests/test_new_workflow_size.py::Table",
+        "workflow_steps/tests/test_new_workflow_size.py::Checkout",
+        "workflow_steps/tests/test_new_workflow_size.py::Repository",
+    ],
+    outside = {
+        "jj": "outside/jj",
+    },
+)
+
+ossv_py_check(
+    name = "check",
+    tests = [
+        ":test_main_gate",
+        ":test_new_workflow_size",
+    ],
+    paths = [
+        "//buck2/python:paths-root",
+        "//tools/budgetwit/lean:py.paths",
+        "//tools/budgetwit:py.paths",
+        "//tools/oft/tests:py.paths",
+        "//workflow_steps/tests:py.paths",
+    ],
+    roots = [
+        "tools/oft",
+        "workflow_steps",
+    ],
+    walked = [
+        "tools",
+    ],
+)

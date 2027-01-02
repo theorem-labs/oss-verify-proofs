@@ -4,6 +4,7 @@
    projects/cgif/cgif_file_fuzzer/proofs/lib/YN13.v:121-125; projects/cgif/cgif_rgb_fuzzer/proofs/lib/YC1n.v:201-203, for
    libreac/fuzz_identity's asan-ubsan build (lib/B). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/B/Prog/LLVMFuzzerTestOneInput_seg_D1.v, with its addresses and numbers changed; 338 of its 427 lines of code are new or changed and 5976 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* k_disp (LLVMFuzzerTestOneInput_seg_K_hand_stmt.v k_disp_stmt): the stretch +0x19c0 .. +0x19dc (fuzz_identity.asan-ubsan
    0x82134 .. 0x82150) of LLVMFuzzerTestOneInput's ASan+UBSan walk (image B), on the n_r = 0 path. The listing
    (the neutral disassembly of fuzz_identity.asan-ubsan): 0x82134 loads s3 from the machine
@@ -38,7 +39,7 @@ LLVMFuzzerTestOneInput LLVMFuzzerTestOneInput_inv.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require
 check_str reac_box_catalogue reac_box_catalogue_defect.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require AStrcmpDef.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Rt Require Import StrlenDef StrcmpDef WrapRo.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import B.Rt.StrlenDef B.Rt.StrcmpDef A.Rt.WrapRo.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Prog Require SlotModel RcIdentModel IdentSpec.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

@@ -1,22 +1,32 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/IK/ItBridge.v, SHA-256
+   4300098f4a7bed26eb0f5f0c130e098ebaca4d520b66f4be824ccece10e774b7; only the library's path; names of files that are
+   joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
 From Stdlib Require Import ZArith List Bool Lia.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Import
-  Prog ZIface InflateState Inftrees ModelRel InftreesCoverage ItableModel InflateGarbBase
-  ItCovBits ItCovPre ItCovMath ItCovStep ItCovLoop ItCovMain ItCovIface InflateInv InflateInvTab.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Prog ZIface
+  InflateState Inftrees ItCovMathAnd3More InflateFastAnd2More InflateGarbBase ItCovBits ItCovStep ItCovLoop ItCovMain
+  ItCovIface InflateInvTabAndInflateInv.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.Prog ZIface
+  InflateState OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.Inftrees
+  ItCovMathAnd3More.ModelRel InflateFastAnd2More.InftreesCoverage ItCovMathAnd3More.ItableModel InflateGarbBase
+  ItCovBits ItCovMathAnd3More.ItCovPre ItCovMathAnd3More.ItCovMath ItCovStep ItCovLoop ItCovMain ItCovIface
+  InflateInvTabAndInflateInv.InflateInv InflateInvTabAndInflateInv.InflateInvTab.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK Require Import ZPrune IDefs ISpecs.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
 
 
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 Lemma andb_true2 : forall a b, a = true -> b = true -> a && b = true.
 Proof. intros [] [] A B; try discriminate; reflexivity. Qed.
 Lemma leb_true : forall a b, a <= b -> (a <=? b) = true. Proof. intros. apply Z.leb_le. assumption. Qed.
 Lemma ltb_true : forall a b, a < b -> (a <? b) = true. Proof. intros. apply Z.ltb_lt. assumption. Qed.
-Lemma eqb_true : forall a b, a = b -> (a =? b) = true. Proof. intros. apply Z.eqb_eq. assumption. Qed.
 Lemma linkop_false_of : forall op, op = 0 \/ 16 <= op -> is_linkop op = false.
 Proof. intros op H. unfold is_linkop. destruct (Z.leb_spec 1 op); destruct (Z.leb_spec op 15); cbn; try reflexivity; lia_std. Qed.
 
@@ -59,9 +69,6 @@ Proof.
         assert (P : 2 ^ (ent_op DISTS w - 16) <= 2 ^ 13) by (apply Z.pow_le_mono_r; lia_std). change (2 ^ 13) with 8192 in P. lia_std.
       * rewrite Ho. change (wrap8 64) with 64. split; [apply linkop_false_of; lia_std|]. rewrite BB. reflexivity.
 Qed.
-
-Lemma code_pack_range : forall op b v, 0 <= code_pack op b v < 2 ^ 32.
-Proof. intros op b v. unfold code_pack. pose proof (w8_range op). pose proof (w8_range b). pose proof (w16_range v). lia_std. Qed.
 
 
 Section Bridge.

@@ -7,7 +7,7 @@ OUT        output directory: OUT/g-<f>.patch (unified diff, `--- A/<f>.v` / `+++
 
 Every edit names the exact old lines it replaces (by line number in the text without the provenance line); a
 mismatch stops the script, so a re-run on a moved stage-out fails loudly instead of patching the wrong line.
-The G hunks are libreac/fuzz_pcap's (origin/ossv/recipes 198234fa4d3) G-adapted driver hunks restated for
+The G hunks are libreac/fuzz_pcap's G-adapted driver hunks restated for
 fuzz_transport (see GHUNKS-A.md): the program contract takes the slot's G (A/ACfn.v), the driver states its
 call site at the harness globals' hull DRV_G (A/AD2f.v; DRV_G_LO / DRV_G_HI and region_avoids_G are the start-up
 layer's A/AD1y.v, cut around the hull: libdiginet/fuzz_transport lib/A/AD1y.v (file sha256 cd08f8cdb321; donor not released)) and reads the call's journal

@@ -5,7 +5,7 @@
    buildable on IMG_TOP_B (lib/Reusable/YImgTop.v
    blob d2a97d3111ce; no tx_put file cites YImgTop's bounds), with CfImg_B (lib/AU/CfImgB.v (sha256 de1ed50dae9d; internal record),
    core class, YGcfNames.v (sha256 352348a043fb; internal record)), and proves HHI and tp_img's image fields by computation.
-   rule 24: proves function tx_put (reuse search: the internal file REWALK-102-PLAN.md section T3)
+   rule 24: proves function tx_put (reuse search: the internal working note, not in this delivery, section T3)
    THE IMAGE BINDING OF B: ONE `TB : TfibSyms B` (owner 17:1xZ: switch once the code record matches), from the B' YF0m.v
    (sha256 b9ab0e46c6c4; internal record) over the #102 YF0l 4a405a3dba65 / YImgCellsB f1cc7493a79d (17:14Z); tpi_pal,
    tpi_pst_owned / tpi_pst_errno and tpi_img_shvis are DERIVED from it by TxPut102B_Wit.v (tp_pal_of_tfib_B,

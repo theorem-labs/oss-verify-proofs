@@ -32,7 +32,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 GATES=$(cd "$HERE/../gates" && pwd)
 export EV=${EV:-$(cd "$HERE/.." && pwd)}
 export PYTHONDONTWRITEBYTECODE=1
-export HUB=${HUB:?set HUB to the hub repository} TOOLS_REF=${TOOLS_REF:-91ef630666824d85906ae28a461aec2ae1e9653d}
+export HUB=${HUB:?set HUB to the hub repository} TOOLS_REF=${TOOLS_REF:-internal}
 T=$OUT/tools
 for d in startup-set/2026-10-30d atable/1ce98fbad397 roundconst-gate/32b39f3b34e9 global_settings/439f8e3bd463 \
          yh03check/fb3bfbc1eea8; do

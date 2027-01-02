@@ -10,7 +10,7 @@
    HarnessDesign's asnprintf_realizes (FMH_Rt.v) from the chain's contracts. Written new (no released proof names
    __interceptor_snprintf). *)
 (* Modified by Theorem Labs, 2026-10: restated over the engine's generic ARx with the ghost list Hp fixed (route (a),
-   c-omx-hpreset 10:51Z), proofs/omx-clap-core/fuzz_manifest/lib/A/
+   a Theorem Labs lane 10:51Z), proofs/omx-clap-core/fuzz_manifest/lib/A/
    FMsnprintfG.v; image-free (segs, B, ARx are Section variables; the fm addresses above are the source's comment, no
    numeral of them appears below). Only the five items the four roots' closure (snp_ok / svsni_ok / svsn_ok / svfi_ok)
    reaches are kept: sn_facts0 (:33), reg_is (:49), KEPT (:53), st_ok_take1 (:174-183) unchanged, and

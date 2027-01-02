@@ -1,10 +1,13 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas fc_projL and fc_projD, which no proof uses, are taken out; the faster
+   lia of WalkLia.v is loaded. *)
 
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import ZIface DeflateState Trees HuffTree HuffBuild HuffBuild2 HuffFib HuffSpec HuffFlush HuffSend DeflRoom OverlayFBS OverlayRace OverlayCmp OverlayHdr OverlayFlush DeflateInvKeep.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import FillWinModel TreeModel BuildTreeModel ScanModel SendModel CompressModel GenBitlenModel.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import WalkLia.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -54,8 +57,6 @@ Qed.
 
 Lemma dl_projL : forall X, ds_dyn_ltree_dl X = tree_dl X TL. Proof. reflexivity. Qed.
 Lemma dl_projD : forall X, ds_dyn_dtree_dl X = tree_dl X TD. Proof. reflexivity. Qed.
-Lemma fc_projL : forall X, ds_dyn_ltree_fc X = tree_fc X TL. Proof. reflexivity. Qed.
-Lemma fc_projD : forall X, ds_dyn_dtree_fc X = tree_fc X TD. Proof. reflexivity. Qed.
 Lemma Len_proj : forall X t n, arr_get (tree_dl X t) n = Len X t n. Proof. reflexivity. Qed.
 
 Lemma sumlen_cons : forall v l r, sumlen ((v, l) :: r) = l + sumlen r.

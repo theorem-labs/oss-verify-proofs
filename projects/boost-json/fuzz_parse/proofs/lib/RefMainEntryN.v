@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: recorded proofs written out as text, statements written out as text, lemmas added for the revision, the launch input as a ProcInput. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -39,7 +40,7 @@ Section MainEntryN.
   Context {fx : OSSVerify.Proofs.boost_json.fuzz_parse.lib.PropExec.FPState}.
   Context {AMB : Amb}.
   (* LPS-revision port, MIRROR of the ported Section MainEntry in this unit's own
-     farm-GREEN RefMainEntry.v (:78-121).  main_entry gained the ProcInput, the mmap base
+     build-cluster-GREEN RefMainEntry.v (:79-122).  main_entry gained the ProcInput, the mmap base
      and the entry point (RefStartup.v:101), and av/envv are now read OFF the input, so
      this section gains `inp`, `mbase`, `entry` and the two bridges Hargv/Hve'.  Both
      bridges are reflexivity where MainOpen and MainTop build inp with mkProcInputC. *)
@@ -62,8 +63,8 @@ Section MainEntryN.
      written out (rule 11). *)
   Hypothesis ME : main_entry inp mbase entry sp0 rdraw tid regs mem.
   (* LPS-revision port, MIRROR of the landed plain twin's Section KnowProofs
-     (RefMainEntry.v:385-418), whose comment records the About probe
-     a farm round these argument lists are read off:
+     (RefMainEntry.v:386-419), whose comment records the About probe
+     a build-cluster round these argument lists are read off:
        lay_bsb_nw          v inp mbase ph entry sp brk rdraw Hvl Hlau Hsp_hi
        argv_ptr_bounds_at  v inp mbase sp brk draw Hlau k Hk
        u_cat_argv_ptr      v inp mbase ph entry sp brk rdraw Hvl Hlau Hlo Hhi k Hk
@@ -102,7 +103,7 @@ Section MainEntryN.
   Definition sr_mainN : ltac2:(zQ "20!hj0!iuc@1$0$1") := ltac2:(zQ "60!iuc!hj8!iv4!ivc!jk3!hk7@3$1$0@1$3Z@3$1$0@1$3+tqgsc@3$1$0@1$4-j0@3$1$0@1$3+hgog0@3$1$0@1$3+hgrmr8@3$1$0@1$2Nb@3$1$0@1$2Nc@3$1$0@1$2Nd@3$1$0@1$4+8@3$1$0@1$2Nf@3$1$0@1$2Nh0@3$1$0@1$4+8@3$1$0@1$2Nh2@3$1$0@1$2Nh3@3$1$0@1$2Nh4@3$1$0@1$2Nh5@3$1$0@1$2Nh6@3$1$0@1$2Nh7@3$1$0@1$3+knjt0@3$1$0@1$2Nh9@3$1$0@1$3Z@3$1$0@1$3Z@3$1$0@1$3Z@3$1$0@1$3Z@3$1$0@1$3Z@3$1$0@1$3Z@3$1$0@1$3Z@3$1$0@1$3Z@3$1$0@1$2Ni2@3$1$0@1$2Ni3@3$1$0@1$2Ni4@3$1$0@1$2Ni5@1$5$0").
 
   (* LPS-revision port, written out rather than re-encoded (rule 11), and the SAME ONE
-     CHANGE this unit's landed plain twin had to make to kn_stack (RefMainEntry.v:134-155):
+     CHANGE this unit's landed plain twin had to make to kn_stack (RefMainEntry.v:135-156):
      the encoded KWr claimed the stack write window as [sp0 - 8388608, sp0), i.e. everything
      from sp0 - stack_max_size.  THAT IS FALSE AT THIS REVISION -- the model certifies
      writes only from MemSplit.wok_lo sp0 = bv_unsigned sp0 + stack_window_reach
@@ -111,7 +112,7 @@ Section MainEntryN.
      other entry is the encoded one unchanged, in its encoded order: align 16; the sp0
      range; the KWr; p0N's word at offset 8; p0N's range.  Measured, not inferred: without this the
      store_ok bullet's trailing lia answers "Cannot find witness"
-     (a farm round, line 261). *)
+     (a build-cluster round, line 261). *)
   Definition kn_stackN : list kentry :=
     [KAlign (EVar 0) 16; KRange (EVar 0) 0x7fff80000000 0x800000000000;
      KWr (SA (EVar 0) (stack_window_reach - stack_max_size)) (stack_max_size - stack_window_reach);
@@ -179,7 +180,7 @@ Proof.
   (* LPS-revision port, written out rather than re-encoded (rule 11).  The encoded
      statement applied the pre-revision `cat_argv_ptr sp0 av envv k`; CatExec.v:258-260
      gives it the DRAWN top as base and an execfn argument, exactly as the landed plain
-     twin's main_str (RefMainEntry.v:793-797) states it.  Nothing else moves: the same
+     twin's main_str (RefMainEntry.v:794-798) states it.  Nothing else moves: the same
      five conjuncts, the same 2107576, the same 131071, the same trailing 8-byte read.
      Tactic text from the plain-text twin
      a donor tree
@@ -209,8 +210,8 @@ Proof.
     (* The stack image's LENGTH bound (RefLayout.v:387, length <= 2101782).  The span
        bullet needs it, and so does the trailing-word bullet's `rdn_above` side goal
        `bv_unsigned a + 8 <= 2^64`: scoped inside one bullet it left the other with
-       "Cannot find witness" (a farm round at the span bullet,
-       a farm round at the trailing word), so it is posed once here. *)
+       "Cannot find witness" (a build-cluster round at the span bullet,
+       a build-cluster round at the trailing word), so it is posed once here. *)
     pose proof (lay_bsb_len Sv48 inp mbase RPH entry sp0 brk rdraw Hvl Hlau) as Hl.
     rewrite <- Hargv, <- Hve'.
     repeat split.
@@ -296,7 +297,7 @@ ltac2:(KReplay.run1 (kr_t_RefMainEntryN ()) ["MainEntryN"] "g02@\o"). Qed.
      a donor tree
      :projects/boost-beast/http_request/proofs/lib/RefMainEntryN.v:167-186, with the
      argument lists and the two window unfolds taken from this unit's own landed
-     RefMainEntry.v:449-524: at this revision the KWr window is symbolic, so lia must be
+     RefMainEntry.v:450-525: at this revision the KWr window is symbolic, so lia must be
      shown stack_window_reach and stack_max_size, and main_entry_store_ok_win's lower
      bound is MemSplit.wok_lo (MemSplit.v:137-138). *)
 Proof.
@@ -305,7 +306,7 @@ Proof.
     (* p0N's KRange entry is bounded by main_strN's own second and third conjuncts, which
        are stated about exactly `cat_argv_ptr (ed_top rdraw) av envv (in_execfn inp) 0`;
        without them the last bullet's `lia` has no bound on p0N and answers "Cannot find
-       witness" (a farm round, line 287). *)
+       witness" (a build-cluster round, line 287). *)
     destruct (main_strN 0%nat ltac:(lia)) as (_ & B1 & B2 & _ & _).
     unfold kn_stackN, know_ok.
     repeat apply Forall_cons; try apply Forall_nil; cbn [kentry_ok a_base a_off edenot];
@@ -340,7 +341,7 @@ Proof.
      and the pre-revision 6-argument D_main; RefStartupDefs.v's Section Defs now exports
      envp_w/auxv_w over the ProcInput and :191 reads `D_main inp sp0 rdraw tid`.  This is
      the same lemma at the same address as this unit's own landed D_main_auxvp
-     (RefMainEntry.v:671-688) and closes the same way: auxvpN unfolds to auxv_w inp sp0,
+     (RefMainEntry.v:673-691) and closes the same way: auxvpN unfolds to auxv_w inp sp0,
      and RULE 15 -- boost-json's D_main is D_cxx (not beast's D_cx), RefStartupDefs.v:181. *)
 Proof.
     intros segs. pose proof (u64_range tid). pose proof Hlo. pose proof Hhi.
@@ -369,7 +370,7 @@ ltac2:(KReplay.run1z (kr_t_RefMainEntryN ()) ["MainEntryN"] "##J'h01Hh14__x1h24_
      reads `D_main inp sp0 rdraw tid`.  Tactic text from the plain-text twin
      a donor tree
      :projects/boost-beast/http_request/proofs/lib/RefMainEntryN.v:219-230, re-threaded
-     exactly as this unit's own landed kimg_ok (RefMainEntry.v:706-724): D_main_none's
+     exactly as this unit's own landed kimg_ok (RefMainEntry.v:708-729): D_main_none's
      argv premise is over `in_argv inp`, hence kvaN, and main_entry_mem_data is
      RefStartup.v:351's. *)
 Proof.
@@ -399,8 +400,8 @@ Proof.
   (* LPS-revision port, written out rather than re-encoded (rule 11); the STATEMENT is
      untouched -- the same kn_image this unit's plain twin claims.  The replay applied
      the pre-revision 6-argument D_main.  The bullets are this unit's OWN, taken from
-     the landed RefMainEntry.v:740-787 (whose nine goals were read off rule 3o-FINAL's
-     all-goals probe a farm round), with E/ke* replaced by EN/keN* and
+     the landed RefMainEntry.v:741-788 (whose nine goals were read off rule 3o-FINAL's
+     all-goals probe a build-cluster round), with E/ke* replaced by EN/keN* and
      kimg by kimgN; beast's addresses are NOT used (rule 22).  The hwcap cell holds
      `in_hwcap inp` at this revision where kn_image claims the ambient a_hwcap, so the
      Hhw bridge closes it (rule 12k-DONOR: re-index and bridge, never delete the claim). *)
@@ -437,7 +438,7 @@ ltac2:(KReplay.run1 (kr_t_RefMainEntryN ()) ["MainEntryN"] "h01Ah11Ph22l1h32l2h4
      statement held `argcN av`: ArgvEnv.v:58 now reads `Definition argcN : word :=
      len_word (in_argv inp)` over the Section's ProcInput, so applied outside it argcN
      takes `inp`, not the argv list.  Hargv (`in_argv inp = av`) is exactly the bridge,
-     the same move this unit's landed plain twin makes at RefMainEntry.v:486-492.
+     the same move this unit's landed plain twin makes at RefMainEntry.v:487-493.
      The index 16 and the lemma are otherwise untouched. *)
   Lemma evN_argc : ev EN 16 = argcN inp.
 Proof.

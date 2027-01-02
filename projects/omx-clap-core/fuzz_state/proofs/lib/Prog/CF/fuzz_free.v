@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/Prog/check_round_trip_runs.v, with its module paths, module names, addresses and numbers changed; 556 of its 631 lines of code are new or changed and 671 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/Prog/CF/past_nul.v, with its module names changed; 711 of its 786 lines of code are new or changed and 556 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/Prog/CF/check_as_written.v, with its module paths and module names changed; 281 of its 320 lines of code are new or changed and 747 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require PropExec MState Mem Exec Frame Tac Bytes Step ZBridge.
@@ -19,7 +21,7 @@ Module FreeRun.
 Import PropExec MState Mem Exec Frame Tac Bytes Step ZBridge Img0.
 Local Open Scope Z_scope.
 
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Step.mem_after_store_opt ::= idtac.
+Local Ltac OSSVerify.Common.Lib.Step.mem_after_store_opt ::= idtac.
 
 Lemma wfin : forall m o bs, 0 <= o -> o + Z.of_nat (length bs) <= 2 ^ 64 ->
   bytes_at rsegs (write_to_mem m (wa o) bs) o bs /\

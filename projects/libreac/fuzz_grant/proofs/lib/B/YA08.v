@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YA08.v (donor image sha256 1c29845fe605), with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 as this unit's lib/Reusable/YA08.v is, with the image-B module paths (changed Zify, node_brk2_sound; removed reserved_free_above); cs_ok's co_rdr, the channel reader, supplied at the brk grant and in node_munmap_sound. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
@@ -13,7 +14,7 @@ From LinuxProcessSemantics.LinuxProcessSem.Sys.Mm Require Import Mmap Mprotect.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK15 YK18 YK00 YK01 YK0y YK13 YK02 YK0v YK04 YK05 YK08 YK0g.
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.B Require Import YA09 YA05.
-From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YK0c YK0e YK0f. From OSSVerify.Proofs.libreac.fuzz_grant.lib.B Require Import YK09.
+From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YK0c YK0e YK0f. From OSSVerify.Proofs.libreac.fuzz_grant.lib Require Import Reusable.YK09.
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.B Require Import YA0c YA0e.
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YK06.
 Unset Lia Cache. Unset Nia Cache.

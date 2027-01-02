@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch values (launchT) and the entry stack block up to the stack VMA's end; launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef)). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 
@@ -16,7 +17,7 @@ From OSSVerify.Proofs.zstd.simple_decompress.lib.Lib Require Import Image.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Spec Require Import PState Monad Stdio Driver Prog.
 From OSSVerify.Proofs.zstd.simple_decompress.lib Require Import TopLevel.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Lib Require Import InitMem RunConst.
-From OSSVerify.Proofs.zstd.simple_decompress.lib.Plain Require Import RunDraw.
+From OSSVerify.Proofs.zstd.simple_decompress.lib Require Import Ubsan.RunDraw.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.

@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma bytes_at_nil, which no proof uses, is taken out, and so is what is
+   left of the section MEM16. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
@@ -148,12 +150,6 @@ Proof. intros. reflexivity. Qed.
 Lemma adler_fold_pair_eta : forall ab l, adler_fold ab l = adler_fold (fst ab, snd ab) l.
 Proof. intros [a b] l. reflexivity. Qed.
 
-Section MEM16.
-  Variable segs : list Segment.
-
-
-End MEM16.
-
 Lemma adler_fold_16_groups : forall ab b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12 b13 b14 b15,
   adler_fold ab [b0; b1; b2; b3; b4; b5; b6; b7; b8; b9; b10; b11; b12; b13; b14; b15]
   = adler_fold (adler_fold (adler_fold (adler_fold ab
@@ -190,9 +186,6 @@ End MEM16B.
 Section SLICE.
   Variable segs : list Segment.
   #[local] Notation "'BS' m" := (bytes_at segs m) (at level 10, m at level 9).
-
-  Lemma bytes_at_nil : forall m a, bytes_at segs m a 0 = [].
-  Proof. reflexivity. Qed.
 
   Lemma adler_fold_bytes_0 : forall m ab a, adler_fold ab (bytes_at segs m a 0) = ab.
   Proof. intros m [x y] a. reflexivity. Qed.

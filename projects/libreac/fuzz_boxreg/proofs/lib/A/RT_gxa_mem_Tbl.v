@@ -1,12 +1,12 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: REGENERATED for libreac/fuzz_boxreg's asan from plugin-hostd/fuzz_reply's
-   lib/A/RT_gxa_mem_Tbl.v (a working branch 86b50358d34): the four entries and the build identity
+   lib/A/RT_gxa_mem_Tbl.v: the four entries and the build identity
    re-read from fuzz_boxreg.asan (nm + bytes); the rest of the file is the donor's form. *)
 (* fuzz_boxreg.asan numerals of GXA's memcpy and memset call contracts (RT_gxa_calls_mem.v).
 
    PAIRING.  fuzz_reply.asan's interceptor and musl code that RT_gxa_calls_mem.v composes (the donor's eighteen
-   files, relocated from a working branch 840c4afa7e2) pairs with fuzz_boxreg.asan's instruction for instruction
+   files, relocated from a commit) pairs with fuzz_boxreg.asan's instruction for instruction
    (objdump, every instruction equal modulo numerals; same counts): ___interceptor_memcpy 380 insns at 0x51a64,
    ___interceptor_memset 188 at 0x51774, __asan_region_is_poisoned 209, mem_is_zero 45, MemToShadow 395,
    AsanInited 6, musl memcpy 257 at 0x92184, musl memset 62 at 0x92588.  The file's numerals were moved

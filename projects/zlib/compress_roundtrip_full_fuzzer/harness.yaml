@@ -1,0 +1,607 @@
+schema: oss-fuzz-theorems/harness/1
+project: zlib
+harness: compress_roundtrip_full_fuzzer
+rocq: OSSVerify.zlib.compress_roundtrip_full_fuzzer
+origin: oss-verify
+summary: 'A zlib round trip: the input chooses the format, level, strategy, window, memory level, piece sizes and flush
+  modes; the harness compresses the data and decompresses it again, one-shot and streaming. It aborts if an allocation
+  is refused, if a zlib call gives anything but a documented success answer, if the streams fall out of step or stall,
+  or if the bytes do not come back unchanged. File mode reads the regular file the input names, not through a final
+  symlink, and refuses proc and sys unless the working directory is known not to be /; a failed open, fstat, read or
+  close ends with no abort.'
+entry: LLVMFuzzerTestOneInput
+source:
+  files:
+  - source/compress_roundtrip_full_fuzzer.c
+  modified: false
+  licence: MIT
+library:
+  repository: https://github.com/madler/zlib
+  commit: 99623ef7097352da7993ba614161fd6a311e046e
+  version: '1.4'
+  licence: Zlib
+modifications:
+- Linked against zlib 1.4 at commit 99623ef7.
+- zlib carries the public inflate fix https://github.com/madler/zlib/pull/1390 in every build.
+- In every build, getenv() returns NULL, getpid() returns 1 and mkstemp() uses a fixed name, so the program
+  depends only on its input.
+- A small driver reads the input file, calls the harness one to four times and prints each return value.
+- Linked against musl libc at commit f21a9653 (1.2.6 and 20 later commits), built by the port with its two patches
+  musl-0001-export-pthread-struct-size.diff and musl-0002-init-tls-check-mmap.diff by musl's own configure, make and
+  make install, in place of the toolchain image's C library.
+builds:
+  plain:
+    file: compress_roundtrip_full_fuzzer.plain
+    bytes: 102584
+    sha256: ca903f2a5c5d18732b2b600e771fd0fa0a2c218c1ec8733092ee18ee83297393
+    segments:
+    - 1
+    - 1
+    - 1
+    - 1
+    uninstrumented:
+    - name: clang_rt.crtbegin.o
+      kind: compiler-rt
+      sha256: 0ba7749fe1a9cfc61b7b4dbb8616ce4cffad430bdd04ec029cd291d030925e72
+    - name: libclang_rt.builtins.a
+      kind: compiler-rt
+      sha256: 7e376dbc917599242272aa6e70e66b249ed063d78bd707e88e607e6ed375fa29
+    - name: crt1.o
+      kind: libc
+      sha256: 111e0dda16a02983fee66cc70e332b41860dccad42d8fb0990776814ef70930a
+    - name: libc.a
+      kind: libc
+      sha256: c0901c0cdbb1b719a3a59e770e77e6059f5bf1f882828d8019b013b7881ace84
+  ubsan:
+    file: compress_roundtrip_full_fuzzer.ubsan
+    bytes: 115488
+    sha256: 9f694b6cdeabd811f7a9d6b9d2cdfa9982f96064ee8e32f73ab3d9f2e55843e5
+    segments:
+    - 1
+    - 1
+    - 1
+    - 1
+    uninstrumented:
+    - name: clang_rt.crtbegin.o
+      kind: compiler-rt
+      sha256: 0ba7749fe1a9cfc61b7b4dbb8616ce4cffad430bdd04ec029cd291d030925e72
+    - name: libclang_rt.builtins.a
+      kind: compiler-rt
+      sha256: 7e376dbc917599242272aa6e70e66b249ed063d78bd707e88e607e6ed375fa29
+    - name: crt1.o
+      kind: libc
+      sha256: 111e0dda16a02983fee66cc70e332b41860dccad42d8fb0990776814ef70930a
+    - name: libc.a
+      kind: libc
+      sha256: c0901c0cdbb1b719a3a59e770e77e6059f5bf1f882828d8019b013b7881ace84
+  asan:
+    file: compress_roundtrip_full_fuzzer.asan
+    bytes: 726216
+    sha256: 6dc8a707ab619493c08fae814849f50aa1b0a6859a510a7daf00b9dea0888fd5
+    segments:
+    - 1
+    - 1
+    - 1
+    - 1
+    uninstrumented:
+    - name: clang_rt.crtbegin.o
+      kind: compiler-rt
+      sha256: 0ba7749fe1a9cfc61b7b4dbb8616ce4cffad430bdd04ec029cd291d030925e72
+    - name: libclang_rt.asan.a
+      kind: sanitizer-runtime
+      sha256: 078168dea88da7f13cccc6ca7305c6e2df0202f4f0364c7caa23a20a1faa5418
+    - name: libclang_rt.builtins.a
+      kind: compiler-rt
+      sha256: 7e376dbc917599242272aa6e70e66b249ed063d78bd707e88e607e6ed375fa29
+    - name: libunwind.a
+      kind: cxx-runtime
+      sha256: 80167e95a699a1a21d3933967631fe5484817812aeda2cb98a55b652d608f812
+    - name: crt1.o
+      kind: libc
+      sha256: 111e0dda16a02983fee66cc70e332b41860dccad42d8fb0990776814ef70930a
+    - name: libc.a
+      kind: libc
+      sha256: c0901c0cdbb1b719a3a59e770e77e6059f5bf1f882828d8019b013b7881ace84
+  asan-ubsan:
+    file: compress_roundtrip_full_fuzzer.asan-ubsan
+    bytes: 737480
+    sha256: 963f723ce1d506ca561ea3bd2f7040fdaf8952862055274121d3208a5b8f1660
+    segments:
+    - 1
+    - 1
+    - 1
+    - 1
+    uninstrumented:
+    - name: clang_rt.crtbegin.o
+      kind: compiler-rt
+      sha256: 0ba7749fe1a9cfc61b7b4dbb8616ce4cffad430bdd04ec029cd291d030925e72
+    - name: libclang_rt.asan.a
+      kind: sanitizer-runtime
+      sha256: 078168dea88da7f13cccc6ca7305c6e2df0202f4f0364c7caa23a20a1faa5418
+    - name: libclang_rt.builtins.a
+      kind: compiler-rt
+      sha256: 7e376dbc917599242272aa6e70e66b249ed063d78bd707e88e607e6ed375fa29
+    - name: libunwind.a
+      kind: cxx-runtime
+      sha256: 80167e95a699a1a21d3933967631fe5484817812aeda2cb98a55b652d608f812
+    - name: crt1.o
+      kind: libc
+      sha256: 111e0dda16a02983fee66cc70e332b41860dccad42d8fb0990776814ef70930a
+    - name: libc.a
+      kind: libc
+      sha256: c0901c0cdbb1b719a3a59e770e77e6059f5bf1f882828d8019b013b7881ace84
+licence: NOASSERTION
+checks:
+- kind: api-contract
+  strength: full
+  stops_with: abort
+  live: unknown
+  where: source/compress_roundtrip_full_fuzzer.c:148-150
+  what: Each zlib call gives an answer the harness accepts (rt_check, called at 358, 362, 397, 404, 414, 416, 417, 457, 519);
+    any other aborts. Z_OK from compress2, uncompress2, deflateInit2, inflateInit2 and inflateEnd; from deflateEnd Z_OK, or
+    Z_DATA_ERROR after a stopped run; from inflate Z_OK, Z_BUF_ERROR or Z_STREAM_END; from deflate the same, Z_STREAM_END
+    only at Z_FINISH.
+- kind: roundtrip
+  strength: full
+  stops_with: abort
+  live: unknown
+  where: source/compress_roundtrip_full_fuzzer.c:363-364
+  what: One-shot pass. uncompress2 must read exactly the bytes compress2 wrote and give back the input data, its length and
+    its bytes.
+- kind: roundtrip
+  strength: full
+  stops_with: abort
+  live: unknown
+  where: source/compress_roundtrip_full_fuzzer.c:425-441
+  what: Streaming passes. Every byte inflate gives back must equal the next byte of the data (memory mode) or of a second
+    read of the input file (file mode); inflate may not give back more bytes than the data or the file holds.
+- kind: roundtrip
+  strength: full
+  stops_with: abort
+  live: unknown
+  where: source/compress_roundtrip_full_fuzzer.c:562
+  what: Memory mode. When the stream ends, inflate has given back the whole data, no byte missing.
+- kind: invariant
+  strength: full
+  stops_with: abort
+  live: unknown
+  where: source/compress_roundtrip_full_fuzzer.c:478-540
+  what: Streams stay in step. No compressed byte follows the end of the stream (478); inflate does not end it while a
+    flush owes data (493); after a partial, sync or full flush inflate has given back all data so far (502); at the end
+    inflate has answered Z_STREAM_END (538), the totals agree (539) and no input is left (540); no call makes no
+    progress more than RT_STALL_MAX times in a row (485, 500, 530).
+- kind: roundtrip
+  strength: full
+  stops_with: abort
+  live: unknown
+  where: source/compress_roundtrip_full_fuzzer.c:626-628
+  what: File mode. When the stream ends, every byte of the second read has been compared and that read is at the end of the
+    file, so the file holds no byte past inflate's output.
+distribution:
+  file: Distribution.v
+  argv0: compress_roundtrip_full_fuzzer
+  input_file: input.bin
+  prefix_hex: '000000000000'
+  payload:
+    length: geometric
+    p: 1/4097
+    mean_bytes: 4096
+    alphabet: bytes
+  components:
+    payload: 9/10
+    wrong_argc: 1/50
+    missing_file: 1/50
+    full_support: 3/50
+  mass: '1'
+classifiers:
+  ubsan:
+    a:
+      file: compress_roundtrip_full_fuzzer.classifier-a-ubsan
+      bytes: 5704
+      sha256: bf2ae298f2d1ba1539980248f74905f8fdea8b4692f6b46d74874d559b899543
+      segments:
+      - 1
+      - 1
+      - 1
+      - 1
+    b:
+      file: compress_roundtrip_full_fuzzer.classifier-b-ubsan
+      bytes: 5704
+      sha256: bf2ae298f2d1ba1539980248f74905f8fdea8b4692f6b46d74874d559b899543
+      segments:
+      - 1
+      - 1
+      - 1
+      - 1
+  asan:
+    a:
+      file: compress_roundtrip_full_fuzzer.classifier-a-asan
+      bytes: 5704
+      sha256: bf2ae298f2d1ba1539980248f74905f8fdea8b4692f6b46d74874d559b899543
+      segments:
+      - 1
+      - 1
+      - 1
+      - 1
+    b:
+      file: compress_roundtrip_full_fuzzer.classifier-b-asan
+      bytes: 5704
+      sha256: bf2ae298f2d1ba1539980248f74905f8fdea8b4692f6b46d74874d559b899543
+      segments:
+      - 1
+      - 1
+      - 1
+      - 1
+  asan-ubsan:
+    a:
+      file: compress_roundtrip_full_fuzzer.classifier-a-asan-ubsan
+      bytes: 5704
+      sha256: bf2ae298f2d1ba1539980248f74905f8fdea8b4692f6b46d74874d559b899543
+      segments:
+      - 1
+      - 1
+      - 1
+      - 1
+    b:
+      file: compress_roundtrip_full_fuzzer.classifier-b-asan-ubsan
+      bytes: 5704
+      sha256: bf2ae298f2d1ba1539980248f74905f8fdea8b4692f6b46d74874d559b899543
+      segments:
+      - 1
+      - 1
+      - 1
+      - 1
+originals:
+  plain:
+    file: compress_roundtrip_full_fuzzer.original-plain
+    bytes: 102656
+    sha256: 9bc3c127ac163eb9a4f458fffb0955f052b1028810faf9e3bd8c3919726a447a
+    segments:
+    - 1
+    - 1
+    - 1
+    - 1
+  ubsan:
+    file: compress_roundtrip_full_fuzzer.original-ubsan
+    bytes: 115496
+    sha256: 457aa0b9dbf99cf09013c368c27f4d5128e4c96015ec25cebf6618bf35eb8be8
+    segments:
+    - 1
+    - 1
+    - 1
+    - 1
+  asan:
+    file: compress_roundtrip_full_fuzzer.original-asan
+    bytes: 726184
+    sha256: 830304218a78835aa9e5a7dc578fd649da7d1a1bc37d0a72def5cf0543f5e167
+    segments:
+    - 1
+    - 1
+    - 1
+    - 1
+  asan-ubsan:
+    file: compress_roundtrip_full_fuzzer.original-asan-ubsan
+    bytes: 737608
+    sha256: ef4bcd6eba06920118d85c1de64605b6f9e8909f8a9207e1c00e91cf0452efc0
+    segments:
+    - 1
+    - 1
+    - 1
+    - 1
+statements:
+  asan_agrees:
+    kind: agreement
+    builds:
+    - plain
+    - asan
+    reading: alloc-forced-only
+    budgets: asan
+    status: open
+  asan_disagrees_at_most:
+    kind: bound
+    builds:
+    - plain
+    - asan
+    reading: alloc-forced-only
+    status: open
+  asan_agreement_decidable:
+    kind: decidability
+    builds:
+    - plain
+    - asan
+    reading: alloc-forced-only
+    status: open
+  ubsan_agrees:
+    kind: agreement
+    builds:
+    - plain
+    - ubsan
+    reading: alloc-forced-only
+    budgets: standard
+    status: open
+  ubsan_disagrees_at_most:
+    kind: bound
+    builds:
+    - plain
+    - ubsan
+    reading: alloc-forced-only
+    status: open
+  ubsan_agreement_decidable:
+    kind: decidability
+    builds:
+    - plain
+    - ubsan
+    reading: alloc-forced-only
+    status: open
+  asan_ubsan_agrees:
+    kind: agreement
+    builds:
+    - plain
+    - asan-ubsan
+    reading: alloc-forced-only
+    budgets: asan
+    status: open
+  asan_ubsan_disagrees_at_most:
+    kind: bound
+    builds:
+    - plain
+    - asan-ubsan
+    reading: alloc-forced-only
+    status: open
+  asan_ubsan_agreement_decidable:
+    kind: decidability
+    builds:
+    - plain
+    - asan-ubsan
+    reading: alloc-forced-only
+    status: open
+  plain_halts:
+    kind: halts
+    builds:
+    - plain
+    reading: budget
+    exits:
+    - 0
+    - 2
+    status: open
+  asan_halts:
+    kind: halts
+    builds:
+    - asan
+    reading: budget
+    exits:
+    - 0
+    - 2
+    status: open
+  ubsan_halts:
+    kind: halts
+    builds:
+    - ubsan
+    reading: budget
+    exits:
+    - 0
+    - 2
+    status: open
+  asan_ubsan_halts:
+    kind: halts
+    builds:
+    - asan-ubsan
+    reading: budget
+    exits:
+    - 0
+    - 2
+    status: open
+  asan_bound_diff:
+    kind: classifier-bound
+    builds:
+    - plain
+    - asan
+    classifier: b
+    status: open
+  asan_bound_good:
+    kind: classifier-bound
+    builds:
+    - plain
+    - asan
+    classifier: a
+    status: open
+  asan_ca_sound:
+    kind: classifier-sound
+    builds:
+    - plain
+    - asan
+    classifier: a
+    reading: alloc-forced-only
+    originals: unpatched
+    status: open
+  asan_ca_total:
+    kind: classifier-total
+    builds:
+    - plain
+    - asan
+    classifier: a
+    status: open
+  asan_cb_sound:
+    kind: classifier-sound
+    builds:
+    - plain
+    - asan
+    classifier: b
+    reading: alloc-forced-only
+    originals: unpatched
+    status: open
+  asan_cb_total:
+    kind: classifier-total
+    builds:
+    - plain
+    - asan
+    classifier: b
+    status: open
+  asan_ubsan_bound_diff:
+    kind: classifier-bound
+    builds:
+    - plain
+    - asan-ubsan
+    classifier: b
+    status: open
+  asan_ubsan_bound_good:
+    kind: classifier-bound
+    builds:
+    - plain
+    - asan-ubsan
+    classifier: a
+    status: open
+  asan_ubsan_ca_sound:
+    kind: classifier-sound
+    builds:
+    - plain
+    - asan-ubsan
+    classifier: a
+    reading: alloc-forced-only
+    originals: unpatched
+    status: open
+  asan_ubsan_ca_total:
+    kind: classifier-total
+    builds:
+    - plain
+    - asan-ubsan
+    classifier: a
+    status: open
+  asan_ubsan_cb_sound:
+    kind: classifier-sound
+    builds:
+    - plain
+    - asan-ubsan
+    classifier: b
+    reading: alloc-forced-only
+    originals: unpatched
+    status: open
+  asan_ubsan_cb_total:
+    kind: classifier-total
+    builds:
+    - plain
+    - asan-ubsan
+    classifier: b
+    status: open
+  ubsan_bound_diff:
+    kind: classifier-bound
+    builds:
+    - plain
+    - ubsan
+    classifier: b
+    status: open
+  ubsan_bound_good:
+    kind: classifier-bound
+    builds:
+    - plain
+    - ubsan
+    classifier: a
+    status: open
+  ubsan_ca_sound:
+    kind: classifier-sound
+    builds:
+    - plain
+    - ubsan
+    classifier: a
+    reading: alloc-forced-only
+    originals: unpatched
+    status: open
+  ubsan_ca_total:
+    kind: classifier-total
+    builds:
+    - plain
+    - ubsan
+    classifier: a
+    status: open
+  ubsan_cb_sound:
+    kind: classifier-sound
+    builds:
+    - plain
+    - ubsan
+    classifier: b
+    reading: alloc-forced-only
+    originals: unpatched
+    status: open
+  ubsan_cb_total:
+    kind: classifier-total
+    builds:
+    - plain
+    - ubsan
+    classifier: b
+    status: open
+semantics:
+  name: rocq-linux-process-semantics-core
+  version: unreleased
+  repository: https://github.com/theorem-labs/rocq-linux-process-semantics
+  commit: 3de439eaddb18f04bdf05e5bdd184489a074a8e5
+  published: true
+images:
+  checker: ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:751c2517310034b86f4c9d8f1d979dc85bfeda6da330199a5a510286b7533615
+  checker_build:
+    schema: oss-fuzz-theorems/checker-fork-build/1
+    dockerfile: toolchain/checker.Dockerfile
+    rocq:
+      repository: https://github.com/theorem-labs/rocq
+      tag: bet/rocq-9.2-speed-8.0.9-forced-2
+      branch: ossv/release/9.2/2026-12-28-speed-8.0.9-soundness-fixes
+      commit: 8e74a4dbcac8c4fda4c245ca2a3c5cb32fd7930e
+      archive:
+        url: https://github.com/theorem-labs/rocq/archive/8e74a4dbcac8c4fda4c245ca2a3c5cb32fd7930e.tar.gz
+        sha256: 69eb019811bd10979e62a2acc89555a3aa6ef3c70eeabfd00ef38dd297032bc1
+      opam_version: 9.2+bet-rocq-9.2-speed-8.0.9-forced-2
+    build_args:
+      OPAM_PACKAGES: conf-g++.1.0 dune.3.23.0 rocq-runtime.9.2+bet-rocq-9.2-speed-8.0.9-forced-2 rocq-core.9.2+bet-rocq-9.2-speed-8.0.9-forced-2
+        coq-core.9.2+bet-rocq-9.2-speed-8.0.9-forced-2 rocq-stdlib.9.2.0 rocq-stdpp.1.13.0 rocq-stdpp-bitvector.1.13.0
+        coq-flocq.4.2.2 rocq-read-file.0.0.2
+      OPAMJOBS: '16'
+      OPAM_BASE: ocaml/opam:ubuntu-24.04-ocaml-4.14@sha256:6ecfb14609386743ec4356e59e4b24a16a018925de47bc983eba3a4609ac850b
+      ROCQ_OPAM_REPO_SHA: d330865276542eb86269e88d4f3d9d4c974fee2e
+    contexts:
+      lps:
+        repository: https://github.com/theorem-labs/rocq-linux-process-semantics
+        commit: 3de439eaddb18f04bdf05e5bdd184489a074a8e5
+        paths:
+        - dune-project
+        - dune
+        - rocq-linux-process-semantics-core.opam
+        - LICENSE
+        - theories
+        - :(exclude)theories/Examples
+        - tools/elf_snapshot.py
+        - tools/gen_fd_lemmas.py
+        tree_sha256: 832ed3fa2501e5dbc71377b954378d73c06aab58c6a4a9cee998b3ac97dc31d7
+      rocq-opam-released:
+        base:
+          repository: https://github.com/rocq-prover/opam
+          commit: d330865276542eb86269e88d4f3d9d4c974fee2e
+          path: released
+        derived:
+        - path: packages/rocq-runtime/rocq-runtime.9.2+bet-rocq-9.2-speed-8.0.9-forced-2/opam
+          from:
+            repository: https://github.com/ocaml/opam-repository
+            commit: fc08333d1ba03c1ffbc960479a92aa94085c5f78
+            path: packages/rocq-runtime/rocq-runtime.9.2.0/opam
+          url: https://github.com/theorem-labs/rocq/archive/8e74a4dbcac8c4fda4c245ca2a3c5cb32fd7930e.tar.gz
+          checksum: sha256=69eb019811bd10979e62a2acc89555a3aa6ef3c70eeabfd00ef38dd297032bc1
+          sha256: 390e72d1a3411d6738123344e314aed2218c9fb65014c88601d29e2b77dfd487
+        - path: packages/rocq-core/rocq-core.9.2+bet-rocq-9.2-speed-8.0.9-forced-2/opam
+          from:
+            repository: https://github.com/ocaml/opam-repository
+            commit: fc08333d1ba03c1ffbc960479a92aa94085c5f78
+            path: packages/rocq-core/rocq-core.9.2.0/opam
+          url: https://github.com/theorem-labs/rocq/archive/8e74a4dbcac8c4fda4c245ca2a3c5cb32fd7930e.tar.gz
+          checksum: sha256=69eb019811bd10979e62a2acc89555a3aa6ef3c70eeabfd00ef38dd297032bc1
+          sha256: 80947c0eeeaf6a29f5a4235b7beafb500c4b0e5e41043ceeeb106745c9d96e5d
+        - path: packages/coq-core/coq-core.9.2+bet-rocq-9.2-speed-8.0.9-forced-2/opam
+          from:
+            repository: https://github.com/ocaml/opam-repository
+            commit: fc08333d1ba03c1ffbc960479a92aa94085c5f78
+            path: packages/coq-core/coq-core.9.2.0/opam
+          url: https://github.com/theorem-labs/rocq/archive/8e74a4dbcac8c4fda4c245ca2a3c5cb32fd7930e.tar.gz
+          checksum: sha256=69eb019811bd10979e62a2acc89555a3aa6ef3c70eeabfd00ef38dd297032bc1
+          sha256: b822c37112995b21d10b78ca3905fd1063c2bc8b5e2223b70bc81971c391650b
+        tree_sha256: a954d08d9ba0f90d88724c6150c7b9c99be1e1e3ebd6c5c938475c4baff6f12c
+    labels:
+      oss-fuzz-theorems.rocq.repository: https://github.com/theorem-labs/rocq
+      oss-fuzz-theorems.rocq.tag: bet/rocq-9.2-speed-8.0.9-forced-2
+      oss-fuzz-theorems.rocq.commit: 8e74a4dbcac8c4fda4c245ca2a3c5cb32fd7930e

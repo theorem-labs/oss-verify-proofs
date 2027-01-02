@@ -7,7 +7,7 @@
    row lemmas into one record).
 
    ReplyUnitFactsA B bundles, as fields uf_<row name>, every image / start-up row of the layer's unit-hypothesis table
-   (CF-UNIT-HYPS.md (sha256 77b3f94c95d2; internal record) Table 1 and Table 4) that is proved at this image, each field's statement the row lemma's
+   (a working note, not in this delivery (sha256 77b3f94c95d2; internal record) Table 1 and Table 4) that is proved at this image, each field's statement the row lemma's
    own statement (the layer text at reply's instances AImg_reply, AGImg_reply, AImgS_reply, DImg_reply, CfImg_A).
    reply_unit_facts_A gives the record for every B with the image's symbol facts (TfibSyms B), each field closed by
    `exact` from its row lemma (lib/A/ReplyImg_*.v and lib/A/ReplyImgRowsA.v at lane W's head).  The record

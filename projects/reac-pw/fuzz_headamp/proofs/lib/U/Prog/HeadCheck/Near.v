@@ -1,3 +1,7 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: MemNorm in place of a removed file with the same code. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (** The inlined pod_nearest(f, 0, 255) of the UBSan LLVMFuzzerTestOneInput (0x145ec -> 0x146f4 / 0x144f4,
     cell_value at fuzz_headamp.c:105, pod.h:152-171): proof of [near_stmt] (U/Prog/HeadCheck/Cut.v) from the
     contracts of its soft-float callees (__extendsftf2, __getf2 = __gttf2, __floatditf, __subtf3 with __addtf3,
@@ -25,7 +29,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.CJ.RL.I Require IImgU.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Pod Require Import Cursor Model Layout Nearest.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Prog.HeadCheck Require Import Facts NearVal Near.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U Require MemNorm.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib Require MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Prog Require Import SlotInv LLVMFuzzerTestOneInput_c.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Prog.HeadCheck Require Import Cut.
 Import ListNotations.
@@ -110,7 +114,7 @@ Proof.
   rewrite Z.add_0_r in R. rewrite R. f_equal. cbn [skipn]. apply firstn_all2. lia.
 Qed.
 
-Local Ltac OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.Step.exec_pre i ::=
+Local Ltac OSSVerify.Common.Lib.Step.exec_pre i ::=
   lazymatch goal with
   | |- context [exec ?sz _ ?c] =>
     lazymatch i with
@@ -148,7 +152,7 @@ Hypothesis K : forall (t0' t1' t2' a0' a1' a3' a4' s7' s10' t3' t4' : word) (F' 
     (m' : word -> option byte),
   frm0 fc' ->
   (forall k : bv 5, bv_unsigned k <> 8 -> bv_unsigned k <> 10 -> Sem.reg_get F' k = Sem.reg_get F k) ->
-  munch (NEAR_W Sp) m0 m' -> wmono rsegs m0 m' -> mem_inv rsegs m' -> U.MemNorm.task_mem rsegs m' ->
+  munch (NEAR_W Sp) m0 m' -> wmono rsegs m0 m' -> mem_inv rsegs m' -> MemNorm.task_mem rsegs m' ->
   stk rsegs m' lo (Sp + FRAME_LOCALS) ->
   match hn_bin b with
   | Some n =>
@@ -166,12 +170,12 @@ Hypothesis K : forall (t0' t1' t2' a0' a1' a3' a4' s7' s10' t3' t4' : word) (F' 
 (** The memory the walk carries: changed only in [NEAR_W], the stack region present and writable. The frame
     cells the walk reads are hypotheses beside it. *)
 Definition MemN (m : word -> option byte) : Prop :=
-  munch (NEAR_W Sp) m0 m /\ wmono rsegs m0 m /\ mem_inv rsegs m /\ U.MemNorm.task_mem rsegs m /\
+  munch (NEAR_W Sp) m0 m /\ wmono rsegs m0 m /\ mem_inv rsegs m /\ MemNorm.task_mem rsegs m /\
   stk rsegs m lo (Sp + FRAME_LOCALS).
 
 Lemma MN_mi : forall m, MemN m -> mem_inv rsegs m.
 Proof. intros m (_ & _ & H & _). exact H. Qed.
-Lemma MN_tm : forall m, MemN m -> U.MemNorm.task_mem rsegs m.
+Lemma MN_tm : forall m, MemN m -> MemNorm.task_mem rsegs m.
 Proof. intros m (_ & _ & _ & H & _). exact H. Qed.
 
 Lemma MN_stk48 : forall m, MemN m -> stk rsegs m (Sp - 48) Sp.
@@ -183,7 +187,7 @@ Qed.
 
 (** A leaf callee writes nothing. *)
 Lemma MN_call : forall m m', MemN m -> munch [] m m' -> wmono rsegs m m' -> mem_inv rsegs m' ->
-  U.MemNorm.task_mem rsegs m' -> MemN m'.
+  MemNorm.task_mem rsegs m' -> MemN m'.
 Proof.
   intros m m' (MU & WM & MI & TM & ST) MU' WM' MI' TM'.
   split; [|split; [|split; [|split]]].
@@ -196,7 +200,7 @@ Qed.
 
 (** __subtf3 / __addtf3 write the 48 bytes below sp. *)
 Lemma MN_sub : forall m m', MemN m -> munch [(Sp - 48, Sp)] m m' -> wmono rsegs m m' -> mem_inv rsegs m' ->
-  U.MemNorm.task_mem rsegs m' -> stk rsegs m' (Sp - 48) Sp -> MemN m'.
+  MemNorm.task_mem rsegs m' -> stk rsegs m' (Sp - 48) Sp -> MemN m'.
 Proof.
   intros m m' (MU & WM & MI & TM & ST) MU' WM' MI' TM' ST'.
   split; [|split; [|split; [|split]]].

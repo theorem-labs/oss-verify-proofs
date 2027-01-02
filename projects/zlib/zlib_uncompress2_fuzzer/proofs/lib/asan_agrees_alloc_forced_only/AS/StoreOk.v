@@ -1,16 +1,36 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* AS/StoreOk = our text + 's own edits to theories/Common/StoreOk.v, 3-way merged (proposal md5 ); the old text is kept aside *)
+(* Modified by Theorem Labs, 2026-12: its Require sentence loads Common/PropExec.v in place of a deleted copy
+   of the same code (the sentence is split, its names in the same order); lia's entry points first run ZArithSel's
+   hypothesis selection (Local redefinitions after its Requires); a duplicate tactic deleted (one copy is kept in
+   asan_agrees_alloc_forced_only/Common/PropExec.v). *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken; 1 comment is reworded. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AS/StoreOk.v, SHA-256
+   c00ec8ce9476900634d6354bbcb567e5cd762422f4e374eba716f1f58e8a7d00; only the target's name and the library's path;
+   names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
+(* AS/StoreOk: this library's text, with the edits that linux-process-semantics made to theories/Common/StoreOk.v *)
 
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase MemImageType RiscvSemantics StackLayout State Run.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import PropExec CatExec StepTac StreamSim AllocSim Footprint.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import PropExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require
+  AsanTraceLemmasAndSymbolicSteps_CatExec AsanTraceLemmasAndSymbolicSteps_DrainSim HexScanFastAnd2More
+  AsanTraceLemmas_MmapAndAllocation.
+Import AsanTraceLemmasAndSymbolicSteps_CatExec.CatExec AsanTraceLemmasAndSymbolicSteps_DrainSim.StepTac
+  HexScanFastAnd2More.StreamSim
+  AsanTraceLemmas_MmapAndAllocation.AllocSim.
 Unset Lia Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
 
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Definition mem_grows (m m' : word -> option byte) : Prop :=
   forall x, m x <> None -> m' x <> None.
 
@@ -59,12 +79,6 @@ Proof.
   destruct (zeros_cover (z :: zs') x); [discriminate|exact Hx].
 Qed.
 
-Lemma zmem_grows : forall m b l, mem_grows m (zmem m b l).
-Proof.
-  intros m b l x Hx. unfold zmem.
-  destruct (Z.leb _ _ && Z.ltb _ _)%bool; [discriminate|exact Hx].
-Qed.
-
 Lemma write_to_mem_grows : forall bs m a, mem_grows m (write_to_mem m a bs).
 Proof.
   induction bs as [|b rest IH]; intros m a x Hx; [exact Hx|].
@@ -101,40 +115,7 @@ Proof.
     rewrite Nat2Z.inj_succ. lia.
 Qed.
 
-Lemma wrap_mem_window_defined :
-  forall inp mbase ph entry sp (x : word) draw,
-  stack_window_lo (in_kernel inp) mbase draw <= bv_unsigned x ->
-  bv_unsigned x < bv_unsigned sp ->
-  wrap_mem inp mbase ph entry sp draw x <> None.
-Proof.
-  intros inp mbase ph entry sp x draw Hlo Hhi. unfold wrap_mem.
-  destruct (stack_to_mem sp (entry_stack_image inp mbase ph entry sp draw) x)
-    as [b|]; [discriminate|].
-  rewrite (proj2 (Z.leb_le _ _) Hlo), (proj2 (Z.ltb_lt _ _) Hhi).
-  cbn. discriminate.
-Qed.
-
-Lemma store_ok_wrap_window :
-  forall segs inp mbase ph entry sp a n draw,
-  stack_window_lo (in_kernel inp) mbase draw <= bv_unsigned a ->
-  bv_unsigned a + Z.of_nat n <= bv_unsigned sp ->
-  store_ok segs (wrap_mem inp mbase ph entry sp draw) a n = true.
-Proof.
-  intros segs inp mbase ph entry sp a n draw Hlo Hhi.
-  assert (Hsp : bv_unsigned sp < 2 ^ 64) by apply bv_unsigned_in_range.
-  apply store_ok_of_all; [lia|].
-  intros x Hx. unfold wview.
-  destruct (wrap_mem inp mbase ph entry sp draw x) as [b|] eqn:Hw;
-    [discriminate|].
-  exfalso. revert Hw. apply wrap_mem_window_defined; lia.
-Qed.
-
 Definition stack_window_reach : Z := 2244095.
-
-Definition stack_window_depth : Z := stack_max_size - stack_window_reach.
-
-Lemma stack_window_depth_val : stack_window_depth = 6144513.
-Proof. vm_compute. reflexivity. Qed.
 
 Lemma page_round_up_Z_aligned : forall n,
   (n mod page_size = 0)%Z -> page_round_up_Z n = n.
@@ -258,34 +239,6 @@ Proof.
     apply Z.max_lub; lia.
 Qed.
 
-Lemma store_ok_wrap_window_valid :
-  forall segs inp mbase ph entry (sp brk0 : word) a n draw,
-  valid_launch inp ->
-  entry_launch_ok_va Sv48 (mkEntry sp brk0 mbase draw) inp ->
-  bv_unsigned sp + stack_window_reach - stack_max_size <= bv_unsigned a ->
-  bv_unsigned a + Z.of_nat n <= bv_unsigned sp ->
-  store_ok segs (wrap_mem inp mbase ph entry sp draw) a n = true.
-Proof.
-  intros segs inp mbase ph entry sp brk0 a n draw Hvl Hlau Hlo Hhi.
-  apply store_ok_wrap_window; [|exact Hhi].
-  pose proof (stack_window_lo_valid inp sp brk0 mbase draw Hvl Hlau). lia.
-Qed.
-
-Lemma store_ok_zeros_hit : forall segs m zs a n,
-  zs <> [] ->
-  bv_unsigned a + Z.of_nat n <= 2 ^ 64 ->
-  (forall x : word,
-      bv_unsigned a <= bv_unsigned x < bv_unsigned a + Z.of_nat n ->
-      zeros_cover zs x = true) ->
-  store_ok segs (apply_zeros m zs) a n = true.
-Proof.
-  intros segs m zs a n Hne Hnw Hcov.
-  apply store_ok_of_all; [exact Hnw|].
-  intros x Hx. unfold wview, apply_zeros.
-  destruct zs as [|z zs']; [contradiction|].
-  rewrite (Hcov x Hx). discriminate.
-Qed.
-
 Lemma store_ok_zmem : forall segs m (b l a : word) (n : nat),
   bv_unsigned a + Z.of_nat n <= 2 ^ 64 ->
   bv_unsigned b <= bv_unsigned a ->
@@ -314,55 +267,11 @@ Proof.
   intros segs m b l Hnw a n Hlo Hhi. apply store_ok_zmem; lia.
 Qed.
 
-Lemma store_grant_zmem_prefix : forall segs m b logical physical,
-  (bv_unsigned logical <= bv_unsigned physical)%Z ->
-  (bv_unsigned b + bv_unsigned physical <= 2 ^ 64)%Z ->
-  store_grant_ok segs (zmem m b physical) b logical.
-Proof.
-  intros segs m b logical physical Hle Hnw a n Hlo Hhi.
-  apply store_ok_zmem; lia.
-Qed.
-
 Lemma store_grant_mono : forall segs m m' b l,
   mem_grows m m' -> store_grant_ok segs m b l -> store_grant_ok segs m' b l.
 Proof.
   intros segs m m' b l Hg H a n Hlo Hhi.
   eapply store_ok_mono; [exact Hg|]. apply H; assumption.
-Qed.
-
-Lemma store_ok_seg_writable : forall segs m a n,
-  bv_unsigned a + Z.of_nat n <= 2 ^ 64 ->
-  (forall x : word,
-      bv_unsigned a <= bv_unsigned x < bv_unsigned a + Z.of_nat n ->
-      exists seg,
-        find_segment segs (bv_unsigned x) 1 = Some seg /\
-        seg_writable seg = true /\
-        segment_byte_at (seg_bytes seg)
-                    (Z.to_N (bv_unsigned x - Z.of_N (seg_base seg))) <> None) ->
-  store_ok segs m a n = true.
-Proof.
-  intros segs m a n Hnw Hall.
-  apply store_ok_of_all; [exact Hnw|].
-  intros x Hx. unfold wview.
-  destruct (m x) as [b|]; [discriminate|].
-  destruct (Hall x Hx) as [seg [Hfind [Hw Hb]]].
-  rewrite Hfind, Hw. exact Hb.
-Qed.
-
-Lemma store_ok_wseg : forall segs m a n,
-  wseg_ok segs a n = true -> store_ok segs m a n = true.
-Proof.
-  intros segs m a n; revert a m; induction n as [|n IH]; intros a m H; [reflexivity|].
-  cbn [wseg_ok] in H.
-  destruct (find_segment segs (bv_unsigned a) 1) as [seg|] eqn:Hseg; [|discriminate].
-  apply andb_true_iff in H as [H Hrec].
-  apply andb_true_iff in H as [Hwr Hbyte].
-  destruct (segment_byte_at (seg_bytes seg)
-              (Z.to_N (bv_unsigned a - Z.of_N (seg_base seg)))) as [b|] eqn:Hb;
-    [|discriminate].
-  cbn [store_ok]. unfold wview at 1.
-  destruct (m a) as [b0|]; [apply IH, Hrec|].
-  rewrite Hseg, Hwr, Hb. apply IH, Hrec.
 Qed.
 
 Lemma store_ok_all : forall segs m n a,
@@ -395,19 +304,6 @@ Proof.
   intros segs m lo a N n Hnw Hok Hl Hh.
   apply store_ok_of_all; [lia|].
   intros x Hx. apply (store_ok_all segs m N lo Hnw Hok). lia.
-Qed.
-
-Lemma store_ok_window : forall segs m (lo a : word) (N n : nat) (base hi : Z),
-  bv_unsigned lo = base ->
-  base + Z.of_nat N = hi ->
-  hi <= 2 ^ 64 ->
-  wseg_ok segs lo N = true ->
-  base <= bv_unsigned a ->
-  bv_unsigned a + Z.of_nat n <= hi ->
-  store_ok segs m a n = true.
-Proof.
-  intros segs m lo a N n base hi Hbase Htop Hnw Hw Hl Hh.
-  eapply store_ok_sub; [ | apply store_ok_wseg, Hw | | ]; lia.
 Qed.
 
 
@@ -447,18 +343,6 @@ Proof.
   apply store_ok_wbuf, Hg; rewrite ?of_nat_word_to_nat; lia.
 Qed.
 
-Lemma heap_rg_wbuf : forall segs ms (b l buf cnt : word) (cur : Z),
-  store_grant_ok segs (ms_mem ms) b l ->
-  cur <= bv_unsigned b + bv_unsigned l - bv_unsigned b ->
-  covers (heap_rg b cur) buf (word_to_nat cnt) ->
-  exists w, read_bytes_map (ms_writable_byte segs ms) buf cnt = Some w.
-Proof.
-  intros segs ms b l buf cnt cur Hg Hcur Hc.
-  destruct Hc as [Hlo Hhi]. cbn [heap_rg rg_lo rg_hi] in Hlo, Hhi.
-  rewrite of_nat_word_to_nat in Hhi.
-  eapply store_grant_wbuf; [exact Hg | lia | lia].
-Qed.
-
 Lemma zmem_wbuf : forall segs ms m (b l buf cnt : word),
   mem_grows (zmem m b l) (ms_mem ms) ->
   bv_unsigned b + bv_unsigned l <= 2 ^ 64 ->
@@ -490,37 +374,5 @@ Ltac store_ok_peel :=
     | eapply store_ok_mono; [apply apply_zeros_grows|]
     | eapply store_ok_mono; [apply apply_writes_grows|] ].
 
-Ltac store_ok_base :=
-  first
-    [ eapply store_ok_wrap_window_valid;
-      [ eassumption | eassumption
-      | unfold stack_window_reach, stack_max_size; u_norm; lia
-      | u_norm; lia ]
-    | eapply store_ok_zeros_hit;
-      [ discriminate | u_norm; lia | intros; u_norm; lia ]
-    | apply store_ok_zmem; u_norm; lia ].
-
-Ltac solve_store_ok :=
-  store_ok_peel;
-  first [ store_ok_base
-        | eapply store_ok_mono; [apply zmem_grows|];
-          store_ok_peel; store_ok_base ].
-
 Create HintDb store_ok_db.
 
-Ltac store_ok_grows := solve [ eauto with store_ok_db ].
-
-Ltac solve_store_ok_inv :=
-  first [ solve_store_ok
-        | store_ok_peel;
-          eapply store_ok_mono; [ store_ok_grows | ]; solve_store_ok ].
-
-Ltac solve_mem_grows :=
-  repeat first
-    [ solve [ eauto with store_ok_db ]
-    | apply mem_grows_refl
-    | eapply mem_grows_trans; [ | apply wbytes_grows ]
-    | eapply mem_grows_trans; [ | apply zmem_grows ]
-    | eapply mem_grows_trans; [ | apply write_to_mem_grows ]
-    | eapply mem_grows_trans; [ | apply apply_zeros_grows ]
-    | eapply mem_grows_trans; [ | apply apply_writes_grows ] ].

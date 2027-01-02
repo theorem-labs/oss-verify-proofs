@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the main phase's stack floor ALO is one page above the 0x5D0000-byte stack span the start guarantees mapped below sp (the model's zero-filled window), not 8 MiB below it. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool Permutation.
@@ -12,7 +13,7 @@ From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Lib Require Import Tac Image ZBri
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Common Require Import DrvAgree Keeps FmtFp F_fmt_fp_lib Printf_fmts.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Spec Require Import Prelim STree Monad Stdio Driver Adapter AsanCtrl AsanEmbed HarnessP ProgA AsanProgDeps.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.LibA Require Import ExecF ITreeA SysStepF Shadow.
-From OSSVerify.Proofs.simdjson.fuzz_parser.lib.BothW Require Import BImg ABase RtCells AProto AMalloc_iface AU_kit AU_iface AHarnessU_iface F_syscalls StdioFiles Stdio_kit Stdio_iface F_printf_iface MonadF AExit F_module_dtor_pre ADriver_iface AD_kit AU_fuzz_kit AAtexit_iface AIos_iface AExitU2.
+From OSSVerify.Proofs.simdjson.fuzz_parser.lib Require Import BothW.BImg BothW.ABase BothW.RtCells BothW.AProto BothW.AMalloc_iface BothW.AU_kit BothW.AU_iface BothW.AHarnessU_iface BothW.F_syscalls BothW.StdioFiles BothW.Stdio_kit BothW.Stdio_iface BothW.F_printf_iface BothW.MonadF BothW.AExit BothW.F_module_dtor_pre BothW.ADriver_iface BothW.AD_kit BothW.AU_fuzz_kit BothW.AAtexit_iface AsanW.AIos_iface BothW.AExitU2.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.LibA Require Import StepF.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Common Require Import RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

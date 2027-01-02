@@ -1,15 +1,20 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* reloc14 *)
+(* Modified by Theorem Labs, 2026-12: its Require lines and full module paths that named this library's files that are
+   the ASan library's (asan_agrees_alloc_forced_only) word for word now name the ASan library's file of the same path; a
+   Require sentence that named both kinds is split in two. Addresses of this build written as names of its symbol
+   module, Symbols.AsanUbsan. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment is removed. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import Tac ITree Nodes Decode.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Spec Require Import Prelim Monad Stdio.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac ITree Nodes Decode.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim Monad Stdio.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import BImg F_syscalls MonadF.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.LibA Require Import ExecF.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import ExecF.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Symbols.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
@@ -21,19 +26,20 @@ Section CANSEC1. Context {rc : runConstT}.
 Definition GLOBALS_TOP : Z := 0x5f7000.
 
 Definition file_cells (flags : word) (wend wpos wbase writefn buf bufsize fd : Z) (mode : word) (lbf : Z) (tail : list byte) : list cell :=
-  [C4 flags; C4 z64; C8 z64; C8 z64; C8 (Z_to_bv 64 0x8e7b8);
+  [C4 flags; C4 z64; C8 z64; C8 z64; C8 (Z_to_bv 64 Symbols.AsanUbsan.s___stdio_close);
    C8 (Z_to_bv 64 wend); C8 (Z_to_bv 64 wpos); C8 z64; C8 (Z_to_bv 64 wbase); C8 z64;
-   C8 (Z_to_bv 64 writefn); C8 (Z_to_bv 64 0x8e8fc); C8 (Z_to_bv 64 buf); C8 (Z_to_bv 64 bufsize);
+   C8 (Z_to_bv 64 writefn); C8 (Z_to_bv 64 Symbols.AsanUbsan.s___stdio_seek); C8 (Z_to_bv 64 buf); C8 (Z_to_bv 64
+     bufsize);
    C8 z64; C8 z64; C4 (Z_to_bv 64 fd); C4 z64; C8 z64; C4 mode; C4 (Z_to_bv 64 0xffffffff); C4 (Z_to_bv 64 lbf); C4 z64;
    CB 80 tail].
 
 End CANSEC1.
-Notation RSTDOUT := 0x9df78%Z (only parsing).
+Notation RSTDOUT := Symbols.AsanUbsan.s___stdout_FILE (only parsing).
 Notation RSTDOUT_BUF := 0x5f51a0%Z (only parsing).
-Notation RSTDERR := 0x9de88%Z (only parsing).
+Notation RSTDERR := Symbols.AsanUbsan.s___stderr_FILE (only parsing).
 Notation RSTDERR_BUF := 0x5f5198%Z (only parsing).
-Notation F_STDOUT_WRITE := 0x8f308%Z (only parsing).
-Notation F_STDIO_WRITE := 0x8e904%Z (only parsing).
+Notation F_STDOUT_WRITE := Symbols.AsanUbsan.s___stdout_write (only parsing).
+Notation F_STDIO_WRITE := Symbols.AsanUbsan.s___stdio_write (only parsing).
 
 Section CANSEC2. Context {rc : runConstT}.
 Definition stdout_file (m : word -> option byte) (so : stdout_st) : Prop :=
@@ -67,7 +73,8 @@ Section StdioExitStatement.
     fun _ s' ms' => exists t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 so' m',
       ms' = MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
                F (ret_pc ra) fc None m' (seg_rom bsegs)
-      /\ munch [(bv_unsigned sp - 160, bv_unsigned sp); (RSTDOUT, 0x9e060); (RSTDOUT_BUF, 0x5f55a0)]%Z m m'
+      /\ munch [(bv_unsigned sp - 160, bv_unsigned sp); (RSTDOUT, Symbols.AsanUbsan.s___stdout_used); (RSTDOUT_BUF,
+        0x5f55a0)]%Z m m'
       /\ wmono bsegs m m' /\ mem_inv bsegs m'
       /\ stk bsegs m' lo (bv_unsigned sp)
       /\ s' = set_so so' s
@@ -80,11 +87,11 @@ Section StdioExitStatement.
            (F : bvmap 5 word) (fc : bv 32) (m : word -> option byte) (lo : Z) (s : St) (guard : word)
            (cdt thr sec : byte) (tm1 : word),
       stk bsegs m lo (bv_unsigned sp) ->
-      rw_cells bsegs m 0x5f4d20 [C1 cdt; C1 thr; C1 sec; C1 (Z_to_bv 8 0); C4 tm1] ->
+      rw_cells bsegs m Symbols.AsanUbsan.s___libc [C1 cdt; C1 thr; C1 sec; C1 (Z_to_bv 8 0); C4 tm1] ->
       rw_cells bsegs m 0x5f5188 [C8 z64] ->
-      rw_cells bsegs m 0x9e150 [C8 z64] ->
-      rw_cells bsegs m 0x9e060 [C8 (Z_to_bv 64 RSTDOUT)] ->
-      rw_cells bsegs m 0x9df70 [C8 (Z_to_bv 64 RSTDERR)] ->
+      rw_cells bsegs m Symbols.AsanUbsan.s___stdin_used [C8 z64] ->
+      rw_cells bsegs m Symbols.AsanUbsan.s___stdout_used [C8 (Z_to_bv 64 RSTDOUT)] ->
+      rw_cells bsegs m Symbols.AsanUbsan.s___stderr_used [C8 (Z_to_bv 64 RSTDERR)] ->
       stdout_file m (get_so s) -> stderr_file m ->
       rw_cells bsegs m got_ssp [C8 (Z_to_bv 64 ssp_guard)] -> rw_cells bsegs m ssp_guard [C8 guard] ->
       mem_inv bsegs m ->
@@ -95,6 +102,6 @@ Section StdioExitStatement.
       implAM RNG (stdout_exit_flush get_so set_so) s
             (stdio_exit_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc lo guard m s)
             (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-                F (Z_to_bv 64 0x8eee4) fc None m (seg_rom bsegs)).
+                F (Z_to_bv 64 Symbols.AsanUbsan.s___stdio_exit) fc None m (seg_rom bsegs)).
 End StdioExitStatement.
 End CANSEC2.

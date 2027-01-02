@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the argument facts read the launch's argument layout, the slack after each argument string is 8 bytes, and the stack-depth margin fits the 6144512-byte mapped stack. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -683,5 +685,5 @@ Ltac ranges_outside :=
          NEED_LOCKS, OFL_HEAD, STDERR_BUFP, STDOUT_BUF in *;
   unfold FPRINTF_ICPT_STACK, FWRITE_ICPT_STACK, VPRINTF_ICPT_STACK, OPEN_STACK, CLOSE_STACK, READ_ICPT_STACK in *;
   cbn [In Z.add app] in ro_in; cbn [outside];
-  repeat (destruct ro_in as [ro_e|ro_in]; [injection ro_e as <- <-; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try exact I; lia|]); destruct ro_in.
+  repeat (destruct ro_in as [ro_e|ro_in]; [injection ro_e as <- <-; OSSVerify.Common.Lib.AndN.rsplit; try exact I; lia|]); destruct ro_in.
 

@@ -1,4 +1,4 @@
-(* copied from proofs/cgif/cgif_file_fuzzer/lib/DMspec.v (c-asan, frozen), module paths changed only. *)
+(* copied from proofs/cgif/cgif_file_fuzzer/lib/DMspec.v (a Theorem Labs lane, frozen), module paths changed only. *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* The contract of Quarantine::Drain (0x32f58) with the REAL MergeBatches, for the shared (reply / preset)
@@ -7,26 +7,27 @@
    What changes from the released form:
    - the allocator relation is a parameter [ARX inst] over the instance at [inst] (cgif: inst = TFIB_INST /\ AR),
      and a0 is [inst + o_quar] (inst + 0x2d8), the instance atom as the generic Deallocate passes it
-     (DeallocG.v; DEALLOCG-FILES.md, the drain field);
+     (DeallocG.v; a working note, not in this delivery, the drain field);
    - the owned set of the frame clause is a parameter [AOX] (cgif: aowned B);
    - the model tree is a parameter [dbody] (run as [dbody X X], as the released [drain_body X X]); the shared
      instance's tree is [drain_body_cf] below, the drain sub-tree of free_cf: maybe_drain_cf's branch after the
      thread-cache test ([maybe_drain_cf_drain]);
    - the class-24 batch bound is a parameter [L24], with the premise that the number of batch objects of the
      quarantine is at most [L24] (all_batches = thread list ++ global list, YG01.v:153; the shared instance takes
-     L24 := L24MAX_cf, h-mani-a8's YGcfBatch.v). No fixed window;
+     L24 := L24MAX_cf, a Theorem Labs lane's YGcfBatch.v). No fixed window;
    - cgif's byte bounds [qloose X] (thread bytes <= 2^29, false on the shared instance) become a parameter
      [QB : astate -> Prop] on the entry state (cgif: qloose; preset / reply: their cf bounds). The proof reads the
      byte bound it uses through ARX (DMiface.qview).
-   The post is acall_post (YG0d.v:234-242) with ARX for AR and AOX for aowned B, field for field.
-   The model is h-mani-a8's YG00cf.v (the shared tree; read-only mirror in this lib).
-   Non-vacuity of the merge arm: witnessed for the model by h-w6-2's dm_merge_witness_cf (h-mani-a8 branch, YGcfDmWit.v: Wf_cf state with 16384 < |all_batches| <= L24MAX_cf, the recycle test and merge_split_cf's merge test true); the machine part rests on ARcf being realisable at such a model state, not proved.
+   The post is acall_post (YG0d.v:248-256) with ARX for AR and AOX for aowned B, field for field.
+   The model is a Theorem Labs lane's YG00cf.v (the shared tree; read-only mirror in this lib).
+   Non-vacuity of the merge arm: witnessed for the model by a Theorem Labs lane's dm_merge_witness_cf (a Theorem Labs lane branch, YGcfDmWit.v: Wf_cf state with 16384 < |all_batches| <= L24MAX_cf, the recycle test and merge_split_cf's merge test true); the machine part rests on ARcf being realisable at such a model state, not proved.
    The file is image-free: the binary's segments and Drain's entry pc are the fields of ImgBase.AImg and
    ImgBaseDG.DImg ([Context {IM : AImg} {DI : DImg}]; cgif_file's instances AGif2cgif.AImg_cgif and
    DGif0cgif.DImg_cgif); transfer_g and DSTACK are ImgBaseDG's copies of YFeu's.  The contract is [drain_spec_cf]
    (released name tfib_drain_spec_cf; DGif0cgif keeps the old name as an abbreviation). *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/Reusable/DMspec.v, derived mechanically (bkit derive_b.py): its Require lines name the lib/B copies; nothing else differs. The comments are the A file's. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -105,7 +106,7 @@ spZ regs mod 16 = 0 /\ ly_stk_lo ly + YFeuC.DSTACK <= spZ regs /\ spZ regs <= ly
 getr regs 3 = w64 (as_gp B) /\ getr regs 4 = w64 (as_tp B) /\
 getr regs 10 = w64 (inst + o_quar) /\ getr regs 11 = w64 (ly_T ly + t_qc) /\ getr regs 12 = w64 (ly_T ly + t_cache).
 
-(* acall_post (YG0d.v:234-242) with ARX inst for AR and AOX for aowned B: the frame on the view only, as the released
+(* acall_post (YG0d.v:248-256) with ARX inst for AR and AOX for aowned B: the frame on the view only, as the released
    post states it.  The same frame on the raw memory is DIfaceR.acall_raw_x (the DIfaceR contracts add it). *)
 Definition acall_post_x (inst stk : Z) (ly : alayout) (S : astate) (W : world im_segs) (regs : bvmap 5 word)
 (mem : word -> option byte) (md : Model) (E : Z -> Prop)

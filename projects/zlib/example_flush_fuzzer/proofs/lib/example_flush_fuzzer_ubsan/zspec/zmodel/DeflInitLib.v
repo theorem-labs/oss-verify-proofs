@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma init_u64_range, which no proof uses, is taken out, and so is what is
+   left of the sections Proj and Blks. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import Prog ZIface DeflateState Trees DeflateLz Deflate
   TreeModel AdlerModel FillWinModel RefDeflateRel.
@@ -55,42 +57,6 @@ Definition LM (s : deflate_state) : deflate_state :=
   let s := set_match_available s 0 in
   set_ins_h s 0.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-Section Proj.
-  Variables (g0 : Z -> Z) (b0 : blk) (cs : cstrm) (wrap wbits memLevel : Z).
-  Let s1 := s_setup g0 b0 cs wrap wbits memLevel.
-
-End Proj.
-
-Section Blks.
-  Variables (s1 : deflate_state) (rw rp rh rb : option (blk * (Z -> Z))) (memLevel : Z).
-  Let s5 := s_pb (s_lbs (s_hd (s_prv (s_win s1 rw) rp) rh) memLevel) rb.
-
-
-
-
-
-
-
-
-
-
-
-End Blks.
-
 Ltac vals_nf :=
   lazy -[Z.pow Z.sub Z.add Z.mul Z.div Z.shiftl Z.opp Z.eqb Z.ltb Z.leb init_u8 init_u16 init_u32 init_u64 swrap32 swrap64 wrap8 wrap16
          cfg_lazy cfg_good cfg_nice cfg_chain arr_u16_of arr_s32_of arr_u8_of blk_bytes blk_ush arr_fill arr_set arr_make arr_len arr_get
@@ -119,10 +85,6 @@ Proof. intros g b i. unfold init_u16. pose proof (wrap8_range (g (b + 2 * i))). 
 
 Lemma init_u32_range : forall g b i, 0 <= init_u32 g b i < 2 ^ 32.
 Proof. intros g b i. unfold init_u32. pose proof (init_u16_range g b (2 * i)). pose proof (init_u16_range g b (2 * i + 1)). lia. Qed.
-
-Lemma init_u64_range : forall g b i, 0 <= init_u64 g b i < 2 ^ 64.
-Proof. intros g b i. unfold init_u64. pose proof (init_u32_range g b (2 * i)). pose proof (init_u32_range g b (2 * i + 1)). lia. Qed.
-
 
 Section V.
   Variables (g0 gw gp gh gb : Z -> Z).

@@ -13,8 +13,8 @@
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* reac_declared_vlan_split on fuzz_segconf image A (0x89b8c = BASE + AF_reac_declared_vlan_split): the walk against
    reac_declared_vlan_split_contract (lib/A/Prog/reac_declared_vlan_split_c.v), at SegInstA's image-A numbers.
-   proves function reac_declared_vlan_split (reuse search: origin/main, origin/ossv/recipes, origin/ossv/candidates,
-   origin/release/pau-projects-recipes and the working-branch lemma and live-head indexes /
+   proves function reac_declared_vlan_split (reuse search: origin/main,
+   working branches and the working-branch lemma and live-head indexes /
    the stream's proof index reac_declared_vlan_split): none released; written new in the form
    of plugin-hostd/fuzz_command's lib/A/Prog walks.
 

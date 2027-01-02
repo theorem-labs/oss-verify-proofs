@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 # Copyright 2026 Theorem Labs, PBC
 # SPDX-License-Identifier: Apache-2.0
-"""Name every change this pull request makes to what this repository ASSERTS, and refuse it unless
-a code owner has approved that head.
+"""Name every change this pull request makes to what this repository asserts. For a watched
+change, require an effective approval of this head from a user named in CODEOWNERS, or from any
+reviewer when CODEOWNERS names a team anywhere in the file.
 
     statement_freeze.py --base SHA --head SHA [--approvals FILE] [--owners FILE]
     statement_freeze.py --self-test
@@ -13,28 +14,25 @@ WHAT IT WATCHES, and what it deliberately does not.
     watched   index/statements.tsv            the kind, builds, reading, exits and status of a row
     NOT       any proof body, anywhere        the kernel is the reviewer for a proof
 
-That last line is a ruling, not a preference: "It is correct that the proof body needs no Human
-Reviewer" -- the owner of this work, 2026-11-07, answering the question directly. (The reference
-for it is an internal one, and this repository's own lint refuses an internal tracker link in a
-published file, so it is not written here; the maintainers have it.) If this check ever fires on
-a proof file, that is a defect in this file, not caution. The self-test holds it to that with
-fixtures that change a proof and must pass.
+That last line is an answer, not a preference: "It is correct that the proof body needs no Human
+Reviewer" -- the owner of this work, 2026-11-07, answering the question directly (in Dispatch,
+OSSV-286/comment/c7500b0c-e76c-4cb0-bf86-9dea75718d29). If this check ever fires on a proof file,
+that is a defect in this file, not caution. The self-test holds it to that with fixtures that
+change a proof and must pass.
 
-WHAT THIS ADDS OVER CODEOWNERS, stated without inflation. CODEOWNERS already requires a code
-owner's approval on these paths, and the ruleset already enforces it. **This check is not a second
-lock on that door.** What it adds is that the change is NAMED: `index/statements.tsv` has twenty
-thousand rows and a diff of it is unreadable, so an approver cannot see from the diff that one row
-went from `open` to `proved`, or that a statement's `reading` moved from `budget` to `may-fail`.
-This prints one line per changed assertion, old value and new value, by statement id, in a log
-that is part of the merge record -- so the change is visible, named and kept, rather than only
-blocked. It also leaves that record on a merge a CODEOWNERS gate never sees: a ruleset bypass is
-per ruleset, so the Apps in `bypass_actors` merge without a code owner, and this job still runs
-and still writes down what moved.
+This check does not match changed paths against CODEOWNERS or read team membership. GitHub's
+code-owner rule holds a changed path only where CODEOWNERS gives that path an owner, and only there
+checks that a reviewer is a member of an owner team.
+
+The check prints one line per changed assertion, with the statement id, column, old value and
+new value. That makes a change visible in the log even when a ruleset bypass lets an App merge
+without this check blocking it.
 
 EXITS
 
-    0   nothing watched changed, or a code owner approved this head
-    1   something watched changed and no code owner has approved this head
+    0   nothing watched changed, report-only mode, or an effective approval of this head by a
+        named user or, if CODEOWNERS names any team, by any reviewer
+    1   something watched changed and no qualifying reviewer approved this head
     2   the check could not finish (a git call failed, a table it cannot parse, a bad argument)
 """
 
@@ -180,11 +178,14 @@ def watched_changes(base, head, read=blob, changed=None):
 
 
 def owners_of(codeowners):
-    """Every owner named anywhere in CODEOWNERS, lower-cased, without the `@`.
+    """Every owner named anywhere in CODEOWNERS, lower-cased, without the `@`. A team is an owner
+    word written `@org/team` (teams_in), not any word that holds `/`; every other owner is a login,
+    and an e-mail owner is a login that no review matches.
 
-    Deliberately not per-pattern: this check does not re-implement CODEOWNERS matching, which
-    GitHub already does and already enforces. It asks the weaker, honest question -- did one of
-    the people this repository calls owners approve this head -- and says so in those words."""
+    Deliberately not per-pattern: this check reads every owner named anywhere, not the owners of
+    the changed paths. If a team is named, any reviewer counts; this check does not read team
+    membership. GitHub's code-owner rule applies only to the changed paths that CODEOWNERS gives an
+    owner."""
     out = set()
     for line in (codeowners or "").split("\n"):
         line = line.split("#", 1)[0]
@@ -193,14 +194,30 @@ def owners_of(codeowners):
     return out
 
 
-# The review states that replace an owner's previous verdict. COMMENTED and PENDING do not:
+def teams_in(codeowners):
+    """The teams CODEOWNERS names, sorted, lower-cased, without the `@`. A team is an owner word
+    written `@org/team`. A word that holds `/` and does not start with `@`, such as a second pattern
+    on a line, names no team."""
+    out = set()
+    for line in (codeowners or "").split("\n"):
+        line = line.split("#", 1)[0]
+        for token in line.split()[1:]:
+            if token.startswith("@") and "/" in token:
+                out.add(token[1:].lower())
+    return sorted(out)
+
+
+# The review states that replace a reviewer's previous verdict. COMMENTED and PENDING do not:
 # a comment on an approved pull request withdraws nothing. Anything else this check has not seen
 # is treated as replacing the verdict, so an unknown state can only ever LOSE an approval.
 DECIDING = ("APPROVED", "CHANGES_REQUESTED", "DISMISSED")
 
 
-def approved_by(approvals, head, owners):
-    """The owners whose EFFECTIVE review of exactly this head is APPROVED.
+def approved_by(approvals, head, owners, teams):
+    """The reviewers whose EFFECTIVE review of exactly this head is APPROVED and who count: a login
+    that `owners` names, or, where `teams` (teams_in) names a team, any reviewer. This check does
+    not read team membership; GitHub's code-owner rule checks it only for the changed paths that
+    CODEOWNERS gives an owner. A review with no login never counts.
 
     Effective, not "any review ever": an audit submitted APPROVED and then CHANGES_REQUESTED from
     the same owner and this check still said "approved at this head". A gate that honours a
@@ -213,7 +230,7 @@ def approved_by(approvals, head, owners):
     verdict = {}
     for review in approvals or []:
         login = ((review.get("user") or {}).get("login") or "").lower()
-        if login not in owners or review.get("commit_id") != head:
+        if not login or not (teams or login in owners) or review.get("commit_id") != head:
             continue
         state = review.get("state")
         if state in ("COMMENTED", "PENDING"):
@@ -243,9 +260,10 @@ FIXTURES = (
     ("a comment in a Statements.v changed, which is part of what it asserts",
      {"projects/p/h/Statements.v": "(* holds for the plain build *)\nTheorem t : 1 = 1.\n"},
      {"projects/p/h/Statements.v": "(* holds for every build *)\nTheorem t : 1 = 1.\n"}, True),
-    # The ones that MUST NOT fire. A check that fires on a proof body re-imposes a human gate the
-    # owner of this repository ruled unnecessary, so each of these is as load-bearing as the five
-    # above.
+    # The ones that MUST NOT fire. A check that fires on a proof body re-imposes a human gate that
+    # the owner of this repository answered is not needed (in Dispatch,
+    # OSSV-286/comment/c7500b0c-e76c-4cb0-bf86-9dea75718d29), so each of these is as load-bearing
+    # as the five above.
     ("a proof body changed", {"projects/p/h/proofs/lib/A/Pf.v": "Proof. lia. Qed.\n"},
      {"projects/p/h/proofs/lib/A/Pf.v": "Proof. now lia. Qed.\n"}, False),
     ("a Statements.v inside a proofs/ tree changed, which is a proof file",
@@ -303,8 +321,7 @@ def main(argv):
     parser.add_argument("--owners", help="a CODEOWNERS file", default=".github/CODEOWNERS")
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--report-only", action="store_true",
-                        help="name what changed and exit 0 whatever it is (a merge group, where "
-                             "the approval already happened on the pull request)")
+                        help="name what changed and exit 0 without reading approvals")
     args = parser.parse_args(argv)
 
     self_test()
@@ -331,20 +348,31 @@ def main(argv):
           % (rows, len(texts), len(statements) + len(texts)))
 
     if args.report_only:
-        print("STATEMENT FREEZE: reporting only; the approval was given on the pull request.")
+        print("STATEMENT FREEZE: reporting only; approvals were not read.")
         return 0
 
-    owners = owners_of(read_file(args.owners))
+    codeowners = read_file(args.owners)
+    owners = owners_of(codeowners)
+    teams = teams_in(codeowners)
     if not owners:
         die("%s names no owner, so this check cannot tell whether an owner approved. A repository "
             "that asserts theorems without a CODEOWNERS file is the thing this check is for."
             % args.owners)
     approvals = json.loads(read_file(args.approvals)) if args.approvals else []
-    who = approved_by(approvals, args.head, owners)
+    approving = approved_by(approvals, args.head, owners, teams)
+    who = [login for login in approving if login in owners]
     if who:
-        print("STATEMENT FREEZE: approved at this head by %s, who is a code owner." % ", ".join(who))
+        print("STATEMENT FREEZE: approved at this head by %s, named in CODEOWNERS." % ", ".join(who))
+    others = [login for login in approving if login not in owners]
+    if others:
+        print("STATEMENT FREEZE: approved at this head by %s; %s names team(s) (%s), so any reviewer "
+              "counts. This check does not read team membership, and GitHub's code-owner rule "
+              "does not verify it for unowned changed paths."
+              % (", ".join(others), args.owners,
+                 ", ".join("@" + team for team in teams)))
+    if approving:
         return 0
-    raise Stop(1, "this change alters what this repository asserts, and no code owner has an "
+    raise Stop(1, "this change alters what this repository asserts, and no qualifying reviewer has an effective "
                   "APPROVED review of this exact head (%s). Owners named in %s: %s. An approval of "
                   "an earlier head does not count: the ruleset dismisses it on a push, and it was "
                   "an approval of different statements."

@@ -307,7 +307,7 @@ def main():
                 for nm, sps in def_spans(ot).items():
                     if any(any(x in ('depot_pick', 'depot_has_trace') for x, _ in ot[a_:b_ + 1]) for a_, b_ in sps):
                         sw.add(nm)
-    print('file\thunk\tclass\tgrant (4f87de75d67)\tknock (88154566652a)\tresidue\tcgif c8557374ad2e lineage')
+    print('file\thunk\tclass\tgrant (internal)\tknock (internal)\tresidue\tcgif internal lineage')
     counts, rows_other = {}, []
     for f in files:
         gt = open(os.path.join(gl, f)).read()

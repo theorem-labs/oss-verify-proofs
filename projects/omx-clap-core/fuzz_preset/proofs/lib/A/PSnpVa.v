@@ -1,6 +1,6 @@
-(* Modified by Theorem Labs, 2026-10: port-fm's FMsnprintfVa.v (itself
+(* Modified by Theorem Labs, 2026-10: a Theorem Labs lane's FMsnprintfVa.v (itself
    taken by path) for fuzz_preset's snprintf chain over ARx (route (a),
-   c-omx-hpreset 10:51Z): module paths fuzz_manifest -> fuzz_preset, FMsnprintfShared -> PSnpShared; the unused
+   a Theorem Labs lane 10:51Z): module paths fuzz_manifest -> fuzz_preset, FMsnprintfShared -> PSnpShared; the unused
    FMupoison and FMsnprintfPf imports dropped. No statement changes: no allocator invariant, no U, no address. In lib/A
    because 0x60 / 0x38 / 40 are ___interceptor_snprintf's frame geometry, re-measured at preset A (capstone, this
    lane's script): 0x46578 `addi sp, sp, -0x60`, 0x4659c `sd a3, 0x38(sp)` .. a7 at 0x58, so the va area starts at the

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3; internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 From OSSVerify.Proofs.boost_beast.http_request.lib.Common Require KReplay.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -123,12 +124,12 @@ Scheme kc__5 := Elimination for Corelib.Init.Specif.sumbool Sort Prop.
   Proof.
     (* LPS revision repair (#38 / 75d69e00).  The recorded KReplay body of [amodelx_after_refill]
        was typed against the pre-#38 flat [akernel]; at #38
-       [akernel mo := akernel_pre mo /\ akernel_resx mo] (AllocRepX.v:275), so the body's final
+       [akernel mo := akernel_pre mo /\ akernel_resx mo] (AllocRepX.v:304), so the body's final
        [conj] lands where [akernel_resx] now sits.  Kernel, from the retained TAIL of the owning
        action (the [In environment] block is what dune's cut removed):
          "... region_free (vm_noaccess (m_vmmaps mo')) a n = true"
          while it is expected to have type "akernel s2 mo'".
-       a farm round at source,
+       a build-cluster round at source,
        Bo :127 / As :123, characters 85976-85980.
        Re-authored as explicit text from the plain-text donor
        openssl/echconfiglist_parser As/AG_Refill3.v:118-271 (274 lines, ZERO blobs, name-for-name
@@ -269,7 +270,7 @@ Scheme kc__5 := Elimination for Corelib.Init.Specif.sumbool Sort Prop.
       unfold akernel. split.
       2:{ (* #38: [akernel] is the PAIR [akernel_pre /\ akernel_resx]; the donor's flat chain
              builds only the first half.  [akernel_resx] is a predicate of [vm_reserved h] ALONE,
-             and [VMR : vm_reserved h' = vm_reserved h] is this Section's own hypothesis (:83/:79),
+             and [VMR : vm_reserved h' = vm_reserved h] is this Section's own hypothesis (:81/:81),
              so a refill carries it whole with the SAME witness.  [akernel_resx] is unfolded
              explicitly because it is a constant that would otherwise hide the [m_vmmaps mo']
              the rewrite needs, and [cbv beta zeta] removes the [let] its body carries. *)
@@ -277,7 +278,7 @@ Scheme kc__5 := Elimination for Corelib.Init.Specif.sumbool Sort Prop.
           (* #38: [akernel_resx] gained a conjunct over [vm_maps h] as well as
              [vm_reserved h] (As/AllocRepX.v), so the comment above is now one
              word short - but a REFILL changes neither, and this Section states
-             both: [VMR] (:79) and [VMM : vm_maps h' = vm_maps h] (:78).  Adding
+             both: [VMR] (:81) and [VMM : vm_maps h' = vm_maps h] (:80).  Adding
              [VMM] to the rewrite carries the whole conjunction with the SAME
              witness, which is why a refill costs one token here where a large
              allocation (AG_MallocLarge3) costs a branch: that one CONSES onto

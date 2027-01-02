@@ -1,0 +1,135 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to the binaries of zlib/example_small_fuzzer. *)
+
+
+From Stdlib Require Import ZArith List Classical_Prop.
+From LinuxProcessSemantics.LinuxProcessSem Require Import
+  BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
+From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence MustExit HaltsAllowed.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+
+
+Lemma refusal_decided_classic : forall cfg i m, refusal_decided cfg i m.
+Proof.
+  intros cfg i m _.
+  destruct (classic (exists eff' m' evs',
+                       syscall_spec i m (Ok eff' m' evs') /\ refusal_b i m (eff_ret eff') = false))
+    as [Hex | Hno].
+  - left. exact Hex.
+  - right. intros eff' m' evs' Hspec.
+    destruct (refusal_b i m (eff_ret eff')) eqn:E; [reflexivity |].
+    exfalso. apply Hno. exists eff', m', evs'. split; [exact Hspec | exact E].
+Qed.
+
+Lemma decided_from_classic : forall cfg segs c, decided_from cfg segs c.
+Proof. intros cfg segs c tr c' x8 _ _. apply refusal_decided_classic. Qed.
+
+Lemma run_decided_classic : forall cfg img lim en inp, run_decided cfg img lim en inp.
+Proof.
+  intros cfg [segs pc ph] lim [sp brk0 mbase rnd] inp. cbn [run_decided].
+  apply decided_from_classic.
+Qed.
+
+
+Theorem must_exit_in_at_cfg_of_must_exit_in_at_classic : forall cfg segs S c,
+  must_exit_in_at segs S c -> must_exit_in_at_cfg cfg segs S c.
+Proof.
+  intros cfg segs S c H.
+  exact (must_exit_in_at_cfg_of_must_exit_in_at cfg segs S c (decided_from_classic cfg segs c) H).
+Qed.
+
+Theorem must_exit_in_scfg_of_must_exit_in_classic : forall cfg S img lim en inp,
+  must_exit_in S img lim en inp -> must_exit_in_scfg cfg S img lim en inp.
+Proof.
+  intros cfg S img lim en inp H.
+  exact (must_exit_in_scfg_of_must_exit_in cfg S img lim en inp
+           (run_decided_classic cfg img lim en inp) H).
+Qed.
+
+
+Lemma sstep_cfg_progress_classic : forall segs cfg ms model evs st,
+  sstep segs (mkCfg ms model) evs st ->
+  exists evs' st', sstep_cfg segs cfg (mkCfg ms model) evs' st'.
+Proof.
+  intros segs cfg ms model evs st H.
+  apply (sstep_cfg_progress segs cfg ms model evs st); [| exact H].
+  intros x8 _. apply refusal_decided_classic.
+Qed.
+
+
+Lemma nonspurious_outcome_exists : forall cfg i m eff m' evs,
+  syscall_spec i m (Ok eff m' evs) ->
+  exists eff2 m2 evs2, syscall_spec i m (Ok eff2 m2 evs2) /\ ~ spurious_refusal_cfg cfg i m eff2.
+Proof.
+  intros cfg i m eff m' evs Hs.
+  destruct (classic (exists eff' m2 evs2,
+                       syscall_spec i m (Ok eff' m2 evs2) /\ refusal_b i m (eff_ret eff') = false))
+    as [(eff' & m2 & evs2 & Hs2 & Hnr) | Hno].
+  - exists eff', m2, evs2. split; [exact Hs2 | apply spurious_refusal_not_refusal; exact Hnr].
+  - exists eff, m', evs. split; [exact Hs |]. intros (_ & _ & Hex). exact (Hno Hex).
+Qed.
+
+
+Lemma refusal_not_spurious_forced : forall cfg i m eff,
+  injected_family_off cfg i = true ->
+  refusal_b i m (eff_ret eff) = true ->
+  ~ spurious_refusal_cfg cfg i m eff ->
+  forall eff' m' evs', syscall_spec i m (Ok eff' m' evs') -> refusal_b i m (eff_ret eff') = true.
+Proof.
+  intros cfg i m eff Hoff Hr Hns eff' m' evs' Hs.
+  destruct (refusal_b i m (eff_ret eff')) eqn:E; [reflexivity |].
+  exfalso. apply Hns. split; [exact Hoff |]. split; [exact Hr |]. exists eff', m', evs'. split; assumption.
+Qed.
+
+
+
+
+Definition halts_core (cfg : SpuriousCfg) (lim : Z) (S : list word) (img : Image) : Prop :=
+  forall en inp,
+    valid_entry img en inp ->
+    valid_input inp ->
+    must_exit_in_scfg cfg S img lim en inp.
+
+
+Lemma halts_core_of_must_exit_in : forall cfg lim S img,
+  (forall en inp, valid_entry img en inp -> valid_input inp -> must_exit_in S img lim en inp) ->
+  halts_core cfg lim S img.
+Proof.
+  intros cfg lim S img H en inp Hen Hv.
+  exact (must_exit_in_scfg_of_must_exit_in_classic cfg S img lim en inp (H en inp Hen Hv)).
+Qed.
+
+
+Lemma halts_core_of_halts_allowed_may_fail : forall cfg S img,
+  halts_allowed_T_scfg may_fail_cfg S img -> halts_core cfg source_alloc_limit S img.
+Proof.
+  intros cfg S img H. apply halts_core_of_must_exit_in.
+  intros en inp Hen Hv.
+  exact (proj1 (must_exit_in_scfg_may_fail S img source_alloc_limit en inp) (H en inp Hen Hv)).
+Qed.
+
+
+Lemma halts_core_mono : forall cfg1 cfg2 lim S img,
+  cfg_le cfg1 cfg2 -> halts_core cfg2 lim S img -> halts_core cfg1 lim S img.
+Proof.
+  intros cfg1 cfg2 lim S img Hle H en inp Hen Hv.
+  exact (must_exit_in_scfg_mono cfg1 cfg2 S img lim en inp Hle (run_decided_classic cfg1 img lim en inp)
+           (H en inp Hen Hv)).
+Qed.
+
+
+Lemma halts_allowed_T_scfg_budgets_of_core : forall cfg lim S img,
+  halts_core cfg lim S img -> halts_allowed_T_scfg_budgets cfg lim S img.
+Proof. intros cfg lim S img H en inp Hen Hv _. exact (H en inp Hen Hv). Qed.
+
+
+Lemma halts_allowed_T_scfg_of_core : forall cfg S img,
+  halts_core cfg source_alloc_limit S img -> halts_allowed_T_scfg cfg S img.
+Proof. intros cfg S img H en inp Hen Hv. exact (H en inp Hen Hv). Qed.
+
+
+Definition alloc_forced_cfg : SpuriousCfg := mkSpuriousCfg false true true true true true.
+
+Lemma alloc_forced_cfg_is_alloc_only : alloc_forced_cfg = alloc_only_cfg false.
+Proof. reflexivity. Qed.

@@ -25,7 +25,7 @@
    errno's cell is [errno_addr B, errno_addr B + 4) = [tp - 164, tp - 160) (errno_addr B = ms_tp B + ms_errno_off B);
    its value comes only from the frame's ff_tp / ff_errno_off (Tac_slot.sl_errno_val) inside proofs.
    New lemmas: the released-proof lookup of 2026-10-30 found no b1_fr_hb_errno / sl_fr_run_errno on main,
-   ossv/recipes, ossv/candidates, release/pau-projects-recipes or the live heads. *)
+   working branches or the live heads. *)
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.

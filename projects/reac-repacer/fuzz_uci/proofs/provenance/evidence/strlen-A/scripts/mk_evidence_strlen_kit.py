@@ -35,8 +35,8 @@ and this builder's own measurement of the targets jtcheck leaves unsettled (not 
 import ast, hashlib, importlib.util, os, re, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-KIT_ID, KIT_COMMIT = '4bbd3a74be89', '3c3e62ee278'
-DONOR = 'fuzz_identity, recipes 70952e1c8c9'
+KIT_ID, KIT_COMMIT = '4bbd3a74be89', 'internal'
+DONOR = 'fuzz_identity, recipes internal'
 FNS = ['__interceptor_trampoline_strlen', '___interceptor_strlen', 'strlen', '_ZN11__sanitizer15internal_strlenEPKc',
        '__interceptor_trampoline_memchr', '___interceptor_memchr', 'memchr', '_ZN11__sanitizer15internal_memchrEPKvim']
 ROOTS = ['___interceptor_strlen', '___interceptor_memchr']

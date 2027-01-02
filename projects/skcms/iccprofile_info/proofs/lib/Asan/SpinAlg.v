@@ -2,13 +2,14 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: for LPS 727298f3, srz_node asks the read-only-backing premise (RomBase.sys_rob), the mmap nodes take the decline test (place_declined_b), the munmap node covers its refused answers (munmap_errnos), and the runs are over run_segments. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.Proofs.skcms.iccprofile_info.lib.Asan Require Import SimInv ExitSim CatSim MmapSim ShapeAlg DivergeSim LazyFrame SymTac.
 Unset Lia Cache. Unset Nia Cache.  (* [comment removed for export] *) Import ListNotations.
-From OSSVerify.Proofs.skcms.iccprofile_info.lib.Asan Require Import RomBase RomWrite.
+From OSSVerify.Proofs.skcms.iccprofile_info.lib Require Import Info.RomBase Asan.RomWrite.
 Open Scope bv_scope.
 
 Section WithSegs.

@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/AllocG.v
-    (c-asan's milestone M1, the revision whose leaf gives
+    (a Theorem Labs lane's milestone M1, the revision whose leaf gives
    apath + gflag instead of ireturns), with its module paths changed and the cgif_file instantiation at the end
    dropped: libreac/fuzz_decode instantiates the Section at its own image in lib/A/DecodeCalloc.v, and the cgif
    image files (YB1v, YB1q, YF0l, YF0m) that only the dropped instantiation needed are not imported. Statement
@@ -26,7 +26,7 @@
    [rg_realloc_all] / [rg_realloc_null].  The segments carry consumer-chosen
    invariants [K1] (at Reallocate's call of Allocate), [K2] (at the call of the copy routine), [K3] (at
    Reallocate's call of Deallocate) and [Kn] (at asan_realloc's NULL-input call of Allocate): the registers and the
-   stack contents the next segment needs.  The table is frame/REALLOC-THIN-SEGMENTS.md.
+   stack contents the next segment needs.  The table is a working note, not in this delivery.
 
    Section variables: the shared order (segs B U mt ft ARX AOX rpre nmax lmax lpost fpre, then rU), then Allocate's and
    Deallocate's premises [rpreA] [rpreD], then the image constants (pcR pc0 inst oomb pcM as in ReallocG.v, and

@@ -2,7 +2,7 @@
 """yb1w_clause2_lockB.py [options] -- clause 2 of the AB1w / YB1w DIFFERENT-SYMBOL rule (the release reviewer's rule, 20:58Z) over EVERY named
 cell (`Definition tfib_A_<X> : Z := v.` / `tfib_E_<X>`) of one start-up function table, with a class, its readers and
 whether the donor already held it. Every input is an option: --table, --twin, --donor-table, --donor-twin and --repo
-are required; the others default to fuzz_lock's image B (commit ef9486db1b3, donor fuzz_grant B 4f87de75d677), so an
+are required; the others default to fuzz_lock's image B (donor fuzz_grant B), so an
 image-A unit runs it unchanged with its own --rev / --lib / --stmt / --module / --other-module:
 
   --table FILE         the table to classify (a file; e.g. `git show REV:<lib>/B/YB1w.v > FILE`)
@@ -64,7 +64,7 @@ ap.add_argument('--twin', required=True)
 ap.add_argument('--donor-table', required=True)
 ap.add_argument('--donor-twin', required=True)
 ap.add_argument('--repo', required=True)
-ap.add_argument('--rev', default='ef9486db1b3d242cf865bd4a3ef7c25fbc02c6dd')
+ap.add_argument('--rev', default='internal')
 ap.add_argument('--lib', default='proofs/reac-repacer/fuzz_lock/lib')
 ap.add_argument('--stmt', nargs='*', default=['projects/reac-repacer/fuzz_lock'])
 ap.add_argument('--module', default='B.YB1w')

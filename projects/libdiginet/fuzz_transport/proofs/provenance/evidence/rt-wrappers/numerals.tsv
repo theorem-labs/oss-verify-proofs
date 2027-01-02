@@ -1,4 +1,4 @@
-# rtreloc numeral record: donor libreac/fuzz_identity at c3777b3715d0 (twin 5b0cbe573036), target libdiginet/fuzz_transport image A (twin 86efc3a80314)
+# rtreloc numeral record: donor libreac/fuzz_identity (twin 5b0cbe573036), target libdiginet/fuzz_transport image A (twin 86efc3a80314)
 file	line	donor	target	reason
 A/Rt/StrcmpTbl.v	51	0x42194	0x42cec	address: __interceptor_trampoline_strcmp+0x0 -> __interceptor_trampoline_strcmp+0x0
 A/Rt/StrcmpTbl.v	51	0x42744	0x4329c	address: __sanitizer_weak_hook_strcmp+0x0 -> __sanitizer_weak_hook_strcmp+0x0

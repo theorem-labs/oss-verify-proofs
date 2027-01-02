@@ -1,295 +1,83 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: its Require lines and full module paths that named this library's files that are
+   the ASan library's (asan_agrees_alloc_forced_only) word for word now name the ASan library's file of the same path; a
+   Require sentence that named both kinds is split in two; mem_is_zero_spec proved from the shared walk
+   zshared/MizPShared.v; the lemmas no other file uses removed; the walk's image range given as arguments (MizPShared);
+   its .rodata data addresses written as the build's .rodata section start (Symbols.v) plus an offset; lia's entry
+   points first run ZArithSel's hypothesis selection (Local redefinitions after its Requires); tlia likewise; Proof
+   using lines that clear unused section variables on 2 section lemmas. Addresses of this build written as names of its
+   symbol module, Symbols.AsanUbsan; 2 duplicate tactics deleted (one copy of each is kept in
+   asan_agrees_alloc_forced_only/AsanW/ShadowTac.v and asan_agrees_alloc_forced_only/Lib/Step.v). *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and from
+   asan_agrees_alloc_forced_only's Lib/ZifyLit.v, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment is removed. *)
+(* Modified by Theorem Labs, 2026-12: its Require lines and full module paths that named this library's files that are
+   the ASan library's (asan_agrees_alloc_forced_only) word for word now name the ASan library's file of the same path; a
+   Require sentence that named both kinds is split in two; close_spec, open_spec, read_spec, sysret_spec proved from the
+   shared walk zshared/SysPShared.v; the lemmas no other file uses removed; the walk's image range given as arguments
+   (SysPShared); lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions after its Requires);
+   tlia likewise; Proof using lines that clear unused section variables on 12 section lemmas. Addresses of this build
+   written as names of its symbol module, Symbols.AsanUbsan; 17 definitions and lemmas that only the ck/ copies used
+   moved to ck/C8.v, and 3 that named them went. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_ubsan_agrees_alloc_forced_only/BothW/F_mem_is_zero.v, SHA-256
+   258ec36b6652938b2d634767319e2368146c3d5da2c460cb0fb98afc04f327fc and
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_ubsan_agrees_alloc_forced_only/BothW/F_syscalls.v, SHA-256
+   c2ee7661351441477b3d52014eb0f3c099d4cab3fcaf41b778c3ca4e678ee8ff; 2 files joined in one, each a module with its old
+   name; addresses, sizes and names are this target's; without its lists of instruction words, which have a file of
+   their own. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_ubsan_agrees_alloc_forced_only/BothW/F_mem_is_zeroAndF_syscalls.v,
+   SHA-256 82213443dafc3cda74bccaa43b188c59576641315019b120bada8c13e59c69c9; one module of it, as a file of its own;
+   lemmas, definitions and tactics that nothing uses left out; loads and names of other files brought up to date. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.LinuxProcessSem.Sys.Fs Require Import Namei.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import ITree Nodes Decode SysStep.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require ITree Nodes Decode
+  SysStepAndMonadX.
+Import ITree OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Decode SysStepAndMonadX.SysStep.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import BImg.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.LibA Require Import SysStepF.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require NodesAAndSysStepF.
+Import NodesAAndSysStepF.SysStepF.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require
+  STRW_memsetAndRunDraw.
+Import STRW_memsetAndRunDraw.RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require OffsetPairAnd3More SysPShared.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Symbols.
+
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import Exc.
 Open Scope bv_scope.
 
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
+Local Ltac StoreFast.tlia ::= gdisp_t_core ltac:(idtac; StoreFast.sf_unhide) ltac:(tlia_body).
+Local Ltac StoreFast.lia3 ::= gdisp ltac:(lia3_body).
 Section CANSEC1. Context {rc : runConstT}.
-Definition sysret_entry := 0xbe228%Z.
-Definition read_entry := 0xcd00c%Z.
-Definition close_entry := 0xccf2c%Z.
-Definition open_entry := 0xbe144%Z.
+End CANSEC1.
+
+Section CANSEC1. Context {rc : runConstT}.
 
 
-Definition sysret_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 r errv : word) (F : bvmap 5 word) (fc : bv 32)
-    (lo : Z) (m : word -> option byte) : machine_state -> Prop :=
-  fun ms' => exists t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 m',
-    ms' = MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (sysret_val r) a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-             F (ret_pc ra) fc None m' (seg_rom bsegs)
-    /\ munch [(bv_unsigned sp - 16, bv_unsigned sp); (errno_addr tp, errno_addr tp + 4)]%Z m m'
-    /\ wmono bsegs m m' /\ mem_inv bsegs m'
-    /\ stk bsegs m' lo (bv_unsigned sp)
-    /\ rw_cells bsegs m' (errno_addr tp) [C4 (sysret_errno r errv)].
-
-Lemma sysret_spec : forall RNG ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc m
-    (errv : word) (lo : Z),
-  stk bsegs m lo (bv_unsigned sp) ->
-  rw_cells bsegs m (errno_addr tp) [C4 errv] ->
-  mem_inv bsegs m ->
-  (lo <= bv_unsigned sp - 16)%Z ->
-  (errno_addr tp + 4 <= bv_unsigned sp - 16 \/ bv_unsigned sp <= errno_addr tp)%Z ->
-  (164 <= bv_unsigned tp)%Z ->
-  rng RNG lo (bv_unsigned sp - lo) ->
-  rng RNG (errno_addr tp) 4 ->
-  evtF bsegs RNG (sysret_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 a0 errv F fc lo m)
-      (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-          F (Z_to_bv 64 0xbe228) fc None m (seg_rom bsegs)).
-Proof.
-  intros until lo. intros ST ERR MI LO SEP TP RSTK RERR.
-  pose proof (munch_refl [(bv_unsigned sp - 16, bv_unsigned sp); (errno_addr tp, errno_addr tp + 4)]%Z m) as MU.
-  pose proof (wmono_refl bsegs m) as WM.
-  do 3 step. if_cases Hc; zify_cond Hc.
-  -
-    step. unfold sysret_post, sysret_val, sysret_errno. rewrite (errno_of_small a0) by lia. finish.
-  - carve_frame 16%nat ST.
-    do 14 step.
-    pose proof (bv_unsigned_in_range 64 a0) as Ra0. unfold bv_modulus in Ra0.
-    rewrite negw_errno in ERR by lia.
-    unfold sysret_post, sysret_val, sysret_errno. rewrite (errno_of_big a0) by lia.
-    release_frame FR ST (bv_unsigned sp).
-    finish.
-Qed.
 
 
-Definition read_ret (a : read_ans) : word :=
-  match a with RdErr _ => Z_to_bv 64 (-1) | RdData bs => Z_to_bv 64 (Z.of_nat (length bs)) end.
-
-Definition read_post (RNG : footprint) (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word) (fc : bv 32)
-    (B : Z) (n : nat) (junk : list byte) (errv : word) (lo : Z) (m : word -> option byte)
-    (a : read_ans) (RNG' : footprint) : machine_state -> Prop :=
-  fun ms' => RNG' = RNG /\ exists t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 m',
-    ms' = MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (read_ret a) a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-             F (ret_pc ra) fc None m' (seg_rom bsegs)
-    /\ munch [(bv_unsigned sp - 16, bv_unsigned sp); (B, B + Z.of_nat n); (errno_addr tp, errno_addr tp + 4)]%Z m m'
-    /\ wmono bsegs m m' /\ mem_inv bsegs m'
-    /\ stk bsegs m' lo (bv_unsigned sp)
-    /\ match a with
-       | RdErr e => rw_cells bsegs m' B [CB n junk]
-                    /\ rw_cells bsegs m' (errno_addr tp) [C4 (Z_to_bv 64 e)] /\ (1 <= e <= 4095)%Z
-       | RdData bs => rw_cells bsegs m' B [CB (length bs) bs; CB (n - length bs) (skipn (length bs) junk)]
-                      /\ rw_cells bsegs m' (errno_addr tp) [C4 errv] /\ (length bs <= n)%nat
-       end.
-
-Lemma read_spec : forall RNG ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc m
-    (fd count : Z) (junk : list byte) (errv : word) (lo : Z),
-  stk bsegs m lo (bv_unsigned sp) ->
-  rw_cells bsegs m (bv_unsigned a1) [CB (Z.to_nat count) junk] ->
-  rw_cells bsegs m (errno_addr tp) [C4 errv] ->
-  mem_inv bsegs m ->
-  a0 = Z_to_bv 64 fd -> a2 = Z_to_bv 64 count ->
-  (3 <= fd < 2^32)%Z -> (1 <= count <= 16777216)%Z ->
-  (bv_unsigned a1 + count <= 2^47)%Z ->
-  (lo <= bv_unsigned sp - 16)%Z ->
-  (errno_addr tp + 4 <= bv_unsigned sp - 16 \/ bv_unsigned sp <= errno_addr tp)%Z ->
-  (bv_unsigned a1 + count <= bv_unsigned sp - 16 \/ bv_unsigned sp <= bv_unsigned a1)%Z ->
-  (bv_unsigned a1 + count <= errno_addr tp \/ errno_addr tp + 4 <= bv_unsigned a1)%Z ->
-  (164 <= bv_unsigned tp)%Z ->
-  rng RNG lo (bv_unsigned sp - lo) ->
-  rng RNG (errno_addr tp) 4 ->
-  rng RNG (bv_unsigned a1) count ->
-  implA bsegs RNG (enode (NRead fd (bv_unsigned a1) count) (dec_read (bv_unsigned a1) count))
-       (epostF (read_post RNG ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc (bv_unsigned a1) (Z.to_nat count) junk errv lo m))
-       (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-           F (Z_to_bv 64 0xcd00c) fc None m (seg_rom bsegs)).
-Proof.
-  intros until lo. intros ST DST ERR MI -> -> FD CNT CNT2 LO SEP1 SEP2 SEP3 TP RSTK RERR RDST.
-  pose proof (munch_refl [(bv_unsigned sp - 16, bv_unsigned sp); (bv_unsigned a1, bv_unsigned a1 + Z.of_nat (Z.to_nat count));
-                          (errno_addr tp, errno_addr tp + 4)]%Z m) as MU.
-  pose proof (wmono_refl bsegs m) as WM.
-  apply implF_enode.
-  carve_frame 16%nat ST.
-  do 18 step.
-  step_ecall.
-  split. { at_nodeA_solve. }
-  fstep_intro rsp RNG' ans HF Hdec. apply dec_read_Some in Hdec as [ci Hdec]; [|lia].
-  destruct ans as [e|bs].
-  - destruct Hdec as [-> He]. sys_nret.
-    do 3 step. release_frame FR ST (bv_unsigned sp).
-    step. call sysret_spec; [exact ST | exact ERR | exact MI | lia | lia | lia | ].
-    unfold read_post, sysret_val, sysret_errno in *. rewrite errno_of_errno_ret in * by lia.
-    finish; lia.
-  - destruct Hdec as [-> Hlen]. sys_nret.
-    do 3 step. release_frame FR ST (bv_unsigned sp).
-    step. call sysret_spec; [exact ST | exact ERR | exact MI | lia | lia | lia | ].
-    unfold read_post, sysret_val, sysret_errno in *. rewrite errno_of_lit in * by lia.
-    finish; lia.
-Qed.
 
 
-Lemma eintr_mask_errno : forall e, (1 <= e <= 4095)%Z ->
-  Z_to_bv 64 (Z.land ((Z.b2z ((bv_unsigned (errno_ret e) + 4) mod 18446744073709551616 <? 1) + -1) mod 18446744073709551616)
-                     (bv_unsigned (errno_ret e)))
-  = if (e =? 4)%Z then Z_to_bv 64 0 else errno_ret e.
-Proof.
-  intros e He. rewrite unsigned_errno_ret by lia.
-  destruct (Z.eqb_spec e 4) as [->|Hne].
-  - replace ((2 ^ 64 - 4 + 4) mod 18446744073709551616)%Z with 0%Z by reflexivity.
-    cbn. reflexivity.
-  - assert (Hnz : ((2 ^ 64 - e + 4) mod 18446744073709551616 <? 1)%Z = false).
-    { apply Z.ltb_ge. destruct (Z.ltb_spec0 e 4).
-      - replace (2 ^ 64 - e + 4)%Z with ((4 - e) + 1 * 18446744073709551616)%Z by lia.
-        rewrite Z.mod_add by lia. rewrite Z.mod_small by lia. lia.
-      - rewrite Z.mod_small by lia. lia. }
-    rewrite Hnz. cbn [Z.b2z]. change ((0 + -1) mod 18446744073709551616)%Z with (Z.ones 64).
-    rewrite Z.land_comm, Z.land_ones by lia. change (2^64)%Z with 18446744073709551616%Z.
-    rewrite Z.mod_small by lia. unfold errno_ret. rewrite <- (Z_to_bv_minus_mod (18446744073709551616 - e)). f_equal. lia.
-Qed.
 
-Definition close_ret (a : sret) : word :=
-  match a with
-  | SVal _ => Z_to_bv 64 0
-  | SErr e => if (e =? EINTR)%Z then Z_to_bv 64 0 else Z_to_bv 64 (-1)
-  end.
-Definition close_errno (a : sret) (errv : word) : word :=
-  match a with
-  | SVal _ => errv
-  | SErr e => if (e =? EINTR)%Z then errv else Z_to_bv 64 e
-  end.
 
-Definition close_post (RNG : footprint) (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word) (fc : bv 32)
-    (errv : word) (lo : Z) (m : word -> option byte) (a : sret) (RNG' : footprint) : machine_state -> Prop :=
-  fun ms' => RNG' = RNG /\ exists t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 m',
-    ms' = MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (close_ret a) a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-             F (ret_pc ra) fc None m' (seg_rom bsegs)
-    /\ munch [(bv_unsigned sp - 32, bv_unsigned sp); (errno_addr tp, errno_addr tp + 4)]%Z m m'
-    /\ wmono bsegs m m' /\ mem_inv bsegs m'
-    /\ stk bsegs m' lo (bv_unsigned sp)
-    /\ rw_cells bsegs m' (errno_addr tp) [C4 (close_errno a errv)].
 
-Lemma close_spec : forall RNG ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc m
-    (fd : Z) (errv : word) (lo : Z),
-  stk bsegs m lo (bv_unsigned sp) ->
-  rw_cells bsegs m (errno_addr tp) [C4 errv] ->
-  mem_inv bsegs m ->
-  a0 = Z_to_bv 64 fd -> (3 <= fd < 2^32)%Z ->
-  (lo <= bv_unsigned sp - 32)%Z ->
-  (errno_addr tp + 4 <= bv_unsigned sp - 32 \/ bv_unsigned sp <= errno_addr tp)%Z ->
-  (164 <= bv_unsigned tp)%Z ->
-  rng RNG lo (bv_unsigned sp - lo) ->
-  rng RNG (errno_addr tp) 4 ->
-  implA bsegs RNG (enode (NClose fd) dec_close)
-       (epostF (close_post RNG ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc errv lo m))
-       (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-           F (Z_to_bv 64 0xccf2c) fc None m (seg_rom bsegs)).
-Proof.
-  intros until lo. intros ST ERR MI -> FD LO SEP1 TP RSTK RERR.
-  pose proof (munch_refl [(bv_unsigned sp - 32, bv_unsigned sp); (errno_addr tp, errno_addr tp + 4)]%Z m) as MU.
-  pose proof (wmono_refl bsegs m) as WM.
-  apply implF_enode.
-  carve_frame 16%nat ST.
-  do 20 step.
-  step_ecall.
-  split. { at_nodeA_solve. }
-  fstep_intro rsp RNG' ans HF Hdec. apply dec_plain_Some in Hdec as [ci Hdec].
-  destruct ans as [e|v].
-  - destruct Hdec as [-> He]. sys_nret.
-    do 2 step. rewrite sextw_errno by lia.
-    do 4 zstep. rewrite eintr_mask_errno by lia. step.
-    call_sp sysret_spec; [exact ST | exact ERR | exact MI | lia | lia | lia | solve_rng | ]. rename PC into ST; rename POST into ERR.
-    unfold sysret_val, sysret_errno in *.
-    destruct (Z.eqb_spec e 4) as [->|Hne].
-    + rewrite errno_of_lit in * by lia.
-      do 4 step. release_frame FR ST (bv_unsigned sp).
-      unfold close_post, close_ret, close_errno, EINTR. rewrite Z.eqb_refl. finish.
-    + rewrite errno_of_errno_ret in * by lia.
-      do 4 step. release_frame FR ST (bv_unsigned sp).
-      unfold close_post, close_ret, close_errno, EINTR. replace (e =? 4)%Z with false by (symmetry; apply Z.eqb_neq; lia). finish.
-  - destruct Hdec as (-> & Hv & _). apply Z.eqb_eq in Hv. subst v. sys_nret.
-    do 6 zstep. rewrite Z.land_0_r. step.
-    call_sp sysret_spec; [exact ST | exact ERR | exact MI | lia | lia | lia | solve_rng | ]. rename PC into ST; rename POST into ERR.
-    unfold sysret_val, sysret_errno in *. rewrite errno_of_lit in * by lia.
-    do 4 step. release_frame FR ST (bv_unsigned sp).
-    unfold close_post, close_ret, close_errno. finish.
-Qed.
+
+
 
 
 Definition got_ssp := 0xd22a0%Z.
-Definition ssp_guard := 0x67cfb8%Z.
+Definition ssp_guard := Symbols.AsanUbsan.s___stack_chk_guard.
 
-Definition open_ret (a : sret) : word :=
-  match a with SVal fd => Z_to_bv 64 fd | SErr _ => Z_to_bv 64 (-1) end.
-Definition open_errno (a : sret) (errv : word) : word :=
-  match a with SVal _ => errv | SErr e => Z_to_bv 64 e end.
 
-Definition open_post (RNG : footprint) (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word) (fc : bv 32)
-    (P : Z) (path : list byte) (errv canary : word) (lo : Z) (m : word -> option byte) (a : sret) (RNG' : footprint)
-    : machine_state -> Prop :=
-  fun ms' => RNG' = RNG /\ exists t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 m',
-    ms' = MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (open_ret a) a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-             F (ret_pc ra) fc None m' (seg_rom bsegs)
-    /\ munch [(bv_unsigned sp - 112, bv_unsigned sp); (errno_addr tp, errno_addr tp + 4)]%Z m m'
-    /\ wmono bsegs m m' /\ mem_inv bsegs m'
-    /\ stk bsegs m' lo (bv_unsigned sp)
-    /\ rw_cells bsegs m' (errno_addr tp) [C4 (open_errno a errv)]
-    /\ bytes_at bsegs m' P (path ++ [Z_to_bv 8 0])
-    /\ rw_cells bsegs m' got_ssp [C8 (Z_to_bv 64 ssp_guard)]
-    /\ rw_cells bsegs m' ssp_guard [C8 canary]
-    /\ match a with SVal fd => (3 <= fd <= 4096)%Z | SErr e => (1 <= e <= 4095)%Z end.
 
-Lemma open_spec : forall RNG ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc m
-    (path : list byte) (errv canary : word) (lo : Z),
-  stk bsegs m lo (bv_unsigned sp) ->
-  bytes_at bsegs m (bv_unsigned a0) (path ++ [Z_to_bv 8 0]) ->
-  rw_cells bsegs m (errno_addr tp) [C4 errv] ->
-  rw_cells bsegs m got_ssp [C8 (Z_to_bv 64 ssp_guard)] ->
-  rw_cells bsegs m ssp_guard [C8 canary] ->
-  mem_inv bsegs m ->
-  a1 = Z_to_bv 64 0 ->
-  ~ In (Z_to_bv 8 0) path ->
-  path_has_slash path = false ->
-  (lo <= bv_unsigned sp - 112)%Z ->
-  (errno_addr tp + 4 <= bv_unsigned sp - 112 \/ bv_unsigned sp <= errno_addr tp)%Z ->
-  (bv_unsigned a0 + Z.of_nat (length path) + 1 <= bv_unsigned sp - 112 \/ bv_unsigned sp <= bv_unsigned a0)%Z ->
-  (bv_unsigned a0 + Z.of_nat (length path) + 1 <= errno_addr tp \/ errno_addr tp + 4 <= bv_unsigned a0)%Z ->
-  (ssp_guard + 8 <= bv_unsigned sp - 112)%Z ->
-  (errno_addr tp + 4 <= ssp_guard \/ ssp_guard + 8 <= errno_addr tp)%Z ->
-  (got_ssp + 8 <= errno_addr tp \/ errno_addr tp + 4 <= got_ssp)%Z ->
-  (164 <= bv_unsigned tp)%Z ->
-  (* port727 (, LPS ): at_node NOpen's new conjunct, the path and its NUL below TASK_SIZE *)
-  (bv_unsigned a0 + Z.of_nat (length path) < 0x800000000000)%Z ->
-  rng RNG lo (bv_unsigned sp - lo) ->
-  rng RNG (errno_addr tp) 4 ->
-  rng RNG (bv_unsigned a0) (Z.of_nat (length path) + 1) ->
-  rng_aimg RNG ->
-  implA bsegs RNG (enode (NOpen path) dec_open)
-       (epostF (open_post RNG ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc (bv_unsigned a0) path errv canary lo m))
-       (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-           F (Z_to_bv 64 0xbe144) fc None m (seg_rom bsegs)).
-Proof.
-  intros until lo. intros ST SRC ERR GOT SSP MI -> NUL NSL LO SEP1 SEP2 SEP3 SEP4 SEP5 SEP6 TP TS RSTK RERR RSRC RIMG.
-  unfold got_ssp, ssp_guard in *.
-  pose proof (munch_refl [(bv_unsigned sp - 112, bv_unsigned sp); (errno_addr tp, errno_addr tp + 4)]%Z m) as MU.
-  pose proof (wmono_refl bsegs m) as WM.
-  pose proof (bytes_at_bound _ _ _ _ SRC) as BP. rewrite length_app in BP. cbn [length] in BP.
-  apply implF_enode.
-  carve_frame 96%nat ST.
-  do 18 step. if_false. do 3 step. if_false. do 2 step.
-  do 8 step. do 8 step.
-  step_ecall.
-  split. { at_nodeA_solve. }
-  fstep_intro rsp RNG' ans HF Hdec. apply dec_plain_Some in Hdec as [ci Hdec].
-  destruct ans as [e|fd].
-  - destruct Hdec as [-> He]. sys_nret.
-    do 4 step. if_true. step. rewrite sextw_errno by lia. step.
-    call_sp sysret_spec; [exact ST | exact ERR | exact MI | lia | lia | lia | solve_rng | ]. rename PC into ST; rename POST into ERR.
-    unfold sysret_val, sysret_errno in *. rewrite errno_of_errno_ret in * by lia.
-    do 3 step. if_false. do 6 step. release_frame FR ST (bv_unsigned sp).
-    unfold open_post, open_ret, open_errno, got_ssp, ssp_guard. sys_finish; lia.
-  - destruct Hdec as (-> & Hfd & Hrange). apply andb_prop in Hfd as [Hfd3 Hfd]. apply Z.leb_le in Hfd3. apply Z.leb_le in Hfd. sys_nret.
-    do 4 step. if_true. step. rewrite sextw_small by lia. step.
-    call_sp sysret_spec; [exact ST | exact ERR | exact MI | lia | lia | lia | solve_rng | ]. rename PC into ST; rename POST into ERR.
-    unfold sysret_val, sysret_errno in *. rewrite errno_of_lit in * by lia.
-    do 3 step. if_false. step. rewrite sextw_small by lia. do 5 step. release_frame FR ST (bv_unsigned sp).
-    unfold open_post, open_ret, open_errno, got_ssp, ssp_guard. sys_finish; lia.
-Qed.
 End CANSEC1.

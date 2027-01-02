@@ -4,12 +4,14 @@
 (* Copyright 2026 Theorem Labs *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one command that only wrote text is taken out. *)
 (* Theorem Labs, 2026-10-30 (a prior worker, slice F4 of a Theorem Labs lane's class-full report walk, sub-slice Realloc):
    __sanitizer::InternalMmapVectorNoCtor<char, true>::Realloc (0x58610) of cgif_file_fuzzer's asan-ubsan image
    (pin 1c29845fe605) as the model's KMmapSec node: realloc_node, the amreal-IAsk contract RepF4Append consumes.
    rule 24: proves function __sanitizer::InternalMmapVectorNoCtor::Realloc
    (_ZN11__sanitizer24InternalMmapVectorNoCtorIcLb1EE7ReallocEm, 0x58610) (reuse search: ossv proof index v5 built
-   2026-10-30T02:28:20Z over main / ossv/recipes / ossv/candidates / release/pau-projects-recipes plus the proof index and the
+   2026-10-30T02:28:20Z over main / working branches plus the proof index and the
    live internal working heads, `proof-index UnmapOrDie internal_memset internal_memcpy internal_strlen
    GetNamedMappingFd IncreaseTotalMmap` 2026-10-30T02:55Z exit 3 and `proof-index VSNPrintf Printf
    SharedPrintfCode AppendNumber AppendToErrorMessageBuffer MmapOrDie` 2026-10-30T02:25:54Z exit 0: 0 released
@@ -63,6 +65,8 @@ Ltac regv HS r :=
 
 Section s. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma ask_of_amreal : forall {R : Type} (snap : astate) (ncap : Z) (K : Z -> itree astate R) W c Q,
   amreal tfibsegs (IAsk (KMmapSec ncap) snap K) W c Q -> SRr tfibsegs W c (RepMmapcf.mmap_node_post snap ncap K Q).
 Proof. intros R snap ncap K W c Q H. exact H. Qed.
@@ -338,5 +342,4 @@ exact (RAcs r Hr).
 Qed.
 
 End s.
-Print Assumptions realloc_node.
 Check @realloc_node.

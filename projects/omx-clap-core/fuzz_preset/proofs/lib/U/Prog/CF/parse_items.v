@@ -1,3 +1,9 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 5 other modules in place of removed files with the same code; Reusable.YK0s and 17 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia and tauto get only the facts that they need. *)
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes ZBridge.
@@ -12,11 +18,12 @@ Import ListNotations.
 Open Scope Z_scope.
 From LinuxProcessSemantics.LinuxProcessSem Require Import StackLayout Fs Monad Specs.
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM05 YL0i YL01.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Contract.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require MemNorm KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YM05 YL0i YL01.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import Contract.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require MemNorm KindBGlue.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Import Regs6ss RegisterBridge.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import Ledger parse_items_model parse_items_shape.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import grow_c parse_string_c fuzz_free_c parse_value_c.
@@ -26,6 +33,8 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import SRC
 Local Open Scope Z_scope.
 Local Notation calls := PjGrammar.calls (only parsing).
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma pi_mkR_of : forall x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25
     x26 x27 x28 x29 x30 x31 R,
   xregs_eqv (mkR x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25
@@ -206,8 +215,8 @@ Lemma pi_rest_len : forall tb text len p, Z.of_nat (length tb) = len -> text <= 
   Z.of_nat (length (rest_at tb text p)) = text + len - p.
 Proof. intros tb text len p H Hp. unfold rest_at, zb. rewrite length_map, length_skipn. lia. Qed.
 
-Lemma pi_mrd_eq : forall segs (m m' : word -> option byte) x, m' x = m x -> lib.Lib.Mem.mrd segs m' x = lib.Lib.Mem.mrd segs m x.
-Proof. intros segs m m' x E. unfold lib.Lib.Mem.mrd. rewrite E. reflexivity. Qed.
+Lemma pi_mrd_eq : forall segs (m m' : word -> option byte) x, m' x = m x -> OSSVerify.Common.Lib.Mem.mrd segs m' x = OSSVerify.Common.Lib.Mem.mrd segs m x.
+Proof. intros segs m m' x E. unfold OSSVerify.Common.Lib.Mem.mrd. rewrite E. reflexivity. Qed.
 
 Lemma pi_wr_stk : forall segs m lo hi a n, stk segs m lo hi -> lo <= a -> a + n <= hi -> 0 <= n -> wr_at segs m a n.
 Proof. intros segs m lo hi a n (H0 & H1 & H) Ha Hn Hn0. split; [lia|]. split; [lia|]. intros i Hi. exact (proj1 (H (a + i) ltac:(lia))). Qed.
@@ -361,8 +370,8 @@ Proof.
   assert (E : forall k, (k < 8)%nat -> le_byte w 8 k = le_byte w' 8 k).
   { intros k Hk. specialize (H k Hk). specialize (H' k Hk).
     assert (H2 : Z_to_bv 8 (le_byte w 8 k) = Z_to_bv 8 (le_byte w' 8 k)) by congruence.
-    apply (f_equal (@bv_unsigned 8)) in H2. rewrite !U.KindBGlue.kb_byte_unsigned in H2. exact H2. }
-  rewrite (U.KindBGlue.kb_le8_digits w Hw), (U.KindBGlue.kb_le8_digits w' Hw').
+    apply (f_equal (@bv_unsigned 8)) in H2. rewrite !KindBGlue.kb_byte_unsigned in H2. exact H2. }
+  rewrite (KindBGlue.kb_le8_digits w Hw), (KindBGlue.kb_le8_digits w' Hw').
   rewrite !E by lia. reflexivity.
 Qed.
 
@@ -411,7 +420,7 @@ Hypothesis DJS : Frame.disjoint_from [(q, q + 24); (text, text + len); (v, v + 5
 Hypothesis CNT : cnt0 + 2 * Z.of_nat (length (rest_at tb text p0)) + 2 < 2 ^ 64 - 1.
 Hypothesis ROOM : room_run RF b0 (snd (fst (jr_items jr_strtod d o (rest_at tb text p0) []))).
 
-Hypothesis AX : U.Reusable.YL01.AllocExtra B (aa_MR API).
+Hypothesis AX : Reusable.YL01.AllocExtra B (aa_MR API).
 Hypothesis CO : ctx_owned B API.
 Hypothesis PVC : (d < MAXD)%nat -> forall fx', @parse_value_contract fx' rc B API RF (S d).
 Hypothesis GRC : forall fx', @grow_contract fx' rc B API RF.
@@ -656,7 +665,7 @@ Proof.
     destruct (HW x Hx Ho) as (N1 & N2 & N3). destruct Hc as [Hc|[Hc|[Hc1 Hc2]]]; tauto. }
   assert (MB : forall x, 0 <= x < 2 ^ 64 -> outside W x ->
                  mbyte segs m1 x = mbyte segs mc x /\ (writable_at segs mc x <-> writable_at segs m1 x)).
-  { intros x Hx Ho. split; [exact (U.MemNorm.mbyte_munch _ W mc m1 x MU Hx Ho) | exact (rk_writable_munch _ W mc m1 x MU Hx Ho)]. }
+  { intros x Hx Ho. split; [exact (MemNorm.mbyte_munch _ W mc m1 x MU Hx Ho) | exact (rk_writable_munch _ W mc m1 x MU Hx Ho)]. }
   split.
   { apply (rk_MR_A pi_seg Lc Ac mc m1 mdc W M MU WM).
     - intros x Ho. pose proof (mr_owned_low B _ (aa_laws API) _ _ _ _ x M Ho). apply OUT; [lia | right; left; exact Ho].
@@ -725,7 +734,7 @@ Proof.
   pose proof rk_ceil.
   split; [lia|]. split.
   - destruct (rk_blk_user Lc Ac a k Hin) as (pp & Hp & Ep). intros Hi.
-    apply (U.Reusable.YL01.ax_blocks_img AX Lc Ac mc mdc pp k (x - a) M Hp ltac:(lia)). rewrite Ep.
+    apply (Reusable.YL01.ax_blocks_img AX Lc Ac mc mdc pp k (x - a) M Hp ltac:(lia)). rewrite Ep.
     replace (a + (x - a)) with x by lia. exact Hi.
   - intros p n Hp Hpx. assert (Hp1 : In (p, n) (user_blocks Ac)) by (apply S; [exact Hp | tauto]).
     pose proof (rk_blk_of_user Lc Ac p n Hp1) as Hq. rewrite (P p n Hp Hp1) in Hq.
@@ -966,7 +975,7 @@ Proof.
   - exact (proj1 (H (text + i) ltac:(lia) NS NE)).
   - refine (proj1 (IM (text + i) (Him i Hi) _ NS NE)).
     intros L1 A1 mem1 md1 HM1 [Ho|Ho].
-    + pose proof (U.Reusable.YL01.ax_img AX L1 A1 mem1 md1 (text + i) HM1 (Him i Hi) Ho) as HCx.
+    + pose proof (Reusable.YL01.ax_img AX L1 A1 mem1 md1 (text + i) HM1 (Him i Hi) Ho) as HCx.
       apply N1. exact (CO L0 A0 mem0 md0 (text + i) HM0 HCx).
     + apply N1. right. exact Ho.
   - destruct (rk_blk_user L0 A0 a0 k0 Hb) as (p & Hp & Ep).
@@ -1422,7 +1431,7 @@ Proof.
   - split; [right; left; exact Him|].
     intros i Hi. destruct (TXN i Hi) as (N1 & N2 & N3). split; [|tauto].
     intros [Ho|Ho].
-    + pose proof (U.Reusable.YL01.ax_img AX Lc Ac m mdc (text + i) M (Him i Hi) Ho) as HCx.
+    + pose proof (Reusable.YL01.ax_img AX Lc Ac m mdc (text + i) M (Him i Hi) Ho) as HCx.
       apply N1. exact (CO L0 A0 mem0 md0 (text + i) HM0 HCx).
     + apply N1. right. exact Ho.
   - pose proof (pi_blk_keep _ _ _ _ _ _ RP Hb) as Hb'.
@@ -1462,9 +1471,9 @@ Proof.
   intros i Hi. rewrite pi_ok_skip, (OK i Hi). reflexivity.
 Qed.
 
-Lemma pi_ro_img : forall x : word, lib.Lib.Mem.ro_addr segs x = true -> in_img B (bv_unsigned x).
+Lemma pi_ro_img : forall x : word, OSSVerify.Common.Lib.Mem.ro_addr segs x = true -> in_img B (bv_unsigned x).
 Proof.
-  intros x H. unfold lib.Lib.Mem.ro_addr in H. rewrite pi_seg in H.
+  intros x H. unfold OSSVerify.Common.Lib.Mem.ro_addr in H. rewrite pi_seg in H.
   destruct (find_segment rsegs (bv_unsigned x) 1) as [s|] eqn:F; [|discriminate].
   destruct (rk_fs_some _ _ _ _ F) as (Hin & H1 & H2). apply (rk_seg_img pi_seg s _ Hin). lia.
 Qed.
@@ -1641,7 +1650,7 @@ Proof.
   { intros x H1 H2. cbn [outside]. split; [lia|]. split; [lia|]. split; [lia | exact I]. }
   assert (MB : forall x, 0 <= x < 2 ^ 64 -> ~ (v + 40 <= x < v + 48) -> ~ (q <= x < q + 24) -> pis_same segs mem2 m3 x).
   { intros x Hx H1 H2. pose proof (OUT x H1 H2) as Ho.
-    split; [exact (U.MemNorm.mbyte_munch _ _ _ _ x MU Hx Ho) | intros Hw; exact (proj1 (rk_writable_munch _ _ mem2 m3 x MU Hx Ho) Hw)]. }
+    split; [exact (MemNorm.mbyte_munch _ _ _ _ x MU Hx Ho) | intros Hw; exact (proj1 (rk_writable_munch _ _ mem2 m3 x MU Hx Ho) Hw)]. }
   assert (NIW : forall x, 0 <= x < 2 ^ 64 -> ~ outside [(v + 40, v + 48); (q, q + 8); (q + 16, q + 20)] x -> ~ in_img B x).
   { intros x Hx Ho Hi. destruct (INW x Ho) as [Hv|Hq].
     - destruct (PNO (x - v) ltac:(lia)) as (_ & _ & _ & N4). apply N4. replace (v + (x - v)) with x by lia. exact Hi.
@@ -1719,7 +1728,7 @@ Proof.
   destruct TXL as [Hs | [Him | [(a0 & k0 & Hb0 & _ & Ha & Hk) | (a0 & k0 & Hl & Ha & Hk)]]].
   - lia.
   - destruct (rk_blk_user Lc Ac a k Hb) as (pp & Hp & Ep).
-    apply (U.Reusable.YL01.ax_blocks_img AX Lc Ac mc mdc pp k (text + i - a) M Hp ltac:(lia)). rewrite Ep.
+    apply (Reusable.YL01.ax_blocks_img AX Lc Ac mc mdc pp k (text + i - a) M Hp ltac:(lia)). rewrite Ep.
     replace (a + (text + i - a)) with (text + i) by lia. exact (Him i Hi).
   - exact (OLD a0 k0 Hb0 Ha Hk).
   - pose proof LG0 as (_ & _ & _ & _ & _ & LF). rewrite Forall_forall in LF. unfold lin in Hl.
@@ -1849,7 +1858,7 @@ Proof.
   { intros x H1 H2. cbn [outside]. split; [lia|]. split; [lia | exact I]. }
   assert (MB : forall x, 0 <= x < 2 ^ 64 -> ~ (sl <= x < sl + 8) -> ~ (q <= x < q + 24) -> pis_same segs mem2 m3 x).
   { intros x Hx H1 H2. pose proof (OUT x H1 H2) as Ho.
-    split; [exact (U.MemNorm.mbyte_munch _ _ _ _ x MU Hx Ho) | intros Hw; exact (proj1 (rk_writable_munch _ _ mem2 m3 x MU Hx Ho) Hw)]. }
+    split; [exact (MemNorm.mbyte_munch _ _ _ _ x MU Hx Ho) | intros Hw; exact (proj1 (rk_writable_munch _ _ mem2 m3 x MU Hx Ho) Hw)]. }
   assert (NIW : forall x, 0 <= x < 2 ^ 64 -> ~ outside [(sl, sl + 8); (q, q + 8)] x -> ~ in_img B x).
   { intros x Hx Ho Hi. destruct (INW x Ho) as [Hs|Hq].
     - apply (K4 (x - ka) ltac:(lia)). replace (ka + (x - ka)) with x by lia. exact Hi.
@@ -2658,7 +2667,7 @@ Proof.
   { intros x H1 H2. cbn [outside]. split; [lia|]. split; [lia | exact I]. }
   assert (MB : forall x, 0 <= x < 2 ^ 64 -> ~ (sl <= x < sl + 8) -> ~ (q <= x < q + 24) -> pis_same segs mem2 m3 x).
   { intros x Hx H1 H2. pose proof (OUT x H1 H2) as Ho.
-    split; [exact (U.MemNorm.mbyte_munch _ _ _ _ x MU Hx Ho) | intros Hw; exact (proj1 (rk_writable_munch _ _ mem2 m3 x MU Hx Ho) Hw)]. }
+    split; [exact (MemNorm.mbyte_munch _ _ _ _ x MU Hx Ho) | intros Hw; exact (proj1 (rk_writable_munch _ _ mem2 m3 x MU Hx Ho) Hw)]. }
   assert (NIW : forall x, 0 <= x < 2 ^ 64 -> ~ outside [(sl, sl + 8); (q, q + 8)] x -> ~ in_img B x).
   { intros x Hx Ho Hi. destruct (INW x Ho) as [Hs|Hq].
     - apply (K4 (x - ka) ltac:(lia)). replace (ka + (x - ka)) with x by lia. exact Hi.
@@ -2744,9 +2753,9 @@ Proof.
   pose proof (bytes_at_bound rsegs m _ _ FRa) as FBR. rewrite length_le8 in FBR. cbn in FBR.
   pose proof DK as DK'. cbn [Frame.disjoint_from] in DK'.
   assert (SW1 : sub_fp [(keys + 8 * n, keys + 8 * n + 8)] [(keys + 8 * n, keys + 8 * n + 8); (q, q + 8)])
-    by (intros z Hz; cbn [outside] in Hz |- *; tauto).
+    by (intros z Hz; cbn [outside] in Hz |- *; (clear - Hz; tauto)).
   assert (SW2 : sub_fp [(q, q + 8)] [(keys + 8 * n, keys + 8 * n + 8); (q, q + 8)])
-    by (intros z Hz; cbn [outside] in Hz |- *; tauto).
+    by (intros z Hz; cbn [outside] in Hz |- *; (clear - Hz; tauto)).
   assert (TV : forall a w mm, munch [(keys + 8 * n, keys + 8 * n + 8); (q, q + 8)] m mm -> v + 24 <= a ->
             a + 8 <= v + 48 -> bytes_at rsegs m a (le8 w) -> bytes_at rsegs mm a (le8 w)).
   { intros a w mm MU Ha1 Ha2 Hb. apply (bytes_at_transport rsegs _ m mm a _ Hb MU).
@@ -2769,7 +2778,7 @@ Proof.
   pose proof (pj_in_ok_bounds rsegs m2 q text len x' dd tb PJ2) as (C1 & C2 & C3 & C4 & C5 & C6 & C7 & C8 & C9).
   assert (FR2 : pi_frame m2 f r0 c0 c1 c2 c3 c4 c5 c6 c7 c8 c9).
   { apply (pi_frame_mv m1 m2 f r0 c0 c1 c2 c3 c4 c5 c6 c7 c8 c9 FR1); [|lia|lia].
-    intros x Hx. apply (U.MemNorm.mbyte_munch rsegs [(q, q + 8)] m1 m2 x MU2); [lia|].
+    intros x Hx. apply (MemNorm.mbyte_munch rsegs [(q, q + 8)] m1 m2 x MU2); [lia|].
     cbn [outside]. split; [lia | exact I]. }
   assert (BK2 : bytes_at rsegs m2 (keys + 8 * n) (le8 k)).
   { apply (bytes_at_transport rsegs [(q, q + 8)] m1 m2 _ _ BK1 MU2).
@@ -3602,7 +3611,7 @@ Qed.
 
 Lemma v_rom_none : forall x : word, 2 ^ 33 <= bv_unsigned x -> seg_rom rsegs x = None.
 Proof.
-  intros x Hx. apply U.MemNorm.seg_rom_unmapped.
+  intros x Hx. apply MemNorm.seg_rom_unmapped.
   destruct (find_segment rsegs (bv_unsigned x) 1) as [s|] eqn:F; [|reflexivity].
   destruct (rk_fs_some _ _ _ _ F) as (Hin & H1 & H2). pose proof (rk_seg_top s Hin). exfalso. lia.
 Qed.
@@ -3621,7 +3630,7 @@ Proof.
   2:{ unfold wa. apply bv_eq. rewrite Z_to_bv_unsigned, Z2Nat.id by lia.
       replace (qq + (bv_unsigned x - qq)) with (bv_unsigned x) by lia.
       rewrite bv_wrap_small; [reflexivity | apply bv_unsigned_in_range]. }
-  intros Hn. unfold lib.Lib.Mem.mrd in E. rewrite Hn, v_rom_none in E by lia.
+  intros Hn. unfold OSSVerify.Common.Lib.Mem.mrd in E. rewrite Hn, v_rom_none in E by lia.
   symmetry in E. apply nth_error_None in E. rewrite length_le8 in E. lia.
 Qed.
 
@@ -3675,9 +3684,9 @@ Proof.
   { split; [exact MU2|]. split; [exact WM2|]. exact (v_sw_pres m1 m2 q text len x dd tb MU2 PJ2 HQ). }
   assert (FR2 : pi_frame m2 f r0 c0 c1 c2 c3 c4 c5 c6 c7 c8 c9).
   { apply (pi_frame_mv m1 m2 f _ _ _ _ _ _ _ _ _ _ _ FR1); [|lia|lia].
-    intros y Hy. apply (U.MemNorm.mbyte_munch _ _ _ _ y MU2); [lia | cbn [outside]; split; [lia | exact I]]. }
+    intros y Hy. apply (MemNorm.mbyte_munch _ _ _ _ y MU2); [lia | cbn [outside]; split; [lia | exact I]]. }
   assert (CH12 : chg [(v + 40, v + 48); (q, q + 8)] m m2)
-    by (apply (v_chg_tr _ _ _ m m1 m2 CH1 CH2); intros z Hz; cbn [outside] in Hz |- *; tauto).
+    by (apply (v_chg_tr _ _ _ m m1 m2 CH1 CH2); intros z Hz; cbn [outside] in Hz |- *; (clear - Hz; tauto)).
   eapply evt_mono.
   { exact (pip_w4 (Z_to_bv 64 0x16f64) gp tp t0' t1' t2' a0' a1' a2' a3' a4' a5' a6' a7' s4 s5 s8 s9 s10 s11 t3' t4' t5' t6'
       F fc m2 f q text len x dd v tb o r0 c0 c1 c2 c3 c4 c5 c6 c7 c8 c9 PJ2 Hd FR2 (or_introl DF)). }
@@ -3689,7 +3698,8 @@ Proof.
     split.
     { apply (bytes_at_transport rsegs _ m1 m3 _ _ BN1 (proj1 CH13)). rewrite length_le8. cbn [disjoint_from]. lia. }
     right. left. exists x. split; [rewrite <- RX; exact RC|]. split; [reflexivity|].
-    split; [apply (v_chg_tr _ _ _ m m2 m3 CH12 CH3); intros z Hz; cbn [outside] in Hz |- *; tauto | exact PX3].
+    split; [apply (v_chg_tr _ _ _ m m2 m3 CH12 CH3); intros z Hz; cbn [outside] in Hz |- *; (clear - Hz; tauto) | exact
+    PX3].
   - exists t0', t1', t2', a1'', a2'', a3', a4', a5', a6', a7', t3', t4', t5', t6', m2.
     split.
     { apply (bytes_at_transport rsegs _ m1 m2 _ _ BN1 MU2). rewrite length_le8. cbn [disjoint_from]. lia. }
@@ -3700,7 +3710,8 @@ Proof.
     split.
     { apply (bytes_at_transport rsegs _ m1 m3 _ _ BN1 (proj1 CH13)). rewrite length_le8. cbn [disjoint_from]. lia. }
     right. right. exists x. split; [rewrite <- RX; exact RC|]. split; [reflexivity|].
-    split; [apply (v_chg_tr _ _ _ m m2 m3 CH12 CH3); intros z Hz; cbn [outside] in Hz |- *; tauto | exact PX3].
+    split; [apply (v_chg_tr _ _ _ m m2 m3 CH12 CH3); intros z Hz; cbn [outside] in Hz |- *; (clear - Hz; tauto) | exact
+    PX3].
 Qed.
 
 Section Val.
@@ -3968,7 +3979,7 @@ Proof.
   pose proof (pj_in_ok_bounds _ _ _ _ _ _ _ _ vPIN) as (Q0 & Q1 & _).
   assert (S1 : forall x, 0 <= x < 2 ^ 64 -> ~ (v + 40 <= x < v + 48) -> pis_same segs mem2 m3 x).
   { intros x Hx Hv. assert (Ho : outside [(v + 40, v + 48)] x) by (cbn [outside]; split; [lia | exact I]).
-    split; [exact (U.MemNorm.mbyte_munch _ _ _ _ x MU3 Hx Ho) | intros Hw; exact (proj1 (rk_writable_munch _ _ mem2 m3 x MU3 Hx Ho) Hw)]. }
+    split; [exact (MemNorm.mbyte_munch _ _ _ _ x MU3 Hx Ho) | intros Hw; exact (proj1 (rk_writable_munch _ _ mem2 m3 x MU3 Hx Ho) Hw)]. }
   apply (pi_exit fx2 L2 A2 m3 md2 Lam2 peak2 cnt2 fail2 (vtr ++ tv) (vD ++ Dv) R' None okr FZ2 FKt RP3 RD3 LG3 PL' HP'
     NL' NB' PK' RS' CN' FA' RPF JI).
   split; [exact R10F|]. split.
@@ -4328,7 +4339,7 @@ Proof using All.
     pose proof (pi_text_new vL vA vm vmd _ _ RP KB1 KB2) as TN.
     destruct (Z_le_gt_dec (text + len) vsl) as [Ha|Ha]; [right; exact Ha|].
     destruct (Z_le_gt_dec (vsl + 56) text) as [Hb|Hb]; [left; exact Hb|].
-    exfalso. apply (TN (Z.max text vsl - text) ltac:(lia)). lia. }
+    exfalso. apply (TN (Z.max text vsl - text) ltac:((clear - PLT TP0 Ha; lia))). lia. }
   assert (DJ2 : Frame.disjoint_from [(q, q + 24); (text, text + len); (vsl, vsl + 56)]
                   (spZ vR - PARSE_VALUE_K (S d)) (PARSE_VALUE_K (S d))).
   { cbn [Frame.disjoint_from]. rewrite SP. unfold pi_f. lia. }
@@ -4418,13 +4429,13 @@ Qed.
 
 Lemma pi_ms_run : forall fxc R m mdc (P : config -> Prop) slot n vals,
   pi_cs R -> getr R 1 = Z_to_bv 64 0x16f04 -> getr R 10 = Z_to_bv 64 slot -> getr R 11 = Z_to_bv 64 0 ->
-  getr R 12 = Z_to_bv 64 56 -> m_halted mdc = None -> m_vm_lazy mdc = [] -> U.MemNorm.ro_agree rsegs m ->
+  getr R 12 = Z_to_bv 64 56 -> m_halted mdc = None -> m_vm_lazy mdc = [] -> MemNorm.ro_agree rsegs m ->
   stk rsegs m slot (slot + 56) -> (forall i, 0 <= i < 56 -> ~ in_img B (slot + i)) ->
   bytes_at rsegs m (v + 24) (le8 (Z_to_bv 64 vals)) -> bytes_at rsegs m (v + 40) (le8 (Z_to_bv 64 n)) ->
   0 <= n -> 0 < vals -> vals + 56 * n < 2 ^ 63 -> slot = vals + 56 * n ->
   disjoint_from [(slot, slot + 56)] (v + 24) 8 -> disjoint_from [(slot, slot + 56)] (v + 40) 8 ->
   (forall R' m', pi_cs R' -> getr R' 1 = Z_to_bv 64 0x16f48 -> getr R' 10 = Z_to_bv 64 q ->
-     getr R' 11 = Z_to_bv 64 slot -> munch [(slot, slot + 56)] m m' -> wmono rsegs m m' -> U.MemNorm.ro_same rsegs m m' ->
+     getr R' 11 = Z_to_bv 64 slot -> munch [(slot, slot + 56)] m m' -> wmono rsegs m m' -> MemNorm.ro_same rsegs m m' ->
      rw_cells rsegs m' slot [CB 56 (repeat (Z_to_bv 8 0) 56)] ->
      SR segs (mkCfg (@mkst fxc R' (Z_to_bv 64 0x16044) m' (seg_rom segs)) mdc) P) ->
   SR segs (mkCfg (@mkst fxc R (Z_to_bv 64 0x22924) m (seg_rom segs)) mdc) P.
@@ -4435,24 +4446,24 @@ Proof.
   assert (E10 : reg_get R 10 = Z_to_bv 64 slot) by exact G10.
   assert (E11 : reg_get R 11 = Z_to_bv 64 0) by exact G11.
   assert (E12 : reg_get R 12 = Z_to_bv 64 56) by exact G12.
-  assert (STn : stk rsegs (U.MemNorm.normalize rsegs m) slot (slot + 56)).
+  assert (STn : stk rsegs (MemNorm.normalize rsegs m) slot (slot + 56)).
   { apply rk_stk_norm; [|exact ST]. intros a Ha. apply (rk_noimg_fs pi_seg).
     replace a with (slot + (a - slot)) by lia. apply NI. lia. }
   destruct (stk_carve rsegs _ slot (slot + 56) 56 STn ltac:(lia)) as [_ (junk & RJ)].
   replace (slot + 56 - Z.of_nat 56) with slot in RJ by lia.
-  pose proof (U.MemNorm.mem_rel_normalize rsegs m RO) as MR0.
+  pose proof (MemNorm.mem_rel_normalize rsegs m RO) as MR0.
   rewrite pi_seg.
   eapply rk_kA with (Q := fun s => exists s0, (exists R1 m1, s0 = MS R1 (@fp_regs fxc) (Z_to_bv 64 0x16044) (@fp_csr fxc)
       None m1 (seg_rom rsegs) /\ pi_cs R1 /\ getr R1 1 = Z_to_bv 64 0x16f48 /\ getr R1 10 = Z_to_bv 64 q /\
-      getr R1 11 = Z_to_bv 64 slot /\ munch [(slot, slot + 56)] (U.MemNorm.normalize rsegs m) m1 /\
-      wmono rsegs (U.MemNorm.normalize rsegs m) m1 /\ rw_cells rsegs m1 slot [CB 56 (repeat (Z_to_bv 8 0) 56)]) /\
-      U.MemNorm.ms_rel rsegs s s0 /\ U.MemNorm.ro_same rsegs m (ms_mem s)); [exact Hh | exact Hl | |].
+      getr R1 11 = Z_to_bv 64 slot /\ munch [(slot, slot + 56)] (MemNorm.normalize rsegs m) m1 /\
+      wmono rsegs (MemNorm.normalize rsegs m) m1 /\ rw_cells rsegs m1 slot [CB 56 (repeat (Z_to_bv 8 0) 56)]) /\
+      MemNorm.ms_rel rsegs s s0 /\ MemNorm.ro_same rsegs m (ms_mem s)); [exact Hh | exact Hl | |].
   { rewrite (pi_canon R CS). rewrite E1, E10, E11, E12.
-    apply (U.MemNorm.evt_normalize rsegs); [exact rk_wx | exact RO |].
+    apply (MemNorm.evt_normalize rsegs); [exact rk_wx | exact RO |].
     eapply evt_cut.
     { eapply MSC with (junk := junk).
       - rewrite (MState.unsigned_lit slot) by lia. change (Z.to_nat (bv_unsigned (Z_to_bv 64 56))) with 56%nat. exact RJ.
-      - apply U.MemNorm.mem_inv_normalize. }
+      - apply MemNorm.mem_inv_normalize. }
     intros ms1 POST. unfold memset_post in POST.
     destruct POST as (t0' & t1' & t2' & a1' & a2' & a3' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & m1 & -> & MU1 & WM1 &
       MI1 & RV1).
@@ -4461,12 +4472,12 @@ Proof.
     change (Z_to_bv 8 (bv_unsigned (Z_to_bv 64 0) mod 256)) with (Z_to_bv 8 0) in RV1.
     replace (ret_pc (Z_to_bv 64 0x16f04)) with (Z_to_bv 64 0x16f04) by (apply bv_eq; vm_compute; reflexivity).
     assert (HV1 : bytes_at rsegs m1 (v + 24) (le8 (Z_to_bv 64 vals))).
-    { apply (bytes_at_transport rsegs [(slot, slot + 56)] (U.MemNorm.normalize rsegs m)); [|exact MU1|].
-      - exact (proj1 (U.MemNorm.bytes_at_rel rsegs m _ _ _ MR0) HV).
+    { apply (bytes_at_transport rsegs [(slot, slot + 56)] (MemNorm.normalize rsegs m)); [|exact MU1|].
+      - exact (proj1 (MemNorm.bytes_at_rel rsegs m _ _ _ MR0) HV).
       - rewrite length_le8. exact D24. }
     assert (HN1 : bytes_at rsegs m1 (v + 40) (le8 (Z_to_bv 64 n))).
-    { apply (bytes_at_transport rsegs [(slot, slot + 56)] (U.MemNorm.normalize rsegs m)); [|exact MU1|].
-      - exact (proj1 (U.MemNorm.bytes_at_rel rsegs m _ _ _ MR0) HN).
+    { apply (bytes_at_transport rsegs [(slot, slot + 56)] (MemNorm.normalize rsegs m)); [|exact MU1|].
+      - exact (proj1 (MemNorm.bytes_at_rel rsegs m _ _ _ MR0) HN).
       - rewrite length_le8. exact D40. }
     eapply evt_mono; [eapply pip_ms with (q := q) (v := v) (vals := vals) (n := n); first [exact HV1 | exact HN1 | lia]|].
     intros ms' (b2 & b3 & b4 & b5 & ->). eexists _, m1. split; [reflexivity|].
@@ -4481,8 +4492,8 @@ Proof.
   - rewrite (rk_getr_eqv _ _ XR). exact G1'.
   - rewrite (rk_getr_eqv _ _ XR). exact G10'.
   - rewrite (rk_getr_eqv _ _ XR). exact G11'.
-  - exact (U.MemNorm.munch_rel rsegs _ _ _ _ _ MR0 MR1 ROS MU1).
-  - exact (U.MemNorm.wmono_rel rsegs _ _ _ _ MR0 MR1 ROS WM1).
+  - exact (MemNorm.munch_rel rsegs _ _ _ _ _ MR0 MR1 ROS MU1).
+  - exact (MemNorm.wmono_rel rsegs _ _ _ _ MR0 MR1 ROS WM1).
   - exact ROS.
   - exact (rk_rw_cells_rel _ _ _ _ MR1 RV1).
 Qed.
@@ -4519,7 +4530,7 @@ Proof.
     destruct (ledger_block_present B API Lc Ac m mdc Lamc _ _ _ kids _ (a - kids) M LG KL ltac:(lia)) as (b & Hb).
     replace (kids + (a - kids)) with a in Hb by lia.
     split; [unfold wview, wa; rewrite Hb; discriminate|].
-    exists b. unfold lib.Lib.Mem.mrd, wa. rewrite Hb. reflexivity. }
+    exists b. unfold OSSVerify.Common.Lib.Mem.mrd, wa. rewrite Hb. reflexivity. }
   assert (NI : forall i, 0 <= i < 56 -> ~ in_img B (kids + 56 * Z.of_nat n + i)).
   { intros i Hi. replace (kids + 56 * Z.of_nat n + i) with (kids + (56 * Z.of_nat n + i)) by lia.
     exact (ledger_block_not_img B Lc Ac m Lamc _ _ _ kids (56 * Z.of_nat cap) (56 * Z.of_nat n + i) LG KL ltac:(lia)). }
@@ -4540,7 +4551,7 @@ Proof.
                  pis_same segs m m' x).
   { intros x Hx Hs. assert (Ho : outside [(kids + 56 * Z.of_nat n, kids + 56 * Z.of_nat n + 56)] x)
       by (cbn [outside]; split; [lia | exact I]).
-    split; [exact (U.MemNorm.mbyte_munch _ _ _ _ x MU Hx Ho) | intros Hw; exact (proj1 (rk_writable_munch _ _ m m' x MU Hx Ho) Hw)]. }
+    split; [exact (MemNorm.mbyte_munch _ _ _ _ x MU Hx Ho) | intros Hw; exact (proj1 (rk_writable_munch _ _ m m' x MU Hx Ho) Hw)]. }
   assert (NOTSL : forall a k x, In (a, k) Lamc -> (a, k) <> (kids, 56 * Z.of_nat cap) -> a <= x < a + k ->
                     pis_same segs m m' x).
   { intros a k x Hb Hne Hx.
@@ -4550,7 +4561,8 @@ Proof.
     destruct (pi_lam_disj Lc Ac m mdc Lamc _ _ _ a k _ _ M LG Hb KL Hne); lia. }
   assert (HWA : forall x, 0 <= x < 2 ^ 64 -> ~ outside [(kids + 56 * Z.of_nat n, kids + 56 * Z.of_nat n + 56)] x ->
                   ~ in_img B x /\ ~ owned B Lc Ac x /\ (pi_E0 x \/ pi_fresh x)).
-  { intros x Hx Ho. cbn [outside] in Ho. assert (Hs : kids + 56 * Z.of_nat n <= x < kids + 56 * Z.of_nat n + 56) by tauto.
+  { intros x Hx Ho. cbn [outside] in Ho. assert (Hs : kids + 56 * Z.of_nat n <= x < kids + 56 * Z.of_nat n + 56) by
+  (clear - Ho; tauto).
     split; [replace x with (kids + 56 * Z.of_nat n + (x - (kids + 56 * Z.of_nat n))) by lia; apply NI; lia|].
     split.
     - pose proof LG as (_ & _ & _ & _ & _ & LF). rewrite Forall_forall in LF.
@@ -4700,7 +4712,7 @@ Proof.
   { intros x H1 H2. cbn [outside]. split; [lia|]. split; [lia|]. split; [lia | exact I]. }
   assert (MB : forall x, 0 <= x < 2 ^ 64 -> ~ (v + 40 <= x < v + 48) -> ~ (q <= x < q + 24) -> pis_same segs mem2 m3 x).
   { intros x Hx H1 H2. pose proof (OUT x H1 H2) as Ho.
-    split; [exact (U.MemNorm.mbyte_munch _ _ _ _ x MU Hx Ho) | intros Hw; exact (proj1 (rk_writable_munch _ _ mem2 m3 x MU Hx Ho) Hw)]. }
+    split; [exact (MemNorm.mbyte_munch _ _ _ _ x MU Hx Ho) | intros Hw; exact (proj1 (rk_writable_munch _ _ mem2 m3 x MU Hx Ho) Hw)]. }
   assert (NIW : forall x, 0 <= x < 2 ^ 64 -> ~ outside [(v + 40, v + 48); (q, q + 8); (q + 16, q + 20)] x -> ~ in_img B x).
   { intros x Hx Ho Hi. destruct (INW x Ho) as [Hv|Hq].
     - destruct (PNO (x - v) ltac:(lia)) as (_ & _ & _ & N4). apply N4. replace (v + (x - v)) with x by lia. exact Hi.
@@ -4775,11 +4787,11 @@ Proof.
               (map fst (rev acc)) Di).
   { intros m' MU WM.
     assert (MU' : munch [(v + 40, v + 48); (q, q + 8); (q + 16, q + 20)] m m')
-      by (eapply munch_weaken; [|exact MU]; intros z Hz; cbn [outside] in Hz |- *; tauto).
+      by (eapply munch_weaken; [|exact MU]; intros z Hz; cbn [outside] in Hz |- *; (clear - Hz; tauto)).
     destruct (t_st_kA3 Lc Ac m mdc Lamc _ _ _ m' D RP RD LG PERM NB FR AUX MU' WM) as (RP' & RD' & LG' & FR' & AUX' & _).
     assert (MBq : forall y, 0 <= y < 2 ^ 64 -> ~ (q <= y < q + 8) -> pis_same segs m m' y).
     { intros y Hy Hq. assert (Ho : outside [(q, q + 8)] y) by (cbn [outside]; split; [lia | exact I]).
-      split; [exact (U.MemNorm.mbyte_munch _ _ _ _ y MU Hy Ho) |
+      split; [exact (MemNorm.mbyte_munch _ _ _ _ y MU Hy Ho) |
         intros Hw; exact (proj1 (rk_writable_munch _ _ m m' y MU Hy Ho) Hw)]. }
     split.
     { split; [exact FZ|]. split; [exact FK|]. split; [exact RP'|]. split; [exact RD'|]. split; [exact FR'|].
@@ -4999,7 +5011,7 @@ Proof.
   assert (MB : forall x, 0 <= x < 2 ^ 64 -> ~ (spZ regs0 - 96 <= x < spZ regs0) -> ~ (v <= x < v + 4) ->
                  ~ (q <= x < q + 24) -> pis_same segs mem0 m' x).
   { intros x Hx H1 H2 H3. assert (Ho : outside W x) by (unfold W; cbn [outside]; repeat split; lia).
-    split; [exact (U.MemNorm.mbyte_munch _ _ _ _ x MU Hx Ho) |
+    split; [exact (MemNorm.mbyte_munch _ _ _ _ x MU Hx Ho) |
       intros Hw; exact (proj1 (rk_writable_munch _ _ mem0 m' x MU Hx Ho) Hw)]. }
   assert (NIW : forall x, 0 <= x < 2 ^ 64 -> ~ outside W x -> ~ in_img B x).
   { intros x Hx Ho Hi. pose proof (rk_img_bound pi_seg x Hi) as Hb. destruct (INW x Ho) as [H1|[H1|[H1|H1]]].
@@ -5268,11 +5280,11 @@ Proof.
     { split; [exact MU2|]. split; [exact WM2|]. exact (v_sw_pres m1 m2 q text len x (dd + 1) tb MU2 PJ2 HQ). }
     assert (FR2 : pi_frame m2 (bv_unsigned sp - 96) ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9).
     { apply (pi_frame_mv m1 m2 (bv_unsigned sp - 96) _ _ _ _ _ _ _ _ _ _ _ FR1); [|lia|lia].
-      intros y Hy. apply (U.MemNorm.mbyte_munch _ _ _ _ y MU2); [lia | cbn [outside]; split; [lia | exact I]]. }
+      intros y Hy. apply (MemNorm.mbyte_munch _ _ _ _ y MU2); [lia | cbn [outside]; split; [lia | exact I]]. }
     assert (TY2 : bytes_at rsegs m2 v (le4 (Z_to_bv 64 (if o then 6 else 5)))).
     { apply (bytes_at_transport rsegs _ m1 m2 _ _ TY1 MU2). rewrite length_le4. cbn [disjoint_from]. lia. }
     assert (CH12 : chg [(bv_unsigned sp - 96, bv_unsigned sp); (v, v + 4); (q, q + 8); (q + 16, q + 20)] m m2)
-      by (apply (v_chg_tr _ _ _ m m1 m2 CH1 CH2); intros z Hz; cbn [outside] in Hz |- *; tauto).
+      by (apply (v_chg_tr _ _ _ m m1 m2 CH1 CH2); intros z Hz; cbn [outside] in Hz |- *; (clear - Hz; tauto)).
     eapply evt_mono.
     { exact (pip_w1 (Z_to_bv 64 0x16d70) gp tp t0' t1' t2' a0' b1 b2 b3 b4 b5 b6 b7 (Z_to_bv 64 (-1)) s4 s5 s6 s7 s8 s9
         s10 s11 t3' t4' t5' t6' F fc m2 (bv_unsigned sp - 96) q text len x (dd + 1) v tb o ra s0 s1 s2 s3 s4 s5 s6 s7
@@ -5281,7 +5293,7 @@ Proof.
     + exists t0', t1', t2', c1, c2, b3, b4, b5, b6, b7, t3', t4', t5', t6', m3. right. left.
       split; [lia|]. exists x. split; [lia|]. split; [rewrite <- RX; exact RC|].
       split; [rewrite pip_sp_back; reflexivity|].
-      split; [apply (v_chg_tr _ _ _ m m2 m3 CH12 CH3); intros z Hz; cbn [outside] in Hz |- *; tauto|].
+      split; [apply (v_chg_tr _ _ _ m m2 m3 CH12 CH3); intros z Hz; cbn [outside] in Hz |- *; (clear - Hz; tauto)|].
       split; [apply (bytes_at_transport rsegs _ m2 m3 _ _ TY2 (proj1 CH3)); rewrite length_le4; cbn [disjoint_from]; lia|].
       replace (dd + 1 - 1) with dd in PX3 by lia. exact PX3.
     + exists t0', t1', t2', c1, c2, b3, b4, b5, b6, b7, t3', t4', t5', t6', m2. right. right.
@@ -5331,7 +5343,7 @@ Qed.
 End PI.
 
 Theorem parse_items_step : forall {rc : YM05.RunCeil} (B : malloc_syms) (API : AllocAPI B) (F : ResForm),
-  U.Reusable.YL01.AllocExtra B (aa_MR API) -> ctx_owned B API ->
+  Reusable.YL01.AllocExtra B (aa_MR API) -> ctx_owned B API ->
   forall d, ((d < MAXD)%nat -> forall fx, @parse_value_contract fx rc B API F (S d)) ->
     (forall fx, @grow_contract fx rc B API F) -> (forall fx, @parse_string_contract fx rc B API F) ->
     memset_contract -> (forall fx, @fuzz_free_contract fx rc B API F) -> skip_ws_contract ->

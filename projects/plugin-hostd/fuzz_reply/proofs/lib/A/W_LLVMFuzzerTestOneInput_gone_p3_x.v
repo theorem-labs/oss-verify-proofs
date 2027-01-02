@@ -93,7 +93,7 @@ Variable RINV : lfcx -> Z -> lmod -> Prop.
 
 (* ---- what the other lanes owe (_gone_p3.v:162-197, in its order) ---- *)
 Variable MMAX : Z.
-(* the room round (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (d)): the room predicate the callees are taken at (RM := fun S _ => NP S at the
+(* the room round (a working note, not in this delivery (sha256 767baa12f13c; internal record) (d)): the room predicate the callees are taken at (RM := fun S _ => NP S at the
    instance; RPNP below) *)
 Variable RP : roomp.
 (* relay_instance_gone, W6: _gone_p3.v:166's RIG over ARx, W_contract_x.v:976 rig_spec_x at K0's table
@@ -105,7 +105,7 @@ Hypothesis HGRIG : GN_HG_RIG B G_fr.
 Hypothesis HPAIRS : GN_RI_pairs RINV.
 Hypothesis HFDS : GN_RI_fds RINV.
 Hypothesis HLSRIG : GN_LS_rig MT LSx RINV MMAX.
-(* ---- the room round (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (c) / (d)).  RP is the room record the callees are taken at: at the instance
+(* ---- the room round (a working note, not in this delivery (sha256 767baa12f13c; internal record) (c) / (d)).  RP is the room record the callees are taken at: at the instance
    RM := fun S _ => NP S (so RPNP holds by conversion) and the counts are ReplyCnt's.  gn_pk is the arm's peak
    (s5-r1d's pk_gone).  LSCNT is the arm's count row GN_LS_cnt_x (_gone_base_x.v: s5-r1d's fr_LS3cp_cnt_gone's guards,
    ReplyCnt.msz_ok among them).  CNTRIG is the arm's model count rule GN_CNT_rig (_gone_base.v) at relay_instance_gone's
@@ -904,7 +904,7 @@ Proof.
   assert (HLS1 : exists ly0 S0 cst, LSx cx t m ly0 S0 /\ mo_le MT S0 S4 cst /\ gn_cst MT cx m m1 0 cst /\
       gn_tie B cx m ly0 S0 m1 ly4 S4).
   { exists ly3, S3. eexists. split; [exact HLS|]. split; [exact HMO|].
-    (* KF-COUNT: cst is relay_instance_gone's tr_cost at gdone's pairing hs (HPOK, HAFTER), the loop's q is 0 *)
+    (* A Theorem Labs lane: cst is relay_instance_gone's tr_cost at gdone's pairing hs (HPOK, HAFTER), the loop's q is 0 *)
     split; [eexists; split; [exists hs, qs, c4, O4, cap4, out4; split; [exact HPOK|];
       split; [exact HAFTER | reflexivity] | lia]|].
     split; [exists rest0; exact HPERM0|].
@@ -979,7 +979,7 @@ Proof.
   rewrite HFFeq. exact HPFX'.
 Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): GP3 over the cut journal at a world relation R (the base's GRG_xR -> GC1_xR).
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): GP3 over the cut journal at a world relation R (the base's GRG_xR -> GC1_xR).
    relay_instance_gone frees (its free returns through ACk0.CTX_AFREE), so its contract is taken at R: RIG_R is
    W_contract_xR_relay.v's rig_spec_xR at the strict RIG's arguments, R after ARx, and the phase concludes SRrG segs R.
    The token run before the call is W_journal_x's paj_run_to_x_xG (SRrG), the call composes by SRrG_bind (R_trans),
@@ -1665,7 +1665,7 @@ Proof.
   assert (HLS1 : exists ly0 S0 cst, LSx cx t m ly0 S0 /\ mo_le MT S0 S4 cst /\ gn_cst MT cx m m1 0 cst /\
       gn_tie B cx m ly0 S0 m1 ly4 S4).
   { exists ly3, S3. eexists. split; [exact HLS|]. split; [exact HMO|].
-    (* KF-COUNT: cst is relay_instance_gone's tr_cost at gdone's pairing hs (HPOK, HAFTER), the loop's q is 0 *)
+    (* A Theorem Labs lane: cst is relay_instance_gone's tr_cost at gdone's pairing hs (HPOK, HAFTER), the loop's q is 0 *)
     split; [eexists; split; [exists hs, qs, c4, O4, cap4, out4; split; [exact HPOK|];
       split; [exact HAFTER | reflexivity] | lia]|].
     split; [exists rest0; exact HPERM0|].

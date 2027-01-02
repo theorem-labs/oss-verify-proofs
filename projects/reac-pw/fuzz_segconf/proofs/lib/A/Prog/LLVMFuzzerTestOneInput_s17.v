@@ -50,8 +50,8 @@
    Each lemma proves its statement lt_seg_S<k>_stmt of LLVMFuzzerTestOneInput_defs.v exactly; the callee contract
    and the free wrapper's rule are Section hypotheses at every FP state, as fuzz_command's walk files take them.
 
-   proves function LLVMFuzzerTestOneInput (reuse search: origin/main origin/ossv/recipes
-   origin/ossv/candidates origin/release/pau-projects-recipes / the stream's proof index
+   proves function LLVMFuzzerTestOneInput (reuse search: origin/main
+   working branches / the stream's proof index
    LLVMFuzzerTestOneInput + four-ref git grep; output pasted verbatim in
    the walk's shared brief; checker (fresh, read-only): CONFIRM; none: written new) *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.

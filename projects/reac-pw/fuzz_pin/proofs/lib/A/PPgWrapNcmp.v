@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its first line is now the comment for machine-generated data. *)
 (* reac-pw/fuzz_pin, image A (fuzz_pin.asan 3e4859aed23f): lib/A/PPgWrap.v `astrncmp_realizes` at the strncmp
    trampoline __interceptor_trampoline_strncmp 0x41914 (`j 0x42400`), the wrapper ___interceptor_strncmp 0x42400.
    rule 24 (reuse): PORT. The body walk is libreac/fuzz_boxreg's released one (lib/A/Bz/A/I_strncmp.v istrncmp_spec
@@ -48,7 +51,7 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
-Module SCS := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A.Bz.A.IcptSpec.
+Module SCS := OSSVerify.Common.A.Bz.A.IcptSpec.
 Module SCP := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A.Bz.A.I_strncmpw3.
 Module SCW := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A.Bz.A.I_strncmp.
 Module TRP := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A.Bz.A.I_tramp.

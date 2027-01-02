@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10-31: from proofs/cgif/cgif_file_fuzzer/lib/RepArmTcf.v (file sha256 3a8e7134cde1) onto omx-clap-core/fuzz_preset's ASan+UBSan image B' (fuzz_preset.asan-ubsan, pin d663f82d7f48, twin c90d4fa54d43); module paths changed; cgif's image-instance names kept where preset's B' instance carries them (AGif2cgif, AImg_cgif), CfImg_cgif -> CfImg_B, cgif's image rows mapped to preset's (YGcfImgcgif.* -> CfImgB / PresetImgRefillB / PresetImgRowsB, *cgif -> *preset); its 8 image numerals moved by symbol from cgif_file_fuzzer.asan-ubsan (pin 1c29845fe605, unstripped twin of the same build) to B' (port_addr_check 3d2eee813cce predictions; object addresses written in decimal, jump-table offsets, derived counts and list indices by the same stage map), 0 list indices re-picked, and 4 addresses named in comments; facts preset already states are cited, not restated; comment references to people and refs dropped; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10-30 (a prior worker, RepF1Arm2): the class-full report arm of PopulateFreeArray end to end, and
    the top of the class-full case of the cf refill's B3 walk (MnRefillSeamcf.refill_B3_case_cf at the class-full Q).
    The section header is RepLeafcf.v's (YFkbcf.v:10-387 verbatim).
@@ -39,7 +40,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YGcf
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YG0dcf YG0qcf YG0lawscf YG06.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU Require YFkbcf YFkjcf YFkmcf. From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YGcfXsMapped YGcfXs.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU Require Import RepArmD RepArmcf.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require MemnormT. From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU Require RepVisLcf RepModelcf RepModel2cf RepLeafcf RepArm2cf RepIFcf RepPrfT RepJunkcf RepKcf RepCallcf RepCompcf RepTailcf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require MemnormT. From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require A.RepVisLcf A.RepModelcf AU.RepModel2cf AU.RepLeafcf AU.RepArm2cf AU.RepIFcf AU.RepPrfT AU.RepJunkcf AU.RepKcf AU.RepCallcf AU.RepCompcf AU.RepTailcf.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU Require CfImgB PresetImgRefillB PresetImgRowsB. From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require CfIalApartPreset. From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU Require CfAroPresetB RepPrfcf RepVsncf RepAppTcf RepArmcf RepRelcf. From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YAkMemnorm. From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU Require MnRefillSeamcf.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

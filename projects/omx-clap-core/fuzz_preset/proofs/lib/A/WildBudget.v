@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: copied from proofs/omx-clap-core/fuzz_preset/lib/A/WildBudget.v, with its module paths changed. *)
-(* Theorem Labs, 2026-10: fuzz_preset, LIB_WILD_BUDGET of the trace carrier P'' (a Theorem Labs lane's internal file WILD-COUNT.md
+(* Theorem Labs, 2026-10: fuzz_preset, LIB_WILD_BUDGET of the trace carrier P'' (a Theorem Labs lane's internal working note, not in this delivery
    section 7; a Theorem Labs lane asked for it on the k1-batch-102 candidate, 00:51Z). rule 24: no function proved. rule 24:
    proves no function (kind: arithmetic over the kit's per-function wild budgets).
    LLVMFuzzerTestOneInput's three arms (merged fuzz_preset.c:800-836) call the five texts that may store a fresh wild

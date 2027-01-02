@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma szwrap32_mod, which no proof uses, is taken out, and so are 4 sections
+   in which nothing else is left. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -77,9 +79,6 @@ Proof. intros a H. apply szwrap_small; [lia|]. change (2 ^ (64 - 1)) with 922337
 
 Lemma szwrap64_32_small : forall a, -2147483648 <= a < 2147483648 -> szwrap 64 (szwrap 32 a) = a.
 Proof. intros a H. rewrite szwrap32_small by lia. apply szwrap64_small. lia. Qed.
-
-Lemma szwrap32_mod : forall v, (szwrap 32 v) mod 2 ^ 32 = v mod 2 ^ 32.
-Proof. intros v. apply szwrap_eqm. lia. Qed.
 
 Lemma szwrap32_u64 : forall a, 0 <= a < 2 ^ 32 ->
   (szwrap 32 a) mod 2 ^ 64 = (if a <? 2 ^ 31 then a else a + 2 ^ 64 - 2 ^ 32).
@@ -208,9 +207,6 @@ with is_plit p :=
   | xO ?q => is_plit q
   | xI ?q => is_plit q
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac zlit_logic :=
   repeat match goal with
   | |- context [Z.lxor ?a ?b] => is_zlit a; is_zlit b; let c := eval vm_compute in (Z.lxor a b) in change (Z.lxor a b) with c
@@ -218,9 +214,6 @@ Ltac zlit_logic :=
   | |- context [Z.lor ?a ?b] => is_zlit a; is_zlit b; let c := eval vm_compute in (Z.lor a b) in change (Z.lor a b) with c
   | |- context [?a * 2 ^ ?b] => is_zlit a; is_zlit b; let c := eval vm_compute in (a * 2 ^ b) in change (a * 2 ^ b) with c
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac ltb_tf :=
   repeat (cbn [andb orb negb];
           match goal with
@@ -232,9 +225,6 @@ Ltac ltb_tf :=
               first [ rewrite (proj2 (Z.eqb_eq a b)) by lia | rewrite (proj2 (Z.eqb_neq a b)) by lia ]
           end);
   cbn [andb orb negb].
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac zmod_bounds :=
   repeat match goal with
   | |- context [?a mod ?b] =>
@@ -243,9 +233,6 @@ Ltac zmod_bounds :=
       | _ => pose proof (Z.mod_pos_bound a b ltac:(lia))
       end
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac zcond_close :=
   rewrite ?szwrap64_32_small by lia; rewrite ?szwrap32_small by lia; rewrite ?szwrap64_small by lia;
   rewrite ?lxor_m1_mod64 by lia;

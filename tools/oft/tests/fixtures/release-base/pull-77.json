@@ -1,0 +1,22 @@
+{
+  "pull": {
+    "number": 77,
+    "base": {
+      "ref": "main",
+      "sha": "00682d9e4a1f6a65f2d6ae7cb0756b37249b8608"
+    },
+    "head": {
+      "ref": "libtasn1-ber-halts",
+      "sha": "d25c00ab8a93e19df73e6af368a34e8a20ca59c2",
+      "repo": {
+        "full_name": "contributor/oss-verify-proofs"
+      }
+    },
+    "user": {
+      "id": 77
+    }
+  },
+  "associated_pulls": [],
+  "activity": [],
+  "rules": []
+}

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3; internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -107,7 +108,7 @@ Section XAll.
                 ltac:(repeat split; reflexivity)
                 D_fe8c8 D_fe8cc D_fe8d0
                 (* envscan's premise list ENDS at SINV_frame; only pnscan carries the extra
-                   [env_agree NX0 E E' -> SINV E M -> SINV E' M], so SA belongs on :116 alone. *)
+                   [env_agree NX0 E E' -> SINV E M -> SINV E' M], so SA belongs on :124 alone. *)
                 Asan.M.init_pc sp rdraw brk0 mbase inp FS0 Hsp Hva Hve Hlaunch Hlau SINV (fun E M H => H) SF).
     - eapply (init_x_sound_pnscan ASEGS ASAN_H APH asan_wx asan_in_hull asan_hull_ok
                 W_fe984 W_fe988 W_fe98c W_fe990 W_fe994
@@ -174,7 +175,7 @@ Section Startup.
      entry_launch_ok_va - and NO entry_stack_fits.  Hence these two. *)
   Hypothesis Hlaunch : valid_launch inp.
   Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk0 mbase rdraw) inp.
-  (* [Run.valid_input_channel_reader]: [init_cs_ok]'s [co_rdr] (As/AsanInit.v:131) *)
+  (* [Run.valid_input_channel_reader]: [init_cs_ok]'s [co_rdr] (As/AsanInit.v:1454-1456) *)
   Hypothesis Hrdr : in_channel_reader inp = true.
 
   #[local] Notation SINV := (SINV0 APH Asan.M.init_pc sp rdraw brk0 mbase inp).
@@ -228,20 +229,20 @@ Section Startup.
               asan_wx asan_in_hull asan_hull_ok asan_shadow_ok SINV argH AH E_SP0 AA SF SA
               HOLES (fun _ _ _ _ _ => eq_refl) (fun _ _ _ => T_nil) (fun _ _ _ _ => eq_refl) FS KC0
               (AsanNodesMmB.node_sys_sound ASEGS ASAN_H NX0 LIM SINV argH FS asan_res_len asan_hull_ok asan_shadow_ok AA SF SA AS E_SP0)
-              (* Section SoundB (As/AsanNodesMmB.v:241-262) declares SEGS_in_hull, then
+              (* Section SoundB (As/AsanNodesMmB.v:242-263) declares SEGS_in_hull, then
                  RES_hull -- the Forall over segments_reserved -- then HULL_ok, SHADOW_ok.
                  This call omitted RES_hull, so the kernel saw asan_hull_ok in the Forall slot
-                 and every argument after it was shifted by one.  :228 and :229 already pass
-                 asan_res_hull; only this site and :226 were written without it. *)
+                 and every argument after it was shifted by one.  :238 and :229 already pass
+                 asan_res_hull; only this site and :231 were written without it. *)
               (AsanNodesMmB.node_brk2_sound ASEGS ASAN_H NX0 LIM SINV argH FS asan_in_hull asan_res_hull asan_hull_ok asan_shadow_ok AH SF asan_res_len asan_res_cover AS)
               (node_mmap1_sound_OBL ASEGS ASAN_H NX0 LIM SINV argH FS asan_in_hull asan_res_len asan_res_hull asan_res_cover asan_hull_ok asan_shadow_ok AH AS E_SP0 AA SF SA SP)
               (* The kernel names c.98-111 on :234 (asan_res_hull) and wants
                  `img_lo ASAN_H < img_hi ASAN_H /\ ...` -- RES_cover -- in that slot, so
                  node_mmapin1_sound_OBL does NOT capture RES_hull.  The in-file control is
-                 :236's node_mmapgaps_sound_OBL, which ALREADY reads
+                 :251's node_mmapgaps_sound_OBL, which ALREADY reads
                  `asan_in_hull asan_res_len asan_res_cover` with no asan_res_hull and the
                  identical `AH AS ... SF` tail shape.  node_mprotect1_sound_OBL on the next
-                 line shares that same short tail, so it takes the same drop; :233's
+                 line shares that same short tail, so it takes the same drop; :238's
                  node_mmap1_sound_OBL has the long tail, DOES capture RES_hull, and compiles
                  as written -- two shapes in four adjacent lines, which is the per-lemma
                  capture fact the init_x_sound_* trio already showed in this file. *)
@@ -254,17 +255,17 @@ Section Startup.
                    sp rdraw brk0 mbase inp FS0 · Hsp Hva Hve Hlau Hlaunch
                  The old call passed `brk0 argv envp FS … uid hw Hfit`, so the kernel saw
                  `in_argv INP : list (list byte)` in the slot that is now `mbase : word`.
-                 #38, measured on the farm: the list above still
+                 #38, measured on the build cluster: the list above still
                  carried `Hfit` between `Hve` and `Hlau`, and the kernel said so at :253
                  characters 76-80 -- "The term Hfit has type entry_stack_fits sp (in_argv INP)
                  (in_envp INP) while it is expected to have type entry_launch_ok_va Sv48
                  {| en_sp := sp; en_brk := brk0; en_mmap_base := mbase; en_draw := rdraw |}
                  INP".  A Section theorem is generalised only over the hypotheses its PROOF
-                 USES, and this one never uses [Hfit]: [AH] (:87) consumes Hsp Hva Hve Hlau,
-                 and :110/:116 consume Hlaunch.  So the argument list is FIVE, in declaration
-                 order Hsp(:75) Hva(:76) Hve(:77) Hlau(:79) Hlaunch(:84) -- [Hfit](:78) is
+                 USES, and this one never uses [Hfit]: [AH] (:89) consumes Hsp Hva Hve Hlau,
+                 and :112/:116 consume Hlaunch.  So the argument list is FIVE, in declaration
+                 order Hsp(:77) Hva(:78) Hve(:79) Hlau(:81) Hlaunch(:86) -- [Hfit](:80) is
                  declared between them and dropped.  CONTROL, the working twin: Bo/BoStartup.v
-                 declares Hlaunch(:80) BEFORE Hfit(:81) and Hlau(:82) and its call at :242
+                 declares Hlaunch(:82) BEFORE Hfit(:83) and Hlau(:84) and its call at :247
                  passes `Hsp Hva Hve Hlaunch Hlau` -- the same five, in ITS declaration order,
                  with the same [Hfit] dropped.  Two sections, two orders, one capture rule. *)
               (asan_node_x_sound_all sp rdraw brk0 mbase inp FS Hsp Hva Hve Hlau Hlaunch)

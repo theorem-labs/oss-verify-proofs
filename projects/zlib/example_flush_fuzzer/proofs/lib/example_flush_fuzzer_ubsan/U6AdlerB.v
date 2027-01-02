@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: tauto runs without the hypotheses; `Proof using` keeps the variables of the
+   statement of ublk_loop. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
@@ -83,7 +85,7 @@ Section UADLB.
       | apply bytes_le_to_Z_8 ]
     | step_simpl; gres ].
 
-  Ltac kept K H r := rewrite (K r) by (cbv; tauto); exact H.
+  Ltac kept K H r := rewrite (K r) by (clear; cbv; tauto); exact H.
   Ltac ck16 H := pose proof H as CK; unfold CK16, NEG in CK;
     destruct CK as (C10 & C15 & C16 & C17 & C5 & C6 & C7 & C28 & C29 & C30 & C31 & C8 & C9 & C18 & C19 & C20).
 
@@ -152,7 +154,7 @@ Section UADLB.
         /\ getr r 11 = Z_to_bv 64 (adr0 + 5552 * Z.of_nat (i + S c))
         /\ getr r 12 = Z_to_bv 64 (rem - 5552 * Z.of_nat (S c))
         /\ lkeeps ULK regs r.
-    Proof.
+    Proof using Ha0 Hnw Hrd Hs16 Hs8 Hspv.
       induction c as [|c IH]; intros regs i ab rem HCK R2 R23 R24 R11 R12 R14 R13 Hab1 Hab2 Hrem Hc; ck16 HCK.
       -
         set (q := adr0 + 5552 * Z.of_nat i) in *.
@@ -191,8 +193,8 @@ Section UADLB.
                     ltac:(kept K2 S23 (23%bv : reg)) ltac:(kept K2 S24 (24%bv : reg)) ltac:(kept K2 S12 (12%bv : reg))
                     HA HB ltac:(lia))
           as (r3 & M3 & A3 & B3 & T3 & U3 & K3).
-        assert (E12 : getr r3 12 = Z_to_bv 64 (rem - 5552)) by (rewrite (K3 (12%bv : reg)), (K2 (12%bv : reg)) by (cbv; tauto); exact S12).
-        assert (E11 : getr r3 11 = Z_to_bv 64 (q + 5552)) by (rewrite (K3 (11%bv : reg)), (K2 (11%bv : reg)) by (cbv; tauto); exact S11).
+        assert (E12 : getr r3 12 = Z_to_bv 64 (rem - 5552)) by (rewrite (K3 (12%bv : reg)), (K2 (12%bv : reg)) by (clear; cbv; tauto); exact S12).
+        assert (E11 : getr r3 11 = Z_to_bv 64 (q + 5552)) by (rewrite (K3 (11%bv : reg)), (K2 (11%bv : reg)) by (clear; cbv; tauto); exact S11).
         assert (Hsh : Z.shiftr (rem - 5552) 4 < 347).
         { rewrite Z.shiftr_div_pow2 by lia. change (2 ^ 4) with 16. apply Z.div_lt_upper_bound; lia. }
         assert (Hsh0 : 0 <= Z.shiftr (rem - 5552) 4) by (apply Z.shiftr_nonneg; lia).
@@ -207,7 +209,7 @@ Section UADLB.
         + gres. rewrite E11. zbv.
         + gres. rewrite E12. zbv.
         + eapply lkeeps_trans; [exact K1|].
-          intros x Hx. rewrite (K3 x), (K2 x); [reflexivity| |]; revert Hx; cbv; tauto.
+          intros x Hx. rewrite (K3 x), (K2 x); [reflexivity| |]; revert Hx; clear; cbv; tauto.
       -
         set (q := adr0 + 5552 * Z.of_nat i) in *.
         set (ab1 := adler_blocks i ab PL) in *.
@@ -247,10 +249,10 @@ Section UADLB.
           as (r3 & M3 & A3 & B3 & T3 & U3 & K3).
         assert (K13 : lkeeps ULK regs r3).
         { eapply lkeeps_trans; [exact K1|].
-          intros x Hx. rewrite (K3 x), (K2 x); [reflexivity| |]; revert Hx; cbv; tauto. }
-        assert (E12 : getr r3 12 = Z_to_bv 64 (rem - 5552)) by (rewrite (K3 (12%bv : reg)), (K2 (12%bv : reg)) by (cbv; tauto); exact S12).
+          intros x Hx. rewrite (K3 x), (K2 x); [reflexivity| |]; revert Hx; clear; cbv; tauto. }
+        assert (E12 : getr r3 12 = Z_to_bv 64 (rem - 5552)) by (rewrite (K3 (12%bv : reg)), (K2 (12%bv : reg)) by (clear; cbv; tauto); exact S12).
         assert (E11 : getr r3 11 = Z_to_bv 64 (adr0 + 5552 * Z.of_nat (S i))).
-        { rewrite (K3 (11%bv : reg)), (K2 (11%bv : reg)) by (cbv; tauto). rewrite S11. zbv. }
+        { rewrite (K3 (11%bv : reg)), (K2 (11%bv : reg)) by (clear; cbv; tauto). rewrite S11. zbv. }
         assert (HCK3 : CK16 r3).
         { apply (CK16_kept ULE r2 r3); [| exact K3 | exact CKR_ULE].
           apply (CK16_kept ULB r1 r2); [exact HCK1 | exact K2 | exact CKR_ULB']. }

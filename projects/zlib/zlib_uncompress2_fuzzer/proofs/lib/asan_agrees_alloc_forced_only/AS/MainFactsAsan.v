@@ -1,15 +1,43 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: the unused earlier form of the hand-off facts is removed; lia's entry points first
+   run ZArithSel's hypothesis selection (Local redefinitions after its Requires). Addresses of this build written as
+   names of its symbol module, Symbols.Asan, with offsets. *)
+(* Modified by Theorem Labs, 2026-12: just727_ok is proved with mjustify_lazy and pjustify_lazy of AS/MainHint.v, so
+   that the VM stops at the first false test. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken; 9 comments are reworded; 1 comment is removed. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AS/MainFactsAsan.v, SHA-256
+   88b1967fd64b1ca28d5e8ad37d71616f928738b1996a5e1cd8de1e6db2c03389 and
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AS/MainFactsAsan.v, SHA-256
+   670ae88a10a4d63d2d25747e8852a4f8f3e7becc4683af881fa5922632ffd901; the data, from this target's older library; names
+   of files that are joined now; comments added or reworded. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date; a tactic called by another name; comments reworded. *)
+(* AS/MainFactsAsan: what holds when main starts in the ASan build: the facts about memory ([asan_mem_facts]) and about
+   the start-up's variables ([asan_pure_facts]), and the mappings ([asan_ledger]); [just727_ok] checks them against
+   the last hand-off states of the start-up plan *)
+(* the lists *_r30: in the start-up plans' own numbering; the lists made from them, the rename and their justification
+   are at the end *)
 From Stdlib Require Import ZArith NArith List Bool.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AxSymExec3 AsanPlan MainExport MainHint StartupHS2Asan.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AxSymExec3And3More
+  AsanPlan AsanMainEntry.
+Import AxSymExec3And3More.AxSymExec3 AsanPlan AsanMainEntry.MainExport AsanMainEntry.MainHint.
 (* the hand-off states and the plans' variable rename *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import StartupHSAsan727 AsanRenum.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require StartupHSAsan727
+  AsanNodesLibEAnd5More.
+Import StartupHSAsan727 AsanNodesLibEAnd5More.AsanRenum.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Symbols.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations. Import AX2. Import AP.
 Open Scope Z_scope.
 
-(* the r30q2 list, kept under this name; asan_mem_facts () is defined from it below *)
+(* the memory facts in the plans' own numbering; asan_mem_facts is defined from this list below *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Import ZArithSel.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require BothRuntimeState_general MainFactsBoth_general.
+Local Ltac Lia.lia ::= BothRuntimeState_general.ALayout.lia_of_ALayout.
 Definition asan_mem_facts_r30 : list mfact := [
   MCell (ZLit 872960) 8 (ZLit 1)
   ; MCell (ZLit 872968) 1 (ZLit 1)
@@ -935,75 +963,46 @@ Definition asan_ledger : list lentry := [
   ; LMap (ZLit 2147446784) 268435456 KRWLAZY
 ].
 
-Definition asan_totsz_r30 : Z := 17729664970752.
-Definition asan_ylo_r30 : Z := 23387528589312.
 Definition asan_eager : Z := 16515072.
 Definition asan_abytes : Z := 2461350400.
 
 (* ===================================================================================================== *)
-(* The main-entry exports at .
-   - The start-up plans move every variable >= 15 by 4 (AsanRenum.rv 15 4). The lists keep the r30q2 numbering
-     and are justified against the states AFTER the rename (rz / rmf / rpf / rvis / rle below).
-   - 27 r30q2 facts describe the argument area of the r30q2 stack (a 10-pair auxv, argv at +184, 8 MB of stack below sp);
-     they cannot hold at . 24 are unused by every reader and are left out; the stack fact is replaced by the
+(* The main-entry exports.
+   - The start-up plans move every variable >= 15 by 4 (AsanRenum.rv 15 4). The lists keep the old numbering and are
+     justified against the states AFTER the rename (rz / rmf / rpf / rvis / rle).
+   - 27 old facts describe the argument area of the old stack (a 10-pair auxv, argv at +184, 8 MB of stack below sp);
+     they cannot hold in the current model. 24 are unused by every reader and are left out; the stack fact is replaced by the
      one (6144513 bytes below sp); the argv[0] / argv[1] pointer facts move to asan_argv_facts, by rseq. *)
 (* ===================================================================================================== *)
 
 Definition drop_ix {T : Type} (ixs : list nat) (l : list T) : list T :=
   map snd (filter (fun p => negb (existsb (Nat.eqb (fst p)) ixs)) (combine (seq 0 (length l)) l)).
 
-Definition usp_z : zexp := ZAdd (ZMul (ZLit 32768) (ZV 0)) (ZAdd (ZMul (ZLit 16) (ZV 6)) (ZMul (ZLit 4096) (ZV 10))).
-(* the stack known writable below sp at (stack_max_size less the largest argument block) *)
+Import MainFactsBoth_general.MainFactsBoth.
+(* the stack known writable below sp (stack_max_size less the largest argument block) *)
 Definition ASTK : Z := 6144513.
 Definition asan_stack_fact : mfact := MWr (ZAdd usp_z (ZLit (- ASTK))) ASTK.
 
 Definition asan_mem_facts : list mfact := asan_stack_fact :: drop_ix (233 :: 453 :: seq 461 22)%nat asan_mem_facts_r30.
-(* row 27 (): row 27's r30 facts that fail at , read by vm_compute on its four states
-   (probe MF27Diag): 233 (the GOT cell holding argv), 453 (the r30 8 MB stack), 461 / 462 (argv[0] / argv[1]'s
-   pointers) and 463-482 (the 10 r30 auxv pairs); rows 1-3's PORTED drops 233 :: 397 :: seq 405 22 (the carry's literal map had moved that 22 to 23). *)
-(* the list is stored COMPUTED (Eval vm_compute), not as the drop_ix expression: a kernel
-   conversion between plist727 w and its unfolding otherwise evaluates drop_ix's unary-nat filter lazily and took over
-   an hour at MainEntry's Qed (bisection: probes/p8, PJ434d slow vs PK434s 0.3 s). Same list, same elements. *)
+(* the places in asan_mem_facts_r30 of the facts that fail here, read by vm_compute: 233 (the GOT cell holding argv),
+   453 (an 8 MB stack), 461 / 462 (argv[0] / argv[1]'s pointers) and 463-482 (10 auxv pairs). *)
+(* the list is stored COMPUTED (Eval vm_compute), not as the drop_ix expression: a kernel conversion between plist727 w
+   and its unfolding otherwise evaluates drop_ix's unary-nat filter lazily and took over an hour at MainEntry's Qed.
+   Same list, same elements. *)
 Definition asan_pure_facts : list pfact := Eval vm_compute in drop_ix [4; 38; 39]%nat asan_pure_facts_r30.
-Lemma asan_pure_facts_drop : asan_pure_facts = drop_ix [4; 38; 39]%nat asan_pure_facts_r30.
-Proof. vm_compute. reflexivity. Qed.
 
-(* argv[0] / argv[1] at ; the auxv holds 27 + 2 r pairs (r = the kernel build's rseq bit) *)
-Definition argv0_z (r : Z) : zexp :=
-  ZAdd (ZAdd (ZMul (ZLit 32768) (ZV 0)) (ZAdd (ZMul (ZLit 8) (ZV 1)) (ZAdd (ZMul (ZLit 8) (ZV 2)) (ZAdd (ZV 4)
-    (ZAdd (ZMul (ZLit 16) (ZV 6)) (ZAdd (ZMul (ZLit 4096) (ZV 10)) (ZMul (ZLit 8) (ZV 11)))))))) (ZLit (472 + 32 * r)).   (* row 27: 472 + 32 r, read off row 27's 727 states at usp + 8 (probe MF27Diag3); the same 472 as rows 1-3's PORTED (the carry's literal map had moved it to 578) *)
 Definition argv1_z (r : Z) : zexp :=
   ZMul (ZLtu (ZLit 1) (ZV 1))
     (ZAdd (ZAdd (ZMul (ZLit 32768) (ZV 0)) (ZAdd (ZMul (ZLit 8) (ZV 1)) (ZAdd (ZMul (ZLit 8) (ZV 2)) (ZAdd (ZV 3) (ZAdd (ZV 4)
-      (ZAdd (ZMul (ZLit 16) (ZV 6)) (ZAdd (ZMul (ZLit 4096) (ZV 10)) (ZMul (ZLit 8) (ZV 11))))))))) (ZLit (473 + 32 * r))).   (* row 27: 473 + 32 r at usp + 16 (MF27Diag3); the same 473 as rows 1-3's PORTED (the carry's literal map had moved it to 579) *)
+      (ZAdd (ZMul (ZLit 16) (ZV 6)) (ZAdd (ZMul (ZLit 4096) (ZV 10)) (ZMul (ZLit 8) (ZV 11))))))))) (ZLit (473 + 32 * r))).
+        (* 473 + 32 r at usp + 16 *)
 Definition asan_argv_facts (r : Z) : list mfact :=
   [MRo (ZAdd usp_z (ZLit 8)) 8 (argv0_z r); MRo (ZAdd usp_z (ZLit 16)) 8 (argv1_z r)].
 
-Definition asan_totsz : Z := 17729665183744.   (* r30q2 + 81920: the vDSO pair's 20-page reservation bound *)
-Definition asan_ylo : Z := 23387528507392.     (* r30q2 - 81920 *)
+Definition asan_totsz : Z := 17729665183744.   (* 52 pages more than the value with the ending _r30 *)
+Definition asan_ylo : Z := 23387528507392.     (* 20 pages less than the value with the ending _r30 *)
 
 (* --- the rename --- *)
-Fixpoint rz (e : zexp) : zexp :=
-  match e with
-  | ZLit z => ZLit z
-  | ZV n => ZV (rv 15 4 n)
-  | ZAdd a b => ZAdd (rz a) (rz b)
-  | ZMul a b => ZMul (rz a) (rz b)
-  | ZAnd a b => ZAnd (rz a) (rz b)
-  | ZLtu a b => ZLtu (rz a) (rz b)
-  end.
-Definition rmf (f : mfact) : mfact :=
-  match f with
-  | MCell a w v => MCell (rz a) w (rz v)
-  | MZeroC a n => MZeroC (rz a) n
-  | MRo a w v => MRo (rz a) w (rz v)
-  | MZero a n => MZero (rz a) n
-  | MFill a n c => MFill (rz a) n c
-  | MImg lo hi => MImg lo hi
-  | MWr a n => MWr (rz a) n
-  | MZeroS a n => MZeroS (rz a) (rz n)
-  | MWrS a n => MWrS (rz a) (rz n)
-  end.
 Definition rpf (f : pfact) : pfact :=
   match f with
   | PVar n lo hi => PVar (rv 15 4 n) lo hi
@@ -1032,4 +1031,7 @@ Definition just727 (w : bool) (r : Z) : bool :=
   && Z.eqb (a_eager hs) asan_eager && Z.eqb (a_abytes hs) asan_abytes.
 
 Lemma just727_ok : forall w r, r = 0 \/ r = 1 -> just727 w r = true.
-Proof. intros [|] r [-> | ->]; vm_cast_no_check (@eq_refl bool true). Qed.
+Proof.
+  unfold just727. rewrite mjustify_lazy_eq, pjustify_lazy_eq.
+  intros [|] r [-> | ->]; vm_cast_no_check (@eq_refl bool true).
+Qed.

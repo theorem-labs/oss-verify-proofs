@@ -18,12 +18,12 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import fuzz_mall
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require ReaderKB PvItems PvLit PvStr PvNum PvNumH MallocRuns strtod_c.
 Import ListNotations.
 Local Open Scope Z_scope.
-Module Frame := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Frame.
-Module MState := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.MState.
-Module Mem := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Mem.
-Module Exec := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Exec.
-Module Cells := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Cells.
-Module Step := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Step.
+Module Frame := OSSVerify.Common.Lib.Frame.
+Module MState := OSSVerify.Common.Lib.MState.
+Module Mem := OSSVerify.Common.Lib.Mem.
+Module Exec := OSSVerify.Common.Lib.Exec.
+Module Cells := OSSVerify.Common.Lib.Cells.
+Module Step := OSSVerify.Common.Lib.Step.
 
 (* Proof speed (internal path, Proof speed (2)): the five lia sites of pv_num_ok that use rs_hide_all need
    none of the context's disjunctions or mod facts, so they are cleared before lia sees them (a tactic only: no new

@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: A/AD1p.v and A/AD1q.v were copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD1p.v and A/AD1q.v, with their module paths changed and their addresses moved to libreac/fuzz_disco's ASan build; A/AD1q.v takes fuzz_disco's library shape (Reusable/DiscoShape.v). *)
 (* Modified by Theorem Labs, 2026-11: made from A/AD1p.v's argc <> 2 branch, A/AD1q.v's tfib_srealizesX and A/DiscoAsanT.v's instantiation, over the twins of lib/BudgetWit/AW at the 16 GiB limit, line for line as libreac/fuzz_identity's lib/BudgetWit/AsanWitness.v, with A/AD1p.v's hand-off world field w_H8 (DiscoWorldH8_w.H1_H8) passed to the start-up world W1; adds the budget-premise witness for the ASan build. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 as libreac/fuzz_decode's copy of this file was: usage_main16 over A/AD1q.v's drv_mainX_stmt form (the hand-off state of the run's own CONFIG_RSEQ flag, the stack invariant abstract, the mmap base, entry_launch_ok_va), asan_usage16 over the input's twenty fields, the run lift srealizes_never_refused_run, with this unit's module paths and the world field w_H8 from DiscoWorldH8_w.H1_H8; the channel reader fdchan asks for is read from cs_ok's co_rdr; the lift's configuration bound taken from its own premise. *)
+(* Modified by Theorem Labs, 2026-11: the made-from line above says line for line as libreac/fuzz_identity's lib/BudgetWit/AsanWitness.v; this file has that file's declarations in the same order, with other imports and comments, fuzz_disco's module paths, Reusable/DiscoShape.v's disco_lib_shape for Prog.Seg.Agree.checksum_shape_ag, TfibB for IdentB and the usage fprintf site 0x1583b for 0x15944; usage_main16's proof also poses H8 := DiscoWorldH8_w.H1_H8 and passes it to tfib_main_entry and to W1, which that file's proof does not. *)
+(* Modified by Theorem Labs, 2026-12: the comment on AB1m_w.startup_cert names the two files that check it, one per CONFIG_RSEQ flag. *)
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence MustExit.
@@ -58,8 +60,8 @@ Open Scope Z_scope.
     each node for the budget mark's answer and the effect clause
     ([YK18_w.bnode_ok]); [YG0n_w.ALedger] has no [al_limit] clause
     (Reusable/YG0n.v's ASAN_VM_LMIN = 2^39 <= vm_limit), which no lemma of this
-    path reads; and [AB1m_w.startup_cert] is checked whole by one vm_cast, as
-    A/AB1m.v checks it per CONFIG_RSEQ flag.
+    path reads; and [AB1m_w.startup_cert] is checked by one vm_cast per
+    CONFIG_RSEQ flag, in AB1m_w0.v and AB1m_w1.v, as A/AB1m.v checks it.
     [YK18_w.srealizes_never_refused_run] turns the walk into the premise. *)
 
 Lemma valid_sp_windowW : forall sp, valid_sp sp -> (sp_window_lo <= bv_unsigned sp <= sp_window_hi)%Z.

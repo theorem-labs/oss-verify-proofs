@@ -74,6 +74,8 @@
 From Stdlib Require Import ZArith List Lia Bool Arith.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Spec.PngModel Require Import Bits Huff.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit Require KReplay.
+Ltac2 kr_t_DeflateSpec () := KReplay.lz_vm "##8-K47Corelib4Init5Logic2eq01I!s@19Datatypes6option00!sH<4prod00I:9OSSVerify6Proofs4zlib?compress_fuzzer3libDplain_halts_any_exit4Spec8PngModel4Huff6lz_sym!tK?list!sF?bool00K!uUC2I!v9;0C!uOq;DeflateSpec>decode_lit_len!t8~Afixed!t7'gths!t;~B!t;%dis!t<,!wG;3appC!yQv9!vw$bits!xj,7Numbers7BinNums1Z02!sD=8positive03!yU<3nat!sj/!sE71!t1G!tVH1!vd,5Lists7ListDef6repeatK!{lA!{J-!v$6!|2E1K!~aA!sF>!}\$2!sFB1!|x~>dec_stream_rem!t8~@!{c%block!z>$!uL~>two!t8-".
 Unset Lia Cache.
 Unset Nia Cache.
 Unset Nra Cache.
@@ -1431,7 +1433,8 @@ Example fixed_dist_code_30_rejected :
   decode_lit_len fixed_lit_lengths fixed_dist_lengths
                  (code_bits 1 7%nat ++ code_bits 30 5%nat ++ repeat false 8)
   = None.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_DeflateSpec ()) [] "##%|p%1g0000g000Jg000lg001Lg002ig003IS10O1O2S11O1S12g003iQ!s3%3O2g004KQ!s=$4eg006Og008<g009jS14Q10g00:GS15g00;eS16g00<CS17O1g00<hS18Q!s%4g00=GO1!s$'S19!s,%:O2Q!s{$Q15Q!sq$=fg00>KS1;Q!s%&7!s^,Q19!tp$?0!tV%?O!t,$:O1O3!s$%Q13O3do").
+Qed.
 
 (** NON-VACUITY, and the form the encoder half consumes: the fixed trees
     discharge [Huff]'s [ValidLengths] hypothesis, so
@@ -1518,7 +1521,8 @@ Definition fixed_block_bits : list bool :=
 Example fixed_block_decodes :
   dec_stream_rem fixed_block_bits
   = Some ([65; 66; 65; 66; 65; 66; 65; 66; 65; 66; 65; 66; 65; 66], [false]).
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_DeflateSpec ()) [] "##'Pp%1g0000g000Jg000lg002iS10g00?oS11O1Q!s3$3IS12O1O2S13O1S14g00@MQ13g00@oQ10Q!sR&Q12O1g00AOS15Q11g00;eS16g00>KS17g00=fS18Q!s%-g00<CO1!s$%S19!s/':Q!si$Q16!sN$7Q!sA,;!sA'!sJ+!s8~g00AoS1<!uZ$O3!s$=!sX$2g00?OQ1<!v%$O3O4O2S1=O2g004KQ!vY$BOg00D9O1Q1=O3do").
+Qed.
 
 (** The same block one symbol at a time, so a failure localises. *)
 Example fixed_block_first_symbol :
@@ -1609,7 +1613,8 @@ Definition two_block_bits : list bool :=
 Example two_block_window_crosses :
   dec_stream_rem two_block_bits
   = Some ([72; 73; 72; 73; 72], repeat false 2).
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_DeflateSpec ()) [] "##':p%1g0000g000Jg000lg002iS10g00?oS11O1Q!s3$3IS12O1O2S13O1S14g00@MS15Q13g00@oS16Q10Q!sX&Q12O1g00AOS17Q11g00;eS18g00=fS19Q!s%$g00>KS1:!s4+<CO1!s$'S1;!s,%<Q!si$Q18Q1:Q!s<'=!s<'!sE+!s8,g00AoS1>!t\$O3!s$'S1?!sI$2g00?OS1@!s4%Q1@Q1>!u$$!sN$4O2O2g004KQ!u]$BOg00EeO1Q!ud$Q!u_5Q1?g00?0!ss%g00<hS1AQ1Ag00=G!uE$!s}%3do").
+Qed.
 
 (** *** 11.8 The reserved block type
 

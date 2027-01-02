@@ -1,4 +1,4 @@
-(* Reply's Deallocate walk under the re-hide at image B, at the cf layer's round 3 part 3: an instance of CfF2a's record
+(* Reply's Deallocate walk under the re-hide at image B, at the cf layer's round 3 part 3: an instance of a Theorem Labs lane's record
    YGcfInstFreeSig.WalkSigDrh (lib/B) at the free top's instance, in the form image B's primed top
    YGcfInstFreeTopRh.adealloc_realizes_raw_cf_em_m_rh_cf takes it (lib/B/YGcfInstFreeTopRh.v:251-256, B row (c)):
    the lib/B mirror of lib/A/ReplyWalkSigDrh.v (AFREE_CF premise #12), with image B's module names.
@@ -13,14 +13,14 @@
    - wsr_null: MemnormDnullRh.dealloc_null_arm_em (MemnormDnull's, over DIfaceRh.DIface_rh);
    - wsr_common: MemnormDcommonRh.dealloc_common_em (MemnormDcommon's, over DIface_rh), its seed by DGfu.FH_c;
    - wsr_mid: MemnormDmidRh.dealloc_mid_em (MemnormDmid's, over DIface_rh);
-   - wsr_drn: MemnormDdrnRh.dealloc_drn_em_rh (the drain arm under the re-hide, over the drain DRNrh_reply := CfF2b's
+   - wsr_drn: MemnormDdrnRh.dealloc_drn_em_rh (the drain arm under the re-hide, over the drain DRNrh_reply := a Theorem Labs lane's
      YGcfInstDrainTopRh.ds_drain_rh_cf);
    - wsr_big_rh: DGbig.dealloc_big_em_rh;
    - wsr_rcs_rh: SEC_reply := a Theorem Labs lane's YGcfInstFreeSecRhreply.SEC_rh_reply.
    The arms' keep law of MP is DGmpcf.MP_keep_cf_reply_B; TfibSyms is YD2l.TfibB_syms; ErrnoApart's four rows are
    ErrnoApartreply's.  The arms' remaining premises at this instance are this file's Section hypotheses, each at the text
    its owner states: [EXT] [HIOK] [HQB] [HIZR] [HDS] [HDZF] [HCO] [HPFA] (YGcfInstFree.DIfaceExtRh and the open premises
-   of CfF2a's YGcfInstFree.diface_rh_cf, which gives the arms' interface DIfaceRh.DIface_rh .. MP: IF_reply), [ENQA]
+   of a Theorem Labs lane's YGcfInstFree.diface_rh_cf, which gives the arms' interface DIfaceRh.DIface_rh .. MP: IF_reply), [ENQA]
    (YGcfInstEnq.EnqArmsCf, from which with YGcfInstFreeMidE's enq_bridge_holds_cf / enq_qb_QB_cf YGcfInstEnq.enq_m_cf
    gives the arms' Enqueue at Put's call, MnEnq.de_enqueue_m_t .. MP: ENQm_reply), [EXTB] (YGcfInstFree.DIfaceExtRh at the big
    arm's recycle invariant, from which with SEC YGcfInstFreeBig.diface_big_rh_cf_at gives the big arm's DIfaceBig:
@@ -39,12 +39,12 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG00 Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05 YGcfNames YG01cf YG00cf YG0ncf YG0dcf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1v YF0m YF0x CfImgB YD2l.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A Require Import CfParamsReply.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import DeallocG ImgBaseDG DMspec DMiface DGif0.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.DeallocG A.ImgBaseDG A.DMspec A.DMiface B.DGif0.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AGif2reply DGif0reply.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfMallocCompose YGcfInstBase YGcfInstFreeModel.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfInstFreeSig.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require CLdepot MnEnq DIfaceRh DGbigIF YGcfInstDrainR DGmpcf DGfu.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require A.CLdepot B.MnEnq B.DIfaceRh B.DGbigIF B.YGcfInstDrainR B.DGmpcf B.DGfu.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require MemnormDnullRh MemnormDcommonRh MemnormDmidRh MemnormDdrnRh DGbig.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require ErrnoApart ErrnoApartreply YGcfInstErrno YGcfInstEnq.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require ReplyImg_errnoseg ReplyImg_errnonst YGcfInstF1Wreply.
@@ -73,7 +73,7 @@ Local Notation L24 := YGcfBatch.L24MAX_cf.
 Local Notation QB := (YGcfInstDrainR.QB_cf kQuarantineMax).
 Variable DRq : astate -> list chunk -> list Z -> Prop.
 
-(* The arms' interface IF (DIfaceRh.DIface_rh .. MPcf) is CfF2a's YGcfInstFree.diface_rh_cf (IF_reply below), over the
+(* The arms' interface IF (DIfaceRh.DIface_rh .. MPcf) is a Theorem Labs lane's YGcfInstFree.diface_rh_cf (IF_reply below), over the
    primed callee record YGcfInstFree.DIfaceExtRh [EXT], the instance predicate's law [HIOK], the drain-entry bound's
    byte form [HQB] and the image rows reply has not proved yet [HIZR] [HDS] [HDZF] [HCO] [HPFA]; its other image premises
    are reply's closed rows. *)
@@ -167,7 +167,7 @@ exact (YGcfInstFreeBig.diface_big_rh_cf_at TfibB IOK Hp L24 QB HIOK (ReplyImg_in
   ReplyImg_errbapart.ERRB_APART_B HPFA (EXTB Hp) (SEC_reply Hp)).
 Qed.
 
-(* DIfaceRh.de_drain_m_rh_t, the drain under the re-hide (MemnormDdrnRh's DRNrh), by CfF2b's
+(* DIfaceRh.de_drain_m_rh_t, the drain under the re-hide (MemnormDdrnRh's DRNrh), by a Theorem Labs lane's
    YGcfInstDrainTopRh.ds_drain_rh_cf: its four lane-F2a fields at ARX (di_qview_t / di_qowned_t / di_stack_t / di_frame_t)
    are IF_reply's, ERRB_QAPART is ReplyImg_errbqapart.ERRB_QAPART_B, REC_LE is YGcfInstDrainTopRh.rec_le_reply. *)
 Lemma DRNrh_reply : forall Hp, DIfaceRh.de_drain_m_rh_t TfibB (ARX_cf TfibB IOK Hp) (aowned TfibB) drain_body_cf L24 QB.

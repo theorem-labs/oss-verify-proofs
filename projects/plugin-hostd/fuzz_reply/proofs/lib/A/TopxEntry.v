@@ -29,7 +29,7 @@
   (_cut.v:150-151), so they add no constraint; the pre's HB clause holds at the first call's entry (_cut.v:257-265
   fr_hb_pre_of_image: fr_hblks = [] there); BLK holds at every ARcf state (arcf_blk); FPCOV holds at ACfn_cf.fr_FP
   (fr_FP_text_cov).
-  ROOM ROUND (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (e)): fr_lib_pre_cf_x carries XCNT (ReplyCnt.xcnt_ok) and CAPOUT after HB (lib/A/W_LLVMFuzzerTestOneInput_cut_x.v:105-111
+  ROOM ROUND (a working note, not in this delivery (sha256 767baa12f13c; internal record) (e)): fr_lib_pre_cf_x carries XCNT (ReplyCnt.xcnt_ok) and CAPOUT after HB (lib/A/W_LLVMFuzzerTestOneInput_cut_x.v:105-111
   on a working branch); pre_facts' one positional destruct names HB as `(HND & HINC)` and
   skips the two clauses after it. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.

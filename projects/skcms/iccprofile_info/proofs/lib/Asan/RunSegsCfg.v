@@ -29,7 +29,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 From LinuxProcessSemantics.Riscv Require Import DecodeC.
 From OSSVerify.Proofs.skcms.iccprofile_info.lib.Info Require ShapeAlg.
 From OSSVerify.Proofs.skcms.iccprofile_info.lib.Info Require RomStable.
-From OSSVerify.Proofs.skcms.iccprofile_info.lib.Asan Require Import DivergeSim SpinAlgCfg RomBase.
+From OSSVerify.Proofs.skcms.iccprofile_info.lib Require Import Asan.DivergeSim Asan.SpinAlgCfg Info.RomBase.
 Import ListNotations.
 Local Open Scope Z_scope.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

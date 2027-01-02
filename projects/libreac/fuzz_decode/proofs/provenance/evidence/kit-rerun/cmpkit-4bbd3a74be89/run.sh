@@ -1,6 +1,6 @@
 #!/bin/sh
 # run.sh -- re-run of the image-B alloc-reloc same-code record on the comparison kit cmpkit 4bbd3a74be89
-# (tools/cmpkit/4bbd3a74be89 at the tools commit 3c3e62ee2786; kit id = first 12 hex of sha256(SHA256SUMS)).
+# (tools/cmpkit/4bbd3a74be89 at the tools commit; kit id = first 12 hex of sha256(SHA256SUMS)).
 # Paths below are relative to provenance/evidence/kit-rerun/, the directory above this one.
 #   provenance/alloc-reloc/B/fncmp.tsv (bytecmp 8ed351b56fbe), fncmp-d7ef.tsv, fncmp-475f.tsv, fncmp-7daa.tsv
 #   (provenance/alloc-reloc/B/versions.txt:18-33; OLDB below, in the series tree, not in the released tree):
@@ -62,7 +62,7 @@ $PY "$H/kitsum.py" "$T/S.tsv" "$H/settled.tsv" $OLD > "$T/S.sum"
 $PY "$H/kitsum.py" "$T/T.tsv" "$H/settled.tsv" $OLD > "$T/T.sum"
 {
   echo "# re-run of provenance/alloc-reloc/B/ fncmp.tsv (bytecmp 8ed351b56fbe), fncmp-d7ef.tsv (d7efcb08d3a4), fncmp-475f.tsv (475ff6314d3c) and fncmp-7daa.tsv (7daa0e2a03d9) on cmpkit 4bbd3a74be89: the same 8 donor / decode B functions"
-  echo "# cmpkit $KITID (tools/cmpkit/4bbd3a74be89 at the tools commit 3c3e62ee2786): strictcmp2.py 16982e3ef42b (the one compare), drvcmp.py 4d70e90bc1fa, repin_check-4c05cadaeba3.py 4c05cadaeba3, bytecmp-1480ca2faea0.py 1480ca2faea0; $VERS"
+  echo "# cmpkit $KITID (tools/cmpkit/4bbd3a74be89 at the tools commit internal): strictcmp2.py 16982e3ef42b (the one compare), drvcmp.py 4d70e90bc1fa, repin_check-4c05cadaeba3.py 4c05cadaeba3, bytecmp-1480ca2faea0.py 1480ca2faea0; $VERS"
   echo "# twins and the donor pin rebuild: cmpkit-4bbd3a74be89/twins.log; each kit difference with its measurement: cmpkit-4bbd3a74be89/settled.tsv"
   echo "# commands (provenance/evidence/kit-rerun/cmpkit-4bbd3a74be89/run.sh; $SELF), the 8 names of provenance/alloc-reloc/B/tools/fncmp.py:"
   echo "#   python3 \$KIT/strictcmp2.py cmp <names> S=$SYMTWIN E=$U/fuzz_decode.asan-ubsan S:E   (the record's donor input)"

@@ -22,17 +22,20 @@
    (A_put_string 0x85fc8, 928 bytes; the neutral excerpt put_string.fuzz_state.asan-ubsan.s), never copied.
    rule 24: proves no function (kind: segment lemma). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* SCRATCH (a Theorem Labs lane): put_string's TRANSPORT facts, image B (fs.asan-ubsan). Folded into FSW_put_string.v.
    Each put_string_spec premise about the out-object, the globals, the string and the buffer survives a memory change
    that agrees, off a write set Wr, with the memory before it (pske_agree). a Theorem Labs lane feeds Wr twice: the prologue's
    write set (its stack window, the fake frame, the frame's shadow and flag byte) and the complement of put's wkeep.
    Two premises are forced by the definitions (accepted by a Theorem Labs lane 2026-10-29):
-   - pske_cstr_ok: cstr_ok's shadow_hull_vis conjunct (FSH_Gen.v:289; definition YG0d.v:317-318) reads the 8-aligned
+   - pske_cstr_ok: cstr_ok's shadow_hull_vis conjunct (FSH_Gen.v:293; definition YG0d.v:317-318) reads the 8-aligned
      HULL of the string's shadow bytes, so Wr must miss the hull, not only the shadow bytes themselves.
    - pske_writable: the backward direction needs `apresent (w_H W) mem a \/ seg_rom tfibsegs (Z_to_bv 64 a) = None`:
-     wview (LinuxProcessSem RiscvSemantics.v:528-540) falls back to WRITABLE segments only, mbyte (YP09.v:18-21) to
-     any segment, so a byte that appears in mem' at a read-only image address agrees on mbyte but is writable only at
-     W'. The forward direction (pske_writable_fwd) needs nothing beyond the agreement.
+     wview (LinuxProcessSem RiscvSemantics.v:528-540) falls back to WRITABLE segments only, mbyte
+     (common/Reusable/YP09.v) to any segment, so a byte that appears in mem' at a read-only image address agrees on
+     mbyte but is writable only at W'. The forward direction (pske_writable_fwd) needs nothing beyond the agreement.
    Templates: FSW_strkit.v:153-220 (cstr_ok_unpoison / cstr_ok_poison, the conjunct-by-conjunct transport). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.

@@ -187,7 +187,7 @@ Definition fr_lib_contract_drv : Prop :=
         fr_lib_post_drv regs ly S Hp W mem md p n M ci0 l ly' S' W' regs' mem' md' k) ->
      srealizes segs c' (K l)) ->
   srealizes segs (cfg_at segs A_LLVMF regs mem md) (LIBK pl (m_fs md) K).
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the call's post and the slot at a world relation R (the library run can free,
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the call's post and the slot at a world relation R (the library run can free,
    so at the cf instance R := wle' segs RZ_cf).  At R := wle they are fr_lib_post_drv / fr_lib_contract_drv (the two
    _wle lemmas below, by reflexivity). *)
 Section dR.

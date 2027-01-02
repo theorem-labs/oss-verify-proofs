@@ -1,20 +1,56 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_ubsan_agrees_alloc_forced_only/U2B/IfB_base.v, SHA-256
+   51048047f9713316cafcf739189c48e9c3117218edc84d779b6333c0d114afb7 and
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_ubsan_agrees_alloc_forced_only/U2B/InfBTables.v, SHA-256
+   ba2018f1809c28f3c1fae8d483599a5e5a9e56578b1f1495a3a13803ec2f00ac and
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_ubsan_agrees_alloc_forced_only/U2B/IfB_wdefs.v, SHA-256
+   45b9441f217f4e68aaf3e749ebf478327a0465caf1c3b5ccdbd58aac4b1542c4; 3 files joined in one, each a module with its old
+   name; loads name the new library's files; tactic settings that came from other files are Local lines. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_ubsan_agrees_alloc_forced_only/U2B/InfBTablesAnd2More.v,
+   SHA-256 94d19d13fd7868d585af97d8cf0a7526e06853e00f4f57b8085327256a3f1c0b; one module of it, as a file of its own;
+   lemmas, definitions and tactics that nothing uses left out; loads and names of other files brought up to date;
+   comments reworded. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import PropExec MState Mem Cells Step Arr Image.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import LiaTuning.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec.
+Import MachineSteps_MStateAndPropExec.PropExec.
+Import MachineSteps_MStateAndPropExec.MState.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require MemAnd3More Cells.
+Import MemAnd3More.Mem Cells.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineStepsAndNumberGoals.
+Import MachineStepsAndNumberGoals.ZBridge.
+Import MachineStepsAndNumberGoals.Step.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Arr
+  RegsEquivAnd2More.
+Import Arr RegsEquivAnd2More.Image.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import BImg.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Common Require Import RunDraw.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.zspec.zmodel Require Import ZIface InflateState Inftrees.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2A Require Import U2AArr.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require
+  STRW_memsetAndRunDraw.
+Import STRW_memsetAndRunDraw.RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Import ZIface InflateState Inftrees.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require U2AArrAnd3More.
+Import U2AArrAnd3More.U2AArr.
+(* the settings that this file had from the files that it loads *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require LiaTuning ZifyLit.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require InfATables_general.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac PreOmega.Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
+Local Ltac Lia.lia ::= LiaTuning.lia_tuned.
+
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require ZifyLit.
+Local Ltac ZifyLit.zify_pre_extra ::= STRW_memsetAndRunDraw.RunDraw.atop_facts.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
-
-Definition A_LBASE : Z := 0x246e0.  Definition A_LEXT : Z := 0x24740.
-Definition A_DBASE : Z := 0x247a0.  Definition A_DEXT : Z := 0x24800.
 
 Definition zw (l : list Z) : list word := map (Z_to_bv 64) l.
 Lemma zw_length : forall l, length (zw l) = length l.
@@ -86,6 +122,7 @@ End WithSegs.
 Lemma zw_nth : forall l (i : Z), 0 <= i < Z.of_nat (length l) -> nth_error (zw l) (Z.to_nat i) = Some (Z_to_bv 64 (nth (Z.to_nat i) l 0)).
 Proof. intros l i Hi. unfold zw. rewrite nth_error_map. rewrite (nth_error_nth' l 0) by lia. reflexivity. Qed.
 
+Import InfATables_general.InfATables.
 Section CANSEC1. Context {rc : runConstT}.
 
 Lemma lenfix_bytes : forall m, mem_inv bsegs m -> bytes_at bsegs m 0x24860 (u32s (zw lenfix_l)).
@@ -94,28 +131,7 @@ Lemma distfix_bytes : forall m, mem_inv bsegs m -> bytes_at bsegs m 0x25260 (u32
 Proof. intros m MI. apply ro_bytes_at; [exact MI| lia| rewrite u32s_length, zw_length; cbn; lia|]. apply ro_bytes_b_sound. vm_compute. reflexivity. Qed.
 Lemma order_bytes : forall m, mem_inv bsegs m -> bytes_at bsegs m 0x22840 (u16s (zw order_l)).
 Proof. intros m MI. apply ro_bytes_at; [exact MI| lia| rewrite u16s_length, zw_length; cbn; lia|]. apply ro_bytes_b_sound. vm_compute. reflexivity. Qed.
-Lemma lbase_bytes : forall m, mem_inv bsegs m -> bytes_at bsegs m A_LBASE (u16s (zw lbase_l)).
-Proof. intros m MI. apply ro_bytes_at; [exact MI| unfold A_LBASE; lia| rewrite u16s_length, zw_length; unfold A_LBASE; cbn; lia|]. apply ro_bytes_b_sound. vm_compute. reflexivity. Qed.
-Lemma lext_bytes : forall m, mem_inv bsegs m -> bytes_at bsegs m A_LEXT (u16s (zw lext_l)).
-Proof. intros m MI. apply ro_bytes_at; [exact MI| unfold A_LEXT; lia| rewrite u16s_length, zw_length; unfold A_LEXT; cbn; lia|]. apply ro_bytes_b_sound. vm_compute. reflexivity. Qed.
-Lemma dbase_bytes : forall m, mem_inv bsegs m -> bytes_at bsegs m A_DBASE (u16s (zw dbase_l)).
-Proof. intros m MI. apply ro_bytes_at; [exact MI| unfold A_DBASE; lia| rewrite u16s_length, zw_length; unfold A_DBASE; cbn; lia|]. apply ro_bytes_b_sound. vm_compute. reflexivity. Qed.
-Lemma dext_bytes : forall m, mem_inv bsegs m -> bytes_at bsegs m A_DEXT (u16s (zw dext_l)).
-Proof. intros m MI. apply ro_bytes_at; [exact MI| unfold A_DEXT; lia| rewrite u16s_length, zw_length; unfold A_DEXT; cbn; lia|]. apply ro_bytes_b_sound. vm_compute. reflexivity. Qed.
 
-
-Fixpoint allb (f : Z -> bool) (i : Z) (n : nat) : bool :=
-  match n with O => true | S n' => f i && allb f (i + 1) n' end.
-Lemma allb_spec : forall f n i, allb f i n = true -> forall j, i <= j < i + Z.of_nat n -> f j = true.
-Proof.
-  intros f n. induction n as [|n IH]; intros i H j Hj; [lia|].
-  cbn [allb] in H. apply andb_prop in H as [H1 H2].
-  destruct (Z.eq_dec j i) as [->|Hne]; [exact H1|]. apply (IH (i + 1) H2). lia.
-Qed.
-Local Ltac tab_nth N := intros i Hi;
-  match goal with |- ?l = ?r /\ _ =>
-    pose proof (allb_spec (fun i => let c := nth (Z.to_nat i) _ 0 in (c =? arr_get _ i) && (0 <=? c) && (c <? 4294967296)) N 0
-                  ltac:(vm_compute; reflexivity) i ltac:(lia)) as E end.
 Lemma lenfix_nth : forall i, 0 <= i < 512 -> nth (Z.to_nat i) lenfix_l 0 = arr_get lenfix_a i /\ 0 <= arr_get lenfix_a i < 4294967296.
 Proof.
   intros i Hi.

@@ -1,13 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.Lib Require Import Tac Ceiling ITree.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.LZ Require Import ITreeLZ NodesLZ.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.B0.ZAW Require Import Segs Shadow.
-From OSSVerify.Proofs.pupnp.FuzzHttp.lib.B0.ZAA Require Import AEnv ALayout APrim APrimLem LJ APrimSpec APrimSpec2 APrimQ ASec AQuar F_poison F_flush F_sec_C F_quar_E AQuarM ALinkPg ALinkVm ALink ALinkPrim.
+From OSSVerify.Proofs.pupnp.FuzzHttp.lib Require Import B0.ZAA.AEnv B0.ZAA.ALayout B0.ZAA.APrim B0.ZAA.APrimLem B0.ZAA.LJ B0.ZAA.APrimSpec B0.ZAA.APrimSpec2 B0.ZAA.APrimQ B0.ZAA.ASec B0.ZAA.AQuar B0.ZAA.F_poison B0.ZAA.F_flush B0.ZAA.F_sec_C B0.ZAA.F_quar_E B0.ZAA.AQuarM A0.ZAA.ALinkPg B0.ZAA.ALinkVm B0.ZAA.ALink B0.ZAA.ALinkPrim.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.

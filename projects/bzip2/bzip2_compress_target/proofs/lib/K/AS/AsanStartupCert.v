@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the start-up certificate at both values of the CONFIG_RSEQ flag). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Bool.
 From OSSVerify.Proofs.bzip2.bzip2_compress_target.lib.K.AS Require Import AxSymExec3 AsanPlanCore AsanPlan AsanPlanSound AsanTablesA AsanPlanImages AsanInit AsanStartup StartupPlanAsan StartupHSAsan.
@@ -25,7 +26,7 @@ Proof. apply APS.mk_itab_ranges_sound. Qed.
      check segs IT A nx0 LIMIT rz XN XE XB HS KC bfuel fuel lc cs p
    ([AsanPlan.v:23-31]): the run's CONFIG_RSEQ flag sits after [LIMIT], and
    [asan_a_init] takes the same flag ([AsanTablesA.v:29]).  This file still passed
-   [XN0] into the [rz] slot, which is the error the farm prints:
+   [XN0] into the [rz] slot, which is the error the build cluster prints:
      The term "XN0" has type "nat -> list expr -> acs -> option acs"
      while it is expected to have type "Z".
    The shape the consumers require is not invented here, it is read off

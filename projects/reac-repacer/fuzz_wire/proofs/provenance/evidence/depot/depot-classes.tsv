@@ -1,4 +1,4 @@
-file	hunk	class	grant (4f87de75d67)	knock (88154566652a)	residue	cgif c8557374ad2e lineage
+file	hunk	class	grant (internal)	knock (internal)	residue	cgif internal lineage
 YC5d.v	1	depot	proofs/libreac/fuzz_grant/lib/Reusable/YC5d.v:5-5	proofs/libreac/fuzz_knock/lib/Reusable/YC5d.v:5-5	switch (no residue with depot_has_trace = true)	-
 YC5d.v	2	depot	proofs/libreac/fuzz_grant/lib/Reusable/YC5d.v:9-12	proofs/libreac/fuzz_knock/lib/Reusable/YC5d.v:9-12	switch (no residue with depot_has_trace = true)	-
 YC5d.v	3	depot	proofs/libreac/fuzz_grant/lib/Reusable/YC5d.v:14-14	proofs/libreac/fuzz_knock/lib/Reusable/YC5d.v:14-14	switch (no residue with depot_has_trace = true)	-

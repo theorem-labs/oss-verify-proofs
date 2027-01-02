@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: for omx-clap-core/fuzz_preset (asan image), the STATEMENTS of two FINV-stating
    donor files of the driver walk restated over the second allocator instance ARcf (lib/Reusable/YG0ncf.v), which holds
-   from the allocator's initial state on (h-pre-b1 with h-mani-a8, 2026-10-28 22:44Z), with cgif's FINV replaced by
+   from the allocator's initial state on (a Theorem Labs lane with a Theorem Labs lane, 2026-10-28 22:44Z), with cgif's FINV replaced by
    PINV (lib/A/PresetCfnA.v) at the start-up ledger: this unit's copies lib/A/AD2a.v:386-401 (tfib_arm_argv2, the
    argv[1] open arms) and lib/A/AD23.v:269-326 (gr_refused / gr_grow, the read loop's buffer doubling).
    Closed-walk lane CwPinvA; the proofs are in PresetPinvA2aPf.v and PresetPinvA23Pf.v. Rule 24: no function is
@@ -30,6 +30,9 @@
    gr_grow_cf_A, and a premise of gr_grow's continuation (the read loop's invariant, port/mnloop-prefix-leaves.md
    §2.3a). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the model's channel reader that fdchan asks for beside the descriptor (cs_ok's co_rdr, proved at the launch)); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -71,7 +74,7 @@ Local Open Scope Z_scope.
       them bodies. *)
 
 (* ---------------------------------------------------------------------- *)
-(* 2. AD2a.v:386-401 (tfib_arm_argv2), over ARcf: the argv[1] open arms. *)
+(* 2. AD2a.v:469-485 (tfib_arm_argv2), over ARcf: the argv[1] open arms. *)
 Definition tfib_arm_argv2_cf_A : Prop :=
 forall (fx : YK11.FPState) (rc : YM05.RunCeil) (LS : lib_shape) (ci : CfImg) (cp : CfParams)
 (B : asyms) (NR : ProcInput -> Prop),
@@ -100,7 +103,7 @@ m_fs md = in_fs inp -> m_fds md = APSG.fds_std -> m_channel_reader md = true ->
 srealizes tfibsegs (mkCfg ms md) (CLOSEDX_args (LS := LS) [a0; p] (in_fs inp)).
 
 (* ---------------------------------------------------------------------- *)
-(* 3. AD23.v:269-326 (gr_refused, gr_grow), over ARcf: the read loop at its buffer-full test. Quantifiers: the donor's
+(* 3. AD23.v:274-331 (gr_refused, gr_grow), over ARcf: the read loop at its buffer-full test. Quantifiers: the donor's
       Section Gr and f (AD23.v:105-121, 249-267). Changes beyond the header's: the event bound `st_nev S + 2 <= EV_MAX`
       and its continuation `st_nev S' = st_nev S + 2` are replaced by the non-primary room NP S and NP S' (section 1:
       iface_room_np_tail gives the malloc and the free their room, iface_room_np_step hands NP across both calls);

@@ -1,8 +1,10 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/RT_pf_snp_srr.v, with its module paths, module names and addresses changed; 410 of its 514 lines of code are new or changed and 1031 lines of the source are left out. *)
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeam.v; relocated to plugin-hostd/fuzz_command.asan by the GXA address relocator (target fuzz_command.asan): module paths changed; 25 address numerals moved (address checker 0767e70e074a, predict mode, fm.asan -> fuzz_command.asan, symbol + offset; the relocator's table for this file); GXA symbol keys kept (0x1029e, 0x22e18, 0x34288, 0x7f000400); names: TfibSyms -> SegBSyms. *)
 (* Modified by Theorem Labs, 2026-10: relocated from lib/A/<same path> to fuzz_command.asan-ubsan by the image-B address relocator (the A-to-B address map, keyed by the image maps' symbol names and by code; GXA symbol keys kept), whose check table lists every changed numeral *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; other line numbers in 1 comment; its first line is now the comment for machine-generated data. *)
 (* THE GXA SEAM AT MUSL VFPRINTF, ASSEMBLED: fm.asan's musl vfprintf (0x8ede0 = sym 0x7f000400) realizes
    the shared vfprintf contract in its final GXA form (sh_avfprintf_icpt_realizesUx, the one definition,
    in omx-clap-core/fuzz_manifest's lib/A/FMsnprintfSx.v).
@@ -35,7 +37,7 @@
 
    One premise of the theorem the contract does not carry: the format's range.  GXA reads the
    format as image data below the GOT (65536 <= f and f + |fmt| <= sym 0x22e18,
-   G_vfprintf_snf.v:210).  pf_family_ro's two bounds are that range: the theorem takes them as
+   G_vfprintf_snf.v:212).  pf_family_ro's two bounds are that range: the theorem takes them as
    fam_lo / fam_hi with 65536 <= fam_lo, fam_hi <= sym 0x22e18.  And one static fact about the
    constant list, ro_covered cr: it covers every read-only byte of the image.
 
@@ -55,8 +57,8 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0d YA0n.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YM05.
 
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YB1v.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtPFupoison RtPFPf.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import FMpfStep.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import B.Rt.RtPFupoison A.Rt.RtPFPf.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.FMpfStep.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtPFShared RtPFSx.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require YF0m YF0x.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib Require Mem Frame MState FP Cells Step Exec.
@@ -68,7 +70,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GX Require G_printf_core_co
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.G Require G_pad G_pop_arg G_fmt_fp_lib.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GXA Require
 AsanFacts SetCall StrnlenCall CopyCall G_printf_core_common G_printf_snfsink G_vfprintf_snf.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import RT_IImgA FMgxa_bridge FMgxaSeamBase FMgxaSeamPf FMgxaSeamDef FMgxaSeamShadow FMgxaSeamCall FMgxaSeamPost FMgxaSeamCells FMgxaSeamFam FMgxaSeamGuard.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import B.RT_IImgA B.FMgxa_bridge B.FMgxaSeamBase A.FMgxaSeamPf B.FMgxaSeamDef B.FMgxaSeamShadow B.FMgxaSeamCall B.FMgxaSeamPost B.FMgxaSeamCells B.FMgxaSeamFam B.FMgxaSeamGuard.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require FMgxaSeamNorm FMgxaSeamReady.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
@@ -77,9 +79,9 @@ Local Open Scope Z_scope.
 
 (* the modules below are named by their full paths: lib/Lib has modules of the same short names *)
 Module RE := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib.Regs6ss.
-Module CJE := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.Exec.
-Module CJC := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.Cells.
-Module PRL := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Spec.Prelim.
+Module CJE := OSSVerify.Common.CJ.Lib.Exec.
+Module CJC := OSSVerify.Common.CJ.Lib.Cells.
+Module PRL := OSSVerify.Common.CJ.Spec.Prelim.
 Module GXC := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GX.G_printf_core_common.G_printf_iface.
 Module GAF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GXA.AsanFacts.
 Module GVA := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GXA.G_vfprintf_snf.

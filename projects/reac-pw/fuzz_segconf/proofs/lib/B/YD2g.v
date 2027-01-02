@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_command/lib/A/AD2g.v (donor image sha256 c0661b96b5bd), with its module paths changed, names CmdBSyms -> SegBSyms. *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/AD2g.v, derived mechanically (derive_y.py b7b132fb12a7; every changed numeral checked against alreloc.py a5c53bb2bed4 and against image B), with its module paths changed (lib/A to lib/B) and its addresses moved to reac-pw/fuzz_segconf's ASan+UBSan build. The comments are the A file's. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the channel-reader conjunct of fdchan; the auxv layout over the CONFIG_RSEQ flag; the launch's ProcInput). *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -54,7 +55,7 @@ Hypothesis Hvl : valid_launch inp.
 Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp.
 Hypothesis Hvi : valid_input inp.
 Hypothesis Hvfs : valid_fs (in_fs inp).
-(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:209-210). *)
+(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:211-212). *)
 #[local] Notation EL := (YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp)) [a0; p] (in_envp inp) (in_execfn inp) xw xd).
 #[local] Notation usp := (bv_unsigned sp).
 #[local] Notation envp := (in_envp inp).
@@ -112,7 +113,7 @@ bv_unsigned (ew E 0) = usp ->
 st_ok tfibsegs E ss (restrict (w_H W) ms') ->
 frame_of E rs (ms_mem ms) (ms_mem ms') -> frame_of E rs (mrestrict (w_H W) (ms_mem ms)) (mrestrict (w_H W) (ms_mem ms')) ->
 bv_unsigned (ew E A_BUF) = sptr_addr B ly pb -> bv_unsigned (ew E A_LEN) = dlen data ->
-(* [tail_at]'s [runs_at] conjunct is EXISTENTIAL at 75d69e00 (YD1w.v:67-68) and
+(* [tail_at]'s [runs_at] conjunct is EXISTENTIAL at 75d69e00 (YD1w.v:68-69) and
    [runs_main_tfa] is SIX-argument.  [tail_after] only re-frames that conjunct, so it takes
    and returns it in the existential form; the one caller that holds the PLAIN fact
    ([tfib_hdr_at], whose premise comes from [hdr_tfa]) packs it once, below. *)
@@ -170,7 +171,7 @@ Proof.
 intros ws W ms md ly S data pb cap Hlk HLc HS HR HTk HFRM HAI HAR HTOP Hbl Hpb H42 Hcap Hnev Hminv Hbytes HFI Hfs Hfds Hcr.
 pose proof Hsp as (Ulo & Uhi & U16). pose proof (u64_range sp) as Usp. pose proof (top_ok_ceil _ _ HTOP) as HCT.
 (* [tail_after] now takes the [runs_at] fact in [tail_at]'s EXISTENTIAL form
-   (YD1w.v:67-68); [hdr_tfa] hands this proof the plain one, so pack it once here. *)
+   (YD1w.v:68-69); [hdr_tfa] hands this proof the plain one, so pack it once here. *)
 pose proof (ex_intro (fun rnd0 : EntryDraw => runs_at usp (mrestrict (w_H W) (ms_mem ms))
 (runs_main_tfa true sp (ed_top rnd0) [a0; p] envp (in_execfn inp))) rnd HR) as HRx.
 pose proof (YM05.ceil_le_top _ HCT) as CLE. unfold stack_max_size in CLE.

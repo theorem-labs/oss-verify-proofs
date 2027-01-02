@@ -1,5 +1,6 @@
 (* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-11: launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef); ported to LPS 727298f3: recorded proofs written out as text, statements written out as text, lemmas added for the revision, the launch input as a ProcInput. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, a sentence that this made unclear is clear again, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -141,7 +142,7 @@ Section MainEntry.
      i.e. everything from sp0 - stack_max_size.  THAT IS FALSE AT THIS REVISION: the model
      certifies writes only from MemSplit.wok_lo sp0 = bv_unsigned sp0 + stack_window_reach
      - stack_max_size (MemSplit.v:137-138), which is 2,244,095 bytes higher.  Measured, not
-     inferred: a farm round's UNCLOSED-GOAL probe printed
+     inferred: a build-cluster round's UNCLOSED-GOAL probe printed
        (bv_unsigned sp0 + 2244095 - 8*1024*1024 <= bv_unsigned sp0 + -8388608 + d)
      as the obligation main_entry_store_ok_win could not discharge.  8388608 is the
      zero-filled window here, not stack_max_size's other meaning, so it is the occurrence
@@ -162,14 +163,14 @@ Section MainEntry.
      KWord (SA (EVar 0) 16) 8 (EVar 2); KWord (SA (EVar 0) 24) 8 (ELit 0)].
 
   (* LPS-revision port, MIRROR of the plain twin's kn_auxv in this unit's own
-     RefMainEntry.v, which is farm-GREEN.  The two encoded BODIES are byte-identical --
+     RefMainEntry.v, which is build-cluster-GREEN.  The two encoded BODIES are byte-identical --
      only the symbol tables differ (km2/kl3 here against klc/kkd there) -- so every
      literal below is this file's own as well as that one's, and RULE 22 is satisfied
      without a second decode.  Checked explicitly: `+a` (AT_PHNUM = 10) is right for the
      Ubsan image too, whose elf-snapshot line reads phdr=0x10040/56/10.
      THE WHOLE TABLE MOVED at this revision: the encoded form claimed the pre-revision
      10-pair vector beginning at AT_PHDR, and the revision inserts ten pairs ahead of
-     AT_HWCAP (auxv_entries printed on the farm in 20261106t093733z-232e54; see the plain
+     AT_HWCAP (auxv_entries printed on the build cluster in 20261106t093733z-232e54; see the plain
      twin for the full vector).  Same facts, new indices; the two KDisj windows become
      symbolic; no terminator is claimed, because AT_NULL's pair index is 26 or 28 and a
      literal one would PIN kb_rseq.  UNITS: BYTES throughout. *)
@@ -375,7 +376,7 @@ Section KnowProofs.
   (* LPS-revision port.  The revision's auxv_words takes the hwcap OFF THE ProcInput
      (`in_hwcap inp`), where the pre-revision one took the ambient `a_hwcap` directly, so
      the AT_HWCAP value bullet needs the same bridge Hargv/Hve' already give for argv and
-     envp.  MEASURED: the UNCLOSED-AUXV probe in a farm round printed
+     envp.  MEASURED: the UNCLOSED-AUXV probe in a build-cluster round printed
        Some (word_to_le_bytes 8 (in_hwcap inp)) = Some (word_to_le_bytes 8 a_hwcap).
      IT IS NOT A PREMISE THE TOP CANNOT MEET: MainOpen and MainTop build their inp as
      `mkProcInputC [a0s; path] envv fs0 stdin0` (Amb.v:36-40), whose in_hwcap field IS
@@ -390,7 +391,7 @@ Section KnowProofs.
   Hypothesis ME : main_entry inp mbase entry sp0 rdraw tid regs mem.
   (* LPS-revision port.  The stack-reading helpers moved into RefLayout.v's Section Layout
      and ArgvEnv's, which thread the LAUNCH as well as the stack: their exported types, read
-     off a farm round's arity probe rather than inferred, are
+     off a build-cluster round's arity probe rather than inferred, are
        read_argc_w    segs v inp mbase ph entry sp brk draw  Hvl Hlau Hhi
        read_argv_ptr_w segs v inp mbase ph entry sp brk draw Hva Hvl Hlau Hlo Hhi k Hk
        read_argv_null segs v inp mbase ph entry sp brk rdraw Hvl Hlau Hhi
@@ -413,12 +414,12 @@ Section KnowProofs.
   (* LPS-revision port.  These replays applied the pre-revision forms from inside the replay
      program; a KReplay blob is never re-encoded, so each is REPLACED BY AN EXPLICIT PROOF
      (rule 11).  Statement AND tactic text: boost-beast/http_request's
-     proofs/lib/RefMainEntry.v:291-327
+     proofs/lib/RefMainEntry.v:327-337
      -- the PLAIN-TEXT TWIN of this encoded file -- with the argument lists re-threaded to
-     each definition's new generalisation set.  Nothing is taken from beast below :327. *)
+     each definition's new generalisation set.  Nothing is taken from beast below :337. *)
   (* LPS-revision port.  The stack readers now state their argv premise over the
      ProcInput (`valid_argv (in_argv inp)`), where the pre-revision form took it over the
-     section's `av`; `Hargv` is exactly the bridge (a farm round named this
+     section's `av`; `Hargv` is exactly the bridge (a build-cluster round named this
      at line 415).  Stated once rather than inline at each use. *)
   Lemma kva : valid_argv (in_argv inp). Proof. rewrite Hargv. exact Hva. Qed.
   Lemma kp_lo : (0x7fff80000000 <= bv_unsigned sp0)%Z. Proof. exact (proj1 Hvsp). Qed.
@@ -437,7 +438,7 @@ Section KnowProofs.
      untouched.  Tactic text: a donor tree
      :projects/boost-beast/http_request/proofs/lib/RefMainEntry.v:329-364, the plain-text
      twin, with every argument list taken from the types the arity probe printed in
-     a farm round -- not inferred.  v is Sv48 and ph is RPH, as explained
+     a build-cluster round -- not inferred.  v is Sv48 and ph is RPH, as explained
      at the Section header. *)
   Lemma know_stack : know_ok RSEGS E mem kn_stack.
   Proof.
@@ -448,7 +449,7 @@ Section KnowProofs.
     - split; [lia | exact Hal].
     - lia.
     (* the KWr bullet's own range side: the window is now symbolic, so lia must be shown
-       stack_window_reach and stack_max_size here too (a farm round put the
+       stack_window_reach and stack_max_size here too (a build-cluster round put the
        first error at this line's `lia`, chars 14-17, after the window fix cleared the one
        below it).  Separate try-unfolds then a tactic that must close. *)
     - split; [try unfold stack_window_reach; try unfold stack_max_size; lia|]. intros d m Hd Hm.
@@ -458,7 +459,7 @@ Section KnowProofs.
          bv_unsigned sp0 + stack_window_reach - stack_max_size (MemSplit.v:137-138), so
          stack_window_reach has to be unfolded too or lia is handed a name it cannot see
          through and answers "Cannot find witness" -- which reads as an arithmetic failure
-         about the node and is not one (a farm round, line 354 chars
+         about the node and is not one (a build-cluster round, line 354 chars
          128-131, i.e. the trailing lia, counted against the line).
          Separate `try unfold`s followed by a tactic that MUST close, so a unfold that
          finds nothing cannot silently become the step. *)
@@ -471,7 +472,7 @@ Section KnowProofs.
       pose proof (read_argc_w RSEGS Sv48 inp mbase RPH entry sp0 brk rdraw Hvl Hlau) as Hr. unfold wmem in Hr.
       rewrite Hr by (unfold sp_window_hi; lia).
       (* argcN is over the ProcInput at this revision, so the goal closes with Hargv
-         rather than by reflexivity: a farm round printed
+         rather than by reflexivity: a build-cluster round printed
          Unable to unify "Some (word_to_le_bytes 8 (Z_to_bv 64 2))"
                     with "Some (word_to_le_bytes 8 (argcN inp))".
          Same move as reg_case's me_s1/me_a0 arms. *)
@@ -486,7 +487,7 @@ Section KnowProofs.
       unfold wmem in Hr. rewrite w_add_nat in Hr. change (Z.of_nat (8 + 8 * 0)) with 8%Z in Hr.
       (* read_argv_ptr_w's conclusion is over the ProcInput's own argv/envp at this
          revision, where p0 is stated over the section's av/ev
-         (a farm round, line 424: p0 … vs cat_argv_ptr … (in_argv inp)
+         (a build-cluster round, line 424: p0 … vs cat_argv_ptr … (in_argv inp)
          (in_envp inp) …).  Hargv/Hve' are the bridge. *)
       rewrite Hargv, Hve' in Hr.
       rewrite Hr. unfold p0. rewrite n_to_le_8_spec. reflexivity.
@@ -529,7 +530,7 @@ Section KnowProofs.
     /\ (Z.of_nat (auxv_off av envv) + Z.of_nat (auxv_size (kb_rseq (in_kernel inp))) <= 2240000)%Z.
   Proof.
     pose proof kp_lo. pose proof kp_hi.
-    (* Helper arities read off the arity probe (a farm round), not inferred:
+    (* Helper arities read off the arity probe (a build-cluster round), not inferred:
          auxv_off_bound inp mbase ph entry sp brk rdraw
          lay_bsb_len  v inp mbase ph entry sp brk rdraw Hvl Hlau
        and both conclusions are now stated over the ProcInput's own argv/envp, so Hargv and
@@ -559,13 +560,13 @@ Section KnowProofs.
     rewrite krnd. repeat split; try assumption; try lia.
   Qed.
 
-  (* LPS-revision port, MIRROR of the farm-GREEN plain twin in this unit's own
+  (* LPS-revision port, MIRROR of the build-cluster-GREEN plain twin in this unit's own
      RefMainEntry.v.  The encoded statement here is the same one, decoded symbol by
      symbol there: `forall j, j < 20 -> rdn RSEGS mem (Z_to_bv 64 (bv_unsigned (auxvp sp0
      a0s path envv) + 8 * Z.of_nat j)) 8 = Some (word_to_le_bytes 8 (nth j (auxv_words RPH
      (rnd sp0 a0s path envv) a_uid a_hwcap) (Z_to_bv 64 0)))`.  A CDef blob is never
      re-encoded, so it is written out (rule 11).  Two things moved, both read off the
-     the arity probe a farm round: auxvp takes the ProcInput, and auxv_words
+     the arity probe a build-cluster round: auxvp takes the ProcInput, and auxv_words
      takes a LaunchAuxv and eight arguments (RefLayout.v:110).  The word list is spelled
      exactly as read_auxv_word's own conclusion spells it (RefLayout.v:354).
      THE BOUND GOES 20 -> 50, a WIDENING: the revision's table puts the slots kn_auxv
@@ -610,7 +611,7 @@ Section KnowProofs.
     rewrite ?ke38, ?Hhw;
     reflexivity.
 
-  (* LPS-revision port, MIRROR of the farm-GREEN plain twin.  Same series as know_stack
+  (* LPS-revision port, MIRROR of the build-cluster-GREEN plain twin.  Same series as know_stack
      (rule 11g).  Statement unchanged; tactic text from
      a donor tree
      :projects/boost-beast/http_request/proofs/lib/RefMainEntry.v:411-425, re-threaded,
@@ -644,7 +645,7 @@ Section KnowProofs.
   Lemma D_main_auxvp : forall segs,
     rdn segs (D_main inp sp0 rdraw tid) (Z_to_bv 64 0x12ee90) 8
     = Some (word_to_le_bytes 8 (auxvp inp sp0)).
-  (* LPS-revision port, MIRROR of the farm-GREEN plain twin.  The replay applied
+  (* LPS-revision port, MIRROR of the build-cluster-GREEN plain twin.  The replay applied
      `envp_w sp0 av`, and RefStartupDefs.v's Section Defs now exports envp_w/auxv_w over
      the ProcInput.  Written out (rule 11); tactic text from the plain-text twin
      a donor tree
@@ -675,7 +676,7 @@ ltac2:(KReplay.run1z (kr_t_RefMainEntry ()) ["KnowProofs"] "##G'h01Hh14__x1h24__
   (* [comment removed for export] *)
   Lemma kimg_ok : forall lo hi, D_main_missb lo (Z.to_nat (hi - lo)) = true -> (lo <= hi)%Z -> (hi <= 0x131000)%Z ->
     kentry_ok RSEGS E mem (KImg lo hi).
-  (* LPS-revision port, MIRROR of the farm-GREEN plain twin.  The replay applied
+  (* LPS-revision port, MIRROR of the build-cluster-GREEN plain twin.  The replay applied
      `D_main sp0 av envv a_hwcap rdraw tid`, the pre-revision 6-argument form, and
      RefStartupDefs.v:191 now reads `D_main inp sp0 rdraw tid`.  Written out (rule 11);
      tactic text from the plain-text twin
@@ -716,7 +717,7 @@ ltac2:(KReplay.run1z (kr_t_RefMainEntry ()) ["KnowProofs"] "##G'h01Hh14__x1h24__
      leading tactic is ported: kn_image is a different list in every image, and THIS
      file's addresses are the Ubsan ones, not the plain twin's -- so the bullets come
      from rule 3o-FINAL's one-round all-goals probe rather than from either donor.
-     The nine goals are the ones the probe printed in a farm round, in
+     The nine goals are the ones the probe printed in a build-cluster round, in
      order, at the UBSAN image's OWN addresses (RULE 22 -- the plain twin's are different
      and are not used): 1032192 .. +217088 the writable image window (0xfc000, 0x35000,
      hi 0x131000, which is kimg_ok's bound); 1108784 D_main_self; 1108816 tid;
@@ -760,10 +761,10 @@ ltac2:(KReplay.run1 (kr_t_RefMainEntry ()) ["KnowProofs"] "h01Ah11Hh21Ph32l1h42l
     /\ (bv_unsigned sp0 <= bv_unsigned (cat_argv_ptr (ed_top rdraw) av envv (in_execfn inp) k))%Z
     /\ (bv_unsigned (cat_argv_ptr (ed_top rdraw) av envv (in_execfn inp) k) <= bv_unsigned sp0 + 2107576)%Z   (* [comment removed for export] *)
     /\ (Z.of_nat (length (nth k av [])) <= 131071)%Z.
-  (* LPS-revision port, MIRROR of the farm-GREEN plain twin.  Written out (rule 11);
+  (* LPS-revision port, MIRROR of the build-cluster-GREEN plain twin.  Written out (rule 11);
      tactic text from a donor tree
      :projects/boost-beast/http_request/proofs/lib/RefMainEntry.v:521-538, with all seven
-     helper argument lists read off the the arity probe a farm round.  They
+     helper argument lists read off the arity probe of a build-cluster round.  They
      do not share a prefix: argv_ptr_bounds_at takes no ph and no entry, struct_av_bound
      no launch hypotheses, argv_str_len only inp and its argv premise.
      THE BRIDGE GOES ON THE GOAL, not on the hypotheses -- `rewrite ?H in H1, H2, …`
@@ -785,7 +786,7 @@ ltac2:(KReplay.run1 (kr_t_RefMainEntry ()) ["KnowProofs"] "h01Ah11Hh21Ph32l1h42l
     repeat split.
     (* The first side goal is B1's statement; after the goal-side bridge `lia` fires,
        and before it only `exact B1` could -- so both branches are load-bearing
-       (measured on the plain twin, a farm round). *)
+       (measured on the plain twin, a build-cluster round). *)
     - rewrite (main_entry_rdn_above inp mbase entry sp0 rdraw tid regs mem ME)
         by (first [ exact B1 | lia ]).
       pose proof (rdn_wmem_stack RSEGS inp mbase RPH entry sp0 rdraw) as Hw.

@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: asan-ubsan twin of lib/A/AD3h.v by a Theorem Labs lane; renames A->AU per derive_y.py; numerals re-measured on the asan-ubsan pin f834165f5002: MOD_PSC_GOT 0x965b0 -> 0x965f8, MOD_PSC 0x12dfe0 -> 0x12e020, MOD_CF_GOT 0x965c0 -> 0x96608, MOD_CF 0x130068 -> 0x1300a8, MOD_SHAPE extents to match (0x965f8-0x96600, 0x12e020-0x12e028, 0x96608-0x96610, 0x1301ac-0x1301ad, 0x130138-0x130140); unchanged: MOD_STK 104, the offsets 0x104 / 0x90, the code addresses and lengths 0x64278 67, 0x64f54 131, 0x62b88 11, 0x5ea8c 17, 0x62bac, 0x64354, TFIB_IMG_LO / TFIB_IMG_END. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/AU/YD3h.v (donor image sha256 f834165f5002), with its module paths changed, B/YB1v imported for AU/AWalkFw0, its addresses moved to reac-repacer/fuzz_wire's ASan+UBSan build, YImgTop taken from lib/B instead of lib/Reusable and its proofs' unfolds of YImgTop.IMG_LO and YImgTop.IMG_TOP (in 7 of the donor's unfold steps) removed (this unit's lib/B/YImgTop.v states the image bounds as notations, fuzz_knock's lib/Reusable/YImgTop.v as definitions). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (Linux's mmap placement for the NULL hint); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B Require YImgTop.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -27,6 +29,8 @@ Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 Section g. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition MOD_STK : Z := 104.
 
 Definition MOD_PSC_GOT : Z := 0x98858.
@@ -68,6 +72,8 @@ Definition mod_contract : Prop :=
 
 End g.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition tfibtbl_mod_build : ctable := build_table tfibsegs 0x64fa0 67%nat (build_table tfibsegs 0x65c7c 131%nat
   (build_table tfibsegs 0x638b0 11%nat (build_table tfibsegs 0x5f7b4 17%nat TEmpty))).
 Definition tfibtbl_mod : ctable := Eval vm_compute in tfibtbl_mod_build.

@@ -11,7 +11,7 @@ Written by scripts/mk_slice_manifest.py; not edited by hand. Start with RECORD.m
 | `run.sh` | reruns every measurement and rewrites tables/, records/, RECORD.md and MANIFEST.md | `b8240359c26e88a9e817331e776058a76d28577eced23f23169189bcbed603f1` |
 | `scripts/cells.py` | runtime cells, GOT words and REAL values of one image | `226ff1db04a786e20217e349df74bb938544fb0143a808db5f998f757d9a8f6e` |
 | `scripts/dis_rv64.py` | listings, UBSan trap branches and s0 writes of the six program functions | `9cf250fe305995e7823df72b203dc8f71b2fd28c810bdb33edde376208c54ceb` |
-| `scripts/mk_record.py` | writes records/build.txt and RECORD.md | `68b2179e03676cb1f6484d79dc72a1c74086fa451497db24b0310a1954fbf564` |
+| `scripts/mk_record.py` | writes records/build.txt and RECORD.md | `98c60c230d4961d14ccfa49b301900de9dcde08bd3fa6bfde2f8c3d0eecc67a6` |
 | `scripts/mk_slice_manifest.py` | this writer | `21a85ce3f46fcd56d868f447719cbefbceb492242c670063b02bf1a0d155a39f` |
 | `tables/cells-A.txt` | runtime cells of one image | `1b3f51866bcbbec3bef392b24a0180488c4d9ee095575cbcbd94228fb37481ec` |
 | `tables/cells-B.txt` | runtime cells of one image | `c636cd78439246a3c252b80da2e2d4c1ac418030c3312f4e7fc1fc545b5cdfe0` |

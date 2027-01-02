@@ -2,7 +2,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (lane B1 of ReallocPrimary's Theorem Labs walk lanes, brief, the internal file B-WALK-LANES.md of the lane's
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 8 comments. *)
+(* Modified by Theorem Labs, 2026-12: 21 line numbers in comments corrected. *)
+(* Theorem Labs, 2026-10-30 (lane B1 of a Theorem Labs lane's walk lanes, brief, the internal working note, not in this delivery of the lane's
    frame directory, section 'Lane B1'): the INTERFACE of the real-merge drain walk at
    cgif_file_fuzzer's asan-ubsan image - the statement head of every slice, so the slices can be written in
    parallel against a fixed text.  This file states; it proves nothing about the machine.
@@ -30,23 +33,23 @@
    Facts a slice may cite (file:line), beside the Stdlib and the LPS semantics:
    - the model: YG00.v (batch, b_bytes :151, sum_bytes YG01.v:319, all_batches YG01.v:263, pop_batches :528,
      do_recycle :520, recycle_chunk :505, cache_dealloc), YG00cf.v (merge_batches_cf :286-300, maybe_drain_cf),
-     DMspec.v (merge_split_cf :51, recycle_body_cf :57, drain_body_cf :62, acall_post_x :103);
-   - the cells: YG0n.v (batch_cells :78, qc_cells :90, quar_cells :96), YG0f.v (cell_holds :263);
-   - the segments of the merge walk: DMsegD.v (at_MB :48, merge_test :70, postDm :71), DMseg_mbe.v (segE :178,
+     DMspec.v (merge_split_cf :52, recycle_body_cf :58, drain_body_cf :63, acall_post_x :104);
+   - the cells: YG0n.v (batch_cells :79, qc_cells :91, quar_cells :97), YG0f.v (cell_holds :263);
+   - the segments of the merge walk: DMsegD.v (at_MB :49, merge_test :70, postDm :71), DMseg_mbe.v (segE :178,
      at_MBH :119), DMseg_mbh.v (segH :274, at_ADV :153, at_EXH :160, at_TOCOPY :165, at_TOTAIL :174, postH :182),
-     DMseg_mbc.v (segC :192, postC :131), DMseg_mbt.v (segT :398, at_TCONT :222, at_TEXIT :231, postT :237),
+     DMseg_mbc.v (segC :192, postC :134), DMseg_mbt.v (segT :398, at_TCONT :222, at_TEXIT :231, postT :237),
      DMseg_rj.v (segR :197, at_RJL :129, at_RJX :138, postR :145);
-   - the dequeue loop after the merge: DMdeq.v (deq_pre :675, tfib_deq_ok :707, ATDR :193);
+   - the dequeue loop after the merge: DMdeq.v (deq_pre :676, tfib_deq_ok :721, ATDR :203);
    - the released DoRecycle walk and its DIface restatement: YFhd / YFhg / YFhl / YFhf / YFhi / YFhk / YFh9 / YFha /
      YFhb / YFhc, DGif1da.v / DGif1db.v / DGif1dc.v / DGif1daE.v / DGif1daM.v;
    - the released recycle callees: YFg0 / YFfi / YFez / YFgk / YFgy / YFgz (CacheDealloc), YFfs / YFg7 / YFgs /
      YFfr / YFh7 / YFf3 / YFg8 / YFg9 / YFgv / YFf4 (Recycle), FGt.v / FGc.v / FGk.v / FGs.v / FGw.v
      (EnsureFreeArraySpace, allocator-relation free), and their DIface restatements DGif1dr.v / DGif1drM.v /
      DGif1drMr.v / DGif1dIE.v;
-   - the interface types: DMiface.v (qview :75, dmem_q :118, rcc_pre_x :136, cd_pre_x :162, KSTACK_CF :133, the
-     di_*_t types :189-269), DIfaceR.v (acall_raw_x :51), ErrnoG.v (errno_kept :64), MemnormT (memnorm_keep),
-     MnDrain.v (de_drain_m_t :48), MnRecycle.v (de_rchunk_m_t :47, de_cdealloc_m_t :61).
-   A slice that needs a fact from a file not in this list asks ReallocPrimary before it states a new premise. *)
+   - the interface types: DMiface.v (qview :76, dmem_q :119, rcc_pre_x :137, cd_pre_x :163, KSTACK_CF :134, the
+     di_*_t types :189-269), DIfaceR.v (acall_raw_x :52), ErrnoG.v (errno_kept :66), MemnormT (memnorm_keep),
+     MnDrain.v (de_drain_m_t :52), MnRecycle.v (de_rchunk_m_t :51, de_cdealloc_m_t :65).
+   A slice that needs a fact from a file not in this list asks a Theorem Labs lane before it states a new premise. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -110,7 +113,7 @@ Variable mat0 : list word.
 Variable iw : chunk -> Z.
 Variable L0 : list batch.
 (* Recycle's sp: the temp (to-deallocate) list's header is at [spr .. spr + 32); MergeBatches' own frame is
-   [spr - 16, spr) (DMseg_mbe.v:52 R_STK, DMseg_mbt.v:94-97 R_STK at the tail's sp = spr - 16). *)
+   [spr - 16, spr) (DMseg_mbe.v:52 R_STK, DMseg_mbt.v:100-103 R_STK at the tail's sp = spr - 16). *)
 Let spr : Z := bv_unsigned (getr regs0 2).
 Let m0 : word -> option byte := mrestrict (w_H W) mem0.
 Let cfgMB : config :=
@@ -140,7 +143,7 @@ mb_bfacts : forall b, In b L0 ->
   kHighMemBeg <= addrb ly b /\ addrb ly b + kBatchBytes <= ASAN_CEIL /\ addrb ly b mod 8192 = 0 /\
   (1 <= length (b_items b) <= Z.to_nat kBatchSlots)%nat /\
   (addrb ly b + kBatchBytes <= spr - 16 \/ spr + 32 <= addrb ly b);
-(* List.NoDup, the Stdlib one: DMdeq.dq_ND (DMdeq.v:680), the consumer, is List.NoDup, while the ambient NoDup
+(* List.NoDup, the Stdlib one: DMdeq.dq_ND (DMdeq.v:681), the consumer, is List.NoDup, while the ambient NoDup
    is stdpp's (DMiface.qview's qv_nodup, DMiface.v:97, is stdpp's; DMdrainQ.nodup_of_stdpp bridges the two) *)
 mb_nodup : List.NoDup (map b_self L0);
 mb_nn : forall k, In k (flat_map b_items L0) -> 0 <= ck_n k;
@@ -163,7 +166,7 @@ mb_cells : lcn ly iw m0 L0 0;
 mb_pres : forall a, spr - 16 <= a < spr + 32 -> apresent (w_H W) mem0 a;
 mb_bpres : forall b a, In b L0 -> bobj_of ly b a -> apresent (w_H W) mem0 a
 }.
-(* H1 builds DMseg_mbe.SS0's seed (st_ok at 0x34640) from these facts, as DMdeq.SEED1_ok (DMdeq.v:374) builds
+(* H1 builds DMseg_mbe.SS0's seed (st_ok at 0x34640) from these facts, as DMdeq.SEED1_ok (DMdeq.v:375) builds
    YFgl's from its cells; no seed is assumed here. *)
 
 (* The callee-saved registers and gp / tp MergeBatches returns unchanged (DMseg_mbh.SREGSX, DMseg_mbt.SREGSX). *)
@@ -179,7 +182,7 @@ Definition mbwin (Lk ex : list batch) (a : Z) : Prop :=
 
 (* The return at 0x34504: the kept list [Lk] is the global list, the extracted (emptied) batches [ex] are the temp
    list at Recycle's sp, and the global byte word has lost kBatchBytes per extracted batch - merge_split_cf's
-   (gm, ex) exactly (DMspec.v:52-57). *)
+   (gm, ex) exactly (DMspec.v:53-58). *)
 Definition mb_post (W' : world tfibsegs) (c' : config) : Prop :=
 let Lk := fst (MB L0) in let ex := snd (MB L0) in
 W' = W /\ exists regs' mem' mat,
@@ -236,7 +239,7 @@ sum_bytes (done ++ cur :: nx :: t) + kBatchBytes * zl ex = sum_bytes L0 /\
   (* the global list's header.  The loop DOES write the count word (0x346fc / 0x34724: count - 1 per merge) and
      the last word (0x3471c: last := cur when the extracted batch was the last one), so both are stated at the
      cut over the current list; the first word (+168) is never written; the bytes word (+184) is written only at
-     the exit, 0x3475c-0x34764 (DMseg_mbt.tail_cells :219, DMseg_mbh.at_EXH :164) *)
+     the exit, 0x3475c-0x34764 (DMseg_mbt.tail_cells :225, DMseg_mbh.at_EXH :164) *)
   val_mem tfibsegs m (A_QUAR + 160) 8 (zl (done ++ cur :: nx :: t)) /\
   val_mem tfibsegs m (A_QUAR + 168) 8 (fa ly L0 0) /\
   val_mem tfibsegs m (A_QUAR + 176) 8 (la ly (done ++ cur :: nx :: t)) /\
@@ -278,24 +281,24 @@ End mb.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
 (* 2b. The two reads of the cut that DMiface's field list does not carry (measured 2026-10-30 by the lane's two
-   read-only scouts over the released walks; reported to CfF2b, who discharges them at ARXr_cf / DRq_cf, and to
+   read-only scouts over the released walks; reported to a Theorem Labs lane, who discharges them at ARXr_cf / DRq_cf, and to
    DGif1dI / DGif1dr for the cgif instance).  They are stated here, not in DMiface.v / DGif0.v, which are
    a Theorem Labs lane's files.
    - [di_rview_x_t]: DMiface.di_rview_t plus the class-24 region's allocated bound.  DoRecycle's segments need it
-     at every cut (YFhc.fh_Hb YFhc.v:95, DMrec.RZ.fh_Hb DMrec.v:94, the s7 bound DGif1db.v:201, region_in_prim);
+     at every cut (YFhc.fh_Hb YFhc.v:95, DMrec.RZ.fh_Hb DMrec.v:96, the s7 bound DGif1db.v:201, region_in_prim);
      the released walk takes it from Wf inside YFhf.slot_carved (YFhf.v:71-80), and DMiface.qview's qv_geom
      (DMiface.v:93-96) holds only at Drain's entry and bounds by kFreeArrayOffset, which is larger.  The bound is
      NOT the literal 2 ^ 31: that is cgif's event-derived wr_mapped_bound (YG06.v:133, YFgq.v:133), while the cf
      class bound is wrc_mapped_bound = kFreeArrayOffset = 0xE0000000 (YG01cf.v:45-46; preset's class 17 maps
       3,584 MiB), so it is the Section Variable [RMAXD] with [rmaxd_ok] (2 ^ 31 <= RMAXD <= kFreeArrayOffset), the name
-     and premise lane B2 uses in EnqGbase (ReallocPrimary 00:0xZ): 2 ^ 31 at cgif, kFreeArrayOffset at cf.
-     CfF2b proves the kFreeArrayOffset form at every cut (YGcfInstDrainQ.slot_carved_cf).
-   The free-array room is NOT a field: CfF2b measured (00:0xZ) that YG03cf.RIx_cf / WfR_cf carry none and that
+     and premise lane B2 uses in EnqGbase (a Theorem Labs lane 00:0xZ): 2 ^ 31 at cgif, kFreeArrayOffset at cf.
+     a Theorem Labs lane proves the kFreeArrayOffset form at every cut (YGcfInstDrainQ.slot_carved_cf).
+   The free-array room is NOT a field: a Theorem Labs lane measured (00:0xZ) that YG03cf.RIx_cf / WfR_cf carry none and that
    the property is FALSE on reachable cf states - a Theorem Labs lane dropped cgif's wf_fa_room (YG01cf.v:52-64) because
    cgif's room came from an event term (the remaining event budget), which the EVENT-TERM GATE forbids, and the free
    path really does grow the free array.  So H3 WALKS EnsureFreeArraySpace (FGt.tfib_efa_spec, FGt.v:85-88); its
    first deliverable is the list of fields the 13 premises of FGt.efa_pre (FGt.v:56-79) need at a CacheDealloc
-   cut, reported to WalkB1, who states them here and sends them to CfF2b (who offers a growth-funded budget
+   cut, reported to WalkB1, who states them here and sends them to a Theorem Labs lane (who offers a growth-funded budget
    conjunct on ARXr_cf for the KMapFreeArray grant). *)
 Section rd.
 Variable B : asyms.
@@ -305,7 +308,7 @@ Variable RMAXD : Z.
 (* The upper bound is kFreeArrayOffset, not 2 ^ 32 (reviewer RevIF2, finding 4): the class's free array sits at
    region_off c + kFreeArrayOffset and ImgBaseDG's puser covers region_base .. + rg_alloc_user, so an allocated
    part above kFreeArrayOffset would put the free-array stores INSIDE puser and make cdealloc_g_t's puser frame
-   false; YFgk's fh_Hoff (YFgk.v:155) wants RELv + class_size <= kFreeArrayOffset for the same reason.  Both
+   false; YFgk's fh_Hoff (YFgk.v:157) wants RELv + class_size <= kFreeArrayOffset for the same reason.  Both
    instances fit: 2 ^ 31 at cgif, kFreeArrayOffset at cf.  Lane B2 uses the same premise in EnqGbase. *)
 Definition rmaxd_ok : Prop := 2 ^ 31 <= RMAXD <= kFreeArrayOffset.
 Definition di_rview_x_t : Prop :=
@@ -321,7 +324,7 @@ End rd.
    COUNT-0 batch arm (its RIx demands 1 <= count).  H2 restates it over [ARXr] and [DRq], with fuel [length P]
    and that arm (0x34868 ld s6 = count, 0x3486c beqz -> 0x34894; the shell is DMrec.v's module RZ).
    H2 also writes the twins of the three places that fix the class-24 region bound at the LITERAL 2 ^ 31 -
-   DMrec.RZ.fh_Hb (DMrec.v:94), YFhc.fh_Hb (YFhc.v:95) and the s7 step they carry (DGif1db.v:201) - restated as
+   DMrec.RZ.fh_Hb (DMrec.v:96), YFhc.fh_Hb (YFhc.v:95) and the s7 step they carry (DGif1db.v:201) - restated as
    b + kBatchBytes <= ly_space ly + region_off kBatchClass + RMAXD (reviewer RevIF2, finding 3; the class
    computation at 0x348a8-0x348b0, bits 32..36 of b - base, stays 24 for every RMAXD <= 2 ^ 32). *)
 Section dr.
@@ -336,7 +339,7 @@ Variable RMAXD : Z.
 Definition DRSTACK_X : Z := 2176.
 
 (* Recycle calls DoRecycle with a0 = inst + o_quar, a1 = Recycle's sp (the temp list), a2 = T + t_cache
-   (DMseg_rj.at_RJX, DMseg_rj.v:139-145; DMdeq.ATDR, DMdeq.v:194-208).  The model premises are the instance's:
+   (DMseg_rj.at_RJX, DMseg_rj.v:139-145; DMdeq.ATDR, DMdeq.v:200-214).  The model premises are the instance's:
    [ARXr] at the cut, [DRq] with every chunk and every batch object of [P] still to recycle.
    [inst = as_inst B] is NOT redundant: DoRecycle overwrites a0 at 0x347f4 and builds the allocator address as a
    CONSTANT with auipc at 0x34808 / 0x34810 (the space-base load at 0x34894 reads A_ALLOCATOR + 32; DMrec.RZ's
@@ -395,16 +398,16 @@ End dr.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
 (* 4. H3 / H4: the recycle callees over the opaque cut relation.                                                    *)
-(* Their heads are MnRecycle's types at the cgif image.  SIZE BOUNDS (Main 23:3xZ, the internal file DEALLOC-NMAX.md): the released
+(* Their heads are MnRecycle's types at the cgif image.  SIZE BOUNDS (Main 23:3xZ, the internal working note, not in this delivery): the released
    cgif frames these two slices copy carry the request bound 2 ^ 28 (YFgp.v:96, YFgq.v:124, YFgr.v:145,
-   YFgs.v:156, YFgx.v:124, YFh7.v:254) and the secondary map bound 2 ^ 29 (YFgx.v:121), and fuzz_reply's blocks
+   YFgs.v:161, YFgx.v:124, YFh7.v:262) and the secondary map bound 2 ^ 29 (YFgx.v:121), and fuzz_reply's blocks
    and maps pass both.  No new statement may hold such a literal: the two
    bounds are the Section Variables [NMAXD] (a quarantined chunk's user size) and [LMAXD] (its mapped extent)
    with the premises below, and the slice reads them off the recycle invariant through [drq_sizes].
    What each walk may read of the machine is DMiface.di_rview_t plus the fields the slice names in its own file
    (a record in DMcd*.v / DMrc*.v).  A slice that needs a field beyond the hypotheses below does NOT add it to
-   its own head: it reports the field (statement + why) to ReallocPrimary, who sends it to WalkB1; WalkB1 adds it
-   here and to CfF2b's discharge list, so the seam and the tops stay one text. *)
+   its own head: it reports the field (statement + why) to a Theorem Labs lane, who sends it to WalkB1; WalkB1 adds it
+   here and to a Theorem Labs lane's discharge list, so the seam and the tops stay one text. *)
 Section callees.
 Variable B : asyms.
 Variable ARXr : Z -> alayout -> astate -> world tfibsegs -> (word -> option byte) -> Model -> Prop.
@@ -419,7 +422,7 @@ Definition lmaxd_ok : Prop := NMAXD <= LMAXD <= 2 ^ 31 - 8192.
 
 (* The sizes of what is still to recycle, as the instance's invariant gives them (cgif: RIx's chunk facts with
    NMAXD := 2 ^ 28; cf: DRq_cf's, with NMAXD := kQuarantineMax = 2 ^ 28, the quarantine-entry bound - one meaning
-   across the layer, the internal file CF-LAYER-LANES.md 'NMAXD, ONE MEANING'). *)
+   across the layer, the internal working note, not in this delivery 'NMAXD, ONE MEANING'). *)
 Definition drq_sizes : Prop :=
 forall S its zs k, DRq S its zs -> In k its -> 0 <= ck_n k < NMAXD /\ ck_extent k <= LMAXD.
 
@@ -433,12 +436,12 @@ forall S its zs k, DRq S its zs -> In k its -> 0 <= ck_n k < NMAXD /\ ck_extent 
    - [cdealloc_m_t] = MnRecycle.de_cdealloc_m_t, from it and the invariant's bookkeeping [drq_cd].
    The free-array growth arm (ReturnToAllocator 0x35238 -> EnsureFreeArraySpace 0x35560) IS reached at cf and
    must be walked, through the released allocator-relation-free callee FGt.tfib_efa_spec (FGt.v:85-88): cgif
-   refutes it from the invariant's free-array room (released lib/AU/DGif1dr.v:29-31, deleted in this series; YFfi.v:464, YG0l.return_room), but that room
-   is event-derived (the remaining event budget) and a Theorem Labs lane dropped it at cf (YG01cf.v:52-64; CfF2b 00:0xZ), so it
+   refutes it from the invariant's free-array room (released lib/AU/DGif1dr.v:29-31, deleted in this series; YFfi.v:468, YG0l.return_room), but that room
+   is event-derived (the remaining event budget) and a Theorem Labs lane dropped it at cf (YG01cf.v:53-65; a Theorem Labs lane 00:0xZ), so it
    is neither a premise here nor a field.  The stack then reaches 1264 bytes (frames 48 + 64 + 128 and FGt's
    RSTACK 1024), inside KSTACK_CF = 2048.  H3's FIRST deliverable is the list of fields FGt.efa_pre's 13
    premises (FGt.v:56-79: the vm reservation, the map, the budget, the shadow presence, mf's alignment and
-   bound) need at a CacheDealloc cut; it reports them to WalkB1, who states them here and sends them to CfF2b. *)
+   bound) need at a CacheDealloc cut; it reports them to WalkB1, who states them here and sends them to a Theorem Labs lane. *)
 Definition cd_pre_cx (inst : Z) (ly : alayout) (X : astate) (c off : Z) (W : world tfibsegs)
 (regs : bvmap 5 word) (mem : word -> option byte) (md : Model) : Prop :=
 ARXr inst ly X W mem md /\ inst = as_inst B /\ st_cache_inited X = true /\
@@ -460,10 +463,10 @@ getr regs 13 = w64 (ly_space ly + off) /\
    listed, with the class bound at [RMAXD].  The five conjuncts the first draft lacked are the ones the released
    seed takes from wf_class and the growth arm needs: the cache's limit word (YFfi's reg_facts through wr_cache,
    YG01.v:381 - the model branches on pc_max, YG00.v:472, so without the equation the model and the machine can
-   take different arms), the allocated part's alignment (wr_alloc_al, YFfi.v:87, which with the RMAXD bound
+   take different arms), the allocated part's alignment (wr_alloc_al, YFfi.v:89, which with the RMAXD bound
    gives fh_Hoff's RELv + class_size <= kFreeArrayOffset), the mapped free array's bound and its alignment
-   (wr_fa_bound, YFfi.v:88; seed atoms YFgk.v:130-131 (the count atom 42 and the free-array bound atom 43, mkAF 0 kFreeArrayMax 0) and FGt.efa_pre's FGt.v:61), the count bound FGt.efa_pre asks
-   (FGt.v:60), and the growth step's room, which refutes ensure_free_array's mcheck (YG00.v:268, an IFail arm
+   (wr_fa_bound, YFfi.v:90; seed atoms YFgk.v:132-133 (the count atom 42 and the free-array bound atom 43, mkAF 0 kFreeArrayMax 0) and FGt.efa_pre's FGt.v:61), the count bound FGt.efa_pre asks
+   (FGt.v:60), and the growth step's room, which refutes ensure_free_array's mcheck (YG00.v:183, an IFail arm
    that asafe makes False). *)
 Definition cd_model (S : astate) (c off : Z) : Prop :=
 1 <= c <= 30 /\ st_cache_inited S = true /\
@@ -536,14 +539,14 @@ Variable DRq : astate -> list chunk -> list Z -> Prop.
 Variable RMAXD : Z.
 
 (* What the drain reads of the machine through the opaque relations: DGif0.DIface's drain-side field types
-   (DGif0.v:346-354, :375-376), which CfF2a and CfF2b discharge at the cf instance. *)
+   (DGif0.v:346-354, :375-376), which a Theorem Labs lane and a Theorem Labs lane discharge at the cf instance. *)
 Definition drain_reads : Prop :=
 di_qview_t B ARX L24 QB /\ di_qowned_t ARX AOX L24 QB /\ di_stack_t ARX AOX /\
 di_frame_t ARX AOX /\ di_frame_t ARXr AOX /\
 di_requar_x_t B ARX AOX L24 QB /\ di_requar_r_t B ARX ARXr AOX L24 QB DRq /\
 di_requar_e_t ARX ARXr DRq /\ di_rview_x_t B ARXr DRq RMAXD.
 
-(* The lane's top: the drain contract of the seam (CfF2b's YGcfInstDrainSig ds_drain) at the shared model's
+(* The lane's top: the drain contract of the seam (a Theorem Labs lane's YGcfInstDrainSig ds_drain) at the shared model's
    drain tree, from the read fields and the three walks. *)
 Definition drain_m_cf_t : Prop :=
 TfibSyms B -> drain_reads ->

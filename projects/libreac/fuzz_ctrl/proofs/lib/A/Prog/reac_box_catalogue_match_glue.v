@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* reac_box_catalogue_match (0x84498 = BASE + AF_reac_box_catalogue_match) of fuzz_ctrl's ASan build
    (image A, libreac v1.9.0): the WALK of the cgif-form contract stated in C_reac_box_catalogue_match.v
    (`treac_box_catalogue_match_spec`, statement only). This file glues the lifted footprint stretches
@@ -488,8 +489,8 @@ Proof.
   assert (HRm : A.MemNorm.ro_agree A.Img0.rsegs mem) by exact ROm.
   assert (STm : lib.Lib.Frame.stk A.Img0.rsegs mem (spZ regs - 9136) (spZ regs)).
   { apply (cm_stk_present (w_H W)); [lia | lia | intros a Ha; apply Hpres; lia]. }
-  assert (HIMG : A.Prog.ImgBounds.IMG_HI <= spZ regs - 9136).
-  { unfold A.Prog.ImgBounds.IMG_HI. pose proof HHM as HHM'. unfold A.AsanRT.HIGHMEM_BEG in HHM'. lia. }
+  assert (HIMG : B.Prog.ImgBounds.IMG_HI <= spZ regs - 9136).
+  { unfold B.Prog.ImgBounds.IMG_HI. pose proof HHM as HHM'. unfold A.AsanRT.HIGHMEM_BEG in HHM'. lia. }
   pose proof (ajournal_init tfibsegs B CM_STK [] ly S0 W regs mem md ch HPRE) as J0.
   rewrite A.ProgBridge.cfg_at_MS, cm_pc_entry.
   apply (lib.Reusable.YA0nR.SRr_xregs_eqv tfibsegs W (cm_R0 regs (spZ regs) f len) regs fp_regs
@@ -697,18 +698,18 @@ Proof.
 Qed.
 
 (* No segment of rsegs reaches IMG_HI (MemNormTr.v:33-39). *)
-Lemma cm_seg_none : forall a, A.Prog.ImgBounds.IMG_HI <= a < 2 ^ 64 -> find_segment A.Img0.rsegs a 1 = None.
+Lemma cm_seg_none : forall a, B.Prog.ImgBounds.IMG_HI <= a < 2 ^ 64 -> find_segment A.Img0.rsegs a 1 = None.
 Proof.
   intros a Ha. destruct (find_segment A.Img0.rsegs a 1) as [s|] eqn:E; [|reflexivity].
   exfalso.
-  destruct (A.BzBridge.find_segment_below A.Img0.rsegs A.Prog.ImgBounds.IMG_HI a 1 s A.MemNormTr.rsegs_below_img E
+  destruct (A.BzBridge.find_segment_below A.Img0.rsegs B.Prog.ImgBounds.IMG_HI a 1 s A.MemNormTr.rsegs_below_img E
               ltac:(lia)) as [L|L]; lia.
 Qed.
-Lemma cm_seg_rom_none : forall a, A.Prog.ImgBounds.IMG_HI <= a < 2 ^ 64 ->
+Lemma cm_seg_rom_none : forall a, B.Prog.ImgBounds.IMG_HI <= a < 2 ^ 64 ->
   lib.Lib.PropExec.seg_rom A.Img0.rsegs (lib.Lib.Mem.wa a) = None.
 Proof.
   intros a Ha. apply A.MemNorm.seg_rom_unmapped.
-  rewrite (lib.Lib.Mem.wa_unsigned a ltac:(unfold A.Prog.ImgBounds.IMG_HI in Ha; lia)). apply cm_seg_none. exact Ha.
+  rewrite (lib.Lib.Mem.wa_unsigned a ltac:(unfold B.Prog.ImgBounds.IMG_HI in Ha; lia)). apply cm_seg_none. exact Ha.
 Qed.
 
 (* The thread cells, moved along any map of byte facts (both directions of MemNorm.bytes_at_rel). *)
@@ -740,7 +741,7 @@ Proof.
     (conj _ HREST)))))).
   - destruct HPL as (P1 & P2 & P3 & P4 & P5). refine (conj P1 (conj P2 (conj P3 (conj P4 _)))).
     apply A.MemNormTr.stk_normalize_ro; [exact HRO | | exact P5].
-    unfold A.Prog.ImgBounds.IMG_HI. unfold A.Prog.asan_stack_malloc_c.ASAN_GT in P3. lia.
+    unfold B.Prog.ImgBounds.IMG_HI. unfold A.Prog.asan_stack_malloc_c.ASAN_GT in P3. lia.
   - eapply Forall_impl; [|exact HCL]. intros c (Hc & h & flags & B1 & B2 & B3 & B4).
     split; [exact Hc|]. exists h, flags. exact (conj (BF _ _ B1) (conj (BF _ _ B2) (conj B3 B4))).
 Qed.
@@ -907,7 +908,7 @@ Proof.
   destruct Hltop as (_ & _ & _ & _ & _ & _ & Hhm).
   assert (HHM : A.AsanRT.HIGHMEM_BEG <= S - 9136) by (unfold A.AsanRT.HIGHMEM_BEG, kHighMemBeg in *; lia).
   assert (HAE : S <= A.AsanRT.APPMEM_END) by (unfold A.AsanRT.APPMEM_END; lia).
-  assert (HIMG : A.Prog.ImgBounds.IMG_HI <= S - 9136) by (unfold A.Prog.ImgBounds.IMG_HI; lia).
+  assert (HIMG : B.Prog.ImgBounds.IMG_HI <= S - 9136) by (unfold B.Prog.ImgBounds.IMG_HI; lia).
   pose proof (arodata_ok_journalP tfibsegs RLO RHI RELRO_IMG B _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ J (cm_arodataP _ HRO0))
     as HROc.
   pose proof (CTLRT CTS LAWS RLO RHI lyc Sc Wc mr mdc HAR HROc) as CRT.
@@ -937,7 +938,7 @@ Proof.
     apply (cm_HT_of_view Wc).
     - destruct (A.ProgBridge.img_vis_W Wc) as (_ & _ & Hv). apply Hv.
       pose proof cm_tbl_eq as Et. unfold reac_box_catalogue_match_c.CM_T in Et. rewrite Et in Ha.
-      unfold A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI. lia.
+      unfold B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI. lia.
     - exact (HROc a Hro Hno Hne). }
   split; [exact (cm_mem_inv_norm mr)|].
   split; [exact (A.MemNormTr.asan_cells_normalize mr HRm ACm)|].
@@ -1177,16 +1178,16 @@ Lemma cm_aWc_noseg : forall S FS, A.AsanRT.HIGHMEM_BEG <= S - 9136 -> A.Prog.asa
 Proof.
   intros S FS HS HF x Hx. pose proof (bv_unsigned_in_range 64 x) as Rx. change (bv_modulus 64) with (2 ^ 64) in Rx.
   destruct (cm_not_outside _ _ Hx) as (r & Hr & Hra).
-  assert (Hlo : A.Prog.ImgBounds.IMG_HI <= bv_unsigned x).
+  assert (Hlo : B.Prog.ImgBounds.IMG_HI <= bv_unsigned x).
   { unfold reac_box_catalogue_match.aWc, reac_box_catalogue_match.aXs in Hr. destruct Hr as [<-|Hr].
-    - cbn [fst snd] in Hra. unfold A.AsanRT.HIGHMEM_BEG, A.Prog.ImgBounds.IMG_HI in *. lia.
+    - cbn [fst snd] in Hra. unfold A.AsanRT.HIGHMEM_BEG, B.Prog.ImgBounds.IMG_HI in *. lia.
     - apply in_app_or in Hr as [Hr|[<-|[]]].
       + unfold A.Prog.asan_stack_malloc_c.ASAN_GT in HF.
         destruct (cm_fpw_in FS r Hr ltac:(lia)) as [(D1 & D2) | (D1 & D2)];
-          unfold A.AsanRT.shadow_addr, A.AsanRT.ASAN_K, A.Prog.ImgBounds.IMG_HI in *.
+          unfold A.AsanRT.shadow_addr, A.AsanRT.ASAN_K, B.Prog.ImgBounds.IMG_HI in *.
         * lia.
         * assert (0 <= FS / 8) by (apply Z.div_pos; lia). lia.
-      + cbn [fst snd] in Hra. unfold A.AsanRT.shadow_addr, A.AsanRT.ASAN_K, A.Prog.ImgBounds.IMG_HI in *.
+      + cbn [fst snd] in Hra. unfold A.AsanRT.shadow_addr, A.AsanRT.ASAN_K, B.Prog.ImgBounds.IMG_HI in *.
         assert (0 <= (S - 9136) / 8) by (apply Z.div_pos; unfold A.AsanRT.HIGHMEM_BEG in HS; lia). lia. }
   unfold cm_inseg. destruct (find_segment tfibsegs (bv_unsigned x) 1) eqn:E; [|reflexivity].
   exfalso. pose proof (cm_seg_none (bv_unsigned x) (conj Hlo (proj2 Rx))) as E0.
@@ -1325,7 +1326,7 @@ Proof.
   - apply A.MemNormTr.rw_cells_normalize; [exact HRm | | exact HSAV].
     intros i Hi. unfold cm_saves, reac_box_catalogue_match_F1.cmSAVES in Hi. cbn in Hi.
     apply A.MemNormTr.ro_addr_above_img.
-    unfold A.Prog.ImgBounds.IMG_HI, A.AsanRT.HIGHMEM_BEG, A.AsanRT.APPMEM_END in *. lia.
+    unfold B.Prog.ImgBounds.IMG_HI, A.AsanRT.HIGHMEM_BEG, A.AsanRT.APPMEM_END in *. lia.
   - exact (proj1 (A.MemNorm.bytes_at_rel A.Img0.rsegs mr _ _ _ REL) HFW).
 Qed.
 
@@ -1456,8 +1457,8 @@ Proof.
   pose proof (A.MemNorm.munch_rel A.Img0.rsegs _ mr _ (ms_mem ms1) _ REL0 REL1 Hsame1 MUs) as MUa.
   assert (MU1 := cm_munch_of_keep Wc _ _ _ mr (ms_mem ms1) Hkeep1 MUa
                    (fun a Hr _ => cm_inR_not_outside _ a Hr) HnoA).
-  assert (HFLrng : A.Prog.ImgBounds.IMG_HI <= FLp pos < 2 ^ 64).
-  { unfold A.Prog.ImgBounds.IMG_HI. lia. }
+  assert (HFLrng : B.Prog.ImgBounds.IMG_HI <= FLp pos < 2 ^ 64).
+  { unfold B.Prog.ImgBounds.IMG_HI. lia. }
   assert (HFLAG : lib.Reusable.YP09.mbyte tfibsegs (ms_mem ms1) (flag_addr lyc 2 pos) = Some (Z_to_bv 8 0)).
   { rewrite EFL. unfold lib.Reusable.YP09.mbyte.
     pose proof (proj1 REL1 (lib.Lib.Mem.wa (FLp pos))) as E. unfold A.MemNorm.normalize in E.
@@ -1638,12 +1639,12 @@ Proof.
   rewrite Le, <- Hv. symmetry. apply stdpp.bitvector.definitions.Z_to_bv_bv_unsigned.
 Qed.
 
-Lemma cm_not_img : forall x, A.Prog.ImgBounds.IMG_HI <= x -> ~ lib.Reusable.YG0d.in_img tfibsegs x.
+Lemma cm_not_img : forall x, B.Prog.ImgBounds.IMG_HI <= x -> ~ lib.Reusable.YG0d.in_img tfibsegs x.
 Proof.
   intros x Hx (sg & Hin & Hr).
   apply (in_map (fun s => (Z.of_N (seg_base s), Z.of_N (seg_size s)))) in Hin.
   change tfibsegs with A.Img0.rsegs in Hin. rewrite A.ProgBridge.rsegs_spans in Hin.
-  unfold A.Prog.ImgBounds.IMG_HI in Hx.
+  unfold B.Prog.ImgBounds.IMG_HI in Hx.
   destruct Hin as [E|[E|[E|[E|[]]]]]; injection E as E1 E2; lia.
 Qed.
 
@@ -1683,7 +1684,7 @@ Proof.
     destruct (HTBL a ltac:(unfold A_CM_TBL in *; rewrite Et; unfold CM_ROWS; lia)) as (Hro & Hno & Hne).
     apply (cm_HT_of_view Wc).
     - destruct (A.ProgBridge.img_vis_W Wc) as (_ & _ & Hv). apply Hv.
-      unfold A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI. lia.
+      unfold B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI. lia.
     - exact (HROc a Hro Hno Hne). }
   pose proof (lib.Prog.RcMatchLib.cm_bytes_img A.Img0.rsegs mr reac_box_catalogue_match_c.CM_T 3256
                 reac_box_catalogue_match_lib.CM_TBL reac_box_catalogue_match_lib.CM_TBL_eq
@@ -1703,7 +1704,7 @@ Proof.
   rewrite Ea in Hm.
   assert (Hvis : w_H Wc (Z_to_bv 64 (reac_box_catalogue_match_c.CM_T + 296 * Z.of_nat i + Z.of_nat j)) = false).
   { destruct (A.ProgBridge.img_vis_W Wc) as (_ & _ & Hv). apply Hv.
-    unfold A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI, reac_box_catalogue_match_c.CM_T. lia. }
+    unfold B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI, reac_box_catalogue_match_c.CM_T. lia. }
   rewrite (cm_aview_vis_mrd Wc mr _ Hvis). unfold lib.Lib.Mem.wa in Hm. rewrite Hm. reflexivity.
 Qed.
 
@@ -1862,7 +1863,7 @@ Proof.
     - intros _. split; [|split; [|split; [|split]]].
       + left. exists 2, pos. split; [exact Hin|]. split; [discriminate|].
         intros x Hx. unfold in_zr, frame_rng. cbn [fst snd]. rewrite EFA, EB2. lia.
-      + intros x Hx. apply cm_not_img. unfold A.Prog.ImgBounds.IMG_HI. lia.
+      + intros x Hx. apply cm_not_img. unfold B.Prog.ImgBounds.IMG_HI. lia.
       + intros a Ha. split; [|split; [|split]].
         * right. right. right. exists 2, pos. split; [left; reflexivity|]. left.
           unfold in_zr. cbn [fst snd]. rewrite EFA, EB2. lia.
@@ -2003,16 +2004,16 @@ Proof.
 Qed.
 
 Lemma cm_aWc_hi : forall S1 F1 a, A.AsanRT.HIGHMEM_BEG <= S1 - 9136 -> A.Prog.asan_stack_malloc_c.ASAN_GT <= F1 ->
-  ~ lib.Lib.Frame.outside (reac_box_catalogue_match.aWc S1 F1) a -> A.Prog.ImgBounds.IMG_HI <= a.
+  ~ lib.Lib.Frame.outside (reac_box_catalogue_match.aWc S1 F1) a -> B.Prog.ImgBounds.IMG_HI <= a.
 Proof.
   intros S1 F1 a HS HF Hx. destruct (cm_aWc_cases S1 F1 a Hx) as [Hw | [Hws | (d & Hd & Hda)]].
-  - unfold A.AsanRT.HIGHMEM_BEG, A.Prog.ImgBounds.IMG_HI in *. lia.
+  - unfold A.AsanRT.HIGHMEM_BEG, B.Prog.ImgBounds.IMG_HI in *. lia.
   - pose proof (cm_sa_ge_lo (S1 - 9136) ltac:(unfold A.AsanRT.HIGHMEM_BEG in HS; lia)) as L.
-    unfold A.AsanRT.LOWMEM_END, A.Prog.ImgBounds.IMG_HI in *. lia.
+    unfold A.AsanRT.LOWMEM_END, B.Prog.ImgBounds.IMG_HI in *. lia.
   - unfold A.Prog.asan_stack_malloc_c.ASAN_GT in HF.
     destruct (cm_fpw_in F1 d Hd ltac:(lia)) as [(D1 & D2) | (D1 & D2)].
-    + unfold A.Prog.ImgBounds.IMG_HI. lia.
-    + pose proof (cm_sa_ge_lo F1 ltac:(lia)) as L. unfold A.AsanRT.LOWMEM_END, A.Prog.ImgBounds.IMG_HI in *. lia.
+    + unfold B.Prog.ImgBounds.IMG_HI. lia.
+    + pose proof (cm_sa_ge_lo F1 ltac:(lia)) as L. unfold A.AsanRT.LOWMEM_END, B.Prog.ImgBounds.IMG_HI in *. lia.
 Qed.
 
 (* The record's bytes and their aligned shadow cover lie outside aWc (they are read-only for the run). *)
@@ -2161,7 +2162,7 @@ Proof.
     exact (cm_win_vis SP ly S0 W mem md [(2, pos)] ly2 S2 W2 mem2 md2 0 lo n J ltac:(lia) ltac:(unfold CM_STK; lia)
              Hhi ltac:(lia)). }
   (* the footprint and the write set *)
-  set (R5 := [(SP - 9136, SP); (A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI); (f + 18, f + 50);
+  set (R5 := [(SP - 9136, SP); (B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI); (f + 18, f + 50);
               (8 * (A.AsanRT.shadow_addr (f + 18) / 8), 8 * (A.AsanRT.shadow_addr (f + 18 + 32 - 1) / 8) + 8);
               (FRp pos, FRp pos + 256); (sF, sF + 32)]).
   set (WR5 := [(SP - 9136, SP); (FRp pos, FRp pos + 256); (sF, sF + 32)]).
@@ -2169,10 +2170,10 @@ Proof.
   assert (R1 : lib.Lib.RngBytes.rng_bytes RNG5) by exact (A.ProgBridge.rng_bytes_RNG_W _).
   assert (R2 : lib.Lib.ExecF.rng RNG5 A.Prog.bcmp_wrap_c.IMG_LO
                  (A.Prog.bcmp_wrap_c.IMG_HI - A.Prog.bcmp_wrap_c.IMG_LO)).
-  { change A.Prog.bcmp_wrap_c.IMG_LO with A.Prog.ImgBounds.IMG_LO.
-    change A.Prog.bcmp_wrap_c.IMG_HI with A.Prog.ImgBounds.IMG_HI.
+  { change A.Prog.bcmp_wrap_c.IMG_LO with B.Prog.ImgBounds.IMG_LO.
+    change A.Prog.bcmp_wrap_c.IMG_HI with B.Prog.ImgBounds.IMG_HI.
     apply cm_rng_Hk; [|exact (A.ProgBridge.img_vis_W W2)].
-    intros a Ha. apply (cm_inR_In R5 A.Prog.ImgBounds.IMG_LO A.Prog.ImgBounds.IMG_HI); [right; left; reflexivity | lia]. }
+    intros a Ha. apply (cm_inR_In R5 B.Prog.ImgBounds.IMG_LO B.Prog.ImgBounds.IMG_HI); [right; left; reflexivity | lia]. }
   assert (R3 : lib.Lib.ExecF.rng RNG5 (reac_box_catalogue_match.CA SP - A.Prog.bcmp_wrap_c.BCMP_WRAP_K)
                  A.Prog.bcmp_wrap_c.BCMP_WRAP_K).
   { change A.Prog.bcmp_wrap_c.BCMP_WRAP_K with 4560.

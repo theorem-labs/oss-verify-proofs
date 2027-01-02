@@ -3,8 +3,11 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/MemnormLoc.v (a working branch, file sha256 6501a76bde7b) onto omx-clap-core/fuzz_preset's asan image (unstripped fuzz_preset.asan, sha256 f0d2e8d40c7e; pin d83eb25dbf0d); module paths changed; taken by path: no numeral of it names an image address, none changed. *)
 (* Modified by Theorem Labs, 2026-10: relocated from the old pin A (pinned fuzz_preset.asan d83eb25dbf0d, twin f0d2e8d40c7e; this file) to A' (#102 pin 1be0f53d96cb, twin bff8519bbe3e) by the relocation route of record, frozen alreloc ced0368250cb6538 (a working branch), --assume-source, --resolve the internal file resolve-102.txt (0 lines name this file); 0 numerals changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10 (task MEMNORM, callee add-ons): location lemmas for the memnorm keeps of the cgif_file
-   Allocate / Deallocate callee walks (brief, the internal file CALLEE-BRIEF.md, measurement, the internal file callee-frames.md).
+   Allocate / Deallocate callee walks (brief, the internal working note, not in this delivery, measurement, the internal file callee-frames.md).
    rule 24: no function proved (kind: image / location lemmas).
 
    A callee walk's own writes have a window frame `mem' x = mem x` outside its window D; MemnormT.memnorm_frame turns
@@ -18,13 +21,13 @@
    - the four D windows the callee arms weaken to "owned" (the internal file callee-frames.md), each as [*_D_safe] (every byte of D is
      mn_safe) and [*_D_keep] (the window frame gives the keep), with the arguments of the D_owned lemma beside which a
      hand adds the keep:
-     AFf4.D (Recycle secondary, plumbingR; AFf4.D_owned :1131), from AFf4.D_cases :275, AFf4.HIGH :233, AFf4.LST :258,
-       AFf4.geom :220;
-     AFf1.D (Enqueue, room; AFf1.D_owned :663), from AFf1.D_cases :204, AFf1.HIGH :188;
-     AFf2.D (Enqueue, hit; AFf2.D_owned :866, which also takes k), from AFf2.D_cases :335, AFf2.HIGH :316;
-     AFey.D (Drain transfer; AFey.D_owned :744, plus TfibSyms for the instance cells), from AFey.D_cases :244,
-       AFey.HIGH :225.
-   The window -> keep step for any other window W is MemnormT.memnorm_frame (MemnormT.v:72) with W's own location
+     AFf4.D (Recycle secondary, plumbingR; AFf4.D_owned :1138), from AFf4.D_cases :280, AFf4.HIGH :238, AFf4.LST :263,
+       AFf4.geom :225;
+     AFf1.D (Enqueue, room; AFf1.D_owned :665), from AFf1.D_cases :206, AFf1.HIGH :190;
+     AFf2.D (Enqueue, hit; AFf2.D_owned :871, which also takes k), from AFf2.D_cases :340, AFf2.HIGH :321;
+     AFey.D (Drain transfer; AFey.D_owned :745, plus TfibSyms for the instance cells), from AFey.D_cases :245,
+       AFey.HIGH :226.
+   The window -> keep step for any other window W is MemnormT.memnorm_frame (MemnormT.v:86) with W's own location
    facts (e.g. YFg0.WIN_zone, YFgs.WIN_zone, YFkm.XC_where, YFhm.TABW_range, YFg8.MAP_facts) and the helpers here. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Lia Bool.

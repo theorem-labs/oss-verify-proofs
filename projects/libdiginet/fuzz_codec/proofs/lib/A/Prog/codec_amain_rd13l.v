@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/openssl/ct/lib/CtColA/W_set0A.v, with its module paths and module names changed; 571 of its 593 lines of code are new or changed and 122 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_codec/lib/U/Prog/codec_main_owe0.v; 247 of its 266 lines of code are new or changed and 574 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_codec/lib/A/Prog/codec_amain_owe1.v, with its module names changed; 425 of its 456 lines of code are new or changed and 235 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: norm_ss brings the symbolic state to normal form before the next steps read it. *)
 (* Shared pieces of the image-A walk of LLVMFuzzerTestOneInput's text readers RD12 (SCRIBBLE_TEXT) and RD13
    (COUNTER_TEXT): RD13's regions and its join state at 0x8105c, the kept-memory step of a run and of an own callee,
    the image tables the text callees read (cimg_rd), the frame's shadow map while RD13 runs, text_arg's premises at
@@ -445,7 +446,7 @@ Ltac r13_pin r j :=
   pose proof (st_ok_pin_rege Ev ssv (restrict Hh msv) r (SOff (AM_X0 + j) 0) HS ltac:(intros X; discriminate X)
     ltac:(cbn [sv_denot]; rewrite Z.add_0_r, Z_to_bv_bv_unsigned; rewrite am_ew_y; cbn [nth];
           apply Z_to_bv_bv_unsigned)) as HS1;
-  clear HS; rename HS1 into HS end.
+  clear HS; rename HS1 into HS; norm_ss HS end.
 
 Ltac r13_join gv posv cv regsv dvv :=
   (lazymatch goal with HS : YP0l.st_ok _ ?Ev ?ssv (restrict ?Hh ?msv) |- _ =>
@@ -453,11 +454,11 @@ Ltac r13_join gv posv cv regsv dvv :=
   let HS1 := fresh "HS1" in
   pose proof (st_ok_facts_incl3 tfibsegs Ev ssv (restrict Hh msv) fa [] [] HS ltac:(intros x Hx; exact Hx)
     ltac:(intros x [])  ltac:(intros x [])) as HS1;
-  clear HS; rename HS1 into HS end);
+  clear HS; rename HS1 into HS; norm_ss HS end);
   (lazymatch goal with HS : YP0l.st_ok _ ?Ev ?ssv ?msv |- _ =>
   let HS1 := fresh "HS1" in
   pose proof (st_ok_submem tfibsegs Ev ssv msv r13_rs_mid HS ltac:(vm_compute; submem_to) ltac:(vm_compute; reflexivity)) as HS1;
-  clear HS; rename HS1 into HS end);
+  clear HS; rename HS1 into HS; norm_ss HS end);
   (lazymatch goal with HS : YP0l.st_ok _ ?Ev ?ssv (restrict ?Hh ?msv) |- _ =>
   let HS1 := fresh "HS1" in
   pose proof (st_ok_agree tfibsegs 38 Ev (am_env gv posv cv regsv

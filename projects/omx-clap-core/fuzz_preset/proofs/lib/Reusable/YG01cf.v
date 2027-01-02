@@ -4,6 +4,8 @@
    (free_cf's enqueue arm, YG00cf.free_cf's size test); WfP_cf_of_WfP derives it from cgif's MALLOC_MAX. *)
 (* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YG01cf.v (the cf layer of record, field rounds 1 + 2), module paths changed; the preset-side hunks kept on top are listed in the round6f report. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: fuzz_preset's second allocator instance (suffix cf), the STATE INVARIANT.
    Wf_cf is cgif's Wf (YG01.v:325-348) re-keyed on LIVE state, so that it holds at preset's event counts
    (about 3.0e7 allocator events per harness call, where cgif's regime admits at most 8,192).
@@ -61,7 +63,7 @@ cls_ok_cf c (reg s c) (cache s c) (st_cache_inited s) (chunk_offs s c) (batch_of
    wrc_fa_len (4 * fa_len <= rg_mapped_fa, cgif's wr_fa_len YG01.v:268), and the growth's capacity check
    (new_mapped <= kFreeArrayMax, YG00.v:267) follows from nrec_bound_cf below, since kFreeArrayMax = 2 ^ 29
    is a multiple of kFreeArrayMapSize = 2 ^ 18. The free path may therefore GROW the free array
-   (return_to_allocator, YG00.v:453-458, spin_on_fail = true): a real KMapFreeArray, granted or refused
+   (return_to_allocator, YG00.v:462-467, spin_on_fail = true): a real KMapFreeArray, granted or refused
    (a spin, which atok permits). cgif's regime_big lemmas (ml_malloc_big / ml_free_big, YG0d.v:523-526)
    carry the caps this instance drops and must NEVER be cited. *)
 
@@ -132,7 +134,7 @@ Qed.
    (wf_chunks_ev :331, wf_prim_ev :332, wf_batches_ev :335, wf_secs_ev :344) and so stay true as events grow.
    DROPPED: wf_regime (:345), an UPPER bound on st_nev, and wf_fa_room (:342), which is false on live state
    (see above). CHANGED: wf_classes (:328) to wf_class_cf, wf_chunks to chunk_ok_cf, wf_secondary to
-   wf_sec_cf. ADDED: wfc_compl0, and wfc_sec_live, which replaces sec_arr_small (YG07.v:272-276, derived
+   wf_sec_cf. ADDED: wfc_compl0, and wfc_sec_live, which replaces sec_arr_small (YG07.v:253-257, derived
    there from st_nev <= EV_MAX). *)
 Record WfP_cf (pp cc bb : Z) (s : astate) : Prop := {
 wfc_len_regions : length (st_regions s) = 32%nat;
@@ -156,13 +158,13 @@ wfc_secs_ev : Z.of_nat (length (st_secs s)) + cc <= st_nev s;
 wfc_compl0 : Compl0 s;
 (* The count INCLUDES secondaries that are freed but still quarantined, hence still
    mapped: an entry leaves st_sec_arr only at the quarantine recycle (sec_dealloc,
-   YG00.v:473-486, reached from recycle_chunk YG00.v:502 through maybe_drain), never at
+   YG00.v:473-486, reached from recycle_chunk YG00.v:505 through maybe_drain), never at
    free (YG00.v:540-558, which only marks the chunk CQuarantined and enqueues it).
    For preset (PresetOomRoom, a Theorem Labs lane's oomroom SEC-PROOF record): the
    walk-dischargeable bound is live_sec(x) <= 3 * floor(N / 1026) + 9 + floor(Q / 64513), 13,367
    at N = 3 MiB and Q = 256 MiB (realizable worst case 8,771 with quarantine), so preset's
    instance takes cf_sec_live_max = 16,000: above 13,367 + 1 for the strict call premise, below
-   kPtrArrayEntriesPerCommit = 16,384 (cf_sec_live_commit), and below c-asan's placement limit
+   kPtrArrayEntriesPerCommit = 16,384 (cf_sec_live_commit), and below a Theorem Labs lane's placement limit
    80,953 at NOB = 2 ^ 29. Each other unit's instance records its own value against its own walk-provable
    count (an earlier note here quoted a figure for reply that was never an instance derivation).
    NOT maintained by the allocator alone: a secondary malloc appends an entry, so the
@@ -248,7 +250,7 @@ Qed.
 
 (* ---------------------------------------------------------------------------- *)
 (* The NAMED bounds. A walk discharges these by name; none is hidden inside the   *)
-(* record, which is what c-asan's placement lemma asked for.                      *)
+(* record, which is what a Theorem Labs lane's placement lemma asked for.                      *)
 Lemma mapped_bound_cf : forall U pp cc bb s c,
 WfP_cf U pp cc bb s -> 1 <= c <= 31 -> rg_mapped_user (reg s c) <= kFreeArrayOffset.
 Proof.
@@ -292,7 +294,7 @@ split; [lia|]. unfold kFreeArrayOffset, kFreeArrayMax in *. lia.
 Qed.
 
 (* ---------------------------------------------------------------------------- *)
-(* Slack weakening, the cf form of YG06.v:197-201 / AFf2.v:130-135.               *)
+(* Slack weakening, the cf form of YG06.v:198-202 / AFf2.v:134-139.               *)
 Lemma WfP_cf_weaken : forall U pp cc bb pp' cc' bb' s,
 WfP_cf U pp cc bb s -> 0 <= pp' <= pp -> 0 <= cc' <= cc -> 0 <= bb' <= bb -> WfP_cf U pp' cc' bb' s.
 Proof.

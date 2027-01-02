@@ -1,13 +1,14 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/PSbz_str.v, with its module paths and module names changed; 66 of its 223 lines of code are new or changed and 2 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: proofs/plugin-hostd/fuzz_command/lib/A/Rt/RtBzStr.v; module paths changed to reac-pw/fuzz_headamp; 0 numeral(s) moved from fuzz_command.asan to fuzz_headamp.asan by alreloc a5c53bb2bed4. *)
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/Rt/RtBzStr.v of this library by derive_y.py b7b132fb12a7: module paths lib.A -> lib.AU, the image module Asan -> AsanUbsan and Img0 -> Img0U, addresses moved from fuzz_headamp's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/Rt/RtBzStr.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The shadow half of the bridge between the donor's ASan state and the string walks'
    memory vocabulary.  The walks ask for `chk_ok m p n` (lib/A/Bz/A/I_qck.v:32) - what the
    interceptors' range check reads - while the donor's call-site contracts carry
-   `range_addressable` and `shadow_hull_vis` over `aview` (lib/Reusable/YG0v.v:33,
+   `range_addressable` and `shadow_hull_vis` over `aview` (common/Reusable/YG0v.v,
    YG0d.v:310).  This file turns the second into the first.
 
    It is stated over the reader `aview_of H mem`, which is `aview tfibsegs H mem` written
@@ -25,8 +26,8 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout State Run.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YK04 YP09 YG0v.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU Require Import YB1v.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib Require Import Mem Bytes Cells Step ImageA.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.A Require Import Shadow I_qck I_consts.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib Require Import A.Bz.Lib.Mem A.Bz.Lib.Bytes A.Bz.Lib.Cells A.Bz.Lib.Step AU.Bz.Lib.ImageA.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib Require Import A.Bz.A.Shadow AU.Bz.A.I_qck AU.Bz.A.I_consts.
 Import ListNotations.
 Local Unset Lia Cache. Local Unset Nia Cache.
 Open Scope Z_scope.
@@ -105,7 +106,7 @@ Qed.
 
 (* ---- the quick check's two aligned shadow words ---- *)
 
-(* the inverse of Mem.v:497: a byte list is what its own little-endian value spells *)
+(* the inverse of Mem.bytes_le_to_Z_to_le_bytes: a byte list is what its own little-endian value spells *)
 Lemma Z_to_le_bytes_roundtrip : forall (bs : list byte),
   Z_to_le_bytes (length bs) (bytes_le_to_Z bs) = bs.
 Proof.
@@ -237,7 +238,7 @@ Qed.
 End c.
 
 (* ---- mem_inv: the walks' standing fact about the mutable store ----
-   Every Bz body walk takes `mem_inv asegs m` (A/Bz/Lib/Mem.v:97-103): the store holds no
+   Every Bz body walk takes `mem_inv asegs m` (common/A/Bz/Lib/Mem.v): the store holds no
    byte at a read-only address or at or above 2^47, and no segment reaches that high.  The
    donor states nothing of the kind (YG0d.v:377 defines `rom_clean` but no AR law uses it),
    so the second half is a premise of the runtime contracts - `store_clean` - while

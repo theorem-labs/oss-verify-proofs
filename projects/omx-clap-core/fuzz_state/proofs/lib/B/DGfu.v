@@ -4,6 +4,14 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DGfu.v (a working branch, file sha256 e60eb686f429) onto omx-clap-core/fuzz_state's asan-ubsan image (fuzz_state.asan-ubsan, pinned sha256 5ac5ce0954f8; addresses read from its unstripped build b1566a1ca816); module paths changed; its 3 image addresses moved by code-verified function pairs (14 port_addr_check 16f8a030c869 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: relocation fix on image B: the thread pointer literal is B's TFIB_TP 6140976 (0x5db430, YF0m.v:14), not cgif's 6132240. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in eight places the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same; one lemma names the hypotheses of its section that it takes, so that its arguments stay the same; in
+   one long conjunction every goal gets only the facts that it needs; goals on numbers alone call lia without any fact
+   first; slow calls of lia and tauto get only the facts that they need. *)
+(* Modified by Theorem Labs, 2026-12: settings of lia that change no proof removed; comments on settings of lia say why
+   the lemmas below keep section hypotheses; in one long conjunction each goal tries a few sets of facts in turn, no
+   list with one entry for each goal; a tactic without use removed. *)
 (* The seed of the frame-generic Deallocate walk, arm "the last batch has room" (DGgi): DGgi.free_hyps holds at
    Deallocate's entry (A_Deallocate) from the generic precondition DeallocG.dealloc_pre (segs = tfibsegs, atp = 1)
    and the interface view DGif0.dview.  The virtual register file of the walk is
@@ -44,6 +52,8 @@ Ltac rne := first [ discriminate | let Hc := fresh "Hc" in intro Hc; vm_compute 
 Ltac nums := unfold kThreadObjSize, kSpaceSize, kPrimResvSize, kBatchBytes, kBatchSlots, kHighMemBeg, kHighMemEnd,
 kQuarantineCacheMax, DFSTACK, DFSTACK_G, TFIB_IMG_END, TFIB_IMG_LO, kLowShadowBeg, SHADOW_OFF, t_qc, t_stats, t_unwinding,
 kNodesBlockSize, kStoreBlockSize in *.
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma le_byte_lt : forall v (w k : nat), 0 <= YG0f.le_byte v w k < 256.
 Proof. intros v w k. unfold YG0f.le_byte. apply Z.mod_pos_bound. lia. Qed.
 Section f. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
@@ -70,7 +80,8 @@ set (w := b0 + 256 * (b1 + 256 * (b2 + 256 * (b3 + 256 * (b4 + 256 * (b5 + 256 *
 exists w. split; [subst w; lia|]. split.
 - assert (LB : forall k, (k < 8)%nat -> YO0f.le_byte w 8 k = nth k [b0; b1; b2; b3; b4; b5; b6; b7] 0).
 { intros k Hk. unfold YO0f.le_byte. rewrite Z.shiftr_div_pow2 by lia. change (2 ^ (8 * Z.of_nat 8)) with (2 ^ 64). rewrite (Z.mod_small w (2 ^ 64)) by (subst w; lia).
-destruct k as [|[|[|[|[|[|[|[|k]]]]]]]]; [| | | | | | | |lia]; cbn [nth Z.of_nat Pos.of_succ_nat Pos.succ];
+destruct k as [|[|[|[|[|[|[|[|k]]]]]]]]; [| | | | | | | |(clear - Hk; lia)]; cbn
+[nth Z.of_nat Pos.of_succ_nat Pos.succ];
 [ change (2 ^ (8 * 0)) with 1 | change (2 ^ (8 * 1)) with 256 | change (2 ^ (8 * 2)) with 65536 | change (2 ^ (8 * 3)) with 16777216
 | change (2 ^ (8 * 4)) with 4294967296 | change (2 ^ (8 * 5)) with 1099511627776 | change (2 ^ (8 * 6)) with 281474976710656
 | change (2 ^ (8 * 7)) with 72057594037927936 ]; subst w; Z.div_mod_to_equations; nia. }
@@ -205,6 +216,8 @@ pose proof (lo_top ly LY) as (_ & _ & A4 & _). unfold page_aligned in *. split; 
 Qed.
 Lemma PZ : zone3 (pa - 16) (N8v + 16) /\ DGgi.PSTATIC ly pa nn /\ pa mod 16 = 0 /\ 1 <= nn < 2 ^ 28.
 Proof. pose proof DV as [_ _ _ _ _ _ _ HZ _ _]. exact HZ. Qed.
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma N8_ge : 8 <= N8v /\ nn <= N8v < nn + 8.
 Proof. pose proof PZ as (_ & _ & _ & Hn). unfold DGgi.N8v. pose proof (div8_bounds (nn + 7) ltac:(lia)). lia. Qed.
 Lemma p_facts : 4096 + 16 <= pa /\ pa + N8v <= ASAN_CEIL /\ 8 <= N8v /\ nn <= N8v < nn + 8 /\ pa mod 16 = 0 /\ 1 <= nn < 2 ^ 28.
@@ -222,13 +235,17 @@ exfalso. destruct (Z_le_gt_dec lo (pa - 16)) as [L3|L3].
 - apply (H (pa - 16)); lia.
 - apply (H lo); lia.
 Qed.
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma blk_ivs : (pa + N8v <= T \/ T + kThreadObjSize <= pa - 16) /\ (pa + N8v <= ly_C ly \/ ly_C ly + 256 <= pa - 16).
 Proof.
 pose proof PZ as (_ & PST & _ & _). pose proof N8_ge as [N8a _].
-split; apply blk_out; try (unfold kThreadObjSize; lia); intros a Ha; specialize (PST a Ha); tauto.
+split; apply blk_out; try (unfold kThreadObjSize; lia); intros a Ha; specialize (PST a Ha); (clear - PST; tauto).
 Qed.
 Lemma DBV : dbview W ly mem q lastb pa nn.
 Proof. pose proof DV as [_ _ _ _ _ _ _ _ _ HB]. exact (HB lastb initr Hrev). Qed.
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma B_facts : SB <= Bv /\ Bv + kBatchBytes <= SB + kSpaceSize /\ 0 <= QFv < 2 ^ 64 /\ Bv mod 8192 = 0 /\
 0 <= BBv /\ BBv + nn < 2 ^ 48 /\ QSv < 2 ^ 48 /\ 1 <= QSv /\ 0 <= BCv < kBatchSlots /\ 0 <= QBv <= kQuarantineCacheMax /\
 QBv + nn <= kQuarantineCacheMax /\ DGgi.PBDISJ ly pa nn lastb.
@@ -246,7 +263,8 @@ pose proof p_facts as (P1 & P2 & P3 & _). ceil. unfold ASAN_CEIL in *.
 unfold DGgi.IMv. split.
 - assert (D1 : 0 <= pa / 2 ^ 32) by (apply Z.div_pos; lia).
   assert (D2 : pa / 2 ^ 32 <= 32767).
-  { change (2 ^ 32) with 4294967296. pose proof (Z.div_le_mono pa 140737479966720 4294967296 ltac:(lia) ltac:(lia)) as X.
+  { change (2 ^ 32) with 4294967296. pose proof (Z.div_le_mono pa 140737479966720 4294967296 ltac:((clear; lia))
+  ltac:((clear - P2 P3 CR0; lia))) as X.
     change (140737479966720 / 4294967296) with 32767 in X. exact X. }
   lia.
 - rewrite (Z.mul_comm 8), Z_mod_plus_full. reflexivity.
@@ -256,7 +274,7 @@ Proof.
 pose proof p_facts as (P1 & P2 & P3 & _ & P16 & _). ceil. unfold ASAN_CEIL in *.
 unfold DGgi.SPv. split.
 - pose proof (Z.div_le_mono 4112 pa 8 ltac:(lia) ltac:(lia)) as X1. change (4112 / 8) with 514 in X1.
-  pose proof (Z.div_le_mono pa 140737479966720 8 ltac:(lia) ltac:(lia)) as X2. lia.
+  pose proof (Z.div_le_mono pa 140737479966720 8 ltac:((clear; lia)) ltac:((clear - P2 P3 CR0; lia))) as X2. lia.
 - apply Z.mod_divide in P16 as [c Hc]; [|lia]. rewrite Hc. replace (c * 16) with (c * 2 * 8) by lia. rewrite Z_div_mult by lia.
   unfold SHADOW_OFF. apply Z.mod_divide; [lia|]. exists (1073725440 + c). lia.
 Qed.
@@ -285,7 +303,8 @@ Proof. intros k x H R. rewrite H. unfold w64. apply unsigned_lit_small. exact R.
 Lemma R_so : 0 <= so < 2 ^ 64 /\ 0 <= bp < 2 ^ 64.
 Proof. pose proof R_sp. pose proof LYB as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & S4 & _). unfold kHighMemEnd in S4. lia. Qed.
 Lemma R_inst : 0 <= inst < 2 ^ 64. Proof. destruct HIO as (I1 & I2 & _). lia. Qed.
-Lemma R_pa : 0 <= pa < 2 ^ 64. Proof. pose proof p_facts as (P1 & P2 & P3 & _). ceil. unfold ASAN_CEIL in *. lia. Qed.
+Lemma R_pa : 0 <= pa < 2 ^ 64. Proof. pose proof p_facts as (P1 & P2 & P3 & _). ceil. unfold ASAN_CEIL in *.
+clear - P1 P2 P3 CR0; lia. Qed.
 Lemma R_T : 0 <= T < 2 ^ 64 /\ 0 <= ly_C ly < 2 ^ 64.
 Proof. pose proof LYB as ((Z1 & Z2 & _) & _ & _ & _ & _ & _ & (C1 & C2 & _) & _). ceil. unfold ASAN_CEIL in *. unfold kThreadObjSize in *. lia. Qed.
 Lemma R_B : 0 <= Bv /\ Bv + 8192 <= ASAN_CEIL /\ kHighMemBeg <= Bv /\ 0 <= SLOTv /\ SLOTv + 8 <= Bv + 8192 /\ SLOTv = Bv + 24 + 8 * BCv.
@@ -343,10 +362,13 @@ Local Ltac reg_intro := unfold region_ok; cbn [YP09.r_base YP09.r_lo YP09.r_hi Y
 Local Ltac r8 := change (2 ^ (8 * Z.of_N 8)) with (2 ^ 64); lia.
 Local Ltac r4 := change (2 ^ (8 * Z.of_N 4)) with (2 ^ 32); lia.
 Local Ltac lit_region :=
-reg_intro; split; [lia|]; split; [lia|]; split; [intros o Ho; lia|];
-repeat (apply Forall_cons; [apply chunk_lit; [apply cell_lit; vm_compute; reflexivity | cbn; lia | cbn; lia] |]); apply Forall_nil.
+reg_intro; split; [first [clear; lia | lia]|]; split; [first [clear; lia | lia]|]; split;
+[intros o Ho; first [clear - Ho; lia | lia]|];
+repeat (apply Forall_cons; [apply chunk_lit; [apply cell_lit; vm_compute; reflexivity | cbn; first [clear; lia | lia] |
+cbn; first [clear; lia | lia]] |]); apply Forall_nil.
 Lemma REG0_ok : Forall (region_ok tfibsegs E0 m0) DGgi.REG0.
-Proof.
+Proof using DV HIO HPRES Hal Hb1 Hbp1 Hbp2 Hbp3 Hlo Hqb Hrev Hroom Hso1 Hso2 Hso3 Htrlen J1 J1R J2 J2R J3 J3R PLEN PSO
+  TS W1 W2.
 pose proof DV as [[LY IMG HTSD HCONST HINST HIAL HUNW] _ _ _ HPR HSHP HJUNK _ _ _].
 change (ly_tsd ly = TFIB_TSD) in HTSD.
 pose proof LYB as (hT1 & hT2 & hP1 & hP2 & hP3 & hP4 & hC1 & hC2 & _ & _ & _ & _ & S1 & S2 & S3 & S4 & S5).
@@ -365,19 +387,24 @@ unfold aSHB, aC, aT, aTOP, aJ1, aJ2, aJ3, aQS, aQF, aQB, aB, aBB, aBC, aSLOT, aH
 nums.
 (* the stack object at aSO: the buffer pointer and the trace length *)
 apply Forall_cons.
-{ reg_intro. rewrite U13. split; [lia|]. split; [lia|]. split; [intros o Ho; lia|].
+{ reg_intro. rewrite U13. split; [lia|]. split; [(clear - Hso2 T4; lia)|]. split; [intros o Ho; lia|].
   apply Forall_cons; [|apply Forall_cons; [|apply Forall_nil]].
-  - apply (chunk_atom so 0 8 12%nat 0 bp); [rewrite Z.sub_0_r; exact E12 | lia | rewrite Z.add_0_r; exact PSO | r8 | cbn; lia].
-  - apply (chunk_atom so 8 8 36%nat 0 (Z.of_nat (length tr))); [rewrite Z.sub_0_r; reflexivity | lia | exact PLEN | r8 | cbn; lia]. }
+  - apply (chunk_atom so 0 8 12%nat 0 bp); [rewrite Z.sub_0_r; exact E12 | (clear - Ubp; lia) | rewrite Z.add_0_r; exact
+  PSO | r8 | cbn; (clear; lia)].
+  - apply (chunk_atom so 8 8 36%nat 0 (Z.of_nat (length tr)));
+  [rewrite Z.sub_0_r; reflexivity | (clear - Htrlen; lia) | exact PLEN | r8 | cbn; (clear; lia)]. }
 (* the scratch window below the entry sp *)
 apply Forall_cons.
-{ apply (region_ok_stack tfibsegs E0 m0 2 (spZ regs) (- 8192)); [exact U2 | lia | lia |].
-  intros a Ha. apply apresent_writable; [unfold TFIB_IMG_END; lia | apply HPRES; lia]. }
+{ apply (region_ok_stack tfibsegs E0 m0 2 (spZ regs) (- 8192));
+[exact U2 | (clear - Hlo SC CR0; lia) | (clear - Usp; lia) |].
+  intros a Ha. apply apresent_writable; [unfold TFIB_IMG_END; (clear - Hlo SC Usp CR0 Ha; lia) | apply HPRES;
+  (clear - Ha; lia)]. }
 (* the two empty slots *)
-do 2 (apply Forall_cons; [reg_intro; rewrite U2; split; [lia|]; split; [lia|]; split; [intros o Ho; lia | apply Forall_nil] |]).
+do 2 (apply Forall_cons; [reg_intro; rewrite U2; split; [(clear - Usp; lia)|]; split; [(clear - Usp; lia)|]; split;
+[intros o Ho; (clear - Ho; lia) | apply Forall_nil] |]).
 do 11 (apply Forall_cons; [lit_region|]).
 apply Forall_cons. { reg_intro. split; [lia|]. split; [lia|]. split; [intros o Ho; lia|]. apply Forall_cons; [|apply Forall_nil].
-apply (chunk_atom 0 _ 8 40%nat 0 2147450880); [reflexivity | lia | | cbn; lia | cbn; lia].
+apply (chunk_atom 0 _ 8 40%nat 0 2147450880); [reflexivity | (clear; lia) | | cbn; (clear; lia) | cbn; (clear; lia)].
 rewrite Z.add_0_l. apply cell_lit. vm_compute. reflexivity. }
 do 11 (apply Forall_cons; [lit_region|]).
 (* the instance's quarantine fields, based at aINST *)
@@ -390,24 +417,29 @@ apply chunk_lit; [| unfold TFIB_TSD; cbn; lia | cbn; lia].
 replace (6140976 - 88) with (aeval B ly (ATp (-88))) by (cbn; rewrite (ts_tp B TS); reflexivity).
 replace TFIB_TSD with (aeval B ly (ATsd 0)) by (cbn; rewrite HTSD; unfold TFIB_TSD; lia). apply cell_sym. vm_compute. reflexivity. }
 apply Forall_cons. { reg_intro. unfold TFIB_TSD. split; [lia|]. split; [lia|]. split; [intros o Ho; lia|]. apply Forall_cons; [|apply Forall_nil].
-apply (chunk_atom 0 _ 8 33%nat 0 (ly_C ly)); [rewrite Z.sub_0_r; reflexivity | lia | | cbn; lia | cbn; lia].
+apply (chunk_atom 0 _ 8 33%nat 0 (ly_C ly)); [rewrite Z.sub_0_r; reflexivity | (clear - UC; lia) | | cbn;
+(clear - UC; lia) | cbn; (clear; lia)].
 rewrite Z.add_0_l. replace 6277080 with (aeval B ly (ATsd 0)) by (cbn; rewrite HTSD; reflexivity).
 replace (ly_C ly) with (aeval B ly (AC 0)) by (cbn; lia). apply cell_sym. vm_compute. reflexivity. }
 apply Forall_cons. { reg_intro. rewrite U33.
 split; [lia|]. split; [lia|]. split; [intros o Ho; lia|]. apply Forall_cons; [|apply Forall_cons; [|apply Forall_nil]].
 - apply chunk_lit_at; [| cbn; lia | cbn; lia]. replace (ly_C ly + 8) with (aeval B ly (AC 8)) by reflexivity. apply (cell_sym (AC 8) 4 (ANum 0)). vm_compute. reflexivity.
-- apply (chunk_atom _ _ 8 32%nat 0 T); [rewrite Z.sub_0_r; reflexivity | lia | | cbn; lia | cbn; lia].
+- apply (chunk_atom _ _ 8 32%nat 0 T); [rewrite Z.sub_0_r; reflexivity | (clear - UT; lia) | | cbn; (clear - UT; lia) |
+cbn; (clear; lia)].
 replace (ly_C ly + 152) with (aeval B ly (AC 152)) by reflexivity. replace T with (aeval B ly (AT 0)) by (cbn; lia).
 apply cell_sym. vm_compute. reflexivity. }
 apply Forall_cons. { reg_intro. rewrite U32.
 split; [lia|]. split; [lia|]. split; [intros o Ho; lia|].
 apply Forall_cons; [|apply Forall_cons; [|apply Forall_cons; [|apply Forall_cons; [|apply Forall_nil]]]].
-- apply (chunk_atom _ _ 8 33%nat 0 (ly_C ly)); [rewrite Z.sub_0_r; reflexivity | lia | | cbn; lia | cbn; lia].
+- apply (chunk_atom _ _ 8 33%nat 0 (ly_C ly)); [rewrite Z.sub_0_r; reflexivity | (clear - UC; lia) | | cbn;
+(clear - UC; lia) | cbn; (clear; lia)].
 replace (ly_T ly + 0) with (aeval B ly (AT 0)) by (cbn; lia). replace (ly_C ly) with (aeval B ly (AC 0)) by (cbn; lia). apply cell_sym. vm_compute. reflexivity.
-- apply (chunk_atom _ _ 8 35%nat 0 (ly_top ly)); [rewrite Z.sub_0_r; reflexivity | lia | | cbn; lia | cbn; lia].
+- apply (chunk_atom _ _ 8 35%nat 0 (ly_top ly)); [rewrite Z.sub_0_r; reflexivity | (clear - SC T1 T2 T4 CR0; lia) | |
+cbn; (clear - SC T1 T2 T4 CR0; lia) | cbn; (clear; lia)].
 replace (ly_T ly + 8) with (aeval B ly (AT 8)) by (cbn; lia). replace (ly_top ly) with (aeval B ly (ATop 0)) by (cbn; lia). apply cell_sym. vm_compute. reflexivity.
 - apply (chunk_atom _ _ 8 35%nat (- kStackSpan) (ly_top ly - kStackSpan));
-  [change (ew E0 35) with (w64 (ly_top ly)); unfold w64; f_equal; lia | unfold kStackSpan; lia | | unfold kStackSpan; cbn; lia | cbn; lia].
+  [change (ew E0 35) with (w64 (ly_top ly)); unfold w64; f_equal; (clear; lia) | unfold kStackSpan;
+  (clear - SC T1 T2 T4 CR0; lia) | | unfold kStackSpan; cbn; (clear - SC T1 T2 T4 CR0; lia) | cbn; (clear; lia)].
 replace (ly_T ly + 16) with (aeval B ly (AT 16)) by (cbn; lia). replace (ly_top ly - kStackSpan) with (aeval B ly (ATop (- kStackSpan))) by (cbn; lia).
 apply cell_sym. vm_compute. reflexivity.
 - apply chunk_lit_at; [| cbn; lia | cbn; lia]. replace (ly_T ly + 40) with (aeval B ly (AT 40)) by (cbn; lia). apply (cell_sym (AT 40) 1 (ANum 0)). vm_compute. reflexivity. }
@@ -416,63 +448,67 @@ apply Forall_cons. { reg_intro. rewrite U32.
 split; [lia|]. split; [lia|]. split.
 { intros o Ho. destruct (Z_lt_le_dec o 88); [|destruct (Z_lt_le_dec o 96); [|destruct (Z_lt_le_dec o 104)]];
   [ apply (val_mem_writable _ _ _ _ _ _ V1) | apply (val_mem_writable _ _ _ _ _ _ V2) | apply (val_mem_writable _ _ _ _ _ _ V3) | apply (val_mem_writable _ _ _ _ _ _ V4) ];
-  cbn [Z.of_nat Pos.of_succ_nat Pos.succ]; first [lia | apply offT; unfold kThreadObjSize; lia]. }
+  cbn [Z.of_nat Pos.of_succ_nat Pos.succ]; first [lia | apply offT; unfold kThreadObjSize; (clear - Ho; lia)]. }
 apply Forall_cons; [|apply Forall_cons; [|apply Forall_cons; [|apply Forall_cons; [|apply Forall_nil]]]].
-- apply (chunk_atom _ _ 8 48%nat 0 QSv); [rewrite Z.sub_0_r; reflexivity | lia | exact V1 | r8 | cbn; lia].
-- apply (chunk_atom _ _ 8 49%nat 0 QFv); [rewrite Z.sub_0_r; reflexivity | lia | eapply val_mem_addr; [exact V2 | lia] | r8 | cbn; lia].
-- apply (chunk_atom _ _ 8 44%nat 0 Bv); [rewrite Z.sub_0_r; reflexivity | lia | eapply val_mem_addr; [exact V3 | lia] | r8 | cbn; lia].
-- apply (chunk_atom _ _ 8 50%nat 0 QBv); [rewrite Z.sub_0_r; reflexivity | lia | eapply val_mem_addr; [exact V4 | lia] | r8 | cbn; lia]. }
+- apply (chunk_atom _ _ 8 48%nat 0 QSv); [rewrite Z.sub_0_r; reflexivity | (clear - B7 B8; lia) | exact V1 | r8 | cbn;
+(clear; lia)].
+- apply (chunk_atom _ _ 8 49%nat 0 QFv); [rewrite Z.sub_0_r; reflexivity | (clear - B3; lia) | eapply val_mem_addr;
+[exact V2 | (clear; lia)] | r8 | cbn; (clear; lia)].
+- apply (chunk_atom _ _ 8 44%nat 0 Bv); [rewrite Z.sub_0_r; reflexivity | (clear - RB1 RB2 CR0; lia) | eapply
+val_mem_addr; [exact V3 | (clear; lia)] | r8 | cbn; (clear; lia)].
+- apply (chunk_atom _ _ 8 50%nat 0 QBv); [rewrite Z.sub_0_r; reflexivity | (clear - B10; lia) | eapply val_mem_addr;
+[exact V4 | (clear; lia)] | r8 | cbn; (clear; lia)]. }
 (* the unwinding flag *)
 apply Forall_cons. { reg_intro. rewrite U32.
 split; [lia|]. split; [lia|]. split.
-{ intros o Ho. apply (val_mem_writable _ _ _ _ _ _ HUNW); cbn [Z.of_nat Pos.of_succ_nat Pos.succ]; first [lia | apply offT; unfold kThreadObjSize; lia]. }
+{ intros o Ho. apply (val_mem_writable _ _ _ _ _ _ HUNW); cbn [Z.of_nat Pos.of_succ_nat Pos.succ]; first
+[lia | apply offT; unfold kThreadObjSize; (clear - Ho; lia)]. }
 apply Forall_cons; [|apply Forall_nil]. apply chunk_lit_at; [exact HUNW | cbn; lia | cbn; lia]. }
 (* the thread's stats words *)
 apply Forall_cons. { reg_intro. rewrite U32.
 split; [lia|]. split; [lia|]. split.
-{ intros o Ho. apply apresent_writable_off; [apply offT; unfold kThreadObjSize; lia | apply HJUNK; lia]. }
+{ intros o Ho. apply apresent_writable_off; [apply offT; unfold kThreadObjSize; (clear - Ho; lia) | apply HJUNK;
+(clear - Ho; lia)]. }
 apply Forall_cons; [|apply Forall_cons; [|apply Forall_nil]].
-- apply (chunk_atom _ _ 8 51%nat 0 j1); [rewrite Z.sub_0_r; reflexivity | lia | eapply val_mem_addr; [exact J1 | lia] | r8 | cbn; lia].
-- apply (chunk_atom _ _ 8 52%nat 0 j2); [rewrite Z.sub_0_r; reflexivity | lia | eapply val_mem_addr; [exact J2 | lia] | r8 | cbn; lia]. }
+- apply (chunk_atom _ _ 8 51%nat 0 j1); [rewrite Z.sub_0_r; reflexivity | (clear - J1R; lia) | eapply val_mem_addr;
+[exact J1 | (clear; lia)] | r8 | cbn; (clear; lia)].
+- apply (chunk_atom _ _ 8 52%nat 0 j2); [rewrite Z.sub_0_r; reflexivity | (clear - J2R; lia) | eapply val_mem_addr;
+[exact J2 | (clear; lia)] | r8 | cbn; (clear; lia)]. }
 (* the chunk header *)
 apply Forall_cons. { reg_intro. rewrite U10.
-split; [lia|]. split; [lia|]. split.
-{ intros o Ho. apply apresent_writable_off; [apply offP; lia | apply HPR; lia]. }
+split; [lia|]. split; [(clear - P2 P3 CR0; lia)|]. split.
+{ intros o Ho. apply apresent_writable_off; [apply offP; (clear - Ho; lia) | apply HPR; (clear - Ho; lia)]. }
 apply Forall_cons; [|apply Forall_cons; [|apply Forall_nil]].
-- apply (chunk_atom _ _ 4 38%nat 0 HWv); [rewrite Z.sub_0_r; reflexivity | unfold DGgi.HWv; lia | replace (pa + -16) with (pa - 16) by lia; exact W1 | unfold DGgi.HWv; r4 | cbn; lia].
-- apply (chunk_atom _ _ 4 39%nat 0 nn); [rewrite Z.sub_0_r; reflexivity | lia | replace (pa + -12) with (pa - 12) by lia; exact W2 | r4 | cbn; lia]. }
+- apply (chunk_atom _ _ 4 38%nat 0 HWv); [rewrite Z.sub_0_r; reflexivity | unfold DGgi.HWv; (clear - Hb1; lia) | replace
+(pa + -16) with (pa - 16) by (clear; lia); exact W1 | unfold DGgi.HWv; r4 | cbn; (clear; lia)].
+- apply (chunk_atom _ _ 4 39%nat 0 nn); [rewrite Z.sub_0_r; reflexivity | (clear - P6; lia) | replace (pa + -12) with
+(pa - 12) by (clear; lia); exact W2 | r4 | cbn; (clear; lia)]. }
 (* the block's first word *)
 apply Forall_cons. { reg_intro. rewrite U10.
-split; [lia|]. split; [lia|]. split.
-{ intros o Ho. apply apresent_writable_off; [apply offP; lia | apply HPR; lia]. }
+split; [lia|]. split; [(clear - P2 P3 CR0; lia)|]. split.
+{ intros o Ho. apply apresent_writable_off; [apply offP; (clear - Ho; lia) | apply HPR; (clear - Ho; lia)]. }
 apply Forall_cons; [|apply Forall_nil].
-apply (chunk_atom _ _ 8 53%nat 0 j3); [rewrite Z.sub_0_r; reflexivity | lia | rewrite Z.add_0_r; exact J3 | r8 | cbn; lia]. }
+apply (chunk_atom _ _ 8 53%nat 0 j3); [rewrite Z.sub_0_r; reflexivity | (clear - J3R; lia) | rewrite Z.add_0_r; exact J3
+| r8 | cbn; (clear; lia)]. }
 (* the last batch's byte and item counts *)
 apply Forall_cons. { reg_intro. rewrite U44.
 split; [lia|]. split; [lia|]. split.
-{ intros o Ho. apply apresent_writable; [unfold TFIB_IMG_END; lia | apply DBP; left; lia]. }
+{ intros o Ho. apply apresent_writable; [unfold TFIB_IMG_END; (clear - RB2 RB3 CR0 Ho; lia) | apply DBP; left;
+(clear - Ho; lia)]. }
 apply Forall_cons; [|apply Forall_cons; [|apply Forall_nil]].
-- apply (chunk_atom _ _ 8 45%nat 0 BBv); [rewrite Z.sub_0_r; reflexivity | lia | exact V5 | r8 | cbn; lia].
-- apply (chunk_atom _ _ 8 46%nat 0 BCv); [rewrite Z.sub_0_r; reflexivity | lia | exact V6 | r8 | cbn; lia]. }
+- apply (chunk_atom _ _ 8 45%nat 0 BBv); [rewrite Z.sub_0_r; reflexivity | (clear - P6 B5 B6; lia) | exact V5 | r8 |
+cbn; (clear; lia)].
+- apply (chunk_atom _ _ 8 46%nat 0 BCv); [rewrite Z.sub_0_r; reflexivity | (clear - BC0 BC1; lia) | exact V6 | r8 | cbn;
+(clear; lia)]. }
 (* the free slot *)
 apply Forall_cons; [|apply Forall_nil]. { reg_intro. rewrite U47.
 split; [lia|]. split; [lia|]. split; [|apply Forall_nil].
-intros o Ho. apply apresent_writable; [unfold TFIB_IMG_END; lia | apply DBP; right; split; [exact BC1 | lia]]. }
+intros o Ho. apply apresent_writable; [unfold TFIB_IMG_END; (clear - BC0 RB2 RB3 RB5 RB6 CR0 Ho; lia) | apply DBP;
+right; split; [exact BC1 | (clear - Ho; lia)]]. }
 Qed.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
 (* The regions of DGgi.REG0 are pairwise disjoint.                                                                  *)
-Local Ltac pl ZT ZC ZP DTC BT BC DPT DPC DPB :=
-first [ clear ZT ZC ZP DTC BT BC DPT DPC DPB; lia
-| clear ZC ZP DTC BT BC DPT DPC DPB; lia
-| clear ZT ZP DTC BT BC DPT DPC DPB; lia
-| clear ZT ZC DTC BT BC DPT DPC DPB; lia
-| clear ZT ZC ZP BT BC DPT DPC DPB; lia
-| clear ZT ZC ZP DTC BC DPT DPC DPB; lia
-| clear ZT ZC ZP DTC BT DPT DPC DPB; lia
-| clear ZT ZC ZP DTC BT BC DPC DPB; lia
-| clear ZT ZC ZP DTC BT BC DPT DPB; lia
-| clear ZT ZC ZP DTC BT BC DPT DPC; lia ].
 Lemma PAIRS_ok : pairwise_disjoint E0 DGgi.REG0.
 Proof.
 pose proof LYB as (hT1 & hT2 & hP1 & hP2 & hP3 & hP4 & hC1 & hC2 & _ & _ & _ & _ & S1 & S2 & S3 & S4 & S5).
@@ -492,9 +528,17 @@ clear - CR CR0 SC Hlo Hhi S4 Hso1 Hso2 T1a T1b ZT C1a C1b ZC P1 P2 P3 P1a P1b ZP
   DPT DPC DTC BT BC DPB Usp.
 unfold ASAN_CEIL in *. unfold zone3cases in ZT, ZC, ZP. nums. unfold TFIB_TP, TFIB_TSD in *.
 cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
-repeat split; pl ZT ZC ZP DTC BT BC DPT DPC DPB.
+(* each goal needs few of the facts: it tries these sets in turn. lf_lia_nodiv is one run of lia, so that a set that is
+   too small fails soon *)
+repeat split; first [ clear; YM05.lf_lia_nodiv | clear - CR0 Hlo Hso1 IO1 IO2 SC ZC ZT; YM05.lf_lia_nodiv |
+  clear - BC0 IO1 IO2 P3 RB3 RB6 ZP; YM05.lf_lia_nodiv |
+  clear - BT C1b DTC Hlo Hso1 P1b P3 SC T1b; YM05.lf_lia_nodiv |
+  clear - B1 B2 BC0 DPC DPT Hlo Hso1 RB5 RB6 SC hP2 hP3 hP4; YM05.lf_lia_nodiv |
+  clear - BC0 DPB P3 RB5 RB6; YM05.lf_lia_nodiv | clear - BC P3; YM05.lf_lia_nodiv ].
 Qed.
 
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---------------------------------------------------------------------------------------------------------------- *)
 (* The facts of DGgi.FFG: the frame atoms, then the released facts (YFeq.FF without its sp fact).                    *)
 Lemma FACTS_ok : facts_ok E0 DGgi.FFG.
@@ -527,7 +571,8 @@ split. { apply (AF 11%nat inst); [exact E11 | lia | lia | change (2 ^ 3) with 8;
 split. { apply (AF 13%nat so); [exact E13 | lia | lia | change (2 ^ 3) with 8; exact Hso3 | lia]. }
 split. { apply (AF 12%nat bp); [exact E12 | lia | lia | change (2 ^ 3) with 8; exact Hbp3 | lia]. }
 (* the released facts *)
-split. { apply (AF 10%nat pa); [exact E10 | lia | lia | change (2 ^ 4) with 16; exact P5 | lia]. }
+split. { apply (AF 10%nat pa); [exact E10 | (clear - P1 P2 N1 CR0; lia) | (clear - P1 P2 P5 N1 CR0; lia) | change
+(2 ^ 4) with 16; exact P5 | (clear; lia)]. }
 split. { apply (AF 32%nat T); [reflexivity | lia | lia | exact TAL | lia]. }
 split. { apply (AF 33%nat (ly_C ly)); [reflexivity | lia | lia | exact CAL | lia]. }
 split. { apply (AF 34%nat SB); [reflexivity | lia | lia | exact SAL | lia]. }
@@ -537,7 +582,8 @@ split. { apply (AF 37%nat IMv); [reflexivity | lia | lia | change (2 ^ 3) with 8
 split. { apply (AF 38%nat HWv); [reflexivity | unfold DGgi.HWv; lia | unfold DGgi.HWv; lia | apply M1 | lia]. }
 split. { apply (AF 39%nat nn); [reflexivity | lia | lia | apply M1 | lia]. }
 split. { apply (AF 40%nat 2147450880); [reflexivity | lia | lia | reflexivity | lia]. }
-split. { apply (AF 41%nat SPv); [reflexivity | lia | lia | change (2 ^ 1) with 2; exact SP2 | lia]. }
+split. { apply (AF 41%nat SPv); [reflexivity | (clear - SP1; lia) | (clear - SP1; lia) | change (2 ^ 1) with 2; exact
+SP2 | (clear; lia)]. }
 split. { apply (AF 42%nat N8v); [reflexivity | lia | lia | change (2 ^ 3) with 8; exact N2 | lia]. }
 split. { apply (AF 43%nat CNT8v); [reflexivity | lia | lia | apply M1 | lia]. }
 split. { apply (AF 44%nat Bv); [reflexivity | lia | lia | exact BAL | lia]. }
@@ -581,6 +627,8 @@ first
 | transitivity (w64 1); [exact H15 | reflexivity]
 | transitivity (w64 TFIB_TP); [exact HTP4 | reflexivity]
 | rewrite HUo by rne; reg_atom ].
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma REGS_ok : regs_ok E0 REGS_G regs.
 Proof.
 apply regs_ok_by_cases. intros r Hr. cbv [all_regs In] in Hr.
@@ -605,6 +653,8 @@ Lemma BP_eq : bv_unsigned (getr regs0 12) = bp.
 Proof. assert (E : getr regs0 12 = w64 bp) by exact (dregs_12 regs pa inst bp so). rewrite E. unfold w64. apply unsigned_lit_small. exact (proj2 R_so). Qed.
 Lemma INST_eq : bv_unsigned (getr regs0 11) = inst.
 Proof. assert (E : getr regs0 11 = w64 inst) by exact (dregs_11 regs pa inst bp so). rewrite E. unfold w64. apply unsigned_lit_small. exact R_inst. Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma R1_eq : getr regs0 1 = getr regs 1.
 Proof. unfold dregs. rewrite getr_other by rne. rewrite getr_other by rne. rewrite getr_other by rne. rewrite getr_other by rne. reflexivity. Qed.
 Lemma R4_eq : getr regs0 4 = w64 TFIB_TP.

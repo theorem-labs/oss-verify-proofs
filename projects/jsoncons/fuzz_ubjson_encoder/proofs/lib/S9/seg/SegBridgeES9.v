@@ -2,12 +2,13 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: made from proofs/jsoncons/fuzz_ubjson_encoder/lib/seg/SegBridgeE.v, with its module paths changed; 5 of its 316 lines of code are new or changed and 3 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require BvWfKernel.
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import PropExec CatExec CatSim StoreOk AxSymExec3 AxSymExec3B AxSymExec3Sound
-  AxSymRun3 AsanPlanCore AsanPlan AsanPlanSound AsanPlanSoundK AsanPlanSoundSums LibSym SegRun SegPlan.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.PropExec S8.CatExec S8.CatSim S8.StoreOk S8.AxSymExec3 S8.AxSymExec3B S8.AxSymExec3Sound
+  S8.AxSymRun3 S8.AsanPlanCore S8.AsanPlan S8.AsanPlanSound S8.AsanPlanSoundK S8.AsanPlanSoundSums S8.LibSym S8.SegRun S8.SegPlan.
 Import ListNotations. Import AX2. Import AX2B. Import AX2S.
 Open Scope Z_scope.
 

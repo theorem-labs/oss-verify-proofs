@@ -14,7 +14,7 @@
    - the per-call invariant fr_LI, rom_view, the non-primary room NP and the readable stack above sp are passed
      through from the caller to the interface and back;
    - the journal's footprint is sink_token :: fr_FP (the interface's), not the donor's [sink_token];
-   - KF-COUNT #7: the meter's room MT_PRE asks the run count to leave this call's step, NS S + XNMAX <= NRUN (at
+   - a Theorem Labs lane #7: the meter's room MT_PRE asks the run count to leave this call's step, NS S + XNMAX <= NRUN (at
      MT_sec, NS is a Theorem Labs lane's nsec_cf and NRUN := cf_kmax), which the caller passes in; the post's `mo_le MT S S' (XN_LIB n)`
      gives the caller back the count's step NS S' <= NS S + XNMAX (NS_MO, XN_BND).  The room is asked for THIS call only
      (not `NS S <= NRUN`): at MT_sec, mo_ok MT S (XM_LIB n) is nsec S + XM_LIB n <= KMAX, so `NS S <= NRUN` would force
@@ -80,7 +80,7 @@ Variable NP : astate -> Prop.
 Variable NS : astate -> Z.
 Variable NRUN : Z.
 Variable XNMAX : Z.
-(* route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the world relation of the call's step. The library run can free, so cut_x's
+(* route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the world relation of the call's step. The library run can free, so cut_x's
    contract at R (fr_lib_contract_cf_xR) gives the continuation only R W W' and its journal is ajournal_xR at R; the
    cf instance takes R := wle' tfibsegs RZ_cf (A/AD1pcf.v). The three laws in the route-R crew's order and names. *)
 Variable R : world tfibsegs -> world tfibsegs -> Prop.

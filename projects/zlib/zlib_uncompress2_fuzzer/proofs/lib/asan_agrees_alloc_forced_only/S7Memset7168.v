@@ -1,43 +1,54 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* musl memset(d, 0, 7168) at 0x20518, for inflateInit_'s memset of the
-   inflate_state (state + 8, 7176 - 8 bytes). Same style and code facts as S7Memset's memset304_run (whose opening
-   steps this reuses with n = 7168), with the 32-byte loop (0x205f0 .. 0x20608, 223 passes) as an induction instead
-   of unrolled. The final memory is wbytes mem d (zeros 7168) (ZStores.zstores_cover, as memset304_run). *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/S7Memset7168.v, SHA-256
+   856e1971e77cc9efa0deabd8628c6af14337a1ec555c85bd45d7fddafecf7cfe; names of files that are joined now; a load of a
+   file without a use (GcF01.v to GcF06.v, a loop over large arrays, are not taken from the older library); comments
+   added or reworded. *)
+(* Modified by Theorem Labs, 2026-12: loads and names of other files brought up to date; comments reworded. *)
+(* musl memset(d, 0, 7168), for inflateInit_'s memset of the inflate_state (state + 8, 7176 - 8 bytes). The 32-byte loop
+   is an induction, not unrolled. The final memory is wbytes mem d (zeros 7168) (ZStores.zstores_cover). *)
 
-Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.GcF06.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import Src_zlib_zlib_uncompress2_fuzzer_repro.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require Import StartupTac S7_code_20000_20a30 S7Memset.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require RefMemcpyLib.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AsanStartupPlanAndStates. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS.AsanStartupPlanAndStates.StartupTac.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require
+  S7_code_20000_20a30AndS7Adler_code S7Memset.
+Import S7_code_20000_20a30AndS7Adler_code.S7_code_20000_20a30
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.S7Memset.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require WalkBasics.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require L10Walk.
-Ltac OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.StepTac.chain_step ::= OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.L10Walk.l10_chain_step.
-Ltac OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.StartupTac.ok_sub Hok ::=
-  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.L10Walk.l10_peel; OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.StoreOk.store_ok_peel; eapply OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.StoreOk.store_ok_sub; [ | exact Hok | | ];
-  rewrite ?OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.CatExec.length_N_to_le_bytes, ?OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.ZStores.length_zeros; OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.StartupTac.unorm; Stdlib.micromega.Lia.lia.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require L10WalkAndFuzzMemBytes.
+Ltac
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasicsAndTraceLemmas_StepTac.StepTac.chain_step
+  ::= L10WalkAndFuzzMemBytes.L10Walk.l10_chain_step.
+Ltac OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS.AsanStartupPlanAndStates.StartupTac.ok_sub Hok ::=
+  L10WalkAndFuzzMemBytes.L10Walk.l10_peel; StoreOkAnd2More.StoreOk.store_ok_peel; eapply
+    StoreOkAnd2More.StoreOk.store_ok_sub; [ | exact Hok | | ];
+  rewrite ?OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasicsAndTraceLemmas_SeqExec.CatExec.length_N_to_le_bytes, ?OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS.AsanStartupPlanAndStates.ZStores.length_zeros; OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS.AsanStartupPlanAndStates.StartupTac.unorm; Stdlib.micromega.Lia.lia.
 
 Abbreviation SEGS := Src_zlib_zlib_uncompress2_fuzzer_repro.M.loaded_segments.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 
 (* the branch conditions with symbolic counts *)
 Ltac brc := gres; pin; unfold c_ltu, bv_ltu; unorm; first [apply Z.ltb_lt; lia | apply Z.ltb_ge; lia].
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 (* (the run file S7Memset7168R defines gfin for its closed register values) *)
-(* *)
 
 Lemma zstores_app : forall ws1 ws2 m d, zstores m d (ws1 ++ ws2) = zstores (zstores m d ws1) d ws2.
 Proof. induction ws1 as [|[o n] ws1 IH]; intros ws2 m d; cbn [app zstores]; [reflexivity | apply IH]. Qed.
 
 Lemma wb_join : forall m (X : Z) (bs1 bs2 : list byte), (0 <= X)%Z -> (X < 2^64)%Z ->
   wbytes (wbytes m (Z_to_bv 64 X) bs1) (Z_to_bv 64 (X + Z.of_nat (length bs1))) bs2 = wbytes m (Z_to_bv 64 X) (bs1 ++ bs2).
-Proof. intros m X bs1 bs2 H1 H2. rewrite RefMemcpyLib.wbytes_app. unfold at_. rewrite u_Z2bv by lia. reflexivity. Qed.
+Proof. intros m X bs1 bs2 H1 H2. rewrite
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasics.RefMemcpyLib.wbytes_app.
+  unfold at_. rewrite u_Z2bv by lia. reflexivity. Qed.
 
 Lemma wb4 : forall m (X : Z), (0 <= X)%Z -> (X + 32 < 2^64)%Z ->
   wbytes (wbytes (wbytes (wbytes m (Z_to_bv 64 X) (zeros 8)) (Z_to_bv 64 (X + 8)) (zeros 8))
@@ -96,7 +107,7 @@ Proof.
     sv F_20540 D_20540 (Z_to_bv 64 (32 * Z.of_nat (k - 1) + 8)).
     sv F_20544 D_20544 (Z_to_bv 64 (bv_unsigned d + (7160 - 32 * Z.of_nat (k - 1)))).
     stepb_tk F_20548 D_20548 ltac:(brc).
-    OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.L10Walk.l10_mst_refl.
+    L10WalkAndFuzzMemBytes.L10Walk.l10_mst_refl.
   - reflexivity.
   - gres; pin; first [reflexivity | f_equal; lia].
   - gres; pin; first [reflexivity | f_equal; lia].
@@ -128,7 +139,7 @@ Proof.
     sv F_20544 D_20544 (Z_to_bv 64 (bv_unsigned d + 7160)).
     stepb_ft F_20548 D_20548 ltac:(brc).
     stepret F_2054c D_2054c ret ltac:(pin; reflexivity).
-    OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.L10Walk.l10_mst_refl.
+    L10WalkAndFuzzMemBytes.L10Walk.l10_mst_refl.
   - apply wb4; lia.
   - unfold memset_clob. solve_regs_agree.
 Qed.

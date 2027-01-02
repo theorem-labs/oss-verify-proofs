@@ -23,6 +23,8 @@
    fact, YGcfFsVis.v; the instance's ARx_frame_hull_vis_cf_ok).
    Numerals: 236 / 240 (DERIVED: listing slot differences times 4), 128 (LENGTH: pj_free's frame), 56 / 8 (LENGTH).
    No ADDRESS. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -78,6 +80,8 @@ Hypothesis VISF : ARx_frame_hull_vis SEGS B ARx.
 #[local] Abbreviation RZ_cf := (@YGcfRehidePost.RZ_cf rc).
 
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- a callee-saved register is kept across a call ---- *)
 Lemma pfl_pres_bv : forall r1 r2 (r : bv 5), aregs_preserved r1 r2 -> acallee_saved (bv_unsigned r) -> getr r2 r = getr r1 r.
 Proof. intros r1 r2 r HP Hr. pose proof (HP _ Hr) as H. rewrite Z_to_bv_bv_unsigned in H. exact H. Qed.

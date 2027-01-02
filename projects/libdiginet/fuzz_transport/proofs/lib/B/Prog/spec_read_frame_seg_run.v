@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* spec_read_frame_seg_run: the shared definitions of the footprint runs (lib/Lib/ExecF.v evtF) of spec_read_frame on
    fuzz_transport.asan-ubsan (entry 0x839c0 = transportb_sigma TB_spec_read_frame, listing
    lib/B/Prog/DgnTransportBList.v), for the caller-journal walk of lib/B/Prog/spec_read_frame_cg.v
@@ -24,7 +27,7 @@ Import ListNotations.
 Open Scope Z_scope.
 
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
-Module DS := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DS := OSSVerify.Common.Spec.DgnSpec.
 Module TCt := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog.T.TContract.
 
 Definition SRF_ENTRY : Z := 0x839c0.

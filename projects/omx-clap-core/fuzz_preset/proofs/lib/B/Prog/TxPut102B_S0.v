@@ -5,10 +5,13 @@
    (lib/B). The same text also appears in projects/cgif/cgif_file_fuzzer/proofs/lib/YCbo.v:420-423, 430-444, 447-448,
    453-455, 470-475, 477-486, 489-491, 502-505, 511-514, 1255-1258. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/B/Prog/reac_box_name_seg_rel.v, with its module paths, module names and numbers changed; 620 of its 675 lines of code are new or changed and 1869 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia get only the facts that they need; lia and tauto get
+   no hypothesis where they need none. *)
 (* fuzz_preset lib/B, the #102 re-walk of tx_put on image B' (asan-ubsan pin d663f82d7f488d30): segment S0 of
    lib/B/Prog/TxPut102B_Base.v (tp_seg_S0): from tx_put's entry (B' 0x851d0) to the three cuts it reaches - END
    (+400, the FAILED AT ENTRY arm A0), FIT (+256, the buffer fits) and GROW (+180, it does not).
-   rule 24: proves function tx_put (reuse search: the internal file REWALK-102-PLAN.md section T3)
+   rule 24: proves function tx_put (reuse search: the internal working note, not in this delivery, section T3)
    tp_seg_S0_ok : forall P, srr_inv_laws segs P -> tp_seg_S0 B SK CTX0 P. The walk: s0_entry (the symbolic entry
    state), the paj runs to the three cuts, every inline check of S0 discharged - the UBSan alignment trap of t
    (+60 `andi a0, a0, 7`, +64 `bnez -> +488 unimp`, not taken: prhtx_place's t mod 8 = 0, atom 10's af_al2 3), the
@@ -52,6 +55,8 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- S0's symbolic entry state ----
    atoms: 2 = entry sp, 10 = t, 11 = s, 12 = n, 32 = the shadow offset, 33 = b0, 34 = len0, 35 = cap0, 36 = f0.
    Regions: the 112-byte frame, the shadow-offset GOT word and cell (read-only), the record's 28 accessed bytes at t
@@ -192,7 +197,8 @@ split.
     rewrite !unsigned_lit_small by (unfold SHADOW_OFF, YM05.alloc_ceiling in *; lia).
     change (2 ^ 4) with 16. change (2 ^ 3) with 8. rewrite !Z.pow_0_r, !Z.mod_1_r.
     assert (Ht32 : t <= 2 ^ 47 - 32) by (pose proof (Z.div_mod t 8 ltac:(lia)) as Hdm; rewrite Hta in Hdm; lia).
-    repeat match goal with |- _ /\ _ => split end; try exact I; lia.
+    repeat match goal with |- _ /\ _ => split end; try exact I;
+    (clear - Rsp Hal16 Ht1 Ht32 Hta Hn Hb0 Hlen Hcap0 Rf; lia).
 - unfold sh_ok. apply Forall_nil.
 Qed.
 
@@ -313,19 +319,32 @@ assert (SV : forall off k (r : bv 5), (k = 1 \/ k = 8 \/ k = 9 \/ (18 <= k <= 27
 split.
 { unfold tp_saved, raZ.
   repeat split;
-  [ replace (tp_sp0 D - 8) with (tp_sp0 D + -8) by lia; apply (SV _ 1%nat 1%bv); [lia|reflexivity|cbn; tauto]
-  | replace (tp_sp0 D - 16) with (tp_sp0 D + -16) by lia; apply (SV _ 8%nat 8%bv); [lia|reflexivity|cbn; tauto]
-  | replace (tp_sp0 D - 24) with (tp_sp0 D + -24) by lia; apply (SV _ 9%nat 9%bv); [lia|reflexivity|cbn; tauto]
-  | replace (tp_sp0 D - 32) with (tp_sp0 D + -32) by lia; apply (SV _ 18%nat 18%bv); [lia|reflexivity|cbn; tauto]
-  | replace (tp_sp0 D - 40) with (tp_sp0 D + -40) by lia; apply (SV _ 19%nat 19%bv); [lia|reflexivity|cbn; tauto]
-  | replace (tp_sp0 D - 48) with (tp_sp0 D + -48) by lia; apply (SV _ 20%nat 20%bv); [lia|reflexivity|cbn; tauto]
-  | replace (tp_sp0 D - 56) with (tp_sp0 D + -56) by lia; apply (SV _ 21%nat 21%bv); [lia|reflexivity|cbn; tauto]
-  | replace (tp_sp0 D - 64) with (tp_sp0 D + -64) by lia; apply (SV _ 22%nat 22%bv); [lia|reflexivity|cbn; tauto]
-  | replace (tp_sp0 D - 72) with (tp_sp0 D + -72) by lia; apply (SV _ 23%nat 23%bv); [lia|reflexivity|cbn; tauto]
-  | replace (tp_sp0 D - 80) with (tp_sp0 D + -80) by lia; apply (SV _ 24%nat 24%bv); [lia|reflexivity|cbn; tauto]
-  | replace (tp_sp0 D - 88) with (tp_sp0 D + -88) by lia; apply (SV _ 25%nat 25%bv); [lia|reflexivity|cbn; tauto]
-  | replace (tp_sp0 D - 96) with (tp_sp0 D + -96) by lia; apply (SV _ 26%nat 26%bv); [lia|reflexivity|cbn; tauto]
-  | replace (tp_sp0 D - 104) with (tp_sp0 D + -104) by lia; apply (SV _ 27%nat 27%bv); [lia|reflexivity|cbn; tauto] ]. }
+  [ replace (tp_sp0 D - 8) with (tp_sp0 D + -8) by (clear; lia); apply (SV _ 1%nat 1%bv);
+  [(clear; lia)|reflexivity|cbn; (clear; tauto)]
+  | replace (tp_sp0 D - 16) with (tp_sp0 D + -16) by (clear; lia); apply (SV _ 8%nat 8%bv);
+  [(clear; lia)|reflexivity|cbn; (clear; tauto)]
+  | replace (tp_sp0 D - 24) with (tp_sp0 D + -24) by (clear; lia); apply (SV _ 9%nat 9%bv);
+  [(clear; lia)|reflexivity|cbn; (clear; tauto)]
+  | replace (tp_sp0 D - 32) with (tp_sp0 D + -32) by (clear; lia); apply (SV _ 18%nat 18%bv);
+  [(clear; lia)|reflexivity|cbn; (clear; tauto)]
+  | replace (tp_sp0 D - 40) with (tp_sp0 D + -40) by (clear; lia); apply (SV _ 19%nat 19%bv);
+  [(clear; lia)|reflexivity|cbn; (clear; tauto)]
+  | replace (tp_sp0 D - 48) with (tp_sp0 D + -48) by (clear; lia); apply (SV _ 20%nat 20%bv);
+  [(clear; lia)|reflexivity|cbn; (clear; tauto)]
+  | replace (tp_sp0 D - 56) with (tp_sp0 D + -56) by (clear; lia); apply (SV _ 21%nat 21%bv);
+  [(clear; lia)|reflexivity|cbn; (clear; tauto)]
+  | replace (tp_sp0 D - 64) with (tp_sp0 D + -64) by (clear; lia); apply (SV _ 22%nat 22%bv);
+  [(clear; lia)|reflexivity|cbn; (clear; tauto)]
+  | replace (tp_sp0 D - 72) with (tp_sp0 D + -72) by (clear; lia); apply (SV _ 23%nat 23%bv);
+  [(clear; lia)|reflexivity|cbn; (clear; tauto)]
+  | replace (tp_sp0 D - 80) with (tp_sp0 D + -80) by (clear; lia); apply (SV _ 24%nat 24%bv);
+  [(clear; lia)|reflexivity|cbn; (clear; tauto)]
+  | replace (tp_sp0 D - 88) with (tp_sp0 D + -88) by (clear; lia); apply (SV _ 25%nat 25%bv);
+  [(clear; lia)|reflexivity|cbn; (clear; tauto)]
+  | replace (tp_sp0 D - 96) with (tp_sp0 D + -96) by (clear; lia); apply (SV _ 26%nat 26%bv);
+  [(clear; lia)|reflexivity|cbn; (clear; tauto)]
+  | replace (tp_sp0 D - 104) with (tp_sp0 D + -104) by (clear; lia); apply (SV _ 27%nat 27%bv);
+  [(clear; lia)|reflexivity|cbn; (clear; tauto)] ]. }
 assert (RV : forall off n x v, In (YP09.mkChunk off (CVal n (SOff x 0))) (YP09.r_chunks s0_rec) ->
   ew E x = Z_to_bv 64 v -> 0 <= v < 2 ^ 64 -> 0 <= v < 2 ^ (8 * Z.of_N n) -> Z.of_N n <= 8 ->
   val_mem segs (mrestrict (w_H (tp_W D)) m) (tp_t D + off) (N.to_nat n) v).
@@ -559,7 +578,7 @@ psrr_branch_tok RUN BR HS SHOK s0_Bspan.
   { unfold s0_regions, TP_FRAME. s0_awr. }
   rename HFr into HFr2. clear HF.
   s0_keepw KW1 HFr1. s0_keepw KW2 HFr2.
-  repeat (rewrite ew_ewset_other in KW2 by lia). rewrite Usp, Ut in KW1, KW2.
+  repeat (rewrite ew_ewset_other in KW2 by (clear; lia)). rewrite Usp, Ut in KW1, KW2.
   assert (KA : forall x : word, ~ (tp_sp0 D - TP_FRAME <= bv_unsigned x < tp_sp0 D) ->
      ~ (t <= bv_unsigned x < t + 28) -> mrestrict (w_H W) (ms_mem ms0) x = mrestrict (w_H W) mem x).
   { intros x H1 H2. unfold tp_sp0, TP_FRAME in H1. rewrite (KW2 x H1 H2). exact (KW1 x H1 H2). }
@@ -572,12 +591,16 @@ psrr_branch_tok RUN BR HS SHOK s0_Bspan.
   lazymatch goal with |- SRr' _ _ _ (tp_cfg _ _ _ ?mdc) _ =>
     apply (KEND ly S (tp_Hp D) W (ms_regs ms0) (ms_mem ms0) mdc 0); [|assumption];
     destruct (s0_cut D _ (ms_mem ms0) (ms_regs ms0) mdc 0 HPRE HIMG HMO
-      ltac:(repeat (rewrite ew_ewset_other by lia); exact Usp) ltac:(repeat (rewrite ew_ewset_other by lia); exact Ut)
-      ltac:(intros kk r Hk Hr; repeat (rewrite ew_ewset_other by lia); exact (ER r kk Hr))
-      ltac:(repeat (rewrite ew_ewset_other by lia); exact X33) ltac:(repeat (rewrite ew_ewset_other by lia); exact X34)
-      ltac:(repeat (rewrite ew_ewset_other by lia); exact X35) ltac:(repeat (rewrite ew_ewset_other by lia); exact X36)
+      ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); exact Usp)
+      ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); exact Ut)
+      ltac:(intros kk r Hk Hr; repeat (rewrite ew_ewset_other by (clear - Hk; lia)); exact (ER r kk Hr))
+      ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); exact X33)
+      ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); exact X34)
+      ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); exact X35)
+      ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); exact X36)
       HJ KA ltac:(apply same_but_materialized_wvb_any)
-      ltac:(unfold spZ; rewrite R2, Usp; unfold tp_sp0, TP_FRAME; rewrite unsigned_lit_small by lia; fold regs; lia)
+      ltac:(unfold spZ; rewrite R2, Usp; unfold tp_sp0, TP_FRAME; rewrite unsigned_lit_small by
+      (clear - HSTKHI Hceil Hslo H47 C1 FTP; lia); fold regs; (clear; lia))
       ltac:(rewrite R3; exact (ER 3%bv 3%nat eq_refl)) ltac:(rewrite R4; exact (ER 4%bv 4%nat eq_refl)))
       as (HCAR & HREC3 & HINV3 & HPL3 & HTR3 & HSIDE3 & HBY3)
   end.
@@ -615,11 +638,12 @@ psrr_branch_tok RUN BR HS SHOK s0_Bspan.
     paj_run_to_tok_x_inv RUNTO HS HJ SHOK HPM s0_Bspan (TP_OFF + TP_PC_FIT).
     { unfold s0_regions, TP_FRAME. s0_awr. }
     rename HFr into HFr3. clear HF.
-    rewrite s0_denot0 in Hc. repeat (rewrite ew_ewset_other in Hc by lia). rewrite X35 in Hc.
-    rewrite (s0_need _ n len0) in Hc by (repeat (rewrite ew_ewset_other by lia); first [exact Un | exact X34 | lia]).
+    rewrite s0_denot0 in Hc. repeat (rewrite ew_ewset_other in Hc by (clear; lia)). rewrite X35 in Hc.
+    rewrite (s0_need _ n len0) in Hc by (repeat (rewrite ew_ewset_other by (clear; lia)); first
+    [exact Un | exact X34 | (clear - Hn0 Rl0 HNEED; lia)]).
     rewrite s0_bgeu in Hc by lia. apply Z.leb_le in Hc.
     s0_keepw KW1 HFr1. s0_keepw KW2 HFr2. s0_keepw KW3 HFr3.
-    repeat (rewrite ew_ewset_other in KW2 by lia). repeat (rewrite ew_ewset_other in KW3 by lia).
+    repeat (rewrite ew_ewset_other in KW2 by (clear; lia)). repeat (rewrite ew_ewset_other in KW3 by (clear; lia)).
     rewrite Usp, Ut in KW1, KW2, KW3.
     lazymatch goal with HSx : st_ok_pi _ _ _ _ (restrict _ ?msc) |- _ =>
       assert (KA : forall x : word, ~ (tp_sp0 D - TP_FRAME <= bv_unsigned x < tp_sp0 D) ->
@@ -630,29 +654,40 @@ psrr_branch_tok RUN BR HS SHOK s0_Bspan.
     s0_reg (8%bv : bv 5) R8. s0_reg (9%bv : bv 5) R9. s0_reg (18%bv : bv 5) R18. s0_reg (22%bv : bv 5) R22.
     s0_reg (19%bv : bv 5) R19. s0_reg (21%bv : bv 5) R21. s0_reg (23%bv : bv 5) R23. s0_reg (25%bv : bv 5) R25.
     s0_reg (26%bv : bv 5) R26.
-    rewrite s0_denot0 in R8, R9, R18, R22. repeat (rewrite ew_ewset_other in R8 by lia). repeat (rewrite ew_ewset_other in R9 by lia). repeat (rewrite ew_ewset_other in R18 by lia). repeat (rewrite ew_ewset_other in R22 by lia).
+    rewrite s0_denot0 in R8, R9, R18, R22. repeat (rewrite ew_ewset_other in R8 by (clear; lia)).
+    repeat (rewrite ew_ewset_other in R9 by (clear; lia)). repeat (rewrite ew_ewset_other in R18 by (clear; lia)).
+    repeat (rewrite ew_ewset_other in R22 by (clear; lia)).
     rewrite (ER 10%bv 10%nat eq_refl), H10 in R8. rewrite (ER 12%bv 12%nat eq_refl), H12 in R9.
     rewrite (ER 11%bv 11%nat eq_refl), H11 in R18. rewrite X32 in R22.
-    rewrite (s0_soff _ 10 8 t) in R19 by (repeat (rewrite ew_ewset_other by lia); exact Ut).
-    rewrite (s0_soff _ 10 16 t) in R21 by (repeat (rewrite ew_ewset_other by lia); exact Ut).
-    rewrite (s0_shreg _ t 8) in R23 by (repeat (rewrite ew_ewset_other by lia); first [exact Ut | exact X32 | lia]).
-    rewrite (s0_shreg _ t 16) in R25 by (repeat (rewrite ew_ewset_other by lia); first [exact Ut | exact X32 | lia]).
-    rewrite (s0_tshr _ t) in R26 by (repeat (rewrite ew_ewset_other by lia); first [exact Ut | lia]).
+    rewrite (s0_soff _ 10 8 t) in R19 by (repeat (rewrite ew_ewset_other by (clear; lia)); exact Ut).
+    rewrite (s0_soff _ 10 16 t) in R21 by (repeat (rewrite ew_ewset_other by (clear; lia)); exact Ut).
+    rewrite (s0_shreg _ t 8) in R23 by (repeat (rewrite ew_ewset_other by (clear; lia)); first
+    [exact Ut | exact X32 | (clear - Hceil Hslo C1 FTP Ht1 H47 Htop2 Hdtop Ht2; lia)]).
+    rewrite (s0_shreg _ t 16) in R25 by (repeat (rewrite ew_ewset_other by (clear; lia)); first
+    [exact Ut | exact X32 | (clear - Hceil Hslo C1 FTP Ht1 H47 Htop2 Hdtop Ht2; lia)]).
+    rewrite (s0_tshr _ t) in R26 by (repeat (rewrite ew_ewset_other by (clear; lia)); first
+    [exact Ut | (clear - Hceil Hslo H47 Htop2 C1 FTP Hdtop Ht1 Ht2; lia)]).
     s0_cfg TP_PC_FIT. apply SRr_ret. cbv beta.
     lazymatch goal with HSx : st_ok_pi _ _ _ _ (restrict _ ?msc) |- SRr' _ _ _ (tp_cfg _ _ _ ?mdc) _ =>
       apply (KFIT ly S (tp_Hp D) W (ms_regs msc) (ms_mem msc) mdc 0 b0 cap0); [|assumption] end.
     s0_hmo HMO. s0_reg (2%bv : bv 5) R2. s0_reg (3%bv : bv 5) R3. s0_reg (4%bv : bv 5) R4.
-    rewrite s0_denot0 in R3, R4. repeat (rewrite ew_ewset_other in R3 by lia). repeat (rewrite ew_ewset_other in R4 by lia).
+    rewrite s0_denot0 in R3, R4. repeat (rewrite ew_ewset_other in R3 by (clear; lia)).
+    repeat (rewrite ew_ewset_other in R4 by (clear; lia)).
     lazymatch goal with HSx : st_ok_pi _ _ ?Ef _ (restrict _ ?msc) |- _ =>
     lazymatch type of HJ with ?fj ?mdc ?kj =>
     destruct (s0_cut D Ef (ms_mem msc) (ms_regs msc) mdc kj HPRE HIMG HMO
-      ltac:(repeat (rewrite ew_ewset_other by lia); exact Usp) ltac:(repeat (rewrite ew_ewset_other by lia); exact Ut)
-      ltac:(intros kk r Hk Hr; repeat (rewrite ew_ewset_other by lia); exact (ER r kk Hr))
-      ltac:(repeat (rewrite ew_ewset_other by lia); exact X33) ltac:(repeat (rewrite ew_ewset_other by lia); exact X34)
-      ltac:(repeat (rewrite ew_ewset_other by lia); exact X35) ltac:(repeat (rewrite ew_ewset_other by lia); exact X36)
+      ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); exact Usp)
+      ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); exact Ut)
+      ltac:(intros kk r Hk Hr; repeat (rewrite ew_ewset_other by (clear - Hk; lia)); exact (ER r kk Hr))
+      ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); exact X33)
+      ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); exact X34)
+      ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); exact X35)
+      ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); exact X36)
       HJ KA ltac:(apply same_but_materialized_wvb_any)
-      ltac:(unfold spZ; rewrite R2, (s0_soff _ 2 (-112) (spZ regs)) by (repeat (rewrite ew_ewset_other by lia); exact Usp);
-            unfold tp_sp0, TP_FRAME; rewrite unsigned_lit_small by lia; fold regs; lia)
+      ltac:(unfold spZ; rewrite R2, (s0_soff _ 2 (-112) (spZ regs)) by
+      (repeat (rewrite ew_ewset_other by (clear; lia)); exact Usp);
+            unfold tp_sp0, TP_FRAME; rewrite unsigned_lit_small by (clear - HSTKHI Hceil Hslo H47 C1 FTP; lia); fold
+            regs; (clear; lia))
       ltac:(rewrite R3; exact (ER 3%bv 3%nat eq_refl)) ltac:(rewrite R4; exact (ER 4%bv 4%nat eq_refl)))
       as (HCAR & HREC3 & HINV3 & HPL3 & HTR3 & HSIDE3 & HBY3)
     end end.
@@ -682,11 +717,12 @@ psrr_branch_tok RUN BR HS SHOK s0_Bspan.
     paj_run_to_tok_x_inv RUNTO HS HJ SHOK HPM s0_Bspan (TP_OFF + TP_PC_GROW).
     { unfold s0_regions, TP_FRAME. s0_awr. }
     rename HFr into HFr3. clear HF.
-    rewrite s0_denot0 in Hc. repeat (rewrite ew_ewset_other in Hc by lia). rewrite X35 in Hc.
-    rewrite (s0_need _ n len0) in Hc by (repeat (rewrite ew_ewset_other by lia); first [exact Un | exact X34 | lia]).
+    rewrite s0_denot0 in Hc. repeat (rewrite ew_ewset_other in Hc by (clear; lia)). rewrite X35 in Hc.
+    rewrite (s0_need _ n len0) in Hc by (repeat (rewrite ew_ewset_other by (clear; lia)); first
+    [exact Un | exact X34 | (clear - Hn0 Rl0 HNEED; lia)]).
     rewrite s0_bgeu in Hc by lia. apply Z.leb_gt in Hc.
     s0_keepw KW1 HFr1. s0_keepw KW2 HFr2. s0_keepw KW3 HFr3.
-    repeat (rewrite ew_ewset_other in KW2 by lia). repeat (rewrite ew_ewset_other in KW3 by lia).
+    repeat (rewrite ew_ewset_other in KW2 by (clear; lia)). repeat (rewrite ew_ewset_other in KW3 by (clear; lia)).
     rewrite Usp, Ut in KW1, KW2, KW3.
     lazymatch goal with HSx : st_ok_pi _ _ _ _ (restrict _ ?msc) |- _ =>
       assert (KA : forall x : word, ~ (tp_sp0 D - TP_FRAME <= bv_unsigned x < tp_sp0 D) ->
@@ -697,34 +733,47 @@ psrr_branch_tok RUN BR HS SHOK s0_Bspan.
     s0_reg (8%bv : bv 5) R8. s0_reg (9%bv : bv 5) R9. s0_reg (18%bv : bv 5) R18. s0_reg (22%bv : bv 5) R22.
     s0_reg (19%bv : bv 5) R19. s0_reg (21%bv : bv 5) R21. s0_reg (23%bv : bv 5) R23. s0_reg (25%bv : bv 5) R25.
     s0_reg (26%bv : bv 5) R26.
-    rewrite s0_denot0 in R8, R9, R18, R22. repeat (rewrite ew_ewset_other in R8 by lia). repeat (rewrite ew_ewset_other in R9 by lia). repeat (rewrite ew_ewset_other in R18 by lia). repeat (rewrite ew_ewset_other in R22 by lia).
+    rewrite s0_denot0 in R8, R9, R18, R22. repeat (rewrite ew_ewset_other in R8 by (clear; lia)).
+    repeat (rewrite ew_ewset_other in R9 by (clear; lia)). repeat (rewrite ew_ewset_other in R18 by (clear; lia)).
+    repeat (rewrite ew_ewset_other in R22 by (clear; lia)).
     rewrite (ER 10%bv 10%nat eq_refl), H10 in R8. rewrite (ER 12%bv 12%nat eq_refl), H12 in R9.
     rewrite (ER 11%bv 11%nat eq_refl), H11 in R18. rewrite X32 in R22.
-    rewrite (s0_soff _ 10 8 t) in R19 by (repeat (rewrite ew_ewset_other by lia); exact Ut).
-    rewrite (s0_soff _ 10 16 t) in R21 by (repeat (rewrite ew_ewset_other by lia); exact Ut).
-    rewrite (s0_shreg _ t 8) in R23 by (repeat (rewrite ew_ewset_other by lia); first [exact Ut | exact X32 | lia]).
-    rewrite (s0_shreg _ t 16) in R25 by (repeat (rewrite ew_ewset_other by lia); first [exact Ut | exact X32 | lia]).
-    rewrite (s0_tshr _ t) in R26 by (repeat (rewrite ew_ewset_other by lia); first [exact Ut | lia]).
+    rewrite (s0_soff _ 10 8 t) in R19 by (repeat (rewrite ew_ewset_other by (clear; lia)); exact Ut).
+    rewrite (s0_soff _ 10 16 t) in R21 by (repeat (rewrite ew_ewset_other by (clear; lia)); exact Ut).
+    rewrite (s0_shreg _ t 8) in R23 by (repeat (rewrite ew_ewset_other by (clear; lia)); first
+    [exact Ut | exact X32 | (clear - Hceil Hslo C1 FTP Ht1 H47 Htop2 Hdtop Ht2; lia)]).
+    rewrite (s0_shreg _ t 16) in R25 by (repeat (rewrite ew_ewset_other by (clear; lia)); first
+    [exact Ut | exact X32 | (clear - Hceil Hslo C1 FTP Ht1 H47 Htop2 Hdtop Ht2; lia)]).
+    rewrite (s0_tshr _ t) in R26 by (repeat (rewrite ew_ewset_other by (clear; lia)); first
+    [exact Ut | (clear - Hceil Hslo H47 Htop2 C1 FTP Hdtop Ht1 Ht2; lia)]).
     s0_reg (11%bv : bv 5) R11. s0_reg (12%bv : bv 5) R12. s0_reg (20%bv : bv 5) R20. s0_reg (24%bv : bv 5) R24.
-    rewrite (s0_need _ n len0) in R11 by (repeat (rewrite ew_ewset_other by lia); first [exact Un | exact X34 | lia]).
-    rewrite s0_denot0 in R12. repeat (rewrite ew_ewset_other in R12 by lia). rewrite X35 in R12.
-    rewrite (s0_soff _ 10 24 t) in R20 by (repeat (rewrite ew_ewset_other by lia); exact Ut).
-    rewrite (s0_shreg _ t 24) in R24 by (repeat (rewrite ew_ewset_other by lia); first [exact Ut | exact X32 | lia]).
+    rewrite (s0_need _ n len0) in R11 by (repeat (rewrite ew_ewset_other by (clear; lia)); first
+    [exact Un | exact X34 | (clear - Hn0 Rl0 HNEED; lia)]).
+    rewrite s0_denot0 in R12. repeat (rewrite ew_ewset_other in R12 by (clear; lia)). rewrite X35 in R12.
+    rewrite (s0_soff _ 10 24 t) in R20 by (repeat (rewrite ew_ewset_other by (clear; lia)); exact Ut).
+    rewrite (s0_shreg _ t 24) in R24 by (repeat (rewrite ew_ewset_other by (clear; lia)); first
+    [exact Ut | exact X32 | (clear - Hceil Hslo C1 FTP Ht1 H47 Htop2 Hdtop Ht2; lia)]).
     s0_cfg TP_PC_GROW. apply SRr_ret. cbv beta.
     lazymatch goal with HSx : st_ok_pi _ _ _ _ (restrict _ ?msc) |- SRr' _ _ _ (tp_cfg _ _ _ ?mdc) _ =>
       apply (KGROW ly S (tp_Hp D) W (ms_regs msc) (ms_mem msc) mdc 0); [|assumption] end.
     s0_hmo HMO. s0_reg (2%bv : bv 5) R2. s0_reg (3%bv : bv 5) R3. s0_reg (4%bv : bv 5) R4.
-    rewrite s0_denot0 in R3, R4. repeat (rewrite ew_ewset_other in R3 by lia). repeat (rewrite ew_ewset_other in R4 by lia).
+    rewrite s0_denot0 in R3, R4. repeat (rewrite ew_ewset_other in R3 by (clear; lia)).
+    repeat (rewrite ew_ewset_other in R4 by (clear; lia)).
     lazymatch goal with HSx : st_ok_pi _ _ ?Ef _ (restrict _ ?msc) |- _ =>
     lazymatch type of HJ with ?fj ?mdc ?kj =>
     destruct (s0_cut D Ef (ms_mem msc) (ms_regs msc) mdc kj HPRE HIMG HMO
-      ltac:(repeat (rewrite ew_ewset_other by lia); exact Usp) ltac:(repeat (rewrite ew_ewset_other by lia); exact Ut)
-      ltac:(intros kk r Hk Hr; repeat (rewrite ew_ewset_other by lia); exact (ER r kk Hr))
-      ltac:(repeat (rewrite ew_ewset_other by lia); exact X33) ltac:(repeat (rewrite ew_ewset_other by lia); exact X34)
-      ltac:(repeat (rewrite ew_ewset_other by lia); exact X35) ltac:(repeat (rewrite ew_ewset_other by lia); exact X36)
+      ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); exact Usp)
+      ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); exact Ut)
+      ltac:(intros kk r Hk Hr; repeat (rewrite ew_ewset_other by (clear - Hk; lia)); exact (ER r kk Hr))
+      ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); exact X33)
+      ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); exact X34)
+      ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); exact X35)
+      ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); exact X36)
       HJ KA ltac:(apply same_but_materialized_wvb_any)
-      ltac:(unfold spZ; rewrite R2, (s0_soff _ 2 (-112) (spZ regs)) by (repeat (rewrite ew_ewset_other by lia); exact Usp);
-            unfold tp_sp0, TP_FRAME; rewrite unsigned_lit_small by lia; fold regs; lia)
+      ltac:(unfold spZ; rewrite R2, (s0_soff _ 2 (-112) (spZ regs)) by
+      (repeat (rewrite ew_ewset_other by (clear; lia)); exact Usp);
+            unfold tp_sp0, TP_FRAME; rewrite unsigned_lit_small by (clear - HSTKHI Hceil Hslo H47 C1 FTP; lia); fold
+            regs; (clear; lia))
       ltac:(rewrite R3; exact (ER 3%bv 3%nat eq_refl)) ltac:(rewrite R4; exact (ER 4%bv 4%nat eq_refl)))
       as (HCAR & HREC3 & HINV3 & HPL3 & HTR3 & HSIDE3 & HBY3)
     end end.

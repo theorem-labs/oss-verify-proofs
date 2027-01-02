@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: for LPS 727298f3, the node lemmas give or pass on the read-only-backing premise (RomBase.sys_rob), the write nodes take the channel reader, and one iovec entry's ledger is iovec_entry_accesses. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -20,7 +21,7 @@ From OSSVerify.Proofs.skcms.iccprofile_info.lib.Asan Require Import
   SimInv ExitSim CatSim CatExec PropExec SeqExec Hoare ShapeAlg Nodes FileSim AgentLib AgentNodes
   LibWritev AsanAcct AsanAcctShape.
 Unset Nia Cache.  (* [comment removed for export] *)
-From OSSVerify.Proofs.skcms.iccprofile_info.lib.Asan Require Import RomBase RomWritev.
+From OSSVerify.Proofs.skcms.iccprofile_info.lib Require Import Info.RomBase Asan.RomWritev.
 
 Import ListNotations.
 Unset Lia Cache.

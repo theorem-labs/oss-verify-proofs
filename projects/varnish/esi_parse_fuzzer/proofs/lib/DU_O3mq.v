@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the open-failure paths over the bundle DU_M1ef.main_launch of the launch input mkProcInputC, the model with the run's vDSO draw, the argv[1] bound from entry_launch_ok_va (argv_ptr_fits) and the openat path's end below TASK_SIZE, and the channel-reader premise on the stderr write), as bzip2/bzip2_compress_target's open-failure paths were. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -61,7 +63,7 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib Require DU_O1o3.
 Import OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.DU_Osd0 OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.DU_O1o3.DU_Og4i OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.DU_O1o3.
 Import ListNotations.
 (* [comment removed for export] *)
-Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_fast_euclid.
+Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Common.Lib.LiaTwx2.zify_fast_euclid.
 Open Scope bv_scope.
 Import SX2. Import SX2S.
 
@@ -69,7 +71,7 @@ Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require LiaSec.
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib Require Import BWorld.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaSec.lia_sec.
+Local Ltac lia ::= OSSVerify.Common.Lib.LiaSec.lia_sec.
 (* [comment removed for export] *)
 
 Lemma errno_ret_range : forall e, (1 <= e <= 4095)%Z ->

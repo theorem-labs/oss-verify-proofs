@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AE3m.v, with its module paths changed, names TfibSyms -> UciSyms and its addresses moved to libreac/fuzz_grant's ASan build. *)
 (* Modified by Theorem Labs: the decimal addresses FMT_d + 2 and + 3 are fuzz_grant.asan's 84069 and 84070, and BUFEND is 6260192 (stdout's buffer 0x5f81e0 + 1024). *)
 (* Modified by Theorem Labs: copied from proofs/libreac/fuzz_grant/lib/A/AE3m.v (donor image sha256 c2c7559b29bd), with its module paths changed, names GrantSyms -> UciSyms and its addresses moved to reac-repacer/fuzz_uci's ASan build. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -21,6 +23,7 @@ YG00 YG0a YG01 YG0f YG0n YG0d.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.A Require Import AB1v AE34 AF0l AE3e AE3f AE3g AE6g AE2p AE3i AE3h AF0m AE22 AF0x AE20 AE2y AE7f.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YM05.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope bv_scope.
@@ -165,6 +168,8 @@ split; [intros a Ha; apply HpmB; apply Hpb; exact Ha|]. split.
 - intros a Hr Hf Hp. apply HpmB. apply Hpm; assumption.
 Qed.
 End VO.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma vo_shadow_xfer : forall B ly S (W : world tfibsegs) sp0 mem0 md0 blo bhi mem md x0 m x n,
 VO B ly S W sp0 mem0 md0 (vo_mut blo bhi) mem md -> bhi <= STDOUT_BUFA + STDOUT_BSZ -> ly_stk_lo ly + VF_STK <= sp0 ->
 range_addressable (aview tfibsegs (w_H W) mem0) SHADOW_OFF x0 m -> shadow_hull_vis (aview tfibsegs (w_H W) mem0) x0 m ->

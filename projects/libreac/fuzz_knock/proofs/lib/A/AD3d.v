@@ -7,7 +7,7 @@
    [Hypothesis mnr_contract : tfib_mnr_spec] is this file's [mnr_contract], same argument order and meaning, so
    [exact mnr_holds] closes it with mnr_stk := MNR_STK = 104.
    rule 24: proves function MmapNoReserveOrDie (reuse search: (internal path),
-   second-agent check by a Theorem Labs lane CONFIRM -- nothing released, nothing in the delivered package, nothing in flight for
+   found nothing to reuse for
    knock's MmapNoReserveOrDie; the AZ-framework internal_mmap stub cannot be Required on this base, so the three
    instructions of internal_mmap 0x62ba8 are stepped inline). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed grant_end_page_floor, md_room, mnr_contract, gnap_parts, mnr_ecall_step, POST and 2 more). *)

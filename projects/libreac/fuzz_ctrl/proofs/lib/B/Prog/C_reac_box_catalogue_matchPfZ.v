@@ -1,7 +1,7 @@
 (* lib/B/Prog/C_reac_box_catalogue_matchPfZ.v -- fuzz_ctrl image B (asan-ubsan, libreac v1.9.0): the LAST piece (H3) of
    pb_reac_box_catalogue_match, the cgif-form world walk of reac_box_catalogue_match (0x84e40) that proves
    C_reac_box_catalogue_match.treac_box_catalogue_match_spec B.  Brief:
-   PB-H3-BRIEF.md (a working note, not in this delivery); map: a Theorem Labs lane's plan
+   a working note, not in this delivery; map: a Theorem Labs lane's plan
    pb_reac_ctrl_identity_reply.plan.md section 1 (a working note, not in this delivery) (its `ret` step and its NOTE).
    rule 24: no function proved; this file composes this lane's own Qed stretches (reac_box_catalogue_matchF_on.v's
    cm_pre_rel, C_reac_box_catalogue_matchLibW.v's cmW_post_rel) with shared Qed lemmas (B MemNormF / MemNormTr,

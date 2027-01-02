@@ -3,6 +3,10 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: proofs/cgif/cgif_file_fuzzer/lib/YB1m.v at theorem-labs/oss-verify-proofs@6b32741d849a; module paths changed for reac-pw/fuzz_role (Requires placed in lib.Reusable / lib.AU by proofs/libreac/fuzz_knock/lib/AU); startup_shape is the donor's, unchanged: the donor checker returns exactly this shape on fuzz_role.asan-ubsan's own plan and 50 hand-off states (certificate (0, 0, Some startup_shape), checked token for token by ab1m.py 452c72844213) *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the start-up hand-off states computed in the build per CONFIG_RSEQ flag; the CONFIG_RSEQ flag and the auxv; the launch's ProcInput (kernel build, exec file name, SIGPIPE disposition) and entry); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: its definitions are in YB1mb.v, and startup_cert takes its two closed checks
+   from YB1m0.v and YB1m1.v, one per flag. *)
+(* Modified by Theorem Labs, 2026-12: [startup_cert] is computed by the fast checker of common/Reusable/PlanEq.v, over
+   the table of YB01rb.v. The definitions of YB1mb.v stand in this file again. *)
 (* Read from: fuzz_role.asan-ubsan (reac-pw/fuzz_role asan-ubsan) sha256 b255d4935da5af137a3967dbe33380ea43be8e78bfe05d1e356e0a2be8a69ff0; unstripped twin sha256 dc791783f32962615e18a5f5cffae758ba56eb5dc87f70913c3579b101b4406a *)
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -15,6 +19,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require Import YK11 YK15 YK
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require Import YA01 YA0c YA0e YA0d YA0f YA02 YA00 YA0h.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require Import YB1j.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.AU Require Import YB12 YB1h YB1k YB1p YB1l YB05 YB01r.
+From OSSVerify.Common.Reusable Require PlanEq.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Import ListNotations.
@@ -23,7 +28,8 @@ Open Scope Z_scope.
 Definition BFUEL : nat := 400000%nat.
 Definition KC0 : nat := 0%nat.
 Definition FUEL : nat := 3000%nat.
-Definition IT0 : itab := mk_itab_ranges TSEGS startup_plan_tfib_ranges.
+(* The table holds only the instructions that the run visits (YB01rb.v), not the whole text. *)
+Definition IT0 : itab := ITS.
 Lemma IT0_ok : itab_sound TSEGS IT0.
 Proof. apply mk_itab_ranges_sound. Qed.
 Definition hole_le_tfib (h1 h2 : nat) : bool := true.
@@ -37,7 +43,7 @@ Lemma startup_cert : forall rs : bool,
 check TSEGS IT0 TFIB NX0G YA02.LIMIT (rseq_z rs) (XNG TSEGS tfib_XN1) XE0 XB0 (HS_tfib_r (rseq_z rs)) hole_le_tfib KC0 BFUEL FUEL None
 (init_acs_of_g (rseq_z rs) TFIB) (startup_plan_tfib_r (rseq_z rs))
 = COk startup_shape.
-Proof. intros rs. destruct rs; vm_cast_no_check (@eq_refl cres (COk startup_shape)). Qed.
+Proof. intros rs. rewrite <- PlanEq.checkF_eq. destruct rs; vm_cast_no_check (@eq_refl cres (COk startup_shape)). Qed.
 #[local] Instance tfibcert_fx : YK11.FPState := YK11.fx0.
 Section a.
 Variable sp : word. Variable rdraw : EntryDraw. Variable brk0 mbase : word. Variable argv envp : list (list byte).

@@ -36,8 +36,10 @@ place, with the flags and the result of an independent rebuild
   the build record of each of its proofs.
 - `<project>-port.tar.zst`, for a port-built project that attaches its source:
   `git archive` output, at the commit that `build.oss_verify` names, of the OSS
-  Verify port's `infra/`, `tools/` and `projects/<project>/` files: its build
-  scripts and the source of the driver linked into the binaries
+  Verify port's checker, `infra/` and `projects/<project>/` files. In the older
+  `tools/` layout, the checker is `tools/check` with the files that it imports.
+  In the newer layout, the checker is `src/` and `seeds/`. These files hold the
+  build scripts and the source of the driver linked into the binaries
   (`infra/base-builder/driver/`). No recipe built such a project's binaries, so
   its `project.yaml` pins none.
 
@@ -133,6 +135,10 @@ library from the build image. Until these are attached, such binaries, and the
 statements about them, are withheld. Some other builds are not in this release
 yet either; their pages say so.
 
-The builder images that release.yaml names (`images.builder`: the image that
-the binaries were built in, then the compiler image that it is composed from)
-are on ghcr.io.
+The builder images that release.yaml names in `images.builder` are on ghcr.io.
+They are, in this order: the C and C++ toolchain image; the compiler image that
+the C and C++ toolchain image is composed from; the Rust toolchain image; the C
+and C++ frame-pointer image; and the Rust frame-pointer image. A frame-pointer
+image is the toolchain image for its language with the environment variable
+`OFT_FRAME_POINTERS=1`, and no other change
+([building.md](building.md#compiler-and-flags)).

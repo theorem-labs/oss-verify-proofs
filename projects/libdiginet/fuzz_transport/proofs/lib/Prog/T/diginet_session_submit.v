@@ -299,7 +299,7 @@ Proof.
   do 3 step.
   rewrite sub_len_ltu by exact LR.
   destruct ((cmd_len_of C =? 0) || (24 <? cmd_len_of C)) eqn:LV; try rewrite LV in HM; cbv iota in HM |- *.
-  { injection HM as <- <-. eapply EPI; eassumption. }
+  { injection HM as <- <-. eapply EPI; [exact FR | exact ST | exact MU0 | exact WM0 | exact MI | exact WM]. }
   apply orb_false_iff in LV. destruct LV as [LV1 LV2]. apply Z.eqb_neq in LV1. apply Z.ltb_ge in LV2.
   (* lui a0,4; addiw s2,a0,1760; add s2,s1,s2; mv a0,s0; jal diginet_body_check (c->bytes, c->len) *)
   do 5 step.
@@ -372,7 +372,7 @@ Proof.
     do 2 step.
     rewrite sub_eqb_u by lia.
     destruct HK as [(Q5 & -> & ->) | (Hq & HB & Hr)].
-    - rewrite Q5. bfalse. do 2 step. eapply EPI; eassumption.
+    - rewrite Q5. bfalse. do 2 step. eapply EPI; [exact FR | exact ST2 | exact MU0 | exact WM0 | exact MI2 | exact WM].
     - btrue. eapply APP; [exact Hq | exact HB | exact Hr]. }
   (* 0x17098, the entry s->queue[i] with the same key (:339-341): li a2,32; mv a1,s0; jal memcpy; li a0,0;
      ld a1,104(s2); addi a1,a1,1; sd a1,104(s2) *)

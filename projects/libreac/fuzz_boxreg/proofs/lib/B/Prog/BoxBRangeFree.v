@@ -46,8 +46,8 @@
        read is the GOT word of the shadow base (0x81508 .. 0x81510), fixed by AR (AR_const_law).
    (5) Apart from the trap word of (3), which is never reached, no f* or csr instruction occurs in the 76
        instructions (measured), so the fixed {fx} is sound.
-   (6) The model premises are those of the old walk (a working branch 67b70ae1ec3
-       proofs/libreac/fuzz_boxreg/lib/B/Prog/range_free_c.v; its t mod 4 = 0 is afobj's t mod 8 = 0 here): the
+   (6) The model premises are those of the old walk
+       (proofs/libreac/fuzz_boxreg/lib/B/Prog/range_free_c.v; its t mod 4 = 0 is afobj's t mod 8 = 0 here): the
        argument ranges and boxreg_B1..B3 of the table. The harness meets them from check (r, fabric) on the registry
        it copied (boxreg_B16), from legal_width (2 <= nch <= 40), from its fabric (1..40) and, in the inlined loops,
        from the loop guard 0 <= base <= fabric - nch.

@@ -1,11 +1,13 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: the realloc forms of the event-free second allocator instance (suffix cf), over
-   c-asan's ReallocP.v (its P forms, instantiated at mt := malloc_cf, ft := free_cf, cpre := acall_pre_cf at a
+   a Theorem Labs lane's ReallocP.v (its P forms, instantiated at mt := malloc_cf, ft := free_cf, cpre := acall_pre_cf at a
    fixed Hp, rpre := True, nmax := cf_malloc_max, lmax := LIVE_MAX, areal := amreal). realloc(p, n) also takes
-   afree_realizes_cf's premise ~ In (sptr_addr B ly p) Hp (YG0dcf.v:192): the harness shows a hidden head before it
+   afree_realizes_cf's premise ~ In (sptr_addr B ly p) Hp (YG0dcf.v:194): the harness shows a hidden head before it
    reallocates (fuzz_realloc's disown, alloc.c:97, before its realloc, alloc.c:98; its own buffers are never hidden),
-   so the base is never hidden at the call (h-mani-a8, 2026-10-29 16:12Z). So arealloc_realizes_cf is written out:
+   so the base is never hidden at the call (a Theorem Labs lane, 2026-10-29 16:12Z). So arealloc_realizes_cf is written out:
    arealloc_realizes_allP at the instance with that premise after a0.
    The ghost set after a realloc is realloc_hp_cf: on success the old block is freed, so its base leaves Hp
    (law (d); with the premise above, remove of an absent base is Hp); on a NULL result the old block stays live and
@@ -63,7 +65,7 @@ qtight (snd r) /\
 aview segs (w_H W') mem' (sptr_addr B ly' (fst r) + i) = aview segs (w_H W) mem (sptr_addr B ly p + i)) /\
 (fst r = PNull -> rd32 (aview segs (w_H W') mem') (as_errno B) 12 /\ aview segs (w_H W') mem' (as_oom_byte B) = Some 1) /\
 xs_placed_cf ly' (snd r) /\
-(* errno's four bytes are kept on SUCCESS (the raw form of c-asan's alloc_post_e / dealloc_post_raw_e: a realloc
+(* errno's four bytes are kept on SUCCESS (the raw form of a Theorem Labs lane's alloc_post_e / dealloc_post_raw_e: a realloc
    success is a granted Allocate and a Deallocate); the refusal arm stores ENOMEM, above. *)
 (fst r <> PNull -> forall i, 0 <= i < 4 -> mem' (w64 (as_errno B + i)) = mem (w64 (as_errno B + i))) /\
 (* the frame on the RAW memory, at this leaf's exception set (YG0dcf.v malloc_leaf_cf's) *)
@@ -87,7 +89,7 @@ malloc_cf_null_post segs B ly S Hp W regs mem md n r W' c' /\ In (p, n_old) (blo
    CfImg's cf_pc_realloc_ra0 (fuzz_preset asan 0x53c74, fuzz_reply asan 0x54328; 0 at cgif, whose pins have no realloc interceptor), by name, never typed; pc is the wrapper's entry.
    realloc(p, n) is arealloc_realizes_allP (ReallocP.v:73-82) at the instance, written out, with rpre := True
    dropped and the freed base not hidden, ~ In (sptr_addr B ly p) Hp, after a0 (afree_realizes_cf's place,
-   YG0dcf.v:191-192). *)
+   YG0dcf.v:193-194). *)
 Definition arealloc_realizes_cf (segs : list Segment) (B : asyms) (Hp : list Z) (pc : Z) : Prop :=
 forall ly S W regs mem md p n_old n ch,
 acall_pre_cf segs B ly S Hp W regs mem md ch ->

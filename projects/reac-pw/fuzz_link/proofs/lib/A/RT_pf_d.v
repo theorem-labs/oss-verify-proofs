@@ -1,5 +1,5 @@
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/RT_pf_d.v (a working branch); relocated to libreac/fuzz_disco.asan by g9/tool (reloc.py target disco-A): module paths changed; 0 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan, symbol + offset; table g9/tool/tables/disco-A/RT_pf_d.table). *)
-(* R-1 row R-d (a Theorem Labs lane's R1-FREE-PIECES.md): the conversion %d (Pd) in ASan printf_common's scan, as W0-pcom's per-piece
+(* R-1 row R-d (a Theorem Labs lane's working note, not in this delivery): the conversion %d (Pd) in ASan printf_common's scan, as W0-pcom's per-piece
    pcom arm (RT_pf_sh.v pcom_pcx_arm, a working branch). The consumers take it as
    `forall p, PK p -> pcom_pcx_arm p`: RT_pf_sh.v pcx_K / pcomx_K, RT_pf_shU.v pcom_shzK, FMsnprintfFmI.v fm_snprintf_gxaP.
    %d is printf_common's grammar step pcx_dir (100 :: rest) = Some (false, PP_none, PK_int, rest) (I_pcxgram.v): no flag,

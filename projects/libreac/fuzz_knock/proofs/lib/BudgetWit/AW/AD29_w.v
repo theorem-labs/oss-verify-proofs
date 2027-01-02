@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD29.v, with its module paths changed; AB1v's tfibsegs is A/AWalkFw0.v's; the steps that use AD1y's image bounds unfold YImgTop.IMG_TOP before their arithmetic. *)
-(* Modified by Theorem Labs, 2026-10 (a Theorem Labs lane, rev6b): the free site reads ly_top and top_ok across acall_post's grow-then-le layout clause through lib/Reusable/KnLayoutGle.v's gle_le and AD1v's top_ok_gle; no statement changed. *)
+(* Modified by Theorem Labs, 2026-10 (a Theorem Labs lane): the free site reads ly_top and top_ok across acall_post's grow-then-le layout clause through lib/Reusable/KnLayoutGle.v's gle_le and AD1v's top_ok_gle; no statement changed. *)
 (* Modified by Theorem Labs, 2026-11: made from A/AD29.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Theorem Labs, 2026-11: cut to the declarations the usage path at 16 GiB uses. *)
 From OSSVerify.Proofs.libreac.fuzz_knock.lib.Reusable Require YZ00.

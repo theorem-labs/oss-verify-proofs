@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (adv_effect, R_sys_post and R_reg_sys state the syscall post-state's cleared reservation, None and RNone; set_tid_address's new sys_rob premise via rob_sys_96). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith Lia Bool List.
@@ -9,9 +11,9 @@ From Stdlib Require Import Uint63.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Sem.
-From OSSVerify.Proofs.openssl.bndiv.lib.VCommon Require Import PropExec FastWord FastWordSem ShapeAlg ShapeAlgCfg.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import VCommon.PropExec Common.FastWord Common.FastWordSem VCommon.ShapeAlg VCommon.ShapeAlgCfg.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.BootWitness Require Import BootDefs BootStep.
-From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import ExTrie.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import Common.Ax.ExTrie.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import AxLin AxVal AxBytes AxMem AxZZ AxState AxEntryRel AxSys AxOcc AxFresh AsanWAcc AsanWLazy AxSysNode.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import AxModelRel.
 Import ListNotations.
@@ -25,7 +27,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Definition eff_mem (m : word -> option byte) (eff : SyscallEffect) : word -> option byte :=
   apply_writes (apply_copies m (apply_zeros (apply_unmaps m (eff_unmaps eff)) (eff_zeros eff)) (eff_copies eff)) (eff_writes eff).
 
-(* WAS, and the farm measured it false at AxSysSound.v:30:
+(* WAS, and the build cluster measured it false at AxSysSound.v:30:
      Lemma adv_effect (ms : machine_state) (eff : SyscallEffect) :
        advance_past_svc (apply_effect (latch ms) eff)
        = setx ms (Z_to_bv 5 10) (eff_ret eff) (ms_pc_val ms + Z_to_bv 64 4)%bv
@@ -66,7 +68,7 @@ Notation MRm := (MR segs fs0).
 Notation RR ρ := (R segs amodel (MRm ρ) LIM ρ).
 
 (* [comment removed for export] *)
-(* WAS, and the farm measured the consumer side false at AxSysSound.v:97:
+(* WAS, and the build cluster measured the consumer side false at AxSysSound.v:97:
      Lemma R_sys_post ... -> a_resv B = a_resv A -> ...
        RR ρ B (mkCfg (setx ms (Z_to_bv 5 10) ret (ms_pc_val ms + Z_to_bv 64 4)%bv
                            (ms_resv ms) mem') m').

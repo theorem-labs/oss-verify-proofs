@@ -40,9 +40,9 @@
    - the engine: YC1fPx 7814b594066f (paj_run_to_x_inv, paj_run_to_tok_x_inv), YC1fP 5a3e259a9c67, YCbqG
      c3b5d0111037, YSRrMemnorm 5ffa8525936b (srr_inv_laws_imp), YAkMemnorm 96c72061b4d4.
    - rule 24: proves function check_round_trip (B' X -> J). proof-index cb_at_X_B crt_at_X_B (index built
-     2026-10-30T03:47Z): cb_at_X_B 0 hits on the released branches, the delivery, the 16815 cold/* branches and the
+     2026-10-30T03:47Z): cb_at_X_B 0 hits on the released branches, the delivery, the 16815 working branches and the
      live heads; crt_at_X_B only as the glue's Record declaration (UNRELEASED copies of Crt102Glue.v) and its
-     consumers, no proof of CRT_B_AT_X. The walk's measurement (2026-10-30): no cold/* ref proves it,
+     consumers, no proof of CRT_B_AT_X. The walk's measurement (2026-10-30): no working-branch ref proves it,
      proof-index exit=4, the rule-24 check's verdict CONFIRM. Written new.
 
    THE SEGMENT (offsets from check_round_trip's entry, Crt102Img.v's names; byte-equal to A''s X at +0x304):
@@ -91,7 +91,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.B.Prog Require Crt102KitB.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.Prog Require Crt102Kit.
 (* On the Step-1 contract texts (the re-hiding move): the step relation is
    YA0nH.SRr' SEGS YGcfRehidePost.RZ_cf and the journals are at R := YA0nH.wle' SEGS RZ_cf (Crt102Glue / Kit / KitB);
-   X's run is Kit's crt_run_to_xw_inv at R. Contract note: the internal file WLE-CONTRACT.md. *)
+   X's run is Kit's crt_run_to_xw_inv at R. Contract note: the internal working note, not in this delivery. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YA0nH YGcfRehidePost.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

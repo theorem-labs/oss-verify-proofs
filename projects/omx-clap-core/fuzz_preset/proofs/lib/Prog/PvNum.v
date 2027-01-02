@@ -10,8 +10,16 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require MemNorm FrameAPI.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Spec Require SoftFloat FloatScan.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P Require FmtFp_facts3.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Open Scope Z_scope.
 
+(* from here on: lia without the equations of quotients and remainders *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Lemma pvn_find_ro : forall (segs : list Segment) lo hi a,
   forallb (fun s => seg_writable s || ((lo <=? Z.of_N (seg_base s)) && (Z.of_N (seg_base s) + Z.of_N (seg_size s) <=? hi)))
     segs = true ->
@@ -251,6 +259,8 @@ Proof.
       replace (A + Z.of_nat k + i) with (A + (Z.of_nat k + i)) by lia. apply W3. lia.
 Qed.
 
+(* these equations again: the next lemma needs them *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 Lemma pvn_gotg : forall m v, v mod 8 = 0 -> bytes_at rsegs m (v + 16) (le8 (Z_to_bv 64 0)) ->
   rw_cells rsegs m 144608 [C8 (Z_to_bv 64 346888)] -> v + 24 <= 144608 \/ 144608 + 8 <= v + 16.
 Proof.
@@ -261,6 +271,8 @@ Proof.
   rewrite E in B1. rewrite B1 in B2. vm_compute in B2. discriminate.
 Qed.
 
+(* from here on: lia without the equations of quotients and remainders *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Lemma pvn_first1 : forall (l : list Z) k, (k < length l)%nat ->
   firstn 1 (skipn k (map (Z_to_bv 8) l)) = [Z_to_bv 8 (nth k l 0)].
 Proof. induction l as [|x l IH]; intros [|k] Hk; cbn in *; try lia; [reflexivity|]. apply IH. lia. Qed.
@@ -325,8 +337,14 @@ Definition pvn_hide (P : Prop) : Prop := P.
 
 Ltac pvn_hide_all := repeat match goal with H : ?A \/ ?B |- _ => change (pvn_hide (A \/ B)) in H end.
 
+(* the name in front of a sum *)
+Ltac pvn_base e := lazymatch e with ?x + _ => pvn_base x | _ => e end.
+(* two ranges are apart: by a hidden fact that names both ranges; by lia; by any hidden fact *)
 Ltac dlia :=
-  first [ lia
+  first [ lazymatch goal with |- ?l <= ?r \/ _ => let a := pvn_base l in let b := pvn_base r in
+            match goal with H : pvn_hide ?P |- _ => lazymatch P with context [a] => lazymatch P with context [b] =>
+              let H' := fresh in pose proof H as H'; unfold pvn_hide in H'; lia end end end end
+        | lia
         | match goal with H : pvn_hide _ |- _ => let H' := fresh in pose proof H as H'; unfold pvn_hide in H'; lia end ].
 
 Ltac dsplit := cbn [disjoint_from outside inside]; simpl_sizes; repeat split; dlia.

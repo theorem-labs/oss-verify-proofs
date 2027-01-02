@@ -1,12 +1,22 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   a qualified name of a module of another merged file starts with that file's name; lines that got too long are
+   broken. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState Mem Exec ITree Nodes Decode Image InitMem.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim Monad STree Malloc Stdio Harness Adapter Driver.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec Mem Exec ITree Nodes Decode Image InitMem.
+Import MachineSteps_MStateAndPropExec.PropExec MachineSteps_MStateAndPropExec.MState Mem Exec ITree
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Decode Image InitMem.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Prelim Monad STree Malloc
+  Stdio ProgramModel Driver.
+Import Prelim OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.Monad STree Malloc Stdio
+  ProgramModel.Harness ProgramModel.Adapter Driver.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Export PState.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Export ProgDeps.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -20,11 +30,11 @@ Local Notation MP := (Monad.M PState).
 
 Definition io : IOStyle PState := io_S ps_so set_so_ps.
 
-Definition fuzz_one : list Z -> MP Z := Harness.fuzz_one.
+Definition fuzz_one : list Z -> MP Z := ProgramModel.Harness.fuzz_one.
 Definition run (cfg : Z) (payload : list Z) : MP Z :=
-  Adapter.target_run raw_malloc raw_free fuzz_one (io_emit io) cfg payload.
-Definition alloc_init : Z -> MP unit := Adapter.target_alloc_init.
-Definition alloc_count : MP Z := Adapter.target_alloc_count.
+  ProgramModel.Adapter.target_run raw_malloc raw_free fuzz_one (io_emit io) cfg payload.
+Definition alloc_init : Z -> MP unit := ProgramModel.Adapter.target_alloc_init.
+Definition alloc_count : MP Z := ProgramModel.Adapter.target_alloc_count.
 
 Definition startup : MP unit := _ <- msys NSetTid dec_set_tid ;; mret tt.
 

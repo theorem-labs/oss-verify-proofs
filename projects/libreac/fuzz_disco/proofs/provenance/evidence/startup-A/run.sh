@@ -11,15 +11,15 @@
 #                  startup-set/{af0m,atable,gen_ad1k,gen_ad2,hsform,jtsites,keyset,pins,plantail,wh8}.py (startup-set
 #                    2026-10-30d, sha256 f8201f503394, e88affcf0526, 2a6885e5c27f, 3665ff2a7926, 9747a6731b7e,
 #                    5ff0133afe20, 38b229c6ad08, 4778073f01be, f8aa639d5cc7, fe8327d6bb7e; internal record)
-#                  plan/itabranges.py (indexed as found, not of record: tools/startup-cited/itabranges/563d9c175a38/ at
-#                    registry commit 5fd6732f0003, sha256 563d9c175a38) and the module it imports,
+#                  plan/itabranges.py (indexed as found, not of record: tools/startup-cited/itabranges/563d9c175a38/,
+#                    sha256 563d9c175a38) and the module it imports,
 #                    plan/pautrlen/rvdis.py (startup-set 2026-10-30d, sha256 acc3b31392a5; internal record)
 #                  plan/binmatch_plan.py and the module it imports, plan/imgref.py (copy as found, not of record: the
-#                    tools that produced the AB05 plan body, tools/startup-cited/binmatch_plan/7f058fcb8e4a/ at registry
-#                    commit 5fd6732f0003, sha256 7f058fcb8e4a, 064874159929)
-#                  traces/gen_traces.py (indexed as found, not of record: tools/startup-cited/gen_traces/59966c883510/
-#                    at registry commit 5fd6732f0003, sha256 59966c883510), traces/resolve_code.py (indexed as found,
-#                    not of record: tools/startup-cited/resolve_code/81803218fe79/ at registry commit 5fd6732f0003,
+#                    tools that produced the AB05 plan body, tools/startup-cited/binmatch_plan/7f058fcb8e4a/,
+#                    sha256 7f058fcb8e4a, 064874159929)
+#                  traces/gen_traces.py (indexed as found, not of record: tools/startup-cited/gen_traces/59966c883510/,
+#                    sha256 59966c883510), traces/resolve_code.py (indexed as found,
+#                    not of record: tools/startup-cited/resolve_code/81803218fe79/,
 #                    sha256 81803218fe79), traces/rvelf.py (pg-reloc-portcore e0e94a04094b, sha256 23152d9ca11c;
 #                    internal record)
 #                Every tool above is kept byte-equal at its former path in this directory on the internal records

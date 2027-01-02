@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -116,7 +118,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
     pose proof (wfX A W c kidx hit_CR hit_KB) as X. cbv zeta in X.
     destruct X as (_ & NFC & _ & _ & _ & NCV & NCQ & NCB & _).
     assert (C : p_cached_ (a_cache A) c kidx) by exact hit_KIN.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; intros H; [apply NFC | apply NCV | apply NCQ | apply NCB]; split; assumption.
+    OSSVerify.Common.Lib.AndN.rsplit; intros H; [apply NFC | apply NCV | apply NCQ | apply NCB]; split; assumption.
   Qed.
   Lemma hit_not_live : forall u' li, lm !! u' = Some li -> li_chunk li <> ChP (CP c kidx).
   Proof.
@@ -178,7 +180,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
           assert (NC : ~ In kidx (removelast ks')) by (rewrite KID at 1; apply NL; exact NE).
           assert (V : p_live_ (<[u:=LI (ChP (CP c kidx)) n]> lm) c kidx) by (apply LV; right; split; reflexivity).
           clear - NF NV NQ NB NC V.
-          split; [ptauto|]. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; intros [H1 H2]; ptauto.
+          split; [ptauto|]. OSSVerify.Common.Lib.AndN.rsplit; intros [H1 H2]; ptauto.
         * (* [comment removed for export] *)
           assert (CC : In k (removelast ks') <-> In k ks') by (apply hit_cached_other; exact NK).
           assert (VV : p_live_ (<[u:=LI (ChP (CP c kidx)) n]> lm) c k <-> p_live_ lm c k) by (rewrite LV; split; [intros [H|[_ H]]; [exact H| congruence]| tauto]).
@@ -213,7 +215,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
       assert (ITv : n < 16 -> is_tiny n = 1) by (intros Hn; unfold is_tiny; destruct (Z.ltb_spec n 16); lia).
       assert (ITn : ~ n < 16 -> is_tiny n = 0) by (intros Hn; unfold is_tiny; destruct (Z.ltb_spec n 16); lia).
       unfold wf_budget_. rewrite as_livebytes_insert, as_nlive_insert, tiny_live_insert by exact FR. cbn [li_n].
-      destruct (Z_lt_dec n 16) as [Hn|Hn]; [rewrite (ITv Hn) in *; specialize (TINY Hn)| rewrite (ITn Hn) in *]; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+      destruct (Z_lt_dec n 16) as [Hn|Hn]; [rewrite (ITv Hn) in *; specialize (TINY Hn)| rewrite (ITn Hn) in *]; OSSVerify.Common.Lib.AndN.rsplit; lia.
     - exact wI.
     - exact wE.
     - exact wJ.

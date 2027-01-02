@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require BvWfKernel.
 
@@ -7,8 +8,8 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
 From OSSVerify.jsoncons.fuzz_ubjson_encoder.images Require Import AsanUbsan.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import PropExec CatExec CatSim SeqExec StepTac StoreOk Hoare WalkTac As0StepLib
-     ArtMem ArtRegs ArtAtomics ArtTac.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.PropExec S8.CatExec S8.CatSim S8.SeqExec S8.StepTac S8.StoreOk S8.Hoare S8.WalkTac S8.As0StepLib
+     S8.ArtMem S8.ArtRegs S8.ArtAtomics S8.ArtTac.
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import Eb0_code_r65f44_65f5c Eb0_code_r67bcc_67d3c Eb0_code_r6bbd4_6bc28 Eb0_code_r60dd4_61420 Eb0_code_r80560_806c8 Eb0_code_r66e54_66ef4
   Eb0_code_r8d0d0_8d0e8 Eb0_code_r61f50_61f68 Eb0_code_rcd208_cd224 Eb0_code_r69654_69674 Eb0_code_r68820_68858 Eb0_code_r69818_698c8
   Eb0_code_r6de28_6df9c.

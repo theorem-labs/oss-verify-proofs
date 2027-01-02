@@ -1,11 +1,23 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/zspec/zmodel/ItCovMain.v, SHA-256
+   bc8ab63bff6a38709b990ee45a53b800f927bcc5ca53ad4cfed0a58842a9d026; only the library's path; names of files that are
+   joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
 
 From Stdlib Require Import ZArith List Bool Lia.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Import Prog ZIface InflateState Inftrees ModelRel InftreesCoverage.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Import ItableModel.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Import ItCovBits ItCovPre ItCovMath ItCovStep ItCovLoop.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Prog ZIface
+  InflateState Inftrees ItCovMathAnd3More InflateFastAnd2More.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.Prog ZIface
+  InflateState OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.Inftrees
+  ItCovMathAnd3More.ModelRel InflateFastAnd2More.InftreesCoverage.
+Import ItCovMathAnd3More.ItableModel.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require ItCovBits
+  ItCovStep ItCovLoop.
+Import ItCovBits ItCovMathAnd3More.ItCovPre ItCovMathAnd3More.ItCovMath ItCovStep ItCovLoop.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -90,9 +102,7 @@ Section Main.
 
   Local Notation NFq := (NF ty lens lens_ofs codes root).
   Local Notation LWq := (LW ty lens lens_ofs codes root table).
-  Local Notation UPDq := (UPD ty lens lens_ofs codes root table).
   Local Notation usFq := (usF lens lens_ofs codes root).
-  Local Notation WKq := (WK ty lens lens_ofs codes root table).
 
   Section Complete.
     Hypothesis Hmx : mx <> 0.

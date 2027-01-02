@@ -1,0 +1,348 @@
+(*                      (E16-P,          ): the P twin of        's              (E16, raw deflate) on the dsl plain
+   image: status 42 with wrap 0 skips the header (w0_blkp), and the FINISH test takes any wrap in -1 .. 1 (t1_blkw).
+   The walk kit is        's D6P/Defl6_6p (lines 9..282, verbatim) via                  NEW. *)
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DP Require AddrP.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Lib Require Import AddrEval.
+(* tablify: table AddrEP.v md5                                  *)
+From LinuxProcessSemantics.LinuxProcessSem Require Import
+  BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require Import
+  PropExec CatExec CatSim SeqExec StoreOk Hoare StepTac.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.E1 Require Import
+  SymEx2Expr SymEx2 SymEx2Tac MemRel SymAux DSLayout ZSLayout FillWinMem TreeMem BitsModel BitsModel2
+  RomRead TreesRod FlushBlockModel BitsLib DeflM STower.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.ZlibSpec.zmodel Require Import
+  ZIface DeflateState Trees TreeModel SendModel DeflateLz DeflateBlk Deflate LmatchModel FillWinModel
+  RefFlushPend1 RefDeflateHdr1 RefDeflateHdr2 RefDeflateHdr3 RefDeflateHdr5 RefDeflateTrl1.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DP Require DPImg.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.D6P Require Import Segs6p.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DP.Zd Require Import DS6p.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.D6P Require Import Callee6p.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D6S Require Import CalleeKits6_free.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.D6P Require Import TreesRod6p TreesApi6p DeflBlkApi6p DeflSlow6_1p DeflSlow6_2p DeflSlow6_6p DeflKit6p Defl6Apip Defl6_1p Defl6_6p.
+Import ListNotations.
+Local Open Scope Z_scope.
+(* [comment removed for export] *)
+Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Unset Lia Cache. Unset Nia Cache.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.PropExec.FPState}.
+
+Section Walk.
+Variable ROM : (word -> option byte) -> Prop.
+Variables (mem : word -> option byte) (S : Z) (p : ds_ptrs) (zp : zs_ptrs) (ds : deflate_state) (flush : Z) (ra : word) (sp : Z).
+Local Abbreviation W := (p_window p).
+Local Abbreviation PV := (p_prev p).
+Local Abbreviation HD := (p_head p).
+Local Abbreviation PB := (p_pending_buf p).
+Local Abbreviation strm := (p_strm p).
+Local Abbreviation INP := (zp_in zp).
+Local Abbreviation OUTB := (zp_out zp).
+Local Abbreviation ws := (ds_w_size ds).
+Local Abbreviation hs := (ds_hash_size ds).
+Local Abbreviation lbs := (ds_lit_bufsize ds).
+Local Abbreviation PBL := (ds_lit_bufsize ds * 4).
+Local Abbreviation OLEN0 := (Z.of_nat (length (cs_out_rev (ds_strm ds)))).
+Local Abbreviation AV0 := (cs_avail_out (ds_strm ds)).
+Local Abbreviation SP := (sp - 64).
+Hypothesis HF : DFH ROM mem S p zp ds flush ra sp.
+(* [comment removed for export] *)
+Hypothesis MEMCPY : memcpy_run6p.
+Hypothesis TFBITS : tr_flush_bits_run6p.
+Variable SSAFE : deflate_state -> Z -> Prop.
+Hypothesis SLOW : deflate_slow_run6p ROM SSAFE.
+Let HH : DKH ROM mem S p zp ds flush ra sp DEFL_K6p DEFL_FR6p := dfh_K _ _ _ _ _ _ _ _ _ HF.
+Let HP : DPTRS S p zp := dfh_P _ _ _ _ _ _ _ _ _ HF.
+Local Abbreviation DI := (DeflKit6p.DI ROM mem S p zp ds sp DEFL_K6p DEFL_FR6p).
+Local Abbreviation BRm := (BR DPImg.psegs AddrP.d_static_l_desc AddrP.d_static_d_desc AddrP.d_static_bl_desc (DeflKit6p.Fd S p zp ds sp DEFL_K6p) mem S p PBL).
+Local Abbreviation RZ := (DeflKit6p.RZ ROM mem S p zp ds sp DEFL_K6p DEFL_FR6p).
+Local Abbreviation GD := (OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.D6P.DeflKit6p.GD S p zp ds sp DEFL_K6p DEFL_FR6p).
+Local Abbreviation DI_eqst := (DeflKit6p.DI_eqst ROM mem S p zp ds sp DEFL_K6p DEFL_FR6p).
+Local Abbreviation HREGS := (OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.D6P.Defl6_1p.HREGS S p flush sp).
+Local Abbreviation FRM := (Defl6_1p.FRM sp).
+
+Let HL : ZRH6p DEFL_K6p mem S sp p zp ds := dsh_L _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HWF : DWF ds := dsh_wf _ _ _ _ _ _ _ _ _ _ _ HH.
+
+Local Ltac fr_weak Hfr :=
+  let r := fresh "r" in let Hr := fresh "Hr" in
+  intros r Hr; apply Hfr; eapply reg_in_sub; [| exact Hr]; reflexivity.
+
+Local Ltac hregs_via HRG Hfr := apply (OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.D6P.Defl6_1p.HREGS_via S p flush sp _ _ _ HRG Hfr); reflexivity.
+
+Local Ltac side_closer :=
+  try solve [ assumption
+            | first [ lia
+                    | repeat (rewrite (szwrap_small 32) by lia); repeat (rewrite (szwrap_small 64) by lia);
+                      rewrite ?Z.mod_small by lia; lia ]
+            | match goal with H : getr ?rs ?r = zw _ |- getr ?rs ?r = zw _ =>
+                rewrite H; first [ f_equal; lia
+                                 | lazymatch goal with |- zw ?a = zw ?b =>
+                                     lazymatch isZcst a with true => lazymatch isZcst b with true =>
+                                       apply bv_eq; vm_compute; reflexivity end end end ] end
+            | match goal with H : getr ?rs ?r = ?w |- getr ?rs ?r = ?w => exact H end
+            | symex_read_auto
+            | symex_sok_auto
+            | symex_store_auto
+            | intros; first [apply Z.mod_pos_bound; lia | lia] ].
+
+(* [comment removed for export] *)
+Local Ltac run_gen pins fuel dirs rds vbx pvx :=
+  let R := fresh "R" in let HR := fresh "HR" in let Hfr := fresh "Hfr" in let Hms := fresh "Hms" in
+  let pinsv := eval vm_compute in pins in
+  let vb := eval vm_compute in (dVB ++ vbx) in
+  let rdv := eval vm_compute in rds in
+  let pv := constr:(S :: SP :: flush :: strm :: pvx) in
+  lazymatch goal with |- context [mkst ?regs ?pc ?m s6p_rom] =>
+    symex DPImg.psegs dfC fuel dirs rdv pinsv vb NoRegions pv NoVals F0 F0' (mkst regs pc m s6p_rom) R HR Hfr Hms
+  end;
+  match goal with
+  | _ : regs_ok _ _ _ |- _ => idtac
+  | |- _ => side_closer
+  end.
+Local Ltac run fuel dirs rds vbx pvx := run_gen HPINS fuel dirs rds vbx pvx.
+
+(* [comment removed for export] *)
+Local Ltac open_di HDI :=
+  let HB := fresh "HB" in let HRZ := fresh "HRZ" in let HS3 := fresh "HS3" in
+  pose proof HDI as (HB & HRZ & HS3);
+  let Ews := fresh "Ews" in let Ehs := fresh "Ehs" in let Elbs := fresh "Elbs" in
+  destruct HS3 as (Ews & Ehs & Elbs);
+  let Hsc := fresh "Hsc" in let Har := fresh "Har" in let MS := fresh "MS" in let MP := fresh "MP" in let Hpb := fresh "Hpb" in
+  pose proof (BR_out _ _ _ _ _ _ _ _ _ _ _ HB) as (Hsc & Har & _ & Hpb & _ & MS & MP & _); unfold mapped, ds6p_SIZE, dsl_SIZE in MS, MP;
+  unfold dsl_pendA in Hpb;
+  let Cw := fresh "Cw" in let Cp := fresh "Cp" in let Ch := fresh "Ch" in let Zs := fresh "Zs" in
+  let HRC := fresh "HRC" in let MF := fresh "MF" in let HC := fresh "HC" in
+  pose proof HRZ as (Cw & Cp & Ch & Zs & _ & _ & (HRC & _ & _ & MF & _) & HC); unfold mapped, DEFL_K6p in MF;
+  let Lw := fresh "Lw" in let Lp := fresh "Lp" in let Lh := fresh "Lh" in
+  let Ein := fresh "Ein" in let Eout := fresh "Eout" in let Hao := fresh "Hao" in let Hol := fresh "Hol" in
+  pose proof HC as (Lw & Lp & Lh & Ein & Eout & Hao & Hol); rewrite Lw in Cw; rewrite Lp in Cp; rewrite Lh in Ch;
+  let RF := fresh "RF" in
+  pose proof (OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.D6P.DeflKit6p.region_facts _ _ _ _ _ _ _ _ _ _ _ HH) as RF;
+  let Hsp := fresh "Hsp" in let HS := fresh "HS" in let HW := fresh "HW" in let HPV := fresh "HPV" in let HHD := fresh "HHD" in
+  let HPB := fresh "HPB" in let Hstrm := fresh "Hstrm" in let HOUT := fresh "HOUT" in let HIN := fresh "HIN" in
+  destruct RF as (Hsp & HS & HW & HPV & HHD & HPB & Hstrm & HOUT & HIN); unfold DEFL_K6p in Hsp;
+  let Hfl := fresh "Hfl" in pose proof (dsh_flush _ _ _ _ _ _ _ _ _ _ _ HH) as Hfl;
+  let HGR := fresh "HGR" in pose proof HRZ as (_ & _ & _ & _ & _ & _ & (_ & _ & _ & _ & HGR) & _);
+  let MZm := fresh "MZm" in let MOm := fresh "MOm" in let T := fresh "T" in
+  pose proof (OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.D6P.DeflKit6p.mapped_i _ _ _ _ _ _ _ _ _ _ _ HH 6 ltac:(lia)) as T; unfold ZRF, zsl_SIZE in T; cbn [nth fst snd] in T;
+  pose proof (fun x Hx => HGR x (T x Hx)) as MZm; cbv beta in MZm; clear T;
+  pose proof (OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.D6P.DeflKit6p.mapped_i _ _ _ _ _ _ _ _ _ _ _ HH 7 ltac:(lia)) as T; unfold ZRF in T; cbn [nth fst snd] in T;
+  pose proof (fun x Hx => HGR x (T x Hx)) as MOm; cbv beta in MOm; clear T;
+  let PS := fresh "PS" in let Pstrm := fresh "Pstrm" in let Pin := fresh "Pin" in let Pza := fresh "Pza" in let Pzf := fresh "Pzf" in
+  pose proof (dp_S _ _ _ HP) as PS; pose proof (dp_strm _ _ _ HP) as Pstrm; pose proof (dp_in _ _ _ HP) as Pin;
+  pose proof (dp_za _ _ _ HP) as Pza; pose proof (dp_zf _ _ _ HP) as Pzf;
+  let FRI := fresh "FRI" in pose proof (frame_img _ _ _ _ _ _ _ _ _ HF) as FRI.
+
+Local Ltac apartF i j H :=
+  pose proof (OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.D6P.DeflKit6p.apart_ij _ _ _ _ _ _ _ _ _ _ _ HH i j ltac:(lia) ltac:(lia)) as H;
+  unfold apart, zr_regions in H; cbn [nth fst snd] in H; unfold ds6p_SIZE, zsl_SIZE, DEFL_K6p in H.
+
+Local Ltac open_hregs HRG :=
+  let P8 := fresh "P8" in let P2 := fresh "P2" in let P9 := fresh "P9" in let P20 := fresh "P20" in
+  pose proof HRG as (P8 & P2 & P9 & P20).
+
+Local Ltac mod_norm :=
+  rewrite ?wrap8_mod', ?wrap16_mod', ?wrap32_mod; unfold pb, wb;
+  rewrite ?Z.shiftr_div_pow2 by lia;
+  change (2 ^ 32) with 4294967296; change (2 ^ 16) with 65536; change (2 ^ 8) with 256; change (2 ^ 7) with 128;
+  repeat first [ rewrite mm16_8 | rewrite mm32_16 | rewrite mm32_8 | rewrite mm16_16 | rewrite mm8_8 | rewrite addm16 | rewrite addm8 | rewrite sxaddm16 | rewrite sxaddm8 ].
+Local Ltac mod_leaf := first [ reflexivity | lia | progress f_equal; mod_leaf ].
+Local Ltac mod_side := first [ assumption | symmetry; assumption | mod_norm; mod_leaf ].
+
+(* [comment removed for export] *)
+Local Ltac di_fwd_rec HDI M ks :=
+  lazymatch M with
+  | wbytes ?M1 (zw ?a) ?bs =>
+      lazymatch ks with
+      | ?k :: ?rest =>
+          di_fwd_rec HDI M1 rest;
+          lazymatch goal with
+          | H1 : DeflKit6p.DI _ ?mem ?S ?p ?zp ?ds ?sp _ _ ?m1 M1 ?X |- _ =>
+              let H2 := fresh "HDI" in
+              lazymatch k with
+              | KLastFlush => lazymatch bs with Z_to_le_bytes _ ?v => pose proof (DI_st_last_flush _ _ _ _ _ _ _ _ _ HF m1 M1 X v a H1 ltac:(lia)) as H2 end
+              | KStatus => lazymatch bs with Z_to_le_bytes _ ?v => pose proof (DI_st_status _ _ _ _ _ _ _ _ _ HF m1 M1 X v a H1 ltac:(lia)) as H2 end
+              | KWrap => lazymatch bs with Z_to_le_bytes _ ?v => pose proof (DI_st_wrap _ _ _ _ _ _ _ _ _ HF m1 M1 X v a H1 ltac:(lia)) as H2 end
+              | KPending => lazymatch bs with Z_to_le_bytes _ ?v => pose proof (DI_st_pending ROM mem S p zp ds _ _ sp _ _ HH m1 M1 X v a H1 ltac:(lia)) as H2 end
+              | KPendingOut ?off => lazymatch bs with Z_to_le_bytes _ ?v =>
+                  pose proof (DI_st_pending_out ROM mem S p zp ds _ _ sp _ _ HH m1 M1 X off a v H1 ltac:(lia) ltac:(lia)) as H2 end
+              | KPb ?i ?c' => lazymatch bs with Z_to_le_bytes _ ?c =>
+                  pose proof (DI_st_pb ROM mem S p zp ds _ _ sp _ _ HH m1 M1 X a i c c' H1 ltac:(lia) ltac:(lia) ltac:(mod_side)) as H2 end
+              | KAdler => lazymatch bs with Z_to_le_bytes _ ?v => pose proof (DI_st_adler _ _ _ _ _ _ _ _ _ HF m1 M1 X v a H1 ltac:(lia) ltac:(lia)) as H2 end
+              | KFrame => pose proof (OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.D6P.DeflKit6p.DI_st_frame ROM mem S p zp ds _ _ sp _ _ HH m1 M1 X a bs H1 ltac:(unfold DEFL_K6p; lia)
+                            ltac:(rewrite ?length_Z_to_le_bytes; unfold DEFL_FR6p; lia)) as H2
+              end;
+              clear H1
+          end
+      end
+  | _ => let H := fresh "HDI" in pose proof HDI as H
+  end.
+Local Ltac di_fwd HDI M ks :=
+  let ksr := eval cbv beta iota zeta delta [List.rev List.app] in (List.rev ks) in di_fwd_rec HDI M ksr.
+
+(* [comment removed for export] *)
+Local Ltac di_top HDI M :=
+  lazymatch M with
+  | wbytes ?M1 (zw ?a) ?bs =>
+      di_top HDI M1;
+      lazymatch goal with
+      | H1 : DeflKit6p.DI _ _ _ _ _ _ _ _ _ M1 M1 ?X |- _ =>
+          let H2 := fresh "HDT" in
+          pose proof (DI_st_top _ _ _ _ _ _ _ _ _ _ _ HH M1 X a bs H1 ltac:(unfold DEFL_FR6p; lia) ltac:(rewrite ?length_Z_to_le_bytes; cbn; lia)) as H2;
+          clear H1
+      end
+  | _ => let H := fresh "HDT" in pose proof HDI as H
+  end.
+
+(* [comment removed for export] *)
+Local Ltac reg1 HR Hfr :=
+  first [ fr_weak Hfr
+        | lazymatch goal with |- getr ?R ?r = _ => rewrite (Hfr r eq_refl); assumption end
+        | let A := fresh "A" in
+          lazymatch goal with |- getr ?R ?r = _ => symex_reg HR r as A; rewrite A;
+            first [ assumption
+                  | lazymatch goal with |- ?a = ?a => reflexivity end
+                  | f_equal; lia
+                  | f_equal; repeat (rewrite (szwrap_small 32) by lia); rewrite ?Z.mod_small by lia; lia
+                  | rewrite zw_u; first [assumption | reflexivity]
+                  | lazymatch goal with |- zw ?a = _ => lazymatch isZcst a with true => apply bv_eq; vm_compute; reflexivity end end ] end ].
+
+(* [comment removed for export] *)
+Local Ltac di_fwd_ms HDI Hms ks := lazymatch type of Hms with msteps _ _ (mkst _ _ ?M _) => di_fwd HDI M ks end.
+Local Ltac di_top_ms HDI Hms := lazymatch type of Hms with msteps _ _ (mkst _ _ ?M _) => di_top HDI M end.
+
+Local Ltac ex1 := lazymatch goal with H : msteps _ _ (mkst ?R _ _ _) |- _ => exists R end.
+Local Ltac ex2 := lazymatch goal with H : msteps _ _ (mkst ?R _ ?M _) |- _ => exists R, M end.
+Local Ltac the_DI := lazymatch goal with H : DeflKit6p.DI _ _ _ _ _ _ _ _ _ _ _ _ |- _ => exact H end.
+
+(* [comment removed for export] *)
+Local Ltac sc_cell Hsc lem C := pose proof (lem _ _ _ _ Hsc) as C.
+Local Ltac zs_cell Zs lem C := pose proof (lem DPImg.psegs _ _ _ _ _ Zs) as C.
+
+(* [comment removed for export] *)
+Local Ltac frame_cells :=
+  repeat (first [ apply cell_write_same_at; [lia | lia | cbn; lia]
+                | apply cell_write_other;
+                  [ | lia | cbn; lia | lia
+                  | rewrite ?length_Z_to_le_bytes; cbn [Z.of_nat Pos.of_succ_nat Pos.succ length Pos.add Pos.mul]; lia
+                  | rewrite ?length_Z_to_le_bytes; cbn [Z.of_nat Pos.of_succ_nat Pos.succ length Pos.add Pos.mul]; lia ] ]);
+  try assumption.
+
+(* [comment removed for export] *)
+Local Ltac st_leaf extra := first [ reflexivity | lia | progress extra; st_leaf extra | rewrite (szwrap_small 32) by lia; st_leaf extra | progress f_equal; st_leaf extra ].
+Local Ltac st_peel extra :=
+  lazymatch goal with
+  | |- @eq deflate_state ?a ?a => reflexivity
+  | |- @eq deflate_state (?f _ _) (?f _ _) => apply (f_equal2 f); [st_peel extra | st_leaf extra]
+  end.
+Local Ltac st_close extra := dsred; st_peel extra.
+
+(* [comment removed for export] *)
+Local Ltac regback :=
+  repeat (first
+    [ reflexivity
+    | assumption
+    | symmetry; assumption
+    | lazymatch goal with |- getr ?RA ?r = _ =>
+        first [ match goal with H : forall x : reg, reg_in x _ = false -> getr RA x = getr _ x |- _ => rewrite (H r) by reflexivity end
+              | match goal with H : forall x : reg, reg_in x _ = true -> getr RA x = getr _ x |- _ => rewrite (H r) by reflexivity end
+              | match goal with H : getr RA r = _ |- _ => rewrite H end ]
+      end
+    | lazymatch goal with |- _ = getr ?RB ?r => match goal with H : getr RB r = _ |- _ => rewrite H end end ]).
+(* [comment removed for export] *)
+Local Ltac reg_frame :=
+  let r := fresh "r" in let Hr := fresh "Hr" in let E := fresh "E" in
+  intros r Hr; pose proof (CalleeKits6_free.reg_enum r) as E; unfold CalleeKits6_free.all_regs in E; cbn [In] in E;
+  repeat (destruct E as [<-|E]; [first [discriminate Hr | solve [regback] | solve [unfold getr; cbn; reflexivity]] |]); destruct E.
+
+(* [comment removed for export] *)
+Local Ltac clear_aparts := repeat match goal with H : _ \/ _ |- _ => clear H end.
+
+(* [comment removed for export] *)
+Local Ltac open_min :=
+  let RF := fresh "RF" in
+  pose proof (OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.D6P.DeflKit6p.region_facts _ _ _ _ _ _ _ _ _ _ _ HH) as RF;
+  let Hsp := fresh "Hsp" in let HS := fresh "HS" in let HW := fresh "HW" in let HPV := fresh "HPV" in let HHD := fresh "HHD" in
+  let HPB := fresh "HPB" in let Hstrm := fresh "Hstrm" in let HOUT := fresh "HOUT" in let HIN := fresh "HIN" in
+  destruct RF as (Hsp & HS & HW & HPV & HHD & HPB & Hstrm & HOUT & HIN); unfold DEFL_K6p in Hsp;
+  let Hfl := fresh "Hfl" in pose proof (dsh_flush _ _ _ _ _ _ _ _ _ _ _ HH) as Hfl;
+  let Pstrm := fresh "Pstrm" in pose proof (dp_strm _ _ _ HP) as Pstrm.
+
+
+(* [comment removed for export] *)
+(* [comment removed for export] *)
+(* [comment removed for export] *)
+
+
+Local Abbreviation t1_pc := (Defl6_6p.t1_pc flush).
+Local Abbreviation t1_st := (Defl6_6p.t1_st flush).
+Local Abbreviation DI_st_status := (Defl6_1p.DI_st_status ROM mem S p zp ds flush ra sp HF).
+
+(* ===== status 42 with wrap 0: +0x1b0 (beq status 42) -> +0x1d4 (beqz wrap) -> +0x50c: status := 113 -> +0xd24 ===== *)
+Lemma w0_blkp : forall regs m1 m X,
+  DI m1 m X -> OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.D6P.Defl6w_1p.FXG.Walk.HREGS regs -> getr regs 13 = zw 42 -> ds_wrap X = 0 ->
+  exists R M,
+    msteps DPImg.psegs (mkst regs ((waddr! (AddrP.f_deflate + 0x1a0)) : word) m s6p_rom) (mkst R ((waddr! (AddrP.f_deflate + 0xcc4)) : word) M s6p_rom)
+    /\ DI m1 M (set_status X 113) /\ OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.D6P.Defl6w_1p.FXG.Walk.HREGS R
+    /\ (forall r : reg, reg_in r [12; 13; 14]%bv = false -> getr R r = getr regs r).
+Proof.
+  intros regs m1 m X HDI HRG P13 Hw. open_di HDI. open_hregs HRG.
+  sc_cell Hsc ds6p_wrap C48. rewrite Hw in C48.
+  assert (RD48 : exists bs, rdn DPImg.psegs m (zw (S + 48)) 4 = Some bs /\ bytes_le_to_Z bs = 0)
+    by exact (cell_read_at DPImg.psegs m (S + 48) 4 _ _ C48 eq_refl).
+  run_gen [(8, EVar 32%nat); (2, EVar 33%nat); (9, EVar 35%nat); (22, EVar 34%nat); (13, ELit 42)] 7%nat
+    [true; true] [RVal (ELit 0)] NoBounds (@nil Z).
+  lazymatch type of Hms with msteps _ _ (mkst _ _ (wbytes m (zw ?a) (Z_to_le_bytes 4 ?v)) _) =>
+    pose proof (DI_st_status m1 m X v a HDI ltac:(lia)) as HDI2 end.
+  ex2. split; [exact Hms|]. split; [exact HDI2|]. split; [hregs_via HRG Hfr | fr_weak Hfr].
+Qed.
+
+(* ===== the FINISH test with wrap 0: +0xeac -> +0xfb0 (flush 4: wrap <= 0) or +0xeb4 ===== *)
+Lemma t1_blk0 : forall regs m1 m X,
+  DI m1 m X -> OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.D6P.Defl6w_1p.FXG.Walk.HREGS regs -> getr regs 10 = zw strm -> getr regs 11 = zw flush -> ds_wrap X = 0 ->
+  exists R M,
+    msteps DPImg.psegs (mkst regs ((waddr! (AddrP.f_deflate + 0xe4c)) : word) m s6p_rom) (mkst R (t1_pc X) M s6p_rom)
+    /\ DI m1 M (t1_st X)
+    /\ OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.D6P.Defl6w_1p.FXG.Walk.HREGS R /\ getr R 10 = zw strm
+    /\ (flush = 4 -> 0 < ds_wrap X -> getr R 1 = ((waddr! (AddrP.f_deflate + 0xfcc)) : word))
+    /\ (forall r : reg, reg_in r [1; 11; 12; 13; 14; 15]%bv = false -> getr R r = getr regs r).
+Proof.
+  intros regs m1 m X HDI HRG P10 P11 Hw. open_di HDI. open_hregs HRG.
+  sc_cell Hsc ds6p_wrap C48.
+  unfold Defl6_6p.t1_pc, Defl6_6p.t1_st.
+  destruct (Z.eqb_spec flush 4) as [Ef|Ef]; cbn [negb].
+  - rewrite Hw. cbn [Z.leb Z.compare]. rewrite Hw in C48.
+    assert (RD48 : exists bs, rdn DPImg.psegs m (zw (S + 48)) 4 = Some bs /\ bytes_le_to_Z bs = 0)
+      by exact (cell_read_at DPImg.psegs m (S + 48) 4 _ _ C48 eq_refl).
+    run_gen [(8, EVar 32%nat); (2, EVar 33%nat); (9, EVar 35%nat); (22, EVar 34%nat); (10, EVar 35%nat); (11, EVar 34%nat)] 4%nat
+      [true; true] [RVal (ELit 0)] NoBounds (@nil Z).
+    ex2. split; [exact Hms|]. split; [exact HDI|]. split; [hregs_via HRG Hfr|]. split; [reg1 HR Hfr|].
+    split; [intros _ Hc; exfalso; lia | fr_weak Hfr].
+  - run_gen [(8, EVar 32%nat); (2, EVar 33%nat); (9, EVar 35%nat); (22, EVar 34%nat); (10, EVar 35%nat); (11, EVar 34%nat)] 2%nat
+      [false] NoReads NoBounds (@nil Z).
+    ex2. split; [exact Hms|]. split; [exact HDI|]. split; [hregs_via HRG Hfr|]. split; [reg1 HR Hfr|].
+    split; [intros Hc; exfalso; lia | fr_weak Hfr].
+Qed.
+
+(**        's t1_blk for any wrap in -1 .. 1 (zlib before and after its trailer, and raw) *)
+Lemma t1_blkw : forall regs m1 m X,
+  DI m1 m X -> OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.D6P.Defl6w_1p.FXG.Walk.HREGS regs -> getr regs 10 = zw strm -> getr regs 11 = zw flush ->
+  -1 <= ds_wrap X <= 1 -> 0 <= ds_pending X -> ds_pending X + 4 <= PBL ->
+  0 <= cs_adler (ds_strm X) < 2 ^ 32 ->
+  exists R M,
+    msteps DPImg.psegs (mkst regs ((waddr! (AddrP.f_deflate + 0xe4c)) : word) m s6p_rom) (mkst R (t1_pc X) M s6p_rom)
+    /\ DI m1 M (t1_st X)
+    /\ OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.D6P.Defl6w_1p.FXG.Walk.HREGS R /\ getr R 10 = zw strm
+    /\ (flush = 4 -> 0 < ds_wrap X -> getr R 1 = ((waddr! (AddrP.f_deflate + 0xfcc)) : word))
+    /\ (forall r : reg, reg_in r [1; 11; 12; 13; 14; 15]%bv = false -> getr R r = getr regs r).
+Proof.
+  intros regs m1 m X HDI HRG P10 P11 Hw Hp0 Hp4 Had.
+  destruct (Z.eq_dec (ds_wrap X) 0) as [W0|W0].
+  - exact (t1_blk0 regs m1 m X HDI HRG P10 P11 W0).
+  - exact (Defl6_6p.t1_blk ROM mem S p zp ds flush ra sp HF regs m1 m X HDI HRG P10 P11 ltac:(lia) Hp0 Hp4 Had).
+Qed.
+
+End Walk.
+End FXG.

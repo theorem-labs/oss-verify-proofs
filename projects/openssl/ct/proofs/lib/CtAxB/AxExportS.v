@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.openssl.ct.lib.CtLib Require Import ImageCtA.
 (* [comment removed for export] *)
@@ -12,7 +13,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From OSSVerify.Proofs.openssl.ct.lib.Lib Require Import Mem Cells.
 From OSSVerify.Proofs.openssl.ct.lib.A Require Import Shadow.   (* [comment removed for export] *)
 From OSSVerify.Proofs.openssl.ct.lib.CtB Require Import Layout RT_iface RT_state RT_main_shape.
-From OSSVerify.Proofs.openssl.ct.lib.VCommon Require Import FastWord.
+From OSSVerify.Proofs.openssl.ct.lib Require Import Common.FastWord.
 From OSSVerify.Proofs.openssl.ct.lib.VCommon.Ax Require Import ExBytes AxLazy AxLin AxVal.
 From OSSVerify.Proofs.openssl.ct.lib.VCommon.Ax Require ExLoad.
 From OSSVerify.Proofs.openssl.ct.lib.AxA Require Import AxExportQ.

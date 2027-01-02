@@ -102,7 +102,7 @@ eapply W_gesture_model.pb_gesture_model_x; try eassumption.
 intros. eapply W_gm_scan.pb_gm_scan_x; try eassumption.
 intros. eapply W_gm_found.pb_gm_found_x; eassumption.
 Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the composition at a world relation R; the image-B twin of
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the composition at a world relation R; the image-B twin of
    lib/A/W_gesture_model_g.v's Section wR.  The entry walk is W_gesture_model.pb_gesture_model_xR, the scan loop
    W_gm_scan.pb_gm_scan_xR, the found point W_gm_found.pb_gm_found_xR; the statement is W_contract_xR_g6.gm_spec_g_xR.
    list_push and list_drop are taken at R at the caller's G (LPUSH_G_R, LDROP_RO_R); list_find stays strict (LFIND_G).

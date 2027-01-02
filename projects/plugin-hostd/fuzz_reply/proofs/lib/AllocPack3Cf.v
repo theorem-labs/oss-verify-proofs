@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/YN03.v, with its module paths and module names changed; 426 of its 462 lines of code are new or changed and 500 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/AllocCut.v, with its module paths and module names changed; 305 of its 381 lines of code are new or changed and 386 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the proof of room_cf_pack3_peak puts variables for GALL3 and MAPB before it unfolds the sums around them; LIVE3c_sum added; statements unchanged. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -96,6 +97,10 @@ Proof.
   unfold MAPB. unfold PGSZ in *. lia.
 Qed.
 
+Local Lemma LIVE3c_sum : forall caps mc bytes, LIVE3c caps mc bytes =
+  MAPB (pk3_cm caps mc) + bytes + PGSZ * (NA2 (GALL3 caps mc) + 1) + AREA2 (GALL3 caps mc).
+Proof. intros caps mc bytes. unfold LIVE3c, LIVE2c. rewrite GALL3_eq. reflexivity. Qed.
+
 (* The memory a malloc call may hold at its peak, under the budget. *)
 Lemma room_cf_pack3_peak : forall A b n md, WF A -> res_ok_pack3 A b -> GSF A -> room_cf_pack3 md b n ->
   LIVE_UB A + 3 * PGSZ + area A + Z.max MMAX (page_round (n + IB + UNIT)) <= vm_limit (m_vmmaps md).
@@ -114,7 +119,11 @@ Proof using.
   pose proof (page_round_ge (n + IB + UNIT)) as PR. pose proof (page_round_lt (n + IB + UNIT)) as PR'.
   assert (MX0 : 0 < MMAX) by (unfold MMAX; reflexivity).
   assert (AR : area A <= AREA2 (GALL3 (p3_cap b) (p3_mcap b))) by (unfold area, AREA2; unfold PGSZ in *; lia).
-  unfold LIVE3c, LIVE2c, NONHEAP_CF in Hlim. rewrite <- GALL3_eq in Hlim. unfold RQ2, MG_REQ in C3.
+  (* GALL3 and MAPB stand for long sums over a recursion of depth 48.  As variables they stay closed when the kernel
+     compares a hypothesis with its unfolded form. *)
+  rewrite LIVE3c_sum in Hlim. remember (GALL3 (p3_cap b) (p3_mcap b)) as G eqn:EG.
+  remember (MAPB (pk3_cm (p3_cap b) (p3_mcap b))) as M eqn:EM. clear EG EM.
+  unfold NONHEAP_CF in Hlim. unfold RQ2, MG_REQ in C3.
   unfold LIVE_UB. rewrite Hrt. unfold AREA2, NA2 in *. unfold PGSZ, MMAX, IB, UNIT in *. lia.
 Qed.
 

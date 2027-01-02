@@ -1,15 +1,15 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10-30 (h-decbox-a1-a2, port-reply row G-BLS3-port): image B's ONE LS instance for the
+(* Modified by Theorem Labs, 2026-10-30 (Theorem Labs lanes row G-BLS3-port): image B's ONE LS instance for the
    B cf top's LS rows, the B twin of image A's lib/A/ReplyLSI.v :1-240 (
-   blob 38aab0d51ccf), its header part only (port-reply 06:42Z: this file carries LSI and the four TX texts;
+   blob 38aab0d51ccf), its header part only (a Theorem Labs lane 06:42Z: this file carries LSI and the four TX texts;
    the per-row plugs are the G-BLS lanes'):
-     LSI B OM fr_CAP := fr_LS3cp B CALL_ROOM_B /\ fr_OUT OM /\ fr_ENT B /\ fr_CAP   (port-reply 06:43Z)
+     LSI B OM fr_CAP := fr_LS3cp B CALL_ROOM_B /\ fr_OUT OM /\ fr_ENT B /\ fr_CAP   (a Theorem Labs lane 06:43Z)
    with ReplyB3LS3p.fr_LS3cp, ReplyLSBo.fr_OUT (s5-r1d's B fr_OUT; no second copy), ReplyB3LS3e.fr_ENT, and fr_CAP a
    Section slot (A's ReplyLScap.v has no B twin yet; B's room round adds it).
    - TX_LS_drain_step_t: A's text (ReplyLSI.v:127-158, the tied form of A's ReplyLS3cTopxPost.v plus `0 <= t < OPS_MAX`,
      last), at B's drain names (W_LLVMFuzzerTestOneInput_drain_defs, W_contract) and ReplyB3LS3Arms's dr3_* / ls3_*;
-   - TX_LS_rm_step_t: the B top's LS_rm_step text (ReplyBTop.v:133 at h-hreply-k3) plus `0 <= t < OPS_MAX`,
+   - TX_LS_rm_step_t: the B top's LS_rm_step text (ReplyBTop.v:133 at a Theorem Labs lane) plus `0 <= t < OPS_MAX`,
      last, as A's ReplyLSI.v:160-182 adds it; MT generic (the top instantiates ameter_triv); the remove arm's names
      W_LLVMFuzzerTestOneInput_remove.rm_* as the B top states them (A's tx_rm_*_cost copies are not needed at B);
    - TX_LS_rf_room: ReplyLSBoRf.lx_rf_room_p (s5-r1d's B copy of A's ReplyLS3oRf text) plus `0 <= t <= OPS_MAX`;

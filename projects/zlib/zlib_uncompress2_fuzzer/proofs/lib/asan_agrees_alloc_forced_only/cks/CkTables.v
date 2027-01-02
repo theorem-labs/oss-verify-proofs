@@ -1,6 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/cks/CkTables.v, SHA-256
+   b7124f3712199372d816dee2bc399650b3477f6e3c984876d192ec0c744af1dc; only the target's name and the library's path. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out. *)
 
 From Stdlib Require Import ZArith List.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -180,18 +184,8 @@ Definition crc_braid_table_3 : list Z := [
 Definition crc_braid_table : list (list Z) :=
   [crc_braid_table_0; crc_braid_table_1; crc_braid_table_2; crc_braid_table_3].
 
-Definition x2n_table : list Z := [
-   1073741824; 536870912; 134217728; 8388608; 32768; 3988292384; 2984685714; 2691310871;
-   3982654894; 2295415911; 3619421802; 3963911953; 2390663536; 1680310286; 1296546528; 167662735;
-   2206543119; 808857370; 2069535939; 838779241; 2683044394; 1821240772; 366380877; 1608415822;
-   3134787127; 776888047; 1319870996; 2829349568; 1117427358; 344797226; 3289097936; 3303156796 ]%Z.
-
 Definition AMAGIC : Z := 4223091239536077.
 
 Definition ctab (i : Z) : Z := nth (Z.to_nat i) crc_table 0.
 Definition btab (k i : Z) : Z := nth (Z.to_nat i) (nth (Z.to_nat k) crc_braid_table []) 0.
-Definition x2n (i : Z) : Z := nth (Z.to_nat i) x2n_table 0.
 
-Lemma crc_table_length : length crc_table = 256%nat. Proof. reflexivity. Qed.
-Lemma crc_braid_table_length : map (@length Z) crc_braid_table = [256;256;256;256]%nat. Proof. reflexivity. Qed.
-Lemma x2n_table_length : length x2n_table = 32%nat. Proof. reflexivity. Qed.

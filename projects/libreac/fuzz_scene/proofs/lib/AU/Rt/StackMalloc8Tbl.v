@@ -14,7 +14,7 @@
      scripts          syms-au.py (sha256 181743b87947; internal record) and rvdis-au.py (sha256 0c53dbedd902; internal record)
                       (the asan syms.py / rvdis.py of a Theorem Labs lane with the image path changed; syms-au.py also takes a symbol name)
      disassembly      dis-__asan_stack_malloc_8-asan-ubsan.txt (sha256 5d435d28723f; internal record)
-     table            AU-TWIN.md (sha256 0c6a1a3b6c6c; internal record) (asan value / asan-ubsan value /
+     table            a working note, not in this delivery (sha256 0c6a1a3b6c6c; internal record) (asan value / asan-ubsan value /
                       how measured, for every name in this file)
 
    __asan_stack_malloc_8 and the whole Seg A chain decode INSTRUCTION FOR INSTRUCTION the same as in the asan
@@ -46,7 +46,7 @@
    (`poison_shadow_realizes`, `mem_to_shadow_realizes`), which this file Requires and re-exports, so a segment
    lane needs no second Require for them.
    A relocated file that disagrees with any of these values is a FINDING, not something to patch quietly
-   (REF-12.md, "the 460-byte trap": a Theorem Labs lane's dry run wrote 0x3f5d8 where 0x3f40c was meant).
+   (a working note, not in this delivery, "the 460-byte trap": a Theorem Labs lane's dry run wrote 0x3f5d8 where 0x3f40c was meant).
 
    No symbolic table here (no `tbl_fs`, no `fs_phase`, no `ssX`): the cuts are concrete-state predicates, so the
    symbolic machinery belongs to each segment lane's own file, over AU/YF0r.v's `tbl_icpt` base. The reason for

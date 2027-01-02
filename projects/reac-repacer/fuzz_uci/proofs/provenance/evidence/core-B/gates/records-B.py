@@ -48,7 +48,7 @@ with open(f'{out}/byvalue.txt', 'w') as fh:
 shutil.copy(f'{g}/decval-B.tsv', f'{out}/byvalue-rows.tsv')
 with open(f'{out}/settings-count.txt', 'w') as fh:
     for tag, p in (('this core (370 lib/B files) + lib/Reusable/YA09.v and YA0e.v', 'v10-uciB.out'),
-                   ("fuzz_grant's released counterparts of the 370 (recipes 4f87de75d67)", 'v10-grantB-counterparts.out')):
+                   ("fuzz_grant's released counterparts of the 370 (recipes internal)", 'v10-grantB-counterparts.out')):
         fh.write(f'# {tag}\n' + '\n'.join(keep(f'{g}/{p}', lambda l: l.startswith(('SUMMARY', 'TOOL')))) + '\n')
 for f in sorted(os.listdir(out)):
     t = open(f'{out}/{f}').read()

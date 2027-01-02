@@ -1,11 +1,30 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AsanW/ATsafeEv.v, SHA-256
+   66d92036174a90d30fbfaf399373d5670d5c0e77d58b80835b955de7efb3e04c; loads name the new library's files; tactic settings
+   that came from other files are Local lines; names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
 From Stdlib Require Import ZArith NArith List Bool Lia.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase State.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree AsanCtrl AsanCtrlProps AsanEmbed AsanInv AsanTotal AsanFree.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require AsanCtrl_data.
+Import AsanCtrl_data.AsanCtrl.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require STree AsanCtrl
+  AsanCtrlProps AsanEmbed AsanInvAnd3More AsanTotal AsanFree.
+Import STree OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.AsanCtrl
+  AsanCtrlProps AsanEmbed AsanInvAnd3More.AsanInv AsanTotal AsanFree.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require
+  STRW_memsetAndRunDraw.
+Import STRW_memsetAndRunDraw.RunDraw.
+(* the settings that this file had from the files that it loads *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require LiaTuning ZifyLit.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac PreOmega.Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
+Local Ltac Lia.lia ::= LiaTuning.lia_tuned.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -21,9 +40,6 @@ Definition inAP (a n : Z) : Prop :=
 
 Definition covG (G : list (Z * Z)) (a n : Z) : Prop :=
   exists g, In g G /\ 0 <= fst g /\ shad (fst g) <= a /\ a + n <= shad (fst g + snd g).
-
-Lemma covG_mono : forall G G' a n, covG G a n -> incl G G' -> covG G' a n.
-Proof. intros G G' a n (g & Hin & H) HI. exists g. split; [apply HI; exact Hin| exact H]. Qed.
 
 Fixpoint evq {R} (RP : list (Z * Z) -> R -> Prop) (ga : list Z) (G : list (Z * Z)) (b : Z) (t : AM R) {struct t} : Prop :=
   match t with
@@ -44,24 +60,6 @@ Fixpoint evq {R} (RP : list (Z * Z) -> R -> Prop) (ga : list Z) (G : list (Z * Z
     | _ => False
     end
   end.
-
-Lemma evq_mono : forall {R} (RP RP' : list (Z * Z) -> R -> Prop) (t : AM R) ga G G' b b',
-  evq RP ga G b t -> incl G G' -> b <= b' ->
-  (forall G1 G1' r, incl G1 G1' -> RP G1 r -> RP' G1' r) ->
-  evq RP' ga G' b' t.
-Proof.
-  intros R RP RP' t. induction t as [r|e k IH]; intros ga G G' b b' H HI Hb HRP; cbn in H |- *.
-  - eapply HRP; [exact HI| exact H].
-  - destruct e as [t0|b0|a len prot flags|a len|a l p|w]; try exact H; try exact I.
-    + destruct H as (Hp & Hl & Hm & H). split; [exact Hp|]. split; [exact Hl|]. split; [exact Hm|].
-      destruct H as [(Hf & Ha & H)|[(Hf & Hin & Hlb & H)|(Hf & Hc & H)]].
-      * left. split; [exact Hf|]. split; [exact Ha|]. destruct ga as [|l0 ga']; [exact H|].
-        destruct H as (El & Hlb & H). split; [exact El|]. split; [lia|]. intros z. eapply IH; [exact (H z)| | destruct (is_err z); lia| exact HRP].
-        intros g [<-|Hg]; [left; reflexivity| right; apply HI; exact Hg].
-      * right; left. split; [exact Hf|]. split; [exact Hin|]. split; [lia|]. intros z. eapply IH; [exact (H z)| exact HI| destruct (is_err z); lia| exact HRP].
-      * right; right. split; [exact Hf|]. split; [eapply covG_mono; eauto|]. intros z. eapply IH; [exact (H z)| exact HI| lia| exact HRP].
-    + intros z. eapply IH; [exact (H z)| exact HI| exact Hb| exact HRP].
-Qed.
 
 Lemma evq_mono_b : forall {R} (RP : list (Z * Z) -> R -> Prop) (t : AM R) ga G b b',
   evq RP ga G b t -> b <= b' -> evq RP ga G b' t.
@@ -121,20 +119,6 @@ Lemma LW_set_nsec : forall v st, LW st -> LW (set_nsec v st). Proof. intros v st
 Lemma LW_set_live : forall v st, LW st -> LW (set_live v st). Proof. intros v st H. exact H. Qed.
 Lemma LW_set_next : forall v st, LW st -> LW (set_next v st). Proof. intros v st H. exact H. Qed.
 Lemma LW_set_qloc : forall l b st, LW st -> LW (set_qloc l b st). Proof. intros l b st H. exact H. Qed.
-Lemma LW_set_qglob : forall l b st, LW st -> LW (set_qglob l b st). Proof. intros l b st H. exact H. Qed.
-
-
-
-Lemma all_chunks_same_but : forall c st st', same_but c st st' -> all_chunks [] [] st' = all_chunks [] [] st.
-Proof.
-  intros c st st' (_&_&_&_&_&HL&_&HQ1&_&HQ2&_&_). unfold all_chunks, live_chunks, qbatches. rewrite HL, HQ1, HQ2. reflexivity.
-Qed.
-Lemma LW_same_but : forall c st st', same_but c st st' -> LW st -> cls_lw (get_cls st' c) -> LW st'.
-Proof.
-  intros c st st' (E1&E2&E3&_&_&_&_&_&_&_&_&HG) (S1 & S2 & N0 & N1 & HC) Hc'. unfold LW. rewrite E1, E2, E3.
-  split; [exact S1|]. split; [exact S2|]. split; [exact N0|]. split; [exact N1|].
-  intros c' Hr. destruct (Z.eq_dec c' c) as [->|NE]; [exact Hc'|]. rewrite HG by exact NE. apply HC. exact Hr.
-Qed.
 
 Lemma mod_sub_mult : forall x y m, 0 < m -> x mod m = 0 -> y mod m = 0 -> (x - y) mod m = 0.
 Proof.
@@ -385,8 +369,6 @@ Definition QOK (G : list (Z * Z)) (st : astate) : Prop := Forall (chunk_ok G) (a
 
 Lemma QOK_frq : forall G st st', frq st st' -> QOK G st -> QOK G st'.
 Proof. intros G st st' HF H. unfold QOK. rewrite (all_chunks_frq st st' HF). exact H. Qed.
-Lemma QOK_mono : forall G G' st, QOK G st -> incl G G' -> QOK G' st.
-Proof. intros. eapply Forall_chunk_ok_mono; eauto. Qed.
 Lemma QOK_parts : forall G st, QOK G st <-> Forall (chunk_ok G) (live_chunks st) /\ Forall (chunk_ok G) (qchunks (a_qloc st)) /\ Forall (chunk_ok G) (qchunks (a_qglob st)).
 Proof.
   intros G st. unfold QOK, all_chunks, qbatches. cbn [app]. rewrite qchunks_app, !Forall_app. tauto.
@@ -459,31 +441,5 @@ Proof.
   - apply evq_aundef.
 Qed.
 
-Lemma evq_afree_none : forall G st, LW st -> QOK G st -> evq RPst [] G (OPB + 0) (afree st None).
-Proof. intros G st HL HQ. cbn. split; assumption. Qed.
-
-Lemma evq_aannotate : forall G st p cap old new ch,
-  LW st -> QOK G st -> (a_live st) !! p = Some ch -> cap <= chunk_size ch ->
-  evq RPst [] G (OPB + 0) (aannotate st p cap old new).
-Proof.
-  intros G st p cap old new ch HL HQ Hl Hcap. pose proof (proj1 (QOK_parts G st) HQ) as (Q1 & Q2 & Q3). unfold aannotate. rewrite Hl.
-  assert (RET : evq RPst [] G (OPB + 0) (aret st)) by (cbn; split; assumption).
-  destruct (negb _) eqn:E1; [apply evq_aundef|].
-  apply Bool.negb_false_iff in E1. repeat (apply andb_prop in E1 as [E1 ?]).
-  apply Z.leb_le in E1. apply Z.leb_le in H1. apply Z.leb_le in H0. apply Z.leb_le in H.
-  destruct (2 ^ 40 <? cap); [apply evq_aundef|].
-  destruct (old =? new); [exact RET|].
-  destruct (negb (Z.land cap 7 =? 0) && _); [apply evq_aundef|].
-  destruct (old <? new) eqn:E2; [|exact RET]. apply Z.ltb_lt in E2.
-  assert (Hch : chunk_ok G ch).
-  { pose proof (live_chunks_delete st p ch Hl) as HPl. pose proof (Permutation_Forall HPl Q1) as X. apply Forall_cons_iff in X as [X _]. exact X. }
-  destruct ch as [c n|mb ms n]; [exact RET|]. cbv zeta. cbn in Hcap.
-  destruct (rdn old 8 <? rdn new 8) eqn:E3; [|exact RET]. apply Z.ltb_lt in E3.
-  cbn in Hch. destruct Hch as (Hin & Hmb & Hn & Hms).
-  pose proof (rdn_le new 8 ltac:(lia)). pose proof (rdn_le old 8 ltac:(lia)).
-  assert (0 <= rdn old 8) by (unfold rdn; apply Z.mul_nonneg_nonneg; [apply Z.div_pos; lia| lia]).
-  pose proof (rz_log_range n). assert (0 <= rz_size n) by (unfold rz_size; rewrite Z.shiftl_mul_pow2 by lia; lia).
-  apply (evq_poison0 RPst [] G _ _ _ _ (mb, ms)); auto; cbn [fst snd chunk_user_beg]; unfold PG in *; lia.
-Qed.
 End Ev.
 End CANSEC1.

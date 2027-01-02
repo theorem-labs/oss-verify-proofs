@@ -29,7 +29,7 @@
                            already in A/AE2y.v icpt_rodata (0xa3e88 + 8), and MemToShadow (0x54e1c, 79 words; the
                            `jal -0x194` at PO_ENTRY + 0x58) and the shadow-layout cells (flags' GOT slot 0xa2008, the
                            shadow offset 0xaaeb8, kHighMemEnd / kMidMem* 0xabba0..) are already in A/AE34.v
-                           icpt_ranges / A/AE2y.v icpt_rodata (h-rw-pre-4's A -> A' relocation).
+                           icpt_ranges / A/AE2y.v icpt_rodata (a Theorem Labs lane's A -> A' relocation).
    P_LDA / P_LDB / P_RET and U_LDA / U_LDB / U_RET are PO_ENTRY / UP_ENTRY plus the donor's offsets
    (0x60, 0x78, 0x120 and 0x60, 0x74, 0xc4), which the vm_compute'd runs below check.
    No proof text is taken from any image: this file only runs the engine. *)

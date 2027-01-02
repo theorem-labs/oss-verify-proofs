@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 
 (* [comment removed for export] *)
@@ -19,7 +21,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 Import ListNotations.
 Open Scope Z_scope.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Spec.Prelim OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Spec.SoftFloat OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Spec.FmtFp OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Spec.FloatScanProps.
+Import OSSVerify.Common.CJ.Spec.Prelim OSSVerify.Common.CJ.Spec.SoftFloat OSSVerify.Common.CJ.Spec.FmtFp OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Spec.FloatScanProps.
 Open Scope Z_scope.
 Local Opaque zrepeat.
 Local Opaque f128_mul f128_add f128_sub f128_div f128_of_d f128_to_d f128_le f128_ge f128_of_u32 f128_of_i32.
@@ -465,7 +467,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 Import ListNotations.
 Open Scope Z_scope.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Spec.Prelim OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Spec.SoftFloat OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Spec.FmtFp OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Spec.FloatScanProps FmtFpProps OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Spec.SoftFloatProps OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Spec.FmtFpDig.
+Import OSSVerify.Common.CJ.Spec.Prelim OSSVerify.Common.CJ.Spec.SoftFloat OSSVerify.Common.CJ.Spec.FmtFp OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Spec.FloatScanProps FmtFpProps OSSVerify.Common.CJ.Spec.SoftFloatProps OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Spec.FmtFpDig.
 Open Scope Z_scope.
 Local Opaque zrepeat.
 Local Opaque f128_mul f128_add f128_sub f128_div f128_of_d f128_to_d f128_le f128_ge f128_of_u32 f128_of_i32.
@@ -923,7 +925,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 Import ListNotations.
 Open Scope Z_scope.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Spec.Prelim OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Spec.SoftFloat OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Spec.FmtFp OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Spec.FloatScanProps FmtFpProps FmtFpRun.
+Import OSSVerify.Common.CJ.Spec.Prelim OSSVerify.Common.CJ.Spec.SoftFloat OSSVerify.Common.CJ.Spec.FmtFp OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Spec.FloatScanProps FmtFpProps FmtFpRun.
 Open Scope Z_scope.
 Local Opaque zrepeat.
 Local Opaque f128_mul f128_add f128_sub f128_div f128_of_d f128_to_d f128_le f128_ge f128_of_u32 f128_of_i32.
@@ -1760,7 +1762,7 @@ Import FmtFpProps.
 Import FmtFpRun.
 Import FmtFpTail.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P Require FmtFp_splitR.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.FmtFp_splitR.FmtFp_split.
+Import OSSVerify.Common.CJ.P.FmtFp_splitR.FmtFp_split.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P Require Import FmtFp_facts3.
 Open Scope Z_scope.
 Local Opaque zrepeat.

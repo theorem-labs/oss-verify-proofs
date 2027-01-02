@@ -1,14 +1,15 @@
 (* reac-pw/fuzz_segconf, image B (fuzz_segconf.asan-ubsan, pin sha256 c3796c0b38f3..., twin 80e82127e8ca...): the one
    image-B instantiation of the parameters of segconf's ASan-level function contracts (lib/B/Prog/<F>_c.v). The twin
-   of the image-A owner's file lib/A/Prog/SegInstA.v (image A's close): every
-   Definition and Lemma name is SegInstA's, the `A` in names like A_<F>_A, RLO_A, longlA and seg_litA_fz included, so
-   that a walk moves from image A to image B by its Require lines only (the image-B owner's decision, 2026-10-30 17:20Z).
+   of the image-A owner's file lib/A/Prog/SegInstA.v (image A's close): it keeps that file's names
+   but gotwA_holds_guardA, the `A` in names like A_<F>_A, RLO_A, longlA and seg_litA_fz included (the image-B owner's
+   decision, 2026-10-30 17:20Z), and adds the strip / fold names below; SegInstA at main has no le_val and 12 names
+   this file lacks, among them nonul_ok, img_mod40 and img_roles, which lib/B/Prog/SegHimgB.v states for image B.
    Every value is image B's, measured on B's pin / twin and tied by its check lemma to B's listing (lib/B/Prog
-   SegAddr, SegList), to B's image bytes (images/AsanUbsan.v) or to B's SegRo; none is carried from image A.
+   SegAddr, SegList), to B's image bytes (images/AsanUbsan.v) or to B's SegRtPC / RtAPI; none is carried from image A.
    Image B only: strip and fold (UBSan outlines them; image A inlines them into m_file), so A_strip_A / A_fold_A
    (+ _AF) and STK_strip / STK_fold; their contracts are the image-B m_file owner's lib/B/Prog/{strip,fold}_c.v.
    proves no function (kind: instantiation: definitions, and lemmas closed by computation that tie each value to
-   the listing (SegAddr, SegList), to the image's bytes (images/AsanUbsan.v) or to SegRo's recorded bytes).
+   the listing (SegAddr, SegList), to the image's bytes (images/AsanUbsan.v) or to the entries SegRtPC and RtAPI name).
    Owner after hand-over: the image-B owner; written by the image-B G1 walk owner (the instantiation lane).
 
    WHERE EACH VALUE COMES FROM (no number is restated that another file states; every measurement is on
@@ -34,12 +35,12 @@
      image's 8 bytes are LTOI_MOD40), emptyA 0x5dee20 (twin .symtab oft_aligned_copy.empty, 32 bytes: the driver's
      object for an empty payload), memchr_loA / memchr_hiA 0x10350 / 0x10370 (musl's word-loop constants;
      memchr_code reads the loads in musl memchr, memchr_win_img the two words, memchr_win_rom the segment).
-   - STK_<F> for all 36: each B function's frame measured from its neutral excerpt (neutral_dis.py on B's listing,
-     the instantiation lane's excerpts inst/dis/, scan inst/stk_scan.py -> inst/stk_scan.txt), written as F's
-     frame plus the deepest window below it, so that a callee's window enters its caller's by name; STK_values
-     gives the numbers.
+   - STK_<F> for all 36: for the 35 other than LLVMFuzzerTestOneInput's (the interface's 32768, not a measurement),
+     each B function's frame measured from its neutral excerpt (neutral_dis.py on B's listing, the instantiation
+     lane's excerpts inst/dis/, scan inst/stk_scan.py -> inst/stk_scan.txt), written as F's frame plus the deepest
+     window below it, so that a callee's window enters its caller's by name; STK_values gives the numbers.
    - THE LITERALS: two maps. 18 texts are in the image twice, one global per translation unit (B's asan_globals,
-     the image-A owner's evidence asan_globals.asan-ubsan.tsv, module column): "%s"
+     as lib/B/Rt/RtDtorTbl.v x2_globals lists them, module field g_module): "%s"
      0x21080 / 0x21340, "reac-pw.conf" 0x210a0 / 0x21360, "%s:%d: " 0x210c0 / 0x21aa0, "%s: " 0x210e0 / 0x21ac0,
      and segment, role, auto, master, slave, tap, box, model, ignore, yes, true, no, false, knock at
      0x21100..0x212e0 (fuzz_segconf.c) and 0x214a0..0x21be0 (reac_segconf.c). Every literal address of image B is
@@ -365,12 +366,12 @@ Proof. vm_compute. repeat split; reflexivity. Qed.
    ESTACK (RtStack.v:77-92), __asan_set_shadow_<v> ESTACK (RtShadow.v:27-38), __asan_memcpy / __asan_memset
    ESTACK (kit YG0d.v aintrin_realizes, its ecall_pre), memchr ESTACK, the snprintf and vsnprintf wrappers
    3 * ESTACK in refuse's and reac_segconf_parse_file's form (fuzz_command's callers' convention, answer_c.v:56-59
-   and check_reply_c.v:83-89; RtFormat.v:31) and 2 * ESTACK in m_refuse's and m_file's form (row 4's
+   and check_reply_c.v:92-98 of its lib/A/Prog; RtFormat.v:31) and 2 * ESTACK in m_refuse's and m_file's form (row 4's
    asnprintf_realizes window). The NEW rows' windows are image B's lib/B/Rt/RtSeg.v (the image-B wrapper owner):
-   strchr 2 * ESTACK (row 6, :72-88), strncasecmp 2 * ESTACK (row 7, :93-111), strstr 2 * ESTACK (row 8,
-   :114-137), isalnum ESTACK (row 9, :142-150), strcasecmp 2 * ESTACK (row 10, :153-171), strrchr 2 * ESTACK
-   (row 11, :174-189), strncpy 2 * ESTACK (row 12, :194-221), strtol with a NULL end pointer 3 * ESTACK (row 3,
-   :225-246). *)
+   strchr 2 * ESTACK (row 6, :83-102), strncasecmp 2 * ESTACK (row 7, :104-123), strstr 2 * ESTACK (row 8,
+   :125-151), isalnum ESTACK (row 9, :153-162), strcasecmp 2 * ESTACK (row 10, :164-183), strrchr 2 * ESTACK
+   (row 11, :185-203), strncpy 2 * ESTACK (row 12, :205-234), strtol with a NULL end pointer 3 * ESTACK (row 3,
+   :236-259). *)
 (* trim (0x89640): frame 32 (0x89640 `addi sp,sp,-32`, released at 0x89768), no realignment; one call, the
    strlen wrapper (jal 0x896c8, ESTACK); the other three jal targets are error arms. *)
 Definition STK_trim : Z := 32 + YG0d.ESTACK.

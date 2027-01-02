@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (a node's new sys_rob premise for the openat nodes, via RomWrite.openat_rob, and for the read-dir node; the new TASK_SIZE bound on the path buffer, `Hbuf`, for the C-string read lemmas; imports RomBase and RomWrite). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -172,7 +173,7 @@ Section Openat.
      is 2 ^ 47, so no existing `<= 2 ^ 64` bound implies it, and the bound is in no
      hypothesis here -- measured as "No such assumption" at :191 chars 28-38, the
      `assumption` of `apply read_cstr_of_rdn; assumption`
-     (measured on the farm).  One section hypothesis serves both sites: it is
+     (measured on the build cluster).  One section hypothesis serves both sites: it is
      stated at 4096 (path_max) rather than per-path so that the toolong lemma, whose
      read is exactly 4096 bytes, takes it unchanged. *)
   Hypothesis Hbuf : (bv_unsigned (getr regs 11) + 4096 <= TASK_SIZE)%Z.

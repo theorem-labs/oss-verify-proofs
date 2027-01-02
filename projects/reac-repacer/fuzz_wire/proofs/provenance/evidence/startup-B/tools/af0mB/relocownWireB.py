@@ -7,7 +7,7 @@ relocownB.py -- derive libreac/fuzz_decode IMAGE B's Tfib_owned_static from deco
 exactly as fuzz_decode's image-A lane did, with the
 DONOR = cgif (image B's donor, fuzz_decode's B core status), not grant.
 
-The base (commit ca2cdd36b2e lib/B/YF0m.v) carries cgif's Tfib_owned_static VERBATIM (unrelocated: cgif .data
+The base (lib/B/YF0m.v) carries cgif's Tfib_owned_static VERBATIM (unrelocated: cgif .data
 0x9ff18 vs decode .data 0x9aff8). Every donor row is mapped by a KEY and kept under decode's own key:
   asan_globals descriptor array / per-global redzone -> class c (af0m.py regenerates it)
   .got / .data.rel.ro entry  -> by_pointer: the POINTER TARGET's name; decode's slot holding decode's &target
@@ -29,7 +29,7 @@ CG_SYMS  = os.path.join(HERE, 'cgif.syms.v4.json')
 BASE     = os.path.join(HERE, 'base.YF0m.v')
 DONOR    = os.path.join(HERE, 'cgif.YF0m.v')
 
-sys.path.insert(0, os.environ['FT'])   # af0m 238598b380f1 (the start-up set of record, dbb5a97ad14)
+sys.path.insert(0, os.environ['FT'])   # af0m 238598b380f1 (the start-up set of record)
 from af0m import jt_twin  # noqa: E402
 
 

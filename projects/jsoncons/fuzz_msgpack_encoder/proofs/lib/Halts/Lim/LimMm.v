@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by gabelogan195, 2026-11: copied from projects/openssl/bndiv/proofs/lib/Lib/LimMm.v at commit f92feaf8b7, whole, with the module path OSSVerify.Proofs.openssl.bndiv.lib.Lib changed to OSSVerify.Proofs.jsoncons.fuzz_msgpack_encoder.lib.Halts.Lim and nothing else. *)
-(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the leaves (at_leaf) cover the MAP_FIXED overflow arm (blind_mmap_fixed_overflow), munmap_at covers munmap's partial cut and the injected ENOMEM of its exact arm, brk's budget charges brk_grow_bytes (brk_budget_ok_setL), and mprotect_at's vDSO and vvar gate reads the kernel build and vdso_top, which setL keeps, with comments on the MAP_FIXED overflow leaf and on the munmap and mprotect changes. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 by taking every line below these licence lines from projects/skcms/iccprofile_info/proofs/lib/Halts/Lim/LimMm.v as the model update ports it, with its module path changed: the leaves (at_leaf) cover the MAP_FIXED overflow arm (blind_mmap_fixed_overflow), munmap_at covers munmap's partial cut and the injected ENOMEM of its exact arm, brk's budget charges brk_grow_bytes (brk_budget_ok_setL), and mprotect_at's vDSO and vvar gate reads the kernel build and vdso_top, which setL keeps, with comments on the MAP_FIXED overflow leaf and on the munmap and mprotect changes. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase Fs State Monad Specs.

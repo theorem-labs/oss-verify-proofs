@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/boost-beast/http_request/lib/As/AllocWalkKit.v, with its module paths and module names changed; 353 of its 387 lines of code are new or changed and 128 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Callees of the frame-allocation helper __asan_stack_malloc_{0,1,3} of fuzz_state.asan: the 4-byte jump
    0x429b8 to the __tls_get_addr wrapper (0x472d8) and what it calls (TryAsanInitFromRtl 0x5a038, musl
    __tls_get_addr 0x98800, GetCurrentThread 0x5c838 with AsanTSDGet 0x55384 and pthread_getspecific 0x998b4,
@@ -10,10 +11,10 @@
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Fpu Sem.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL Require Import Tac Image ZBridge Arr SysStep.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.AK Require Import StepFast StoreFast.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Tk.UL.Tac B.Tk.UL.Image B.Tk.UL.ZBridge B.Tk.UL.Arr B.Tk.UL.SysStep.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Tk.AK.StepFast B.Tk.AK.StoreFast.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.AK Require Import LiaFix.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Tk.AK.LiaFix.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac lia ::= lia_ul.
 Import ListNotations.

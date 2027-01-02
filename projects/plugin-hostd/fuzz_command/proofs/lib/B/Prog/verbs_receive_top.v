@@ -8,10 +8,11 @@
    CmdRecImg / CmdRecBase over HB and IMG.
 
    The hypotheses are verbs_receive_c.v's (the 32 callee contracts and the runtime entries, with their names and
-   types, at every FP state) and the walk's record facts of RULING-STMT.md §1 that the segments use (HB, IMG, TL,
+   types, at every FP state) and the walk's record facts of a working note, not in this delivery, §1 that the segments use (HB, IMG, TL,
    TLF, ML, MTL, MTFL, VOBJS, SIGP). Unlike the A twin, B carries no statement gap: A named NEED_chain_exact
    (chain_words' text block) and NEED_psw_xm (pin_set_words' meter per event), and B's chain_words_c.v:158-160 and
    pin_set_words_c.v:107-108 already state both. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -25,8 +26,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtString RtNumber RtAlloc04 RtShadow.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable CmdSyms CmdList CmdPa CmdObj CmdRo CmdBase CmdRep.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require B.Rt.RtString B.Rt.RtNumber B.Rt.RtAlloc04 A.Rt.RtShadow.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdObj B.Prog.CmdRo A.Prog.CmdBase B.Prog.CmdRep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdPaLib PaLibF CmdRecBase.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require CmdRecCells.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
@@ -107,7 +108,7 @@ Hypothesis AATOI : forall fx0 : YK11.FPState, @RtNumber.aatoi_realizes fx0 rc SE
 Hypothesis ASTRDUP : forall fx0 : YK11.FPState, @RtAlloc04.astrdup04_rule fx0 rc SK SEGS B MT (SIGMA CS___interceptor_trampoline_strdup) PC_STRDUP_RA0.
 Hypothesis ASTRNDUP : forall fx0 : YK11.FPState, @RtAlloc04.astrndup04_rule fx0 rc SK SEGS B MT (SIGMA CS___interceptor_trampoline_strndup) PC_STRNDUP_RA0.
 Hypothesis AFREE : forall fx0 : YK11.FPState, @afree04_rule fx0 rc SK SEGS B MT.
-(* the record facts the segments use (RULING-STMT.md §1) *)
+(* the record facts the segments use (a working note, not in this delivery, §1) *)
 Hypothesis HB : CmdBSyms B.
 Hypothesis IMG : cmd_img_facts SEGS B.
 Hypothesis TL : PALib B.

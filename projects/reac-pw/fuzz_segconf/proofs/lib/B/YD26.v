@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_command/lib/A/AD26.v (donor image sha256 c0661b96b5bd), with its module paths changed, names CmdBSyms -> SegBSyms and its addresses moved to reac-pw/fuzz_segconf's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/AD26.v, derived mechanically (derive_y.py b7b132fb12a7; every changed numeral checked against alreloc.py a5c53bb2bed4 and against image B), with its module paths changed (lib/A to lib/B) and its addresses moved to reac-pw/fuzz_segconf's ASan+UBSan build. The comments are the A file's. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the channel-reader conjunct of fdchan; the auxv layout over the CONFIG_RSEQ flag; the launch's ProcInput). *)
+(* Modified by Theorem Labs, 2026-12: 5 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -73,11 +74,11 @@ Hypothesis Hargv : in_argv inp = [a0; p].
    [entry_stack_fits] is DROPPED rather than kept: [entry_launch_ok_va] implies it
    ([entry_launch_ok_va_fits], 75d69e00 Run.v:3718-3722).  MEASURED for this file: the old
    [Hfit] was consumed at exactly one site, the [rd0_dir_tfa] call in [tfib_dir_arm_at],
-   and only to feed that Prop's old [entry_stack_fits] premise, which YD1v.v:279-294 drops.
-   Firing control for that zero: the same query fires twice in YD2i.v (:264, :754), genuine
+   and only to feed that Prop's old [entry_stack_fits] premise, which YD1v.v:280-295 drops.
+   Firing control for that zero: the same query fires twice in YD2i.v (:265, :755), genuine
    direct consumptions, in a section that is not this one.
    [Hva] is now [valid_argv (in_argv inp)] rather than [valid_argv [a0; p]], matching both
-   YP08's own section hypothesis (YP08.v:486) and YD1v's Props, so [eassumption] discharges
+   YP08's own section hypothesis (YP08.v:494) and YD1v's Props, so [eassumption] discharges
    the YP08 section lemmas below; [Hargv] converts whenever the [[a0; p]] spelling is wanted. *)
 Hypothesis Hsp : valid_sp sp.
 Hypothesis Hva : valid_argv (in_argv inp).
@@ -87,7 +88,7 @@ Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp.
 Hypothesis Hvi : valid_input inp.
 #[local] Notation envp := (in_envp inp).
 #[local] Notation efn := (in_execfn inp).
-(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:209-210): entry-draw top,
+(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:211-212): entry-draw top,
    the run's own [kb_rseq] flag, and the execfn. *)
 #[local] Notation EL := (YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp)) [a0; p] (in_envp inp) (in_execfn inp) xw xd).
 #[local] Notation usp := (bv_unsigned sp).

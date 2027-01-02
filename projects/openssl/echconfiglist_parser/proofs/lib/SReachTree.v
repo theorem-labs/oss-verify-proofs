@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the node-soundness hypothesis and impl take the node post-state npost, and impl_sreach uses the robustness field of node_sound). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -142,7 +143,7 @@ Theorem impl_sreach : forall {R} (t : itree R) (Q : R -> machine_state -> Prop) 
 Proof.
   (* Name the six fields ONCE rather than writing [ITree.ns_rob _ _ _ _ _ _ _ NS] at each
      use.  That spelling counted the Section's generalized arguments by hand, so adding
-     [npost] silently shifted [NS] into its position -- a farm round:
+     [npost] silently shifted [NS] into its position -- a build-cluster round:
      "The term NS has type ITree.node_sound ... while it is expected to have type
      ?node -> machine_state -> ITree.resp -> machine_state".  Destructuring is count-free
      and cannot break again when the Section gains another variable. *)

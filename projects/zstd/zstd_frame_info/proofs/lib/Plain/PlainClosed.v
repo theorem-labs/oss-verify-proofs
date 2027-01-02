@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -10,7 +11,7 @@ From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Lib Require Import PropExec MStat
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Plain Require Import PImg Harness_iface RF_fi_final PlainMain_asm.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Spec Require Import PState Monad Stdio Driver Prog.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib Require Import TopLevel.
-From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Plain Require Import RunDraw.
+From OSSVerify.Proofs.zstd.zstd_frame_info.lib Require Import Ubsan.RunDraw.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.

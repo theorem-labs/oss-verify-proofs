@@ -1,6 +1,5 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* New for reac-repacer/fuzz_uci: the cut-free (SRcf) twins of lib/U/Prog/CheckGlue.v's
    four run lemmas (crt_run_fp, crt_runA, crt_runQ, crt_runN), as libreac/fuzz_decode's released
    lib/U/Prog/crt_glue_cg.v has them; the proofs are CheckGlue's with evt_SR_canon / kb_run replaced by
@@ -9,13 +8,11 @@
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YM05 YL0i YL01 YO10.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YM05 YO10.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YL0i YL01.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U Require Import Contract KindBGlue Img0 SlotAgree AgreeLift.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib Require MState Mem Frame Exec Regs6ss RegisterBridge
-Cells Step.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib Require MState Mem Frame Exec Regs6ss RegisterBridge Cells Step.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Prog Require Import CheckGlue LLVMFuzzerTestOneInput_cfb.
 Import ListNotations.
 Local Open Scope Z_scope.

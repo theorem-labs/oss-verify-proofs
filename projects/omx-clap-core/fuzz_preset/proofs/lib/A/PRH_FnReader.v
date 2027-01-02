@@ -1,5 +1,5 @@
 (* This file carries the kit's text of the re-hiding move for its two crossing texts
-   (`PRIMED-SHAPES.md (sha256 9e4880d18317; internal record)` sec. 2.11, 2.H4): tparse_string_specX concludes SRr' segs RZ_cf and keeps fpostWbm, which is
+   (`a working note, not in this delivery (sha256 9e4880d18317; internal record)` sec. 2.11, 2.H4): tparse_string_specX concludes SRr' segs RZ_cf and keeps fpostWbm, which is
    AFTER-FREE-ONLY and already at wle' (PRH_Base.v); tgrow_specX concludes SRr' segs RZ_cf with the post
    fpostWmR .. (wle' segs RZ_cf) (fpostWm is SHARED; its refusal evidence was already world-free). tgrP_Q_check
    matches the primed conclusion. The unit owner's ruling C2 (2026-10-31 04:19Z) struck the scratch
@@ -40,21 +40,21 @@
    (G3) a text the reader reads after a call (parse_string: after fuzz_malloc; literal: bcmp after strlen) or keeps in
         its post (skip_ws) is kept_at (a live harness block's user bytes, or a read-only registered global) or inside a
         live allocator block whose base is NOT a hidden head (prhReader_home). MEASURED, which side each caller's text
-        falls on: the fuzzer input is a whole non-harness allocator block, or A_EMPTY with size 0 (PresetCfnA.v:859);
+        falls on: the fuzzer input is a whole non-harness allocator block, or A_EMPTY with size 0 (PresetCfnA.v:861);
         parse_noting's three texts are fuzz_copy copies taken with the malloc wrapper (check_no_overread, A 0x81a90 /
         0x81ad4 / 0x81b28):
         non-harness blocks; round_trip_text's and check_round_trip's texts are pj_write buffers (fuzz_realloc): harness
         blocks in Lam. So the home does not use the generic "AR keeps a live block's shadow" law, FALSE of a harness
         block's hidden head; it DEPENDS ON the cf shadow law: shadow 0 on a block's user range [a + cf_head,
         a + req_size n) (the allocator-model owner's AR_head_shadow_cf, derived from its fields) and on the first cf_head bytes when the
-        base is not in Hp (YG0dcf.v:614-618). A text on the real stack (the plain text_ok's `spZ regs <= text`) is
+        base is not in Hp (YG0dcf.v:616-620). A text on the real stack (the plain text_ok's `spZ regs <= text`) is
         not covered.
    (G4) grow's keys-refusal arm carries the refusal leaf at an existential call state (the state after the kids
         realloc, which the text does not name).
    (G5) skip_ws is a B-only function (A inlines it): the text is stated image-parametrically, as town_specX is, and
         only image B's walk uses it.
    (G6) runtime calls: literal's strlen over the word (cstr_ok) and bcmp over len bytes of the text and of the word
-        (both addressable). Their texts: YGcallMxmn.v:1175 astrlen_realizes_xro, YGcallMx.v:131 abcmp_realizes_x; nothing else.
+        (both addressable). Their texts: YGcallMxmn.v:1126 astrlen_realizes_xro, YGcallMx.v:133 abcmp_realizes_x; nothing else.
         THE WORD IS NOT kept_at (dropped, the kit owner's ruling): literal reads it only through strlen and then bcmp,
         with no program or allocator call between them (both keep the shadow), and the leaf-lemma author proved literal on both
         images without it. Its premises are cstr_ok and the leaf-lemma author's leaf word premises (origin,
@@ -592,7 +592,7 @@ Definition tparse_string_specX (CTX0 : list (list Z)) (CW : list (list Z)) : Pro
      the image-B parse_value walk) discharge the live half by PItems_posb.pi_evs_ok_call. *)
   (forall Q, PjGrammar.scan (rest_atR tb text (p + 1)) = Some Q -> LIVE_parse_string Q < cf_malloc_max) /\
   prh_live_evs S (prhPs_evs (rest_atR tb text (p + 1)) []) ->
-  (* the re-hiding move (PRIMED-SHAPES.md (sha256 9e4880d18317; internal record) sec. 2.11); fpostWbm is already at wle' *)
+  (* the re-hiding move (a working note, not in this delivery (sha256 9e4880d18317; internal record) sec. 2.11); fpostWbm is already at wle' *)
   SRr' segs YGcfRehidePost.RZ_cf W (cfg_at segs (pa_sigma AS_parse_string) regs mem md)
     (fpostWbm B ARx SK (YCbqGwild.wbudget CW 0) STK_parse_string e [(q, q + 8)] regs ly S Hp W mem md
       (fun ly' S' Hp' W' regs' mem' md' =>
@@ -1248,7 +1248,7 @@ Definition tgrow_specX (CTX0 : list (list Z)) : Prop :=
      positioned event (lib/Spec/PresetLiveBytes.v:1751, :1827); parse_items supplies it from its own rd_room (grow's
      events are a segment of its rd_hevs gt, prhPg_ev_model at cf_head = HEAD). *)
   (n = cap -> 56 * cap2R cap + cf_head < cf_malloc_max /\ prh_live_evs S (prhPg_evs (ty =? 6) n cap [])) ->
-  (* the re-hiding move (PRIMED-SHAPES.md (sha256 9e4880d18317; internal record) sec. 2.H4): fpostWm is SHARED, so the post is its R
+  (* the re-hiding move (a working note, not in this delivery (sha256 9e4880d18317; internal record) sec. 2.H4): fpostWm is SHARED, so the post is its R
      form at wle' *)
   SRr' segs YGcfRehidePost.RZ_cf W (cfg_at segs (pa_sigma AS_grow) regs mem md)
     (fpostWmR B ARx SK (wle' segs YGcfRehidePost.RZ_cf) STK_grow e

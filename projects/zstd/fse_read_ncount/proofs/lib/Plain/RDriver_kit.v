@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (both sections take the launch values (launchT); the stack image premise IMG with build_stack_bytes' new arguments (launch auxv record, entry, stack top, exec name, gid), plus premises that the block fits below the top (PADOK) and the top is at most 0x800000000000 (TOPHI); stack_pieces (now from InitMem's) and argv_cstring restated for the new layout; rauxv_ok_init re-proved; #[using] attribute dropped from argv_cstring; #[using] lists of stack_pieces and rauxv_ok_init updated; 2 recorded proofs replaced by written proofs (stack_pieces, rauxv_ok_init)). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Run.
@@ -13,7 +14,7 @@ From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Malloc Require Import MallocBlock
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Plain Require Import RMallocRep RMallocTree RMalloc_iface Harness_iface RDriver_iface.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Plain Require RMalloc_ifaceP.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Spec Require Import Prelim STree Malloc Monad Stdio Driver Prog.
-From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Plain Require Import RunDraw.
+From OSSVerify.Proofs.zstd.fse_read_ncount.lib Require Import Ubsan.RunDraw.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.

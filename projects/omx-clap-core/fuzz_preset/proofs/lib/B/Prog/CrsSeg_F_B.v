@@ -8,7 +8,7 @@
    the kit's continuation crs_from_F_B from crs_from_R_B.
    rule 24: proves function check_reject_clean_starved on image B' (reuse search: `proof-index
    check_reject_clean_starved 0x82160`, the internal file index-crcs-Aprime.out, and an internal record of that
-   lookup; CONFIRM by checker LookupCheckCrcsAp. At that search origin/ossv/recipes had no lib/A or lib/B, its
+   lookup; CONFIRM by checker LookupCheckCrcsAp. At that search a working branch had no lib/A or lib/B, its
    released rows were lib/Prog (plain) and lib/U/Prog (ubsan) only, and no released asan Proof.v existed for
    check_reject_clean_starved). DONOR (reuse): the A' segment file lib/A/Prog/CrsSeg_F.v
    blob fc0a631f4b9f (a working branch), carried lemma for lemma with the kit's `_B` names and B''s
@@ -111,7 +111,7 @@ Qed.
 Lemma crsfb_saved_off : forall p, In p CRS_SAVED_B -> 24 <= fst p <= 120.
 Proof. intros p Hp. cbv [CRS_SAVED_B In] in Hp. repeat (destruct Hp as [<- | Hp]; [cbn [fst]; lia|]). destruct Hp. Qed.
 
-(* the tree over a block predicate that holds wherever the old one did, on the tree's own blocks (h-hpreset-7's
+(* the tree over a block predicate that holds wherever the old one did, on the tree's own blocks (a Theorem Labs lane's
    lib/A/Prog/Crt102Tail.v ct_cstr_lblk / ct_mems_lblk / ct_nodeR_lblk, restated: that file is not on this base) *)
 Section ct. Variable segs : list Segment.
 

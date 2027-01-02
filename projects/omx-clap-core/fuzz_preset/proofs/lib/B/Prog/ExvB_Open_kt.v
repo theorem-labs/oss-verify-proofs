@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10: fuzz_preset, image B, ex_value: EXB ACROSS A STRETCH that writes only ex_value's own frame
    area and the cursor cells (T1, shared with ExvLoop / ExvDisp). From a cut state with EXB, a stretch at the SAME
    allocator state (lyc, Sc, Hpc, Wc) - an engine run of straight-line code, or a runtime call whose rule keeps the
@@ -84,7 +85,7 @@ rewrite HK by exact Hs0. apply H. unfold shadow_addr, SHADOW_OFF. exact Hs.
 Qed.
 End g.
 
-(* ---- the blocks a tree owns are lblk blocks (pj_nodeR, PRH_Reader.v:133-152) ---- *)
+(* ---- the blocks a tree owns are lblk blocks (pj_nodeR, PRH_Reader.v:138-157) ---- *)
 Lemma exv_items_D : forall (P : Z -> PjTree.jv -> list (Z * Z) -> Prop) (Q : Z * Z -> Prop) l a D,
   Forall (fun u => forall p D1, P p u D1 -> forall b, In b D1 -> Q b) l ->
   PRH_Reader.pj_itemsR P a l D -> forall b, In b D -> Q b.

@@ -1,4 +1,5 @@
 (* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Spec Require Import FseNCount FseLemmas FseAbs FseWriterRT FseNCountRT FseHarness.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -6,7 +7,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Common Require Stdio_pure.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Lib Require Import Tac Arr Bytes ZBridge.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Common Require Import FseWalkKit.
-From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Plain Require Import PImg RF_fse_iface RF_fse_h_model RF_fse_h_fill.
+From OSSVerify.Proofs.zstd.fse_read_ncount.lib Require Import Plain.PImg Plain.RF_fse_iface Ubsan.RF_fse_h_model Plain.RF_fse_h_fill.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Plain Require Startup_B.
 Import ListNotations.
 (* [comment removed for export] *)

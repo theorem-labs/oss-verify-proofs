@@ -1,0 +1,373 @@
+# Written by buck2/python/gen.py. Do not edit.
+
+load("//buck2/python:defs.bzl", "ossv_checks", "ossv_gen_check", "ossv_layout_check", "ossv_py_env", "ossv_py_facts", "ossv_py_files", "ossv_py_pack", "ossv_py_paths", "ossv_py_unpack")
+
+filegroup(
+    name = "py",
+    srcs = glob(
+        ["**", "**/.*", "**/.*/**"],
+        exclude = [
+            "**/*.pyc",
+            "**/.git/**",
+            "**/.pytest_cache/**",
+            "**/.ruff_cache/**",
+            "**/.venv/**",
+            "**/__pycache__/**",
+            "**/_build/**",
+        ],
+    ),
+    visibility = ["PUBLIC"],
+)
+
+ossv_py_paths(
+    name = "py.paths",
+    exports = [":py"],
+    visibility = ["PUBLIC"],
+)
+
+export_file(
+    name = "bounds.bzl",
+    src = "bounds.bzl",
+    mode = "reference",
+    visibility = ["PUBLIC"],
+)
+
+export_file(
+    name = "case_key.py",
+    src = "case_key.py",
+    mode = "reference",
+    visibility = ["PUBLIC"],
+)
+
+export_file(
+    name = "declarations.bzl",
+    src = "declarations.bzl",
+    mode = "reference",
+    visibility = ["PUBLIC"],
+)
+
+export_file(
+    name = "declared_skips.py",
+    src = "declared_skips.py",
+    mode = "reference",
+    visibility = ["PUBLIC"],
+)
+
+export_file(
+    name = "gen.py",
+    src = "gen.py",
+    mode = "reference",
+    visibility = ["PUBLIC"],
+)
+
+export_file(
+    name = "git_objects.py",
+    src = "git_objects.py",
+    mode = "reference",
+    visibility = ["PUBLIC"],
+)
+
+export_file(
+    name = "listed_folders.py",
+    src = "listed_folders.py",
+    mode = "reference",
+    visibility = ["PUBLIC"],
+)
+
+export_file(
+    name = "make_env.py",
+    src = "make_env.py",
+    mode = "reference",
+    visibility = ["PUBLIC"],
+)
+
+export_file(
+    name = "run_test.py",
+    src = "run_test.py",
+    mode = "reference",
+    visibility = ["PUBLIC"],
+)
+
+export_file(
+    name = "script_case.py",
+    src = "script_case.py",
+    mode = "reference",
+    visibility = ["PUBLIC"],
+)
+
+export_file(
+    name = "select_cases.py",
+    src = "select_cases.py",
+    mode = "reference",
+    visibility = ["PUBLIC"],
+)
+
+export_file(
+    name = "uv.lock",
+    src = "uv.lock",
+    mode = "reference",
+    visibility = ["PUBLIC"],
+)
+
+ossv_py_paths(
+    name = "paths-buck2.gen",
+    exports = ["//buck2/gen:py"],
+    visibility = ["PUBLIC"],
+)
+
+ossv_py_paths(
+    name = "paths-buck2.platforms",
+    exports = ["//buck2/platforms:py"],
+    visibility = ["PUBLIC"],
+)
+
+ossv_py_paths(
+    name = "paths-buck2.rules.rocq",
+    exports = ["//buck2/rules/rocq:py"],
+    visibility = ["PUBLIC"],
+)
+
+ossv_py_paths(
+    name = "paths-buck2.toolchains.rocq",
+    exports = ["toolchains//rocq:py"],
+    visibility = ["PUBLIC"],
+)
+
+ossv_py_paths(
+    name = "paths-root",
+    exports = ["//:py_root"],
+    visibility = ["PUBLIC"],
+)
+
+ossv_py_files(
+    name = "generator",
+    files = [
+        ".gitignore",
+        "buck2/checker_files.bzl",
+        "buck2/python/bounds.bzl",
+        "buck2/python/case_key.py",
+        "buck2/python/commit_inputs.bzl",
+        "buck2/python/declarations.bzl",
+        "buck2/python/gen.py",
+        "buck2/python/groups.bzl",
+        "buck2/python/outside.bzl",
+        "buck2/python/pyproject.toml",
+        "tools/oft/lint.py",
+        "tools/oft/paths.py",
+        "tools/oft/release_tree.py",
+    ],
+    exports = [
+        "//buck2/python:paths-root",
+        "//buck2/python:py.paths",
+    ],
+    visibility = ["PUBLIC"],
+)
+
+PROJECTS = [
+]
+
+ossv_py_paths(
+    name = "exports-projects",
+    exports = ["//:py_root"] + ["//projects/{}:export".format(p) for p in PROJECTS],
+    visibility = ["PUBLIC"],
+)
+
+ossv_py_facts(
+    name = "facts-projects",
+    facts = ["//projects/{}:facts".format(p) for p in PROJECTS] + ["//:facts_root"],
+    visibility = ["PUBLIC"],
+)
+
+ossv_py_paths(
+    name = "exports-all",
+    exports = [
+        "//buck2/gen:py",
+        "//buck2/platforms:py",
+        "//buck2/python/checker_tests:py",
+        "//buck2/python/proofgen:py",
+        "//buck2/python/root_tests:py",
+        "//buck2/python/tests:py",
+        "//buck2/python:py",
+        "//buck2/rules/rocq:py",
+        "//dev/licence:py",
+        "//tests/zlib:py",
+        "//tests/zlib_controls:py",
+        "//tools/budgetwit/lean:py",
+        "//tools/budgetwit:py",
+        "//tools/oft/tests:py",
+        "//workflow_steps/tests:py",
+        ":exports-projects",
+        "toolchains//rocq:py",
+    ],
+    visibility = ["PUBLIC"],
+)
+
+ossv_py_env(
+    name = "env-tools-checker",
+    group = "tools",
+    platform = "checker",
+    visibility = ["PUBLIC"],
+)
+
+ossv_py_env(
+    name = "env-tools",
+    group = "tools",
+    visibility = ["PUBLIC"],
+)
+
+ossv_py_unpack(
+    name = "unpack-crane",
+    row = "crane",
+    visibility = ["PUBLIC"],
+)
+
+ossv_py_unpack(
+    name = "unpack-jj",
+    row = "jj",
+    visibility = ["PUBLIC"],
+)
+
+ossv_gen_check(
+    name = "wheels",
+    args = ["buck2/python/wheels.py", "--check"],
+    files = [
+        "buck2/python/groups.bzl",
+        "buck2/python/pyproject.toml",
+        "buck2/python/uv.lock",
+        "buck2/python/wheels.bzl",
+        "buck2/python/wheels.py",
+        "tools/oft/requirements.txt",
+    ],
+    exports = [
+        "//buck2/python:paths-root",
+        "//buck2/python:py.paths",
+    ],
+    whole_tree = read_config("ossv_tests", "whole_tree", "") == "true",
+)
+
+ossv_layout_check(
+    name = "layout",
+    exports = ":exports-all",
+    checks = [
+        "//buck2/python/checker_tests:check",
+        "//buck2/python/root_tests:check",
+        "//buck2/python/tests:check",
+        "//dev/licence:check",
+        "//tests/zlib:check",
+        "//tools/budgetwit/lean:check",
+        "//tools/budgetwit:check",
+        "//tools/oft/tests:check",
+        "//workflow_steps/tests:check",
+    ],
+)
+
+ossv_gen_check(
+    name = "root_build",
+    args = ["buck2/python/gen.py", "--check", "--package", ".", "tests/zlib_controls"],
+    files = [
+        ".gitignore",
+        "BUCK",
+        "buck2/checker_files.bzl",
+        "buck2/python/BUCK",
+        "buck2/python/bounds.bzl",
+        "buck2/python/case_key.py",
+        "buck2/python/commit_inputs.bzl",
+        "buck2/python/declarations.bzl",
+        "buck2/python/gen.py",
+        "buck2/python/groups.bzl",
+        "buck2/python/outside.bzl",
+        "buck2/python/pyproject.toml",
+        "tests/zlib_controls/BUCK",
+        "tools/oft/lint.py",
+        "tools/oft/paths.py",
+        "tools/oft/release_tree.py",
+    ],
+    exports = [
+        "//buck2/python:paths-root",
+        "//buck2/python:py.paths",
+        "//tests/zlib_controls:py.paths",
+    ],
+    whole_tree = read_config("ossv_tests", "whole_tree", "") == "true",
+)
+
+ossv_gen_check(
+    name = "python_build",
+    args = ["buck2/python/gen.py", "--check", "--packages", "--package", "buck2/python"],
+    files = [
+        ".gitignore",
+        "BUCK",
+        "buck2/checker_files.bzl",
+        "buck2/gen/BUCK",
+        "buck2/gen/generators.bzl",
+        "buck2/gen/projects.bzl",
+        "buck2/platforms/BUCK",
+        "buck2/python/BUCK",
+        "buck2/python/bounds.bzl",
+        "buck2/python/case_key.py",
+        "buck2/python/checker_tests/BUCK",
+        "buck2/python/checker_tests/test-times.tsv",
+        "buck2/python/commit_inputs.bzl",
+        "buck2/python/declarations.bzl",
+        "buck2/python/defs.bzl",
+        "buck2/python/gen.py",
+        "buck2/python/groups.bzl",
+        "buck2/python/outside.bzl",
+        "buck2/python/proofgen/BUCK",
+        "buck2/python/pyproject.toml",
+        "buck2/python/root_tests/BUCK",
+        "buck2/python/tests/BUCK",
+        "buck2/python/wheels.py",
+        "buck2/rules/rocq/BUCK",
+        "buck2/toolchains/rocq/BUCK",
+        "dev/licence/BUCK",
+        "tests/zlib/BUCK",
+        "tests/zlib_controls/BUCK",
+        "tools/budgetwit/BUCK",
+        "tools/budgetwit/lean/BUCK",
+        "tools/oft/lint.py",
+        "tools/oft/paths.py",
+        "tools/oft/release_tree.py",
+        "tools/oft/tests/BUCK",
+        "workflow_steps/tests/BUCK",
+    ],
+    exports = [
+        "//buck2/python/checker_tests:py.paths",
+        "//buck2/python/proofgen:py.paths",
+        "//buck2/python/root_tests:py.paths",
+        "//buck2/python/tests:py.paths",
+        "//buck2/python:paths-buck2.gen",
+        "//buck2/python:paths-buck2.platforms",
+        "//buck2/python:paths-buck2.rules.rocq",
+        "//buck2/python:paths-buck2.toolchains.rocq",
+        "//buck2/python:paths-root",
+        "//buck2/python:py.paths",
+        "//dev/licence:py.paths",
+        "//tests/zlib:py.paths",
+        "//tests/zlib_controls:py.paths",
+        "//tools/budgetwit/lean:py.paths",
+        "//tools/budgetwit:py.paths",
+        "//tools/oft/tests:py.paths",
+        "//workflow_steps/tests:py.paths",
+    ],
+    whole_tree = read_config("ossv_tests", "whole_tree", "") == "true",
+)
+
+ossv_checks(
+    name = "checks",
+    srcs = [
+        "//buck2/python/checker_tests:check",
+        "//buck2/python/root_tests:check",
+        "//buck2/python/tests:check",
+        "//dev/licence:check",
+        "//tests/zlib:check",
+        "//tools/budgetwit/lean:check",
+        "//tools/budgetwit:check",
+        "//tools/oft/tests:check",
+        "//workflow_steps/tests:check",
+        ":layout",
+        ":python_build",
+        ":root_build",
+        ":wheels",
+    ],
+    visibility = ["PUBLIC"],
+)

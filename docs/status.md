@@ -68,10 +68,13 @@ built but not included yet, built but too many binaries for the project's one
 binary archive in this release, held from this release, needs model support, or
 written in a language this release does not cover.
 
-A project's API driver (`api-driver/`) is a program written for this repository
-that runs its input as a sequence of calls into the library. It is not one of
-OSS-Fuzz's fuzz targets, and its statements say nothing about them except
-through the library code they share. Its source is not in this release yet.
+A project's API driver is a program that runs its input as a sequence of
+calls into the library: any DSL fuzz target that OSS Verify builds (entry
+`target_run`), whatever its name, counted with the other fuzz targets OSS
+Verify builds. An API driver is not one of OSS-Fuzz's fuzz targets, and its
+statements say nothing about them except through the library code they share.
+index/projects.tsv's `api_driver` column says whether a project has an
+included one. No API driver is in this release yet.
 
 ## Statement statuses
 
@@ -108,8 +111,14 @@ refutes every agreement statement that names the build and lets the
 environment refuse any request, and the build's `_halts_may_fail` statement
 where it has one: those statements allow that refusal and forbid the abort or
 crash. In the second, the run refuses nothing: given one input file, the build
-exits with a status that its halts statement does not allow, or a UBSan check
-traps.
+exits with a status that its halts statement does not allow, a UBSan check
+traps, or a failed assertion aborts the run (in a build that keeps its
+assertions, such as a debug build). An abort or trap refutes each halts
+statement of the build that covers the input. A normal exit refutes each
+such statement whose exit set leaves that status out.
+When it ends in an abort or a trap, it also refutes each agreement statement
+that names the build, since an agreement statement forbids that in either build
+([statements.md](statements.md)).
 
 The page counts the refused request among the run's memory requests that back
 an allocation, in order: each `brk` that asks for new pages, each anonymous
@@ -121,7 +130,15 @@ or a decidability statement, which no single run refutes; one that refuses a
 memory request, for a statement that lets the environment refuse memory only
 when the process's state forces it (`budget`, `alloc-forced-only`); and one
 that ends in an exit, for a statement other than a halts statement or with a
-status that the statement allows.
+status that the statement allows. A scripted driver's halts statement split at
+the counting bit (exits `[0, 2, 3]`, or its counting twin's `count`) speaks
+about one half of the inputs only, so its witness gives the input's bytes
+(`input_hex`). A counting-mode witness must have bit 7 of its second byte set.
+An ordinary-mode witness must have that bit clear or have fewer than two bytes. A
+counterexample of such a statement, and a finding's record, show it false only
+on an input of its half too, and their control is of that half. Holding either
+half from a release also holds the other half and the first statement's
+any-exit twin, if it has one.
 
 Withheld statements and builds carry their reason. **Waits for its source
 bundle**: the binary links a library under a GPL or LGPL licence, and is

@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 (* The shared pure model of reac-pw/fuzz_link: one spec for the harness's own reader and for the
    library's, so a walk of either side proves it computes THIS spec and the two agree by
    construction.
@@ -6,7 +8,7 @@
    test src/{reac_link_alias.c,reac_served_mark.c} (upstream f86a30a3).
 
    Nothing here mentions a machine state, an image or an address: the file is pure, and the UBSan
-   build's lib/U/Prog/link_spec.v re-exports it, so both builds speak of the same model. The byte
+   build's files load it too, so both builds speak of the same model. The byte
    OFFSETS of the three structures are here (they are the same in both builds); the BASE addresses
    are per build and live in lib/Prog/link_mem.v and lib/U/Prog/link_mem.v. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.

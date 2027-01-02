@@ -6,6 +6,11 @@
 (* Modified by Theorem Labs, 2026-10-30: a Theorem Labs lane's MP delta to proofs/cgif/cgif_file_fuzzer/lib/DGg1.v (-> a working branch, file sha256 5842e5fc5f09) applied at A' by the 3-way merge of record (the internal file p2merge.sh: base = the text relocated cgif -> A', theirs = the text relocated the same way, ours = this file): the call rules take the call memory MP first, as lib/Reusable/MnEnq.v now does. 0 conflicts; the added lines equal the source delta's; no numeral in the delta. *)
 (* Modified by Theorem Labs, 2026-10-30: the cf layer's dv_zone bound change (proofs/cgif/cgif_file_fuzzer/lib/DGg1.v ->, the request bound `1 <= nn < 2 ^ 28` -> `<= 2 ^ 28`) applied at A' by the 3-way merge of record (the internal file p2merge.sh), as round 6h did for the B' copies; 0 conflicts; no numeral in the delta. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in one long conjunction every goal gets only the facts that it needs; lia is not
+   tried on goals of one form that it never proves here; goals on numbers alone call lia without any fact first; slow
+   calls of lia and tauto get only the facts that they need. *)
+(* Modified by Theorem Labs, 2026-12: in one long conjunction each goal tries a few sets of facts in turn, no list with
+   one entry for each goal. *)
 (* The seed of the frame-generic Deallocate walk, arms mid and drain (DGgm.free_hyps), from the generic precondition
    DeallocG.dealloc_pre and the interface view DGif0.dview.
 
@@ -49,6 +54,10 @@ Open Scope Z_scope.
 Set Printing Depth 100. Set Printing Width 200.
 Section f. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 
+(* from here on the lia of YM05.v, but not on goals that it never proves here *)
+Local Ltac Lia.lia ::= lazymatch goal with (* goals that it never proves here *)
+  | |- off_img _ => fail
+  | |- _ => YM05.lf_lia_div end.
 (* ---------------------------------------------------------------------------------------------------------------- *)
 (* A word of eight present bytes.                                                                                   *)
 Lemma aview_vis_byte : forall H mem a, aview tfibsegs H mem a <> None ->
@@ -76,7 +85,8 @@ set (w := b0 + 256 * (b1 + 256 * (b2 + 256 * (b3 + 256 * (b4 + 256 * (b5 + 256 *
 exists w. split; [subst w; lia|].
 assert (LB : forall k, (k < 8)%nat -> YO0f.le_byte w 8 k = nth k [b0; b1; b2; b3; b4; b5; b6; b7] 0).
 { intros k Hk. unfold YO0f.le_byte. rewrite Z.shiftr_div_pow2 by lia. change (2 ^ (8 * Z.of_nat 8)) with (2 ^ 64). rewrite (Z.mod_small w (2 ^ 64)) by (subst w; lia).
-destruct k as [|[|[|[|[|[|[|[|k]]]]]]]]; [| | | | | | | |lia]; cbn [nth Z.of_nat Pos.of_succ_nat Pos.succ];
+destruct k as [|[|[|[|[|[|[|[|k]]]]]]]]; [| | | | | | | |(clear - Hk; lia)]; cbn
+[nth Z.of_nat Pos.of_succ_nat Pos.succ];
 [ change (2 ^ (8 * 0)) with 1 | change (2 ^ (8 * 1)) with 256 | change (2 ^ (8 * 2)) with 65536 | change (2 ^ (8 * 3)) with 16777216
 | change (2 ^ (8 * 4)) with 4294967296 | change (2 ^ (8 * 5)) with 1099511627776 | change (2 ^ (8 * 6)) with 281474976710656
 | change (2 ^ (8 * 7)) with 72057594037927936 ]; subst w; Z.div_mod_to_equations; nia. }
@@ -261,7 +271,8 @@ assert (G : forall lo hi, lo < hi -> (forall a, pa - 16 <= a < pa + N8v -> ~ (lo
 destruct (Z_lt_le_dec lo (pa - 16)).
 - apply (Hn (pa - 16)); lia.
 - apply (Hn lo); lia. }
-split; [|split]; (apply G; [unfold kThreadObjSize; lia|]); intros a Ha; pose proof (PS a Ha) as X; cbv zeta in X; tauto.
+split; [|split]; (apply G; [unfold kThreadObjSize; (clear - Hbot Hbp1 Hbp2 T1; lia)|]); intros a Ha; pose proof
+(PS a Ha) as X; cbv zeta in X; (clear - X; tauto).
 Qed.
 Lemma p_facts : 4096 + 16 <= pa /\ pa + N8v <= ASAN_CEIL /\ pa mod 16 = 0 /\ pa mod 8 = 0 /\ 8 <= N8v /\ nn <= N8v < nn + 8 /\ N8v mod 8 = 0 /\
 1 <= LENv <= 30 /\ 0 <= IMv - 0xac0c0 <= 8 * 0x7fff /\ IMv mod 8 = 0 /\ SHADOW_OFF + 514 <= SPv /\ SPv + CNT8v <= kHighMemBeg /\ SPv mod 2 = 0 /\
@@ -284,7 +295,7 @@ assert (SPU : SHADOW_OFF + pa / 8 + N8v / 8 <= kHighMemBeg).
 { rewrite D8, DN. unfold DGgm.N8v in Z2. clear - Z2 Hc. ceil. unfold ASAN_CEIL, SHADOW_OFF, kHighMemBeg in *. lia. }
 unfold DGgm.LENv, DGgm.IMv, DGgm.SPv, DGgm.CNT8v.
 pose proof Htrlen as TL.
-repeat split; first [assumption | lia].
+repeat split; first [assumption | (clear - Z1 Z2 N8b TL D32; lia)].
 Qed.
 Lemma QB_facts : 0 <= qc_bytes q /\ QBFv <= DGgm.QBMAX /\ 1 <= nn <= 2 ^ 28.
 Proof.
@@ -322,8 +333,10 @@ Local Ltac reg_intro := unfold region_ok; cbn [YP09.r_base YP09.r_lo YP09.r_hi Y
 Local Ltac r8 := change (2 ^ (8 * Z.of_N 8)) with (2 ^ 64); lia.
 Local Ltac r4 := change (2 ^ (8 * Z.of_N 4)) with (2 ^ 32); lia.
 Local Ltac lit_region :=
-reg_intro; split; [lia|]; split; [lia|]; split; [intros o Ho; lia|];
-repeat (apply Forall_cons; [apply chunk_lit; [apply cell_lit; vm_compute; reflexivity | cbn; lia | cbn; lia] |]); apply Forall_nil.
+reg_intro; split; [first [clear; lia | lia]|]; split; [first [clear; lia | lia]|]; split;
+[intros o Ho; first [clear - Ho; lia | lia]|];
+repeat (apply Forall_cons; [apply chunk_lit; [apply cell_lit; vm_compute; reflexivity | cbn; first [clear; lia | lia] |
+cbn; first [clear; lia | lia]] |]); apply Forall_nil.
 Lemma REG0_ok : Forall (region_ok tfibsegs E0 m0) DGgm.REG0.
 Proof.
 pose proof LYB as (hT1 & hT2 & hP1 & hSP1 & hSP2 & hP2 & hC1 & hC2 & hNB1 & hNB2 & hSB1 & hSB2 & L1 & L2 & L3 & L4 & L5).
@@ -345,17 +358,23 @@ apply Forall_cons.
 { reg_intro. rewrite E13'. unfold w64. rewrite unsigned_lit_small by lia.
 split; [lia|]. split; [lia|]. split; [intros o Ho; lia|].
 apply Forall_cons; [|apply Forall_cons; [|apply Forall_nil]].
-- apply (chunk_atom so 0 8 12%nat 0 bp); [rewrite Z.sub_0_r; exact E12' | lia | rewrite Z.add_0_r; exact PSO | r8 | cbn; lia].
-- apply (chunk_atom so 8 8 36%nat 0 (Z.of_nat (length tr))); [rewrite Z.sub_0_r; reflexivity | lia | exact PLEN | r8 | cbn; lia]. }
+- apply (chunk_atom so 0 8 12%nat 0 bp); [rewrite Z.sub_0_r; exact E12' | (clear - BR1 BR2; lia) | rewrite Z.add_0_r;
+exact PSO | r8 | cbn; (clear; lia)].
+- apply (chunk_atom so 8 8 36%nat 0 (Z.of_nat (length tr)));
+[rewrite Z.sub_0_r; reflexivity | (clear - Htrlen; lia) | exact PLEN | r8 | cbn; (clear; lia)]. }
 (* the scratch window below the entry sp *)
 apply Forall_cons.
-{ apply (region_ok_stack tfibsegs E0 m0 2 sp0 (- DFSTACK)); [rewrite E2'; reflexivity | unfold DFSTACK in *; lia | lia |].
-intros a Ha. apply apresent_writable; [unfold TFIB_IMG_END, DFSTACK in *; lia | apply HPRES; unfold spZ, DFSTACK_G; unfold DFSTACK in Ha; lia]. }
+{ apply (region_ok_stack tfibsegs E0 m0 2 sp0 (- DFSTACK)); [rewrite E2'; reflexivity | unfold DFSTACK in *;
+(clear - L5 S1; lia) | (clear - Usp; lia) |].
+intros a Ha. apply apresent_writable; [unfold TFIB_IMG_END, DFSTACK in *; (clear - L5 Usp S1 Ha; lia) | apply HPRES;
+unfold spZ, DFSTACK_G; unfold DFSTACK in Ha; (clear - Ha; lia)]. }
 (* the two empty slots *)
-do 2 (apply Forall_cons; [reg_intro; rewrite E2'; split; [lia|]; split; [lia|]; split; [intros o Ho; lia | apply Forall_nil] |]).
+do 2 (apply Forall_cons; [reg_intro; rewrite E2'; split; [(clear - Usp; lia)|]; split; [(clear - Usp; lia)|]; split;
+[intros o Ho; (clear - Ho; lia) | apply Forall_nil] |]).
 do 11 (apply Forall_cons; [lit_region|]).
 apply Forall_cons. { reg_intro. split; [lia|]. split; [lia|]. split; [intros o Ho; lia|]. apply Forall_cons; [|apply Forall_nil].
-apply (chunk_atom 0 _ 8 40%nat 0 SHADOW_OFF); [reflexivity | unfold SHADOW_OFF; lia | | unfold SHADOW_OFF; cbn; lia | cbn; lia].
+apply (chunk_atom 0 _ 8 40%nat 0 SHADOW_OFF); [reflexivity | unfold SHADOW_OFF; (clear; lia) | | unfold SHADOW_OFF; cbn;
+(clear; lia) | cbn; (clear; lia)].
 rewrite Z.add_0_l. apply cell_lit. vm_compute. reflexivity. }
 do 11 (apply Forall_cons; [lit_region|]).
 (* the instance's quarantine fields at aINST + 0x318 / + 0x328 *)
@@ -370,23 +389,29 @@ apply chunk_lit; [| unfold TFIB_TSD; cbn; lia | cbn; lia].
 replace (6151920 - 88) with (aeval B ly (ATp (-88))) by (cbn; rewrite (ts_tp B TS); reflexivity).
 replace TFIB_TSD with (aeval B ly (ATsd 0)) by (cbn; rewrite HTSD; unfold TFIB_TSD; lia). apply cell_sym. vm_compute. reflexivity. }
 apply Forall_cons. { reg_intro. unfold TFIB_TSD. split; [lia|]. split; [lia|]. split; [intros o Ho; lia|]. apply Forall_cons; [|apply Forall_nil].
-apply (chunk_atom 0 _ 8 33%nat 0 (ly_C ly)); [rewrite EaC'; unfold w64; f_equal; lia | lia | | cbn; lia | cbn; lia].
+apply (chunk_atom 0 _ 8 33%nat 0 (ly_C ly)); [rewrite EaC'; unfold w64; f_equal; (clear; lia) | (clear - hC1 CR0; lia) |
+| cbn; (clear - hC1 CR0; lia) | cbn; (clear; lia)].
 rewrite Z.add_0_l. replace 6288024 with (aeval B ly (ATsd 0)) by (cbn; rewrite HTSD; reflexivity).
 replace (ly_C ly) with (aeval B ly (AC 0)) by (cbn; lia). apply cell_sym. vm_compute. reflexivity. }
 apply Forall_cons. { reg_intro. rewrite EaC'. unfold w64. rewrite unsigned_lit_small by lia.
 split; [lia|]. split; [lia|]. split; [intros o Ho; lia|]. apply Forall_cons; [|apply Forall_cons; [|apply Forall_nil]].
 - apply chunk_lit_at; [| cbn; lia | cbn; lia]. replace (ly_C ly + 8) with (aeval B ly (AC 8)) by reflexivity. apply (cell_sym (AC 8) 4 (ANum 0)). vm_compute. reflexivity.
-- apply (chunk_atom _ _ 8 32%nat 0 T); [rewrite EaT'; unfold w64; f_equal; lia | lia | | cbn; lia | cbn; lia].
+- apply (chunk_atom _ _ 8 32%nat 0 T); [rewrite EaT'; unfold w64; f_equal; (clear; lia) | (clear - hT1 CR0; lia) | |
+cbn; (clear - hT1 CR0; lia) | cbn; (clear; lia)].
 replace (ly_C ly + 152) with (aeval B ly (AC 152)) by reflexivity. replace T with (aeval B ly (AT 0)) by (cbn; lia).
 apply cell_sym. vm_compute. reflexivity. }
 apply Forall_cons. { reg_intro. rewrite EaT'. unfold w64. rewrite unsigned_lit_small by lia.
 split; [lia|]. split; [lia|]. split; [intros o Ho; lia|].
 apply Forall_cons; [|apply Forall_cons; [|apply Forall_cons; [|apply Forall_cons; [|apply Forall_nil]]]].
-- apply (chunk_atom _ _ 8 33%nat 0 (ly_C ly)); [rewrite EaC'; unfold w64; f_equal; lia | lia | | cbn; lia | cbn; lia].
+- apply (chunk_atom _ _ 8 33%nat 0 (ly_C ly)); [rewrite EaC'; unfold w64; f_equal; (clear; lia) | (clear - hC1 CR0; lia)
+| | cbn; (clear - hC1 CR0; lia) | cbn; (clear; lia)].
 replace (ly_T ly + 0) with (aeval B ly (AT 0)) by (cbn; lia). replace (ly_C ly) with (aeval B ly (AC 0)) by (cbn; lia). apply cell_sym. vm_compute. reflexivity.
-- apply (chunk_atom _ _ 8 35%nat 0 (ly_top ly)); [rewrite EaTOP'; unfold w64; f_equal; lia | lia | | cbn; lia | cbn; lia].
+- apply (chunk_atom _ _ 8 35%nat 0 (ly_top ly)); [rewrite EaTOP'; unfold w64; f_equal; (clear; lia) |
+(clear - L1 L2 L3 L4 L5; lia) | | cbn; (clear - L1 L2 L3 L4 L5; lia) | cbn; (clear; lia)].
 replace (ly_T ly + 8) with (aeval B ly (AT 8)) by (cbn; lia). replace (ly_top ly) with (aeval B ly (ATop 0)) by (cbn; lia). apply cell_sym. vm_compute. reflexivity.
-- apply (chunk_atom _ _ 8 35%nat (- kStackSpan) (ly_top ly - kStackSpan)); [rewrite EaTOP'; unfold w64; f_equal; lia | unfold kStackSpan; lia | | unfold kStackSpan; cbn; lia | cbn; lia].
+- apply (chunk_atom _ _ 8 35%nat (- kStackSpan) (ly_top ly - kStackSpan));
+[rewrite EaTOP'; unfold w64; f_equal; (clear; lia) | unfold kStackSpan; (clear - L1 L2 L3 L4 L5; lia) | | unfold
+kStackSpan; cbn; (clear - L1 L2 L3 L4 L5; lia) | cbn; (clear; lia)].
 replace (ly_T ly + 16) with (aeval B ly (AT 16)) by (cbn; lia). replace (ly_top ly - kStackSpan) with (aeval B ly (ATop (- kStackSpan))) by (cbn; lia).
 apply cell_sym. vm_compute. reflexivity.
 - apply chunk_lit_at; [| cbn; lia | cbn; lia]. replace (ly_T ly + 40) with (aeval B ly (AT 40)) by (cbn; lia). apply (cell_sym (AT 40) 1 (ANum 0)). vm_compute. reflexivity. }
@@ -399,16 +424,20 @@ apply Forall_cons. { reg_intro. rewrite EaT'. unfold w64. rewrite unsigned_lit_s
 split; [lia|]. split; [lia|]. split.
 { intros o Ho. destruct (Z_lt_le_dec o 2832); [apply (val_mem_writable _ _ _ _ _ J1) | apply (val_mem_writable _ _ _ _ _ J2)]; cbn [Z.of_nat Pos.of_succ_nat Pos.succ]; unfold TFIB_IMG_END; offw. }
 apply Forall_cons; [|apply Forall_cons; [|apply Forall_nil]].
-- apply (chunk_atom _ _ 8 51%nat 0 j1); [rewrite Z.sub_0_r; reflexivity | lia | eapply val_mem_addr; [exact J1 | lia] | r8 | cbn; lia].
-- apply (chunk_atom _ _ 8 52%nat 0 j2); [rewrite Z.sub_0_r; reflexivity | lia | eapply val_mem_addr; [exact J2 | lia] | r8 | cbn; lia]. }
-apply Forall_cons. {   reg_intro. rewrite E10'. unfold w64. rewrite unsigned_lit_small by lia.
-split; [lia|]. split; [lia|]. split.
+- apply (chunk_atom _ _ 8 51%nat 0 j1); [rewrite Z.sub_0_r; reflexivity | (clear - HJ1R; lia) | eapply val_mem_addr;
+[exact J1 | (clear; lia)] | r8 | cbn; (clear; lia)].
+- apply (chunk_atom _ _ 8 52%nat 0 j2); [rewrite Z.sub_0_r; reflexivity | (clear - HJ2R; lia) | eapply val_mem_addr;
+[exact J2 | (clear; lia)] | r8 | cbn; (clear; lia)]. }
+apply Forall_cons. {   reg_intro. rewrite E10'. unfold w64. rewrite unsigned_lit_small by (clear - P1 P2 P5 CR0; lia).
+split; [(clear - P1; lia)|]. split; [(clear - P2 P5 CR0; lia)|]. split.
 { intros o Ho. destruct (Z_lt_le_dec o (-12)); [apply (val_mem_writable _ _ _ _ _ HW1) | apply (val_mem_writable _ _ _ _ _ HW2)]; cbn [Z.of_nat Pos.of_succ_nat Pos.succ]; unfold TFIB_IMG_END; offw. }
 apply Forall_cons; [|apply Forall_cons; [|apply Forall_nil]].
-- apply (chunk_atom _ _ 4 38%nat 0 HWv); [rewrite Z.sub_0_r; reflexivity | unfold DGgm.HWv; lia | replace (pa + -16) with (pa - 16) by lia; exact HW1 | unfold DGgm.HWv; r4 | cbn; lia].
-- apply (chunk_atom _ _ 4 39%nat 0 nn); [rewrite Z.sub_0_r; reflexivity | lia | replace (pa + -12) with (pa - 12) by lia; exact HW2 | r4 | cbn; lia]. }
-apply Forall_cons. {   reg_intro. rewrite E10'. unfold w64. rewrite unsigned_lit_small by lia.
-split; [lia|]. split; [lia|]. split.
+- apply (chunk_atom _ _ 4 38%nat 0 HWv); [rewrite Z.sub_0_r; reflexivity | unfold DGgm.HWv; (clear - HBR; lia) | replace
+(pa + -16) with (pa - 16) by (clear; lia); exact HW1 | unfold DGgm.HWv; r4 | cbn; (clear; lia)].
+- apply (chunk_atom _ _ 4 39%nat 0 nn); [rewrite Z.sub_0_r; reflexivity | (clear - Q8; lia) | replace (pa + -12) with
+(pa - 12) by (clear; lia); exact HW2 | r4 | cbn; (clear; lia)]. }
+apply Forall_cons. {   reg_intro. rewrite E10'. unfold w64. rewrite unsigned_lit_small by (clear - P1 P2 P5 CR0; lia).
+split; [(clear - P1; lia)|]. split; [(clear - P2 P5 CR0; lia)|]. split.
 { intros o Ho. apply (val_mem_writable _ _ _ _ _ HJ3); cbn [Z.of_nat Pos.of_succ_nat Pos.succ]; unfold TFIB_IMG_END; offw. }
 apply Forall_cons; [|apply Forall_nil].
 apply (chunk_atom _ _ 8 53%nat 0 j3); [rewrite Z.sub_0_r; reflexivity | lia | rewrite Z.add_0_r; exact HJ3 | r8 | cbn; lia]. }
@@ -435,21 +464,14 @@ cbn [map YP09.r_base YP09.r_lo YP09.r_hi base_val length Z.of_nat Pos.of_succ_na
 unfold aSB, aSHB, aC, aT, aTOP, aJ1, aJ2, aJ3, aHW, aN, aINST, aSO, aBP, aLEN.
 rewrite E2', E10', E11', E13', EaT', EaC'. unfold w64.
 ceil; unfold kHighMemBeg, kHighMemEnd, ASAN_CEIL, kThreadObjSize, kSpaceSize, kPrimResvSize, kNodesBlockSize, kStoreBlockSize, DFSTACK in *.
-rewrite !unsigned_lit_small by lia.
+rewrite !unsigned_lit_small by (clear - SR1 SR2 IR1 IR2 hC1 CR0 hT1 P5 ZP; lia).
 clear - S1 S2 L4 L5 Usp SO1 Hso2 IO1 IO2 hT1 hT2 hC1 hC2 ZP P1 P2 P5 DTC DTS DCS DPS DPT DPC CR CR0.
 unfold TFIB_TP, TFIB_TSD, t_qc, t_unwinding, t_stats in *. cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
 unfold zone3cases, TFIB_IMG_LO, TFIB_IMG_END, kLowShadowBeg, kHighMemBeg, ASAN_CEIL in hT1, hC1, ZP.
-repeat split;
-first [ clear DTC DTS DCS DPS DPT DPC hT1 hC1 ZP; lia
-| clear - hT1 CR0 IO1 IO2; lia
-| clear - hC1 CR0 IO1 IO2; lia
-| clear - ZP P5 CR0 IO1 IO2; lia
-| clear - hC1 hC2 hT1 hT2 DTC; lia
-| clear - hC1 hC2 S1 S2 L4 L5 Usp SO1 Hso2 DCS; lia
-| clear - hT1 hT2 S1 S2 L4 L5 Usp SO1 Hso2 DTS; lia
-| clear - hC1 hC2 ZP P5 DPC; lia
-| clear - hT1 hT2 ZP P5 DPT; lia
-| clear - S1 S2 L4 L5 Usp SO1 Hso2 ZP P5 DPS; lia ].
+(* each goal needs few of the facts: it tries these sets in turn. lf_lia_nodiv is one run of lia, so that a set that is
+   too small fails soon *)
+repeat split; first [ clear; YM05.lf_lia_nodiv | clear - IO1 IO2 L5 S1 SO1 hT1; YM05.lf_lia_nodiv |
+  clear - IO1 IO2 P5 ZP hC1; YM05.lf_lia_nodiv | clear - DCS DPC DPS DPT DTC DTS Hso2 S1 S2 SO1; YM05.lf_lia_nodiv ].
 Qed.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
@@ -647,9 +669,9 @@ unfold DGgm.DZONE in Hd. destruct Hd as [Hd|[Hd|Hd]].
 - split; [apply (DGgm.notWIN_img W ly regs0 mem0 tr p nn hb1 q j1 j2 j3 regsU FH); unfold TFIB_IMG_LO, TFIB_IMG_END; lia|].
   unfold DGgm.IZONE. clear - Hd DR SPF LB. numc. repeat split; lia.
 - split; [apply (DGgm.notWIN_NB W ly regs0 mem0 tr p nn hb1 q j1 j2 j3 regsU FH); exact Hd|].
-  unfold DGgm.IZONE. clear - Hd DR SPF LB NBSTK. numc. repeat split; lia.
+  unfold DGgm.IZONE. clear - Hd DR SPF LB NBSTK. numc. repeat split; (clear - Hd LB DR CR0 SPF NBSTK; lia).
 - split; [apply (DGgm.notWIN_SB W ly regs0 mem0 tr p nn hb1 q j1 j2 j3 regsU FH); exact Hd|].
-  unfold DGgm.IZONE. clear - Hd DR SPF LB SBSTK. numc. repeat split; lia.
+  unfold DGgm.IZONE. clear - Hd DR SPF LB SBSTK. numc. repeat split; (clear - Hd LB DR CR0 SPF SBSTK; lia).
 Qed.
 Lemma CZONE_out_m : forall a, CZONE ly a -> ~ WIN a.
 Proof.

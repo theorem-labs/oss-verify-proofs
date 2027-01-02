@@ -6,7 +6,7 @@
    It states the PROGRAM INTERFACE of fuzz_preset's LLVMFuzzerTestOneInput on the ASan side: the contract the harness
    walk proves and the closed walk consumes. Nothing in this file is a proof of a function (rule 24).
    Changes from the donor:
-   (1) every allocator predicate is over preset's SECOND allocator instance (h-mani-a8's ARcf, lib/Reusable/YG0ncf.v),
+   (1) every allocator predicate is over preset's SECOND allocator instance (a Theorem Labs lane's ARcf, lib/Reusable/YG0ncf.v),
        never cgif's AR. The per-function frame names afn_pre_cf / ajournal_cf / apost_base_cf / ablocks_cf are
        ABBREVIATIONS (section 4, a Theorem Labs lane's plan): lib/Reusable/YCbqG.v's afn_pre_x / ajournal_x / apost_base_x
        (the journal of record, blob 83da015952be, from the engine fold)
@@ -16,7 +16,7 @@
    (2) cgif's event room `st_nev S + EV_LIB <= EV_MAX` is gone, with no allowance in its place: a8's LIB_ROOM over the
        live-state credit abudget_cf and the ceiling CF_MAX holds at every allowance m <= 2 ^ 36 from the pre's own
        instance invariant (lib_room_of_wf, section 3). The allocator's room is two STATE conjuncts (section 3b), never a count
-       of allocator steps: iface_room_at, the premises of c-frame-alloc's P8 (lib/Spec/PresetP8.v preset_room)
+       of allocator steps: iface_room_at, the premises of a Theorem Labs lane's P8 (lib/Spec/PresetP8.v preset_room)
        at the harness entry, from which every consumer allocation of the
        model run (PresetRun.hruns) finds a free slot of its primary class (iface_room_at_entry, below), so a
        primary malloc_cf there returns NULL only on an environment refusal (preset_no_refusal, P8's no_null_preset,
@@ -32,7 +32,7 @@
    (4) NEW: PINV, the cross-call invariant that replaces cgif's FINV (lib/Reusable/YD1u.v:68-71): the alloc.c ledger
        at rest and the musl stdio cells, with its frame lemmas and its bridge to K0's alloc.c ledger (PRH_Base
        prh_ledger at an empty block list, both directions). g_ran_out is ONE byte in both images (the compiler
-       shrinks `static int g_ran_out`; a Theorem Labs lane's note, the internal file RANOUT-WIDTH.md), so PINV reads one byte;
+       shrinks `static int g_ran_out`; a Theorem Labs lane's note, the internal working note, not in this delivery), so PINV reads one byte;
    (5) NEW: PAYLOAD_ROOM, the payload-level room that the agreement's plain no-refusal premise yields, and a8's
        xs_placed_cf (the errbuf slot placed like a live secondary) as a conjunct of the pre and of the post;
    (6) NEW: the callee contracts of the entry function, one per callee, in place of cgif's three library contracts;
@@ -48,7 +48,7 @@
        s0 = n < 2 ^ 26 < CEIL_MIN = 0x7fff7f800000 <= YM05.alloc_ceiling (YM05.v:11, :19; the donor's driver proves
        the same fact at this call, lib/Reusable/YD1r.v:618 and YD1w.v:78). The entry function's own call tree does allocate, free and unwind;
        what this premise says is only that the walk stops at the entry function's frame.
-   (8) NEW, memnorm (h-hpreset-7's ruling 10:04Z, spelling 11:15Z): the pre takes YAkMemnorm.memnorm segs mem
+   (8) NEW, memnorm (a Theorem Labs lane's ruling 10:04Z, spelling 11:15Z): the pre takes YAkMemnorm.memnorm segs mem
        (lib/Reusable/YAkMemnorm.v:41, blob 96c72061b4d4, an engine file over LPS only: the body of
        Lib.Mem.mem_inv segs m /\ MemNorm.task_mem segs m, written without lib/Lib) over the call configuration's FULL
        overlay mem, the same term and the same memory K0's texts take as their entry premise (strtod's row consumes
@@ -60,7 +60,7 @@
        tfib_memnorm_at_main_B (blob 89990de73a3b). They conclude YAjMemnorm.memnorm; the one conversion at that seam is
        YAkMemnormJ.memnorm_kit_j (lib/Reusable/YAkMemnormJ.v, blob f6dbdc03064b; the two bodies are convertible, its
        proof is `exact`), which only a leaf may Require.
-   (9) NEW, the callees' float state (h-hpreset-7 10:1xZ): afn_spec_cf takes frm_zero of the entry fcsr and posts in
+   (9) NEW, the callees' float state (a Theorem Labs lane 10:1xZ): afn_spec_cf takes frm_zero of the entry fcsr and posts in
        apost_base_cfF (YCbqG.apost_base_xF's form): the rounding mode is 0 again and the callee-saved registers fs0-fs11
        are kept. It does NOT claim that the argument / temporary f registers (fa0-fa7, ft0-ft11) or the accrued flags
        (fflags) are kept: after a callee they are FREE. preset_callee_contracts holds at every float state
@@ -88,7 +88,7 @@
        of [sp, ly_top) (lib/Reusable/YGcallStackUp.v:59-60), which tcheck_round_trip_specX takes (lib/A/PRH_FnCheck.v:2392).
    (12) NEW (#102): afn_spec_cf no longer takes `blocks_bytes S + LIVE_LIB <= LIVE_MAX`. Every callee
        record that allocates states its K0 text's own live premise in fi_pre (`blocks_bytes S + LIVE_<name> .. <=
-       LIVE_MAX`, h-rw-pre-7's PRW_AfnBridgeBProg records), so the callee contract is stronger and no bridge used the
+       LIVE_MAX`, a Theorem Labs lane's PRW_AfnBridgeBProg records), so the callee contract is stronger and no bridge used the
        premise (all three introduce it as `_`). The pre keeps its LIVE_LIB bound (section 2). The pre's
        `LIB_ROOM abudget_cf CF_LIB S` and the constant CF_LIB are gone: lib_room_of_wf gives LIB_ROOM m for every
        m <= 2 ^ 36 from afn_pre_cf's ARcf and qtight.
@@ -125,13 +125,16 @@
        Lib/PropExec -> Lib/LiaTwx2, and Prog/PjWriteHyp -> Prog/ReaderRes -> Prog/strtod_c -> CJ/Spec/FloatScan ->
        CJ/Lib/FP -> CJ/Lib/PropExec -> CJ/Lib/LiaTuning.
    Measured by a comment-stripped scan of the build's .Makefile.d closure (286 files for asan, 284 for asan-ubsan),
-   2026-10-29. Cuts, if ever needed: Prog/Ledger (K0), Prog/PjWriteHyp (c-frame-alloc / h-hpreset-7).
+   2026-10-29. Cuts, if ever needed: Prog/Ledger (K0), Prog/PjWriteHyp (a Theorem Labs lane).
    The library shape stays generic (LS), as in the donor; the composition fixes it at ZTraceSpec.checksum_shape, and
    libk_has_nil (end of file) is the one lemma that replaces cgif's ff_unl_has_nil / ff_libk_has_nil there.
    PROVISIONAL (harness re-pin): every literal of section 1 except RA_LLVMF, the estimates of section 2, and the
    callee contracts of section 6 depend on preset's harness code, which is being changed at six NULL sites;
    regenerate them on the new pins. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 6 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -152,12 +155,12 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require PRH_Img.
 (* the sixteen callee texts of the #102 slot are a Theorem Labs lane's (D1, owner 17:34Z): lib/A/PRH_FnAlloc.v, PRH_FnPj.v, PRH_FnCheck.v *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require PRH_FnAlloc PRH_FnPj PRH_FnCheck.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.ZTraceSpec.
-(* The journal layer (the engine fold's YCbqG), the instance's room and free-history files (h-mani-a8), and P8's model
+(* The journal layer (the engine fold's YCbqG), the instance's room and free-history files (a Theorem Labs lane), and P8's model
    and room theorem (lib/Spec, by path). All used qualified. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YCbqG YG00cf YGcfRoom YGcfFrees.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require PresetRoom PresetReqAt PresetRun PresetRunQ PresetSite17.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require PresetP8.
-(* the instance's chunk geometry (h-mani-a8), for preset_lib_pre_pay8; used qualified *)
+(* the instance's chunk geometry (a Theorem Labs lane), for preset_lib_pre_pay8; used qualified *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YG0s YG0scf.
 (* the live-set counts at a position of the run: the leaf lib/Spec/PresetRoomCounts.v (moved out of this file so that
    citing them does not pull this file's plain-image closure); used qualified, not re-exported *)
@@ -171,7 +174,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require Img0.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YAkMemnorm.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YCbqGwild.
 (* the per-LIB-call wild budget K_LLVMF := 140 is a Theorem Labs lane's, in the image-free engine leaf YCbqGwild.v (here at
-   a working branch's blob 134630095988; the batch kit's head carries c-omx-alloc-univwiden's
+   a working branch's blob 134630095988; the batch kit's head carries a Theorem Labs lane's
    aa0b10a819fa, the same K_LLVMF), cited; its witnesses (lib/A/WildRoomInstA.v wild_room_init_A / wild_room_run_fits_A,
    lib/AU/WildRoomInstB.v the _B twins) apply by conversion at the concrete TfibB only. On the batch kit's head the per-call
    need is proved: prh_wk and WildBudget.lib_wild_budget (<= K_LLVMF) *)
@@ -180,14 +183,13 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YGcallMxmn.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YGcallStackUp.
 (* the slot's world relation (section 5, header item (14)): YA0nH.wle' at YGcfRehidePost.RZ_cf; used qualified *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YA0nH YGcfRehidePost.
-(* IMPLICIT-INSTANCE GUARD (c-omx-hpreset 22:57Z; template fuzz_state S0, lib/A/FSH_Harness.v:27-32 and
-   FSH_Gen.v:28-49). Every walk of image A imports this harness contract. A/AE2k.v:36 `#[export] Instance tfib_sink_head`
+(* IMPLICIT-INSTANCE GUARD (a Theorem Labs lane 22:57Z; template fuzz_state S0, lib/A/FSH_Harness.v:27-32 and
+   FSH_Gen.v:31-52). Every walk of image A imports this harness contract. A/AE2k.v:36 `#[export] Instance tfib_sink_head`
    carries image A's musl ofl_head (0x5fe5e8), and the cgif harness library files this unit keeps Import it; Reusable/
    YI5b.v:12 `#[global] Instance src0_sink_head` carries the PLAIN build's. A site that leaves SK to inference would
    get one of them: the wrong image, green and vacuous. Both are removed here, #[global] so the removal holds
    wherever this file is loaded; the two files are Required only to name the instances. Caveat: an explicit
    `Import AE2k` AFTER this file re-activates its export instance in that file, so every site passes SK with `@`.
-   The U chain's YI5b instance is of a different class (U/Reusable/YI16.v) and is not removed.
    The same holds for the PLAIN build's sink symbols: Reusable/YI5c.v:15 `#[global] Instance src0_sink` (class
    YI14.sink_syms) and :38 `src0_sink_laws` (class YI14.sink_laws) are removed too (a Theorem Labs lane's sink audit F2).
    The three Fail lines below check that no instance of the two sink classes is left; the last one states the type
@@ -251,7 +253,7 @@ Definition A_OFL_HEAD : Z := 0x5fe5e8. (* MEASURED, no generated name: twin bff8
 (* the sink head YCbqG's journal reads under fp_spares: this image's ofl_head, passed explicitly (sections 4 and 6) *)
 Definition preset_sink_head : YI16.sink_head := {| YI16.sk_ofl_head := A_OFL_HEAD |}.
 (* THE SEAM (#102, section 4): this interface is stated over tfibsegs (lib/A/AB1v.v:12, Asan.M.loaded_segments). The
-   listing class's instance PI_prog_A (lib/A/PAImg_prog.v:406) has pa_segs := Img0.rsegs, and Img0.rsegs is the same
+   listing class's instance PI_prog_A (lib/A/PAImg_prog.v:409) has pa_segs := Img0.rsegs, and Img0.rsegs is the same
    Asan.M.loaded_segments (lib/A/Img0.v), so `@pa_segs rc L PI_prog_A = tfibsegs` holds BY CONVERSION (eq_refl) on any
    facts tree; the half that does not import the image is checked here. *)
 Lemma iface_seam_segs : Img0.rsegs = tfibsegs.
@@ -290,9 +292,9 @@ Proof. reflexivity. Qed.
       LIVE_LIB   3 * 2 ^ 32 = 12,884,901,888 (was the donor's 2 ^ 33; decided by the stream's owner), the pre's live bound
                  `blocks_bytes S + LIVE_LIB <= LIVE_MAX`: the harness walk starts its live-room invariant from it
                  (LlvmWalk's Ent102CutsA ec_pre / ec_inv) and pays each callee text's own live premise with it.
-                 WITNESS: a Theorem Labs lane's note, the internal file LIVE-BYTES-PEAK.md: the worst
+                 WITNESS: a Theorem Labs lane's note, the internal working note, not in this delivery: the worst
                  call peak is 8,301,643,889 (its section 6, CALL_PEAK at MAXB plus the driver's blocks), and
-                 check_round_trip's entry premise is 11,430,643,325 with c-frame-alloc's M4 / M5 (its section 4).
+                 check_round_trip's entry premise is 11,430,643,325 with a Theorem Labs lane's M4 / M5 (its section 4).
                  SATISFIABLE at the slot's entry: there the live blocks are the driver's, at most 3 (iface_room_at, every
                  earlier call closed: PresetRun call_closed), each < cf_malloc_max = 402,653,184 (chunk_ok_cf), so
                  blocks_bytes S <= 1,207,959,549 and blocks_bytes S + LIVE_LIB <= 14,092,861,437 <= LIVE_MAX = 2 ^ 34 =
@@ -523,7 +525,7 @@ Lemma iface_univ_closure_sub {ci : CfImg} : forall (B : asyms) (CTX CTX' : list 
 Proof. intros B CTX CTX' Hi H. exact (@PRH_Base.prh_univ_closure_sub preset_prh_img B ci CTX CTX' Hi H). Qed.
 
 (* LIB_ROOM m holds at EVERY state of the instance and every allowance m <= 2 ^ 36, from its state invariant alone:
-   a8's global budget bound (lib/Reusable/YG08cf.v:307 abudget_room_cf). A caller takes WfP_cf from ARcf (inside
+   a8's global budget bound (lib/Reusable/YG08cf.v:308 abudget_room_cf). A caller takes WfP_cf from ARcf (inside
    afn_pre_cf) and qloose from qtight (acall_pre_cf carries it), so neither the pre nor the post carries an allowance
    on abudget_cf (header item (12)). *)
 Lemma lib_room_of_wf : forall (cp : CfParams) U pp cc bb s m, @WfP_cf cp U pp cc bb s -> qloose s -> cf_hull_ok s -> 0 <= m <= 2 ^ 36 ->
@@ -535,7 +537,7 @@ Proof. intros cp U pp cc bb s m W QL HT Hm. unfold LIB_ROOM. exact (abudget_room
       driver's 1-4 calls: the lane's note, the internal file n-llvmf.md).
       iface_room_at sm x os H0 hist S states, at the entry of a harness call on the bytes x after the calls whose
       grants are os (P8's model, lib/Spec/PresetRun.v hruns sm x os; sm is the build's strtod model), the premises
-      of c-frame-alloc's P8 (lib/Spec/PresetP8.v preset_room) over the instance's room view (h-mani-a8's
+      of a Theorem Labs lane's P8 (lib/Spec/PresetP8.v preset_room) over the instance's room view (a Theorem Labs lane's
       YGcfRoom.room_of_cf):
       (a) the live requests are the model's live requests plus at most 3 of the driver's;
       (b) qtight (YGcfRoom.room_inv_cf), which with Wf_cf gives P8's quar_bytes_ok (YGcfRoom.quar_bytes_ok_cf);
@@ -599,7 +601,7 @@ Qed.
    PresetRoomPosKeep.rp_free_parts_big), and each call must be the next event of hruns.
    iface_room_pos is DEFINED in the leaf lib/Spec/PresetRoomPos.v (the texts carry it; the kit cannot Require this
    file), with this file's former text verbatim except its fifth conjunct, which reads PresetRunQ.hfrees_q, plus a sixth
-   and last conjunct, rp_count (PresetRoomPos.v:80-88); re-exported here as the same term. Do not define it again. *)
+   and last conjunct, rp_count (PresetRoomPos.v:81-89); re-exported here as the same term. Do not define it again. *)
 Notation iface_room_pos := PresetRoomPos.iface_room_pos.
 Definition run_allocs_follow (sm : list Z -> Z * Z) (x : list Z) (H0 : list Z) (S : astate) : Prop :=
 exists os i hist, iface_room_pos sm x os i H0 hist S /\
@@ -636,7 +638,7 @@ Qed.
    model call later, at the call's grants (o1, o2, o0) and the history the walk ends with. So the walk's return
    (room_live_cf S' and PresetRoomPos.iface_room_pos at that index) gives preset_lib_post_x's
    `exists o hist', iface_room_at sm x (os ++ [o]) H0 hist' S'` (iface_room_post_of_pos_end). The index is
-   PresetCallEntry.call_entry_succ's form (origin/cold/h-hpreset-7-halts-closure); proved here without that file. *)
+   PresetCallEntry.call_entry_succ's form (a working branch); proved here without that file. *)
 Lemma iface_room_at_of_pos_end : forall sm x os o1 o2 o0 i H0 hist S,
   iface_room_pos sm x (os ++ [(o1, o2, o0)]) i H0 hist S ->
   i = (length (PresetRun.hruns sm x os) + length (PresetRun.call_evs sm x o1 o2 o0))%nat ->
@@ -704,8 +706,8 @@ exact (PresetP8.no_null_preset sm x os i (YGcfRoom.room_of_cf S) H0 n (chunk_cla
   (YGcfFrees.fifo_ok_of_frees_follow hist S H0 _ Q N F) Hnf Hnull).
 Qed.
 
-(* The NON-primary room's laws, PROVISIONAL, owner h-mani-a8: they follow from its state-restored form room_live_cf
-   (lib/Reusable/YGcfRoomLive.v:1207), with the driver's live set of at most 3 blocks. One text for every
+(* The NON-primary room's laws, PROVISIONAL, owner a Theorem Labs lane: they follow from its state-restored form room_live_cf
+   (lib/Reusable/YGcfRoomLive.v:1211), with the driver's live set of at most 3 blocks. One text for every
    lane (shape fixed by the parent 04:53Z): the start state, one driver malloc_cf / free_cf step, and the room of
    the driver's two frees after the last call (a8's per-free charge, YGcfRoomFree.v). *)
 Definition iface_room_np_init (NP : astate -> Prop) : Prop := NP YG00.init_state.
@@ -745,7 +747,7 @@ Context {ci : CfImg}.
 (* The image's listing class (a Theorem Labs lane's lib/Reusable/YC4aP.v PAImg, the kit's form): this file reads its pa_segs, its
    pa_sigma (section 4) and its relro range pa_relro_lo / pa_relro_hi, the last in the read-only predicate PRH_Base.arodata_okP (the same bytes as cgif's
    arodata_okS). *)
-(* The second instance's vocabulary, h-mani-a8's. CITED, all constants: CF_MAX and LIB_ROOM
+(* The second instance's vocabulary, a Theorem Labs lane's. CITED, all constants: CF_MAX and LIB_ROOM
    (lib/Reusable/YGcfNames.v), abudget_cf and ARcf (lib/Reusable/YG0ncf.v), astack_malloc_realizes_cf and
    astack_free_law_cf (lib/Reusable/YG0dcf.v), CfParams_preset. The frame names afn_pre_cf / ajournal_cf /
    apost_base_cf / ablocks_cf are abbreviations (the start of section a) and YCbqG.fregs_kept_x is cited. *)
@@ -754,7 +756,7 @@ Context {ci : CfImg}.
 Variable sm : list Z -> Z * Z.
 (* PROVISIONAL: the NON-primary room of the instance (secondary count, error buffer, batch-class map: what a8's
    ROOM_cf_k measures, lib/Reusable/YGcfRoomKeep.v:26-28), in a form that holds at every call boundary. Owner
-   a Theorem Labs lane (room_live_cf, lib/Reusable/YGcfRoomLive.v:1207); its laws are iface_room_np_init /
+   a Theorem Labs lane (room_live_cf, lib/Reusable/YGcfRoomLive.v:1211); its laws are iface_room_np_init /
    iface_room_np_step / iface_room_np_tail (section 3b). *)
 Variable iface_room_np : astate -> Prop.
 Variable B : asyms.
@@ -768,7 +770,7 @@ Variable PAYLOAD_ROOM : list byte -> Prop.
 Local Notation segs := tfibsegs.
 Local Notation rd W mem := (mrestrict (w_H W) mem).
 (* The entry function and its sixteen callees by the listing class's generated names (section 1): pa_sigma of PA,
-   which at PA := PI_prog_A / PI_prog_B is h-verbs-1's re-emitted table (lemmas A_entry_<name> / B_entry_<name>). *)
+   which at PA := PI_prog_A / PI_prog_B is a Theorem Labs lane's re-emitted table (lemmas A_entry_<name> / B_entry_<name>). *)
 Definition A_LLVMF : Z := @YC4aP.pa_sigma rc L PA YPsym.AS_LLVMFuzzerTestOneInput.
 Definition A_check_no_overread : Z := @YC4aP.pa_sigma rc L PA YPsym.AS_check_no_overread.
 Definition A_parse_noting : Z := @YC4aP.pa_sigma rc L PA YPsym.AS_parse_noting.
@@ -903,7 +905,7 @@ YAkMemnorm.memnorm segs mem /\
    the check_round_trip walks, YGcallStackUp.astack_up_at_xwR at Crt102Arms.v:1103-1110 and Crt102B_RRT.v:1097-1102 (first by a witness, rtt_up_at_call_A /
    rtt_up_at_call_B; rc=0, Print Assumptions primitives only; control C2 without the entry fact FAILS on both
    images). NOT GUARDED (PRH_FnEx.tsame_specX's guarded twin is a different statement). Its root at main's
-   entry is lib/A/PresetD1pAPfC.v:66 H_stackup_main_A_holds (Qed, by StackUpMainA.stack_up_main_W1_A). *)
+   entry is lib/A/PresetD1pAPfC.v:67 H_stackup_main_A_holds (Qed, by StackUpMainA.stack_up_main_W1_A). *)
 (* SUPPLIED BY THE DRIVER (main / target_run slot call); the callee texts take it as a premise. *)
 YGcallStackUp.astack_up_x segs ly W (spZ regs) mem.
 (* Dropped from the donor's pre: asink_none, the free fd, ameta_inv and its parameter M. *)
@@ -1041,13 +1043,13 @@ SRr segs W (cfg_at segs pc regs mem md)
    conversion it is LlvmWalk's Ent102CutsA.ec_stack_malloc_cfm (ecall_pre_cf is ecall_pre_x at ARcf, FCapiCf.v's
    header). The interface's post keeps memnorm, and the cf form constrains mem' only through aview, so without the
    keep the post is not payable after the frame call.
-   THE SUPPLIER is per image and per class: h-hpreset-7's frame-class lane
+   THE SUPPLIER is per image and per class: a Theorem Labs lane's frame-class lane
     proves stack_malloc0_contract_xm for cid 0 and stack_malloc1_contract_xm for cid 1, in
-   lib/A/FCm01xm.v (:24, :32) and its twin lib/AU/FCm01xm.v (:25, :33), at ARx := ARcf through h-mani-a8's
+   lib/A/FCm01xm.v (:24, :32) and its twin lib/AU/FCm01xm.v (:25, :33), at ARx := ARcf through a Theorem Labs lane's
    FCifaceCf.fs_iface_ARcf. The capacity premise `count_cid cid (frames S) < fs_frames cid` is NOT in the contract:
    every caller discharges it at its own entry state (YGcallSx.aj_stack_malloc_at_x, lib/Reusable/YGcallSx.v:159,
    premise :164), because no contract states `a0 <> 0`. On #102 the frame-class walk is expected to carry over by
-   relocation (h-rw-pre-4 is confirming it per symbol). *)
+   relocation (a Theorem Labs lane is confirming it per symbol). *)
 Definition astack_malloc_realizes_cfm (sg : list Segment) (B : asyms) (cid : Z) : Prop :=
   YGcallMxmn.astack_malloc_realizes_xm (fx := fx) sg B (ARcf (cp := CfParamsPreset.CfParams_preset) sg B) cid.
 (* forgetting the keep gives the cf form (YGcallMxmn.astack_malloc_realizes_xm_forget, by conversion) *)
@@ -1112,7 +1114,7 @@ Record preset_callee_contracts : Prop := MkCallees {
   pcc_fuzz_alloc_ran_out : forall fy : YK11.FPState,
     @PRH_FnAlloc.tfuzz_alloc_ran_out_specX fy rc CPX preset_prh_img RLX L PA B iface_ARx preset_sink_head;
   (* __asan_stack_malloc_1: the entry function's frame, from the unit's frame-area class set (AsanAPI_cf's
-     aa_stack_malloc_cf, YGcfNames.v:612; LLVMF_FS_CLASS is in it, llvmf_fs_class_ok below), and its inline
+     aa_stack_malloc_cf, YGcfNames.v:613; LLVMF_FS_CLASS is in it, llvmf_fs_class_ok below), and its inline
      release *)
   pcc_stack_malloc : forall cid, In cid (@cf_fs_classes CfParamsPreset.CfParams_preset) ->
     astack_malloc_realizes_cfm segs B cid;

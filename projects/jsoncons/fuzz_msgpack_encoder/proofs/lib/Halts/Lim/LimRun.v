@@ -1,13 +1,13 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by gabelogan195, 2026-11: copied from projects/openssl/bndiv/proofs/lib/Lib/LimRun.v at commit f92feaf8b7, whole, with the module path OSSVerify.Proofs.openssl.bndiv.lib.Lib changed to OSSVerify.Proofs.jsoncons.fuzz_msgpack_encoder.lib.Halts.Lim and nothing else. *)
-(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the run lemmas cover the three vDSO arms of sstep (not_refused_vdso, vdso_post_setL, with_vdso_bump_setL), with comments on those arms. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 by taking every line below these licence lines from projects/skcms/iccprofile_info/proofs/lib/Halts/Lim/LimRun.v as the model update ports it, with its module path changed, and its comments that named skcms/iccprofile_info's files as this tree's say whose files they are: the run lemmas cover the three vDSO arms of sstep (not_refused_vdso, vdso_post_setL, with_vdso_bump_setL), with comments on those arms. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Bool Lia Classical.
 (* Vdso supplies [vdso_fn_sysno], which [not_refused_vdso] below names.  The inversion
    patterns in this file bind the vDSO arms POSITIONALLY and so never needed it -- which is
-   why Asan/SpinAlgCfg.v ports the same three arms with no Vdso import at all.  Naming a
-   constant is what requires the Require. *)
+   why skcms/iccprofile_info's lib/Asan/SpinAlgCfg.v ports the same three arms with no Vdso
+   import at all.  Naming a constant is what requires the Require. *)
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase Fs State Monad Specs RiscvSemantics MemImageType Run Vdso.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import MustExit.
 From OSSVerify.Proofs.jsoncons.fuzz_msgpack_encoder.lib.Halts.Lim Require Import LimBase LimMm LimSpec.
@@ -152,8 +152,7 @@ Proof.
   intros L ms mb evs c' HL Hnb H216 Hss.
   (* [sstep_cfg] ([c0dd863a:theories/LinuxProcessSem/Run.v:2278]) has 11 constructors, the
      vDSO arms at slots 4-6.  This lemma is indexed on [SNext c'], so the two SError vdso arms
-     discharge themselves and [vdso_call] is the one goal they add.  Binders as the sites in
-     Asan/SpinAlgCfg.v:384/:438/:490. *)
+     discharge themselves and [vdso_call] is the one goal they add. *)
   inversion Hss as
     [ ms0 m0 ms1 m1 Hh Hsvc Hacc
     | | | ms0 m0 fn n eff m1 m2 evs0 Hh Hsvc Hacc1 Hfn Hn Hs Hef Hh1 Hmat

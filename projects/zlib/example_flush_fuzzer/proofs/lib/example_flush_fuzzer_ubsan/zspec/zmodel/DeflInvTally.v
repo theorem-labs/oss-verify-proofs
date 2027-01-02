@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: lia's search for the signs of quotients is switched off; the lemma zcount_nil,
+   which no proof uses, is taken out. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import ZIface DeflateState Trees DeflateInvKeep OverlayFBS.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import DeflateInv.
@@ -8,10 +10,8 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.z
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
-
-Lemma zcount_nil : forall {A} (f : A -> bool), zcount f [] = 0.
-Proof. reflexivity. Qed.
 Lemma zcount_app1 : forall {A} (f : A -> bool) l x, zcount f (l ++ [x]) = zcount f l + (if f x then 1 else 0).
 Proof.
   intros A f l x. unfold zcount. rewrite filter_app, length_app. cbn [filter]. destruct (f x); cbn [length]; lia.

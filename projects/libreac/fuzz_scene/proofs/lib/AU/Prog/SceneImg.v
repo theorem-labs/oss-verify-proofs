@@ -3,15 +3,16 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied by path from a Theorem Labs lane's proofs/libreac/fuzz_grant/lib/A/Prog/GrantImg.v (a working branch) for libreac/fuzz_scene's program walk, as its second half and with GrantImg.v's own names: the PAImg instance of fuzz_scene.asan-ubsan (sha256 e98b1ed286c1aa5c3d558cb2069011d2413d58b2122f741531364382a528833f) for the listing scene_listing. SceneCode.v is the first half (scene_segs, scenetbl, scene_val, scene_lib_check) and this file requires it. The image range is 0x10000..0x5f9000, the page range of the four loaded segments of OSSVerify.libreac.fuzz_scene.images.AsanUbsan (the asan build's page range is the same); the relocation-read-only range is .data.rel.ro and .got of this image, 0x9b4e0..0x9c740 (.data.rel.ro 0x9b4e0..0x9b9e0 and .got 0x9b9e0..0x9c740, which are contiguous; the section headers of the unstripped twin unstripped/fuzz_scene/fuzz_scene.asan-ubsan measure them, and its loaded relocation-read-only bytes are this image's), the range the entry contract gives the walks arodata_okS over. Every read-only-after-relocation object the listing names is in it: the GOT words at 0x9ba40 (object 1, __asan_shadow_memory_dynamic_address), 0x9ba98 (object 0, __asan_option_detect_stack_use_after_return), 0x9c6b8 (object 4), 0x9c6c0 (object 9) and 0x9c6c8 (object 10); the object count is 18. This file is the asan-ubsan twin of lib/A/Prog/SceneImg.v and carries the same names; only the image module and these addresses differ. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YK11 YP0m YP09 YP02 YP0l.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YK04 YG00 YG0f YG0n YG0d YM05.
 From OSSVerify.libreac.fuzz_scene.images Require Import AsanUbsan.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import PaRun SceneSyms SceneList SceneAddr SceneCode ScenePa.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import A.Prog.PaRun AU.Prog.SceneSyms AU.Prog.SceneList AU.Prog.SceneAddr AU.Prog.SceneCode AU.Prog.ScenePa.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".

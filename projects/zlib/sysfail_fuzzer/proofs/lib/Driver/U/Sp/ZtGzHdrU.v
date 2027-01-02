@@ -1,0 +1,140 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Import ZIface GzHeader DeflateApi2.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac Image ZBridge Walk Arr.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Malloc Require Import MallocBlocks.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require Import DUSImg.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require AddrUS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require DslZlibS.
+
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sp Require Import ZtRepU ZtLawsPfU.
+Import ListNotations.
+Open Scope Z_scope.
+
+#[local] Abbreviation mem := (word -> option byte).
+
+ 
+Definition hdr_buf (m : mem) (p : Z) (o : option (list Z)) : Prop :=
+  match o with
+  | None => p = 0
+  | Some l => 0 < p /\ p + Z.of_nat (length l) < 2^64 /\ ro_cells psegsUS m p [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sp.ZtRepU.zbytes l] /\ Forall (fun v => 0 <= v < 256) l
+  end.
+
+Definition TREP_GZ_HDR : Prop :=
+  forall m t LA HA id a, trep m t LA HA -> 0 < id -> HA id = Some a ->
+    let g := DslZlib.hd_lookup (DslZlibS.zt_heads t) id in
+    0 < a /\ a mod 8 = 0 /\ a + 2^8 <= 2^64
+    /\ exists ex nm cm : Z,
+      ro_cells psegsUS m (a + AddrUS.o_gz_header__text) [C4 (Z_to_bv 64 (gzh_text g))]
+      /\ ro_cells psegsUS m (a + AddrUS.o_gz_header__time) [C8 (Z_to_bv 64 (gzh_time g))]
+      /\ ro_cells psegsUS m (a + AddrUS.o_gz_header__os) [C4 (Z_to_bv 64 (gzh_os g))]
+      /\ ro_cells psegsUS m (a + AddrUS.o_gz_header__extra) [C8 (Z_to_bv 64 ex)]
+      /\ ro_cells psegsUS m (a + AddrUS.o_gz_header__extra_len) [C4 (Z_to_bv 64 (gzh_extra_len g))]
+      /\ ro_cells psegsUS m (a + AddrUS.o_gz_header__name) [C8 (Z_to_bv 64 nm)]
+      /\ ro_cells psegsUS m (a + AddrUS.o_gz_header__comment) [C8 (Z_to_bv 64 cm)]
+      /\ ro_cells psegsUS m (a + AddrUS.o_gz_header__hcrc) [C4 (Z_to_bv 64 (gzh_hcrc g))]
+      /\ hdr_buf m ex (gzh_extra g) /\ hdr_buf m nm (gzh_name g) /\ hdr_buf m cm (gzh_comment g)
+       
+      /\ obuf_ptr HA (hkey id 1) (gzh_extra g) ex /\ obuf_ptr HA (hkey id 2) (gzh_name g) nm
+      /\ obuf_ptr HA (hkey id 3) (gzh_comment g) cm
+       
+      /\ 0 <= gzh_time g < 2^64 /\ 0 <= gzh_extra_len g < 2^32
+      /\ -2^31 <= gzh_text g < 2^31 /\ -2^31 <= gzh_os g < 2^31 /\ -2^31 <= gzh_hcrc g < 2^31.
+
+
+
+Definition TREP_GZ_HDR_FP : Prop :=
+  forall m t LA HA id a, trep m t LA HA -> 0 < id -> HA id = Some a ->
+    let g := DslZlib.hd_lookup (DslZlibS.zt_heads t) id in
+    (forall x, a <= x < a + Z.of_N SIZEOF_gz_header -> tfp t LA HA x)
+    /\ (forall l p, gzh_extra g = Some l -> HA (hkey id 1) = Some p -> forall x, p <= x < p + Z.of_nat (length l) -> tfp t LA HA x)
+    /\ (forall l p, gzh_name g = Some l -> HA (hkey id 2) = Some p -> forall x, p <= x < p + Z.of_nat (length l) -> tfp t LA HA x)
+    /\ (forall l p, gzh_comment g = Some l -> HA (hkey id 3) = Some p ->
+          forall x, p <= x < p + Z.of_nat (length l) -> tfp t LA HA x).
+
+ 
+Lemma hdr_buf_of : forall m LA HA key o p, obuf_ptr HA key o p -> obuf_cells m LA HA key o -> hdr_buf m p o.
+Proof.
+  intros m LA HA key [l|] p HP HC; cbn in HP, HC |- *.
+  - destruct HC as (p' & Hp' & IA & RW & P0 & PT & PL & BR). rewrite HP in Hp'. injection Hp' as <-.
+    split; [exact P0 |]. split; [exact PT |]. split; [exact (proj1 RW) | exact BR].
+  - exact HP.
+Qed.
+
+Theorem trep_gz_hdr_ok : TREP_GZ_HDR.
+Proof.
+  intros m t LA HA id a (IH & WR & HR & ND & HK & RA & IB & VR & NDV) Pid Ha. cbv zeta.
+  destruct (hd_split (DslZlibS.zt_heads t) id gz_header_zero (HK id a Pid Ha)) as (pre & g & post & EH & _ & EL & _).
+  rewrite EL.
+  assert (HE : head_rep m LA HA (id, g))
+    by (apply (proj1 (Forall_forall _ _) HR); rewrite EH; apply in_or_app; right; left; reflexivity).
+  destruct HE as (_ & (s & Hs & IA & GC) & OE & ON & OC). rewrite Ha in Hs. injection Hs as <-.
+  destruct GC as (A0 & A8 & AB & ex & nm & cm & PE & PN & PC & R1 & R2 & R3 & R4 & R5 & R6 & R7 & R8 & R9 & R10 & R11
+                  & R12 & R13 & BND).
+  split; [exact A0 |]. split; [exact A8 |]. split; [exact AB |].
+  exists ex, nm, cm.
+  split; [exact (proj1 R1) |]. split; [exact (proj1 R2) |]. split; [exact (proj1 R4) |].
+  split; [exact (proj1 R5) |]. split; [exact (proj1 R6) |]. split; [exact (proj1 R8) |].
+  split; [exact (proj1 R10) |]. split; [exact (proj1 R12) |].
+  split; [exact (hdr_buf_of m LA HA _ _ ex PE OE) |].
+  split; [exact (hdr_buf_of m LA HA _ _ nm PN ON) |].
+  split; [exact (hdr_buf_of m LA HA _ _ cm PC OC) |].
+  split; [exact PE |]. split; [exact PN |]. split; [exact PC |].
+  repeat split; lia.
+Qed.
+
+ 
+Lemma head_range_tfp : forall t LA HA e r x, In e (DslZlibS.zt_heads t) -> In r (head_ranges HA e) ->
+  fst r <= x < fst r + snd r -> tfp t LA HA x.
+Proof.
+  intros t LA HA e r x He Hr Hx. right. exists r. split; [| exact Hx].
+  unfold trep_ranges. apply in_or_app; right. apply in_or_app; right. apply in_flat_map. exists e. split; assumption.
+Qed.
+
+Theorem trep_gz_hdr_fp_ok : TREP_GZ_HDR_FP.
+Proof.
+  intros m t LA HA id a (IH & WR & HR & ND & HK & RA & IB & VR & NDV) Pid Ha. cbv zeta.
+  destruct (hd_split (DslZlibS.zt_heads t) id gz_header_zero (HK id a Pid Ha)) as (pre & g & post & EH & _ & EL & _).
+  rewrite EL.
+  assert (HI : In (id, g) (DslZlibS.zt_heads t)) by (rewrite EH; apply in_or_app; right; left; reflexivity).
+  split; [| split; [| split]].
+  - intros x Hx. apply (head_range_tfp t LA HA (id, g) (a, Z.of_N SIZEOF_gz_header) x HI); [| exact Hx].
+    cbn [head_ranges]. rewrite Ha. apply in_or_app; left. left. reflexivity.
+  - intros l p E P x Hx. apply (head_range_tfp t LA HA (id, g) (p, Z.of_nat (length l)) x HI); [| exact Hx].
+    cbn [head_ranges]. apply in_or_app; right. apply in_or_app; left. unfold obuf_range. rewrite E, P. left. reflexivity.
+  - intros l p E P x Hx. apply (head_range_tfp t LA HA (id, g) (p, Z.of_nat (length l)) x HI); [| exact Hx].
+    cbn [head_ranges]. apply in_or_app; right. apply in_or_app; right. apply in_or_app; left.
+    unfold obuf_range. rewrite E, P. left. reflexivity.
+  - intros l p E P x Hx. apply (head_range_tfp t LA HA (id, g) (p, Z.of_nat (length l)) x HI); [| exact Hx].
+    cbn [head_ranges]. apply in_or_app; right. apply in_or_app; right. apply in_or_app; right.
+    unfold obuf_range. rewrite E, P. left. reflexivity.
+Qed.
+
+
+
+Definition gzrec_fp (t : DslZlibS.zt) (HA : Z -> option Z) (id a : Z) : Prop :=
+  0 < id /\ exists s, HA id = Some s /\
+  let g := DslZlib.hd_lookup (DslZlibS.zt_heads t) id in
+  (s <= a < s + Z.of_N SIZEOF_gz_header
+   \/ (exists l p, gzh_extra g = Some l /\ HA (hkey id 1) = Some p /\ p <= a < p + Z.of_nat (length l))
+   \/ (exists l p, gzh_name g = Some l /\ HA (hkey id 2) = Some p /\ p <= a < p + Z.of_nat (length l))
+   \/ (exists l p, gzh_comment g = Some l /\ HA (hkey id 3) = Some p /\ p <= a < p + Z.of_nat (length l))).
+Definition gzrec_below (t : DslZlibS.zt) (HA : Z -> option Z) (id top : Z) : Prop :=
+  let g := DslZlib.hd_lookup (DslZlibS.zt_heads t) id in
+  (forall s, HA id = Some s -> s + Z.of_N SIZEOF_gz_header <= top)
+  /\ (forall l p, gzh_extra g = Some l -> HA (hkey id 1) = Some p -> p + Z.of_nat (length l) <= top)
+  /\ (forall l p, gzh_name g = Some l -> HA (hkey id 2) = Some p -> p + Z.of_nat (length l) <= top)
+  /\ (forall l p, gzh_comment g = Some l -> HA (hkey id 3) = Some p -> p + Z.of_nat (length l) <= top).
+
+ 
+Lemma gzrec_fp_tfp : forall m t LA HA id a, trep m t LA HA -> gzrec_fp t HA id a -> tfp t LA HA a.
+Proof.
+  intros m t LA HA id a TR (Pid & s & Hs & R).
+  destruct (trep_gz_hdr_fp_ok m t LA HA id s TR Pid Hs) as (F0 & F1 & F2 & F3).
+  destruct R as [R | [(l & p & E & P & R) | [(l & p & E & P & R) | (l & p & E & P & R)]]].
+  - exact (F0 a R).
+  - exact (F1 l p E P a R).
+  - exact (F2 l p E P a R).
+  - exact (F3 l p E P a R).
+Qed.

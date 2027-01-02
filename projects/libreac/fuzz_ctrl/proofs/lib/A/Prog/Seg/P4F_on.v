@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/P2.v, with its addresses and numbers changed; 554 of its 653 lines of code are new or changed and 297 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/P4.v; 138 of its 266 lines of code are new or changed and 525 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* PROVENANCE. Image A = fuzz_ctrl.asan, libreac v1.9.0 (the binary of Seg/P4F.v's header). Route (C) twin of
    Seg/P4F.v (an earlier version, blob f0603ec57bb, not in this delivery) (UNCHANGED; this file only adds), written by a Theorem Labs lane (slice P4).
 
@@ -165,7 +166,7 @@ Qed.
 
 (* ---- p4_evt_ro_F (P4F.v:165) with the region premise: p4_evt_F_on on the normalized memory, moved back by
    MemNormF.evtF_normalize_ro.  From here on `getr` is YK11's, as it is in P4.v from its second import block on. ---- *)
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require YK11.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Reusable.YK11.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import MemNorm.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require MemNormF.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require P4.

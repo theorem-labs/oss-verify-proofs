@@ -3,7 +3,7 @@
 (* Ported from: an unreleased branch at proofs/omx-clap-core/fuzz_state/lib/A/Bz/Lib/ImageA.v.
    Changes (R1Str, 2026-10-29): module path fuzz_state -> fuzz_reply; no address numerals. *)
 (* Modified by Theorem Labs, 2026-10: the asan-ubsan twin of lib/A/Bz/Lib/ImageA.v of this library, for reac-pw/fuzz_pin's asan-ubsan image (fuzz_pin.asan-ubsan d6f83d301522) instead of its asan image (fuzz_pin.asan 3e4859aed23f): module paths lib.A -> lib.AU; image module Asan -> AsanUbsan (the asan-ubsan image's segments); no numeral changed (every address numeral checked on the asan-ubsan image). The comment lines above describe how lib/A/Bz/Lib/ImageA.v was made and quote the asan image's values; the code and comments below carry the asan-ubsan values. *)
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz Require BvWfKernel.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require A.Bz.BvWfKernel.
 (* [comment removed for export] *)
 From LinuxProcessSemantics.LinuxProcessSem Require Import MemImageType.
 From OSSVerify.reac_pw.fuzz_pin.images Require Import AsanUbsan.

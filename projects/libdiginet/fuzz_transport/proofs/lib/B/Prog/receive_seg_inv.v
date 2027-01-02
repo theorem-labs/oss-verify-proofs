@@ -17,6 +17,10 @@ Open Scope Z_scope.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module AINV := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog.receive_seg_inv.
 
+(* The names below are unfolded first when two terms are compared: without this the other side is computed. *)
+Local Strategy expand [recv_w1 recv_w2 recv_w2c recv_send recv_got recv_ticked].
+Local Strategy expand [A.Prog.receive_cg.recv_w1 A.Prog.receive_cg.recv_w2 A.Prog.receive_cg.recv_w2c].
+Local Strategy expand [A.Prog.receive_cg.recv_send A.Prog.receive_cg.recv_got A.Prog.receive_cg.recv_ticked].
 Lemma recv_inv : recv_inv_stmt.
 Proof.
   unfold recv_inv_stmt. split; [|split; [|split; [|split]]].

@@ -4,9 +4,11 @@
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YP0n.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/Reusable/YP0n.v, with its module paths and module names changed; 1214 of its 1315 lines of code are new or changed and 1889 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* fuzz_preset, image A' (#102 pins: asan sha256 1be0f53d96cb9d6c, unstripped twin bff8519bbe3ea0e4): the SHARED
    CONTRACT of the re-walk of check_no_overread (cno, entry A_prog_slot AS_check_no_overread = slot 201, 388
-   instructions) against K0's text tcheck_no_overread_specX. Lane CnoA102r (h-rw-pre-5, #102 plan
+   instructions) against K0's text tcheck_no_overread_specX. Lane CnoA102r (a Theorem Labs lane, #102 plan
    the internal file PLAN-cno-caw-102.md sections 5.0 / 5.1). This file STATES; Cno102A_R.v (CA5-CA9, lane CnoA102r) and
    Cno102A_F.v (CA10-CA11, lane CnoA102f) prove segments over it; the CA0-CA4 lanes and the top compose.
    rule 24: no function proved. rule 24: proves no function (kind: segment lemma).
@@ -38,7 +40,7 @@
    The frame: s1 = (entry sp - 192) land -32 (the realigned sp; sp = s1 from CA1 on), s11 = F = the class-3 fake frame
    (`__asan_stack_malloc_3 (0x140)` at 0x81974; the real-stack fallback 0x81988-0x819a0 is REFUTED in CA0: the UAR cell
    holds 1 by AR_laws_x field alx_const, ARx_const_law (lib/Reusable/YCbqG.v), and the capacity rule gives a
-   frame, brief :44-45), s2 = F's shadow
+   frame, brief :45-46), s2 = F's shadow
    address, s8 = the auipc hi of g_own_ran_out (atom A_HI 9; A_alias_hints: A_HI 9 - 1368 = A_OBJ 13). The structs:
    d1 = F + 32, d2 = F + 128, d3 = F + 224 (56 bytes each; their shadow s2 + 4 .. + 10, + 16 .. + 22, + 28 .. + 34).
    The real-stack slots of the body (s1 + off): 24 r1, 32 the fake-frame pointer (F), 40 r2, 48 d2, 56 d1, 80 F.
@@ -74,7 +76,7 @@
    ReaderRes.jr_strtod. The pieces here are stated over jr_strtod as the cut's texts are (cn_pe, cn_ro, cn_fevs, cn_ranz,
    cn_rd, cn_pre, cn_Q); when the batch lands they take the run's sm, with `sm = ReaderRes.jr_strtod` as ONE premise
    where the instance is needed.
-   cn_pre and the function exit cn_ex_ret are the text's premises and full post (RowsCpy on CA0-CA4, h-decbox-a14 on
+   cn_pre and the function exit cn_ex_ret are the text's premises and full post (RowsCpy on CA0-CA4, a Theorem Labs lane on
    the top; CA10 / CA11 in Cno102A_F*.v build on this interface).
    Numerals: offsets above (DERIVED); 192 / 32 / 56 / 128 / 224 / 24 / 40 / 48 / 80 / 1368 (LENGTH: frame, struct and
    slot offsets, the lo12 of the hi/lo pair); 3 (the frame class); 16 (the padded copy's tail); 2 ^ 64 (LENGTH: the
@@ -168,7 +170,7 @@ Definition cn_regsat (regs : bvmap 5 word) (l : list (bv 5 * Z)) : Prop :=
    db11c2a5eb11 :1422-1424, the leaves2 blob of that lane's tip), so a walk that crosses a raw malloc
    takes {RM : PrhRoomMalloc} beside {RL : PrhRoomLive}. INTENDED HOME: the kit's lib/A/PRH_Base.v beside PrhRoomFree (the
    lead asked a Theorem Labs lane to adopt it, 16:5xZ); until the lane decides it lives here, stated in exactly RL_malloc_step's shape so
-   that the move is a citation. No generic malloc law exists elsewhere (h-rw-pre-7's padded B' fixes RL :=
+   that the move is a citation. No generic malloc law exists elsewhere (a Theorem Labs lane's padded B' fixes RL :=
    prh_room_live_a8 and cites RL_malloc_step directly). ---- *)
 Class PrhRoomMalloc {cp : CfParams} {RL : PrhRoomLive} : Type := MkPrhRoomMalloc {
   RM_malloc : forall {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg}
@@ -204,7 +206,7 @@ Record cn_img : Prop := {
   (* a program static is a SEGMENT byte (.bss / .data of a LOAD segment), so a load of it reads a value whatever the
      memory holds there (CnoA9's finding: the lbu of g_own_ran_out after a call; S1ImgA.v pst_img_b_A's form) *)
   cni_pst_seg : forall a, Exists (in_zr a) prh_pst -> seg_rom SEGS (Z_to_bv 64 a) <> None;
-  (* the journal's PST_ok (YCbqG.v :259, YC80x.v ajournal_x_exec_mixed, YC1fPx.v paj_run_x_m): a store to a program
+  (* the journal's PST_ok (YCbqG.v :261, YC80x.v ajournal_x_exec_mixed, YC1fPx.v paj_run_x_m): a store to a program
      static is a store to an image byte the runtime does not own (CnoA5's finding, the 3rd-NULL arm's `sb 1` to
      g_own_ran_out; S1ImgA.v pst_in_img_A / FuzzFree.v :389 pal_pst_ok's form) *)
   cni_pst_ok : forall a, Exists (in_zr a) prh_pst -> in_img SEGS a /\ ~ Exists (in_zr a) (as_owned_static B);

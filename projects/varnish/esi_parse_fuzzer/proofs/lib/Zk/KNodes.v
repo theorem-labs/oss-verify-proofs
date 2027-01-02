@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the vDSO ledger fact VD and the ledger's vdso/vvar pair (resv_x, init_reserved), mremap's TASK_SIZE gate and its move to Linux's address, mprotect over the pair unmodeled, node_ok's third conjunct, and the place_declined_b decline of the freely placed mmap arms, carried in nsafe as a conjunct required only when mmap_modeled_b or mmap_noaccess_b holds. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -792,7 +794,7 @@ Proof.
         (* the decline conjunct's guard: the modeled gate, true at prot 3, flags 34, off 0 *)
         specialize (Hdecl ltac:(left; vm_compute; reflexivity)).
         assert (Hargs : mmap_args_ok ms).
-        { unfold mmap_args_ok. rewrite gpr1, gpr2, gpr3, gpr4, gpr5, H11, H12, H13, H14, H15. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try reflexivity. exact Hlen. }
+        { unfold mmap_args_ok. rewrite gpr1, gpr2, gpr3, gpr4, gpr5, H11, H12, H13, H14, H15. OSSVerify.Common.Lib.AndN.rsplit; try reflexivity. exact Hlen. }
         rewrite (mmap_outcome_si segs ms _ md o ltac:(apply u64_lit; lia) Hh Hargs
                    ltac:(rewrite gpr0, gpr1, H10, H11; exact Hdecl)). rewrite gpr0, gpr1, H10, H11.
         unfold page_round_up, rlen, wlen. split.
@@ -802,7 +804,7 @@ Proof.
         (* the decline conjunct's guard: the noaccess gate, true at prot 0, flags 34, off 0 *)
         specialize (Hdecl ltac:(right; vm_compute; reflexivity)).
         assert (Hargs : mmap_noaccess_args_ok ms).
-        { unfold mmap_noaccess_args_ok. rewrite gpr1, gpr2, gpr3, gpr4, gpr5, H11, H12, H13, H14, H15. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try reflexivity. exact Hlen. }
+        { unfold mmap_noaccess_args_ok. rewrite gpr1, gpr2, gpr3, gpr4, gpr5, H11, H12, H13, H14, H15. OSSVerify.Common.Lib.AndN.rsplit; try reflexivity. exact Hlen. }
         rewrite (mmap_noaccess_outcome_si segs ms _ md ltac:(apply u64_lit; lia) Hh Hargs
                    ltac:(rewrite gpr0, gpr1, H10, H11; exact Hdecl) o). rewrite gpr0, gpr1, H10, H11.
         unfold rlen, wlen. split.
@@ -811,7 +813,7 @@ Proof.
     + (* [comment removed for export] *)
       cbn [nstep]. change (NMAP_ANON_FIXED =? NMAP_ANON)%Z with false. cbn match. intros o.
       assert (Hargs : mmap_fixed_args_ok ms).
-      { unfold mmap_fixed_args_ok. rewrite gpr1, gpr2, gpr3, gpr4, gpr5, H11, H12, H13, H14, H15. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try reflexivity. exact Hlen. }
+      { unfold mmap_fixed_args_ok. rewrite gpr1, gpr2, gpr3, gpr4, gpr5, H11, H12, H13, H14, H15. OSSVerify.Common.Lib.AndN.rsplit; try reflexivity. exact Hlen. }
       pose proof (mmap_fixed_outcome_si segs ms _ md (w addr) (bv_unsigned (w len)) ltac:(apply u64_lit; lia) Hh Hargs
                     ltac:(rewrite gpr0; exact H10) Hal Hpos ltac:(rewrite gpr1, H11; symmetry; apply w_unsigned) Hlpos Hce Hrf Hmc o) as E.
       cbv zeta in E. rewrite E. unfold rlen, wlen. split.
@@ -823,7 +825,7 @@ Proof.
     (first [ dand3 HA as Hsvc H10 H11 | destruct HA as (Hsvc & H10 & H11) ]). exists (Z_to_bv 64 215). split; [exact Hsvc|]. intros o.
     (first [ dand4 HS as Hal Hlen Hnw Hhas | destruct HS as (Hal & Hlen & Hnw & Hhas) ]).
     assert (Hargs : munmap_args_ok ms md).
-    { unfold munmap_args_ok. rewrite gpr0, gpr1, H10, H11. unfold page_round_up. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption. }
+    { unfold munmap_args_ok. rewrite gpr0, gpr1, H10, H11. unfold page_round_up. OSSVerify.Common.Lib.AndN.rsplit; try assumption. }
     rewrite (munmap_outcome_acfg segs ms _ md o ltac:(apply u64_lit; lia) Hh Hargs).
     unfold munmap_eff, page_round_up. rewrite gpr0, gpr1, H10, H11. cbn [nstep]. unfold rlen, wlen. split.
     + intros ->. eexists _, _. split; [split; reflexivity| reflexivity].

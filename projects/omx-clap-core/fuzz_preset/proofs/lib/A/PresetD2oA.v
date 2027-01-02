@@ -14,8 +14,8 @@
    (2) cgif's write callback `wfn` and its three library walks (TNEWGIFX / TADDFX / TCLOSEX) are dropped; in their
        place the statement takes the 14 callee contracts of the entry function (PresetCfnA.v section 6, afn_spec_cf)
        and the harness walk preset_lib_x_stmt (PresetCfnA.v section 6, the LLVMFuzzerTestOneInput row of
-       PROGRAM-WALKS.md), each at every FPState, the harness walk also at every RunCeil (as the donor's TNEWGIFX),
-       with the interface's two frame-area slots filled by h-mani-a8's definitions (lib/Reusable/YG0dcf.v
+       a working note, not in this delivery), each at every FPState, the harness walk also at every RunCeil (as the donor's TNEWGIFX),
+       with the interface's two frame-area slots filled by a Theorem Labs lane's definitions (lib/Reusable/YG0dcf.v
        astack_malloc_realizes_cf / astack_free_law_cf at CfParams_preset, lib/A/CfParamsPreset.v), in the form the
        closure PresetCfiA (lanes CwCfiA / CwCfiB) consumes;
    (3) cgif's sink is dropped (no sink head, no unlink, no YI0a);
@@ -25,7 +25,7 @@
    (5) the symbol record is a parameter B with its facts TfibSyms B (lib/A/AF0m.v), as in the donor's driver Sections
        (YD1q.v:37-38): the donor fixes TfibB in Section b only because its closed walks were stated at it, and
        preset's record is being restated (closedwalk-plan.md 1c: the alloc.c ledger cells, preset's universe);
-   (6) PROVISIONAL (bodies pending, h-mani-a8 / h-hpreset-7): ablocks_cf, afn_pre_cf, ajournal_cf and apost_base_cf
+   (6) PROVISIONAL (bodies pending, a Theorem Labs lane): ablocks_cf, afn_pre_cf, ajournal_cf and apost_base_cf
        are universally quantified, with the types of PresetCfnA.v:266-277;
    (7) the relro window is the generated .data.rel.ro start .. .got end of lib/A/AB1w.v; the meter is the trivial one (lib/Reusable/YCbp.v
        ameter_triv) and the per-call meter allowances XM_LIB / XN_LIB are universally quantified (the trivial meter
@@ -46,7 +46,7 @@
    (2) cgif's write callback `wfn` and its three library walks (TNEWGIFX / TADDFX / TCLOSEX) are dropped; in their
        place the statement takes the 14 callee contracts of the entry function (PresetCfnA.v section 6, afn_spec_cf)
        and the harness walk preset_lib_x_stmt (PresetCfnA.v section 6, the LLVMFuzzerTestOneInput row of
-       the internal file PROGRAM-WALKS.md), each at every RunCeil and FPState (as the donor's TNEWGIFX), in the form the closure PresetCfiA
+       the internal working note, not in this delivery), each at every RunCeil and FPState (as the donor's TNEWGIFX), in the form the closure PresetCfiA
        (lanes CwCfiA / CwCfiB) consumes;
    (3) cgif's sink is dropped (no sink head, no unlink, no YI0a);
    (4) NEW: the payload-room bridge (the internal file closedwalk-plan.md 2f): the plain no-refusal premise gives the program
@@ -77,6 +77,7 @@
        F_<f> (their pj_parse / pj_get / pj_get_str are not callees of LLVMFuzzerTestOneInput on #102), the run's data
        words DW and npj, and their bound (the kit's batch: clause 4a / 4b). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises)). *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -140,7 +141,7 @@ TFIB_T.
       arm at once (an input whose argv is not [a0; p], or whose p is not in the file system, needs no room: the
       premise is then vacuous); TFIB_T_room_A is its argv = [a0; p], file-present arm. Both are proved in
       PresetD2oAPf.v from the same parts, through the driver walk stated over a premise NR (CwD1pA's
-      tfib_drv_main_A) and a Theorem Labs lane's tfib_srealizesX_NR_A_holds (lib/A/PresetD1qNRA.v:82); TFIB_T_of_partsXF_A
+      tfib_drv_main_A) and a Theorem Labs lane's tfib_srealizesX_NR_A_holds (lib/A/PresetD1qNRA.v:86); TFIB_T_of_partsXF_A
       is the instance at the no-refusal NR and does not change. *)
 (* init_config reads the FP state at the start-up one, as PresetTFIB.v's TFIB_T does *)
 #[local] Existing Instance YK11.fx0.

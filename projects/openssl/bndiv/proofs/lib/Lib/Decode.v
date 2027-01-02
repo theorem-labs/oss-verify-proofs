@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the four new FdEntry constructors; Linux's placement and the never-declined NULL hint in the two mmap decoders; munmap's partial cut, maps_subtract and the refusal premise of nstep_dec_munmap; mprotect's vDSO gate); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 
@@ -816,17 +817,17 @@ evs = [] /\ vm_only mo mo' /\
 exists x, dec_munmap addr len rsp = Some x /\
 match x with
 (* The RgErr arm is [e = EINVAL], not [(e = EINVAL \/ e = ENOMEM)].  This lemma's
-   own proof builds RgErr in exactly TWO places -- :827, the offset/w_is0 gate, and
-   :830, the TASK_SIZE gate -- and BOTH are [exists (RgErr EINVAL)]; there is no
+   own proof builds RgErr in exactly TWO places -- :847, the offset/w_is0 gate, and
+   :850, the TASK_SIZE gate -- and BOTH are [exists (RgErr EINVAL)]; there is no
    third arm, and the injected [munmap_errnos] refusal is excluded by [Hc] through
    [Hcut].  The disjunction was an over-approximation the proof beside it already
    refuted, and its only consumer (Spec/KStep.v, one call) wants the equation:
-   a farm round reported at Spec/KStep.v:1349 "setoid rewrite
+   a build-cluster round reported at Spec/KStep.v:1349 "setoid rewrite
    failed: UNDEFINED EVARS ... Proper (?r ==> flip Basics.impl) (Basics.impl (mo' =
    mo))", which is an intro-pattern [->] handed a DISJUNCTION, and :1376's
    [try subst e] then leaves [is_errno_form_neg ... EINVAL] without its equation.
    openssl/ct made exactly this correction and records it at its own
-   Spec/KStep.v:1342-1345; its Lib/Decode.v:857 now reads as this line does.
+   Spec/KStep.v:1372-1385; its Lib/Decode.v:857 now reads as this line does.
    Narrowing a conclusion STRENGTHENS the lemma, so no consumer is weakened. *)
 | RgErr e => e = EINVAL /\ mo' = mo
 | RgDone false => mo' = mo /\ munmap_free_ok h a (mmap_len len) = true

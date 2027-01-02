@@ -7,6 +7,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/ACtlW4b.v, with its module paths and module names changed; 782 of its 845 lines of code are new or changed and 4089 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/ACtlG/F12.v, with its module paths and module names changed; 495 of its 520 lines of code are new or changed and 820 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/F6_e28.v -- GLUE for stage seg_F6_e28 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput
    (lib/A/ACtl.v:759).  Written by a Theorem Labs lane; single writer of this file.
    rule 24: no function proved (kind: segment lemma of a walk).
@@ -128,7 +129,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.AB1v A.AE2k A.ACfn A.Img0 
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ACtlK A.ACtlCut A.ACtlCutP.
 (* route (C): the cut's narrowed runtime conjunct A.ACtlRtC.ctl_rt_C and its region form A.ShadowRwOn.shadow_rw_on *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ShadowRwOn ACtlRtC.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgBridge A.ProgWorld A.Prog.ImgBounds.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgBridge A.ProgWorld B.Prog.ImgBounds.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog.RcParse.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog.RcModel.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.SlotModel.
@@ -672,7 +673,7 @@ Proof.
     assert (HWI : forall x, ~ QLFRM.outside WR x -> ~ Reusable.YG0d.in_img A.AB1v.tfibsegs x).
     { intros x Hx. destruct (QKM.kitmem_not_outside WR x Hx) as (lo & hi & Hin & Hr).
       unfold WR in Hin. cbn [In] in Hin. destruct Hin as [E | []]. injection E as <- <-.
-      apply QKM.kitmem_not_img_hi. unfold A.Prog.ImgBounds.IMG_HI. unfold A.AsanRT.HIGHMEM_BEG in HwHIGH. lia. }
+      apply QKM.kitmem_not_img_hi. unfold B.Prog.ImgBounds.IMG_HI. unfold A.AsanRT.HIGHMEM_BEG in HwHIGH. lia. }
     destruct Hrt as (AC & HCUT & HIMG & RO).
     split; [exact (QKM.kitmem_asan_cells_img WR mem3 memW AC MU HWI)|].
     split; [exact (e28_srw_on_munch _ WR mem3 memW HCUT MU Hsho)|].

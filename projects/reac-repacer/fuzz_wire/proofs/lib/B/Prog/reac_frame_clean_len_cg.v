@@ -1,6 +1,11 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other cited places in 4 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 4 comments; 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
 (* Relocated from libreac/fuzz_decode lib/B/Prog/reac_frame_clean_len_cg.v to reac-repacer/fuzz_wire
    image B: entry 0x8158c -> 0x818e8, constants 0x10310 -> 0x10300 and 0x103c8 -> 0x103b0, module paths changed. A byte compare
    gives the two functions equal modulo pc-relative offsets and both 8-byte constants byte-equal. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded, 3 line numbers in comments corrected. *)
 (* reac_frame_clean_len_cg: fuzz_wire image B's reac_frame_clean_len, its footprint contract (reac_frame_clean_len_F_c.v) translated to cgif_file's leaf form
    (SRr world walk), as a STATEMENT (a Definition of a Prop; no proof here). Port of fuzz_decode to the released
    cgif_file_fuzzer structure (the port recipe, sec. 3). The premises of the
@@ -27,13 +32,13 @@ Variable w_H : world -> word -> bool.                                 (* YA0n.v:
 Variable SRr : world -> config -> (world -> config -> Prop) -> Prop.    (* YA0n.v:37 *)
 Variable alayout : Type.                                              (* YG0f.v:46 *)
 Variable astate : Type.                                               (* YG00.v:159 *)
-Variable AR : alayout -> astate -> world -> (word -> option byte) -> Model -> Prop.  (* YG0n.v:795 *)
-Variable aview : (word -> bool) -> (word -> option byte) -> Z -> option Z.          (* YG0n.v:20 *)
-Variable same_but_materialized : Model -> Model -> Prop.              (* YK04.v:540 *)
+Variable AR : alayout -> astate -> world -> (word -> option byte) -> Model -> Prop.  (* YG0n.v:821 *)
+Variable aview : (word -> bool) -> (word -> option byte) -> Z -> option Z.          (* YG0n.v:25 *)
+Variable same_but_materialized : Model -> Model -> Prop.              (* common/Reusable/YK04.v *)
 Variable ly_stk_lo ly_stk_hi : alayout -> Z.                          (* YG0f.v *)
-Variable ret_ok : word -> Prop.                                       (* YK0s.v:193 *)
+Variable ret_ok : word -> Prop.                                       (* common/Reusable/YK0s.v *)
 Variable as_gp as_tp : Z.                                             (* asyms B *)
-Variable aowned : alayout -> astate -> Z -> Prop.                     (* YG0n.v:419 *)
+Variable aowned : alayout -> astate -> Z -> Prop.                     (* YG0n.v:425 *)
 (* The kit's definitions and facts at these names (LeafCgKit.v; argument order = the kit's Section order). *)
 Let ecall_pre := @LeafCgKit.ecall_pre world w_H alayout astate AR ly_stk_lo ly_stk_hi ret_ok as_gp as_tp.
 Let RNG_W := @LeafCgKit.RNG_W world w_H.

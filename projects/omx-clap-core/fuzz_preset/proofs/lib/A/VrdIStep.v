@@ -30,7 +30,7 @@
    and the thirteen callee-saved words the prologue wrote are CHUNKS of that region over FRESH ATOMS 32..44, whose
    values the environment binds to the ENTRY registers (vi_extras). That is what makes the epilogue's reloads
    denote the entry registers again, which is exactly aregs_preserved. Atoms 32..44 are below A_TEXT = 240, so they
-   are free (YP0b.v:14-15). No shadow entry: the epilogue makes no instrumented access, so SH = [].
+   are free (common/Reusable/YP0b.v). No shadow entry: the epilogue makes no instrumented access, so SH = [].
    Numerals: 144 (LENGTH, parse_items' frame), the slot offsets 136 / 128 / ... / 40 (DERIVED: the listing's
    `ld` offsets 0x88 .. 0x28), the atom indices 32..44 (DERIVED: the engine's numbering). No ADDRESS literal. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
@@ -433,7 +433,7 @@ Proof.
   pose (RET := paj_ret_at (fx := ip_fx P) (PL := PLA) (PI := PAI)).
   unfold vrd_cfg.
   paj_run_tok_x_inv RUN HS HJ SHOK HPM vi_Bspan;
-    [eapply awr_ok_cons_ro; [cbn; lia | apply awr_ok_nil]|].
+    [eapply awr_ok_cons_ro; [cbn; (clear; lia) | apply awr_ok_nil]|].
   match goal with ms0 : machine_state |- _ => rename ms0 into ms2 end.
   pose proof (vi_frame_all _ _ _ HFr) as HM.
   pose proof (vi_keep_all _ _ HM) as HK.
@@ -549,7 +549,7 @@ Proof.
   apply prh_mbyte_of_aview. exact (HA k Hk).
 Qed.
 
-(* the hull of a sub-range (FuzzStrdup.v:114 sd_hull_sub, cgif YCbq.v:1945, restated) *)
+(* the hull of a sub-range (FuzzStrdup.v:130 sd_hull_sub, cgif YCbq.v:1945, restated) *)
 Lemma vrd_hull_sub : forall (rd : reader) p m d n, shadow_hull_vis rd p m -> p <= d -> d + n <= p + m -> 0 < n ->
   shadow_hull_vis rd d n.
 Proof.
@@ -560,7 +560,7 @@ Proof.
   pose proof (R8 _ _ M1). pose proof (R8 _ _ M2). lia.
 Qed.
 
-(* the hull of a range 64 bytes inside the image is the shadow of image bytes (FuzzStrdup.v:124 sd_hull_img) *)
+(* the hull of a range 64 bytes inside the image is the shadow of image bytes (FuzzStrdup.v:140 sd_hull_img) *)
 Lemma vrd_hull_img : forall a n s, 0 < n -> IMG_LO + 64 <= a -> a + n + 64 <= IMG_TOP ->
   shadow_addr a / 8 * 8 <= s < shadow_addr (a + n - 1) / 8 * 8 + 8 ->
   s = shadow_addr (8 * (s - SHADOW_OFF)) /\ IMG_LO <= 8 * (s - SHADOW_OFF) < IMG_TOP.
@@ -864,7 +864,7 @@ Proof.
   - exfalso. lia.
 Qed.
 
-(* the hull of a range inside an application range misses that range (FuzzStrdup.v:100 sd_hull_out) *)
+(* the hull of a range inside an application range misses that range (FuzzStrdup.v:116 sd_hull_out) *)
 Lemma vrd_hull_out : forall p len x n s, in_app p len -> p + len <= alloc_ceiling -> p <= x -> 0 < n -> x + n <= p + len ->
   shadow_addr x / 8 * 8 <= s < shadow_addr (x + n - 1) / 8 * 8 + 8 -> ~ (p <= s < p + len).
 Proof.
@@ -1272,7 +1272,7 @@ Proof.
     pose proof (vi_hpeak_nonneg tr). pose proof (vi_hpeak_nonneg trg).
     pose proof (vl_refused_peak_nonneg okg (cnt0 + Z.of_nat k1) fail0 k2
       (map (Z.add (Ledger.lsum Lam0 + PjGrammar.held tr)) (prh_ev_helds gtg))).
-    lia.
+    clear - H1; lia.
 Qed.
 
 (* all granted: the oks of a run of granted calls *)
@@ -2332,7 +2332,7 @@ Proof.
       apply in_map_iff in Hin as ((bb & kk) & Heq & Hinb). subst r. cbn [fst snd] in Hr.
       destruct (prh_ledger_hblock B _ _ _ _ _ _ _ _ _ _ bb kk _ _ HLED (HDLam _ _ (HarrD _ Hinb))) as (_ & Hab0 & _).
       destruct (alx_blocks SEGS B ARx LAWS _ _ _ _ _ _ _ _ HARP Hab0) as (_ & _ & Hc1 & Happ & _).
-      unfold in_app in Happ. lia. }
+      unfold in_app in Happ. clear - Hr Hc1 Happ; lia. }
   (* the blocks of Di miss the footprint *)
   assert (HDiFP : forall b x, In b Di -> pj_holdsR b x -> ~ inFP (vi_gFP E P) x).
   { intros [a0 k0] x Hin Hx (r & Hinr & Hr). pose proof (HDiD _ Hin) as HinD.
@@ -2680,7 +2680,7 @@ Proof.
       split; [intros x Hx; exact (vi_bytes_mbyte _ _ _ _ _ _ _ x HpresK Hkb2 ltac:(lia))|].
       split; [intros x Hx; apply apresent_writable; apply (vi_lam_present _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HARg HLED2 HkL0);
               lia|].
-      split; [lia|].
+      split; [(clear - Hk16'; lia)|].
       split; [intros Ho6 x Hx;
               exact (vi_bytes_mbyte _ _ _ _ _ _ _ x (HpresY Ho6) (Hyb2 ltac:(rewrite Ho6; reflexivity)) ltac:(lia))|].
       exact HDiApK. }
@@ -2800,10 +2800,10 @@ Proof.
         [exact HLM' | exact Hlsum | cbn [trR PjGrammar.calls PjGrammar.is_call]; lia | exact Hcnt0
         | reflexivity | | | | exact HLperm | exact Hsz | | | exact HGs | ].
       - split; [|split].
-        + intros i Hi He. exfalso. assert (i = 0%nat) by (cbn in Hi; lia). subst i. cbn in He. lia.
+        + intros i Hi He. exfalso. assert (i = 0%nat) by (cbn in Hi; lia). subst i. cbn in He. clear - Hcf He; lia.
         + destruct (Z.leb_spec (56 * cap2R (ip_cap P)) (ie_most E)) as [Hle | Hgt]; [right | left; reflexivity].
           split; [reflexivity|]. exists 0%nat. split; [cbn; lia|]. split.
-          * apply vi_refused_of; [reflexivity | lia].
+          * apply vi_refused_of; [reflexivity | (clear - Hcf; lia)].
           * change (nth 0 (prh_ev_reqs trR) 0) with (Z.of_nat (56 * (2 * cN))).
             clear -Hle Hc2 HcZ. lia.
         + intros i Hi _ Hm. assert (i = 0%nat) by (cbn in Hi; lia). subst i.
@@ -2811,7 +2811,7 @@ Proof.
           destruct (Z.leb_spec (56 * cap2R (ip_cap P)) (ie_most E)) as [_ | Hgt];
             [reflexivity | exfalso; clear -Hm Hgt Hc2 HcZ; lia].
       - cbn. lia.
-      - split; [intros Hin; exfalso; cbn in Hin; lia | intros _; reflexivity].
+      - split; [intros Hin; exfalso; cbn in Hin; (clear - Hcf Hin; lia) | intros _; reflexivity].
       - cbn [nliveR nlive_evR trR]. lia.
       - change (PjGrammar.calls trR) with 1%nat. rewrite EGT. cbn [prh_ev_helds PjGrammar.is_call app map].
         rewrite vi_rpeak1 by exact Hcf. cbn [hpeakR trR PjGrammar.held_ev]. rewrite Hc2.
@@ -2835,14 +2835,15 @@ Proof.
          exfalso.
          destruct (vi_inj_grow E P _ Hcont ltac:(lia) ltac:(lia) sm' x' os' i' Hr' Hc') as (Hrg & Hcg).
          assert (Ejw : (Z.to_nat (ie_fail E - ie_cnt E) - PjGrammar.calls (ip_tr P))%nat =
-                       Z.to_nat (ip_fail P - ip_cnt P)) by lia.
+                       Z.to_nat (ip_fail P - ip_cnt P)) by (clear - Ecnt Efail; lia).
          rewrite Ejw in Hrg, Hcg.
          destruct (Z_lt_le_dec (ip_fail P)
                      (ip_cnt P + Z.of_nat (PjGrammar.calls (prhPg_gtrace (ie_o E) (ip_n P) (ip_cap P)))))
            as [HwIn | HwOut].
-         - apply (Hinj3 sm' x' os' i' H0' hist' Hp' Hrg Hcg). rewrite vi_ty6. lia.
-         - rewrite (vi_pg_okk (ie_o E) (ip_n P) (ip_cap P) (Z.to_nat (ip_fail P - ip_cnt P)) ltac:(lia) Hnc
-                      ltac:(lia)) in Hrg, Hcg.
+         - apply (Hinj3 sm' x' os' i' H0' hist' Hp' Hrg Hcg). rewrite vi_ty6. clear - Hw' Ecnt Efail HwIn; lia.
+         - rewrite (vi_pg_okk (ie_o E) (ip_n P) (ip_cap P) (Z.to_nat (ip_fail P - ip_cnt P)) ltac:((clear - Hc0; lia))
+         Hnc
+                      ltac:((clear - HwOut; lia))) in Hrg, Hcg.
            exact (Hexc sm' x' os' i' H0' hist' Hp' Hrg Hcg). }
     exists [], []. cbn [ip_ok ip_tr ip_W ip_mem ip_Lam ip_D]. split; [rewrite Hj2; reflexivity|].
     split; [intros Hr0; discriminate Hr0|].
@@ -2857,7 +2858,7 @@ Proof.
       split; [intros x Hx; exact (vi_bytes_mbyte _ _ _ _ _ _ _ x HpresK Hkb2 ltac:(lia))|].
       split; [intros x Hx; apply apresent_writable; apply (vi_lam_present _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HARg HLED2 HkL0);
               lia|].
-      split; [lia|].
+      split; [(clear - Hk16'; lia)|].
       split; [intros Ho6 x Hx;
               exact (vi_bytes_mbyte _ _ _ _ _ _ _ x (HpresY Ho6) (Hyb2 ltac:(rewrite Ho6; reflexivity)) ltac:(lia))|].
       exact HDiApK. }
@@ -2935,7 +2936,8 @@ Proof.
     rewrite Egt in Hbb2, HlsL.
     assert (Htrg_h : PjGrammar.held trg = 56 * (2 * ip_cap P - ip_cap P))
       by (rewrite Etrg; cbn [PjGrammar.held PjGrammar.held_ev]; lia).
-    assert (Htrg_p : hpeakR trg = PjGrammar.held trg) by (rewrite Etrg; cbn [hpeakR PjGrammar.held PjGrammar.held_ev]; lia).
+    assert (Htrg_p : hpeakR trg = PjGrammar.held trg) by (rewrite Etrg; cbn [hpeakR PjGrammar.held PjGrammar.held_ev];
+    (clear; lia)).
     assert (Htrg_c : PjGrammar.calls trg = 1%nat) by (rewrite Etrg; reflexivity).
     (* the model *)
     assert (HG : forall okt, PjGrammar.grow (ie_o E) (Z.to_nat (ip_n P)) (Z.to_nat (ip_cap P)) ([true] ++ okt) =
@@ -3017,9 +3019,10 @@ Proof.
     pose proof Hroom as Hroom0. rewrite HcontG in Hroom0.
     assert (Hcap2b : 56 * cap2R (ip_cap P) + cf_head < cf_malloc_max).
     { destruct Hroom0 as (_ & Hmx & _). rewrite vi_maxreq_app in Hmx. rewrite Etrg in Hmx.
-      cbn [prh_maxreq map fold_right PjGrammar.esize] in Hmx. rewrite Hc2. lia. }
+      cbn [prh_maxreq map fold_right PjGrammar.esize] in Hmx. rewrite Hc2. clear - Hmx; lia. }
     pose proof YG08cf.cf_malloc_max_bound as HMMB.
-    apply (vi_run_head (ip_fx P) E W2 ly2 S2 Hp2 regs2 mem2 md2 (ip_k P + k1) (vi_post Pm E P) Hsp2 ltac:(lia) ltac:(lia)
+    apply (vi_run_head (ip_fx P) E W2 ly2 S2 Hp2 regs2 mem2 md2 (ip_k P + k1) (vi_post Pm E P) Hsp2
+    ltac:((clear - C1 Hspc; lia)) ltac:((clear - Hstkhi H47; lia))
              HSV2 ltac:(change (getr regs2 (Z_to_bv 5 10)) with (getr regs2 10); exact Ha0) HJc).
     intros regs' md' HKr HJc'. split; [|exact HPM2]. left.
     set (rest := rest_atR (ie_tb E) (ie_text E) (ip_p P)) in *.
@@ -3032,7 +3035,7 @@ Proof.
     assert (HKr' : forall n, In n vi_kregs -> getr regs' (Z_to_bv 5 n) = getr (ip_regs P) (Z_to_bv 5 n))
       by (intros n Hkn; rewrite (HKr n Hkn); exact (HK n (vi_kregs_cs n Hkn))).
     pose proof (HXsp regs' (HKr 2 ltac:(cbn [vi_kregs In]; tauto))) as Hsp'.
-    assert (Ec2 : Z.to_nat (cap2R (ip_cap P)) = (2 * cN)%nat) by (rewrite Hc2; lia).
+    assert (Ec2 : Z.to_nat (cap2R (ip_cap P)) = (2 * cN)%nat) by (rewrite Hc2; (clear; lia)).
     destruct (vrd_icur_after_call CTX CTX0 CW E ly2 S2 Hp2 W2 mem2 md' (ip_k P + k1) (Dnew ++ Di) (ip_tr P ++ trg) Lam'
                 _ _ _ _ _ _ HEN0 HJc' HBM' HLED2 HLp')
       as (Hsrc2 & Hhome2 & HRAq2).
@@ -3044,7 +3047,8 @@ Proof.
     { apply (vi_iregs_keep E P _ HRG). exact HKr'. }
     split.
     { unfold vrd_inode. cbv zeta. cbn [ip_W ip_mem ip_n ip_cap ip_kids ip_keys ip_Lam ip_acc ip_D]. rewrite Ho5.
-      split; [exact Hhdr2|]. split; [lia|]. split; [lia|]. split; [intros Hz; lia|].
+      split; [exact Hhdr2|]. split; [(clear - Hc0 HnN Ec2; lia)|]. split; [lia|].
+      split; [intros Hz; (clear - Hc0 Hc2 Hz; lia)|].
       split; [intros _; split; [exact HinNew | intros Hf; discriminate Hf]|].
       split; [exact Hlen|].
       split.
@@ -3055,10 +3059,10 @@ Proof.
           apply (vi_sub_move false _ _ _ _ (ip_kids P) (ip_keys P) k' (ip_keys P) (ip_acc P) Di Hrep).
           + intros x k Hin _. exact (HDiL' _ Hin).
           + exact (HDiKeep _ _ _ _ _ _ _ _ _ _ _ _ _ _ HJg HLED2 HDiL').
-          + intros x Hx. exact (vi_bytes_mbyte _ _ _ _ _ _ _ x HpresK Hkb2 ltac:(lia)).
+          + intros x Hx. exact (vi_bytes_mbyte _ _ _ _ _ _ _ x HpresK Hkb2 ltac:((clear - Hlen HnN Hx; lia))).
           + intros x Hx. apply apresent_writable.
-            apply (vi_lam_present _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HARg HLED2 HinNew). lia.
-          + lia.
+            apply (vi_lam_present _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HARg HLED2 HinNew). clear - Hlen HnN Ec2 Hx; lia.
+          + clear - Hk'16; lia.
           + intros Hf. discriminate Hf.
           + intros [a0 k0] x Hin Hx Hx'. unfold pj_holdsR in Hx; cbn [fst snd] in Hx.
             apply (vi_lam_disj _ _ _ _ _ _ _ _ _ _ _ _ _ a0 k0 k' (56 * cap2R (ip_cap P)) x HARg HLED2 (HDiL' _ Hin) HinNew
@@ -3066,7 +3070,7 @@ Proof.
             unfold req_size. destruct (Z.eqb_spec (56 * cap2R (ip_cap P) + cf_head) 0); lia. }
       split.
       { intros x Hx. apply apresent_writable.
-        apply (vi_lam_present _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HARg HLED2 HinNew). lia. }
+        apply (vi_lam_present _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HARg HLED2 HinNew). clear - Hc0 HnN Hx; lia. }
       split; [exact HRAv2|].
       split; [intros _; exact (proj1 (vrd_lam_shadow _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HARg HLED2 HinNew))|].
       split; [intros Hf; discriminate Hf|].
@@ -3088,12 +3092,12 @@ Proof.
       { cbn [ip_S ip_cont]. rewrite Ec2.
         apply (vi_room_after (ip_S P) S2 trg); [exact Hroom0 | exact Hrl2 | rewrite <- Ee4; exact HLV2]. }
       split; [exact Hfuel|].
-      split; [cbn [ip_S ip_tr]; rewrite vi_prh_held_app; lia|].
+      split; [cbn [ip_S ip_tr]; rewrite vi_prh_held_app; (clear - Hbb2 Hbb; lia)|].
       split; [exact Hdep|]. split; [exact HlsD'|].
       split; [exact (vi_xfer_step _ _ _ (ip_tr P) trg _ Ee4 HXF HXF2)|].
       split; [exact (vi_live_step _ _ _ (ip_tr P) trg _ Ee4 HLV HLV2)|].
       exact (vi_hull_step _ _ _ (ip_tr P) trg _ (eq_trans EeG (f_equal PresetReqAt.rd_hevs EGt)) HHU Hhu2). }
-    split; [cbn [ip_n ip_cap]; lia|].
+    split; [cbn [ip_n ip_cap]; (clear - Hc0 HnN Ec2; lia)|].
     split; [reflexivity|].
     (* THE BATCH KIT'S LAYER: the slot array moved to k' with the members' blocks Di kept *)
     assert (HSK : vi_subkeep (ie_o E) (rdW (ip_W P) (ip_mem P)) (rdW W2 mem2) (prh_lin Lam')
@@ -3103,7 +3107,7 @@ Proof.
       split; [intros x Hx; exact (vi_bytes_mbyte _ _ _ _ _ _ _ x HpresK Hkb2 ltac:(lia))|].
       split; [intros x Hx; apply apresent_writable;
               apply (vi_lam_present _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HARg HLED2 HinNew); lia|].
-      split; [lia|].
+      split; [(clear - Hk'16; lia)|].
       split; [intros Hf; rewrite Ho5 in Hf; discriminate Hf|].
       intros [a0 k0] x Hin Hx Hx'. unfold pj_holdsR in Hx; cbn [fst snd] in Hx.
       apply (vi_lam_disj _ _ _ _ _ _ _ _ _ _ _ _ _ a0 k0 k' (56 * cap2R (ip_cap P)) x HARg HLED2 (HDiL' _ Hin) HinNew
@@ -3257,7 +3261,8 @@ Proof.
          destruct (vi_lm_granted _ _ _ _ _ _ _ _ _ _ _ _ _ _ HLM' Hcnt0 ltac:(lia)) as (Ecnt & Efail).
          intros ii Hii Hnb.
          assert (Hii' : (ii < 2)%nat) by (cbn [trR PjGrammar.calls PjGrammar.is_call] in Hii; lia).
-         destruct ii as [|[|ii]]; [cbn in Hnb; discriminate Hnb | lia | lia]. }
+         destruct ii as [|[|ii]]; [cbn in Hnb; discriminate Hnb | (clear - Hcf1 Ecnt Efail; lia) | (clear - Hii'; lia)].
+         }
     exists [], []. cbn [ip_ok ip_tr ip_W ip_mem ip_Lam ip_D]. split; [rewrite Hj5; reflexivity|].
     split; [intros Hr0; discriminate Hr0|].
     intros _. split.
@@ -3294,7 +3299,8 @@ Proof.
       - exact HDperm.
       - exact HSK.
       - intros Hh. rewrite Ho6. change (Z.to_nat (ip_cap P)) with cN. unfold trR. rewrite (vi_gheld_half cN HcN).
-        unfold Dnew, Dy. cbn [map app snd]. rewrite Hh, Hc2. f_equal; [lia | f_equal; lia].
+        unfold Dnew, Dy. cbn [map app snd]. rewrite Hh, Hc2.
+        f_equal; [(clear - Hc0; lia) | f_equal; (clear - Hc0; lia)].
       - reflexivity.
       - exact HNDD'.
       - exact (vi_apart_node CTX E _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HEN0 HARg HlyE2 HBM' HLED2 HLp').
@@ -3433,7 +3439,8 @@ Proof.
       - exact HGs.
       - rewrite EGT6. cbn [trR PjGrammar.calls PjGrammar.is_call]. lia. }
     destruct HSW as (HLM2 & HlsD').
-    apply (vi_run_exit (ip_fx P) E W2 ly2 S2 Hp2 regs2 mem2 md2 (ip_k P + k1) (vi_post Pm E P) Hsp2 ltac:(lia) ltac:(lia)
+    apply (vi_run_exit (ip_fx P) E W2 ly2 S2 Hp2 regs2 mem2 md2 (ip_k P + k1) (vi_post Pm E P) Hsp2
+    ltac:((clear - C1 Hspc; lia)) ltac:((clear - Hstkhi H47; lia))
              HSV2 ltac:(change (getr regs2 (Z_to_bv 5 10)) with (getr regs2 10); exact Ha0) HJc).
     intros regs' md' HKx H18 HJc'. split; [|exact HPM2]. right.
     destruct (vrd_icur_after_call CTX CTX0 CW E ly2 S2 Hp2 W2 mem2 md' (ip_k P + k1) (Dnew ++ (Dy ++ Di))
@@ -3485,7 +3492,7 @@ Proof.
          pose proof (vi_gtrace_charge (ie_o E) (ip_cap P) ltac:(lia)) as (_ & Hgc & _).
          assert (Hjw : (PjGrammar.calls (prhPg_gtrace (ie_o E) (ip_n P) (ip_cap P)) <=
                         Z.to_nat (ie_fail E - ie_cnt E) - PjGrammar.calls (ip_tr P))%nat).
-         { rewrite Hnc, Hgc. destruct (ie_o E); lia. }
+         { rewrite Hnc, Hgc. destruct (ie_o E); (clear - Hcf Hcf1 Hw' Ecnt Efail Ho6; lia). }
          rewrite (vi_pg_okk (ie_o E) (ip_n P) (ip_cap P) _ ltac:(lia) Hnc Hjw) in Hrg, Hcg.
          exact (Hexc sm' x' os' i' H0' hist' Hp' Hrg Hcg). }
     exists [], []. cbn [ip_ok ip_tr ip_W ip_mem ip_Lam ip_D]. split; [rewrite Hj6; reflexivity|].
@@ -3524,7 +3531,8 @@ Proof.
       - exact HDperm.
       - exact HSK.
       - intros Hh. rewrite Ho6. change (Z.to_nat (ip_cap P)) with cN. unfold trR. rewrite (vi_gheld_half cN HcN).
-        unfold Dnew, Dy. cbn [map app snd]. rewrite Hh, Hc2. f_equal; [lia | f_equal; lia].
+        unfold Dnew, Dy. cbn [map app snd]. rewrite Hh, Hc2.
+        f_equal; [(clear - Hc0; lia) | f_equal; (clear - Hc0; lia)].
       - reflexivity.
       - exact HNDD'.
       - exact (vi_apart_node CTX E _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HEN0 HARg HlyE2 HBM' HLED2 HLp').
@@ -3566,7 +3574,7 @@ Proof.
     rewrite Ho6 in HlsL, Hbb2, Hhdr2.
     set (cN := Z.to_nat (ip_cap P)) in *.
     assert (HcN : (0 < cN)%nat) by lia.
-    assert (HcZ : Z.of_nat cN = ip_cap P) by lia.
+    assert (HcZ : Z.of_nat cN = ip_cap P) by (clear - Hc0; lia).
     assert (HnN : Z.to_nat (ip_n P) = cN) by (unfold cN; rewrite Hnc; reflexivity).
     assert (Hc2 : cap2R (ip_cap P) = 2 * ip_cap P)
       by (unfold cap2R; rewrite (proj2 (Z.eqb_neq (ip_cap P) 0) ltac:(lia)); lia).
@@ -3677,7 +3685,8 @@ Proof.
     { destruct Hroom0 as (_ & Hmx & _). rewrite vi_maxreq_app in Hmx. rewrite Etrg in Hmx.
       cbn [prh_maxreq map fold_right PjGrammar.esize] in Hmx. rewrite Hc2. clear -Hmx HcZ. lia. }
     pose proof YG08cf.cf_malloc_max_bound as HMMB.
-    apply (vi_run_head (ip_fx P) E W2 ly2 S2 Hp2 regs2 mem2 md2 (ip_k P + k1) (vi_post Pm E P) Hsp2 ltac:(lia) ltac:(lia)
+    apply (vi_run_head (ip_fx P) E W2 ly2 S2 Hp2 regs2 mem2 md2 (ip_k P + k1) (vi_post Pm E P) Hsp2
+    ltac:((clear - C1 Hspc; lia)) ltac:((clear - Hstkhi H47; lia))
              HSV2 ltac:(change (getr regs2 (Z_to_bv 5 10)) with (getr regs2 10); exact Ha0) HJc).
     intros regs' md' HKr HJc'. split; [|exact HPM2]. left.
     exists (MkIPos (ip_fx P) ly2 S2 Hp2 W2 regs' mem2 md' (ip_k P + k1) (ip_n P) (cap2R (ip_cap P)) k' y'
@@ -3890,7 +3899,7 @@ Proof.
       unfold req_size. destruct (Z.eqb_spec (k0 + cf_head) 0); lia.
     - left. exists b0, m0. split; [exact Hin|]. unfold req_size. destruct (Z.eqb_spec m0 0); lia.
     - right. exists cid, pos. split; [exact Hin | lia].
-    - exfalso. lia. }
+    - exfalso. clear - Hvwin Hww; lia. }
   assert (Hvceil : ie_v E + 56 <= alloc_ceiling).
   { destruct HvC as [(b0 & m0 & Hin & Hle & Hhi) | (cid & pos & Hin & Hle & Hhi)].
     - destruct (alx_blocks SEGS B ARx LAWS _ _ _ _ _ _ b0 m0 HAR Hin) as (_ & _ & Hc0 & _). lia.
@@ -3906,10 +3915,10 @@ Proof.
     - assert (Hne : (b0, m0) <> (bb - cf_head, kk + cf_head)) by (intros Heq; rewrite Heq in Hin0; exact (Hnew Hin0)).
       pose proof (sep_blocks_x SEGS B ARx LAWS _ _ _ _ _ _ b0 m0 (bb - cf_head) (kk + cf_head) HARP
                     (HinAB _ _ Hin0) Hab0 Hne) as Hd.
-      unfold zdisjoint in Hd. cbn [fst snd] in Hd. rewrite Hreq in Hd. lia.
+      unfold zdisjoint in Hd. cbn [fst snd] in Hd. rewrite Hreq in Hd. clear - Hcf0 Hle Hhi Hx Hvx Hd; lia.
     - pose proof (sep_block_frame_x SEGS B ARx LAWS _ _ _ _ _ _ (bb - cf_head) (kk + cf_head) cid pos HARP
                     Hab0 (HinFR _ Hin0)) as Hd.
-      unfold zdisjoint in Hd. cbn [fst snd] in Hd. rewrite Hreq, Hfa_ly in Hd. lia. }
+      unfold zdisjoint in Hd. cbn [fst snd] in Hd. rewrite Hreq, Hfa_ly in Hd. clear - Hcf0 Hle Hhi Hx Hvx Hd; lia. }
   (* every byte of a harness block of the position is present *)
   assert (HpresL : forall a k x, In (a, k) (ip_Lam P) -> a <= x < a + k -> apresent (w_H (ip_W P)) (ip_mem P) x).
   { intros a k x Hin Hx.
@@ -4028,7 +4037,7 @@ Proof.
       + intros Hnc. pose proof (Htrg Hnc) as Hg.
         assert (HcN : (0 < cN)%nat) by lia.
         assert (Hgm : prh_maxreq trg = 112 * ip_cap P).
-        { rewrite Hg. destruct (ie_o E); cbn [prh_maxreq map fold_right PjGrammar.esize]; lia. }
+        { rewrite Hg. destruct (ie_o E); cbn [prh_maxreq map fold_right PjGrammar.esize]; (clear - HcZ; lia). }
         (* The kit's cut: grow's live room is PER EVENT at its own all-granted events, a prefix of the call's events
            from this position (PRH_Base.prh_live_evs; VrdLedgerStep.vl_live_evs_prefix) *)
         destruct Hroom as (_ & Hmax & Hlive).
@@ -4142,9 +4151,3 @@ Proof.
 Qed.
 
 (* the audit (the kit's cut re-fit, lane RBase): each step theorem closed under its Section hypotheses only *)
-Print Assumptions vi_iexit_okG.
-Print Assumptions vi_iexit_ok.
-Print Assumptions vi_igrow_okG.
-Print Assumptions vi_igrow_ok.
-Print Assumptions vi_fo_exit.
-Print Assumptions vi_sat_k1.

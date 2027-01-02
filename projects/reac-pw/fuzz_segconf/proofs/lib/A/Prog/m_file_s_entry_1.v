@@ -40,7 +40,7 @@
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* S_MF_ENTRY, part 1 (the entry seed); the top lemma s_mf_entry is in m_file_s_entry.v. The first segment of m_file's walk on fuzz_segconf.asan (image A, m_file at 0x85ebc), from the
    entry to the head 0x860d0 or to the release 0x86e70 (lib/A/Prog/m_file_m.v's MF_ENTRY_stmt from MF_HEAD_F and
-   MF_EXIT_F). 141 instructions, two calls and two instrumented checks (the G2 walk owner's guide MF-CUTS-A.md section 4):
+   MF_EXIT_F). 141 instructions, two calls and two instrumented checks (the G2 walk owner's guide working note, not in this delivery, section 4):
 
      0x85ebc-0x85f28  the prologue: the 288-byte frame, the probe store at sp0 - 288, ra and s0 .. s11 at
                       sp0 - 104 .. sp0 - 8, s0 = sp0, the realignment `andi sp,sp,-32` (s1), the arguments into

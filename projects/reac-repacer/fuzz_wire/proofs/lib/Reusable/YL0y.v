@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YL0y.v, with its module paths, addresses and numbers changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the CONFIG_RSEQ-sized auxiliary vector; the launch's ProcInput, mmap base and entry draw; binary addresses; the launch's string area with the exec file name). *)
+(* Modified by Theorem Labs, 2026-12: other cited places in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -50,10 +52,10 @@ intros ms model HS HR Hh Hlz Hfd2.
 unfold diag, wr, ex, ch_stderr. rewrite msg_usage_eq.
 pose proof (proj1 Hva) as HA.
 (* [YP08.layout_facts] lost [z_rand zsp av ev + 16 < 2^63] and gained
-   [z_rand zsp rs av ev + 16 <= z_strs ztop av ev efn] (YP08.v:757).  The 2^63 bound is NOT
+   [z_rand zsp rs av ev + 16 <= z_strs ztop av ev efn] (common/Reusable/YP08.v).  The 2^63 bound is NOT
    lost to the [lia]s below: conjuncts 4, 6 and 7 chain
    [z_rand + 16 <= z_strs <= ztop <= SP_HI], and [SP_HI] is 0x800000000000 = 2^47
-   (YP08.v:311), which the [unfold] on the next line puts in front of [lia] as a literal. *)
+   (common/Reusable/YP08.v), which the [unfold] on the next line puts in front of [lia] as a literal. *)
 pose proof (YP08.auxv_bytes_range (kb_rseq (in_kernel inp))) as ARL.
 pose proof (LF inp mbase sp brk rnd Hsp Hva Hve Hvl Hlau) as L. unfold SP_LO, SP_HI in L.
 (* Donor YL0v.v:305-307 discharges the over-read ceiling from [STE] with [LF]/[ZAB]. *)

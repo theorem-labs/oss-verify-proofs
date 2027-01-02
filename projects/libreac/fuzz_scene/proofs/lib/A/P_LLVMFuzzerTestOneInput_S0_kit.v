@@ -14,7 +14,7 @@
 
 (*   The walk, on the position-abstract kit (lib/A/Prog/{PaRun,PaShadow,ScenePaLib,SceneFrame,SceneACj*}):
    - `s0_entry`: the entry state from afn_pre (the GOT words of the shadow base and of the use-after-return flag,
-     and the flag cell, whose value 1 is al_const's -- ENTRY-REVIEW.md R4: the flag is read, never assumed);
+     and the flag cell, whose value 1 is al_const's -- a working note, not in this delivery, R4: the flag is read, never assumed);
    - the prologue and the 13-word save area 0x82878-0x828b8; sp1 = (sp - 224) & -32 becomes atom 60;
    - the GOT reads, the flag test 0x828e0 (decided: flag = 1) and __asan_stack_malloc_8(9408) at 0x828ec through
      a Theorem Labs lane's `aj_stack_malloc_sz_at` (lib/A/J_StackSzPf.v) at class 8; the real-stack arm 0x82904-0x82924 is
@@ -36,7 +36,7 @@
    TL, TLF, ML, FFL (a Theorem Labs lane, the glue); stack_malloc_8_sz (a Theorem Labs lane); ASHF8 (two Theorem Labs lanes).  The
    walk constants WK are bound by HWRLO / HWRHI (a Theorem Labs lane's text, verbatim) and by HWENT / HWEMP / HWSTK, which
    are the statement's HA_LLVMF, HA_EMPTY and HSTK in terms of WK; the composition discharges all five.  AR_laws
-   is AR_laws_ok and stack_malloc_progressP is a field of ML (ENTRY-REVIEW.md R4); the two journal steps are
+   is AR_laws_ok and stack_malloc_progressP is a field of ML (a working note, not in this delivery, R4); the two journal steps are
    a Theorem Labs lane's proved lemmas (a working branch, lib/A/J_StackSzPf.v). *)
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
@@ -88,7 +88,7 @@ Hypothesis TLF : PALibF (L := scene_listing) (PI := PI_scene) B.
    Atoms 0..31 are the entry registers; atom 32 is the shadow offset.  The regions are the machine stack
    below sp, the two GOT words the prologue reads (objects 1 and 0) and the two runtime cells they hold
    (objects 16 and 17): the shadow base and the use-after-return flag, whose value 1 is `al_const`'s
-   (ENTRY-REVIEW.md item 5 / R4: the flag is read, never assumed). *)
+   (a working note, not in this delivery, item 5 / R4: the flag is read, never assumed). *)
 Definition sc_extra : list word := [Z_to_bv 64 SHADOW_OFF].
 Definition ELV (regs : bvmap 5 word) : env := Eimg (Ereg regs sc_extra).
 Definition llvmf_regions : smem :=
@@ -101,7 +101,7 @@ Definition LVBx : sv := SOff 32 0.
 Definition LVspan : Z * Z := (SHADOW_OFF, SHADOW_OFF + 2 ^ 44 - 1).
 Definition llvmf_SH : list shent := [].
 
-(* AR_laws is a theorem (Reusable/YG0q.v:803), not a hypothesis (ENTRY-REVIEW.md R4). *)
+(* AR_laws is a theorem (Reusable/YG0q.v:803), not a hypothesis (a working note, not in this delivery, R4). *)
 Let LAWS : AR_laws SEGS B := AR_laws_ok SEGS B.
 
 Lemma s0_entry : forall LLVMF_STK ly S W (regs : bvmap 5 word) mem md p n,

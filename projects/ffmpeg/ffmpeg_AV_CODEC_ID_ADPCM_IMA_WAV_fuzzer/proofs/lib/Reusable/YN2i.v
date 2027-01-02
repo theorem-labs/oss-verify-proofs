@@ -4,6 +4,7 @@
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN2i.v, with its module paths changed. *)
 (* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN2i.v for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (ledger_same over the kernel build; place_ok as Linux's placement; lg_vdso, lg_rfree and lg_brk_vdso). *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -258,14 +259,14 @@ Proof.
 intros A' a n Hn Hpg PL ER EB BR.
 pose proof (proj1 alloc_ceiling_val) as AC. pose proof (u64_range a) as Ua.
 (* 08b1429: place_ok IS Placement.linux_place_is now -- a single boolean, not a four-way
-   conjunction (this tree's own YP0n.v:1498) -- so the andb_prop
+   conjunction (this tree's own YP0n.v) -- so the andb_prop
    chain cannot apply.  The error was `Unable to apply lemma of type "forall a b : bool,
    a && b = true -> a = true /\ b = true" on hypothesis of type "Placement.linux_place_is
    (m_vmmaps md) (kb_thp (m_kernel md)) (Z_to_bv 64 0) n a = true"`.  The four facts are
    not lost: Placement.linux_place_is_admissible (Checks/Placement.v:1038-1041) derives
    exactly them, in exactly the old conjunct order (page-aligned, positive, below
    alloc_top, region_free), for a positive page-aligned size -- which is where YP0n's own
-   place_not_errno (:1500-1508) takes them from.  Hn and Hpg are its two side conditions. *)
+   place_not_errno takes them from.  Hn and Hpg are its two side conditions. *)
 unfold place_ok in PL.
 destruct (LinuxProcessSemantics.LinuxProcessSem.Checks.Placement.linux_place_is_admissible
 _ _ _ _ _ Hn ltac:(unfold PGSZ in Hpg; exact Hpg) PL) as (Hal & Hpos & Htop & RF).

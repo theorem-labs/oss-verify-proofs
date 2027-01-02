@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: relocated from proofs/libreac/fuzz_disco/lib/A/Rt/StackMalloc6.v (a working branch) to libreac/fuzz_ctrl's ASan build (v1.9.0, (internal path)): module paths fuzz_disco -> fuzz_ctrl; the core's record name CtrlTSyms for TfibSyms; the line `#[local] Ltac Zify.zify_pre_hook ::= try unfold YImgTop.IMG_TOP, YImgTop.IMG_LO in *.` is dropped: fuzz_disco added it for its core's TFIB_IMG_END := YImgTop.IMG_TOP (Definitions), while fuzz_ctrl's YImgTop has IMG_LO / IMG_TOP as parsing-only Notations and its TFIB_IMG_END is the literal 0x5fe000, so the line cannot be stated (Rocq: Cannot coerce Zpos to an evaluable reference) and has nothing to unfold. Every address is cited from the Tbl file. No lemma, statement or proof step changed. *)
 (* Modified by Theorem Labs, 2026-10: ported from a Theorem Labs lane lib/A/Rt/StackMalloc6.v (a working branch; fuzz_disco / fuzz_grant StackMalloc4 lineage; donor shape cgif lib/A/AF0s.v:514 / AF0u.v:514) to __asan_stack_malloc_2 at 0x3d8bc of libreac/fuzz_ctrl's ASan build (image A), over StackMalloc2Tbl.v: hint cell 2 (+16), probe mask 4095 = 2 ^ 12 - 1 in a4, flag pointer in a5, frame bytes 256 (frame-alignment step pos * 4), frame address taken from s1 at the first frame store, shadow address from a1 at the first shadow store (one register update; class 6 also set its loop bound a2); theorem names tfib_stack_malloc2_at, ctrl_stack_malloc2_hid_plain, ctrl_stack_malloc2_raw, ctrl_stack_malloc2. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -20,7 +21,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import AB1v AE34 AF0l AF0m
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require Import YN32 YG0q.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Rt Require Import StackMalloc2Tbl.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Rt Require Import StackMallocRawDef.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Rt Require Import StackRawKept.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Rt.StackRawKept.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require Import YM05.
 Import ListNotations.
 Local Unset Lia Cache. Local Unset Nia Cache.

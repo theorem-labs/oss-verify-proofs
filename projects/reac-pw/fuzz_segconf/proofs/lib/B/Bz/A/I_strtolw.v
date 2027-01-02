@@ -4,14 +4,17 @@
 (* Modified by Theorem Labs, 2026-10: relocated unchanged from an earlier relocation of this file for fuzz_command, for the image this tree pins (fuzz_command.asan sha256 c0661b96). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Bz/A/I_strcpyw.v, with its addresses and numbers changed; 300 of its 376 lines of code are new or changed and 371 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Bz/A/I_atoiw.v, with its module paths, addresses and numbers changed; 94 of its 182 lines of code are new or changed and 288 lines of the source are left out. *)
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz Require BvWfKernel.
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: two members of a short list are found by tauto after clear, not with the whole
+   context. *)
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require A.Bz.BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib Require Import Tac ImageA SysStep.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib Require Import StoreFast.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.P Require Import Str_tac Startup_glue.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A Require Import Shadow IcptSpec R_small R_m2s R_thread I_consts I_qck X_atexit D_kit I_ikit I_init I_strtolfix.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Bz.Lib.Tac B.Bz.Lib.ImageA A.Bz.Lib.SysStep.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Bz.Lib.StoreFast.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Bz.P.Str_tac A.Bz.P.Startup_glue.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Bz.A.Shadow A.Bz.A.IcptSpec B.Bz.A.R_small B.Bz.A.R_m2s B.Bz.A.R_thread B.Bz.A.I_consts B.Bz.A.I_qck B.Bz.A.X_atexit B.Bz.A.D_kit B.Bz.A.I_ikit B.Bz.A.I_init B.Bz.A.I_strtolfix.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -136,9 +139,11 @@ Proof.
   rewrite EU48 in *.
   lazymatch goal with H : stk asegs _ lo (usp + -48) |- _ => rename H into ST1 end.
   lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mm _) =>
-    assert (AF0c : ro_cells asegs mm 0xa3208 [C8 (wa 0xa9fb8)]) by (split; [cbn; tauto| cbn [cells_bytes cbytes app]; exact AFSLOT]);
+    assert (AF0c : ro_cells asegs mm 0xa3208 [C8 (wa 0xa9fb8)]) by
+    (split; [clear; cbn; tauto| cbn [cells_bytes cbytes app]; exact AFSLOT]);
     assert (AF1c : ro_cells asegs mm (bv_unsigned (wa 0xa9fb8) + 29) [C1 (Z_to_bv 8 1)]) by (rewrite wa_unsigned by lia; exact (ro_C1_of_bytes _ _ _ AF29));
-    assert (RS0c : ro_cells asegs mm 0xa5080 [C8 (Z_to_bv 64 0x9a9e8)]) by (split; [cbn; tauto| cbn [cells_bytes cbytes app]; exact RSLOT])
+    assert (RS0c : ro_cells asegs mm 0xa5080 [C8 (Z_to_bv 64 0x9a9e8)]) by
+    (split; [clear; cbn; tauto| cbn [cells_bytes cbytes app]; exact RSLOT])
   end.
   do 6 lstep. if_false. do 7 lstep.
   pose proof (rw_cells_hd8 _ _ _ _ FR) as FRloc.

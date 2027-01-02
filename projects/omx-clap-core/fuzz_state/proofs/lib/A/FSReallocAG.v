@@ -36,13 +36,13 @@
      (H3s) H_ifs       AGif5.ifaceS_cgif                   AGif5.v:1147-1149
      (H3d) H_dif       DGif1.diface_cgif with its six drain-side premises discharged as DGtopcgifC.v:32-42 does
                        (DGif1d.di_drain_cgif, DGif1dI.di_requar_x/r/e_cgif, di_rchunk_cgif, di_cdealloc_cgif)
-                       DGif1.v:2287-2289
+                       DGif1.v:2288-2290
        H3* are stated at U := [UA B] = tr_admit (as_universe B): the relocation's C5 port of the instances (a Theorem Labs lane,
        12:13Z); the record parameters the instances fix (dpost_cgif, 3 / 12 (labels 202260 / 449860), refill_tree, CLdepot.dpost_x,
        drain_body, 16385, qloose, DRq_cgif) are the variables dpostA, mtagA, stagA, rtree, dpostD, dbody, L24, QB, DRq.
      (H4r) H_refill_U  if_refill at ARX_ARU (FSupoisonARXmA.if_refill_t): the ARU twin of AGif1m.refill_cgif
                        (AGif1m.v:158), from a Theorem Labs lane's FSupoisonAllocRt.tfib_refill_okU
-     (H4d) H_difR_U    DIfaceR at ARX_ARU: the ARU twin of DIfaceRcgif.diface_r_cgif (DIfaceRcgif.v:39-43), from
+     (H4d) H_difR_U    DIfaceR at ARX_ARU: the ARU twin of DIfaceRcgif.diface_r_cgif (DIfaceRcgif.v:40-44), from
                        a Theorem Labs lane's FSupoisonAllocFeq.tfib_enqueue_nbU (dr_enqueue), FSupoisonAllocFdn / Fdr (dr_drain),
                        FSupoisonAllocFrs / Fcd (dr_rchunk, dr_cdealloc).  DIface's four callee fields at ARU are its
                        aview weakenings ([enq_of_R], [drain_of_R], [rchunk_of_R], [cdealloc_of_R]).
@@ -103,7 +103,7 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 (* SINK GUARD (a Theorem Labs lane 02:29Z): a SUCCESS here (the build errors naming this line) means a WRONG sink instance resolved. *)
-Fail Definition probe_SK : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI16.sink_head := _.
+Fail Definition probe_SK : OSSVerify.Common.Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI14.sink_syms := _.
 
 Module PR := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.FSupoisonRealloc.
@@ -233,8 +233,8 @@ Variable QB : astate -> Prop.
 Variable DRq : asyms -> astate -> list chunk -> list Z -> Prop.
 
 (* AGif1.iface_cgif (c5 AGif1.v:246-247), over the F1 form of hview.hv_v (16 * v + 2 ^ 16 <= 2 ^ 32; a Theorem Labs lane's
-   working branch, installs in c5 ~18:30Z), which holds at fs's EV_MAX 11776 (FS-INSTANCE.md 2.1).
-   Its fs proof also takes fs's local AGiy / AGjc off_facts / v_facts edit (FS-INSTANCE.md 1.1). *)
+   working branch, installs in c5 ~18:30Z), which holds at fs's EV_MAX 11776 (a working note, not in this delivery, 2.1).
+   Its fs proof also takes fs's local AGiy / AGjc off_facts / v_facts edit (a working note, not in this delivery, 1.1). *)
 Hypothesis H_if : forall B : asyms, TfibSyms B -> AFl0.tfib_depot_spec B ->
   AIface B (UA B) YG00.malloc (ARX_AR im_segs B TFIB_INST) (aowned B) FS_rpreA MALLOC_MAX LIVE_MAX qtight
     (dpostA B) mtagA stagA.
@@ -250,9 +250,9 @@ Hypothesis H_ifm : forall B : asyms, TfibSyms B -> AFl0.tfib_depot_spec B ->
 Hypothesis H_ifs : forall (B : asyms) (cf : Z), TfibSyms B -> AFl0.tfib_depot_spec B ->
   AIfaceS B (UA B) YG00.malloc (ARX_AR im_segs B TFIB_INST) (aowned B) FS_rpreA MALLOC_MAX LIVE_MAX qtight
     (dpostA B) mtagA stagA.
-(* DGif1.diface_cgif (c5 DGif1.v:2287-2289) at L24, its drain-side premises discharged as DGtopcgifC.v:32-42; over the
+(* DGif1.diface_cgif (c5 DGif1.v:2288-2290) at L24, its drain-side premises discharged as DGtopcgifC.v:32-42; over the
    F2 form of DMiface.di_rview_t (the rg_alloc_user (reg X kBatchClass) <= 2 ^ 31 conjunct dropped).  Its
-   fs proof also takes fs's local DGif1 dgo_bgeom edit (FS-INSTANCE.md 1.1). *)
+   fs proof also takes fs's local DGif1 dgo_bgeom edit (a working note, not in this delivery, 1.1). *)
 Hypothesis H_dif : forall B : asyms, TfibSyms B -> AFl0.tfib_depot_spec B ->
   DIface B (UA B) YG00.free (ARX_AR im_segs B TFIB_INST) (ARX_AR im_segs B TFIB_INST) (aowned B) FS_rpreD qtight
     (fun _ _ _ _ _ _ => True) (dpostD B) dbody L24 QB (DRq B).
@@ -286,7 +286,7 @@ Qed.
 (* if_refill at ARU (the ARU twin of AGif1m.refill_cgif, c5 AGif1m.v:158): FSupoisonAllocRt.tfib_refill_okU *)
 Hypothesis H_refill_U : forall Up,
   FSupoisonARXmA.if_refill_t B (ARX_ARU im_segs B TFIB_INST Up) (aowned B) FS_rpreA qtight rtree.
-(* DIfaceR at ARU (the ARU twin of DIfaceRcgif.diface_r_cgif, c5 DIfaceRcgif.v:39-43) *)
+(* DIfaceR at ARU (the ARU twin of DIfaceRcgif.diface_r_cgif, c5 DIfaceRcgif.v:40-44) *)
 Hypothesis H_difR_U : forall Up,
   DIfaceR B (UA B) (ARX_ARU im_segs B TFIB_INST Up) (ARX_ARU im_segs B TFIB_INST Up) (aowned B) FS_rpreD qtight
     (fpreU im_segs B Up) (dpostD B) dbody L24 QB (DRq B).

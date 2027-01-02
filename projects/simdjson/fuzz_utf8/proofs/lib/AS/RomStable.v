@@ -30,7 +30,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib Require Import TopLevel.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Lib Require Import Cfg.
 From LinuxProcessSemantics.Riscv Require Import DecodeC.
-From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.AS Require Import ShapeAlg DivergeSim SpinAlg RomBase SegLift.
+From OSSVerify.Proofs.simdjson.fuzz_utf8.lib Require Import AS.ShapeAlg AS.DivergeSim AS.SpinAlg Common.RomBase AS.SegLift.
 Import ListNotations.
 Local Open Scope Z_scope.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

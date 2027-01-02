@@ -1,0 +1,134 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import ZArith List Lia.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State MemImageType.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst Arr Cells Mem AddrEval Step Walk MState FP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA Require Import ExecF.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import DState VmCells DslMonad DslPrimD.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DUA Require Import ModelA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require Import Prelim.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import DslZlibS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzPathS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require Import ArmKitPA ArmSpecSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require ZArmsD.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites Require gzopen_siteOSU_proof.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require SU_A35_proof.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require LibRepFullA AddrAS GzOpenSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import DASImg SASpFrame RTlsA ShadowA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require ABase AInstanceFSA AFpZone AMalloc_iface.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require LibRepA A_minvA DriverRuntimeKitA DriverCloseSiteA ArmFrameKitSA ASpPresSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require ImplA ImplAKit RtCellsHeapA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipOpenMachineA GzipOpenCarryA GzipOpenContinuationA GzipOpenReportedA
+  GzipOpenOutcomeA GzipOpenEffectsA GzipOpenDriverA GzipOpenReleaseA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ArmStmtSA.
+Import ListNotations. Local Open Scope Z_scope.
+Module B := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.
+Module H := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.
+Module ZN := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AFpZone.
+Module LK := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.ArmLocalKitSA.
+Module Kit := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.DriverRuntimeKitA.
+Module C := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.DriverCloseSiteA.
+Module Frame := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.ArmFrameKitSA.
+Module Pres := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.ASpPresSA.
+Module Inv := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.A_minvA.
+Module I := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.ImplA.
+Module IK := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.ImplAKit.
+Module RT := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.RtCellsHeapA.
+Module Full := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.LibRepFullA.
+Module Machine := GzipOpenMachineA.
+Module Carry := GzipOpenCarryA.
+Module Con := GzipOpenContinuationA.
+Module Outcome := GzipOpenOutcomeA.
+#[local] Abbreviation HP := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.LibRepA.hpA.
+#[local] Abbreviation DS := (dstate AsanCtrl.aptr zt zobj).
+#[local] Abbreviation wz := (Z_to_bv 64).
+Definition landing_pc (fd:bool) := AddrAS.f_dsl_step+(if fd then 0x4ef0 else 0x075c).
+Section OpenArm.
+Context {rc:runConstT} (resv:list (Z*Z)) (native:C.close_spec resv).
+#[local] Abbreviation AI := (@AInstanceFSA.AI_SA rc).
+Context (F:actxA) (fb:Z) (R0 R:footprint) (d0 d:DS) (s:PStateA) (m0 m:mem) (c:vmc) (sv:list word) (cl:list cell)
+   (la lbl:list (AsanCtrl.aptr*Z*Z)) (err:word) (ticks:Z) (mode:list Z).
+#[local] Abbreviation zeroes := [Z_to_bv 8 0;Z_to_bv 8 0].
+#[local] Abbreviation n := (GzipOpenEffectsA.slot_n mode).
+#[local] Abbreviation rw := (ZArmsD.gz_rw mode).
+#[local] Abbreviation j fd := (GzipOpenReleaseA.index fd).
+#[local] Abbreviation regs := (arm_regsSA F fb).
+#[local] Abbreviation final k := (fun v st rng ms=>ZN.fpk (ac_L F) R0 rng /\ arm_postSA Full.librepFullA HP AI F fb k d0 m0 sv (wz (ac_gp F)) (wz RATP_A) v st rng ms).
+#[local] Abbreviation original fd := (LK.arm_slotA Full.librepFullA HP AI F fb R d s m c sv (8*j fd) (j fd) cl zeroes).
+#[local] Abbreviation bytes fd mx := (bytes_at psegsAS mx (fb+8*j fd) (map (Z_to_bv 8) mode++[Z_to_bv 8 0])).
+#[local] Abbreviation word_at fd mx := (rw_cells psegsAS mx (ac_s1 F+Outcome.rw_off fd) [C4 (wz rw)]).
+Context (ok:actx_okA F) (stack:ac_sp F=ac_s1 F+SA_DS_FRAME) (fake:B.ablk fb (fb+1024)) (align:fb mod 64=0)
+  (saves:length sv=13%nat) (size:cells_size cl=16%nat) (grown:ZN.fpk (ac_L F) R0 R) (before:presFA AI (arm_ctxA F fb) (winArmSA F fb) m0 m)
+  (model:mfSA ticks d0 d) (room:arm_roomA d0) (bound:0<=ticks<=45) (di:dinv d) (kit:Kit.kit m) (reserve:H.aresv_ok (ac_L F) resv)
+  (ml:zlength mode+1<=8) (chars:Forall (fun x=>0<x<256) mode)
+  (inv:Inv.MemInvAo Full.librepFullA HP AI (arm_ctxA F fb) R d s m c la lbl err).
+Lemma prepare fd count r p lbl' Rx dx sx mx :
+  0<=count<=3 -> original fd -> bytes fd m -> word_at fd m ->
+  GzipOpenDriverA.returned r (arm_ctxA F fb) Rx dx sx mx c la lbl' p n ->
+  GzipOpenEffectsA.result d dx r count n s sx -> ZN.fpk (ac_L F) R Rx -> fpA F Rx ->
+  presFA AI (arm_ctxA F fb) (fun _=>False) m mx -> (forall x,ac_s1 F<=x<2^47 -> RT.rd_keep psegsAS m mx x) ->
+  exists nb, Carry.pointer r p /\ (match r with None=>True|Some g=>gzopen_siteOSU_proof.opened_shapeG g end) /\
+    LK.arm_slotA (Carry.view r n p nb) HP AI F fb Rx dx sx mx c sv (8*j fd) (j fd) cl zeroes /\
+    bytes fd mx /\ word_at fd mx /\ mfSA (ticks+count) d0 dx /\ ZN.fpk (ac_L F) R0 Rx /\
+    presFA AI (arm_ctxA F fb) (winArmSA F fb) m0 mx /\ Kit.kit mx.
+Proof.
+  intros cnt slot bs word ret eff grow fp pres keep.
+  destruct (Carry.slot F fb sv (j fd) cl r n p la lbl' R Rx d dx s sx m mx c ok stack fake saves ltac:(destruct fd;[now right|now left])
+    size slot ret fp pres keep) as (nb & ptr & scoped).
+  destruct (Carry.effects d dx r count n s sx eff ltac:(lia) di) as (frame & shape). exists nb.
+  split;[exact ptr|]. split;[exact shape|]. split;[exact scoped|]. split.
+  - exact (Carry.mode F fb sv (j fd) cl _ _ R Rx d dx s sx m mx c c mode slot scoped size ml bs).
+  - split;[apply (Carry.rw_word F m mx (Outcome.rw_off fd) rw ok stack ltac:(destruct fd;cbn [Outcome.rw_off];lia) word keep)|].
+    split;[eapply mf_transA;first [eassumption|lia]|]. split;[exact (ZN.fpk_trans _ _ _ _ grown grow)|]. split.
+    + eapply Pres.presFA_trans;[exact before|]. eapply Frame.presFA_weakenSA;[|exact pres];intros x [].
+    + exact (Carry.runtime F fb sv (j fd) cl _ Rx dx sx m mx c _ kit pres scoped).
+Qed.
+Context (t0 t1 t2 a2 a3 a4 a5 a6 a7 s9 s10 s11 t3 t4 t5 t6:word) (fr:bvmap 5 word) (fc:bv 32) (frm:frm0 fc)
+  (vm_reg:GzipOpenReportedA.vm_register F s11).
+#[local] Abbreviation shadow fd := (GzOpenSA.str_shA R m (fb+8*j fd) (Z.of_nat (length (mode++[0]))) (Z.of_nat (length (mode++[0])))).
+#[local] Abbreviation fixed20 := (wz (V_A F)).
+Lemma pathname pid base capacity path ptr x21 s8 :
+  original false -> bytes false m -> word_at false m -> shadow false ->
+  GzOpenSA.gz_open_unwA (ac_L F) m (wz (ac_s1 F)) (wz (ac_sp F)) -> In (pid,base,capacity) la -> base<=ptr ->
+  ptr+zlength path+1<=base+capacity -> bytes_at psegsAS m ptr (map (Z_to_bv 8) path++[Z_to_bv 8 0]) ->
+  Forall (fun x=>0<x<256) path -> zlength path<=GzPathS.GZ_PATH_MAX ->
+  I.implMDA R (bindD (GzOpenSA.gz_open_zA resv path (-1) mode) (Con.path_tail resv path mode rw) d) s (final 35%N)
+    (MS (regs x21 (wz (landing_pc false)) (wz (ac_gp F)) (wz RATP_A) t0 t1 t2 (wz ptr) (wz (fb+768)) a2 a3 a4 a5 a6 a7
+      (wz ptr) (wz (fb+768)) s8 s9 s10 s11 t3 t4 t5 t6) fr (wz AddrAS.f_gzopen) fc None m (seg_rom psegsAS)).
+Proof.
+  intros slot bs word shade unw member low high pathbytes pathchars limit.
+  pose proof slot as (fp & _). pose proof room as ((_ & space & _) & _). pose proof (mf_alloc_nA _ _ _ model).
+  assert (cap:d_alloc_n d+2<2^31) by (unfold ARM_TICKS_MAX in *;lia).
+  unfold bindD. eapply IK.implMDA_bind.
+  - eapply (Machine.pathname resv F fb R d s m c la lbl err mode (fb+768) (wz (landing_pc false)) (wz (ac_s1 F)) (wz fb)
+      (wz (shadow_of fb)) fixed20 x21 (wz ptr) (wz (fb+768)) s8 s9 s10 s11 fr fc ok stack fake align fp inv di reserve ltac:(vm_compute;reflexivity) frm kit).
+    all: first [eassumption|solve [rewrite map_app;exact bs]|rewrite length_app,Nat2Z.inj_add;unfold zlength in ml;cbn;lia|lia].
+  - intros [r dx] sx Rx ms (p & mx & labels & fr' & fc' & u0 & u1 & u2 & b1 & b2 & b3 & b4 & b5 & b6 & b7 & u3 & u4 & u5 & u6 &
+      -> & ret & eff & grow & fp' & pres & keep & frm' & di' & extra).
+    destruct (prepare false 2 r p labels Rx dx sx mx ltac:(lia) slot bs word ret eff grow fp' pres keep)
+      as (nb & ptr_ok & shape & scoped & modebytes & rw_word & frame & ranges & kept & rt).
+    replace (ret_pc (wz (landing_pc false))) with (wz (landing_pc false)) by (apply bv_eq;vm_compute;reflexivity).
+    eapply (Con.pathname resv native F fb R0 Rx d0 dx sx m0 mx c sv cl (ticks+2) mode rw n p r nb);
+      first [eassumption|exact (SU_A35_proof.gz_rw_range35 mode)|unfold GzipOpenEffectsA.slot_n;reflexivity|unfold GzPathS.GZ_PATH_MAX in *;lia].
+Qed.
+Lemma descriptor src fd old7 :
+  original true -> bytes true m -> word_at true m -> shadow true -> (src<4)%N -> -2^31<=fd<2^31 -> bv_signed (wz fd)=fd ->
+  I.implMDA R (bindD (GzOpenSA.gzdopen_zA resv fd mode) (Con.fd_tail resv src fd mode rw) d) s (final 36%N)
+    (MS (regs (wz (Z.of_N src)) (wz (landing_pc true)) (wz (ac_gp F)) (wz RATP_A) t0 t1 t2 (wz fd) (wz (fb+800)) a2 a3 a4 a5 a6 a7
+      (wz fd) old7 (wz (fb+800)) s9 s10 s11 t3 t4 t5 t6) fr (wz AddrAS.f_gzdopen) fc None m (seg_rom psegsAS)).
+Proof.
+  intros slot bs word shade small limits signed. pose proof slot as (fp & _).
+  pose proof room as ((_ & space & _) & _). pose proof (mf_alloc_nA _ _ _ model).
+  assert (cap:d_alloc_n d+3<2^31) by (unfold ARM_TICKS_MAX in *;lia).
+  unfold bindD. eapply IK.implMDA_bind.
+  - eapply (Machine.descriptor resv F fb R d s m c la lbl err mode (fb+800) (wz (landing_pc true)) (wz (ac_s1 F)) (wz fb)
+      (wz (shadow_of fb)) fixed20 (wz (Z.of_N src)) (wz fd) old7 (wz (fb+800)) s9 s10 s11 fr fc ok stack fake align fp inv di reserve ltac:(vm_compute;reflexivity) frm kit).
+    all: first [eassumption|solve [rewrite map_app;exact bs]|rewrite length_app,Nat2Z.inj_add;unfold zlength in ml;cbn;lia|lia].
+  - intros [r dx] sx Rx ms (p & mx & labels & fr' & fc' & u0 & u1 & u2 & b1 & b2 & b3 & b4 & b5 & b6 & b7 & u3 & u4 & u5 & u6 &
+      -> & ret & eff & grow & fp' & pres & keep & frm' & di' & extra).
+    destruct (prepare true 3 r p labels Rx dx sx mx ltac:(lia) slot bs word ret eff grow fp' pres keep)
+      as (nb & ptr_ok & shape & scoped & modebytes & rw_word & frame & ranges & kept & rt).
+    replace (ret_pc (wz (landing_pc true))) with (wz (landing_pc true)) by (apply bv_eq;vm_compute;reflexivity).
+    eapply (Con.descriptor resv native F fb R0 Rx d0 dx sx m0 mx c sv cl (ticks+3) mode rw n p r nb);
+      first [eassumption|exact (SU_A35_proof.gz_rw_range35 mode)|unfold GzipOpenEffectsA.slot_n;reflexivity|lia].
+Qed.
+End OpenArm.

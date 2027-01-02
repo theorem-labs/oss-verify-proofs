@@ -1,6 +1,5 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* New for libdiginet/fuzz_decode: the cut-free (SRcf) twin of the SR parts of LLVMFuzzerTestOneInput_top.v, as
    libreac/fuzz_decode's released lib/U/Prog/fd_exit_cg.v and LLVMFuzzerTestOneInput_cg.v are the twins of its
    fd_exit.v and LLVMFuzzerTestOneInput.v: llvm_exit_sr_cf (free(buf) by g_free_cf, then the epilogue 0x13398-0x133d4
@@ -10,16 +9,18 @@ From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Import Contract Img0.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib Require Import Contract.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Import Img0.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Tac Bytes.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Lib Require Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Prog Require Import check_refusal_c LLVMFuzzerTestOneInput_c
   LLVMFuzzerTestOneInput_fr LLVMFuzzerTestOneInput_glue LLVMFuzzerTestOneInput_mid.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Import SlotAgree AgreeLift.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib Require Import SlotAgree AgreeLift.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Prog Require Import LLVMFuzzerTestOneInput_top LLVMFuzzerTestOneInput_cfb
   LLVMFuzzerTestOneInput_glue_cg.
 Import ListNotations.

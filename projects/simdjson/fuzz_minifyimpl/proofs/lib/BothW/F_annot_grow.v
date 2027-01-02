@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -11,8 +12,8 @@ From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.Lib Require Import PropExec M
 From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.Common Require Import MM_syscalls.
 From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.LibA Require Import SysStepF ITreeA Shadow.
 From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.Spec Require Import STree AsanCtrl AsanCtrlProps AsanEmbed.
-From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.BothW Require Import BImg RtCells AProto ABase AKit AKit2 ABytes AModelFacts FsKit F_memset F_apoison F_m2s
-     F_annot APoisonR_iface F_apoison_remap.
+From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib Require Import BothW.BImg BothW.RtCells BothW.AProto BothW.ABase BothW.AKit BothW.AKit2 BothW.ABytes AsanW.AModelFacts BothW.FsKit BothW.F_memset BothW.F_apoison BothW.F_m2s
+     BothW.F_annot BothW.APoisonR_iface BothW.F_apoison_remap.
 From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.Common Require Import RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

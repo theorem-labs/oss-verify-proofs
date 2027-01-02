@@ -10,7 +10,7 @@
    MMAX := fr_MMAX.  proves no function (kind: invariant lemma).
    PORTED, A's names and statements: fr_LS3_gone_rig_c1, fr_LS3_gone_rig_c4, fr_LS3_gone_rig_134, their fr_LS3c forms
    fr_LS3c_gone_rig_c1 / _c4 / _134 (A :399-473), and fr_LS3_gone_rig_c2p / fr_LS3c_gone_rig_c2p (A :606-660).
-   KF-COUNT B step 3 (a Theorem Labs lane 09:35Z / 10:31Z; s5-r1d's KF-METER-PATTERN): no lemma here is at a meter any more.
+   A Theorem Labs lane B step 3 (a Theorem Labs lane 09:35Z / 10:31Z; s5-r1d's KF-METER-PATTERN): no lemma here is at a meter any more.
    A's (R3) fr_LS3_gone_rig_c3 / fr_LS3c_gone_rig_c3, which were only `mo_ok ameter_triv ..` and had no user, are
    deleted (the pattern's step 3); the _134 lemmas keep their names without R3's mo_ok conjunct.
    REUSED, not copied: every helper A's file has (A :105-397, :475-605) is lib/B/ReplyLSBRig.v's under the name
@@ -117,7 +117,7 @@ Lemma fr_LS3_gone_rig_c4 : forall cx t m ly S hs,
   lm_cap m < MMAX.
 Proof. intros cx t m ly S hs _ _ _ Hcap. assert (EM : fr_MMAX = 1072693248) by reflexivity. lia. Qed.
 
-(* R1 and R4 together, at R1's PROPOSED text and with Hcap (KF-COUNT B step 3: R3's mo_ok conjunct dropped) *)
+(* R1 and R4 together, at R1's PROPOSED text and with Hcap (a Theorem Labs lane B step 3: R3's mo_ok conjunct dropped) *)
 Lemma fr_LS3_gone_rig_134 : forall cx t m ly S hs,
   fr_LS3 B CALL_ROOM_B cx t m ly S -> fr_RINV cx t m -> gn_pairs m hs ->
   lm_O m = [] -> 0 <= t < OPS_MAX ->

@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma kraft_nonneg, which no proof uses, is taken out. *)
 
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import Prog ZIface InflateState Inftrees ModelRel.
@@ -182,11 +183,6 @@ Section Lens.
   Qed.
   Lemma kraft_1 : kraft 1 = cnt 1.
   Proof. unfold kraft. rewrite (sumZ_snoc _ 1 1), sumZ_nil by lia. rewrite Z.sub_diag, Z.pow_0_r. lia. Qed.
-  Lemma kraft_nonneg : forall k, 0 <= kraft k.
-  Proof.
-    intro k. unfold kraft. apply sumZ_nonneg. intros j Hj. pose proof (cnt_range j).
-    apply Z.mul_nonneg_nonneg; [lia|]. apply Z.pow_nonneg. lia.
-  Qed.
 
   Lemma left_rec_spec : forall n len lft,
     1 <= len <= 16 -> Z.of_nat n = 16 - len + 1 \/ (len = 16 /\ (0 < n)%nat) ->

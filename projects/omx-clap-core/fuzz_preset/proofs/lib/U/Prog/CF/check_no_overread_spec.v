@@ -1,24 +1,23 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 4 other modules in place of removed files with the same code; Reusable.YK0s and 17 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its Require sentences are grouped by folder. *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM05 YL0i YL01.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Contract Img0 KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YM05 YL0i YL01.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import Contract KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Img0.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Import Tac Arr Bytes.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require RegisterBridge Regs6ss.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PjTree PjGrammar.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import Ledger ReaderRes GIInit.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjStruct.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import memcpy_c memset_c same_c.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import pj_parse_c pj_free_c parse_noting_c.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjSame.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import check_no_overread_seg.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import check_no_overread_c.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import check_no_overread_glue check_no_overread_calls.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import SRCF.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import fuzz_alloc_ran_out_c.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import Ledger ReaderRes GIInit memcpy_c memset_c
+  same_c fuzz_alloc_ran_out_c.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjStruct PjSame.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import pj_parse_c pj_free_c parse_noting_c
+  check_no_overread_seg check_no_overread_c check_no_overread_glue check_no_overread_calls SRCF.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -39,12 +38,12 @@ Variable API : AllocAPI B.
 Hypothesis HS : ms_segs B = rsegs.
 Hypothesis AX : AllocExtra B (aa_MR API).
 
-Lemma cno_jump : forall (fx : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState) regs pc m md R' (pc' : word) (P : config -> Prop),
+Lemma cno_jump : forall (fx : OSSVerify.Common.Reusable.YK11.FPState) regs pc m md R' (pc' : word) (P : config -> Prop),
   m_halted md = None -> m_vm_lazy md = [] ->
   evt rsegs (jump_post R' (@fp_regs fx) pc' (@fp_csr fx) m) (MS (rmk regs) (@fp_regs fx) pc (@fp_csr fx) None m (seg_rom rsegs)) ->
-  (forall regs', (forall r, OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs' r = OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr R' r) ->
-     SR (ms_segs B) (mkCfg (@OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.mkst fx regs' pc' m (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.seg_rom (ms_segs B))) md) P) ->
-  SR (ms_segs B) (mkCfg (@OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.mkst fx regs pc m (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.seg_rom (ms_segs B))) md) P.
+  (forall regs', (forall r, OSSVerify.Common.Reusable.YK11.getr regs' r = OSSVerify.Common.Reusable.YK11.getr R' r) ->
+     SR (ms_segs B) (mkCfg (@OSSVerify.Common.Reusable.YK11.mkst fx regs' pc' m (OSSVerify.Common.Reusable.YK11.seg_rom (ms_segs B))) md) P) ->
+  SR (ms_segs B) (mkCfg (@OSSVerify.Common.Reusable.YK11.mkst fx regs pc m (OSSVerify.Common.Reusable.YK11.seg_rom (ms_segs B))) md) P.
 Proof.
   intros fx regs pc m md R' pc' P Hh Hl HE HK.
   apply (kb_run B regs pc m md (fun R p m' => R = R' /\ p = pc' /\ m' = m) P Hh Hl).
@@ -53,13 +52,13 @@ Proof.
   - intros R p m' regs' (-> & -> & ->) HG. apply HK. exact HG.
 Qed.
 
-Lemma cno_jump_ex : forall (fx : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState) regs pc m md (KR : bvmap 5 word -> Prop) (pc' : word) (P : config -> Prop),
+Lemma cno_jump_ex : forall (fx : OSSVerify.Common.Reusable.YK11.FPState) regs pc m md (KR : bvmap 5 word -> Prop) (pc' : word) (P : config -> Prop),
   m_halted md = None -> m_vm_lazy md = [] ->
   evt rsegs (fun ms => exists R', KR R' /\ jump_post R' (@fp_regs fx) pc' (@fp_csr fx) m ms)
     (MS (rmk regs) (@fp_regs fx) pc (@fp_csr fx) None m (seg_rom rsegs)) ->
-  (forall R' regs', KR R' -> (forall r, OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs' r = OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr R' r) ->
-     SR (ms_segs B) (mkCfg (@OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.mkst fx regs' pc' m (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.seg_rom (ms_segs B))) md) P) ->
-  SR (ms_segs B) (mkCfg (@OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.mkst fx regs pc m (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.seg_rom (ms_segs B))) md) P.
+  (forall R' regs', KR R' -> (forall r, OSSVerify.Common.Reusable.YK11.getr regs' r = OSSVerify.Common.Reusable.YK11.getr R' r) ->
+     SR (ms_segs B) (mkCfg (@OSSVerify.Common.Reusable.YK11.mkst fx regs' pc' m (OSSVerify.Common.Reusable.YK11.seg_rom (ms_segs B))) md) P) ->
+  SR (ms_segs B) (mkCfg (@OSSVerify.Common.Reusable.YK11.mkst fx regs pc m (OSSVerify.Common.Reusable.YK11.seg_rom (ms_segs B))) md) P.
 Proof.
   intros fx regs pc m md KR pc' P Hh Hl HE HK.
   apply (kb_run B regs pc m md (fun R p m' => KR R /\ p = pc' /\ m' = m) P Hh Hl).
@@ -155,14 +154,14 @@ Variables (Lam : list (Z * Z)) (peak cnt : Z) (b : rf_R F) (data : Z) (x : list 
    bC is the resource bound after the three readings; the last hypothesis says how the three tree frees close it
    into cno_mid. *)
 Definition cno_KC : Prop :=
-  forall (fx : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState) L A regs m md Lam3 pk q1 q2 q3 one two nul u D1 D2 D0 bC,
+  forall (fx : OSSVerify.Common.Reusable.YK11.FPState) L A regs m md Lam3 pk q1 q2 q3 one two nul u D1 D2 D0 bC,
   cj B API L0 A0 regs0 mem0 md0 L A m md ->
-  spZ regs = spZ regs0 - 240 -> OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 1 = Z_to_bv 64 0x139d8 ->
-  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 3 = OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs0 3 -> OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 4 = OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs0 4 ->
-  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 8 = Z_to_bv 64 one -> OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 9 = Z_to_bv 64 two -> OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 18 = Z_to_bv 64 nul ->
-  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 19 = Z_to_bv 64 0 ->
-  (forall r, 24 <= r <= 27 -> OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs (Z_to_bv 5 r) = OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs0 (Z_to_bv 5 r)) ->
-  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 10 = Z_to_bv 64 (spZ regs0 - 240 + 112) ->
+  spZ regs = spZ regs0 - 240 -> OSSVerify.Common.Reusable.YK11.getr regs 1 = Z_to_bv 64 0x139d8 ->
+  OSSVerify.Common.Reusable.YK11.getr regs 3 = OSSVerify.Common.Reusable.YK11.getr regs0 3 -> OSSVerify.Common.Reusable.YK11.getr regs 4 = OSSVerify.Common.Reusable.YK11.getr regs0 4 ->
+  OSSVerify.Common.Reusable.YK11.getr regs 8 = Z_to_bv 64 one -> OSSVerify.Common.Reusable.YK11.getr regs 9 = Z_to_bv 64 two -> OSSVerify.Common.Reusable.YK11.getr regs 18 = Z_to_bv 64 nul ->
+  OSSVerify.Common.Reusable.YK11.getr regs 19 = Z_to_bv 64 0 ->
+  (forall r, 24 <= r <= 27 -> OSSVerify.Common.Reusable.YK11.getr regs (Z_to_bv 5 r) = OSSVerify.Common.Reusable.YK11.getr regs0 (Z_to_bv 5 r)) ->
+  OSSVerify.Common.Reusable.YK11.getr regs 10 = Z_to_bv 64 (spZ regs0 - 240 + 112) ->
   bytes_at rsegs m (spZ regs0 - 72) (cno_saved regs0) ->
   Mem.bytes_at (ms_segs B) m G_RAN_OUT (Mem.le1 (Z_to_bv 64 0)) ->
   frm_zero (@fp_csr fx) ->
@@ -186,23 +185,23 @@ Definition cno_KC : Prop :=
      exists E1 E2 E3, cno_dl (cno_tr x) E1 /\ cno_dl (cno_tr x) E2 /\ cno_dl (cno_tr x) E3 /\
        rf_frees F (rf_frees F (rf_frees F bC D1') D2') D3' =
        cno_mid F b (Z.of_nat (length x)) (cno_tr x) (cno_ok x) E1 E2 E3) ->
-  SR (ms_segs B) (mkCfg (@OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.mkst fx regs (Z_to_bv 64 0x16340) m (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.seg_rom (ms_segs B))) md)
+  SR (ms_segs B) (mkCfg (@OSSVerify.Common.Reusable.YK11.mkst fx regs (Z_to_bv 64 0x16340) m (OSSVerify.Common.Reusable.YK11.seg_rom (ms_segs B))) md)
     (cno_Q B API F L0 A0 regs0 mem0 md0 Lam peak cnt b data x).
 
 (* The state at the first parse_noting call (0x13a38, ra 0x1392c): s0, s1, s2 hold the three copies one, two, nul
    (blocks q1, q2, q3 of n + 16 bytes holding x), s4 = n, s7 = CNO_S7 (g_own_ran_out + 0x6ac), a0 = one, a1 = n,
    a2 = sp + 0x70. *)
 Definition cno_KB : Prop :=
-  forall (fx : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState) L A regs m md q1 q2 q3 one two nul,
+  forall (fx : OSSVerify.Common.Reusable.YK11.FPState) L A regs m md q1 q2 q3 one two nul,
   cj B API L0 A0 regs0 mem0 md0 L A m md ->
-  spZ regs = spZ regs0 - 240 -> OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 1 = Z_to_bv 64 0x1392c ->
-  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 3 = OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs0 3 -> OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 4 = OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs0 4 ->
-  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 8 = Z_to_bv 64 one -> OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 9 = Z_to_bv 64 two -> OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 18 = Z_to_bv 64 nul ->
-  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 20 = Z_to_bv 64 (Z.of_nat (length x)) ->
-  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 23 = Z_to_bv 64 CNO_S7 ->
-  (forall r, 24 <= r <= 27 -> OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs (Z_to_bv 5 r) = OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs0 (Z_to_bv 5 r)) ->
-  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 10 = Z_to_bv 64 one -> OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 11 = Z_to_bv 64 (Z.of_nat (length x)) ->
-  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 12 = Z_to_bv 64 (spZ regs0 - 240 + 112) ->
+  spZ regs = spZ regs0 - 240 -> OSSVerify.Common.Reusable.YK11.getr regs 1 = Z_to_bv 64 0x1392c ->
+  OSSVerify.Common.Reusable.YK11.getr regs 3 = OSSVerify.Common.Reusable.YK11.getr regs0 3 -> OSSVerify.Common.Reusable.YK11.getr regs 4 = OSSVerify.Common.Reusable.YK11.getr regs0 4 ->
+  OSSVerify.Common.Reusable.YK11.getr regs 8 = Z_to_bv 64 one -> OSSVerify.Common.Reusable.YK11.getr regs 9 = Z_to_bv 64 two -> OSSVerify.Common.Reusable.YK11.getr regs 18 = Z_to_bv 64 nul ->
+  OSSVerify.Common.Reusable.YK11.getr regs 20 = Z_to_bv 64 (Z.of_nat (length x)) ->
+  OSSVerify.Common.Reusable.YK11.getr regs 23 = Z_to_bv 64 CNO_S7 ->
+  (forall r, 24 <= r <= 27 -> OSSVerify.Common.Reusable.YK11.getr regs (Z_to_bv 5 r) = OSSVerify.Common.Reusable.YK11.getr regs0 (Z_to_bv 5 r)) ->
+  OSSVerify.Common.Reusable.YK11.getr regs 10 = Z_to_bv 64 one -> OSSVerify.Common.Reusable.YK11.getr regs 11 = Z_to_bv 64 (Z.of_nat (length x)) ->
+  OSSVerify.Common.Reusable.YK11.getr regs 12 = Z_to_bv 64 (spZ regs0 - 240 + 112) ->
   bytes_at rsegs m (spZ regs0 - 72) (cno_saved regs0) ->
   frm_zero (@fp_csr fx) ->
   ledger B L A m Lam peak cnt (2 ^ 64 - 1) ->
@@ -215,7 +214,7 @@ Definition cno_KB : Prop :=
   (forall q k, In (q, k) (user_blocks A0) -> q <> q1 /\ q <> q2 /\ q <> q3) ->
   q1 <> q2 -> q1 <> q3 -> q2 <> q3 ->
   st_init_done A = true ->
-  SR (ms_segs B) (mkCfg (@OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.mkst fx regs (Z_to_bv 64 0x13a38) m (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.seg_rom (ms_segs B))) md)
+  SR (ms_segs B) (mkCfg (@OSSVerify.Common.Reusable.YK11.mkst fx regs (Z_to_bv 64 0x13a38) m (OSSVerify.Common.Reusable.YK11.seg_rom (ms_segs B))) md)
     (cno_Q B API F L0 A0 regs0 mem0 md0 Lam peak cnt b data x).
 
 End S.

@@ -1,0 +1,428 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import ZArith NArith List Bool Lia Permutation Znumtheory.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac Image ZBridge SysStep Walk ITree Nodes Decode Arr FP RunConst InitMem.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Mem.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Frame MState.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common Require Import DrvAgree.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Malloc Require Import MallocBlocks Malloc_iface ProgDeps.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require Import PState Monad.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Prog ZIface DeflateState InflateState.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require DState ZHooksD DslMonad.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import GzStateS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require SysState DslZlibS ZHooksS GzReadM GzPut_m GzWriteRun GzWrite_m.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzErrorS GzRunFacts GzErrorRun StrError GzPutRunPf GzPutRun.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require Import GzStateP TrampSysStmt SysCellsP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzCallP AddrPS GzPutStmtPS GzDpostSeqP GzOpenS GzWriteS ZliftSKitP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzBmapLawsP GzKeepSeqP GzWriteDS GzWriteSc.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require G_lkeep2.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require Import DPSImg.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require GzFwriteWalkP G_put_jal G_gzrep_fields G_put_nr G_put_post.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require G_put_call3 G_put_kit G_put_fw G_fw_lmodel.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require G_write_call G_fold2 G_fp_keep G_putc_sroute.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DU.Sp Require Import USpTac.
+Import ListNotations.
+Open Scope Z_scope.
+
+#[local] Abbreviation mem := (word -> option byte).
+Local Ltac dlia := first [ (repeat match goal with H : _ \/ _ |- _ => clear H end); lia | lia ].
+#[local] Abbreviation DS := (DState.dstate bptr DslZlibS.zt DslZlibS.zobj).
+#[local] Abbreviation GH := (ZHooksS.gzhooks ZHooksS.zgS).
+Local Notation wz z := (Z_to_bv 64 z).
+
+About G_put_jal.fw_jala8.
+About GzCallP.GZ_RCLIENT_SPLIT.
+
+Lemma bytes_at_magree : forall (m m' : mem) (A : Z) (bs : list byte),
+  bytes_at DPSImg.psegsS m A bs -> magree DPSImg.psegsS (fun a => A <= a < A + Z.of_nat (length bs)) m m' ->
+  bytes_at DPSImg.psegsS m' A bs.
+Proof.
+  intros m m' A bs HB MG. pose proof (bytes_at_bound _ _ _ _ HB) as BB.
+  unfold bytes_at in HB |- *.
+  repeat match goal with H : _ /\ _ |- _ => destruct H end.
+  repeat split; try assumption.
+  intros i Hi. match goal with H : forall i, _ -> _ = _ |- _ => rewrite <- (H i Hi) end.
+  unfold mrd. destruct (MG (A + Z.of_nat i)) as (E & _); [lia | lia |]. rewrite E. reflexivity.
+Qed.
+
+Section PutFwLen.
+  Context {rc : runConstT}.
+  Variable RHEAP : PState -> list block -> mem -> Prop.
+  Variable rpresS : list block -> Z -> (Z -> Prop) -> mem -> mem -> Prop.
+  Variable lbl_relS : list (N * (bptr * Z)) -> list block -> Prop.
+  Variable sched_rep : mem -> DS -> Prop.
+  Variable sched_fp : Z -> Prop.
+  Variable rauxv_okS : mem -> Z -> Prop.
+  Variable str_out : Z -> Z -> Prop.
+  Variable RATPS : Z.
+  Variable prelro0S : mem -> Prop.
+  Variable rclientS : list block -> Z -> Z -> Prop.
+  Variable bmapS : list (N * (bptr * Z)) -> list block -> N -> option block.
+  Variable gz_defrep : mem -> (N -> option block) -> Z -> ZIface.zstrm -> DeflateState.deflate_state -> Prop.
+  Variable gz_infrep : mem -> (N -> option block) -> Z -> ZIface.zstrm -> InflateState.inflate_state -> Prop.
+  Variable GZERROR_STACK_S : Z.
+  Hypothesis HERRD : @GzOpenS.gz_error_spec_s_stmtD rc DPSImg.psegsS AddrPS.d_fabsent RHEAP rpresS lbl_relS sched_rep
+    sched_fp rauxv_okS str_out RATPS prelro0S rclientS AddrPS.f_gz_error bmapS gz_defrep gz_infrep GZERROR_STACK_S.
+  Hypothesis HWR : @GzWriteSc.gz_write_stmtPc rc DPSImg.psegsS AddrPS.d_fabsent RHEAP rpresS lbl_relS bmapS sched_rep
+    sched_fp rauxv_okS RATPS prelro0S rclientS gz_defrep gz_infrep.
+  Hypothesis HWRUN : GzWriteRun.gz_write_run_pb_stmt.
+  Hypothesis HLFR : GzWriteRun.gz_write_lfr_stmt.
+  Hypothesis GE0 : 0 <= GZERROR_STACK_S.
+  Hypothesis L1 : GzCallP.GZ_RHEAP_FRAME DPSImg.psegsS RHEAP.
+  Hypothesis L2 : GzCallP.GZ_RHEAP_BELOW RHEAP.
+  Hypothesis L4 : GzCallP.GZ_RAUXV_FRAME DPSImg.psegsS rauxv_okS.
+  Hypothesis L5 : GzCallP.GZ_SCHED_FRAME DPSImg.psegsS sched_rep sched_fp.
+  Hypothesis L6 : GzCallP.GZ_SCHED_BELOW sched_fp.
+  Hypothesis PRF : GzCallP.GZ_PRELRO_FRAME DPSImg.psegsS prelro0S.
+  Hypothesis TLSB : @GzDpostSeqP.GZ_TLS_BELOW rc RATPS.
+  Hypothesis HST : GzCallP.GZ_RHEAP_HSTORE DPSImg.psegsS RHEAP.
+  Hypothesis RPX : GzCallP.GZ_RPRES_X DPSImg.psegsS rpresS.
+  Hypothesis AHS : GzCallP.GZ_RAUXV_HSTORE DPSImg.psegsS RHEAP rauxv_okS.
+  Hypothesis TRANS : GzDpostSeqP.GZ_RPRES_TRANS rpresS.
+  Hypothesis WEAK : GzDpostSeqP.GZ_RPRES_WEAKEN rpresS.
+  Hypothesis LIST : GzDpostSeqP.GZ_RPRES_LIST rpresS.
+  Hypothesis HAX : GzCallP.GZ_HEAP_APART_XSYS AddrPS.d_fabsent RHEAP sched_fp RATPS.
+  Hypothesis RBLK : GzCallP.GZ_RPRES_BLK DPSImg.psegsS rpresS.
+  Hypothesis RCLI : GzCallP.GZ_RPRES_CLIENT DPSImg.psegsS rpresS rclientS.
+  Hypothesis RCAB : GzCallP.GZ_RCLIENT_ABOVE rclientS.
+  Hypothesis RCMONO : GzCallP.GZ_RCLIENT_MONO rclientS.
+  Hypothesis RCSPLIT : GzCallP.GZ_RCLIENT_SPLIT rclientS.
+  Hypothesis HPR : GzCallP.GZ_PRELRO_RPRES AddrPS.d_fabsent RHEAP rpresS sched_fp RATPS prelro0S.
+  Hypothesis HTLS : GzCallP.GZ_TLS_CLIENT AddrPS.d_fabsent sched_fp RATPS rclientS.
+  Hypothesis TLSH : GzDpostSeqP.GZ_RHEAP_TLS RHEAP RATPS.
+  Hypothesis LOOKUP : GzBmapLawsP.GZ_BMAP_LOOKUP lbl_relS bmapS.
+  Hypothesis NODUP : GzBmapLawsP.GZ_RHEAP_NODUP RHEAP.
+  Hypothesis BKEEP : GzCallP.GZ_BMAP_KEEP lbl_relS bmapS.
+  Hypothesis FDH : GzStateP.GZ_DEFREP_HEAP_FRAME DPSImg.psegsS gz_defrep.
+  Hypothesis FIH : GzStateP.GZ_INFREP_HEAP_FRAME DPSImg.psegsS gz_infrep.
+
+  Theorem gzfwrite_len : forall (ra gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
+                                   : word)
+      (F : bvmap 5 word) (fc : bv 32) (m : mem) (st : PState) (d : DS) (LB LBL : list block) (p : Z) (g : gzst)
+      (buf size nitems : Z) (src : list Z) (D TICKS lo B SP : Z),
+    0 <= SP < 2^64 -> 48 + Z.max GZERROR_STACK_S GzWriteDS.GZWRITE_DEPTH_P <= D ->
+    GzOpenS.GZERROR_TICKS + GzWriteDS.GZWRITE_TICKS_D <= TICKS ->
+    GzPut_m.gz_guard_w g = true ->
+    bv_unsigned a3 = p -> 0 < p -> bv_unsigned a0 = buf -> bv_unsigned a1 = size -> bv_unsigned a2 = nitems ->
+    0 < size * nitems < 2^31 ->
+    gz_pos g + gz_skip g + gz_have g + size * nitems <= GZ_OFF_MAX ->
+    bytes_at DPSImg.psegsS m buf (zbytes src) -> Forall (fun c => 0 <= c < 256) src ->
+    size * nitems <= Z.of_nat (List.length src) ->
+    GzPutStmtPS.gz_arg_kept sched_fp rclientS (bmapS (DState.d_blocks d) LBL) p g LB (wz SP) tp buf
+      (Z.of_nat (List.length src)) ->
+    0 < buf -> buf + size * nitems < 2 ^ 63 ->
+    gzrep DPSImg.psegsS gz_defrep gz_infrep m (bmapS (DState.d_blocks d) LBL) p g ->
+    gz_in_heap (bmapS (DState.d_blocks d) LBL) g LBL ->
+    (gz_mode g = GZ_WRITE -> gz_have g = 0 /\ GzCallP.gz_whinv DPSImg.psegsS m (bmapS (DState.d_blocks d) LBL) p g) ->
+    @GzCallP.gz_call_pre rc DPSImg.psegsS AddrPS.d_fabsent RHEAP lbl_relS sched_rep rauxv_okS RATPS prelro0S D TICKS m st d
+      LB LBL ra (wz SP) tp fc lo B ->
+    implM DPSImg.psegsS (GzPutStmtPS.gzfwrite_z g buf src size nitems d) st
+      (GzPutStmtPS.gzput_post RHEAP rpresS lbl_relS sched_rep sched_fp rauxv_okS bmapS gz_defrep gz_infrep
+         ra (wz SP) gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 d LB LBL lo p B g m)
+      (MS (mkR ra (wz SP) gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+          F (Z_to_bv 64 AddrPS.f_gzfwrite) fc None m (seg_rom DPSImg.psegsS)).
+  Proof.
+    intros until SP. intros SPR DGM TKG HG Ha3 P0 Ha0 Ha1 Ha2 LR PBI HBA HBY HLEN HAK BPOS BEND Hrep Hheap Hw Hpre.
+    assert (A3 : a3 = wz p) by (rewrite <- Ha3; symmetry; apply Z_to_bv_bv_unsigned).
+    assert (A0 : a0 = wz buf) by (rewrite <- Ha0; symmetry; apply Z_to_bv_bv_unsigned).
+    assert (A1 : a1 = wz size) by (rewrite <- Ha1; symmetry; apply Z_to_bv_bv_unsigned).
+    assert (A2 : a2 = wz nitems) by (rewrite <- Ha2; symmetry; apply Z_to_bv_bv_unsigned).
+    pose proof (zr_word a1) as R1. pose proof (zr_word a2) as R2. unfold inr64 in R1, R2.
+    rewrite Ha1 in R1. rewrite Ha2 in R2. subst a0 a1 a2 a3.
+    assert (SN : size <> 0) by (intro E; subst size; lia).
+    assert (DGE : 48 + GZERROR_STACK_S <= D) by lia.
+    assert (DGW : 48 + GzWriteDS.GZWRITE_DEPTH_P <= D) by lia.
+    pose proof HG as HG0.
+    unfold GzPut_m.gz_guard_w in HG. apply andb_prop in HG. destruct HG as (HM & HEA). apply Z.eqb_eq in HM.
+    assert (ATOP0 : 0 <= ATOP) by (pose proof (@ATOP_lo rc) as AT; lia).
+    assert (TKW0 : 0 <= GzWriteDS.GZWRITE_TICKS_D) by (vm_compute; discriminate).
+    assert (TKE : GzOpenS.GZERROR_TICKS <= TICKS) by lia.
+    assert (USP : bv_unsigned (wz SP) = SP) by (apply unsigned_lit; lia).
+    pose proof Hpre as Hpre0.
+    assert (LK0 : lbl_relS (DState.d_blocks d) LBL /\
+                  Forall (fun x => Z.of_N (fst x) < DState.d_alloc_n d) (DState.d_blocks d))
+      by (destruct Hpre0 as ((_ & R0 & _) & (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & (IDS & _))); exact (conj R0 IDS)).
+    destruct Hpre as (Hdpre & Hxpre).
+    pose proof Hdpre as Hdpre0.
+    destruct Hdpre as (HR & _ & _ & _ & _ & (_ & HSTK & HLO & HMI & HSYS & _) & (_ & HEW & _) & _ & HATOP & _).
+    destruct Hxpre as (HTP & _).
+    rewrite USP in HSTK, HLO, HSYS, HEW.
+    assert (U48 : bv_unsigned (wz (SP + -48)) = SP + -48) by (apply unsigned_lit; lia).
+    assert (LOS : lo <= SP + -48) by (clear - HLO DGE GE0; lia).
+    pose proof (G_put_nr.gzrep_bounds _ _ _ _ _ _ Hrep) as (P0' & PB).
+    set (L := bmapS (DState.d_blocks d) LBL) in *.
+    pose proof Hrep as Hrep1.
+    destruct Hrep1 as (pa & ma & ia & oa & nx & st0 & jk & hw & ef & rs & fn & ni & no & ao & pad1 & pad2 & zr1 & zr2 &
+                       HBI & _ & _ & _ & _ & _ & _ & _ & _ & _ & HAP).
+    destruct (G_gzrep_fields.gzrep_wfields gz_defrep gz_infrep _ _ _ _ Hrep) as (CM & CS & CA & CK & CE & CI & CP & RG).
+    unfold gz_ranges, gz_s32 in RG.
+    assert (FPB : forall x, gzfp L p g x -> 0 <= x < ATOP)
+      by (apply (G_put_fw.fp_below RHEAP gz_defrep gz_infrep L2 st (LB ++ LBL) m L p g LBL HR
+                   (incl_appr LB (incl_refl LBL)) Hrep Hheap)).
+    assert (PAT : p + 248 <= ATOP) by (pose proof (FPB (p + 247) ltac:(left; lia)); lia).
+    destruct (Hw HM) as (HH & HWI).
+    pose proof (proj1 HWI) as HWOK.
+    pose proof (G_put_kit.errx_fp L p g HAP HBI) as XINC.
+    destruct HAK as (HSK & HNF).
+    unfold GzCallP.gz_str_kept in HSK. rewrite USP in HSK.
+    pose proof (bytes_at_bound _ _ _ _ HBA) as BUFB.
+    assert (ZLS : Z.of_nat (length (zbytes src)) = Z.of_nat (List.length src))
+      by (unfold zbytes; rewrite length_map; reflexivity).
+    assert (BOUT : forall x, buf <= x < buf + Z.of_nat (List.length src) -> SP <= x \/ x < ATOP).
+    { intros x Hx. destruct (HSK x Hx) as (RC & _).
+      destruct (RCSPLIT _ _ _ RC) as [H1 | [H1 | (k & Ik & Rk)]]; [left; exact H1 | right; exact H1 |].
+      right. destruct (L2 st (LB ++ LBL) m k HR (in_or_app LB LBL k (or_introl Ik))) as (B0 & B1 & B2). lia. }
+    assert (E5 : (0 <=? GzFwriteWalkP.FW_5c) && (GzFwriteWalkP.FW_5c <? 2^64) && (GzFwriteWalkP.FW_5c mod 2 =? 0) = true)
+      by (vm_compute; reflexivity).
+    apply andb_prop in E5. destruct E5 as (E5 & E5c). apply andb_prop in E5. destruct E5 as (E5a & E5b).
+    apply Z.leb_le in E5a. apply Z.ltb_lt in E5b. apply Z.eqb_eq in E5c.
+    assert (E5r : 0 <= GzFwriteWalkP.FW_5c < 2^64) by lia.
+    unfold GzPutStmtPS.gzfwrite_z. rewrite (G_fw_lmodel.fw_z_len g buf src size nitems HG0 SN LR).
+    eapply implM_evt; [| intros ms' Hms; exact Hms].
+    match goal with |- evt _ ?P _ =>
+      assert (K24 : forall x14 x15 : word,
+        evt DPSImg.psegsS P
+          (MS (mkR ra (wz SP) gp tp t0 t1 t2 s0 s1 (wz buf) (wz size) (wz nitems) (wz p) x14 x15 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9
+                   s10 s11 t3 t4 t5 t6)
+              F (wz GzFwriteWalkP.FW_24) fc None m (seg_rom DPSImg.psegsS)))
+    end.
+    { intros x14 x15.
+      apply (GzFwriteWalkP.fw_pro _ p buf size nitems SP lo); [exact HMI | exact HSTK | lia |].
+      intros m1 j MU1 WM1 MI1 ST1 FR1.
+      apply G_put_jal.fw_jal58. apply evt_done. cbv beta.
+      assert (KEEP1 : forall x, gzfp L p g x -> m1 (wa x) = m (wa x))
+        by (apply (G_put_fw.fp_kept m m1 L p g lo (SP + -48) SP MU1 HATOP ltac:(lia) ltac:(lia) ltac:(lia) FPB)).
+      assert (CP0 : @GzCallP.gz_call_pre rc DPSImg.psegsS AddrPS.d_fabsent RHEAP lbl_relS sched_rep rauxv_okS RATPS prelro0S
+                      GZERROR_STACK_S GzOpenS.GZERROR_TICKS m1 st d LB LBL (wz GzFwriteWalkP.FW_5c) (wz (SP + -48)) tp fc
+                      lo B).
+      { eapply (GzDpostSeqP.gz_call_pre_push DPSImg.psegsS AddrPS.d_fabsent RHEAP lbl_relS sched_rep sched_fp rauxv_okS
+                  RATPS prelro0S L1 L4 L5 L6 PRF TLSB D TICKS GZERROR_STACK_S GzOpenS.GZERROR_TICKS m m1 st d LB LBL ra
+                  (wz GzFwriteWalkP.FW_5c) (wz SP) tp fc (SP + -48) lo B Hpre0).
+        all: rewrite ?USP.
+        all: try exact GE0; try exact TKE; try exact MU1; try exact WM1; try exact MI1; try exact ST1.
+        all: try (clear - HLO DGE GE0 SPR; lia).
+        all: rewrite unsigned_lit by exact E5r; exact E5c. }
+      assert (REP1 : gzrep DPSImg.psegsS gz_defrep gz_infrep m1 L p g)
+        by exact (G_put_fw.rep_agree gz_defrep gz_infrep FDH FIH m m1 L L p g Hrep WM1 (fun _ _ => eq_refl) KEEP1).
+      assert (BUF1 : bytes_at DPSImg.psegsS m1 buf (zbytes src)).
+      { apply (bytes_at_magree m m1 buf (zbytes src) HBA). intros a Ha Pa. rewrite ZLS in Pa.
+        apply (magree_of_munch DPSImg.psegsS _ _ _ MU1 WM1 a Ha). cbn [Frame.outside].
+        split; [destruct (BOUT a Pa); lia | exact I]. }
+      eapply (G_put_call3.call_err_dD RHEAP rpresS lbl_relS sched_rep sched_fp rauxv_okS str_out RATPS prelro0S rclientS
+                bmapS gz_defrep gz_infrep GZERROR_STACK_S HERRD (Z * gzst) (G_fw_lmodel.fw_lcont buf src size nitems) 8 8
+                (gz_blks (gz_error_m g Z_OK None None)) (fun _ _ => True)).
+      - lia.
+      - reflexivity.
+      - unfold gz_s32, Z_OK. lia.
+      - reflexivity.
+      - exact (proj1 (proj2 HWOK)).
+      - exact (proj2 (proj2 (proj2 HWOK))).
+      - intros s Hs. discriminate Hs.
+      - exact REP1.
+      - exact Hheap.
+      - exact CP0.
+      - intros alloc. apply (G_fw_lmodel.fw_lcont_runL HWRUN HLFR).
+        + apply GzErrorRun.gz_error_m_wokw. exact HWOK.
+        + exact LR.
+        + unfold GzWrite_m.zlen. exact HLEN.
+        + exact HBY.
+      - intros alloc. apply (G_fw_lmodel.fw_lcont_lfr HLFR).
+      -
+        intros alloc d1 st1 ms1 F1 fc1 _ HP AN SC CF.
+        rename F into F0, fc into fc0. rename F1 into F, fc1 into fc. cbv beta.
+        set (g1 := gz_error_m g Z_OK None alloc) in *.
+        destruct HP as (HPE & KEEPC).
+        destruct HPE as (t0' & t1' & t2' & a0' & a1' & a2' & a3' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & m2
+                         & LBL1 & EMS & HCP & HBK1 & HLK1 & HREP1 & HHEAP1).
+        subst ms1.
+        unfold G_fw_lmodel.fw_lcont.
+        eapply implM_evt; [| intros ms' Hms; exact Hms].
+        rewrite (MState.ret_pc_even GzFwriteWalkP.FW_5c E5r E5c).
+        pose proof HCP as HCP0.
+        destruct HCP as ((MI2 & STK2 & _ & HR2 & _ & RP2 & _ & _ & _ & LK1C) & _).
+        rewrite U48 in STK2.
+        set (LM1 := bmapS (DState.d_blocks d1) LBL1) in *.
+        assert (HWOK1 : GzWriteRun.gz_wokw g1) by (apply GzErrorRun.gz_error_m_wokw; exact HWOK).
+        assert (FR2 : rw_cells DPSImg.psegsS m2 (SP + -48) [CB 8 j; C8 s3; C8 s2; C8 s1; C8 s0; C8 ra]).
+        { apply (G_put_kit.frame_keep rpresS sched_fp rclientS L6 RCLI RCAB (LB ++ LBL)
+                   (bv_unsigned (wz (SP + -48))) _ tp m1 m2 (SP + -48) _ SP D lo RP2 FR1).
+          all: try (rewrite U48; clear - HLO DGE GE0 SPR; lia).
+          all: try (cbn [cells_size csize]; clear - HLO DGE GE0 SPR; lia).
+          all: try (clear - HLO HATOP DGE GE0 SPR; lia).
+          all: try exact HSYS; try exact HEW.
+          all: intros a Xa; pose proof (FPB a (XINC a Xa)); lia. }
+        assert (BUF2 : bytes_at DPSImg.psegsS m2 buf (zbytes src)).
+        { apply (bytes_at_magree m1 m2 buf (zbytes src) BUF1). intros a Ha Pa. rewrite ZLS in Pa.
+          destruct (HSK a Pa) as (RC & NXS).
+          apply (RCLI (LB ++ LBL) (bv_unsigned (wz (SP + -48))) _ m1 m2 a RP2 Ha).
+          - apply (RCMONO LB (LB ++ LBL) SP _ a RC); [rewrite U48; lia |].
+            intros (k & Ik & Rk). exists k. split; [apply in_or_app; left; exact Ik | exact Rk].
+          - intros [X1 | X2]; [exact (HNF a Pa (XINC a X1)) | exact (NXS X2)]. }
+        set (P48 := fun a => p + 48 <= a < p + 56 \/ p + 136 <= a < p + 144).
+        assert (KP1 : magree DPSImg.psegsS P48 m m1).
+        { intros a Ha Pa. apply (magree_of_munch DPSImg.psegsS _ _ _ MU1 WM1 a Ha). cbn [Frame.outside].
+          unfold P48 in Pa. split; [lia | exact I]. }
+        assert (KP2 : magree DPSImg.psegsS P48 m1 m2).
+        { apply (G_put_kit.state_keep RHEAP rpresS sched_fp RATPS RBLK HAX st LB LBL m L p g _ _ tp m1 m2 P48
+                   RP2 HR HTP HBI Hheap).
+          intros a Pa. unfold P48 in Pa. split; [lia |]. intros [Xa | [Xa | (bb & FB & (b' & k' & Ib & Lk & Rk))]];
+            [lia | lia |].
+          destruct Ib as [<- | []]. pose proof (HAP bb k' (G_put_fw.msg_freed_owned g bb FB) Lk). lia. }
+        pose proof (magree_trans DPSImg.psegsS _ m m1 m2 KP1 KP2) as KP.
+        assert (HWI1 : GzCallP.gz_whinv DPSImg.psegsS m2 LM1 p g1)
+          by exact (G_put_post.whinv_keep gz_defrep gz_infrep m m2 L LM1 p g g1 HWI Hrep HREP1 eq_refl eq_refl eq_refl
+                      HWOK1 KP).
+        assert (X2X : forall a, gzfp LM1 p g1 a -> gzfp L p g a).
+        { intros a Fa.
+          destruct Hdpre0 as (_ & R0 & _).
+          destruct HCP0 as ((_ & _ & _ & _ & R1' & _) & _).
+          exact (G_fp_keep.gzfp_keep_err0 RHEAP lbl_relS bmapS LOOKUP NODUP d d1 LB LBL LBL1 st1 m2 p g alloc a R0 R1'
+                   HR2 Hheap HHEAP1 HLK1 KEEPC Fa). }
+        apply (GzFwriteWalkP.fw_chkN _ p buf size nitems); [lia | lia | lia |].
+        apply (GzFwriteWalkP.fw_len _ p buf size nitems); [lia | lia | lia |].
+        apply G_put_jal.fw_jala8. apply evt_done. cbv beta.
+        assert (EFa : bv_unsigned (wz GzFwriteWalkP.FW_ac) mod 2 = 0) by (vm_compute; reflexivity).
+        assert (RAE : bv_unsigned ra mod 2 = 0) by (destruct Hpre0 as (_ & (_ & _ & RA & _)); exact RA).
+        assert (WS0 : 0 <= GzWriteDS.GZWRITE_DEPTH_P) by (vm_compute; discriminate).
+        assert (XB : forall a, gzfp L p g a -> GzCallP.gz_in_blks (LB ++ LBL) a)
+          by (intros a; exact (G_putc_sroute.gzfp_in_blks L p g LB LBL a HBI Hheap)).
+        assert (XT : forall i, 0 <= i < 8 -> ~ gzfp L p g (bv_unsigned tp - 48 + i)).
+        { rewrite HTP. eapply GzDpostSeqP.gz_tls_off_X; [exact TLSH | exact HR | exact XB]. }
+        assert (STF2 : stk DPSImg.psegsS m2 (SP + -48) SP).
+        { pose proof (Frame.stk_of_rw_cells _ _ _ _ FR2) as SF. cbn [cells_size csize] in SF.
+          match type of SF with stk _ _ _ ?h => replace h with SP in SF by (cbn; lia) end. exact SF. }
+        assert (F2 : @GzCallP.gz_call_post DPSImg.psegsS AddrPS.d_fabsent RHEAP rpresS lbl_relS sched_rep sched_fp rauxv_okS
+                       (wz SP) tp LB LBL (gzfp L p g) lo m st1 d1 m2 LBL1 fc B
+                     /\ @GzCallP.gz_call_pre rc DPSImg.psegsS AddrPS.d_fabsent RHEAP lbl_relS sched_rep rauxv_okS RATPS
+                          prelro0S (48 + GzWriteDS.GZWRITE_DEPTH_P) GzWriteDS.GZWRITE_TICKS_D m2 st1 d1 LB LBL1 ra (wz SP)
+                          tp fc lo B).
+        { eapply (G_fold2.fold2_mid DPSImg.psegsS AddrPS.d_fabsent RHEAP rpresS lbl_relS sched_rep sched_fp rauxv_okS
+                    RATPS prelro0S rclientS HST L2 RPX AHS L5 L6 HAX TRANS WEAK HPR RCLI HTLS D TICKS _ _ m st d LB LBL ra
+                    ra (wz SP) (wz (SP + -48)) tp fc0 lo B m1 m2 m2 (gzfp L p g) (GzOpenS.gz_error_x L p g) st1 d1 LBL1
+                    fc).
+          - exact Hpre0.
+          - rewrite USP, U48. lia.
+          - intros x Hx _. apply MU1. cbn [Frame.outside]. rewrite USP, U48 in Hx. split; [exact Hx | exact I].
+          - exact WM1.
+          - exact HCP0.
+          - intros x _ _. reflexivity.
+          - apply Frame.wmono_refl.
+          - exact MI2.
+          - rewrite USP, U48. exact STF2.
+          - exact XINC.
+          - exact XB.
+          - exact XT.
+          - lia.
+          - exact RAE.
+          - exact SC.
+          - exact CF.
+          - lia.
+          - destruct Hpre0 as (_ & (_ & _ & _ & _ & _ & _ & _ & _ & _ & HALT & _)). unfold GzOpenS.GZERROR_TICKS in *. lia. }
+        destruct F2 as (CPm & CPn).
+        assert (CPw : @GzCallP.gz_call_pre rc DPSImg.psegsS AddrPS.d_fabsent RHEAP lbl_relS sched_rep rauxv_okS RATPS
+                        prelro0S GzWriteDS.GZWRITE_DEPTH_P GzWriteDS.GZWRITE_TICKS_D m2 st1 d1 LB LBL1
+                        (wz GzFwriteWalkP.FW_ac) (wz (SP + -48)) tp fc lo B).
+        { eapply (GzDpostSeqP.gz_call_pre_push DPSImg.psegsS AddrPS.d_fabsent RHEAP lbl_relS sched_rep sched_fp rauxv_okS
+                    RATPS prelro0S L1 L4 L5 L6 PRF TLSB (48 + GzWriteDS.GZWRITE_DEPTH_P) GzWriteDS.GZWRITE_TICKS_D
+                    GzWriteDS.GZWRITE_DEPTH_P GzWriteDS.GZWRITE_TICKS_D m2 m2 st1 d1 LB LBL1 ra (wz GzFwriteWalkP.FW_ac)
+                    (wz SP) tp fc (SP + -48) lo B CPn).
+          all: rewrite ?USP.
+          all: try exact WS0; try exact EFa; try exact MI2; try exact STK2.
+          all: try (clear - HLO DGE DGW GE0 WS0 SPR; lia).
+          - apply munch_refl.
+          - apply Frame.wmono_refl. }
+        match goal with |- implM _ (ZHooksS.zliftS _ _ _ ?M _) _ _ _ =>
+          assert (RUNC : GzRunFacts.gz_runL 8 8 ZHooksD.G0 M (gz_blks g1) (fun _ _ => True)) end.
+        { exact (G_fw_lmodel.fw_lcont_runL HWRUN HLFR buf src size nitems g1 HWOK1 LR
+                   ltac:(unfold GzWrite_m.zlen; exact HLEN) HBY). }
+        pose proof CPn as CPn'.
+        destruct CPn' as ((_ & R1n & _ & _ & _ & (HSC1 & _) & _) & (_ & _ & _ & _ & _ & _ & _ & _ & HAL01 & HALT1 & _ & HIDS1)).
+        assert (SW1 : SysState.sys_wf (DslZlibS.zt_sys (DState.d_t d1))) by exact (sys_cells_wf _ _ _ _ HSC1).
+        assert (INCO : incl (gz_blks g1) (map fst (DState.d_blocks d1))).
+        { intros b0 Ib. destruct (proj1 (proj2 HHEAP1) b0 Ib) as (k & Lk & _).
+          exact (GzKeepSeqP.lookup_some_in_k _ b0 _ (LOOKUP _ _ b0 k R1n Lk)). }
+        apply (G_lkeep2.lkeep_wrap _ _ 8 8 (gz_blks g1) (fun _ _ => True) d1 st1 _ _ RUNC SW1 (proj1 HHEAP1) INCO
+                 (proj2 HIDS1) (proj1 HIDS1) HAL01 ltac:(clear - HALT1; change GzWriteDS.GZWRITE_TICKS_D with 24 in HALT1; lia)).
+        { eapply (G_write_call.call_write_d RHEAP rpresS lbl_relS sched_rep sched_fp rauxv_okS RATPS prelro0S rclientS
+                  bmapS gz_defrep gz_infrep HWR HWRUN HLFR (Z * gzst)
+                  (fun rg (_ : GH) => let '(put, g2) := rg in ZIface.sret (put / size, g2)) 0 0 [] (fun _ _ => True)).
+        - lia.
+        - lia.
+        - lia.
+        - exact BPOS.
+        - exact BEND.
+        - split; [exact HM |]. split; [exact HREP1 |]. split; [exact HH |]. split; [exact HWI1 | exact HHEAP1].
+        - change (gz_pos g + gz_skip g + gz_have g + size * nitems <= GZ_OFF_MAX). exact PBI.
+        - exact HWOK1.
+        - exact BUF2.
+        - clear - HLEN; lia.
+        - exact HBY.
+        - intros x Hx0. assert (Hx : buf <= x < buf + Z.of_nat (List.length src)) by (clear - Hx0 HLEN; lia).
+          destruct (HSK x Hx) as (RC & NX). split; [| exact NX]. rewrite U48.
+          apply (RCMONO LB LB SP (SP + -48) x RC); [lia | intros H; exact H].
+        - intros x Hx0 Fx. assert (Hx : buf <= x < buf + Z.of_nat (List.length src)) by (clear - Hx0 HLEN; lia).
+          exact (HNF x Hx (X2X x Fx)).
+        - exact CPw.
+        - intros [put g3] _. apply GzRunFacts.gz_runL_ret; [lia | lia | exact I].
+        - intros [put g3]. apply GzRunFacts.gz_lfr_ret.
+        - intros [put g3] d3 st3 ms3 WREL RR WPB HPW AN3 SC3 CF3. cbn [fst] in RR.
+          destruct HPW as (t0'' & t1'' & t2'' & a1'' & a2'' & a3'' & a4'' & a5'' & a6'' & a7'' & t3'' & t4'' & t5'' & t6''
+                           & F'' & fc'' & m4 & LBL3 & EMS3 & HCP3 & HBK3 & HLK3 & HWH3).
+          subst ms3.
+          apply G_put_nr.put_nr_implM with (r := (put / size, g3)); [reflexivity |].
+          assert (EFr : 0 <= GzFwriteWalkP.FW_ac < 2^64) by (vm_compute; split; congruence).
+          rewrite (MState.ret_pc_even GzFwriteWalkP.FW_ac EFr ltac:(vm_compute; reflexivity)).
+          pose proof HCP3 as HCP3'.
+          destruct HCP3' as ((MI4 & STK4 & _ & HR4 & _ & RP4 & _ & _ & _ & _) & _).
+          rewrite U48 in STK4.
+          assert (FPB1 : forall y, gzfp LM1 p g1 y -> 0 <= y < ATOP)
+            by (apply (G_put_fw.fp_below RHEAP gz_defrep gz_infrep L2 st1 (LB ++ LBL1) m2 LM1 p g1 LBL1 HR2
+                         (incl_appr LB (incl_refl LBL1)) HREP1 HHEAP1)).
+          assert (FR4 : rw_cells DPSImg.psegsS m4 (SP + -48) [CB 8 j; C8 s3; C8 s2; C8 s1; C8 s0; C8 ra]).
+          { apply (G_put_kit.frame_keep rpresS sched_fp rclientS L6 RCLI RCAB (LB ++ LBL1)
+                     (bv_unsigned (wz (SP + -48))) _ tp m2 m4 (SP + -48) _ SP D lo RP4 FR2).
+            all: try (rewrite U48; clear - HLO DGE GE0 SPR; lia).
+            all: try (cbn [cells_size csize]; clear - HLO DGE GE0 SPR; lia).
+            all: try (clear - HLO HATOP DGE GE0 SPR; lia).
+            all: try exact HSYS; try exact HEW.
+            all: intros a Xa; pose proof (FPB1 a Xa); lia. }
+          assert (STF4 : stk DPSImg.psegsS m4 (SP + -48) SP).
+          { pose proof (Frame.stk_of_rw_cells _ _ _ _ FR4) as SF. cbn [cells_size csize] in SF.
+            match type of SF with stk _ _ _ ?h => replace h with SP in SF by (cbn; lia) end. exact SF. }
+          assert (CPF : @GzCallP.gz_call_post DPSImg.psegsS AddrPS.d_fabsent RHEAP rpresS lbl_relS sched_rep sched_fp
+                          rauxv_okS (wz SP) tp LB LBL (gzfp L p g) lo m st3 d3 m4 LBL3 fc'' B).
+          { eapply (G_fold2.fold2_end DPSImg.psegsS AddrPS.d_fabsent RHEAP rpresS lbl_relS sched_rep sched_fp rauxv_okS
+                      RATPS prelro0S HST L2 RPX AHS L5 L6 HAX TRANS WEAK LIST (48 + GzWriteDS.GZWRITE_DEPTH_P)
+                      GzWriteDS.GZWRITE_TICKS_D m m2 st1 d1 LB LBL LBL1 ra (wz SP) (wz (SP + -48)) tp fc lo B
+                      (gzfp L p g) (gzfp LM1 p g1) m4 m4 st3 d3 LBL3 fc'' CPm CPn).
+            - rewrite USP, U48. lia.
+            - exact HCP3.
+            - intros x _ _. reflexivity.
+            - apply Frame.wmono_refl.
+            - exact MI4.
+            - rewrite USP, U48. exact STF4.
+            - exact X2X. }
+          destruct HWH3 as (HM3 & REP4 & HH3 & HWI4 & HHEAP4).
+          apply (GzFwriteWalkP.fw_ret _ put size m4); [dlia | dlia |].
+          apply (GzFwriteWalkP.fw_epi _ SP lo j ra s0 s1 s2 s3 m4); [exact MI4 | exact STK4 | exact LOS | exact FR4 |].
+          intros ST5. apply evt_done. cbv beta. intros OK13. unfold GzPutStmtPS.gzput_post. cbv beta iota.
+          do 14 eexists. exists F'', fc'', m4, LBL3.
+          split; [reflexivity |].
+          split; [exact CPF |].
+          split; [exact (G_lkeep2.lkeep_comp RHEAP lbl_relS bmapS BKEEP NODUP d d1 d3 LBL LBL1 LBL3 LB st1 m2
+                           (proj1 LK0) R1n HR2 HLK1 HLK3 OK13 (proj2 LK0) ltac:(clear - AN; lia)) |].
+          split; [exact REP4 |].
+          split; [exact HHEAP4 |].
+          split; [intros _; split; [exact HH3 | exact HWI4] |].
+          intros HRd. exfalso. rewrite HM3 in HRd. unfold GZ_WRITE, GZ_READ in HRd. discriminate HRd. } }
+    destruct (Z.eq_dec (gz_err g) 0) as [E0 | EN].
+    - rewrite HM in CM. unfold GZ_WRITE in CM. rewrite E0 in CE.
+      apply (GzFwriteWalkP.fw_pass0 _ p); [exact P0 | exact PB | exact CM | exact CE | apply K24].
+    - apply orb_prop in HEA. destruct HEA as [HE0 | HA0].
+      { apply Z.eqb_eq in HE0. unfold Z_OK in HE0. contradiction. }
+      apply negb_true_iff, Z.eqb_neq in HA0.
+      rewrite HM in CM. unfold GZ_WRITE in CM.
+      apply (GzFwriteWalkP.fw_pass1 _ p (gz_err g) (gz_again g)); try assumption; try lia. apply K24.
+  Qed.
+End PutFwLen.

@@ -1,9 +1,18 @@
-(* AS/DivergeSim := 's own theories/Common/DivergeSim.v IN PLACE (md5 ), Common requires -> AS/; the old text is kept aside *)
-(** * Common.DivergeSim — reusable trace-semantics infrastructure for a
+(* Copyright (c) 2026 Theorem Labs, PBC *)
+(* SPDX-License-Identifier: MIT *)
+(* Modified by Theorem Labs, 2026-11: its module paths changed; from linux-process-semantics theories/Common/DivergeSim.v at 1a1828e5835d *)
+(* Modified by Theorem Labs, 2026-12: removed spin_c, spin_c_to_spin, the tactics prove_to_spin and div_vm_refl, and
+   the module SelfJumpImage, with the comments that described them, and reworded the header to match; PropExec loads
+   from Common/, not AS/; lia first runs ZArithSel's hypothesis selection (a Local redefinition of Lia.lia after the
+   Require of ZArithSel); Proof using lines on its 36 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: comments that gave a merged file's path give its new place; 3 comments are
+   reworded. *)
+(* AS/DivergeSim: theories/Common/DivergeSim.v of linux-process-semantics, its Common require pointing to Common/ *)
+(** * DivergeSim — reusable trace-semantics infrastructure for a
       SILENTLY DIVERGING branch: execution reaches a machine state from
       which it loops forever without issuing another effectful step.
 
-    TRUST BOUNDARY: image-INDEPENDENT proof library (like Common.ExitSim).
+    TRUST BOUNDARY: image-INDEPENDENT proof library (like ExitSim).
     Generic over the loaded segments [segs].
 
     WHY THIS EXISTS.  The sealed ASan runtime answers an internal
@@ -29,7 +38,7 @@
     that enters it.  Consequently every lemma here is [Qed] with no
     axioms beyond the baseline.
 
-    STRUCTURE (three layers, from general to executable):
+    STRUCTURE (two layers, from general to the reach predicate):
 
     - [silent_loop P]: a SET of configurations, each un-halted, with no
       pending syscall, whose accounted instruction step ([Run.
@@ -50,24 +59,18 @@
       cover the two ways proofs actually meet it: an instruction with
       an EMPTY access report ([ts_spin_no_access] — any model, lazy
       mappings included, so post-mmap ASan states are covered) and the
-      no-lazy raw-step idiom the existing sim files use
-      ([ts_spin_no_lazy]/[ts_step_no_lazy] compose with the
-      [PropExec.step_*] lemmas over [mkst]).
-    - [spin_c]: a fuel-bounded executable witness for [to_spin], closed
-      by [vm_compute] on a concrete machine state ([spin_c_to_spin];
-      tactic [prove_to_spin]), keyed on recognizing the literal
-      self-jump instruction [is_self_jump] (a decoded [Jal rd imm] with
-      [rd = x0] and [bv_signed imm = 0] — both the 4-byte [j .] and the
-      compressed [c.j .] expand to exactly that).  Use it only when the
-      state is concrete enough for the boolean to collapse; symbolic
-      proofs chain [ts_step_no_access]/[ts_step_no_lazy] instead.
+      no-lazy raw-step idiom the sim modules use
+      ([ts_spin_no_lazy]/[ts_step_no_lazy] compose with the [PropExec.step_*]
+      lemmas over [mkst]).  [ts_spin_of_step_j] enters the spin on the literal
+      self-jump instruction (a decoded
+      [Jal rd imm] with [rd = x0] and [bv_signed imm = 0] — both the
+      4-byte [j .] and the compressed [c.j .] expand to exactly that).
 
     HOW A SIM PROOF INVOKES IT.  At an mmap-refusal case-split the
     derivation stands at the post-refusal configuration [mkCfg ms model]
     with some emitted prefix [P] behind it.  Establish
-    [to_spin ms model] (by [prove_to_spin], or by chaining
-    [ts_step_no_lazy] over [PropExec] step lemmas into
-    [ts_spin_of_step_j]); then
+    [to_spin ms model] (by chaining [ts_step_no_lazy] over [PropExec]
+    step lemmas into [ts_spin_of_step_j]); then
 
     - in the FORWARD direction of a [*_obs_iff] proof, the tail [star]
       of the refusal branch collapses by [spin_star_nil] (so the branch
@@ -81,26 +84,18 @@
       ([obs_trace_of_star]).
 
     [spin_branch_toy_*] at the bottom work a complete two-branch toy
-    obligation in exactly this shape, and the [SelfJumpImage] section
-    checks the executable layer end-to-end on a concrete image whose
-    single instruction is the literal [j .] encoding 0x0000006f. *)
+    obligation in exactly this shape. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool String PrimString.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Vdso Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import PropExec.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import PropExec.
 Import ListNotations.
 Open Scope bv_scope.
-(** The [StepTac.vm_refl_bv] idiom, redeclared locally (this file sits
-    BELOW [StepTac] in the layering): close a decidable goal by a
-    VM-checked [bool_decide] cast — plain [vm_compute; reflexivity]
-    gets stuck on the opaque [Z_to_bv] wf proofs. *)
-Local Ltac div_vm_refl :=
-  lazymatch goal with
-  | |- ?G => apply (@bool_decide_eq_true_1 G _); vm_cast_no_check (@eq_refl bool true)
-  end.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Section WithFP1.
 Context {fx : FPState}.
 
@@ -110,11 +105,11 @@ Context {fx : FPState}.
 
 Lemma is_prefix_nil_inv {A} : forall (tr : list A),
   is_prefix tr [] -> tr = [].
-Proof. destruct tr; [reflexivity | contradiction]. Qed.
+Proof using . ltac2:(PinC.pin_clear []). destruct tr; [reflexivity | contradiction]. Qed.
 
 Lemma is_prefix_app_mono {A} : forall (e a b : list A),
   is_prefix a b -> is_prefix (e ++ a) (e ++ b).
-Proof. induction e; cbn; auto. Qed.
+Proof using . ltac2:(PinC.pin_clear []). induction e; cbn; auto. Qed.
 
 (* ================================================================= *)
 (* Accounted-step plumbing (segment-generic, outside the section     *)
@@ -129,7 +124,7 @@ Proof. induction e; cbn; auto. Qed.
     have populated the lazy ledger. *)
 Lemma materialize_model_accesses_nil : forall m,
   materialize_model_accesses m [] = Some m.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros [fd [maps lazy materialized] io fs proc lim].
   unfold materialize_model_accesses; cbn.
   unfold materialize_accesses, newly_materialized_pages; cbn.
@@ -144,7 +139,7 @@ Lemma mi_account_step_of_accesses : forall segs ms model ms' ranges,
     | Some model' => MachineOk (ms', model')
     | None => MachineFault
     end.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@segs]).
   intros segs ms model ms' ranges Hstep.
   unfold mi_account_step. rewrite Hstep. reflexivity.
 Qed.
@@ -154,7 +149,7 @@ Qed.
 Lemma mi_account_step_no_access : forall segs ms model ms',
   RiscvSemantics.step_accesses segs ms = MachineOk (@mkAccessReport machine_state ms' []) ->
   mi_account_step segs ms model = MachineOk (ms', model).
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@segs]).
   intros segs ms model ms' Hstep.
   rewrite (mi_account_step_of_accesses segs ms model ms' [] Hstep).
   rewrite materialize_model_accesses_nil. reflexivity.
@@ -165,7 +160,7 @@ Qed.
 Lemma mi_account_step_halted : forall segs ms model ms' model',
   mi_account_step segs ms model = MachineOk (ms', model') ->
   m_halted model' = m_halted model.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@segs]).
   intros segs ms model ms' model' Hacc.
   destruct (mi_account_step_model_frame segs ms model ms' model' Hacc)
     as (_ & _ & _ & _ & _ & Hproc & _).
@@ -178,7 +173,7 @@ Qed.
 
 (** [v_addi a 0 = a]. *)
 Lemma v_addi_0 : forall a : word, v_addi a 0 = a.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intro a. unfold v_addi. rewrite Z.add_0_r. apply Z_to_bv_bv_unsigned.
 Qed.
 
@@ -196,7 +191,7 @@ Lemma self_jump_step_accesses : forall segs ms w (rd : reg) (imm : bv 21) sz,
   is_x0 rd = true ->
   bv_signed imm = 0%Z ->
   RiscvSemantics.step_accesses segs ms = MachineOk (@mkAccessReport machine_state ms []).
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@segs]).
   intros segs ms w rd imm sz Hsvc Hfetch Hecall Hdecode Hx0 Himm.
   unfold RiscvSemantics.step_accesses.
   rewrite Hfetch.
@@ -223,13 +218,13 @@ Lemma self_jump_account_fix : forall segs ms model w (rd : reg) (imm : bv 21) sz
   is_x0 rd = true ->
   bv_signed imm = 0%Z ->
   mi_account_step segs ms model = MachineOk (ms, model).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros. eapply mi_account_step_no_access.
   eapply self_jump_step_accesses; eassumption.
 Qed.
 
-(** The [PropExec.mkst] spelling, for symbolic straight-line proofs in
-    the existing sim idiom. *)
+(** The [PropExec.mkst] spelling, for symbolic straight-line proofs in the sim
+    files' idiom. *)
 Lemma step_j_self : forall segs regs pc mem rom w (rd : reg) (imm : bv 21) sz,
   fetch_word segs pc = Some w ->
   is_ecall w = false ->
@@ -238,7 +233,7 @@ Lemma step_j_self : forall segs regs pc mem rom w (rd : reg) (imm : bv 21) sz,
   bv_signed imm = 0%Z ->
   RiscvSemantics.step segs (mkst regs pc mem rom) =
   MachineOk (mkst regs pc mem rom).
-Proof.
+Proof using fx. ltac2:(PinC.pin_clear [@fx; @segs]).
   intros segs regs pc mem rom w rd imm sz Hf He Hd Hx0 Hi.
   unfold RiscvSemantics.step.
   rewrite (self_jump_step_accesses segs (mkst regs pc mem rom) w rd imm sz
@@ -278,14 +273,14 @@ Lemma silent_loop_cycle : forall (cs : list config),
        mi_account_step segs (cfg_ms c) (cfg_model c) = MachineOk (ms', model') /\
        In (mkCfg ms' model') cs) ->
   silent_loop (fun c => In c cs).
-Proof. intros cs H c. exact (H c). Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros cs H c. exact (H c). Qed.
 
 (** From a [silent_loop] configuration the ONLY transition is the
     silent instruction step, and it stays in the loop. *)
 Lemma silent_loop_sstep : forall P c evs to,
   silent_loop P -> P c -> sstep segs c evs to ->
   evs = [] /\ exists c', to = SNext c' /\ P c'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @P; @Hloop]).
   intros P c evs to Hloop HP Hstep.
   destruct (Hloop c HP) as (Hh & Hsvc & ms' & model' & Hacc & HP').
   destruct c as [ms model]; cbn in Hh, Hsvc, Hacc.
@@ -305,7 +300,7 @@ Lemma star_case : forall c tr c', star segs c tr c' ->
   (tr = [] /\ c' = c) \/
   exists evs c2 tr2,
     sstep segs c evs (SNext c2) /\ star segs c2 tr2 c' /\ tr = evs ++ tr2.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros c tr c' H;
     destruct H as [c | c1 evs c2 tr2 c3 Hstep Htail];
     [left; auto | right; exists evs, c2, tr2; auto].
@@ -314,7 +309,7 @@ Qed.
 (** A finite run from inside the loop emits nothing and stays inside. *)
 Lemma silent_loop_star : forall P, silent_loop P ->
   forall c tr c', star segs c tr c' -> P c -> tr = [] /\ P c'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @P; @Hloop]).
   intros P Hloop c tr c' Hstar.
   induction Hstar as [c | c evs c2 tr c3 Hstep Hstar IH]; intros HP.
   - auto.
@@ -326,7 +321,7 @@ Qed.
 
 Lemma silent_loop_star_nil : forall P c tr c',
   silent_loop P -> P c -> star segs c tr c' -> tr = [].
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @P; @Hloop]).
   intros P c tr c' Hloop HP Hstar.
   exact (proj1 (silent_loop_star P Hloop c tr c' Hstar HP)).
 Qed.
@@ -335,7 +330,7 @@ Qed.
     branch does can land in [bh_errors]. *)
 Lemma silent_loop_no_error : forall P c,
   silent_loop P -> P c -> ~ reaches_error segs c.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @P; @Hloop]).
   intros P c Hloop HP (tr & c2 & evs & Hstar & Herr).
   destruct (silent_loop_star P Hloop c tr c2 Hstar HP) as (_ & HP2).
   destruct (silent_loop_sstep P c2 evs _ Hloop HP2 Herr)
@@ -346,7 +341,7 @@ Qed.
 (** ...and a fortiori nothing unmodeled is reachable. *)
 Lemma silent_loop_no_unmodeled : forall P c,
   silent_loop P -> P c -> ~ reaches_unmodeled segs c.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @P; @Hloop]).
   intros P c Hloop HP.
   exact (no_error_no_unmodeled segs c (silent_loop_no_error P c Hloop HP)).
 Qed.
@@ -355,7 +350,7 @@ Qed.
     only prefixes of whatever was emitted BEFORE it was entered. *)
 Lemma silent_loop_obs_iff : forall P c,
   silent_loop P -> P c -> forall tr, obs_trace segs c tr <-> tr = [].
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @P; @Hloop]).
   intros P c Hloop HP tr. split.
   - intros (tr' & c2 & Hstar & Hpre).
     rewrite (silent_loop_star_nil P c tr' c2 Hloop HP Hstar) in Hpre.
@@ -369,7 +364,7 @@ Qed.
     branch. *)
 Lemma silent_loop_not_all_errors : forall P c,
   silent_loop P -> P c -> ~ all_traces_error segs c.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @P; @Hloop]).
   intros P c Hloop HP Hall. revert HP.
   induction Hall as [c Hprog Hnext IH]; intros HP.
   destruct (Hloop c HP) as (Hh & Hsvc & ms' & model' & Hacc & HP').
@@ -405,7 +400,7 @@ Lemma ts_spin_no_access : forall ms model,
   ms_svc_pending ms = None ->
   RiscvSemantics.step_accesses segs ms = MachineOk (@mkAccessReport machine_state ms []) ->
   to_spin ms model.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms model Hsvc Hstep.
   apply ts_spin; [exact Hsvc | exact (mi_account_step_no_access segs ms model ms Hstep)].
 Qed.
@@ -415,23 +410,23 @@ Lemma ts_step_no_access : forall ms model ms',
   RiscvSemantics.step_accesses segs ms = MachineOk (@mkAccessReport machine_state ms' []) ->
   to_spin ms' model ->
   to_spin ms model.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms model ms' Hsvc Hstep Hspin.
   exact (ts_step ms model ms' model Hsvc
            (mi_account_step_no_access segs ms model ms' Hstep) Hspin).
 Qed.
 
-(** The raw-step spellings the existing sim files produce
-    ([PropExec.step_*] lemmas over [mkst] state raw
+(** The raw-step spellings the sim modules produce ([PropExec.step_*] lemmas over
+    [mkst] state raw
     [RiscvSemantics.step] equalities); they need the usual no-lazy
-    hypothesis those files already thread. *)
+    hypothesis those modules already thread. *)
 
 Lemma ts_spin_no_lazy : forall ms model,
   ms_svc_pending ms = None ->
   m_vm_lazy model = [] ->
   RiscvSemantics.step segs ms = MachineOk ms ->
   to_spin ms model.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms model Hsvc Hlazy Hstep.
   apply ts_spin; [exact Hsvc|].
   rewrite (mi_account_step_no_lazy segs ms model Hlazy).
@@ -444,7 +439,7 @@ Lemma ts_step_no_lazy : forall ms model ms',
   RiscvSemantics.step segs ms = MachineOk ms' ->
   to_spin ms' model ->
   to_spin ms model.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms model ms' Hsvc Hlazy Hstep Hspin.
   apply (ts_step ms model ms' model); [exact Hsvc| |exact Hspin].
   rewrite (mi_account_step_no_lazy segs ms model Hlazy).
@@ -460,7 +455,7 @@ Lemma ts_spin_of_step_j : forall ms model w (rd : reg) (imm : bv 21) sz,
   is_x0 rd = true ->
   bv_signed imm = 0%Z ->
   to_spin ms model.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros. eapply ts_spin_no_access; [assumption|].
   eapply self_jump_step_accesses; eassumption.
 Qed.
@@ -470,7 +465,7 @@ Definition spinning (c : config) : Prop :=
   to_spin (cfg_ms c) (cfg_model c) /\ m_halted (cfg_model c) = None.
 
 Lemma spinning_silent_loop : silent_loop spinning.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros [ms model] [Hspin Hh]; cbn in Hspin, Hh; cbn.
   revert Hh.
   destruct Hspin as [ms model Hsvc Hfix | ms model ms' model' Hsvc Hacc Hspin'];
@@ -494,7 +489,7 @@ Qed.
 Theorem spin_star_nil : forall ms model tr c',
   to_spin ms model -> m_halted model = None ->
   star segs (mkCfg ms model) tr c' -> tr = [].
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms model tr c' Hspin Hh Hstar.
   exact (silent_loop_star_nil spinning (mkCfg ms model) tr c'
            spinning_silent_loop (conj Hspin Hh) Hstar).
@@ -504,7 +499,7 @@ Qed.
 Theorem spin_obs_iff : forall ms model,
   to_spin ms model -> m_halted model = None ->
   forall tr, obs_trace segs (mkCfg ms model) tr <-> tr = [].
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms model Hspin Hh.
   exact (silent_loop_obs_iff spinning (mkCfg ms model)
            spinning_silent_loop (conj Hspin Hh)).
@@ -514,7 +509,7 @@ Qed.
 Theorem spin_no_error_run : forall ms model,
   to_spin ms model -> m_halted model = None ->
   ~ reaches_error segs (mkCfg ms model).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms model Hspin Hh.
   exact (silent_loop_no_error spinning (mkCfg ms model)
            spinning_silent_loop (conj Hspin Hh)).
@@ -524,7 +519,7 @@ Qed.
 Theorem spin_no_sstep_error : forall ms model,
   to_spin ms model -> m_halted model = None ->
   forall evs, ~ sstep segs (mkCfg ms model) evs SError.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms model Hspin Hh evs Herr.
   destruct (silent_loop_sstep spinning (mkCfg ms model) evs SError
               spinning_silent_loop (conj Hspin Hh) Herr)
@@ -535,7 +530,7 @@ Qed.
 Theorem spin_no_unmodeled : forall ms model,
   to_spin ms model -> m_halted model = None ->
   ~ reaches_unmodeled segs (mkCfg ms model).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms model Hspin Hh.
   exact (silent_loop_no_unmodeled spinning (mkCfg ms model)
            spinning_silent_loop (conj Hspin Hh)).
@@ -545,7 +540,7 @@ Qed.
 Theorem spin_not_all_errors : forall ms model,
   to_spin ms model -> m_halted model = None ->
   ~ all_traces_error segs (mkCfg ms model).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms model Hspin Hh.
   exact (silent_loop_not_all_errors spinning (mkCfg ms model)
            spinning_silent_loop (conj Hspin Hh)).
@@ -561,7 +556,7 @@ Qed.
     the spin glue consumes it together with [spin_star_nil]). *)
 Lemma obs_trace_of_star : forall c0 evs c tr,
   star segs c0 evs c -> is_prefix tr evs -> obs_trace segs c0 tr.
-Proof. intros c0 evs c tr Hstar Hpre. exists evs, c. auto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @c0]). intros c0 evs c tr Hstar Hpre. exists evs, c. auto. Qed.
 
 (** If a run reaches [mkCfg ms model] having emitted [P], and the state
     spins, then (i) every prefix of [P] is observable from [c0], and
@@ -575,7 +570,7 @@ Theorem spin_reach_obs : forall c0 P ms model,
   to_spin ms model -> m_halted model = None ->
   (forall tr, is_prefix tr P -> obs_trace segs c0 tr) /\
   (forall tr c', star segs (mkCfg ms model) tr c' -> P ++ tr = P).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @c0; @P]).
   intros c0 P ms model Hstar Hspin Hh. split.
   - intros tr Hpre. exact (obs_trace_of_star c0 P _ tr Hstar Hpre).
   - intros tr c' Htail.
@@ -610,7 +605,7 @@ Definition is_self_jump (ms : machine_state) : bool :=
 
 Lemma is_self_jump_to_spin : forall ms model,
   is_self_jump ms = true -> to_spin ms model.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms model H. unfold is_self_jump in H.
   destruct (ms_svc_pending ms) eqn:Hsvc; [discriminate|].
   destruct (fetch_word segs (ms_pc ms)) as [w|] eqn:Hfetch; [|discriminate].
@@ -622,51 +617,9 @@ Proof.
   eapply ts_spin_of_step_j; eassumption.
 Qed.
 
-(** Fuel-bounded executable straight-line-to-spin check, closed by
-    [vm_compute] on a concrete state (mirroring [ExitSim.sim_c]).
-    NOTE: [vm_compute] normalizes the whole term, so only use this when
-    [ms]/[model] are concrete enough for the boolean to collapse —
-    in particular never with an infinite [InputStream] buried in a
-    concrete model.  Symbolic proofs chain the [ts_*] constructors. *)
-Fixpoint spin_c (fuel : nat) (ms : machine_state) (model : Model) : bool :=
-  match fuel with
-  | O => false
-  | S fuel' =>
-    if is_self_jump ms then true
-    else
-      match ms_svc_pending ms with
-      | Some _ => false
-      | None =>
-        match mi_account_step segs ms model with
-        | MachineOk (ms', model') => spin_c fuel' ms' model'
-        | _ => false
-        end
-      end
-  end.
-
-Lemma spin_c_to_spin : forall fuel ms model,
-  spin_c fuel ms model = true -> to_spin ms model.
-Proof.
-  induction fuel as [|fuel IH]; intros ms model H; cbn in H;
-    [discriminate|].
-  destruct (is_self_jump ms) eqn:Hj;
-    [exact (is_self_jump_to_spin ms model Hj)|].
-  destruct (ms_svc_pending ms) eqn:Hsvc; [discriminate|].
-  destruct (mi_account_step segs ms model) as [[ms' model']| |] eqn:Hacc;
-    try discriminate.
-  exact (ts_step ms model ms' model' Hsvc Hacc (IH ms' model' H)).
-Qed.
-
 End WithSegs.
 
-(** Close a [to_spin ?segs ?ms ?model] goal by execution, [fuel] steps
-    deep.  Only for concrete states — see the [spin_c] note. *)
 End WithFP1.
-Ltac prove_to_spin fuel :=
-  apply (spin_c_to_spin _ fuel);
-  lazymatch goal with
-  | |- ?G => apply (@bool_decide_eq_true_1 G _); vm_cast_no_check (@eq_refl bool true)
-  end.
 Section WithFP2.
 Context {fx : FPState}.
 
@@ -704,7 +657,8 @@ Hypothesis HP_r : P c_r.
 
 Theorem spin_branch_toy_obs_iff : forall tr,
   obs_trace segs c0 tr <-> is_prefix tr (evs_g ++ T).
-Proof.
+Proof using segs c0 evs_g c_g c_r T P Hsplit Hstep_g Hg_obs Hloop HP_r. ltac2:(PinC.pin_clear [@segs; @c0; @evs_g; @c_g;
+  @c_r; @T; @P; @Hsplit; @Hstep_g; @Hg_obs; @Hloop; @HP_r]).
   intro tr. split.
   - intros (tr' & cend & Hstar & Hpre).
     destruct (star_case segs c0 tr' cend Hstar)
@@ -732,7 +686,8 @@ Proof.
 Qed.
 
 Theorem spin_branch_toy_no_error : ~ reaches_error segs c0.
-Proof.
+Proof using segs c0 evs_g c_g c_r P Hsplit Hg_noerr Hloop HP_r. ltac2:(PinC.pin_clear [@segs; @c0; @evs_g; @c_g; @c_r;
+  @P; @Hsplit; @Hg_noerr; @Hloop; @HP_r]).
   intros (tr & cerr & evs & Hstar & Herr).
   destruct (star_case segs c0 tr cerr Hstar)
     as [[_ ->] | (evs1 & c2 & tr2 & Hstep & Htail & _)].
@@ -746,116 +701,4 @@ Qed.
 
 End TwoBranchToy.
 
-(* ================================================================= *)
-(* Worked example 2: the literal [j .] binary, end to end             *)
-(* ================================================================= *)
-
-(** A concrete image whose single instruction is the 4-byte [j .]
-    encoding 0x0000006f (bytes 6f 00 00 00) in an r-x segment, entered
-    at its base: the run emits nothing, never errors, and cannot take
-    the vacuity escape — for EVERY entry, limit and input.  This pins
-    the whole executable layer (fetch, decode, the x0/imm=0 test, the
-    empty access report) against the real encoding. *)
 End WithFP2.
-Module SelfJumpImage.
-
-Definition spin_seg : Segment := {|
-  seg_base := 0x10000;
-  seg_size := 4;
-  seg_perms := "r-x"%string;
-  seg_bytes := ["6f000000"%pstring];
-  seg_kind  := SegLoader
-|}.
-Definition spin_segs : list Segment := [spin_seg].
-Definition spin_img : Image :=
-  mkImage spin_segs 0x10000 (mkPhdrInfo 0x10040 56 6).
-
-Example j_dot_decodes :
-  decode_any (Z_to_bv 32 0x6f) = Some (Jal 0 (Z_to_bv 21 0), 4%Z).
-Proof. div_vm_refl. Qed.
-
-(** Over the RUN's segment list: this image's own segment and the vDSO
-    pair [Run.run_segments] appends, with the pair an abstract tail so
-    that no computation here normalises the measured image.  The
-    spinning instruction is in the image's own segment, which comes
-    first, so the pair changes nothing. *)
-Lemma spin_img_to_spin : forall vt sp brk0 mbase (rnd : EntryDraw) lim inp,
-  to_spin (spin_segs ++ vt)
-    (init_machine_state (spin_segs ++ vt) 0x10000 (mkPhdrInfo 0x10040 56 6)
-       sp mbase rnd inp)
-    (with_vdso (vdso_run_init (ed_vdso rnd))
-       (init_model (segments_reserved (spin_segs ++ vt)) brk0 mbase sp lim inp)).
-Proof.
-  intros vt sp brk0 mbase rnd lim inp.
-  eapply ts_spin_of_step_j with (w := Z_to_bv 32 0x6f).
-  - reflexivity.
-  - div_vm_refl.
-  - div_vm_refl.
-  - apply j_dot_decodes.
-  - div_vm_refl.
-  - div_vm_refl.
-Qed.
-
-Example spin_img_obs_iff : forall lim en inp tr,
-  bh_traces (run spin_img lim en inp) tr <-> tr = [].
-Proof.
-  intros lim [sp brk0 mbase rnd] inp tr.
-  cbn [run bh_traces spin_img]. unfold init_config.
-  apply spin_obs_iff.
-  - apply spin_img_to_spin.
-  - reflexivity.
-Qed.
-
-Example spin_img_no_error : forall lim en inp,
-  ~ bh_errors (run spin_img lim en inp).
-Proof.
-  intros lim [sp brk0 mbase rnd] inp.
-  cbn [run bh_errors spin_img]. unfold init_config.
-  apply spin_no_error_run.
-  - apply spin_img_to_spin.
-  - reflexivity.
-Qed.
-
-Example spin_img_not_all_errors : forall lim en inp,
-  ~ bh_all_errors (run spin_img lim en inp).
-Proof.
-  intros lim [sp brk0 mbase rnd] inp.
-  cbn [run bh_all_errors spin_img]. unfold init_config.
-  apply spin_not_all_errors.
-  - apply spin_img_to_spin.
-  - reflexivity.
-Qed.
-
-(** The executable path closes the same goal by computation when the
-    inputs are concrete.
-
-    [spin_exec_input] is the same [State.ProcInput] both sides take, so
-    the entry image and the model agree on argv, envp, the credentials
-    and the kernel build.
-
-    THE DRAW'S [ed_top] IS ONE PAGE ABOVE [sp], and it has to be.  The
-    block now runs from [sp] all the way to [ed_top], so the image is
-    [ed_top - sp] bytes and [vm_compute] builds every one of them; the
-    top of the Sv48 user stack would be a list of 2^47 bytes and the
-    checker is killed building it (measured).  This fixture's [sp] is
-    65536, far below any Linux stack, so it is not a launch
-    [Run.entry_launch_ok_va] admits and no lemma here asks it to be:
-    the goal is that a self-jump spins, which reads no stack byte.  One
-    page is what the model mapped here before the block grew, so the
-    computation costs what it always did. *)
-Definition spin_exec_input : ProcInput :=
-  mkProcInput [[]] [] [] IEof (Z_to_bv 64 1000) (Z_to_bv 64 1002) []
-    net_silent default_nofile (Z_to_bv 64 0) hwcap_rv64gc false Sv48.
-
-Example spin_img_to_spin_by_execution :
-  to_spin spin_segs
-    (init_machine_state spin_segs 0x10000 (mkPhdrInfo 0x10040 56 6)
-       (Z_to_bv 64 65536) (Z_to_bv 64 0x7fff7f800000)
-       (mkDraw (Z_to_bv 128 0) (Z_to_bv 64 69632) vdso_keeps_all)
-       spin_exec_input)
-    (init_model (segments_reserved spin_segs) (Z_to_bv 64 1048576)
-       (Z_to_bv 64 0x7fff7f800000) (Z_to_bv 64 65536) 0x40000000%Z
-       spin_exec_input).
-Proof. prove_to_spin 1%nat. Qed.
-
-End SelfJumpImage.

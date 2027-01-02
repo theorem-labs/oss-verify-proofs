@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/MemNormTr.v; 103 of its 120 lines of code are new or changed and 212 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/Prog/C_reac_ctrl_parsePP.v -- fuzz_ctrl image A (asan, libreac v1.9.0): the first glue step of the cgif-form
    glue pb_reac_ctrl_parse (lib/A/Prog/C_reac_ctrl_parseP.v), route (C).
 
@@ -29,8 +30,8 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Specs Run.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Mem Frame Cells Step PropExec MState ExecF.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Img0 AsanRT MemNorm MemNormTr ProgBridge.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require ImgBounds asan_stack_malloc_c RcAsanFP
-  reac_ctrl_parse_c reac_ctrl_parseF reac_ctrl_parseF_bnd reac_ctrl_parseF_pre C_reac_ctrl_parseK CtrlImg.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.ImgBounds A.Prog.asan_stack_malloc_c A.Prog.RcAsanFP
+  A.Prog.reac_ctrl_parse_c A.Prog.reac_ctrl_parseF A.Prog.reac_ctrl_parseF_bnd A.Prog.reac_ctrl_parseF_pre A.Prog.C_reac_ctrl_parseK A.Prog.CtrlImg.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require YK11 YK04 YA0n YM05 YI16 YG0f YG0d YCbq YG0q.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -45,7 +46,7 @@ Module ART := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.AsanRT.
 Module MN := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.MemNorm.
 Module MNT := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.MemNormTr.
 Module PB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ProgBridge.
-Module IB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.ImgBounds.
+Module IB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog.ImgBounds.
 Module SMC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.asan_stack_malloc_c.
 Module FP := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.RcAsanFP.
 Module PC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.reac_ctrl_parse_c.

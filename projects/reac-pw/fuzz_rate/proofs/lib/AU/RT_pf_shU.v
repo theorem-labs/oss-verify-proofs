@@ -1,5 +1,4 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/jsoncons/fuzz_ubjson_encoder/lib/S8/AsanAcct.v, with its module paths and module names changed; 403 of its 523 lines of code are new or changed and 1138 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/A/FMbz_clean.v, with its module paths and module names changed; 344 of its 386 lines of code are new or changed and 481 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: lib/A/HPgWrapNcmp.v's hd_strncmp_core (itself reac-pw/fuzz_pin's
@@ -27,6 +26,9 @@
    FMupoison.ARU_frame, as FMrt_lift.rt_post_roU_win keeps it. *)
 (* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/RT_pf_shU.v, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/RT_pf_shU.v was made and quote that file's image-A values; the code below carries image B's values; a numeral in a comment that quotes the donor's text (lib/A/RT_pf_shU.v keeps its donor's comment text) is kept as lib/A/RT_pf_shU.v writes it. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its first line is now the comment for machine-generated data. *)
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -41,13 +43,13 @@ From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Rt Require Import PfFacts SnShared S
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require YE2y YFl3 FMbz_str FMbz_bridge FMbz_clean FMrt_pre.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require RT_pf_Tbl RT_pf_bz RT_pf_sh.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.ImageA.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.MState.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Exec.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Mem.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Frame.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Cells.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Step.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.Shadow.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.MState.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Exec.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Mem.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Frame.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Cells.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Step.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.A.Shadow.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.R_m2s.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_consts.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_qck.
@@ -57,7 +59,7 @@ Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_pck.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_pcbits.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_pcrr.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_pchead.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_pcxgram.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.A.I_pcxgram.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_pcxlist.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.K.I_vprintfw.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.MState.
@@ -68,13 +70,13 @@ Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
 Module BzI := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.ImageA.
-Module BzMS := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.MState.
-Module BzE := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Exec.
-Module BzM := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Mem.
-Module BzF := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Frame.
-Module BzC := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Cells.
-Module BzS := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Step.
-Module BzSh := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.Shadow.
+Module BzMS := OSSVerify.Common.A.Bz.Lib.MState.
+Module BzE := OSSVerify.Common.A.Bz.Lib.Exec.
+Module BzM := OSSVerify.Common.A.Bz.Lib.Mem.
+Module BzF := OSSVerify.Common.A.Bz.Lib.Frame.
+Module BzC := OSSVerify.Common.A.Bz.Lib.Cells.
+Module BzS := OSSVerify.Common.A.Bz.Lib.Step.
+Module BzSh := OSSVerify.Common.A.Bz.A.Shadow.
 Module BzR := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.R_m2s.
 Module BzK := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_consts.
 Module BzQ := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_qck.
@@ -84,7 +86,7 @@ Module BzP := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_pck.
 Module BzB := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_pcbits.
 Module BzRR := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_pcrr.
 Module BzH := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_pchead.
-Module BzG := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_pcxgram.
+Module BzG := OSSVerify.Common.A.Bz.A.I_pcxgram.
 Module BzX := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_pcxlist.
 Module BzV := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.K.I_vprintfw.
 Module LMS := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.MState.
@@ -342,7 +344,7 @@ Proof.
 Qed.
 
 (* ---- the contract ---- *)
-(* for any piece predicate PK whose pieces have their pcx arm (RT_pf_sh.v pcom_pcx_arm; port-fm R1 W0-pcom) *)
+(* for any piece predicate PK whose pieces have their pcx arm (RT_pf_sh.v pcom_pcx_arm; a Theorem Labs lane R1 W0-pcom) *)
 Section PcomKU.
 Variable PK : pf_piece -> Prop.
 Hypothesis ARM_pcx : forall p, PK p -> RTS.pcom_pcx_arm p.

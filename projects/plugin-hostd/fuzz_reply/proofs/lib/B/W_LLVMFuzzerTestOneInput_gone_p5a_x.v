@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10-30: KF-COUNT F3: p5st_x carries gn_cst and gn_runc; RIend at that cost bound *)
+(* Modified by Theorem Labs, 2026-10-30: a Theorem Labs lane F3: p5st_x carries gn_cst and gn_runc; RIend at that cost bound *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: the ARx-GENERIC twin of the first part of ARM_gone's phase p5 on image B
    (lib/B/W_LLVMFuzzerTestOneInput_gone_p5a.v, a Theorem Labs lane: the table-order loop's helpers,
@@ -814,7 +814,7 @@ Qed.
 (* @@ MERGED Lemma gp5_pads *)
 (* @@ RESOLVED Lemma gp5_slot_vals *)
 (* @@ RESOLVED Definition p5st *)
-(* KF-COUNT (_gone_p5a.v p5st): the meter conjunct carries the loop's cost q (gn_runc) and the bound gn_cst *)
+(* A Theorem Labs lane (_gone_p5a.v p5st): the meter conjunct carries the loop's cost q (gn_runc) and the bound gn_cst *)
 Definition p5st_x (cx : lfcx) (t : Z) (m m1 mc : lmod) (A : Z) (i k : nat) (fpos : Z) (ly : alayout) (S : astate)
     (W : world segs) (mem : word -> option byte) (md : Model) (kk : Z) : Prop :=
   gst_x B NP G_fr fr_FP PST ARx cx t (gn_kq cx m) mc fake_shadow_open fpos ly S W mem md kk /\
@@ -900,7 +900,7 @@ Let RUNTO := paj_run_to_x_x (PL := PL_fr) (PI := PB_fr) B PST ARx LAWS G_fr HG 0
 Let BR := paj_branch (PI := PB_fr).
 (* the arm's kept registers and the inner loop's, carried by a run that keeps KL and pins 18 / 21 / 24 / 26 *)
 (* @@ DEP-RESTATED Lemma gp5_st_skip *)
-(* KF-COUNT (A's p5_x gp5_st_skip_x / gp5_st_next_x): p5st_x across a skip of slot k and across the latch to entry
+(* A Theorem Labs lane (A's p5_x gp5_st_skip_x / gp5_st_next_x): p5st_x across a skip of slot k and across the latch to entry
    i + 1 (no call: q and cst unchanged) *)
 Lemma gp5_st_skip_x : forall cx t m m1 mc A i k fpos ly S3 W mem md kk,
   p5st_x cx t m m1 mc A i k fpos ly S3 W mem md kk -> (k < 4)%nat ->
@@ -1744,7 +1744,7 @@ Proof.
 Qed.
 (* @@ END gp5 *)
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the R twins of this phase over the R cut points of
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the R twins of this phase over the R cut points of
    W_LLVMFuzzerTestOneInput_gone_base_x.v (Section gR), as SRrG walks with the G runs.  Strict text above
    unchanged. ---- *)
 Section gp5R.

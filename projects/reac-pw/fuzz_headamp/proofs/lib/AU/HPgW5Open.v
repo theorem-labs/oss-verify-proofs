@@ -25,6 +25,8 @@
    record (class-4 frame, hi_w1 of HPgImgB.v), and the AR_laws Section hypothesis replaced by the kernel theorem
    YG0q.AR_laws_ok. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac-pw/fuzz_headamp image B (fuzz_headamp.asan-ubsan, pinned sha256
    53edda9bdeeba1803865babfecb1af6732babe47ab83c64d38cc59a90d717a94; every address measured on the unstripped twin
    1674e30a0698f381704e66d2398d7906c881f4ba8fc619cb41b89fb97ad112ff, same loaded bytes except .note.gnu.build-id): the piece lemma of the
@@ -410,6 +412,8 @@ apply (blk_img rsegs B (YG0q.AR_laws_ok rsegs B) ly S W mem md pp 19744 (Z.max p
 Qed.
 
 (* ======================================== (a) no input left ======================================== *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma hw5o_core_nil : forall STK sp0 FP ly S W0 mem0 md0 own lyc Sc W memc mdc k (regs : bvmap 5 word)
   (R pp atv cur fe t0v : Z),
   ajournal rsegs B STK sp0 FP ly S W0 mem0 md0 own lyc Sc W memc mdc k ->
@@ -1288,6 +1292,7 @@ split.
 Qed.
 
 (* ===================================== the piece ===================================== *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma hw5_piece_open : hsu_piece_W5_open_stmt rsegs B MT headamp_himg_B headamp_bld_B.
 Proof using MTL.
 unfold hsu_piece_W5_open_stmt. intros cx POST rest i Hst HC HCL.

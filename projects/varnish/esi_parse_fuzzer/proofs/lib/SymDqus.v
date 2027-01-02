@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 
@@ -114,14 +116,14 @@ Proof.
     apply Z.eqb_eq in Hb. subst z.
     repeat match goal with H : (_ <=? _)%Z = true |- _ => apply Z.leb_le in H end.
     cbn [edenot]. change (bv_unsigned (Z_to_bv 64 0)) with 0%Z.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia.
+    OSSVerify.Common.Lib.AndN.rsplit; try lia.
   - repeat (apply andb_prop in Hb; destruct Hb as [Hb ?]).
     apply Nat.eqb_eq in Hb. subst i.
     repeat match goal with
            | H : (_ <=? _)%Z = true |- _ => apply Z.leb_le in H
            | H : (_ || _)%bool = true |- _ => apply orb_prop in H
            end.
-    cbn [edenot]. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia.
+    cbn [edenot]. OSSVerify.Common.Lib.AndN.rsplit; try lia.
 Qed.
 
 (* [comment removed for export] *)
@@ -165,7 +167,7 @@ Proof.
   intros segs E M log spi lo hi ihi a n Hb Hw H1 H2.
   (first [ dand7 Hw as W1 W2 W3 W4 W5 W6 W7 | destruct Hw as (W1 & W2 & W3 & W4 & W5 & W6 & W7) ]).
   apply rdn_agree. intros j Hj. pose proof (u64_range a).
-  apply (mem_denot_out E M log spi lo hi ihi); [exact Hb | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption |].
+  apply (mem_denot_out E M log spi lo hi ihi); [exact Hb | OSSVerify.Common.Lib.AndN.rsplit; assumption |].
   rewrite u_small by lia. lia.
 Qed.
 

@@ -4,6 +4,7 @@
 (* Modified by Rares Buhai, 2026-10: written for zlib/checksum_fuzzer on the frame of the cgif proof's library; 18 of its 48 lines of code, among them its imports, match lines of proofs/cgif/cgif_rgb_fuzzer/lib/YH05.v up to addresses and numbers, and the rest is new. *)
 (* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/ZImage.v for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and numbers named by Reusable/YAddr.v, which holds this fuzz target's plain binary's values; its comments restated for this fuzz target. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (z_init_st_ok over the launch's ProcInput, the vDSO base and the CONFIG_RSEQ start-up state); launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef). *)
+(* Modified by Theorem Labs, 2027-01: the proof of ztbl_eq names the table in place of writing it out. *)
 (** Symbolic initial memory for the fixed ADPCM_IMA_WAV plain image. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -24,7 +25,7 @@ Definition ztext_count : nat := NX_text_insns.
 Definition ztbl : ctable := Eval vm_compute in
   (build_table zsegs ztext_start ztext_count TEmpty).
 Lemma ztbl_eq : ztbl = build_table zsegs ztext_start ztext_count TEmpty.
-Proof. vm_compute. reflexivity. Qed.
+Proof. lazymatch goal with |- _ = ?r => vm_cast_no_check (eq_refl r) end. Qed.
 Lemma ztbl_ok : table_ok zsegs ztbl.
 Proof. rewrite ztbl_eq. apply build_table_ok0. unfold ztext_start. lia. Qed.
 

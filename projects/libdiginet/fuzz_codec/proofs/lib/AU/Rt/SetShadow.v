@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from projects/libreac/fuzz_identity/proofs/lib/A/Rt/SetShadow.v (donor image sha256 c954b804786c), with its module paths changed and its addresses moved to libdiginet/fuzz_codec's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/Rt/SetShadow.v of this library by derive_y.py: module names A.Axyz -> AU.Yxyz, addresses moved from libdiginet/fuzz_codec's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/Rt/SetShadow.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -22,7 +23,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YG00 YG0
 
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.AU Require Import YB1v YB1w YE34 YF0l YF0m YF0x YE2y YE3d.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YN32.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.AU.Rt Require Import SetShadowDef.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib Require Import A.Rt.SetShadowDef.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YM05.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

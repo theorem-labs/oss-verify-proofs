@@ -3,6 +3,9 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMrcSecF9.v (file sha256 f9143ebbed3d) onto omx-clap-core/fuzz_preset's asan image (unstripped fuzz_preset.asan, sha256 bff8519bbe3e; #102 pin 1be0f53d96cb); module paths changed; its 28 image addresses moved by code-verified function pairs (27 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py); 2 data addresses the tool read as sizes, by the same value MAPS prediction; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia gets no equations of quotients and remainders; in two
+   places lia proves the bound of a rewrite without the long facts; slow calls of lia get only the facts that they
+   need. *)
 (* Theorem Labs, 2026-10-30 (lane B1, slice H4): TWIN of projects/cgif/cgif_file_fuzzer/proofs/lib/YFf9.v over the CUT-READ record DMrcSecFcA.sec_cut and the cut
    relation ARXr (rcc_pre_x) instead of cgif's ARm (rcc_pre); the size bounds come from lmaxd_ok / nmaxd_ok. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
@@ -86,6 +89,8 @@ Hypothesis Hi : nth_error (st_sec_arr X) i = Some r.
 Variable small : bool.
 Hypothesis HSM : needs_remap (sm_len sm) = negb small.
 Hypothesis HTSD : ly_tsd ly = TFIB_TSD.
+(* from here on: lia without the equations of quotients and remainders; no proof below needs them *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Let sp0 : Z := bv_unsigned (getr regs 2).
 Local Notation H0 := (w_H W).
 Local Notation rd0 := (aview tfibsegs (w_H W) mem).
@@ -238,7 +243,7 @@ val_mem tfibsegs (mrestrict H0 memD) 0xa2030 8 0xa3e90 /\ val_mem tfibsegs (mres
 val_mem tfibsegs (mrestrict H0 memD) 0xa1ff0 8 0x13a960 /\ val_mem tfibsegs (mrestrict H0 memD) 0x13a960 8 4096 /\ val_mem tfibsegs (mrestrict H0 memD) 0xa2050 8 1).
 { splits; (apply XI; [ first [exact I1 | exact I2 | exact I3 | exact I4 | exact T1 | exact T2 | exact T3 | exact T4 | exact K1 | exact K2 | exact K3 | exact K4 | exact K5 | exact K6 | exact K7 | exact K8
 | exact K9 | exact K10 | exact K11 | exact K12 | exact K13 | exact K14 | exact K15 | exact K16]
-| clear; numconst; lia | clear; cbn; numconst; lia | clear; cbn; numconst; lia]). }
+| clear; numconst; (clear; lia) | clear; cbn; numconst; (clear; lia) | clear; cbn; numconst; (clear; lia)]). }
 destruct YK as (Z1 & Z2 & Z3 & Z4 & Z5 & Z6 & Z7 & Z8 & Z9 & Z10 & Z11 & Z12 & Z13 & Z14 & Z15 & Z16 & Z17 & Z18 & Z19 & Z20).
 constructor.
 - exact (fc_LO).
@@ -279,7 +284,9 @@ unfold AFg8.MAP. clear - DQ. lia.
 - splits; assumption.
 - splits; [exact Y10a | exact Y10b | | | | | exact TJP]; clear - JR5 JR6; lia.
 - intros a Ha. apply PXFER; [apply SHP; exact Ha|]. apply OUTD; unfold SHAv, CNTv in Ha; clear - Ha Hlo hS1 hCE hT1 M1 M2 M4; numconst;
-pose proof (Z.div_pos MAP 8 ltac:(lia) ltac:(lia)); pose proof (Z.div_le_mono _ _ 8 ltac:(lia) M2); Z.div_mod_to_equations; lia.
+pose proof (Z.div_pos MAP 8 ltac:((clear - M1; lia)) ltac:((clear; lia))); pose proof
+(Z.div_le_mono _ _ 8 ltac:((clear; lia)) M2); Z.div_mod_to_equations;
+(clear - M1 Ha CR0 H11 H12 H16 H17 Hlo hCE M2 hT1; lia).
 -
 pose proof hI1 as J1'. pose proof hI2 as J2'. rewrite hIE in J1', J2'.
 pose proof HPRES as HPRES'. clear XFER XI XM XQ XTI XC HPRES MQD H1v H2v H4v HPm T1 T2 T3 T4 T5 T6 I1 I2 I3 I4 JV1 JV2 JV3 JV4 JV5 JV6 QLV QLP L24 L24P QIV
@@ -388,21 +395,27 @@ destruct own eqn:EO.
 unfold DMrcSecGvA.REG0, DMrcSecGvA.COMMON, DMrcSecGvA.R_MAPH, DMrcSecGvA.R_STK, DMrcSecGvA.R_MW0, DMrcSecGvA.R_NS, DMrcSecGvA.R_J12, DMrcSecGvA.R_J34, DMrcSecGvA.R_QI, DMrcSecGvA.R_CTX, DMrcSecGvA.R_JST, flit1, flit4, flit8, fatom8, extent_of_region.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val].
 rewrite DMrcSecGvA.E2, USD, DMrcSecGvA.EqMAP, DMrcSecGvA.EqQI, DMrcSecGvA.EqC, DMrcSecGvA.EqT. unfold w64. unfold AFg8.qi, AFg8.idx in *.
-clear - Hlo Hcb1 Hcb2 hS1 hS2 hCE hT1 hT2 hC1 hC2 hQ1 hQ2 M1 M2 M4 A4 A5 J1' J2' DT DC DQ CT0 QT0 QC0. numconst. rewrite !unsigned_lit_small by lia.
+clear - Hlo Hcb1 Hcb2 hS1 hS2 hCE hT1 hT2 hC1 hC2 hQ1 hQ2 M1 M2 M4 A4 A5 J1' J2' DT DC DQ CT0 QT0 QC0. numconst.
+rewrite !unsigned_lit_small by (clear DT DC DQ CT0 QT0 QC0; lia).
 cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
-repeat split; first [clear DT DC DQ CT0 QT0 QC0; lia | clear DC DQ CT0 QT0 QC0; lia | clear DT DQ CT0 QT0 QC0; lia | clear DT DC CT0 QT0 QC0; lia | clear DT DC DQ QT0 QC0; lia | clear DT DC DQ CT0 QC0; lia | clear DT DC DQ CT0 QT0; lia | lia].
+repeat split; first [clear DT DC DQ CT0 QT0 QC0; lia | clear DC DQ CT0 QT0 QC0; lia | clear DT DQ CT0 QT0 QC0; lia |
+clear DT DC CT0 QT0 QC0; lia | clear DT DC DQ QT0 QC0; lia | clear DT DC DQ CT0 QC0; lia | clear DT DC DQ CT0 QT0;
+(clear - A4 A5 QC0; lia) | lia].
 * pose proof LOWN as LOWN'. apply pairwise_disjoint_of_extents.
 unfold DMrcSecGvA.REG0, DMrcSecGvA.COMMON, DMrcSecGvA.R_MAPH, DMrcSecGvA.R_STK, DMrcSecGvA.R_MW0, DMrcSecGvA.R_NS, DMrcSecGvA.R_J12, DMrcSecGvA.R_J34, DMrcSecGvA.R_QI, DMrcSecGvA.R_CTX, DMrcSecGvA.R_JST,
 DMrcSecGvA.R_LASTH, DMrcSecGvA.R_QL, flit1, flit4, flit8, fatom8, extent_of_region.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val].
 rewrite DMrcSecGvA.E2, USD, DMrcSecGvA.EqMAP, DMrcSecGvA.EqQI, DMrcSecGvA.EqC, DMrcSecGvA.EqT, DMrcSecGvA.EqLAST, DMrcSecGvA.EqQL. unfold w64. unfold AFg8.qi, AFg8.idx, ql in *.
 assert (NEI : Z.of_nat i <> nA - 1) by (unfold AFg8.own, AFg8.idx in EO; apply Z.eqb_neq in EO; exact EO).
-clear - Hlo Hcb1 Hcb2 hS1 hS2 hCE hT1 hT2 hC1 hC2 hQ1 hQ2 M1 M2 M4 A4 A5 J1' J2' LL1 LL2 NEI DT DC DQ CT0 QT0 QC0 LT1 LT2 LT3 LOWN'. numconst. rewrite !unsigned_lit_small by lia.
+clear - Hlo Hcb1 Hcb2 hS1 hS2 hCE hT1 hT2 hC1 hC2 hQ1 hQ2 M1 M2 M4 A4 A5 J1' J2' LL1 LL2 NEI DT DC DQ CT0 QT0 QC0 LT1
+LT2 LT3 LOWN'. numconst. rewrite !unsigned_lit_small by (clear DT DC DQ CT0 QT0 QC0 LT1 LT2 LT3 LOWN';
+(clear - M1 M4 CR0 hQ1 A4 A5 hC1 hT1 LL1; lia)).
 cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
 repeat split; first [clear DT DC DQ CT0 QT0 QC0 LT1 LT2 LT3 LOWN'; lia | clear DC DQ CT0 QT0 QC0 LT1 LT2 LT3 LOWN'; lia | clear DT DQ CT0 QT0 QC0 LT1 LT2 LT3 LOWN'; lia
 | clear DT DC CT0 QT0 QC0 LT1 LT2 LT3 LOWN'; lia | clear DT DC DQ QT0 QC0 LT1 LT2 LT3 LOWN'; lia | clear DT DC DQ CT0 QC0 LT1 LT2 LT3 LOWN'; lia
 | clear DT DC DQ CT0 QT0 LT1 LT2 LT3 LOWN'; lia | clear DT DC DQ CT0 QT0 QC0 LT2 LT3 LOWN'; lia | clear DT DC DQ CT0 QT0 QC0 LT1 LT3 LOWN'; lia
-| clear DT DC DQ CT0 QT0 QC0 LT1 LT2 LOWN'; lia | clear DT DC DQ CT0 QT0 QC0 LT1 LT2 LT3; lia | lia].
+| clear DT DC DQ CT0 QT0 QC0 LT1 LT2 LOWN'; lia | clear DT DC DQ CT0 QT0 QC0 LT1 LT2 LT3; (clear - M4 LOWN'; lia) |
+lia].
 +
 fold (E0d regsD MAP LEN idx nA Q qi ql lst ji1 ji2 ji3 ji4 j5 j6 vra vs0 vs1 vs2). split; [|split; exact I].
 assert (AF : forall k0 Xv lo hi al, ew (E0d regsD MAP LEN idx nA Q qi ql lst ji1 ji2 ji3 ji4 j5 j6 vra vs0 vs1 vs2) k0 = w64 Xv -> 0 <= Xv < 2 ^ 64 -> lo <= Xv <= hi -> Xv mod 2 ^ al = 0 -> 0 <= al <= 64 ->

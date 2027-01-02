@@ -1,25 +1,29 @@
+(* SPDX-License-Identifier: MIT *)
 (** * Lib.ITreeFO — the itree-of-syscall-nodes run lemmas over a spurious-failure configuration
 
     [Lib.ITree] relates a node tree to the UNFILTERED step relation [Run.sstep] through [node_sound].
     Statements issued with memory set to "fails only if forced" speak about [Run.sstep_cfg cfg]; this
     file is the same development over that relation: [node_sound_cfg] is [node_sound] with every
-    [sstep] read as [sstep_cfg segs cfg], and each run lemma below is its [Lib.ITree] / [Lib.Halts]
-    twin, proof for proof, ending in [obs_trace_cfg], [reaches_error_cfg], [reaches_unmodeled_cfg] and
-    [MustExit.must_exit_in_at_cfg].  The tree side ([impl], [tsafe], [ttrace], [leaves_unreachable_m],
-    [tree_at]) does not mention the step relation and is reused from [Lib.ITree] unchanged.
+    [sstep] read as [sstep_cfg segs cfg], and each run lemma below is its [Lib.ITree] twin, ending in
+    [obs_trace_cfg], [reaches_error_cfg] and [reaches_unmodeled_cfg]. The two theorems at the end that
+    conclude [MustExit.must_exit_in_at_cfg] have no twin there.
+    The tree side ([impl], [tsafe], [ttrace], [leaves_unreachable_m], [tree_at]) does not mention the
+    step relation and is reused from [Lib.ITree] unchanged.
 
-    This copy (overlays/fam-asan, for the submission 14/16/21 family) is overlays/fam-itree's with one
-    change: that family has no [Lib.Halts], so [sstep_cfg_exit_event_not_killed] is proved here from
-    [Run.sstep_next_halts_by_exit] instead of from [Lib.Halts.sstep_exit_event_not_killed]. *)
+    [sstep_cfg_exit_event_not_killed] is proved from [Run.sstep_next_halts_by_exit]. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Monad Specs Run.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import MustExit.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState Mem Exec ITree.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec Mem Exec ITree.
+Import MachineSteps_MStateAndPropExec.PropExec MachineSteps_MStateAndPropExec.MState Mem Exec ITree.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Lemma star_cfg_trans : forall segs cfg c1 t1 c2 t2 c3,
   star_cfg segs cfg c1 t1 c2 -> star_cfg segs cfg c2 t2 c3 -> star_cfg segs cfg c1 (t1 ++ t2) c3.
 Proof.
@@ -77,18 +81,19 @@ Lemma sstep_cfg_mstep_inv : forall ms mo ms' evs X,
   mstep segs ms ms' ->
   sstep_cfg segs cfg (mkCfg ms mo) evs X ->
   evs = [] /\ X = SNext (mkCfg ms' mo).
-Proof.
+Proof using cfg segs. ltac2:(PinC.pin_clear [@cfg; @segs]).
   intros ms mo ms' evs X Hlz Hm Hss.
   exact (sstep_mstep_inv segs ms mo ms' evs X Hlz Hm (sstep_cfg_sub segs cfg _ _ _ Hss)).
 Qed.
 
 Lemma sstep_cfg_not_halted' : forall ms mo evs X,
   sstep_cfg segs cfg (mkCfg ms mo) evs X -> m_halted mo = None.
-Proof. intros ms mo evs X Hss. inversion Hss; subst; assumption. Qed.
+Proof using cfg segs. ltac2:(PinC.pin_clear [@cfg; @segs]). intros ms mo evs X Hss. inversion Hss; subst; assumption.
+  Qed.
 
 Lemma star_cfg_halted_nil : forall ms mo tr c',
   m_halted mo <> None -> star_cfg segs cfg (mkCfg ms mo) tr c' -> tr = [] /\ c' = mkCfg ms mo.
-Proof.
+Proof using cfg segs. ltac2:(PinC.pin_clear [@cfg; @segs]).
   intros ms mo tr c' Hh Hstar. inversion Hstar; subst.
   - split; reflexivity.
   - exfalso. apply Hh. eapply sstep_cfg_not_halted'; eassumption.
@@ -97,7 +102,7 @@ Qed.
 Lemma mstep_sstep_cfg : forall ms ms' mo,
   m_halted mo = None -> m_vm_lazy mo = [] -> mstep segs ms ms' ->
   sstep_cfg segs cfg (mkCfg ms mo) [] (SNext (mkCfg ms' mo)).
-Proof.
+Proof using cfg segs. ltac2:(PinC.pin_clear [@cfg; @segs]).
   intros ms ms' mo Hh Hlz Hm. apply sstep_cfg_instr; [exact Hh | exact (proj1 Hm) |].
   apply mi_account_step_mstep; assumption.
 Qed.
@@ -105,7 +110,7 @@ Qed.
 Lemma msteps_star_cfg : forall ms ms' mo,
   m_halted mo = None -> m_vm_lazy mo = [] -> msteps segs ms ms' ->
   star_cfg segs cfg (mkCfg ms mo) [] (mkCfg ms' mo).
-Proof.
+Proof using cfg segs. ltac2:(PinC.pin_clear [@cfg; @segs]).
   intros ms ms' mo Hh Hlz Hm. induction Hm as [ms | ms ms1 ms2 H1 H2 IH].
   - apply star_cfg_refl.
   - change ([] : list event) with ([] ++ [] : list event).
@@ -123,7 +128,8 @@ Lemma tree_at_step_cfg : node_sound_cfg -> forall {R} n (k : resp -> itree node 
   nstep n mo rsp mo' evs ->
   TreeAt (k rsp) Q (nret ms1 rsp) mo'
   /\ sstep_cfg segs cfg (mkCfg ms1 mo) evs (SNext (mkCfg (nret ms1 rsp) mo')).
-Proof.
+Proof using cfg node segs at_node nstep nexit minv nsafe. ltac2:(PinC.pin_clear [@cfg; @node; @segs; @at_node; @nstep;
+  @nexit; @minv; @nsafe]).
   intros NS R n k Q ms1 mo rsp mo' evs Hat Hk Hl Hh Hinv Hsf Hst.
   destruct (nsc_sound NS n ms1 mo rsp mo' evs Hat Hh Hinv (proj1 Hsf) Hst) as (Hh' & Hinv' & Hss).
   split; [| exact Hss]. split; [apply Hk |]. split; [eapply leaves_unreachable_m_step; eassumption |].
@@ -138,7 +144,8 @@ Lemma impl_sstep_inv_cfg : node_sound_cfg -> forall {R} (t : itree node R) Q ms 
         /\ nstep n mo rsp mo' evs /\ TreeAt (k rsp) Q (nret ms rsp) mo')
   \/ (exists n k code mo', t = Vis n k /\ at_node n ms /\ X = SNext (mkCfg ms mo')
         /\ nexit n mo code mo' /\ evs = [ExitEv code (m_fs mo')] /\ m_halted mo' = Some code).
-Proof.
+Proof using cfg node segs at_node nstep nexit minv nsafe. ltac2:(PinC.pin_clear [@cfg; @node; @segs; @at_node; @nstep;
+  @nexit; @minv; @nsafe]).
   intros NS R t Q ms mo evs X HT Hss. destruct HT as (Ht & Hl & Hh & Hinv & Hsf).
   destruct (impl_inv _ _ _ _ t Q ms mo Ht Hl) as (n & k & ms1 & -> & Hm & Hat & Hk).
   inversion Hm; subst.
@@ -157,12 +164,14 @@ Proof.
 Qed.
 
 (* -------------------------------------------------------------------------
-   Traces, errors and uncovered points of the filtered run (Lib.ITree's run lemmas)
+   Traces, errors and uncovered points of the filtered run (the run lemmas of
+   Lib/ITree.v)
    ------------------------------------------------------------------------- *)
 
 Lemma ttrace_exists_cfg : node_sound_cfg -> forall {R} (t : itree node R) Q ms mo,
   TreeAt t Q ms mo -> exists full, ttrace nstep nexit t mo full.
-Proof.
+Proof using cfg node segs at_node nstep nexit minv nsafe. ltac2:(PinC.pin_clear [@cfg; @node; @segs; @at_node; @nstep;
+  @nexit; @minv; @nsafe]).
   intros NS R t. induction t as [r | n k IH]; intros Q ms mo HT.
   - destruct HT as (_ & Hl & _). destruct (leaves_unreachable_m_ret node nstep r mo Hl).
   - destruct HT as (Ht & Hl & Hh & Hinv & Hsf).
@@ -182,7 +191,8 @@ Definition run_inv_cfg {R} Q (c : config) : Prop :=
 Lemma run_inv_sstep_cfg : node_sound_cfg -> forall {R} Q c evs X,
   run_inv_cfg (R:=R) Q c -> sstep_cfg segs cfg c evs X ->
   exists c', X = SNext c' /\ run_inv_cfg (R:=R) Q c'.
-Proof.
+Proof using cfg node segs at_node nstep nexit minv nsafe. ltac2:(PinC.pin_clear [@cfg; @node; @segs; @at_node; @nstep;
+  @nexit; @minv; @nsafe]).
   intros NS R Q [ms mo] evs X Hg Hss. destruct Hg as [(t & HT) | Hh]; cbn in *.
   - destruct (impl_sstep_inv_cfg NS t Q ms mo evs X HT Hss)
       as [(ms' & -> & _ & _ & HT') | [(n & k & rsp & mo' & _ & _ & -> & _ & HT')
@@ -195,7 +205,8 @@ Qed.
 
 Lemma run_inv_star_cfg : node_sound_cfg -> forall {R} Q c tr c',
   star_cfg segs cfg c tr c' -> run_inv_cfg (R:=R) Q c -> run_inv_cfg (R:=R) Q c'.
-Proof.
+Proof using cfg node segs at_node nstep nexit minv nsafe. ltac2:(PinC.pin_clear [@cfg; @node; @segs; @at_node; @nstep;
+  @nexit; @minv; @nsafe]).
   intros NS R Q c tr c' Hstar. induction Hstar as [c | c1 evs c2 tr c3 Hss Hstar IH]; intros Hg; [exact Hg |].
   destruct (run_inv_sstep_cfg NS Q c1 evs (SNext c2) Hg Hss) as (c2' & E & Hg'). inversion E; subst. auto.
 Qed.
@@ -204,7 +215,8 @@ Lemma star_ttrace_prefix_cfg : node_sound_cfg -> forall {R} Q c tr c',
   star_cfg segs cfg c tr c' ->
   forall (t : itree node R) ms mo, c = mkCfg ms mo -> TreeAt t Q ms mo ->
   exists full, ttrace nstep nexit t mo full /\ is_prefix tr full.
-Proof.
+Proof using cfg node segs at_node nstep nexit minv nsafe. ltac2:(PinC.pin_clear [@cfg; @node; @segs; @at_node; @nstep;
+  @nexit; @minv; @nsafe]).
   intros NS R Q c tr c' Hstar.
   induction Hstar as [c | c1 evs c2 tr c3 Hss Hstar IH]; intros t ms mo -> HT.
   - destruct (ttrace_exists_cfg NS t Q ms mo HT) as (full & Hf).
@@ -226,7 +238,8 @@ Qed.
 Lemma ttrace_star_cfg : node_sound_cfg -> forall {R} (t : itree node R) Q ms mo full,
   ttrace nstep nexit t mo full -> TreeAt t Q ms mo ->
   exists c', star_cfg segs cfg (mkCfg ms mo) full c'.
-Proof.
+Proof using cfg node segs at_node nstep nexit minv nsafe. ltac2:(PinC.pin_clear [@cfg; @node; @segs; @at_node; @nstep;
+  @nexit; @minv; @nsafe]).
   intros NS R t. induction t as [r | n k IH]; intros Q ms mo full Hf HT.
   - destruct HT as (_ & Hl & _). destruct (leaves_unreachable_m_ret node nstep r mo Hl).
   - destruct HT as (Ht & Hl & Hh & Hinv & Hsf).
@@ -247,7 +260,8 @@ Theorem impl_run_traces2_cfg : node_sound_cfg -> forall {R} (t : itree node R) Q
   tsafe nstep nsafe t mo ->
   forall tr, obs_trace_cfg segs cfg (mkCfg ms mo) tr <->
              exists full, ttrace nstep nexit t mo full /\ is_prefix tr full.
-Proof.
+Proof using cfg node segs at_node nstep nexit minv nsafe. ltac2:(PinC.pin_clear [@cfg; @node; @segs; @at_node; @nstep;
+  @nexit; @minv; @nsafe; @TreeAt]).
   intros NS R t Q ms mo Ht Hl Hh Hinv Hsf tr.
   assert (HT : TreeAt t Q ms mo) by (repeat split; assumption). split.
   - intros (tr' & c & Hstar & Hp).
@@ -262,7 +276,8 @@ Theorem impl_run_safe2_cfg : node_sound_cfg -> forall {R} (t : itree node R) Q m
   impl segs at_node t Q ms -> leaves_unreachable_m nstep t mo -> m_halted mo = None -> minv mo ->
   tsafe nstep nsafe t mo ->
   ~ reaches_error_cfg segs cfg (mkCfg ms mo).
-Proof.
+Proof using cfg node segs at_node nstep nexit minv nsafe. ltac2:(PinC.pin_clear [@cfg; @node; @segs; @at_node; @nstep;
+  @nexit; @minv; @nsafe]).
   intros NS R t Q ms mo Ht Hl Hh Hinv Hsf (tr & c & evs & Hstar & Hss).
   assert (Hg : run_inv_cfg (R:=R) Q c).
   { eapply run_inv_star_cfg; [exact NS | exact Hstar |]. left. exists t. cbn. repeat split; assumption. }
@@ -273,21 +288,22 @@ Theorem impl_run_modeled2_cfg : node_sound_cfg -> forall {R} (t : itree node R) 
   impl segs at_node t Q ms -> leaves_unreachable_m nstep t mo -> m_halted mo = None -> minv mo ->
   tsafe nstep nsafe t mo ->
   ~ reaches_unmodeled_cfg segs cfg (mkCfg ms mo).
-Proof.
+Proof using cfg node segs at_node nstep nexit minv nsafe. ltac2:(PinC.pin_clear [@cfg; @node; @segs; @at_node; @nstep;
+  @nexit; @minv; @nsafe]).
   intros NS R t Q ms mo Ht Hl Hh Hinv Hsf Hun.
   apply (impl_run_safe2_cfg NS t Q ms mo Ht Hl Hh Hinv Hsf).
   exact (reaches_unmodeled_cfg_reaches_error_cfg segs cfg _ Hun).
 Qed.
 
 (* -------------------------------------------------------------------------
-   Halting (Lib.Halts over the filtered relation)
+   Halting, over the filtered relation
    ------------------------------------------------------------------------- *)
 
 Lemma sstep_cfg_exit_event_not_killed : forall c code fs c',
   sstep_cfg segs cfg c [ExitEv code fs] (SNext c') ->
   m_halted (cfg_model c') = Some code ->
   m_killed (cfg_model c') = None.
-Proof.
+Proof using cfg segs. ltac2:(PinC.pin_clear [@cfg; @segs]).
   intros c code fs c' Hss Hh.
   destruct (sstep_next_halts_by_exit segs c [ExitEv code fs] c' (sstep_cfg_sub segs cfg _ _ _ Hss))
     as [Hnone | [(evs0 & code' & Hevs & Hh' & Hk) | (evs0 & sig & Hevs & Hk)]].
@@ -302,7 +318,8 @@ Theorem tree_at_must_exit_cfg : node_sound_cfg -> forall (S : list word) {R} (t 
   (forall n mo1 code mo2, nexit n mo1 code mo2 -> In code S) ->
   TreeAt t Q ms mo ->
   must_exit_in_at_cfg cfg segs S (mkCfg ms mo).
-Proof.
+Proof using cfg node segs at_node nstep nexit minv nsafe. ltac2:(PinC.pin_clear [@cfg; @node; @segs; @at_node; @nstep;
+  @nexit; @minv; @nsafe; @TreeAt]).
   intros NS S R t. induction t as [r | n k IH]; intros Q ms mo HS HT.
   - destruct HT as (_ & Hl & _). destruct (leaves_unreachable_m_ret node nstep r mo Hl).
   - pose proof HT as HT0. destruct HT as (Ht & Hl & Hh & Hinv & Hsf).
@@ -363,7 +380,8 @@ Theorem impl_run_must_exit2_cfg : node_sound_cfg ->
   tsafe nstep nsafe t mo ->
   (forall n mo1 code mo2, nexit n mo1 code mo2 -> In code S) ->
   must_exit_in_at_cfg cfg segs S (mkCfg ms mo).
-Proof.
+Proof using cfg node segs at_node nstep nexit minv nsafe. ltac2:(PinC.pin_clear [@cfg; @node; @segs; @at_node; @nstep;
+  @nexit; @minv; @nsafe]).
   intros NS S R t Q ms mo Ht Hl Hh Hinv Hsf HS.
   apply (tree_at_must_exit_cfg NS S t Q ms mo HS).
   split; [exact Ht | split; [exact Hl | split; [exact Hh | split; [exact Hinv | exact Hsf]]]].

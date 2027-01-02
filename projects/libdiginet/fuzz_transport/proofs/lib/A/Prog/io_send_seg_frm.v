@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* io_send_seg_frm: what the parse of the frame gives the image-A walk of io_send (lib/A/Prog/io_send_cg.v).
 
    The inlined spec_read_frame (0x82dc8 - 0x83294) fills io_send's struct spec_frame f from the frame bytes, and
@@ -19,7 +22,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require DgnSpec DgnLib.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require Import io_send_segs.
 Import ListNotations.
 Open Scope Z_scope.
-Module DLib := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnLib.
+Module DLib := OSSVerify.Common.Spec.DgnLib.
 
 (* The parse succeeded: check_sent_frame_m's first test (:405) is false. *)
 Lemma ios_sf_code : forall B frame B',

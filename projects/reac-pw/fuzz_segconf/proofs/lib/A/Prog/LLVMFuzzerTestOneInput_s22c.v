@@ -43,8 +43,8 @@
    of the inlined m_split, 0x85974 <- 0x859a8, and its exit 0x859fc .. 0x85a14; the statement s22_p3_stmt of
    LLVMFuzzerTestOneInput_s22k.v (S22_JOIN i -> S22_VP i -> S22_VD i).
 
-   proves function LLVMFuzzerTestOneInput (reuse search: origin/main origin/ossv/recipes
-   origin/ossv/candidates origin/release/pau-projects-recipes / the stream's proof index
+   proves function LLVMFuzzerTestOneInput (reuse search: origin/main
+   working branches / the stream's proof index
    LLVMFuzzerTestOneInput + four-ref git grep; checker (fresh, read-only): CONFIRM; none: written new)
 
    THE FORM: plugin-hostd/fuzz_command's lib/A/Prog/LLVMFuzzerTestOneInput_s43.v (

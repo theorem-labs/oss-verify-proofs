@@ -1,0 +1,547 @@
+(* SPDX-License-Identifier: MIT *)
+
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac ImageA RzCPS Arr.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.P Require Import Z_kit Z_dview Z_drep Z_slow_kit Z_slow_frame Zg_slow_frame.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.P Require Import Z_defl_model Z_defl_path Zg_defl_path.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk Deflate SendModel FillWinModel
+  FlushBlockModel DeflateSafe RefDeflSafeW RefDeflFast1 RefDeflFastM RefDeflFast6 RefDeflSlow6 RefDeflSafeS.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require RefDeflSafeL0 DeflateTaintStored.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.A Require Import Layout Shadow RT_iface D_defs Zlib_iface ZG_dview ZG_drep ZA_kit ZA_env Z_dimgA Z_trees_iface Z_defl_iface.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.A Require Import Z_slowA_ledger Zg_defl_ifaceA Zg_defl_iface2A Zg_slowA_ledger Zg_deflA.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.GzWA Require Import WA_GzHdr.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.GzDAA Require Import DAA_Model DAA_HfModel DAA_RlModel DAA_BdAlign DAA_Run4 DAA_Stmt4 DAA_Top4.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Fcsr0.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+
+Definition slow_walk (x : deflate_state) : bool :=
+  negb (ds_level x =? 0) && negb (ds_strategy x =? Z_HUFFMAN_ONLY) && negb (ds_strategy x =? Z_RLE) && negb (ds_level x <=? 3).
+
+Definition q2 (flush : Z) (d x' : deflate_state) : Prop :=
+  ds_sym_next x' = 0 /\ ds_lookahead x' = 0 /\ cs_avail_in (ds_strm x') = 0
+  /\ (slow_walk d = true -> ds_match_available x' = 0) /\ (flush = Z_FINISH -> ds_status x' = FINISH_STATE).
+
+Lemma slow_walk_spec : forall x, slow_walk x = true ->
+  ds_level x <> 0 /\ ds_strategy x <> Z_HUFFMAN_ONLY /\ ds_strategy x <> Z_RLE /\ 3 < ds_level x.
+Proof.
+  intros x W. unfold slow_walk in W. rewrite !Bool.andb_true_iff, !Bool.negb_true_iff, !Z.eqb_neq, Z.leb_gt in W. tauto.
+Qed.
+
+(** ** fields: symbols with LMA (lookahead, held literal, input), and level / strategy *)
+Definition QF (x : deflate_state) : Z * (Z * Z * Z) := (ds_sym_next x, LMA x).
+Definition LSF (x : deflate_state) : Z * Z := (ds_level x, ds_strategy x).
+
+Lemma q2_mk : forall flush d0 x y, QF y = QF x -> ds_sym_next x = 0 -> ds_lookahead x = 0 -> cs_avail_in (ds_strm x) = 0 ->
+  (slow_walk d0 = true -> ds_match_available x = 0) -> (flush = Z_FINISH -> ds_status y = FINISH_STATE) -> q2 flush d0 y.
+Proof.
+  intros flush d0 x y E S L A M ST. unfold QF, LMA in E. injection E as E0 E1 E2 E3.
+  split; [rewrite E0; exact S|]. split; [rewrite E1; exact L|]. split; [rewrite E3; exact A|].
+  split; [intros W; rewrite E2; exact (M W)| exact ST].
+Qed.
+
+Lemma QF_flush_pending : forall s, QF (flush_pending s) = QF s.
+Proof. intros s. unfold QF. rewrite LMA_flush_pending. destruct (SNMA_flush_pending s) as [E _]. rewrite E. reflexivity. Qed.
+
+Lemma SF_LSF : forall s s', RefDeflSafeL0.SF s' = RefDeflSafeL0.SF s -> LSF s' = LSF s /\ ds_status s' = ds_status s.
+Proof. intros s s' E. unfold RefDeflSafeL0.SF in E. unfold LSF. split; [f_equal|]; congruence. Qed.
+
+Lemma LSF_flush_pending : forall s, LSF (flush_pending s) = LSF s /\ ds_status (flush_pending s) = ds_status s.
+Proof. intros s. apply SF_LSF. exact (DeflateTaintStored.SF_flush_pending s). Qed.
+
+Lemma QF_GS : forall X Y, GS Y = GS X -> ds_strm Y = ds_strm X -> QF Y = QF X.
+Proof. intros X Y E S. unfold GS in E. injection E as E1 E2 E3. unfold QF, LMA. rewrite E1, E2, E3, S. reflexivity. Qed.
+
+Lemma QF_clear_hash : forall s, QF (clear_hash s) = QF s.
+Proof. reflexivity. Qed.
+Lemma QF_bd_reset : forall s, QF (set_insert (set_block_start (set_strstart s 0) 0) 0) = QF s.
+Proof. reflexivity. Qed.
+
+(* deflate_blocks' block_done arm ([DeflateSafe.bdone_st]) keeps the fields *)
+Lemma QF_bdone : forall X flush, QF (bdone_st X flush) = QF X.
+Proof.
+  intros X flush. unfold bdone_st.
+  assert (TA : forall s, QF (tr_align s) = QF s).
+  { intros s. apply QF_GS; [| apply ta_strm].
+    unfold tr_align, send_code. rewrite (k_bi_flush _ _ _ keeps_GS eq_refl), !(k_send_bits _ _ _ keeps_GS eq_refl). reflexivity. }
+  assert (TS : forall s, QF (tr_stored_block s None 0 0) = QF s).
+  { intros s. apply QF_GS; [exact (k_tr_stored_block GS true false keeps_GS eq_refl s None 0 0)|].
+    exact (k_tr_stored_block ds_strm true true keeps_strm eq_refl s None 0 0). }
+  destruct (flush =? Z_PARTIAL_FLUSH); [apply TA|].
+  destruct (negb (flush =? Z_BLOCK)); [| reflexivity].
+  cbv zeta. destruct (flush =? Z_FULL_FLUSH); [| apply TS].
+  destruct (ds_lookahead (clear_hash (tr_stored_block X None 0 0)) =? 0).
+  - rewrite QF_bd_reset, QF_clear_hash. apply TS.
+  - rewrite QF_clear_hash. apply TS.
+Qed.
+
+Lemma QF_set_wrap : forall s v, QF (set_wrap s v) = QF s. Proof. reflexivity. Qed.
+Lemma QF_set_last_flush : forall s v, QF (set_last_flush s v) = QF s. Proof. reflexivity. Qed.
+Lemma ST_set_wrap : forall s v, ds_status (set_wrap s v) = ds_status s. Proof. reflexivity. Qed.
+
+(* the trailer keeps the fields and the status *)
+Lemma QF_trailer : forall s, QF (fst (deflate_trailer s)) = QF s /\ ds_status (fst (deflate_trailer s)) = ds_status s.
+Proof.
+  intros s.
+  assert (K : forall T, QF T = QF s -> ds_status T = ds_status s ->
+            QF (if 0 <? ds_wrap (flush_pending T) then set_wrap (flush_pending T) (- ds_wrap (flush_pending T)) else flush_pending T) = QF s
+            /\ ds_status (if 0 <? ds_wrap (flush_pending T) then set_wrap (flush_pending T) (- ds_wrap (flush_pending T)) else flush_pending T)
+               = ds_status s).
+  { intros T E1 E2. destruct (LSF_flush_pending T) as [_ E4]. pose proof (QF_flush_pending T) as E3.
+    destruct (0 <? ds_wrap (flush_pending T)); rewrite ?QF_set_wrap, ?ST_set_wrap; rewrite E3, E4; split; assumption. }
+  unfold deflate_trailer. cbv zeta. cbn [fst]. destruct (ds_wrap s =? 2); apply K; reflexivity.
+Qed.
+
+Lemma LSF_zhdr : forall X, LSF (zhdr_st X) = LSF X.
+Proof.
+  intros X. unfold zhdr_st. cbv zeta.
+  repeat match goal with |- context [if ?c then _ else _] => destruct c end; reflexivity.
+Qed.
+
+Lemma LSF_gzhdr : forall X, LSF (gzhdr_st X) = LSF X.
+Proof. reflexivity. Qed.
+
+(** ** the tail block *)
+Lemma tail_q2 : forall t flush, tail_forced t flush = 1 ->
+  QF (fst (deflate_tail t flush)) = (0, LMA t)
+  /\ (flush = Z_FINISH -> snd (deflate_tail t flush) = finish_started \/ snd (deflate_tail t flush) = finish_done)
+  /\ (flush <> Z_FINISH -> snd (deflate_tail t flush) = need_more \/ snd (deflate_tail t flush) = block_done).
+Proof.
+  intros t flush TF. destruct (Z.eq_dec flush Z_FINISH) as [HF|HF].
+  - subst flush. rewrite hf_tail_finish_eq. cbn [fst snd].
+    split; [unfold QF; rewrite SN_flush_block_only, LMA_fbo; reflexivity|].
+    split; [intros _; destruct (cs_avail_out _ =? 0); [left| right]; reflexivity| intros C; exfalso; apply C; reflexivity].
+  - assert (SN : ds_sym_next t <> 0).
+    { intros E. unfold tail_forced in TF. rewrite E in TF.
+      replace (flush =? Z_FINISH) with false in TF by (symmetry; apply Z.eqb_neq; exact HF). discriminate TF. }
+    rewrite (deflate_tail_nf_eq t flush HF). replace (ds_sym_next t =? 0) with false by (symmetry; apply Z.eqb_neq; exact SN).
+    cbn [negb fst snd].
+    split; [unfold QF; rewrite SN_flush_block_only, LMA_fbo; reflexivity|].
+    split; [intros C; contradiction| intros _; destruct (cs_avail_out _ =? 0); [left| right]; reflexivity].
+Qed.
+
+(** a strategy's result after its tail block *)
+Definition sq2 (flush : Z) (r : deflate_state * block_state) : Prop :=
+  ds_sym_next (fst r) = 0 /\ ds_lookahead (fst r) = 0 /\ cs_avail_in (ds_strm (fst r)) = 0
+  /\ (flush = Z_FINISH -> snd r = finish_started \/ snd r = finish_done)
+  /\ (flush <> Z_FINISH -> snd r = need_more \/ snd r = block_done).
+
+Lemma sq2_tail : forall t flush, tail_forced t flush = 1 -> ds_lookahead t = 0 -> cs_avail_in (ds_strm t) = 0 ->
+  sq2 flush (deflate_tail t flush) /\ ds_match_available (fst (deflate_tail t flush)) = ds_match_available t.
+Proof.
+  intros t flush TF LA AI. destruct (tail_q2 t flush TF) as (E & F1 & F2). unfold QF, LMA in E. injection E as E0 E1 E2 E3.
+  split; [split; [exact E0| split; [rewrite E1; exact LA| split; [rewrite E3; exact AI| split; assumption]]]| exact E2].
+Qed.
+
+(** ** the loops end at a break only where fill_window left lookahead 0 and read all the input *)
+Lemma bflush_nobreak : forall s b, snd (st_bflush s b) <> LBreak.
+Proof. intros s b. unfold st_bflush. destruct b; [destruct (flush_block s 0) as [s' [bs|]]|]; cbn [snd]; discriminate. Qed.
+
+Lemma srest_nobreak : forall s1, snd (st_srest s1) <> LBreak.
+Proof.
+  intros s1. unfold st_srest, st_decide.
+  destruct (dist_cond _); [apply bflush_nobreak|].
+  destruct (negb _).
+  - rewrite st_slit_eq. cbv zeta. cbn [snd]. destruct (cs_avail_out _ =? 0); discriminate.
+  - rewrite st_avail_eq. cbn [snd]. discriminate.
+Qed.
+
+Lemma sloop_break : forall f s flush, sloop_ok 32768 32768 f s flush -> snd (deflate_slow_loop f s flush) = None ->
+  ds_lookahead (fst (deflate_slow_loop f s flush)) = 0 /\ cs_avail_in (ds_strm (fst (deflate_slow_loop f s flush))) = 0.
+Proof.
+  induction f as [|f IH]; intros s flush LOK SN; [destruct LOK|].
+  rewrite sloop_ok_S in LOK. destruct LOK as [TOK LOK]. rewrite sloop_step' in SN |- *.
+  revert SN LOK. destruct (snd (st_sbody s flush)) as [| |bs] eqn:EO; intros SN LOK.
+  - exact (IH _ flush LOK SN).
+  - cbn [fst]. destruct TOK as (_ & FW & _). unfold st_sbody in EO |- *.
+    revert EO. destruct (snd (st_fill s flush)) as [o|] eqn:EF; intros EO.
+    + cbn [fst snd] in EO |- *. subst o. exact (AI_fill_break s flush FW EF).
+    + exfalso. exact (srest_nobreak _ EO).
+  - discriminate SN.
+Qed.
+
+Lemma floop_break : forall f s flush, loop_ok 32768 32768 f s flush -> snd (deflate_fast_loop f s flush) = None ->
+  ds_lookahead (fst (deflate_fast_loop f s flush)) = 0 /\ cs_avail_in (ds_strm (fst (deflate_fast_loop f s flush))) = 0.
+Proof.
+  induction f as [|f IH]; intros s flush LOK SN; [destruct LOK|].
+  rewrite loop_ok_S in LOK. destruct LOK as [TOK LOK]. rewrite loop_step in SN |- *.
+  revert SN LOK. destruct (snd (st_body s flush)) as [| |bs] eqn:EO; intros SN LOK.
+  - exact (IH _ flush LOK SN).
+  - cbn [fst]. destruct TOK as (_ & FW & _). rewrite st_body_eq2 in EO |- *.
+    revert EO. destruct (snd (st_fill s flush)) as [o|] eqn:EF; intros EO.
+    + cbn [fst snd] in EO |- *. subst o. exact (AI_fill_break s flush FW EF).
+    + exfalso. unfold st_rest in EO. exact (bflush_nobreak _ _ EO).
+  - discriminate SN.
+Qed.
+
+Lemma hu_fill_break : forall X fl, (ds_lookahead X = 0 -> fw_wf 32768 32768 X) ->
+  snd (hu_fill X fl) = Some LBreak -> ds_lookahead (fst (hu_fill X fl)) = 0 /\ cs_avail_in (ds_strm (fst (hu_fill X fl))) = 0.
+Proof.
+  intros X fl FW. unfold hu_fill. destruct (Z.eqb_spec (ds_lookahead X) 0) as [Hl|Hl]; cbn [fst snd]; [| intros C; discriminate C].
+  pose proof (fill_window_facts 32768 32768 X (FW Hl) ltac:(rewrite Hl; unfold MIN_LOOKAHEAD, MAX_MATCH, MIN_MATCH; lia)) as F.
+  cbv zeta in F |- *. destruct F as (_ & _ & _ & _ & _ & DR).
+  destruct (Z.eqb_spec (ds_lookahead (fill_window X)) 0) as [E|E]; cbn [fst snd]; [| intros C; discriminate C].
+  destruct (fl =? Z_NO_FLUSH); cbn [fst snd]; [intros C; discriminate C|].
+  intros _. split; [exact E| apply DR; rewrite E; unfold MIN_LOOKAHEAD, MAX_MATCH, MIN_MATCH; lia].
+Qed.
+
+Lemma rl_fill_break : forall X fl, (ds_lookahead X <= MAX_MATCH -> fw_wf 32768 32768 X) ->
+  snd (rl_fill X fl) = Some LBreak -> ds_lookahead (fst (rl_fill X fl)) = 0 /\ cs_avail_in (ds_strm (fst (rl_fill X fl))) = 0.
+Proof.
+  intros X fl FW. unfold rl_fill. destruct (Z.leb_spec (ds_lookahead X) MAX_MATCH) as [Hl|Hl]; cbn [fst snd]; [| intros C; discriminate C].
+  pose proof (fill_window_facts 32768 32768 X (FW Hl) ltac:(unfold MIN_LOOKAHEAD, MAX_MATCH, MIN_MATCH in *; lia)) as F.
+  cbv zeta in F |- *. destruct F as (_ & _ & _ & _ & _ & DR).
+  destruct (_ && _); cbn [fst snd]; [intros C; discriminate C|].
+  destruct (Z.eqb_spec (ds_lookahead (fill_window X)) 0) as [E|E]; cbn [fst snd]; [| intros C; discriminate C].
+  intros _. split; [exact E| apply DR; rewrite E; unfold MIN_LOOKAHEAD, MAX_MATCH, MIN_MATCH; lia].
+Qed.
+
+Lemma hloop_break : forall f s flush, huff_loop_ok 32768 32768 f s flush -> snd (deflate_huff_loop f s flush) = None ->
+  ds_lookahead (fst (deflate_huff_loop f s flush)) = 0 /\ cs_avail_in (ds_strm (fst (deflate_huff_loop f s flush))) = 0.
+Proof.
+  induction f as [|f IH]; intros s flush LOK SN; [destruct LOK|].
+  rewrite huff_loop_ok_S in LOK. destruct LOK as [TOK LOK]. rewrite hf_loop_step in SN |- *.
+  revert SN LOK. destruct (snd (deflate_huff_body s flush)) as [| |bs] eqn:EO; intros SN LOK.
+  - exact (IH _ flush LOK SN).
+  - cbn [fst]. destruct TOK as (_ & FW & _). rewrite huff_body_eq in EO |- *.
+    revert EO. destruct (snd (hu_fill s flush)) as [o|] eqn:EF; intros EO.
+    + cbn [fst snd] in EO |- *. subst o. exact (hu_fill_break s flush FW EF).
+    + exfalso. exact (bflush_nobreak _ _ EO).
+  - discriminate SN.
+Qed.
+
+Lemma rloop_break : forall f s flush, rle_loop_ok 32768 32768 f s flush -> snd (deflate_rle_loop f s flush) = None ->
+  ds_lookahead (fst (deflate_rle_loop f s flush)) = 0 /\ cs_avail_in (ds_strm (fst (deflate_rle_loop f s flush))) = 0.
+Proof.
+  induction f as [|f IH]; intros s flush LOK SN; [destruct LOK|].
+  rewrite rle_loop_ok_S in LOK. destruct LOK as [TOK LOK]. rewrite rl_loop_step in SN |- *.
+  revert SN LOK. destruct (snd (deflate_rle_body s flush)) as [| |bs] eqn:EO; intros SN LOK.
+  - exact (IH _ flush LOK SN).
+  - cbn [fst]. destruct TOK as (_ & FW & _). rewrite rle_body_eq in EO |- *.
+    revert EO. destruct (snd (rl_fill s flush)) as [o|] eqn:EF; intros EO.
+    + cbn [fst snd] in EO |- *. subst o. exact (rl_fill_break s flush FW EF).
+    + exfalso. exact (bflush_nobreak _ _ EO).
+  - discriminate SN.
+Qed.
+
+(** ** the strategies, when forced *)
+Lemma slow_q2 : forall X flush, slow_safe X flush -> ds_w_size X = 32768 -> ds_hash_size X = 32768 -> slow_forced X flush = 1 ->
+  sq2 flush (deflate_slow X flush) /\ ds_match_available (fst (deflate_slow X flush)) = 0.
+Proof.
+  intros X flush (_ & LOK & _) WS HS SF. rewrite WS, HS in LOK.
+  unfold slow_forced, loop_forced in SF. rewrite deflate_slow_eq. revert SF.
+  destruct (deflate_slow_loop (lz_fuel X) X flush) as [s1 [bs|]] eqn:EL; intros SF; [cbn [snd] in SF; discriminate SF|].
+  assert (BR : snd (deflate_slow_loop (lz_fuel X) X flush) = None) by (rewrite EL; reflexivity).
+  destruct (sloop_break (lz_fuel X) X flush LOK BR) as [LA AI]. rewrite EL in LA, AI. cbn [fst] in LA, AI.
+  cbn [fst snd] in SF |- *. unfold slow_pre in SF.
+  assert (F2 : ds_lookahead (if negb (ds_match_available s1 =? 0) then break1_st s1 else s1) = 0
+               /\ cs_avail_in (ds_strm (if negb (ds_match_available s1 =? 0) then break1_st s1 else s1)) = 0
+               /\ ds_match_available (if negb (ds_match_available s1 =? 0) then break1_st s1 else s1) = 0).
+  { destruct (Z.eqb_spec (ds_match_available s1) 0) as [M|M]; cbn [negb].
+    - split; [exact LA| split; [exact AI| exact M]].
+    - destruct (F_break1 s1) as (E1 & E2 & E3). rewrite E1, E2, E3. split; [exact LA| split; [exact AI| reflexivity]]. }
+  revert SF F2. generalize (if negb (ds_match_available s1 =? 0) then break1_st s1 else s1). intros s2 SF (L2 & A2 & M2).
+  destruct (sq2_tail (tail_st s2) flush SF L2 A2) as [Q M]. split; [exact Q| rewrite M; exact M2].
+Qed.
+
+Lemma fast_q2 : forall X flush, fast_safe X flush -> ds_w_size X = 32768 -> ds_hash_size X = 32768 -> fast_forced X flush = 1 ->
+  sq2 flush (deflate_fast X flush).
+Proof.
+  intros X flush (_ & LOK & _) WS HS SF. rewrite WS, HS in LOK.
+  unfold fast_forced, loop_forced in SF. rewrite deflate_fast_eq. revert SF.
+  destruct (deflate_fast_loop (lz_fuel X) X flush) as [s1 [bs|]] eqn:EL; intros SF; [cbn [snd] in SF; discriminate SF|].
+  assert (BR : snd (deflate_fast_loop (lz_fuel X) X flush) = None) by (rewrite EL; reflexivity).
+  destruct (floop_break (lz_fuel X) X flush LOK BR) as [LA AI]. rewrite EL in LA, AI. cbn [fst] in LA, AI.
+  cbn [fst snd] in SF |- *.
+  exact (proj1 (sq2_tail (tail_st s1) flush SF LA AI)).
+Qed.
+
+Lemma huff_q2 : forall X flush, huff_safe X flush -> ds_w_size X = 32768 -> ds_hash_size X = 32768 -> huff_forced X flush = 1 ->
+  sq2 flush (deflate_huff X flush).
+Proof.
+  intros X flush SAFE WS HS SF. destruct (huff_safe_open X flush SAFE WS HS) as (_ & LOK & _).
+  unfold huff_forced, loop_forced in SF. rewrite deflate_huff_res. unfold huff_res. revert SF.
+  destruct (deflate_huff_loop (lz_fuel X) X flush) as [s1 [bs|]] eqn:EL; intros SF; [cbn [snd] in SF; discriminate SF|].
+  assert (BR : snd (deflate_huff_loop (lz_fuel X) X flush) = None) by (rewrite EL; reflexivity).
+  destruct (hloop_break (lz_fuel X) X flush LOK BR) as [LA AI]. rewrite EL in LA, AI. cbn [fst] in LA, AI.
+  cbn [fst snd] in SF |- *. unfold huff_tailres.
+  exact (proj1 (sq2_tail (set_insert s1 0) flush SF LA AI)).
+Qed.
+
+Lemma rle_q2 : forall X flush, rle_safe X flush -> ds_w_size X = 32768 -> ds_hash_size X = 32768 -> rle_forced X flush = 1 ->
+  sq2 flush (deflate_rle X flush).
+Proof.
+  intros X flush SAFE WS HS SF. destruct (rle_safe_open X flush SAFE WS HS) as (_ & LOK & _).
+  unfold rle_forced, loop_forced in SF. rewrite deflate_rle_res. unfold rle_res. revert SF.
+  destruct (deflate_rle_loop (lz_fuel X) X flush) as [s1 [bs|]] eqn:EL; intros SF; [cbn [snd] in SF; discriminate SF|].
+  assert (BR : snd (deflate_rle_loop (lz_fuel X) X flush) = None) by (rewrite EL; reflexivity).
+  destruct (rloop_break (lz_fuel X) X flush LOK BR) as [LA AI]. rewrite EL in LA, AI. cbn [fst] in LA, AI.
+  cbn [fst snd] in SF |- *. unfold huff_tailres.
+  exact (proj1 (sq2_tail (set_insert s1 0) flush SF LA AI)).
+Qed.
+
+(** the strategies' safety at deflate_blocks' compress branch, as [DAA_Run4.blocks_pathgA4] gives it *)
+Definition strat_ok (X : deflate_state) (flush : Z) : Prop :=
+  ds_w_size X = 32768 /\ ds_hash_size X = 32768
+  /\ (1 <= ds_level X -> ds_strategy X = Z_HUFFMAN_ONLY -> huff_safe X flush)
+  /\ (1 <= ds_level X -> ds_strategy X = Z_RLE -> rle_safe X flush)
+  /\ (1 <= ds_level X <= 3 -> ds_strategy X <> Z_HUFFMAN_ONLY -> ds_strategy X <> Z_RLE -> fast_safe X flush)
+  /\ (4 <= ds_level X -> ds_strategy X <> Z_HUFFMAN_ONLY -> ds_strategy X <> Z_RLE -> slow_safe X flush)
+  /\ 0 <= ds_level X <= 9.
+
+Lemma bp_strat_ok : forall inp flush R finp X, blocks_pathgA4 inp flush R finp X -> blk_cond X flush = true -> strat_ok X flush.
+Proof.
+  intros inp flush R finp X (_ & _ & _ & _ & PT & _) HC.
+  destruct (PT HC) as (LV & SG & TIE & WS & HS & LBS & RAO & SE & SAFEH & SAFER & SAFEF & SAFES & _).
+  unfold strat_ok. exact (conj WS (conj HS (conj SAFEH (conj SAFER (conj SAFEF (conj SAFES LV)))))).
+Qed.
+
+Lemma strat_q2 : forall X flush, strat_ok X flush -> strat_forced X flush = 1 ->
+  sq2 flush (run_compress_func X flush) /\ (slow_walk X = true -> ds_match_available (fst (run_compress_func X flush)) = 0).
+Proof.
+  intros X flush (WS & HS & SH & SR & SFa & SS & LV). unfold strat_forced.
+  destruct (Z.eqb_spec (ds_level X) 0) as [L0|L0]; [intros SF; discriminate SF|].
+  destruct (Z.eqb_spec (ds_strategy X) Z_HUFFMAN_ONLY) as [S2|S2].
+  { intros SF. rewrite (rcf_huff X flush L0 S2). split; [exact (huff_q2 X flush (SH ltac:(lia) S2) WS HS SF)|].
+    intros W. destruct (slow_walk_spec X W) as (_ & C & _). contradiction. }
+  destruct (Z.eqb_spec (ds_strategy X) Z_RLE) as [S3|S3].
+  { intros SF. rewrite (rcf_rle X flush L0 S3). split; [exact (rle_q2 X flush (SR ltac:(lia) S3) WS HS SF)|].
+    intros W. destruct (slow_walk_spec X W) as (_ & _ & C & _). contradiction. }
+  destruct (Z.leb_spec (ds_level X) 3) as [L3|L3].
+  { intros SF. rewrite (rcf_fast X flush ltac:(lia) S2 S3). split; [exact (fast_q2 X flush (SFa ltac:(lia) S2 S3) WS HS SF)|].
+    intros W. destruct (slow_walk_spec X W) as (_ & _ & _ & C). lia. }
+  intros SF. rewrite (rcf_slow X flush ltac:(lia) S2 S3). destruct (slow_q2 X flush (SS ltac:(lia) S2 S3) WS HS SF) as [Q M].
+  split; [exact Q| intros _; exact M].
+Qed.
+
+(** ** deflate_blocks and the finish *)
+Lemma deflate_blocks_eq : forall s flush, deflate_blocks s flush =
+  if blk_cond s flush then
+    let '(s1, bs) := run_compress_func s flush in
+    let s2 := if block_state_eqb bs finish_started || block_state_eqb bs finish_done then set_status s1 FINISH_STATE else s1 in
+    if block_state_eqb bs need_more || block_state_eqb bs finish_started then
+      ((if cs_avail_out (ds_strm s2) =? 0 then set_last_flush s2 (-1) else s2), Some Z_OK)
+    else if block_state_eqb bs block_done then
+      let s3 := flush_pending (bdone_st s2 flush) in
+      if cs_avail_out (ds_strm s3) =? 0 then (set_last_flush s3 (-1), Some Z_OK) else (s3, None)
+    else (s2, None)
+  else (s, None).
+Proof. reflexivity. Qed.
+
+Lemma blocks_q2 : forall X d0 flush, LSF X = LSF d0 -> blk_cond X flush = true -> strat_ok X flush -> strat_forced X flush = 1 ->
+  q2 flush d0 (fst (dc_blocks X flush)).
+Proof.
+  intros X d0 flush LSX HC SOK SF.
+  assert (EW : slow_walk X = slow_walk d0) by (unfold LSF in LSX; injection LSX as E1 E2; unfold slow_walk; rewrite E1, E2; reflexivity).
+  unfold dc_blocks. rewrite deflate_blocks_eq, HC.
+  generalize (strat_q2 X flush SOK SF). destruct (run_compress_func X flush) as [X1 bs].
+  intros ((S1 & L1 & A1 & F1 & F2) & M1). cbn [fst snd] in S1, L1, A1, F1, F2, M1.
+  assert (SW : slow_walk d0 = true -> ds_match_available X1 = 0) by (rewrite <- EW; exact M1).
+  destruct bs; cbn [block_state_eqb orb fst].
+  - (* need_more *)
+    assert (NF : flush <> Z_FINISH) by (intros E; destruct (F1 E) as [C|C]; discriminate C).
+    destruct (cs_avail_out (ds_strm X1) =? 0); cbn [fst];
+      (apply (q2_mk flush d0 X1); [reflexivity| exact S1| exact L1| exact A1| exact SW| intros E; contradiction]).
+  - (* block_done *)
+    assert (NF : flush <> Z_FINISH) by (intros E; destruct (F1 E) as [C|C]; discriminate C).
+    assert (EQ : QF (flush_pending (bdone_st X1 flush)) = QF X1) by (rewrite QF_flush_pending; apply QF_bdone).
+    destruct (cs_avail_out (ds_strm (flush_pending (bdone_st X1 flush))) =? 0); cbn [fst].
+    + apply (q2_mk flush d0 X1); [rewrite QF_set_last_flush; exact EQ| exact S1| exact L1| exact A1| exact SW| intros E; contradiction].
+    + unfold dc_fin. replace (negb (flush =? Z_FINISH)) with true by (symmetry; apply Bool.negb_true_iff, Z.eqb_neq; exact NF).
+      cbn [fst]. apply (q2_mk flush d0 X1); [exact EQ| exact S1| exact L1| exact A1| exact SW| intros E; contradiction].
+  - (* finish_started *)
+    destruct (cs_avail_out (ds_strm (set_status X1 FINISH_STATE)) =? 0); cbn [fst];
+      (apply (q2_mk flush d0 X1); [reflexivity| exact S1| exact L1| exact A1| exact SW| intros _; reflexivity]).
+  - (* finish_done: only at Z_FINISH; the trailer keeps everything *)
+    assert (HF : flush = Z_FINISH) by (destruct (Z.eq_dec flush Z_FINISH) as [E|E]; [exact E| destruct (F2 E) as [C|C]; discriminate C]).
+    unfold dc_fin. rewrite HF. replace (negb (Z_FINISH =? Z_FINISH)) with false by reflexivity.
+    destruct (ds_wrap (set_status X1 FINISH_STATE) <=? 0); cbn [fst].
+    + apply (q2_mk Z_FINISH d0 X1); [reflexivity| exact S1| exact L1| exact A1| exact SW| intros _; reflexivity].
+    + destruct (QF_trailer (set_status X1 FINISH_STATE)) as [EQ ST].
+      apply (q2_mk Z_FINISH d0 X1); [rewrite EQ; reflexivity| exact S1| exact L1| exact A1| exact SW| intros _; rewrite ST; reflexivity].
+Qed.
+
+Lemma blocks_from_bp : forall inp flush R X d0, blocks_pathgA4 inp flush R (fin_pathA3 flush R) X -> fc_blocks X flush = 1 ->
+  LSF X = LSF d0 -> q2 flush d0 (fst (dc_blocks X flush)).
+Proof.
+  intros inp flush R X d0 BP FC LSX. unfold fc_blocks in FC. destruct (blk_cond X flush) eqn:HC; [| discriminate FC].
+  exact (blocks_q2 X d0 flush LSX HC (bp_strat_ok inp flush R _ X BP HC) FC).
+Qed.
+
+(** ** deflate_core's text to deflate_blocks (P.Z_defl_path), beside Zg_deflA's forced-flag lemmas *)
+Lemma dcb_113 : forall X flush, ds_status X = 113 -> dc_body X flush = dc_blocks X flush.
+Proof.
+  intros X flush ST.
+  assert (E1 : (ds_status X =? FINISH_STATE) = false) by (rewrite ST; reflexivity).
+  assert (E2 : (ds_status X =? INIT_STATE) = false) by (rewrite ST; reflexivity).
+  assert (E3 : (ds_status X =? GZIP_STATE) = false) by (rewrite ST; reflexivity).
+  unfold dc_body. rewrite E1, E2. cbn [andb]. unfold dc_hdr. rewrite E2. cbv beta iota. unfold dc_gz. rewrite E3. reflexivity.
+Qed.
+
+Lemma dcb_666 : forall X flush, ds_status X = 666 -> cs_avail_in (ds_strm X) = 0 -> dc_body X flush = dc_blocks X flush.
+Proof.
+  intros X flush ST A0.
+  assert (E1 : (ds_status X =? FINISH_STATE) = true) by (rewrite ST; reflexivity).
+  assert (E0 : (cs_avail_in (ds_strm X) =? 0) = true) by (rewrite A0; reflexivity).
+  assert (E2 : (ds_status X =? INIT_STATE) = false) by (rewrite ST; reflexivity).
+  assert (E3 : (ds_status X =? GZIP_STATE) = false) by (rewrite ST; reflexivity).
+  unfold dc_body. rewrite E1, E0, E2. cbn [andb negb]. unfold dc_hdr. rewrite E2. cbv beta iota. unfold dc_gz. rewrite E3. reflexivity.
+Qed.
+
+Lemma dcb_42 : forall X flush, ds_status X = 42 -> ds_wrap X = 1 -> ds_pending (flush_pending (zhdr_st X)) = 0 ->
+  ds_status (flush_pending (zhdr_st X)) = 113 -> dc_body X flush = dc_blocks (flush_pending (zhdr_st X)) flush.
+Proof.
+  intros X flush ST W1 P0 S5.
+  assert (E1 : (ds_status X =? FINISH_STATE) = false) by (rewrite ST; reflexivity).
+  assert (E2 : (ds_status X =? INIT_STATE) = true) by (rewrite ST; reflexivity).
+  assert (E3 : (ds_wrap X =? 0) = false) by (rewrite W1; reflexivity).
+  assert (E4 : (ds_pending (flush_pending (zhdr_st X)) =? 0) = true) by (rewrite P0; reflexivity).
+  assert (E5 : (ds_status (flush_pending (zhdr_st X)) =? GZIP_STATE) = false) by (rewrite S5; reflexivity).
+  unfold dc_body. rewrite E1, E2, E3. cbn [andb]. unfold dc_hdr. rewrite E2. cbv beta iota.
+  rewrite dzh_eq. cbv zeta. rewrite E4. cbn [negb]. cbv beta iota. unfold dc_gz. rewrite E5. reflexivity.
+Qed.
+
+Lemma dcb_57 : forall X flush, ds_status X = 57 -> ds_pending (flush_pending (gzhdr_st X)) = 0 ->
+  dc_body X flush = dc_blocks (flush_pending (gzhdr_st X)) flush.
+Proof.
+  intros X flush ST P0.
+  assert (E1 : (ds_status X =? FINISH_STATE) = false) by (rewrite ST; reflexivity).
+  assert (E2 : (ds_status X =? INIT_STATE) = false) by (rewrite ST; reflexivity).
+  assert (E3 : (ds_status X =? GZIP_STATE) = true) by (rewrite ST; reflexivity).
+  assert (E4 : (ds_pending (flush_pending (gzhdr_st X)) =? 0) = true) by (rewrite P0; reflexivity).
+  unfold dc_body. rewrite E1, E2. cbn [andb]. unfold dc_hdr. rewrite E2. cbv beta iota.
+  unfold dc_gz. rewrite E3. rewrite gzip_header_eq. cbv zeta. rewrite E4. cbn [negb]. cbv beta iota. reflexivity.
+Qed.
+
+(* the header and error exits have forced flag 0 *)
+Lemma fcb_42_pn : forall X flush, ds_status X = 42 -> ds_wrap X = 1 -> ds_pending (flush_pending (zhdr_st X)) <> 0 -> fc_body X flush = 0.
+Proof.
+  intros X flush ST W1 PN.
+  assert (E1 : (ds_status X =? FINISH_STATE) = false) by (rewrite ST; reflexivity).
+  assert (E2 : (ds_status X =? INIT_STATE) = true) by (rewrite ST; reflexivity).
+  assert (E3 : (ds_wrap X =? 0) = false) by (rewrite W1; reflexivity).
+  assert (E4 : (ds_pending (flush_pending (zhdr_st X)) =? 0) = false) by (apply Z.eqb_neq; exact PN).
+  unfold fc_body. rewrite E1, E2, E3. cbn [andb]. unfold fc_hdr. rewrite E2. cbv beta iota.
+  rewrite dzh_eq. cbv zeta. rewrite E4. cbn [negb]. cbv beta iota. reflexivity.
+Qed.
+
+Lemma fcb_57_pn : forall X flush, ds_status X = 57 -> ds_pending (flush_pending (gzhdr_st X)) <> 0 -> fc_body X flush = 0.
+Proof.
+  intros X flush ST PN.
+  assert (E1 : (ds_status X =? FINISH_STATE) = false) by (rewrite ST; reflexivity).
+  assert (E2 : (ds_status X =? INIT_STATE) = false) by (rewrite ST; reflexivity).
+  assert (E3 : (ds_status X =? GZIP_STATE) = true) by (rewrite ST; reflexivity).
+  assert (E4 : (ds_pending (flush_pending (gzhdr_st X)) =? 0) = false) by (apply Z.eqb_neq; exact PN).
+  unfold fc_body. rewrite E1, E2. cbn [andb]. unfold fc_hdr. rewrite E2. cbv beta iota.
+  unfold fc_gz. rewrite E3. rewrite gzip_header_eq. cbv zeta. rewrite E4. cbn [negb]. cbv beta iota. reflexivity.
+Qed.
+
+Lemma fcb_666_an : forall X flush, ds_status X = 666 -> cs_avail_in (ds_strm X) <> 0 -> fc_body X flush = 0.
+Proof.
+  intros X flush ST AN.
+  assert (E1 : (ds_status X =? FINISH_STATE) = true) by (rewrite ST; reflexivity).
+  assert (E0 : (cs_avail_in (ds_strm X) =? 0) = false) by (apply Z.eqb_neq; exact AN).
+  unfold fc_body. rewrite E1, E0. reflexivity.
+Qed.
+
+Lemma dfc_one : forall d flush, defl_forced_core d flush = 1 ->
+  deflateStateCheck d = false /\ 0 <= flush <= 5 /\ ~ (ds_status d = 666 /\ flush <> 4) /\ cs_avail_out (ds_strm d) <> 0.
+Proof.
+  intros d flush FC. unfold defl_forced_core in FC.
+  destruct (deflateStateCheck d) eqn:DS; [discriminate FC|].
+  destruct (Z.ltb_spec Z_BLOCK flush) as [B|B]; [discriminate FC|].
+  destruct (Z.ltb_spec flush 0) as [N|N]; [discriminate FC|].
+  destruct ((ds_status d =? FINISH_STATE) && negb (flush =? Z_FINISH)) eqn:SF; [discriminate FC|].
+  destruct (Z.eqb_spec (cs_avail_out (ds_strm d)) 0) as [A|A]; [discriminate FC|].
+  split; [reflexivity|]. split; [unfold Z_BLOCK in B; lia|]. split; [| exact A].
+  intros (S & F). rewrite S in SF. unfold FINISH_STATE, Z_FINISH in SF.
+  replace (flush =? 4) with false in SF by (symmetry; apply Z.eqb_neq; exact F). discriminate SF.
+Qed.
+
+Lemma dcore_entry : forall d flush, deflateStateCheck d = false -> 0 <= flush <= 5 -> ~ (ds_status d = 666 /\ flush <> 4) ->
+  cs_avail_out (ds_strm d) <> 0 ->
+  deflate_core d flush = (let '(s2, r) := dc_pend d flush in match r with Some rc => (s2, rc) | None => dc_body s2 flush end).
+Proof.
+  intros d flush DS HF NE AO. rewrite deflate_core_eq. rewrite DS.
+  assert (E1 : (Z_BLOCK <? flush) = false) by (apply Z.ltb_ge; unfold Z_BLOCK; lia).
+  assert (E2 : (flush <? 0) = false) by (apply Z.ltb_ge; lia).
+  assert (E3 : ((ds_status d =? FINISH_STATE) && negb (flush =? Z_FINISH)) = false).
+  { unfold FINISH_STATE, Z_FINISH. destruct (Z.eqb_spec (ds_status d) 666); destruct (Z.eqb_spec flush 4); cbn [andb negb]; try reflexivity.
+    exfalso. apply NE. split; assumption. }
+  assert (E4 : (cs_avail_out (ds_strm d) =? 0) = false) by (apply Z.eqb_neq; exact AO).
+  rewrite E1, E2, E3, E4. reflexivity.
+Qed.
+
+Lemma dc_pend_s2z : forall d flush, ds_pending d <> 0 -> cs_avail_out (ds_strm (flush_pending (set_last_flush d flush))) = 0 ->
+  snd (dc_pend d flush) = Some Z_OK.
+Proof.
+  intros d flush P AO. unfold dc_pend. cbv zeta.
+  replace (ds_pending (set_last_flush d flush) =? 0) with false by (symmetry; apply Z.eqb_neq; exact P). cbn [negb].
+  replace (cs_avail_out (ds_strm (flush_pending (set_last_flush d flush))) =? 0) with true by (symmetry; apply Z.eqb_eq; exact AO).
+  reflexivity.
+Qed.
+
+Lemma dc_pend_rk : forall d flush, ds_pending d = 0 -> rank_err d flush -> snd (dc_pend d flush) <> None.
+Proof.
+  intros d flush P (A & R & F). unfold dc_pend. cbv zeta.
+  replace (ds_pending (set_last_flush d flush) =? 0) with true by (symmetry; apply Z.eqb_eq; exact P). cbn [negb].
+  replace (cs_avail_in (ds_strm (set_last_flush d flush)) =? 0) with true by (symmetry; apply Z.eqb_eq; exact A).
+  replace (RANK flush <=? RANK (ds_last_flush d)) with true by (symmetry; apply Z.leb_le; exact R).
+  replace (flush =? Z_FINISH) with false by (symmetry; apply Z.eqb_neq; exact F). cbn [andb negb].
+  destruct (err_return (set_last_flush d flush) Z_BUF_ERROR) as [s rc]. cbn [snd]. discriminate.
+Qed.
+
+(** ** deflate()'s body and deflate() *)
+Lemma body_q2 : forall inp flush R d X, body_pathgA4 inp flush R X -> fc_body X flush = 1 -> LSF X = LSF d ->
+  q2 flush d (fst (dc_body X flush)).
+Proof.
+  intros inp flush R d X (OL & HST & RAI & EERR & B98 & B90 & HDR & GZH) FC LSX.
+  destruct HST as [E42|[E57|[E113|E666]]].
+  - pose proof (HDR E42) as HH. cbv zeta in HH.
+    destruct HH as (W1 & WB & LV & SG & RSS & RP0 & RP6 & LBS & RAD & RAO & FPOK & ST5 & RP5 & OL5 & E5 & B5).
+    destruct (Z.eq_dec (ds_pending (flush_pending (zhdr_st X))) 0) as [P0|PN];
+      [| rewrite (fcb_42_pn X flush E42 W1 PN) in FC; discriminate FC].
+    rewrite (fcb_42 X flush E42 W1 P0 ST5) in FC. rewrite (dcb_42 X flush E42 W1 P0 ST5).
+    apply (blocks_from_bp inp flush R _ d (B5 P0) FC).
+    rewrite (proj1 (LSF_flush_pending _)), LSF_zhdr. exact LSX.
+  - pose proof (GZH E57) as HG. cbv zeta in HG.
+    destruct HG as (GZ0 & LV & SG & RP0 & RP10 & LBS & RAO & FPOK & ST5 & RP5 & OL5 & E5 & B5).
+    destruct (Z.eq_dec (ds_pending (flush_pending (gzhdr_st X))) 0) as [P0|PN];
+      [| rewrite (fcb_57_pn X flush E57 PN) in FC; discriminate FC].
+    rewrite (fcb_57 X flush E57 P0) in FC. rewrite (dcb_57 X flush E57 P0).
+    apply (blocks_from_bp inp flush R _ d (B5 P0) FC).
+    rewrite (proj1 (LSF_flush_pending _)), LSF_gzhdr. exact LSX.
+  - rewrite (fcb_113 X flush E113) in FC. rewrite (dcb_113 X flush E113).
+    exact (blocks_from_bp inp flush R X d (B90 E113) FC LSX).
+  - destruct (Z.eq_dec (cs_avail_in (ds_strm X)) 0) as [A0|AN]; [| rewrite (fcb_666_an X flush E666 AN) in FC; discriminate FC].
+    rewrite (fcb_666 X flush E666 A0) in FC. rewrite (dcb_666 X flush E666 A0).
+    exact (blocks_from_bp inp flush R X d (B98 E666 A0) FC LSX).
+Qed.
+
+(** Q2: a forced deflate() call on gzio's path ends with no symbols, no lookahead, no input left, no held literal
+    after the slow walk, and FINISH_STATE at Z_FINISH *)
+Theorem defl_q2 : forall inp d flush,
+  defl_pathgA4 inp flush (deflate_core d flush) d -> defl_forced_core d flush = 1 ->
+  q2 flush d (fst (deflate_core d flush)).
+Proof.
+  intros inp d flush PATH FC.
+  destruct (dfc_one d flush FC) as (DS & HF & NE & AN).
+  rewrite (dfc_entry d flush DS HF NE AN) in FC. rewrite (dcore_entry d flush DS HF NE AN).
+  cbv zeta in PATH. destruct PATH as (OL & HST & RAI & RNI & PERR & POK).
+  destruct (POK NE) as (RAO & RLF & RP & LBS & EBUF & PGO).
+  destruct (Z.eq_dec (ds_pending d) 0) as [P0|PN].
+  - assert (NRK : ~ rank_err d flush).
+    { intros RK. pose proof (dc_pend_rk d flush P0 RK) as C. revert FC C.
+      destruct (dc_pend d flush) as [s2 [rc|]]; intros FC C; [discriminate FC| apply C; reflexivity]. }
+    rewrite (dc_pend_s1 d flush P0 NRK) in FC |- *. cbv beta iota in FC |- *.
+    exact (body_q2 inp flush (deflate_core d flush) d _ (proj2 (proj2 (PGO AN) P0) NRK) FC eq_refl).
+  - destruct (proj1 (PGO AN) PN) as (FPOK & RST & OL2 & E2 & B2).
+    destruct (Z.eq_dec (cs_avail_out (ds_strm (flush_pending (set_last_flush d flush)))) 0) as [A0|AO2].
+    + exfalso. pose proof (dc_pend_s2z d flush PN A0) as C. revert FC C.
+      destruct (dc_pend d flush) as [s2 [rc|]]; intros FC C; [discriminate FC| discriminate C].
+    + rewrite (dc_pend_s2 d flush PN AO2) in FC |- *. cbv beta iota in FC |- *.
+      exact (body_q2 inp flush (deflate_core d flush) d _ (B2 AO2) FC (proj1 (LSF_flush_pending _))).
+Qed.

@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the libc start-up tail over the launch input ProcInput and the rseq-split J_aux; the AT_GID/AT_EGID check reads the gid the new auxv carries), as bzip2/bzip2_compress_target's start-up was. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -389,7 +391,7 @@ Proof.
     stepn F_17ef8 D_17ef8.
     stepn F_17efc D_17efc.
     apply mst_refl.
-  - OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; try reflexivity.
+  - OSSVerify.Common.Lib.AndN.rsplit; gres; try reflexivity.
     intros r H1 H10 H11. rewrite !getr_other by assumption. reflexivity.
 Qed.
 
@@ -414,7 +416,7 @@ Proof.
     stepn F_17f08 D_17f08.
     stepn F_17f0c D_17f0c.
     apply mst_refl.
-  - OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; try reflexivity.
+  - OSSVerify.Common.Lib.AndN.rsplit; gres; try reflexivity.
     intros r H1 H19 H11. rewrite !getr_other by assumption. reflexivity.
 Qed.
 
@@ -470,7 +472,7 @@ Proof.
     stepv F_17ee4 D_17ee4 (Z_to_bv 64 0).
     stepv F_17ee8 D_17ee8 (Z_to_bv 64 18446744073709551614).
     apply mst_refl.
-  - OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; try reflexivity.
+  - OSSVerify.Common.Lib.AndN.rsplit; gres; try reflexivity.
     intros r H9 H22 H23. rewrite !getr_other by assumption. reflexivity.
 Qed.
 End D_Trk7v.

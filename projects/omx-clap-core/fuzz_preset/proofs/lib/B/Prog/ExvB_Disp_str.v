@@ -33,6 +33,10 @@
    measured: every shadow branch is decided by the shents of q (EXB's range_addressable q 40) and of v
    (prhex_tree's range_addressable v 56), the trap by v's alignment fact).
    Rule 24: proves no function (kind: segment lemma). Numerals: as lib/B/Prog/ExvB_Disp_str_k.v. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia get only the facts that they need; lia on closed terms
+   gets no hypothesis; one command that only wrote text is taken out. *)
+(* Modified by Theorem Labs, 2026-12: settings of lia that change no proof removed. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -85,6 +89,8 @@ Hypothesis HYP : EXV_HYP B ARx SK.
 Section f. Context {fx : YK11.FPState}.
 Variable n : nat.
 Hypothesis CX : CUT_CX B ARx SK n.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Let LAWS := eh_laws B ARx SK HYP.
 (* the engine runners carrying P m := memnorm m0 -> memnorm m (m0 the entry memory; YSRrMemnorm.v's laws) *)
 Let RUNm (m0 : word -> option byte) := @paj_run_x_inv fx rc SK B_prog_listing PL_prog_B PI_prog_B B prh_pst ARx _ LAWS
@@ -298,7 +304,7 @@ assert (HS : st_ok_pi rsegs B_prog_val E0
   - cbn. tauto.
   - unfold facts_ok. cbn [f_atoms f_conds f_alias atoms_ok conds_ok alias_ok]. unfold afact_ok.
     cbn [af_lo af_hi af_al2]. rewrite U19, U25. change (2 ^ 3) with 8. change (2 ^ 0) with 1.
-    repeat split; zl. }
+    repeat split; (clear - C1 G4 G5 G10 G15 G16 G6 G7 G8 G11 G12; zl). }
 assert (HBx : U E0 EXVS_Bx = SHADOW_OFF) by (unfold EXVS_Bx; apply (U_atom E0 25 SHADOW_OFF E25); unfold SHADOW_OFF; lia).
 assert (SHOK : sh_ok rsegs EXVS_Bx [mkSHE 19 0 40] E0 (mrestrict (w_H Wc) memc)).
 { constructor; [|constructor].
@@ -495,11 +501,13 @@ assert (HS : st_ok_pi rsegs B_prog_val E0
       * apply (chunk_ok_val rsegs E0 _ (e_v E) 16 8 (SOff 34 0) str); [apply DV; [exact E34 | zl] | cbn; zl | cbn; lia |].
         exact Hstr.
     + rewrite U19. split; [zl|]. split; [zl|]. split; [intros o Ho; lia|]. constructor; [|constructor].
-      apply (chunk_ok_val rsegs E0 _ (e_q E) 24 8 (SOff 35 0) (e_scr E)); [apply DV; [exact E35 | zl] | cbn; zl | cbn; lia |].
+      apply (chunk_ok_val rsegs E0 _ (e_q E) 24 8 (SOff 35 0) (e_scr E));
+      [apply DV; [exact E35 | (clear - HLS C1 W1 W2; zl)] | cbn; (clear - HLS C1 W1 W2; zl) | cbn; (clear; lia) |].
       exact HC4.
   - apply pairwise_disjoint_of_extents. cbn [map]. unfold extent_of_region.
     cbn [YP09.r_base YP09.r_lo YP09.r_hi base_val]. rewrite U9, U32, U19.
-    cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. repeat split; zl.
+    cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
+    repeat split; (clear - G13 G15 G16 F3 G10 F2 F4; zl).
   - unfold facts_ok. cbn [f_atoms f_conds f_alias atoms_ok conds_ok alias_ok]. unfold afact_ok.
     cbn [af_lo af_hi af_al2]. rewrite U9, U19, U25, U32, U33. change (2 ^ 3) with 8. change (2 ^ 0) with 1.
     repeat split; zl. }
@@ -620,7 +628,8 @@ psrr_branch_tok RUN BR HS SHOK EXVS_Bspan.
     (fun r Hr => eq_trans (exvs_aregs_kept _ _ HP2 r Hr) (HK r Hr))) as HB3.
   rewrite R1. exvs_pc_to 0x23c.
   apply (exvs_s3 E lyc Sc Hpc Wc regs2 mem2 md2 k pos (PjTree.JStr s) rest HEn HP HB3 HV Hv0).
-  + apply (exvs_cur_eq Wc memc mem2 _ _ _ _ _ _ HC). intros a Ha. apply MEQ2; zl.
+  + apply (exvs_cur_eq Wc memc mem2 _ _ _ _ _ _ HC). intros a Ha.
+  apply MEQ2; (clear - C1 G4 G5 G6 G7 G8 G10 G11 G15 G16 Ha G13; zl).
   + intros H0. rewrite H10' in H0. apply Hcmp in H0. destruct H0 as (Hkk' & Hby).
     rewrite Et. f_equal. apply (exvs_eq_bytes Wc (ms_mem ms) str (e_scr E) s' s GX GY); [lia | exact Hby].
   + intros Hn Ht. apply Hn. rewrite H10'. apply Hcmp. rewrite Et in Ht. injection Ht as <-.
@@ -768,7 +777,7 @@ revert HM. destruct (fst (fst (PjGrammar.jr_string (skipn (Nat.succ (Z.to_nat (e
   rewrite Hsc in Hsc'. injection Hsc' as <-.
   rewrite length_skipn in Hcl.
   assert (HPV : exv_len E - Z.of_nat (length rest) = exv_i1 E + Z.of_nat c + 2).
-  { rewrite Hrest, !length_skipn. try unfold Nat.succ in *. unfold exv_len in *. zl. }
+  { rewrite Hrest, !length_skipn. try unfold Nat.succ in *. unfold exv_len in *. clear - HI1 Hcl; zl. }
   assert (HLS : Z.of_nat (length s) < exv_len E) by (try unfold Nat.succ in *; unfold exv_len in *; zl).
   assert (CUR2 : prhex_cur (PA := PI_prog_B) W2 mem2 (e_q E) (e_x0 E + (exv_len E - Z.of_nat (length rest)))
     (e_x0 E + exv_len E)
@@ -799,6 +808,3 @@ intros E lyc Sc Hpc Wc regs memc mdc k pos HEn HP HB HC Hi1 Hq H21 HSP.
 exact (exvs_entry (fx := fx) n (HCX fx) E lyc Sc Hpc Wc regs memc mdc k pos HEn HP HB HC Hi1 Hq H21 HSP).
 Qed.
 End s.
-
-Print Assumptions exvd_str_holds.
-

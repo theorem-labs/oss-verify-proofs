@@ -2,10 +2,11 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/PutB_Base.v, with its module names changed; 267 of its 318 lines of code are new or changed and 1354 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* On the Step-1 contract texts (the re-hiding move): the journals of this kit are the
    engine's R forms at R := YA0nH.wle' SEGS YGcfRehidePost.RZ_cf (ajournal_xwR / ajournal_xR, the notations AJW / AJ),
    the relation of the glue's crt_live_journal. Statements otherwise and proofs unchanged (they read the journal by
-   position and through aview equalities, never through its world conjunct). Contract note: the internal file WLE-CONTRACT.md. *)
+   position and through aview equalities, never through its world conjunct). Contract note: the internal working note, not in this delivery. *)
 (* fuzz_preset, walk of check_round_trip on the #102 pins, IMAGE B' (asan-ubsan
    d663f82d7f488d30, unstripped twin c90d4fa54d43160b): THE IMAGE-B KIT, the helper lemmas the B' rows T4, T6 and T7
    all cite. The unit's owner ordered and approved this move.
@@ -44,7 +45,7 @@
    BASE: - the contract texts and Spec
    (PRH_Base fdb45545469b, PRH_FnCheck 9ecd8eb167c6, PresetReqAt 43c958024221, PresetRun 5ac818ab1fe6), S1Ledger
    8cf15eeb6311, the glue lib/A/Prog/Crt102Glue.v. No moved lemma reads a conjunct that the base changed:
-   cb4_live_call passes crt_side whole (its arguments are unchanged at the kit tip, Crt102Glue.v:224-226), and the
+   cb4_live_call passes crt_side whole (its arguments are unchanged at the kit tip, Crt102Glue.v:225-227), and the
    intro pattern of cb4_chain names HPRE's conjuncts after afn_pre_x by position; its last name, Hrac, which no step
    uses, now binds the conjunction that ends in the frm_zero conjunct the kit tip appended (PRH_Base.v:602-610).
    No moved lemma names crt_at_J_B, crt_at_C_B, crt_at_L3_B, crt_at_L0_B or prh_ledger (the new cb_J_B_ccnt24 reads

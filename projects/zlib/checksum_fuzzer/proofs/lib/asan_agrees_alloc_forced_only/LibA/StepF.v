@@ -1,11 +1,29 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); tlia likewise; its 8 tactics concretize_regs, fstep, fsteps, if_false_by, if_true_by,
+   model_reg_tac, name_reg_tac and norm_fcsr are Local; its Tactic Notations model_reg and name_reg are Local and call
+   the new tactics model_reg_tn_StepF and name_reg_tn_StepF. *)
+(* Modified by Theorem Labs, 2026-12: its redefinitions of StepF.step_core and StepF.zstep made
+   Local; names for the bodies it gives StepF.step_core and StepF.zstep. *)
+(* Modified by Theorem Labs, 2026-12: solve_acc1 and solve_rng first try each range fact with lia's cheap first try,
+   before the full search; the body of solve_rng is named solve_rng_body; the store steps build one context for their
+   two parts, with code taken from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Lib/Tac.v, sha256
+   f2cbfcdfaa5ac82dd0d956b8338ee5e1adeabe259f76f0be230515f426da49f6,
+   and name the new memory with name_mem of Lib/Tac.v; comments are added. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Export PropExec MState Mem Cells Exec Step Frame Arr Image Tac Bytes.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec Mem Cells Exec MachineStepsAndNumberGoals Frame Arr Image Tac Bytes.
+Export MachineSteps_MStateAndPropExec.PropExec MachineSteps_MStateAndPropExec.MState Mem Cells Exec
+  MachineStepsAndNumberGoals.Step OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Frame
+  Arr Image OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Tac Bytes.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Export StoreFast Walk.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Export ExecF.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -13,6 +31,10 @@ Import ListNotations.
 Open Scope bv_scope.
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
+Local Ltac StoreFast.tlia ::= gdisp_t_core ltac:(idtac; StoreFast.sf_unhide) ltac:(tlia_body).
+Local Ltac StoreFast.lia3 ::= gdisp ltac:(lia3_body).
 Definition lift_resultF (ro : word -> option byte)
     (r : machine_result (access_report (core * (word -> option byte))))
   : machine_result (access_report machine_state) :=
@@ -109,9 +131,27 @@ Ltac solve_acc_lit H :=
   end.
 Ltac mentions T X := lazymatch T with context [X] => idtac end.
 
+(* One access side goal: the accessed bytes lie in the declared footprint.  The first pass over the [rng] hypotheses
+   gives each one only lia's cheap first try, as a wrong one fails fast there; the later cases are the full search, so
+   what the first pass misses is still found. *)
 Ltac solve_acc1 :=
   first [ acc_hint
         | assumption
+        | lazymatch goal with
+          | |- acc_in ?RNG (Z_to_bv 64 ?E, ?n) =>
+              tryif is_closed_lits E then fail else idtac;
+              let nz := eval cbv in (Z.of_nat n) in
+              match goal with
+              | H : rng RNG ?lo ?len |- _ =>
+                  apply (rng_acc_litZ' RNG lo len E n nz H (@eq_refl Z nz) (@eq_refl bool true)); zs_lia_plain
+              end
+          | |- acc_in ?RNG (?x, ?n) =>
+              let nz := eval cbv in (Z.of_nat n) in
+              match goal with
+              | H : rng RNG ?lo ?len |- _ =>
+                  apply (rng_acc_varZ RNG lo len x n nz H (@eq_refl Z nz)); zs_lia_plain
+              end
+          end
         |
           lazymatch goal with
           | |- acc_in ?RNG (Z_to_bv 64 ?E, _) =>
@@ -165,7 +205,7 @@ Ltac reglia :=
         | rewrite ?unsigned_lit by lia; lia
         | rewrite ?unsigned_lit_wrap; Z.div_mod_to_equations; lia ].
 
-Ltac solve_rng :=
+Ltac solve_rng_body :=
   lazymatch goal with
   | |- rng ?RNG ?lo' ?len' =>
       first [ assumption
@@ -173,6 +213,12 @@ Ltac solve_rng :=
             | tryif match goal with |- ?G => has_evar G end
               then fail 0 "solve_rng: goal has evars:" lo' len'
               else first [
+                           (* as in solve_acc1: a first pass with lia's cheap first try, then the full search *)
+                           tryif is_closed_lits lo'; is_closed_lits len' then fail else idtac;
+                           match goal with
+                           | H : rng RNG ?lo ?len |- _ => apply (rng_sub' RNG lo len lo' len' H); zs_lia_plain
+                           end
+                         |
                            is_closed_lits lo'; is_closed_lits len';
                            match goal with
                            | H : rng RNG ?lo ?len |- _ =>
@@ -193,6 +239,7 @@ Ltac solve_rng :=
                            end
                          | fail 0 "solve_rng: no [rng] hypothesis covers" lo' len' ] ]
   end.
+Ltac solve_rng := solve_rng_body.
 
 
 Ltac exec_cbv :=
@@ -236,11 +283,11 @@ Ltac mem_after_store :=
           clear H;
           change (wa (A + Z.of_nat kn)) with (wa (A + kz)) in H';
           cbv beta iota zeta delta [cell_upd csize Nat.eqb Nat.sub] in H';
-          transport_chunks segs m (A + kz)%Z (cbytes c');
-          footprint_after_store segs m (A + kz)%Z (cbytes c');
-          let m' := fresh "m" in
-          remember (write_to_mem m (wa (A + kz)) (cbytes c')) as m' eqn:Heqm;
-          clear Heqm; clear HB; try clear m; try rename H' into H
+          store_ctx_pose true (A + kz)%Z (cbytes c')
+            ltac:(fun _ _ _ => transport_chunks segs m (A + kz)%Z (cbytes c');
+                               footprint_after_store segs m (A + kz)%Z (cbytes c'))
+            ltac:(transport_chunks segs m (A + kz)%Z (cbytes c'); footprint_after_store segs m (A + kz)%Z (cbytes c'));
+          clear HB; name_mem m (write_to_mem m (wa (A + kz)) (cbytes c')); try clear m; try rename H' into H
         end
     end
   end.
@@ -274,11 +321,11 @@ Ltac mem_after_store_fast :=
           change (wa (A + Z.of_nat kn)) with (wa (A + kz)) in H';
           cbv beta iota zeta delta [cell_upd csize Nat.eqb Nat.sub] in H';
           store_facts (A + kz)%Z (cbytes c') ltac:(fun n' Hn Ha Hl =>
-            transport_chunks_with segs m (A + kz)%Z (cbytes c') n' Hn Ha Hl;
-            footprint_after_store_with segs m (A + kz)%Z (cbytes c') n' Hn Ha Hl);
-          let m' := fresh "m" in
-          remember (write_to_mem m (wa (A + kz)) (cbytes c')) as m' eqn:Heqm;
-          clear Heqm; clear HB; try clear m; try rename H' into H
+            store_ctx_of_facts true (A + kz)%Z (cbytes c') Ha Hl ltac:(simpl_sizes_goal; tslia)
+              ltac:(fun _ _ _ =>
+              transport_chunks_with segs m (A + kz)%Z (cbytes c') n' Hn Ha Hl;
+              footprint_after_store_with segs m (A + kz)%Z (cbytes c') n' Hn Ha Hl));
+          clear HB; name_mem m (write_to_mem m (wa (A + kz)) (cbytes c')); try clear m; try rename H' into H
         end
     end
   end.
@@ -308,7 +355,7 @@ Ltac mem_after_store_opt :=
   | _ => idtac
   end.
 
-Ltac norm_fcsr :=
+Local Ltac norm_fcsr :=
   lazymatch goal with
   | |- evtF _ _ _ (MS _ _ _ ?fce _ _ _) =>
       tryif is_var fce then idtac else
@@ -381,12 +428,12 @@ Ltac if_false :=
   | |- evtF ?segs _ ?Q (MS ?R ?F (if ?c then ?a else ?b) ?fc ?rv ?m ?ro) =>
       replace c with false; [cbv iota| symmetry; solve_cond]
   end.
-Ltac if_true_by H :=
+Local Ltac if_true_by H :=
   lazymatch goal with
   | |- evtF ?segs _ ?Q (MS ?R ?F (if ?c then ?a else ?b) ?fc ?rv ?m ?ro) =>
       replace c with true; [cbv iota| symmetry; exact H]
   end.
-Ltac if_false_by H :=
+Local Ltac if_false_by H :=
   lazymatch goal with
   | |- evtF ?segs _ ?Q (MS ?R ?F (if ?c then ?a else ?b) ?fc ?rv ?m ?ro) =>
       replace c with false; [cbv iota| symmetry; exact H]
@@ -397,15 +444,15 @@ Ltac if_cases H :=
       destruct c eqn:H; [ | ]
   end.
 
-Ltac concretize_regs :=
+Local Ltac concretize_regs :=
   lazymatch goal with
   | |- evtF ?segs _ ?Q (MS ?R ?F ?pc ?fc ?rv ?m ?ro) =>
       let t := eval vm_compute in R in change R with t
   end.
 
 Ltac zstep := step; zsimp.
-Ltac fstep := step.
-Ltac fsteps n :=
+Local Ltac fstep := step.
+Local Ltac fsteps n :=
   lazymatch n with
   | O => idtac
   | S ?n' =>
@@ -530,12 +577,12 @@ Ltac store_done :=
                    | H : u64arr segs m X2 ?xs |- _ => pose proof (u64arr_bound segs m X2 xs H) as HBa
                    end
                  end ]);
-    transport_chunks segs m E bs;
-    footprint_after_store segs m E bs;
+    store_ctx_pose true E bs
+      ltac:(fun _ _ _ => transport_chunks segs m E bs;
+                         footprint_after_store segs m E bs)
+      ltac:(transport_chunks segs m E bs; footprint_after_store segs m E bs);
     try clear HBa;
-    let m' := fresh "m" in
-    remember (write_to_mem m (wa E) bs) as m' eqn:Heqm;
-    clear Heqm;
+    name_mem m (write_to_mem m (wa E) bs);
     repeat match goal with
     | H : store_ok segs m _ _ = true |- _ => clear H
     | H : ov_read_bytes segs m _ _ = Some _ |- _ => clear H
@@ -555,15 +602,17 @@ Ltac getreg n :=
       end
   end.
 
-Ltac name_reg_tac n X :=
+Local Ltac name_reg_tac n X :=
   let w := getreg n in
   lazymatch w with
   | Z_to_bv 64 ?e => name_as_tac X e
   | _ => fail "name_reg: register" n "holds" w
   end.
-Tactic Notation "name_reg" constr(n) ident(X) := name_reg_tac n X.
+Ltac name_reg_tn_StepF n X :=
+  name_reg_tac n X.
+Local Tactic Notation "name_reg" constr(n) ident(X) := name_reg_tn_StepF n X.
 
-Ltac model_reg_tac n X mexpr :=
+Local Ltac model_reg_tac n X mexpr :=
   let w := getreg n in
   lazymatch w with
   | Z_to_bv 64 ?e =>
@@ -579,7 +628,9 @@ Ltac model_reg_tac n X mexpr :=
       name_as_tac X mexpr
   | _ => fail "model_reg: register" n "holds" w
   end.
-Tactic Notation "model_reg" constr(n) ident(X) constr(mexpr) := model_reg_tac n X mexpr.
+Ltac model_reg_tn_StepF n X mexpr :=
+  model_reg_tac n X mexpr.
+Local Tactic Notation "model_reg" constr(n) ident(X) constr(mexpr) := model_reg_tn_StepF n X mexpr.
 
 Ltac reg_val r :=
   lazymatch goal with |- evtF _ _ _ (MS ?R _ _ _ _ _ _) =>
@@ -1351,5 +1402,7 @@ Ltac sfF_zstep_dual := ltac2:(sfF_dual true).
 Ltac sfF_step_fast := ltac2:(sfF_step false).
 Ltac sfF_zstep_fast := ltac2:(sfF_step true).
 
-Ltac step_core segs RNG R F pc fc rv m ro ::= ltac2:(sfF_core false).
-Ltac zstep ::= ltac2:(sfF_core true).
+Ltac step_core_of_stepf segs RNG R F pc fc rv m ro := ltac2:(sfF_core false).
+Local Ltac step_core segs RNG R F pc fc rv m ro ::= step_core_of_stepf segs RNG R F pc fc rv m ro.
+Ltac zstep_of_stepf := ltac2:(sfF_core true).
+Local Ltac zstep ::= zstep_of_stepf.

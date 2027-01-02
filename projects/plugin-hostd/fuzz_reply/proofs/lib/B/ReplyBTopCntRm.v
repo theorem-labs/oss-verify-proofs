@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/W_LLVMFuzzerTestOneInput_remove.v, with its module names changed; 321 of its 391 lines of code are new or changed and 5205 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/ReplyCntArms.v, with its module paths and module names changed; 80 of its 293 lines of code are new or changed and 178 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The remove arm's three count rules on image B, each at the text of lib/B/ReplyBTop.v's Context of the same name
    (RM_CNT_cnl, RM_CNT_cshe, RM_CNT_sr: the Section hypotheses of lib/B/W_LLVMFuzzerTestOneInput_remove_x.v :316 /
    :310 / :315 at the composition's instance), for every rc, fx:
@@ -54,7 +55,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import W_LLVMFuzzerT
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Prog Require Import CheckRep RelayKeys RelayModel.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Prog Require
   RelayRunT RelayRunF ListTr HarnessTr drain_b_c relay_remove_b_c relay_instance_gone_b_lem SlotReads.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ReplyTrPeakW ReplyCnt.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.ReplyTrPeakW B.ReplyCnt.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require ReplyB3CntAcc.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import W_LLVMFuzzerTestOneInput_remove.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require W_LLVMFuzzerTestOneInput_remove_x W_contract_x.

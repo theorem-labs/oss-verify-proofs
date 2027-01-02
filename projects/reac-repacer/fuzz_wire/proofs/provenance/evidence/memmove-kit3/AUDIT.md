@@ -443,7 +443,7 @@ code.** The bytes are equal, so neither one hides a difference.
 
 ### The new paragraph (README.md:25-29)
 
-- "The central re-run ... counts 736 / 49": CONFIRMED. STRICTCMP-RERUN.md:77 ("It certifies 736 of 785
+- "The central re-run ... counts 736 / 49": CONFIRMED. A working note, not in this delivery ("It certifies 736 of 785
   closure members"). rerun/memmove/RESULT.md says "closure_strict2 certifies 723 of 785 members, the kit jtcheck 13
   more; the other 49 closure members are NOT certified by the kit".
 - "The one function in which they differ is LoadedModule::addAddressRange (A 0x5f8f4, B 0x5f694)": CONFIRMED. My

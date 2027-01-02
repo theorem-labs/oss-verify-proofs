@@ -28,7 +28,7 @@
               (AFREE / AFREE0), g_src again, the checks again, gestures_end (s) (GSE), lw g_nsrc, i++, blt -> L
      0x8243c  X: g_client = -1, g_listen = -1, g_nsrc = 0, the epilogue, and the TAIL CALL `j pthread_mutex_unlock`
               (AUNLOCK, aj_gx_entry_at at the caller's sp: the unlock returns to relay_finish's caller).
-   The seven UBSan trap edges (all to `unimp` at 0x8247c; TRAPS-ALL.md (sha256 c90982171c9b; internal record) rows 81-87): 0x823c8 `bltu a1,a0`
+   The seven UBSan trap edges (all to `unimp` at 0x8247c; a working note, not in this delivery (sha256 c90982171c9b; internal record) rows 81-87): 0x823c8 `bltu a1,a0`
    (p <u g_src) is refuted by W_traps.v trap_ptr_wrap_atom; the runner decides the other six from the loop seat's
    facts (W_traps.v recipe R1/R2: atom 32 = g_src and atom 33 = p, pointer facts, both sums s2 + g_src aliased to
    atom 33) and from the condition 0x823c8 adds (0x82414).  The one __asan_report_load8 exit (0x82480) is decided
@@ -193,7 +193,7 @@ Variable B : asyms.
 Variable PST : list (Z * Z).
 Variable ARx : alayout -> astate -> list Z -> world SEGS -> (word -> option byte) -> Model -> Prop.
 Variable MT : ameter_ops.
-(* the room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record): the allocator's room invariant and the live counts, after MT *)
+(* the room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record): the allocator's room invariant and the live counts, after MT *)
 Variable RP : roomp.
 Variable MMAX : Z.
 Variable G : list (Z * Z).

@@ -5,6 +5,12 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import Img0.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PjGrammar ExString.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import ex_hex4_c ex_string_c.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Open Scope Z_scope.
 
 Lemma ex_hex4_val_hex4 : forall b0 b1 b2 b3,
@@ -432,8 +438,8 @@ Definition POST (ms' : machine_state) : Prop :=
 Lemma SV_cells : forall mk, bytes_at rsegs mk (SPZ + -104) SV ->
   ro_cells rsegs mk (SPZ + -104)
     [C8 ss11; C8 ss10; C8 ss9; C8 ss8; C8 ss7; C8 ss6; C8 ss5; C8 ss4; C8 ss3; C8 ss2; C8 ss1; C8 ss0; C8 sra].
-Proof.
-  intros mk H. unfold ro_cells, cells_at. split; [cbn; tauto|].
+Proof using HD1 HD2 HD3 HD4 HD5 HI0.
+  intros mk H. unfold ro_cells, cells_at. split; [cbn; (clear; tauto)|].
   unfold SV in H. cbn [cells_bytes cbytes]. rewrite app_nil_r. exact H.
 Qed.
 
@@ -443,7 +449,7 @@ Lemma epi : forall Q (r1 r5 r6 r7 r8 r9 r10 r11 r12 r13 r14 r15 r16 r17 r18 r19 
         F (ret_pc sra) fc None mk (seg_rom rsegs)) ->
   evt rsegs Q (MS (mkR r1 (Z_to_bv 64 (SPZ + -128)) gp tp r5 r6 r7 r8 r9 r10 r11 r12 r13 r14 r15 r16 r17 r18 r19 r20 r21 r22 r23 r24 r25 r26 r27 r28 r29 r30 r31)
                   F (Z_to_bv 64 0x14c24) fc None mk (seg_rom rsegs)).
-Proof.
+Proof using HD1 HD2 HD3 HD4 HD5 HI0.
   intros Q r1 r5 r6 r7 r8 r9 r10 r11 r12 r13 r14 r15 r16 r17 r18 r19 r20 r21 r22 r23 r24 r25 r26 r27 r28 r29 r30 r31 mk HSV HQ.
   pose proof (SV_cells mk HSV) as RO. pose proof sp_range as SP.
   do 16 step.
@@ -488,7 +494,8 @@ Proof.
     intros z Hz. cbn [outside] in Hz. apply wv_any. lia. }
   split; [exact STK|].
   rewrite jr_string_decode, Hd. cbv beta iota. split; [reflexivity|].
-  eapply munch_weaken; [| exact MU]. unfold sub_fp, EX_STRING_K. cbn [outside]. intros z Hz. intuition lia.
+  eapply munch_weaken; [| exact MU]. unfold sub_fp, EX_STRING_K. cbn [outside]. intros z Hz.
+  intuition (clear - Hn LY H11 H3 H5 H7 H8 H2 H6; lia).
 Qed.
 
 Lemma map_skipn' : forall (f : byte -> Z) (l : list byte) n, map f (skipn n l) = skipn n (map f l).
@@ -638,9 +645,12 @@ Proof.
       steps_until 0x14b8c.
       eapply (back Q j KF IH (j + 6) (((out ++ [224 + cp / 4096]) ++ [128 + (cp / 64) mod 64]) ++ [128 + cp mod 64]));
         [lia | lia | | | | weq | weq].
-      * apply lmem_store1; [apply lmem_store1; [apply lmem_store1; [exact L | lia | reflexivity | b1 | lia]
-                                               | rewrite length_app; cbn; lia | unfold wa; f_equal; rewrite length_app; cbn; lia | b1 | lia]
-                           | rewrite !length_app; cbn; lia | unfold wa; f_equal; rewrite !length_app; cbn; lia | b1 | lia].
+      * apply lmem_store1; [apply lmem_store1; [apply lmem_store1;
+      [exact L | (clear - Hj Hk; lia) | reflexivity | b1 | (clear - Hc; lia)]
+                                               | rewrite length_app; cbn; (clear - Hj Hk; lia) | unfold wa; f_equal;
+                                               rewrite length_app; cbn; (clear; lia) | b1 | (clear; lia)]
+                           | rewrite !length_app; cbn; (clear - Hj Hk; lia) | unfold wa; f_equal; rewrite !length_app;
+                           cbn; (clear; lia) | b1 | (clear; lia)].
       * rewrite !length_app; cbn; lia.
       * rewrite <- !app_assoc. cbn [app]. rewrite utf8_3 in Hd by lia. exact Hd.
     + cfs K2.
@@ -650,8 +660,10 @@ Proof.
       sok1 W (scr + Z.of_nat (length out) + 1).
       steps_until 0x14b8c.
       eapply (back Q j KF IH (j + 6) ((out ++ [192 + cp / 64]) ++ [128 + cp mod 64])); [lia | lia | | | | weq | weq].
-      * apply lmem_store1; [apply lmem_store1; [exact L | lia | reflexivity | b1 | lia]
-                           | rewrite length_app; cbn; lia | unfold wa; f_equal; rewrite length_app; cbn; lia | b1 | lia].
+      * apply lmem_store1; [apply lmem_store1; [exact L | (clear - Hj Hk; lia) | reflexivity | b1 |
+      (clear - Hc K2; lia)]
+                           | rewrite length_app; cbn; (clear - Hj Hk; lia) | unfold wa; f_equal; rewrite length_app;
+                           cbn; (clear; lia) | b1 | (clear; lia)].
       * rewrite !length_app; cbn; lia.
       * rewrite <- app_assoc. cbn [app]. rewrite utf8_2 in Hd by lia. exact Hd.
   - cfs K1.
@@ -844,7 +856,8 @@ Proof.
            eapply (back1 Q j (j + 2) out mk 34); [exact KF | exact IH | lia | lia | exact L | lia | | b1 | lia | weq | weq].
            unfold DINV. rewrite Hd, (dec_esc _ 34) by esc_solve. rewrite emit_emit, ET. reflexivity.
         -- cfs K4. step. if_cases K5.
-           ++ cfs K5. eapply KF; [apply lmem_emem; exact L | lia |]. rewrite Hd, dec_esc_bad; [reflexivity | esc_solve | lia].
+           ++ cfs K5. eapply KF; [apply lmem_emem; exact L | lia |].
+           rewrite Hd, dec_esc_bad; [reflexivity | esc_solve | (clear - K3; lia)].
            ++ cfs K5. steps_until 0x14b8c.
               eapply (back1 Q j (j + 2) out mk 47); [exact KF | exact IH | lia | lia | exact L | lia | | b1 | lia | weq | weq].
               unfold DINV. rewrite Hd, (dec_esc _ 47) by esc_solve. rewrite emit_emit, ET. reflexivity.
@@ -867,7 +880,8 @@ Proof.
               eapply (back1 Q j (j + 2) out mk 9); [exact KF | exact IH | lia | lia | exact L | lia | | b1 | lia | weq | weq].
               unfold DINV. rewrite Hd, (dec_esc _ 9) by esc_solve. rewrite emit_emit, ET. reflexivity.
            ++ cfs K5. step. step. if_cases K6.
-              ** cfs K6. eapply KF; [apply lmem_emem; exact L | lia |]. rewrite Hd, dec_esc_bad; [reflexivity | esc_solve | lia].
+              ** cfs K6. eapply KF; [apply lmem_emem; exact L | lia |].
+              rewrite Hd, dec_esc_bad; [reflexivity | esc_solve | (clear - K6; lia)].
               ** cfs K6.
                  eapply (uni Q j out mk e t); [exact KF | exact IH | exact L | lia | exact Hk | rewrite Hd, K6; reflexivity | exact EY | weq | reflexivity | reflexivity].
 Qed.
@@ -938,7 +952,7 @@ Proof.
   split; [apply bytes_at_app; split; [exact B0 | rewrite length_le8; exact B1]|].
   split; [replace (SPZ + -104) with (SPZ + -128 + Z.of_nat 8 + Z.of_nat 8 + Z.of_nat 8) by lia; exact Hb|].
   split; [apply bytes_at_nil; pose proof scr_range; lia|].
-  split; [eapply munch_weaken; [| exact MU]; unfold sub_fp; cbn [outside]; intros z Hz; tauto|].
+  split; [eapply munch_weaken; [| exact MU]; unfold sub_fp; cbn [outside]; intros z Hz; (clear - Hz; tauto)|].
   split; [exact WM | exact ST'].
 Qed.
 
@@ -946,7 +960,7 @@ Lemma early_emem : forall mk jk,
   rw_cells rsegs mk (SPZ + -128) [CB 24 jk; C8 ss11; C8 ss10; C8 ss9; C8 ss8; C8 ss7; C8 ss6; C8 ss5;
                                   C8 ss4; C8 ss3; C8 ss2; C8 ss1; C8 ss0; C8 sra] ->
   munch [(SPZ + -128, SPZ)] m0 mk -> wmono rsegs m0 mk -> stk rsegs mk lo (SPZ + -128) -> emem mk 0.
-Proof.
+Proof using HD1 HD2 HD3 HD4 HD5 HI0 HLO.
   intros mk jk FR MU WM ST.
   pose proof sp_range as SP.
   pose proof (stk_release rsegs mk lo (SPZ + -128) _ ST FR ltac:(lia)) as ST'.
@@ -957,7 +971,7 @@ Proof.
   apply bytes_at_app in Hb. destruct Hb as [_ Hb]. rewrite Hj24 in Hb.
   unfold emem, SV.
   split; [replace (SPZ + -104) with (SPZ + -128 + Z.of_nat 24) by lia; exact Hb|].
-  split; [eapply munch_weaken; [| exact MU]; unfold sub_fp; cbn [outside]; intros z Hz; tauto|].
+  split; [eapply munch_weaken; [| exact MU]; unfold sub_fp; cbn [outside]; intros z Hz; (clear - Hz; tauto)|].
   split; [exact WM | exact ST'].
 Qed.
 

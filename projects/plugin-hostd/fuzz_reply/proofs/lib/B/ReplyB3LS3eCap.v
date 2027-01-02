@@ -14,7 +14,7 @@
    ReplyB3LS3c.v; ReplyLS3o (OUT_MAX4, XB, fr_OUT) -> lib/B/ReplyLSBo.v; ReplyLS3e (fr_ENT) -> lib/B/ReplyB3LS3e.v
    (Required, cited qualified); ReplyLS3cTopxRig -> lib/B/ReplyB3LS3cTopxRig.v; ACfn_cf.CALL_ROOM -> the Section
    variable CALL_ROOM_B (lib/B/ReplyLSB.v's ruling; no lemma here reads its value); MMAX: A's WR_MMAX -> fr_MMAX
-   (lib/A/CfParamsReply.v, as lib/B/ReplyB3LS3Arms.v; the same value 1,072,693,248).  KF-COUNT B step 3: no lemma
+   (lib/A/CfParamsReply.v, as lib/B/ReplyB3LS3Arms.v; the same value 1,072,693,248).  A Theorem Labs lane B step 3: no lemma
    here reads a meter; A's `Local Notation MT := ameter_triv` (unused) is gone.
    A's header follows; its line numbers are A's. *)
 (* A, row #31's R4: `lm_cap m < MMAX` (CfParamsReply.fr_MMAX = WR_MMAX = 2 ^ 30 - 2 ^ 20 = 1,072,693,248) at every

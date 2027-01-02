@@ -80,6 +80,8 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Spec.PngMode
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit Require Import DeclIface.
 Import ListNotations.
 Import SymbolIdDeclIface.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit Require KReplay.
+Ltac2 kr_t_ZRepro () := KReplay.lz_vm "##,cK47Corelib4Init5Logic2eq01I!s@19Datatypes6option00!sH<4list!sF/7Numbers7BinNums1Z00K!t-C1K!t-A2K!t-?!sD>8positive!t1/!sK=!spH3!t{B1C89OSSVerify6Proofs4zlib?compress_fuzzer3libDplain_halts_any_exit6ZRepro:zr_deflate!uv@3!t?k<ZR_FramedRawI!yE75False00".
 Unset Lia Cache.
 Unset Nia Cache.
 Unset Nra Cache.
@@ -632,7 +634,8 @@ Example zr_frame_raw_control :
   | Some enc => ZR_FramedRaw enc [65; 66; 65; 66; 65; 66; 65; 66]
   | None => False
   end.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_ZRepro ()) [] "##&zp%1p'2g0000g000JS1!s-$lS11g001LS12O1O!s2$jQ11Q12!s3$2LS13Q12g002lS14g003JS15g003oS16Q!s%-g004TS17O1!s$%S18!s/'9Q!sl$Q14!sQ$5Q!sA,:!sA'!sJ+!s8Hg0059!tt$O3!s$1S1;O2O2Q10!u>'p-0g005Y!tM$7!uN$6l!tT$!s%%!u$+Q1;O3g007Jf0Q1;O2g008_i201xi213encn10112000021112100do").
+Qed.
 
 (** THE GZIP CUT IS CLOSED — updated 2026-08-19 (same day), after the
     zlib-rt Q3 gzip extension landed: [Deflate.v]'s GZIP_STATE header +

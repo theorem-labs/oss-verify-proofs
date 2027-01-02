@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the driver grants mmap only at a NULL hint under place_declined_b, at the mmap_place_b address, with its fit gates counted from task_unmapped_base; sys_ok carries RomBase.sys_rob; same_but_vm keeps m_kernel and the invariant holds the vDSO/vvar pair for mprotect); Section Drive is generic in the Leaf class of its realizes_cfg walks. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool Uint63 PrimString.
 From stdpp Require Import bitvector.
@@ -1283,7 +1284,7 @@ Proof.
   split; [exact HRn'|].
   split. { unfold rho'. rewrite rho_upd_other; [exact H0|]. intros E. rewrite <- E, to_Z_0 in Hn0. lia. }
   split; [exact Hh|]. split; [apply model_nolazy_with_vmmaps; exact Hnl|].
-  (* The grant premise is now the PLACED one (see :1141); this consumer still wants the
+  (* The grant premise is now the PLACED one (see :1177); this consumer still wants the
      grant-only half, which `mmap_place_b_grant` (LedgerCfg.v:997-999) projects out. *)
   split; [cbn [fl_c fl_S]; rewrite HnZ; exact (mmap_anon_inv R0 Lim (fl_c L) (fl_S L) m a (to_Z len) Hli Hpos (mmap_place_b_grant _ _ _ _ Ha))|].
   split.
@@ -1390,7 +1391,7 @@ Proof.
   assert (Hpig_ps : page_size + (live_bytes R0 + fl_S L) + (Z.of_nat (length R0) + fl_c L) * (nZ + page_size) + nZ
                   <= alloc_lo_bound)
     by (unfold task_unmapped_base, page_size in *; lia).
-  (* LPS revision repair, the other half of the [mmap_place_b] strengthening at :1141.
+  (* LPS revision repair, the other half of the [mmap_place_b] strengthening at :1177.
      [mmap_anon_step_iff] and [sys_grant_succ] both want the PLACED address now, so this
      existential is stated in the placed form and each arm takes the producer that already
      concludes it: [mmap_anon_grant_exists_src] (AllocCfg.v:1736-1744) always did, and
@@ -1600,7 +1601,7 @@ Proof.
      later argument of this application slid one slot left.  Measured, not guessed: the
      error at :1569 characters 76-78 points at [Hh] and reads "The term "Hh" has type
      "m_halted m = None" while it is expected to have type "sc_alloc cfg = false""
-     (two farm rounds, both at pushed
+     (two build-cluster rounds, both at pushed
      shas, both printing the whole environment).  The premise is already this Section's
      own hypothesis [Halloc], not a new obligation, so the repair names it in the slot
      the revision created and nothing else moves.

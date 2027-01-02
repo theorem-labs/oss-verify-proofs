@@ -9,7 +9,7 @@
    ARX := ARXh_A B, K := K_A (lib/A/WrapMallocADefs.v): Allocate's return (RA_ALLOC) -> __wrap_malloc's return.
    The machine runs are WrapMallocARetM.m_null / m_blk; this file is the allocator-side glue, by the method of
    plugin-hostd/fuzz_reply's lib/A/RGthinS6.v rt_seg_npost (a working branch): the same
-   SRr / RGtop framework. Rule 24 and the relocation check: RULE24-W6PRE.md (sha256 17e6b9ded9a9; internal record).
+   SRr / RGtop framework. Rule 24 and the relocation check: a working note, not in this delivery (sha256 17e6b9ded9a9; internal record).
    What the glue does:
    - the stack is not in AOXm_cf at either layout (AR_stack_law_ok_cf for aowned; xs_placed_cf's disjointness from
      the stack extent, static_extents ly's index 8, for xs_cf), so AllocG.alloc_post's frame carries K's frame words

@@ -16,6 +16,8 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import put_c put
 Import ListNotations.
 Local Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma land_m2_mod : forall u, Z.land u (-2) mod 2 = 0.
 Proof.
   intros u. replace (Z.land u (-2)) with (Z.shiftl (Z.shiftr u 1) 1).

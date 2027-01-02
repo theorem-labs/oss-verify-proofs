@@ -21,7 +21,7 @@
    RULE 24 (no function proved): there is no released ASan-image proof of any fuzz_state function,
    check_as_written included - second-agent check (internal path)
    (checker a Theorem Labs lane 2026-10-28 22:40-22:57Z; ossv proof index v5 built 2026-10-28T21:58:24Z,
-   ossv/recipes): all 54 functions CONFIRM; re-run for check_as_written 2026-10-29 03:29Z (BRIEF-WalkCaw,
+   a working branch): all 54 functions CONFIRM; re-run for check_as_written 2026-10-29 03:29Z (BRIEF-WalkCaw,
    CONFIRM by a Theorem Labs lane 04:15Z). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
@@ -37,9 +37,9 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d YCbq.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YI16 YK06 YM05 YG0q.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A Require Import
-AB1v AF0l AB1w FSupoison FSupoisonU FSH_YC20 FSH_Gen FSH_Base FSH_Rt FSW_K FSW_caw_defs FSW_caw_model
-FSW_caw_tail FSW_caw_emit FSW_caw_accept.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import
+A.AB1v A.AF0l A.AB1w A.FSupoison A.FSupoisonU A.FSH_YC20 A.FSH_Gen A.FSH_Base A.FSH_Rt A.FSW_K A.FSW_caw_defs B.FSW_caw_model
+A.FSW_caw_tail A.FSW_caw_emit A.FSW_caw_accept.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".

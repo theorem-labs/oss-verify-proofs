@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: mremap's post-state takes the source length. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -33,27 +35,27 @@ Definition same_env (md md' : Model) : Prop :=
 (* [comment removed for export] *)
 
 Lemma same_env_refl md : same_env md md.
-Proof. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity. Qed.
+Proof. OSSVerify.Common.Lib.AndN.rsplit; reflexivity. Qed.
 
 Lemma same_env_trans a b c : same_env a b -> same_env b c -> same_env a c.
 Proof.
   ((first [ intro dR_2; dand10 dR_2 as A1 A2 A3 A4 A5 A6 A7 A8 A9 A10 | intros (A1 & A2 & A3 & A4 & A5 & A6 & A7 & A8 & A9 & A10) ]); (first [ intro dR_3; dand10 dR_3 as B1 B2 B3 B4 B5 B6 B7 B8 B9 B10 | intros (B1 & B2 & B3 & B4 & B5 & B6 & B7 & B8 & B9 & B10) ])).
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; congruence.
+  OSSVerify.Common.Lib.AndN.rsplit; congruence.
 Qed.
 
 Lemma md_frame_of_same_env md md' : same_env md md' -> KI md' -> md_frame md md'.
 Proof.
-  ((first [ intro dR_4; dand10 dR_4 as A1 A2 A3 A4 A5 A6 A7 A8 A9 A10 | intros (A1 & A2 & A3 & A4 & A5 & A6 & A7 & A8 & A9 & A10) ]); intros [H L]). unfold md_frame. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption.
+  ((first [ intro dR_4; dand10 dR_4 as A1 A2 A3 A4 A5 A6 A7 A8 A9 A10 | intros (A1 & A2 & A3 & A4 & A5 & A6 & A7 & A8 & A9 & A10) ]); intros [H L]). unfold md_frame. OSSVerify.Common.Lib.AndN.rsplit; assumption.
 Qed.
 
 Lemma same_env_with_vmmaps h md :
   vm_limit h = vm_limit (m_vmmaps md) -> vm_reserved h = vm_reserved (m_vmmaps md) ->
   vm_mmap_base h = vm_mmap_base (m_vmmaps md) -> vm_init_sp h = vm_init_sp (m_vmmaps md) ->   (* [comment removed for export] *)
   same_env md (with_vmmaps h md).
-Proof. intros. unfold same_env, with_vmmaps, m_vmmaps in *. destruct md; cbn in *. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto. Qed.
+Proof. intros. unfold same_env, with_vmmaps, m_vmmaps in *. destruct md; cbn in *. OSSVerify.Common.Lib.AndN.rsplit; auto. Qed.
 
 Lemma same_env_with_vm_backing l p md : same_env md (with_vm_backing l p md).
-Proof. unfold same_env, with_vm_backing, m_vmmaps. destruct md; cbn. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity. Qed.
+Proof. unfold same_env, with_vm_backing, m_vmmaps. destruct md; cbn. OSSVerify.Common.Lib.AndN.rsplit; reflexivity. Qed.
 
 Lemma same_env_vm_forget_range lo hi md : same_env md (vm_forget_range lo hi md).
 Proof. unfold vm_forget_range. apply same_env_with_vm_backing. Qed.

@@ -1,0 +1,48 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import ZArith NArith Lia.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst ZBridge Frame.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA Require ExecF.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require SysState SysAbsentOk DslZlibS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require TrampSysStmt.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS DASImg ShadowA StackA LayoutA RTlsA PenvA SASpFrame.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Callee6a CalleeF6a CalleeIF6a.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require ShadowKitA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require ArmStmtSA TrampSysStmt2SA.
+Open Scope Z_scope.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require Plan28CallEnvSA.
+Local Notation D := TrampSysStmt2SA.FGET_DEPTH_A.
+Local Ltac closed_bound := vm_compute; first [reflexivity | discriminate].
+
+Lemma get_call_environment30SA {rc : runConstT} : forall librep hp AI F FB RNG d s m,
+  ArmStmtSA.actx_okA F -> ArmStmtSA.ac_sp F = ArmStmtSA.ac_s1 F + SASpFrame.SA_DS_FRAME ->
+  ArmStmtSA.fpA F RNG -> ArmStmtSA.MemInvA librep hp AI (ArmStmtSA.arm_ctxA F FB) RNG d s m ->
+  let sp := Z_to_bv 64 (ArmStmtSA.ac_s1 F) in
+  TrampSysStmt.sys_pre DASImg.psegsAS AddrAS.d_fabsent D m (DslZlibS.zt_sys (DState.d_t d))
+      sp (Z_to_bv 64 RTlsA.RATP_A) (ArmStmtSA.ac_lo F)
+  /\ TrampSysStmt2SA.sys_icpt_preA D m RNG sp (ArmStmtSA.ac_lo F)
+  /\ ExecF.rng RNG AddrAS.img_lo (AddrAS.img_hi - AddrAS.img_lo)
+  /\ ExecF.rng RNG (ArmStmtSA.ac_lo F) (ArmStmtSA.ac_s1 F - ArmStmtSA.ac_lo F).
+Proof.
+  intros librep hp AI F FB RNG d s m OK E FP M. cbv zeta.
+  pose proof (Plan28CallEnvSA.plan28_call_environment librep hp AI F FB RNG d s m OK E FP M)
+    as (Sys & Icpt & Ranges).
+  destruct Sys as (Cells & Stack & _ & Mem & _ & Tp).
+  destruct Icpt as (Image & _ & SpHi & Align & _ & Runtime).
+  destruct OK as (_ & Floor & Depth & Sp & Ab & _).
+  pose proof (@ATOP_lo rc) as ATop. unfold SASpFrame.SA_DS_FRAME in E.
+  unfold ArmStmtSA.ARM_STACK_A in Depth. change D with 4144.
+  assert (U : bv_unsigned (Z_to_bv 64 (ArmStmtSA.ac_s1 F)) = ArmStmtSA.ac_s1 F)
+    by (apply inr64_unsigned_lit; unfold inr64; lia).
+  assert (Low : LayoutA.HIGHMEM_LO <= ArmStmtSA.ac_s1 F - 4144)
+    by (unfold LayoutA.HIGHMEM_LO; lia).
+  split.
+  - unfold TrampSysStmt.sys_pre. refine (conj Cells (conj Stack (conj _ (conj Mem (conj _ Tp))))).
+    + rewrite U. lia.
+    + left. rewrite U. eapply Z.le_trans; [|exact Low]; closed_bound.
+  - split; [|exact Ranges]. unfold TrampSysStmt2SA.sys_icpt_preA.
+    refine (conj Image (conj _ (conj SpHi (conj Align (conj _ Runtime))))); rewrite U; [exact Low|].
+    assert (Sh : StackA.stk_shz0 DASImg.psegsAS m (ArmStmtSA.ac_sp F) ArmStmtSA.ARM_STACK_A).
+    { destruct M as (c & LA & LBL & errv & H). repeat first [exact (proj1 H) | apply proj2 in H]. }
+    unfold StackA.stk_shz0 in *. eapply ShadowKitA.shz0_sub; [| | | | |exact Sh]; unfold ArmStmtSA.ARM_STACK_A; lia.
+Qed.

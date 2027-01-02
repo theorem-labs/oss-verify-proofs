@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libpcap/fuzz_pcap/lib/E2/Lib/Tac.v; 978 of its 1011 lines of code are new or changed and 2109 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/A4.v, with its module paths and module names changed; 2170 of its 2292 lines of code are new or changed and 889 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment R9 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A): [0x81658, 0x8167c], the official cuts of
    A/Prog/SlotInv.v (push 10): Inv_A81658_at b -> Inv_A81680_at b (forms-asan.md S_R9).
    rule 24: no function proved (a slot segment; reac_ctrl_parse is a Section Hypothesis on its contract).
@@ -11,14 +12,14 @@
      0x81668          li s11,4                             the fifth granule's byte value (4 of 8 in scope)
      0x8166c          sb s11,300(s3)                       the fifth shadow byte
      0x81670-0x81678  mv a0,s8 ; mv a1,s2 ; ld a2,56(s1)   Phi, n_b and the record [A + 56] = fr + 2368 (RXS)
-     0x8167c          jal 834b0 <reac_ctrl_parse>          PARSE@81624 (plan-asan 2 row R9, 4 PARSE)
+     0x8167c          jal 834b0 <reac_ctrl_parse>          PARSE@81624 (a working note, not in this delivery, 2 row R9, 4 PARSE)
 
    With s3 = S(fr) the five stores mark the frame variable p 36B (round_trip) at fr + 2368 usable in the frame
-   shadow (plan-asan FP.4, row "p 36B (round_trip) | 2368 | 36 | 296-300 | 00 00 00 00 04"), so the 36 bytes at
+   shadow (a working note, not in this delivery, FP.4, row "p 36B (round_trip) | 2368 | 36 | 296-300 | 00 00 00 00 04"), so the 36 bytes at
    fr + 2368 become addressable: that is the parse call's output-pointer premise.  The write set of the segment is
    the five frame-shadow bytes [S(fr) + 296, S(fr) + 301), the callee's stack window [sp - 8800, sp) and its
    shadow, the 36 bytes at fr + 2368, and the class-1 side-stack bytes fp_w [1] FS with their shadow (the frame
-   the callee's own __asan_stack_malloc_1 may take), as plan-asan 4 row R9 says.
+   the callee's own __asan_stack_malloc_1 may take), as a working note, not in this delivery, 4 row R9 says.
 
    The entry cut X81658 gives RF (s8 = Phi with Phi's bytes = rt_F of turn b, s2 = n_b, the turn-b records) and
    RXS (the spill [A + 56] = fr + 2368 among them); the exit cut X81680 adds a0 = rt_k of turn b (the parse
@@ -34,8 +35,8 @@
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes ZBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Regs6ss RegisterBridge Image.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTInv AsanRTFacts PContract MemNorm AsanLift KindBGlue.
@@ -47,7 +48,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import memcmp_c bcmp_
   RcAsanFP reac_ctrl_parse_c.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import SlotModel SlotInv RcAsanFPLib.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require Import Tac_slot Tac_b5 Tac_fs Tac_fsfree.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL Require Tac Bytes.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Tk.UL.Tac B.Tk.UL.Bytes.
 Import ListNotations.
 Import YK11.
 Open Scope Z_scope.

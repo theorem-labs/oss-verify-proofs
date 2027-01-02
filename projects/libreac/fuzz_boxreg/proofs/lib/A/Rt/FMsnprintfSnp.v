@@ -5,7 +5,7 @@
    are adapted from A/AE35.v (tfib_vprintf_icpt_A / tfib_vprintf_icpt_E). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_manifest/lib/A/FMsnprintfGvsni.v; 394 of its 460 lines of code are new or changed and 704 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_manifest/lib/A/FMsnprintfG.v, with its module paths and module names changed; 295 of its 422 lines of code are new or changed and 333 lines of the source are left out. *)
-(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMsnprintfSnp.v (a working branch 3e35620c52e) to libreac/fuzz_boxreg.asan: module paths changed; 1 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset); name TfibSyms -> BoxregSyms (1x; boxreg's lib/A/AF0m.v record); re-pointed Requires: FMsnprintfShared, FMsnprintfPf, FMsnprintfSx, FMupoison -> lib.A.Rt; FMH_Base -> lib.A.Rt.SnprintfFmh. *)
+(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMsnprintfSnp.v to libreac/fuzz_boxreg.asan: module paths changed; 1 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset); name TfibSyms -> BoxregSyms (1x; boxreg's lib/A/AF0m.v record); re-pointed Requires: FMsnprintfShared, FMsnprintfPf, FMsnprintfSx, FMupoison -> lib.A.Rt; FMH_Base -> lib.A.Rt.SnprintfFmh. *)
 (* fm's snprintf over the shared contracts: __wrap_snprintf 0x41314 (`j 0x45c90`) and __interceptor_snprintf 0x45c90
    (frame 0x60; a3..a7 spilled at sp + 0x38, the va area at the entry sp - 40; TryAsanInitFromRtl; the vsnprintf
    interceptor (str, size, format, ap = the va area)) from the vsnprintf interceptor's shared contract, generic in the

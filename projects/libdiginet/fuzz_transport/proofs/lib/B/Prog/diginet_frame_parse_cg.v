@@ -1,5 +1,10 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: libdiginet/fuzz_frame's diginet_frame_parse in the caller-journal form of proofs/libreac/fuzz_decode/lib/A/Prog/check_round_trip_cg.v:189-317, :375-390 (cgif_file_fuzzer lib/A/ACey.v trfc_specX, lib/YC20.v tlzw_spec), with a written range of the caller's side-stack frame (proofs/libreac/fuzz_decode/lib/A/Prog/DecodeCJ.v:51-56 twr_ok), at this unit's core names and image A; the shared definitions are lib/A/Prog/DgnFrameCg.v's. *)
 (* Modified by Theorem Labs, 2026-10: libdiginet/fuzz_frame image B's copy of this unit's image-A statement text lib/A/Prog/diginet_frame_parse_cg.v: module paths changed (the image-B core's lib/B/YB1v.v, YE2k.v, YCbq.v / YC5d.v; the listing names of lib/B/Prog/FrameBSyms.v / FrameBAddr.v; lib/B/Prog/DgnFrameCg.v), every address in the comments is fuzz_frame.asan-ubsan's, the frame is 80 bytes (FRAME_FP_FRAME 80), the holds statement also takes the leaf statements of image B's out-of-line rd32 (lib/B/Prog/rd32_cg.v, calls 0x82230 / 0x82258) and diginet_sum16 (lib/B/Prog/diginet_sum16_cg.v, call 0x823a4), which image A inlines, the written range frame_fp_wr is unchanged (re-derived from image B's stores), and ONE premise more than image A's text, image B's UBSan premise `f mod 8 = 0` (the trap 0x8215c `andi a0,s0,7` / 0x82160 `bnez a0`, unimp at 0x82428), in the shape of the UBSan image's lib/U/Prog/diginet_frame_parse_c.v. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* diginet_frame_parse_cg (image B): the ASan walk contract of diginet_frame_parse (src/diginet_frame.c; plain
    contract lib/Prog/diginet_frame_parse_c.v) on fuzz_transport.asan-ubsan (41113a03c82f) at 0x8b1f8 =
    transportb_sigma TB_diginet_frame_parse, size 0x53c (1340), as STATEMENTS only (no proof). It stores into no
@@ -142,8 +147,8 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog Require diginet_frame_p
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require rd32_cg diginet_sum16_cg.
 Import ListNotations.
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
-Module LC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Cells.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
+Module LC := OSSVerify.Common.Lib.Cells.
 Module PParse := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog.diginet_frame_parse_c.
 Module LRd := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.rd32_cg.
 Module LSum := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.diginet_sum16_cg.

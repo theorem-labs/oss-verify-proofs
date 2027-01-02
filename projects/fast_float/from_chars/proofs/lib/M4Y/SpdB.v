@@ -1,4 +1,5 @@
 (* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
@@ -15,9 +16,9 @@ From OSSVerify.Proofs.fast_float.from_chars.lib Require M4B_kfn.
 From OSSVerify.Proofs.fast_float.from_chars.lib Require M4B_kfn M4B_dcf FxGenB.
 Import OSSVerify.Proofs.fast_float.from_chars.lib.M4B_kfn.M4B_tmpl OSSVerify.Proofs.fast_float.from_chars.lib.M4B_kfn OSSVerify.Proofs.fast_float.from_chars.lib.M4B_dcf OSSVerify.Proofs.fast_float.from_chars.lib.FxGenB.
 From OSSVerify.Proofs.fast_float.from_chars.lib.M4Y Require Import SpdBD.
-From OSSVerify.Proofs.fast_float.from_chars.lib.M4Y Require Import FxConstGen.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require Import LM.FxConstGen.
 From Stdlib Require Import PrimString.
-From OSSVerify.Proofs.fast_float.from_chars.lib.M4Y Require Import FxGdCodec.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require Import LM.FxGdCodec.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Open Scope Z_scope.

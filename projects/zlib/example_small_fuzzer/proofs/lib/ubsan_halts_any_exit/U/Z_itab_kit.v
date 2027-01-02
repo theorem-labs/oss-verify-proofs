@@ -1,20 +1,28 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12. Share the stream return and frame rules. *)
+(* Modified by Theorem Labs, 2027-01: files of asan_halts_any_exit are loaded in place of their namesakes in
+   plain_halts_any_exit and ubsan_halts_any_exit; the lemma cnt_arr_of_cells, which no proof uses, is taken out; some
+   files that nothing here uses are no longer loaded; comments are brought up to date. *)
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.Contracts.Stream Require ReturnFrame.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require Import Tac Image Arr.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U Require Import Z_ikit Zh_kit.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Z Require Import ZProg ZIface InflateState Inftrees.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require Import ZProg ZIface.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require Import InflateState Inftrees.
 
 Module Z_infl_iface.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require Import Tac Image Arr.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U Require Import Z_ikit.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Z Require Import ZIface InflateState Inftrees ItableModel RefInflateSafeTY.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require Import ZIface.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require Import InflateState Inftrees
+  ItableModel RefInflateSafeTY.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -38,15 +46,15 @@ Definition inflate_table_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11
   fun ms' => exists t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 m',
     ms' = MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
              F (ret_pc ra) fc None m' (seg_rom usegs)
-    /\ munch [(lo, bv_unsigned sp); (il_As L, il_As L + ZI_SIZE)] m m'
-    /\ wmono usegs m m' /\ mem_inv usegs m'
-    /\ stk usegs m' lo (bv_unsigned sp)
-    /\ a0 = wz (fst (it_result ty dsel lens_ofs codes s) mod 2^64)
-    /\ IST m' L (snd (it_result ty dsel lens_ofs codes s)).
+    /\ ReturnFrame.post
+       (ReturnFrame.direct outside munch (fun _ _ _ H => H)
+         [(lo, bv_unsigned sp); (il_As L, il_As L + ZI_SIZE)] m m'
+         (wmono usegs m m') (mem_inv usegs m'))
+       (stk usegs m' lo (bv_unsigned sp) /\
+        ReturnFrame.table (IST m' L) a0 (it_result ty dsel lens_ofs codes s)).
 
-(* the code-count bound each caller knows. 1.4's lext[29..30]
-   differ from the model's, and 1.4 passes NULL base / extra for CODES, so the walk needs every symbol below 286
-   (LENS) and below 19 (CODES). *)
+(* The code-count bound that each caller knows: the walk needs every symbol below 286 (LENS) and below 19 (CODES). Of
+   lext it reads the first 29 entries, the length codes, and 1.4 passes NULL base / extra for CODES. *)
 Definition it_codes_ok (ty : codetype) (codes : Z) : Prop :=
   match ty with CODES => codes <= 19 | LENS => codes <= 286 | DISTS => True end.
 
@@ -297,11 +305,6 @@ Proof. intros. reflexivity. Qed.
 Lemma ofs_cells_bytes : forall o, cells_bytes (ofs_cells o) = u16s (av16s o 1 15).
 Proof. intros. reflexivity. Qed.
 
-Lemma cnt_arr_of_cells : forall m A c, rw_cells usegs m A (cnt_cells c) -> u8arr usegs m A (u16s (av16 c 16)).
-Proof.
-  intros m A c H. apply (u8arr_of_rw_cells usegs m A 32).
-  apply (rw_cells_recast m A _ _ H); [cbn; split; [reflexivity| exact I]| cbn [cells_bytes cbytes]; rewrite app_nil_r; symmetry; apply cnt_cells_bytes].
-Qed.
 Lemma cnt_cells_of_arr : forall m A c, u8arr usegs m A (u16s (av16 c 16)) -> rw_cells usegs m A (cnt_cells c).
 Proof.
   intros m A c H. apply rw_cells_of_u8arr in H.
@@ -323,7 +326,7 @@ Lemma rod_lbase : forall m, mem_inv usegs m -> bytes_at usegs m Z_LBASE (u16s (a
 Proof.
   intros m MI. apply ro_bytes_at; [exact MI| unfold Z_LBASE; lia | vm_compute; intros; discriminate | apply ro_bytes_b_sound; vm_compute; reflexivity].
 Qed.
-(* lext[29] is 71 in the binary and 203 in the model, so only the 29 length-code entries are read. *)
+(* The first 29 entries, the length codes: the walk reads no other one. *)
 Lemma rod_lext : forall m, mem_inv usegs m -> bytes_at usegs m Z_LEXT (u16s (av16 lext_a 29)).
 Proof.
   intros m MI. apply ro_bytes_at; [exact MI| unfold Z_LEXT; lia | vm_compute; intros; discriminate | apply ro_bytes_b_sound; vm_compute; reflexivity].

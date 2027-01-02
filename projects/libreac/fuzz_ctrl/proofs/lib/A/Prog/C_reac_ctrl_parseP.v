@@ -30,9 +30,9 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Mem Frame Cells Step Pro
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Img0 AB1v AsanRT MemNorm MemNormTr ProgBridge AF0m.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ProgWorld ProgWorld_Fs ProgWorldShadow ProgWorldVisFrame
   ProgWorldVisHeap ProgWorldBlkApart.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require C_reac_ctrl_parse CtrlImg ImgBounds
-  asan_stack_malloc_c reac_ctrl_parse_c reac_ctrl_parseF reac_ctrl_parseF_rbody reac_ctrl_parseF_rpost RcAsanFP
-  bcmp_wrap_c memcmp_c asan_memsetF_on asan_memcpyF_on memset bcmp_wrap_on.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.C_reac_ctrl_parse A.Prog.CtrlImg B.Prog.ImgBounds
+  A.Prog.asan_stack_malloc_c A.Prog.reac_ctrl_parse_c A.Prog.reac_ctrl_parseF A.Prog.reac_ctrl_parseF_rbody A.Prog.reac_ctrl_parseF_rpost A.Prog.RcAsanFP
+  A.Prog.bcmp_wrap_c A.Prog.memcmp_c A.Prog.asan_memsetF_on A.Prog.asan_memcpyF_on A.Prog.memset A.Prog.bcmp_wrap_on.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require C_reac_ctrl_parseK C_reac_ctrl_parseV
   C_reac_ctrl_parseVF C_reac_ctrl_parseVS C_reac_ctrl_parseVR C_reac_ctrl_parsePP C_reac_ctrl_parsePM
   C_reac_ctrl_parsePN C_reac_ctrl_parsePR C_reac_ctrl_parsePA.
@@ -65,7 +65,7 @@ Module PWVH := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ProgWorldVisHeap.
 Module PWBA := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ProgWorldBlkApart.
 Module SP := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.C_reac_ctrl_parse.
 Module CI := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.CtrlImg.
-Module IB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.ImgBounds.
+Module IB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog.ImgBounds.
 Module SMC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.asan_stack_malloc_c.
 Module PC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.reac_ctrl_parse_c.
 Module PF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.reac_ctrl_parseF.

@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from lib/Reusable/YN3g.v. *)
 (* Modified by Theorem Labs, 2026-11: copied from proofs/libreac/fuzz_scene/lib/Reusable/YN3g2_cfw.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the channel-reader premise of fdchan; node_ok's sys_rob conjunct; writev's per-descriptor copy-in entries; the run's segment list; the model's step and syscall-input changes). *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -79,7 +80,7 @@ rewrite Hch. cbn [negb].
    the BITVECTOR address `a + 8` while this tree's hypotheses spell it
    `Z_to_bv 64 (bv_unsigned a + 8)`: equal, not syntactically equal. Bridge it with the SAME
    pair read_iovec_entry_of's own proof uses on the same two reads (YP0n.v:1275) --
-   read_u64_ms then word_add_BV (YP0n.v:1016). *)
+   read_u64_ms then word_add_BV (YP0n.v:1023). *)
 unfold iovec_entry_accesses.
 rewrite !read_u64_ms, word_add_BV, Hl0', Hb0'. reflexivity. }
 apply (crz_ret_only_copyins_silent B regs pc mem rom model [(getr regs 11, 16%nat)]

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: lemmas added for the revision. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 From Stdlib Require Import ZArith List Bool.
 From LinuxProcessSemantics.Riscv Require Import Instr.
 From OSSVerify.Proofs.boost_json.fuzz_parse.lib Require Import AxSymExec3 AsanPlanCore AsanPlan AsHSTab
@@ -15,7 +16,7 @@ Unset Lia Cache.
    from the r = 1 runs, a state one run does not entail joined with the one it reaches
    ([collect_handoffs]).  At these hand-offs the two values' states differ only in the auxv
    tail facts (the CONFIG_RSEQ pairs, AT_NULL, the vector's length), which the join drops
-   (Probe 4, a farm round). *)
+   (Probe 4, a build-cluster round). *)
 Definition startup_plan_seg100_k : plan := psh G1 startup_plan_seg100.
 Definition startup_plan_seg101_k : plan := psh G1 startup_plan_seg101.
 Definition startup_plan_seg102_k : plan := psh G1 startup_plan_seg102.

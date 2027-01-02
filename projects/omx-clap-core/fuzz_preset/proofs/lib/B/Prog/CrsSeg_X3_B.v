@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/CrcB.v, with its module paths and module names changed; 1179 of its 1254 lines of code are new or changed and 439 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fuzz_preset, image B' (#102 pins, asan-ubsan d663f82d): segment X3_B of the walk of check_reject_clean_starved
    (row CRB-X3, a Theorem Labs lane's subagent CrsX3H3). Closing lemma crs_seg_X3_B : the B' kit's crs_from_X3_B (B' +1072 =
    0x82510, fuzz_pick's return site, .. the exits to F and R), from the instance fact HI_head (cf_head =
@@ -19,7 +20,7 @@
    (a working branch), name for name with the kit's _B names; every B' number recomputed on the
    B' listing / PAImg (the STK of pj_write at DOC_D is 23360 here, x3_stk), none shifted from A'.
    rule 24: proves function check_reject_clean_starved on image B' (reuse search: `proof-index check_reject_clean_starved 0x82160`, the internal file
-   index-crcs-Aprime.out, and an internal record of that lookup; CONFIRM by checker LookupCheckCrcsAp. At that search origin/ossv/recipes had no lib/A or lib/B, its
+   index-crcs-Aprime.out, and an internal record of that lookup; CONFIRM by checker LookupCheckCrcsAp. At that search a working branch had no lib/A or lib/B, its
    released rows were lib/Prog (plain) and lib/U/Prog (ubsan) only, and no released asan Proof.v existed for check_reject_clean_starved).
    INPUTS: pin B' asan-ubsan sha256 d663f82d7f488d30 (harness.yaml);
    listing lib/B/Listing_prog.v blob c97cc46b3e13 + lib/B/PAImg_prog.v blob 15fab93fe702; image record
@@ -643,7 +644,7 @@ Qed.
 (* the symbolic state at a point of X3 with no memory access: the TE environment, no region *)
 Definition ss_x3 (off : Z) : sstate := mkSS (CRS_PC0_B + off) cur_atoms [] None (mkFacts [] [] []).
 
-(* S10Env.v's te_close (:372-382) and Crt102Tail.v's ct_keep (:350-351), restated *)
+(* S10Env.v's te_close (:372-382) and Crt102Tail.v's ct_keep (:315-316), restated *)
 Local Ltac x3_te_close :=
   lazymatch goal with |- ew (TE ?r0 ?rc ?mo) ?n = _ =>
     let nn := eval vm_compute in n in
@@ -1395,7 +1396,7 @@ Qed.
 
 End f.
 End d.
-(* INSTANCE WITNESS of HI_head (the internal file PART7-ROWS.md, unit ruling 16:45Z): at the preset CfParams instance the head is the
+(* INSTANCE WITNESS of HI_head (the internal working note, not in this delivery, unit ruling 16:45Z): at the preset CfParams instance the head is the
    model's PresetReqAt.HEAD *)
 Lemma crs_seg_X3_B_HI_head_preset : @cf_head CfParams_preset = PresetReqAt.HEAD.
 Proof. reflexivity. Qed.

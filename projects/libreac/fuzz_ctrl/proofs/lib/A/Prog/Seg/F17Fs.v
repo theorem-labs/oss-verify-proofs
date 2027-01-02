@@ -7,6 +7,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/Tac_b5.v, with its module paths and module names changed; 1788 of its 1832 lines of code are new or changed and 167 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/F17.v; 115 of its 205 lines of code are new or changed and 1742 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* PROVENANCE (lead condition 4). Image A = fuzz_ctrl.asan, libreac v1.9.0:
    pinned (internal path)
    sha256 aac16e1fe72899697a16d67dbff08390c1096be98a2fab183e80ce995135704d (unstripped
@@ -46,11 +47,11 @@ From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 (* Seg/F17.v's import block (F17.v:13-25), verbatim. *)
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import Mem Frame.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require MState Regs6ss RegisterBridge.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL Require Import Exec Step Tac Cells.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Tk.UL.Exec B.Tk.UL.Step B.Tk.UL.Tac B.Tk.UL.Cells.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTInv AsanRTFacts PContract MemNorm AsanLift KindBGlue.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Contract FrameAPI.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import SlotModel SlotInv RcAsanFPLib.
@@ -58,7 +59,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require asan_memcpy_c.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require Import Tac_slot F18.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require Tac_f17b Tac_fs.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog Require Import RcFragLib.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL Require PropExec.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Tk.UL.PropExec.
 (* The source itself, Required, NOT imported. *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require F17.
 (* The core's YK11 (the run's rom name, the one the glue's cut configuration has). *)
@@ -146,10 +147,10 @@ End PF.
    canonical map Regs6ss.mkR_of regs, for any post Q that holds at the fall-through state. *)
 Lemma f17_bltz_ul : forall (regs Fr : bvmap 5 word) (fc : bv 32) (mem : word -> option byte) (v0 : Z)
     (Q : machine_state -> Prop),
-  A.Reusable.YK11.getr regs 10 = Z_to_bv 64 v0 -> 0 <= v0 < 2 ^ 63 ->
-  Q (LM.MS (Regs6ss.mkR_of regs) Fr (Z_to_bv 64 0x822a0) fc None mem (A.Reusable.YK11.seg_rom rsegs)) ->
-  OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Exec.evt rsegs Q
-    (LM.MS (Regs6ss.mkR_of regs) Fr (Z_to_bv 64 0x8229c) fc None mem (A.Reusable.YK11.seg_rom rsegs)).
+  B.Reusable.YK11.getr regs 10 = Z_to_bv 64 v0 -> 0 <= v0 < 2 ^ 63 ->
+  Q (LM.MS (Regs6ss.mkR_of regs) Fr (Z_to_bv 64 0x822a0) fc None mem (B.Reusable.YK11.seg_rom rsegs)) ->
+  OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Exec.evt rsegs Q
+    (LM.MS (Regs6ss.mkR_of regs) Fr (Z_to_bv 64 0x8229c) fc None mem (B.Reusable.YK11.seg_rom rsegs)).
 Proof.
   intros regs Fr fc mem v0 Q E Hv HQ.
   apply F17.f17_lib_evt.
@@ -163,10 +164,10 @@ Qed.
 (* seg_F17's Section (F17.v:476-482; its HMC, F17.v:487, is not used by seg_F17), with the twin modules named
    A.Reusable.<X>, the copies Seg/F17.v imports. *)
 Section F17Src.
-Context {fx : A.Reusable.YK11.FPState} {LS : A.Reusable.YO09.lib_shape} {rc : A.Reusable.YM05.RunCeil}.
+Context {fx : B.Reusable.YK11.FPState} {LS : A.Reusable.YO09.lib_shape} {rc : B.Reusable.YM05.RunCeil}.
 Variable B : malloc_syms.
-Variable APIf : forall rc : A.Reusable.YM05.RunCeil, AC.AsanAllocAPI AC.ASYMS AsanRTInv.RT.
-Context {SH : A.Reusable.YI16.sink_head} {SK : sink_syms}.
+Variable APIf : forall rc : B.Reusable.YM05.RunCeil, AC.AsanAllocAPI AC.ASYMS AsanRTInv.RT.
+Context {SH : B.Reusable.YI16.sink_head} {SK : sink_syms}.
 Variables ra empty : Z.
 Hypothesis FF : frame_facts B APIf LS SH SK ra empty.
 
@@ -210,32 +211,32 @@ Proof.
       Hmem)
       Hreg Hmat.
     subst pc' mem'.
-    assert (G2 : A.Reusable.YK11.getr regs' 2 = A.Reusable.YK11.getr regs 2)
-      by ((etransitivity; [apply Hreg|]); unfold A.Reusable.YK11.getr; cbn [bv_eqb negb]; eassumption).
-    assert (G3 : A.Reusable.YK11.getr regs' 3 = A.Reusable.YK11.getr regs 3)
-      by ((etransitivity; [apply Hreg|]); unfold A.Reusable.YK11.getr; cbn [bv_eqb negb]; eassumption).
-    assert (G4 : A.Reusable.YK11.getr regs' 4 = A.Reusable.YK11.getr regs 4)
-      by ((etransitivity; [apply Hreg|]); unfold A.Reusable.YK11.getr; cbn [bv_eqb negb]; eassumption).
-    assert (G8 : A.Reusable.YK11.getr regs' 8 = A.Reusable.YK11.getr regs 8)
-      by ((etransitivity; [apply Hreg|]); unfold A.Reusable.YK11.getr; cbn [bv_eqb negb]; eassumption).
-    assert (G9 : A.Reusable.YK11.getr regs' 9 = A.Reusable.YK11.getr regs 9)
-      by ((etransitivity; [apply Hreg|]); unfold A.Reusable.YK11.getr; cbn [bv_eqb negb]; eassumption).
-    assert (G19 : A.Reusable.YK11.getr regs' 19 = A.Reusable.YK11.getr regs 19)
-      by ((etransitivity; [apply Hreg|]); unfold A.Reusable.YK11.getr; cbn [bv_eqb negb]; eassumption).
-    assert (G21 : A.Reusable.YK11.getr regs' 21 = A.Reusable.YK11.getr regs 21)
-      by ((etransitivity; [apply Hreg|]); unfold A.Reusable.YK11.getr; cbn [bv_eqb negb]; eassumption).
-    assert (G22 : A.Reusable.YK11.getr regs' 22 = A.Reusable.YK11.getr regs 22)
-      by ((etransitivity; [apply Hreg|]); unfold A.Reusable.YK11.getr; cbn [bv_eqb negb]; eassumption).
-    assert (G23 : A.Reusable.YK11.getr regs' 23 = A.Reusable.YK11.getr regs 23)
-      by ((etransitivity; [apply Hreg|]); unfold A.Reusable.YK11.getr; cbn [bv_eqb negb]; eassumption).
-    assert (G24 : A.Reusable.YK11.getr regs' 24 = A.Reusable.YK11.getr regs 24)
-      by ((etransitivity; [apply Hreg|]); unfold A.Reusable.YK11.getr; cbn [bv_eqb negb]; eassumption).
-    assert (G26 : A.Reusable.YK11.getr regs' 26 = A.Reusable.YK11.getr regs 26)
-      by ((etransitivity; [apply Hreg|]); unfold A.Reusable.YK11.getr; cbn [bv_eqb negb]; eassumption).
-    assert (G18 : A.Reusable.YK11.getr regs' 18 = A.Reusable.YK11.getr regs 18)
-      by ((etransitivity; [apply Hreg|]); unfold A.Reusable.YK11.getr; cbn [bv_eqb negb]; eassumption).
-    assert (G20 : A.Reusable.YK11.getr regs' 20 = A.Reusable.YK11.getr regs 20)
-      by ((etransitivity; [apply Hreg|]); unfold A.Reusable.YK11.getr; cbn [bv_eqb negb]; eassumption).
+    assert (G2 : B.Reusable.YK11.getr regs' 2 = B.Reusable.YK11.getr regs 2)
+      by ((etransitivity; [apply Hreg|]); unfold B.Reusable.YK11.getr; cbn [bv_eqb negb]; eassumption).
+    assert (G3 : B.Reusable.YK11.getr regs' 3 = B.Reusable.YK11.getr regs 3)
+      by ((etransitivity; [apply Hreg|]); unfold B.Reusable.YK11.getr; cbn [bv_eqb negb]; eassumption).
+    assert (G4 : B.Reusable.YK11.getr regs' 4 = B.Reusable.YK11.getr regs 4)
+      by ((etransitivity; [apply Hreg|]); unfold B.Reusable.YK11.getr; cbn [bv_eqb negb]; eassumption).
+    assert (G8 : B.Reusable.YK11.getr regs' 8 = B.Reusable.YK11.getr regs 8)
+      by ((etransitivity; [apply Hreg|]); unfold B.Reusable.YK11.getr; cbn [bv_eqb negb]; eassumption).
+    assert (G9 : B.Reusable.YK11.getr regs' 9 = B.Reusable.YK11.getr regs 9)
+      by ((etransitivity; [apply Hreg|]); unfold B.Reusable.YK11.getr; cbn [bv_eqb negb]; eassumption).
+    assert (G19 : B.Reusable.YK11.getr regs' 19 = B.Reusable.YK11.getr regs 19)
+      by ((etransitivity; [apply Hreg|]); unfold B.Reusable.YK11.getr; cbn [bv_eqb negb]; eassumption).
+    assert (G21 : B.Reusable.YK11.getr regs' 21 = B.Reusable.YK11.getr regs 21)
+      by ((etransitivity; [apply Hreg|]); unfold B.Reusable.YK11.getr; cbn [bv_eqb negb]; eassumption).
+    assert (G22 : B.Reusable.YK11.getr regs' 22 = B.Reusable.YK11.getr regs 22)
+      by ((etransitivity; [apply Hreg|]); unfold B.Reusable.YK11.getr; cbn [bv_eqb negb]; eassumption).
+    assert (G23 : B.Reusable.YK11.getr regs' 23 = B.Reusable.YK11.getr regs 23)
+      by ((etransitivity; [apply Hreg|]); unfold B.Reusable.YK11.getr; cbn [bv_eqb negb]; eassumption).
+    assert (G24 : B.Reusable.YK11.getr regs' 24 = B.Reusable.YK11.getr regs 24)
+      by ((etransitivity; [apply Hreg|]); unfold B.Reusable.YK11.getr; cbn [bv_eqb negb]; eassumption).
+    assert (G26 : B.Reusable.YK11.getr regs' 26 = B.Reusable.YK11.getr regs 26)
+      by ((etransitivity; [apply Hreg|]); unfold B.Reusable.YK11.getr; cbn [bv_eqb negb]; eassumption).
+    assert (G18 : B.Reusable.YK11.getr regs' 18 = B.Reusable.YK11.getr regs 18)
+      by ((etransitivity; [apply Hreg|]); unfold B.Reusable.YK11.getr; cbn [bv_eqb negb]; eassumption).
+    assert (G20 : B.Reusable.YK11.getr regs' 20 = B.Reusable.YK11.getr regs 20)
+      by ((etransitivity; [apply Hreg|]); unfold B.Reusable.YK11.getr; cbn [bv_eqb negb]; eassumption).
     assert (ASP : AC.aspZ regs' = AC.aspZ regs) by (unfold AC.aspZ; rewrite G2; reflexivity).
     apply (F17.to_exit_822a0 B APIf ra empty FF j Hexit).
     exists phi, regs', mem, md', fr. rewrite SEGS.

@@ -345,7 +345,7 @@ intros W m m' a n v Hk H0 H1 Hv. unfold arm in *.
 apply (val_mem_kept SEGS (w_H W) (w_H W) m m' a n v); [intros kk Hkk; apply Hk; lia | exact Hv].
 Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the scan loop at a world relation R, R a Section variable with its laws R_refl /
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the scan loop at a world relation R, R a Section variable with its laws R_refl /
    R_trans / WLE_R.  Against the strict texts: ajournal_gx_x SEGS B PST ARx -> ajournal_gx_xR SEGS B PST ARx R, SRr SEGS
    -> SRrG SEGS R, gm_post_x B PST ARx -> gm_post_xR B PST ARx R; GMFOUND_XR is GMFOUND_X under these substitutions,
    the text of W_gm_found.v pb_gm_found_xR, so a composer discharges it with that lemma; the runs and the branch are

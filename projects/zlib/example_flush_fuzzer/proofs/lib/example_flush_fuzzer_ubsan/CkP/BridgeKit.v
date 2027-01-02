@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma getr_reg_get, which no proof uses, is taken out; comments that say
+   nothing about the proof are taken out. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -14,11 +16,7 @@ Import ListNotations.
 Open Scope bv_scope.
 
 Module OP := OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.
-(* kitfix4 alias stage: Module OC := OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.CatSim expanded *)
-(* kitfix4 alias stage: Module OS := OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.StoreOk expanded *)
 Module OF := OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Frame.
-(* kitfix4 alias stage: Module OH := OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Hoare expanded *)
-(* kitfix4 alias stage: Module OR := OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.RefMemcpyLib expanded *)
 
 Lemma mkst_MS : forall (R F : bvmap 5 word) (pc : word) (fc : bv 32) (m ro : word -> option byte),
   @OP.mkst (OP.mkFP F fc) R pc m ro = MS R F pc fc None m ro.
@@ -32,9 +30,6 @@ Qed.
 
 Lemma rdn_conv : forall segs m a n, OP.rdn segs m a n = rdn segs m a n.
 Proof. intros segs m a n. revert a. induction n as [|n IH]; intros a; [reflexivity|]. cbn [OP.rdn rdn]. rewrite IH. reflexivity. Qed.
-
-Lemma getr_reg_get : forall (R : bvmap 5 word) (r : reg), is_x0 r = false -> OP.getr R r = reg_get R r.
-Proof. intros R r H. unfold OP.getr. rewrite OP.bv_eqb0_is_x0, H. reflexivity. Qed.
 
 Section GetR.
 Variables x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 : word.

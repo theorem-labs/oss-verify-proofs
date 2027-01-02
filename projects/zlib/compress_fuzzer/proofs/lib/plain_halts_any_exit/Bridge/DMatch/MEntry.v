@@ -18,6 +18,8 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Bridge Requi
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Bridge Require IProbe.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Bridge.DMatch Require Import DMatchDefs MBasic MReadBuf.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit Require KReplay.
+Ltac2 kr_t_MEntry () := KReplay.lz_vm "##6mI47Corelib7Numbers7BinNums1Z00!sD,4Init5Logic3and00C56Stdlib6ZArith6BinInt1Z2leK!s{?1!sD@2!sD=8positive!si?!sK,!spH3K!uX19Datatypes4list01I4!u]&9micromega:ZM!s1';!ur%Proof!vL4!sr30K!sr56VarMap1t02I!sD?!sb75Tauto8GFormula08!sh6=Ring!t}+7!sQ'0C!su;5eKind!u@=uni!t\?4kind01!t|F5!sJF4K!uHL!tA77EnvRing5PExpr!sI8!st13Op203!spE2K!v>A1!sF<6option02!utF6!t~I1!x:<8B!sq&C!{'@CZ!sT$Checker_soundK!~W72eq01!y1=bool00K!sFA1I!t$;0!ttA=!tt0C!|;<4f!z~5!t3&or00C:9OSSVerify6!}n$s4zlib?compress_fuzzer3libDplain_halts_any_exit6Bridge6DMatch6MEntry9m_core_okC!tH78eq_ind_r".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Open Scope Z_scope.
 
@@ -124,10 +126,7 @@ Definition m_core_ok (level : Z) : bool :=
     [m_core_ok l] lazily, which evaluates S5's deflateInit2 symbolically. *)
 Lemma m_core_ok_level : forall level, 0 <= level <= 9 -> m_core_ok level = true.
 Proof.
-  intros level Hl.
-  assert (Hc : level = 0 \/ level = 1 \/ level = 2 \/ level = 3 \/ level = 4 \/ level = 5
-               \/ level = 6 \/ level = 7 \/ level = 8 \/ level = 9) by lia.
-  destruct Hc as [->|[->|[->|[->|[->|[->|[->|[->|[->| -> ]]]]]]]]]; vm_compute; reflexivity.
+  ltac2:(KReplay.run1z (kr_t_MEntry ()) [] "##^Ep%1p'2g0000S10g000NS11g000iS12g001ES13f0O2Q12f0g001cS14g002AS15g002fS16Q16g003KS17O1O1S18!s,%9O2O2S1:Q!t&$4!s'$PS1;O1g005<Q!s0'\Q10f1O2g006:Q10!s<$6Xg007<S1<!s8'7gS1=g008FS1>Q1>g008fS1?g009FQ!sN&Q1=Q!sD$Q!s?%jS1@!sB::NS1A!tj%;9S1BQ10Q13O2S1Cg00;\S1Dg00<C!s>$7O2S1EO4g00<fS1FO7Q!t#9Q!sz$Q1EQ1DQ!s{&9O2S1GO4Q1FO7O7g00=FQ1>!uL$=hS1H!so9!t-Ag00>LS1IQ1C!t$&Q!soYQ1I!tw'4Q!x1$2!swo6Q!y,'J!t#q5!t#+K!t#q8O1S1L!t{t!v#'O1S1M!w&t5!t+-N!u2t!t+/O!u2t!#36%P!t#-!shF!|_,!s$48g00?3!si,?O2g00?Uf0f2g00@Gg00@aS1Qg00AAS1RO2S1Sg00AaS1TQ!s>$B;f0f2O2Q1RO3dg00Bg!tK$3f1O3O4i204__ffpB2120i218__varmap!s8$1i225__wit!s5$2i234__x1pB0123!so$:g00CFS1UQ1TQ10f1Q13O3Q!s6/!}F&!s;1J!s62K!s62L!s62M!s62N!s62O!s62PO3!s3,9O3O2!s$3S1VpB1000pB1123f0f2f1O2i247__arith!uk$4Q1V!t$,2!uU22!uU72!uU22!uU22!uU22!uU22!uU22!uU22!uU/2!uU8!sC$Qg00C`S1Wf3O1!xp$f0!s\&3!u>$g00E@S1X!y%%!x>%!s`%Q1Wf1!s[&i252Hl!vD$5i265level!xq$6S1YQ11Q12!se$3O2!s1'9O2S1ZO2Q1S!sw+Q1!tU'd!sd$5f4f0f3O7i271H!s9$7f!{P$U!tt,!v|53!v|23!v|23!v|23!v|23!v|23!v|23!v|/3!v|:!sS'4!tp74!tp24!tp24!tp24!tp24!tp24!tp24!tp/4!tp6!sA$!x2$5!xg35!u#/X!#4m&7O1Q!x90!#<2&!s6$!sG'9!t&%!x@/!sN&!xE16f0f5O7!x@75!v925!v925!v925!v925!v925!v925!v9/5!v98!sQ'6!tY26!tY26!tY26!tY26!tY26!tY26!tY/6!tY4!s?$!wj$7!wj37!th&!we%J!w`1J!w[&J!wV8J!wQ28f0f7!wQ97!uf27!uf27!uf27!uf27!uf27!uf/7!uf6!sO'8!tG28!tG28!tG28!tG28!tG28!tG/8!tG2!v:+f9!w,39!tV&!w,%K!w,1K!w,&K!w,8K!w,2:f0f9!w,99!uT29!uT29!uT29!uT29!uT/9!uT4!sM':!t52:!t52:!t52:!t52:!t5/:!t50!va,;!va3;!tD&!va%L!va1L!va&L!va8L!va2<f0f;!va9;!uB2;!uB2;!uB2;!uB/;!uB2!sK'<!s{2<!s{2<!s{2<!s{/<!s{-!v=,=!v=3=!t2&!v=%M!v=1M!v=&M!v=8M!v=2>f0f=!v=9=!u02=!u02=!u0/=!u00!sI'>!si2>!si2>!si/>!si+!uq,?!uq3?!sx&!uq%N!uq1N!uq&N!uq8N!uq2@f0f?!uq9?!tv2?!tv/?!tv-!sG'@!sW2@!sW/@!sW&!uM,A!uM3A!sf&!uM%O!uM1O!uM&O!uM8O!uM2Bf0fA!uM9A!td/A!td+!sE'B!sE/B!sE$!u%,C!u%3C!sT&!u%%P!u%1P!u%&P!u%8P!u%2Df0fC!u%1!t1'9!t1,9!t1'Z!t%$9!t%89!t%Cn20010!s#$211000!s'$!sF~!sF51!sF~!sFZi282HcpB2128!vX%!s+$6o").
 Qed.
 
 (* ------------------------------------------------------------------------- *)

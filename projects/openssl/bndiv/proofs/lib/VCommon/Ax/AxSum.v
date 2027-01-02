@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (no_lazy_img and no_lazy_imgn take a premise that seg_kernel_map holds for no segment, and accept a reserved list of the image segments followed by at most two vDSO entries); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith Lia Bool List.
@@ -9,10 +10,10 @@ From Stdlib Require Import Uint63.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import AxWordsInt AxAcct.
-From OSSVerify.Proofs.openssl.bndiv.lib.VCommon Require Import PropExec FastWord FastWordSem StoreOk.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import VCommon.PropExec Common.FastWord Common.FastWordSem VCommon.StoreOk.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.BootWitness Require Import BootDefs BootStep.
-From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import ExTrie.
-From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import AxLazy AxLin AxRel AxVal AxBytes AxMem AxMemC AxZZ AxBg AxState AxFetchFast AsanWLazy AsanWBase AsanSBase.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import Common.Ax.ExTrie.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import VCommon.Ax.AxLazy VCommon.Ax.AxLin VCommon.Ax.AxRel VCommon.Ax.AxVal VCommon.Ax.AxBytes VCommon.Ax.AxMem VCommon.Ax.AxMemC VCommon.Ax.AxZZ VCommon.Ax.AxBg VCommon.Ax.AxState Common.Ax.AxFetchFast VCommon.Ax.AsanWLazy VCommon.Ax.AsanWBase VCommon.Ax.AsanSBase.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require AxScan.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

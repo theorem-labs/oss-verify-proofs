@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.openssl.ct.lib.CtLib Require Import ImageCt.
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool.
@@ -13,11 +14,11 @@ From OSSVerify.Proofs.openssl.ct.lib.CtMallocP Require Import RMallocRep RMalloc
 From OSSVerify.Proofs.openssl.ct.lib.Spec Require Import Prelim STree Malloc Monad Prog LibProg ProgG PrintfModel PrintfModelX ApFmt CtTime.
 From OSSVerify.Proofs.openssl.ct.lib.P Require Import Printf_pieces Printf_piecesx Printf_apfmt Printf_ctfmt.
 From OSSVerify.Proofs.openssl.ct.lib.CtP Require Import Layout Lib_iface Lib_kit Printf_lib F_pop_arg F_printf_iface F_vsnprintf Printf_sn.
-From OSSVerify.Proofs.openssl.ct.lib.CtBnP Require Import BnKit.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtBnU.BnKit.
 From OSSVerify.Proofs.openssl.ct.lib.CtHXP Require Import HxpFacts.
-From OSSVerify.Proofs.openssl.ct.lib.CtRepP Require Import ApCells ApRepDefs ApWalkTac W_snprintf.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtRepU.ApCells CtRepP.ApRepDefs CtRepP.ApWalkTac CtRepP.W_snprintf.
 From OSSVerify.Proofs.openssl.ct.lib.CtPrnP Require Import PrnFmt.
-From OSSVerify.Proofs.openssl.ct.lib.CtTimeP Require Import TimeFmtPure.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtTimeU.TimeFmtPure.
 From OSSVerify.Proofs.openssl.ct.lib.Lib Require Import Ceiling.
 From OSSVerify.Proofs.openssl.ct.lib.P Require Import Rnd.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

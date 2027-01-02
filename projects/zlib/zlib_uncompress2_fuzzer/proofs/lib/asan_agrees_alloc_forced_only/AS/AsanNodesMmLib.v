@@ -1,9 +1,25 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* AS/AsanNodesMmLib = our text + 's own edits to theories/Common/AsanNodesMmLib.v, 3-way merged (proposal md5 ); the old text is kept aside *)
-(* AS/AsanNodesMmLib = our text + 's own edits to theories/Common/AsanNodesMmLib.v, 3-way merged (proposal md5 ); the old text is kept aside. rdr: grant_post / slice_post + the channel reader, carried to cs_ok's co_rdr *)
-(* A1 split: is_ecall_at_sound_r / _rE (the ecall fetch over SEGS ++ VSEGS); Section Nodes gains VSEGS; refuse_cont over the run's list *)
+(* Modified by Theorem Labs, 2026-12: its Require sentence loads Common/PropExec.v in place of a deleted copy
+   of the same code (the sentence is split, its names in the same order); the Requires of AgentNodes and Gap04
+   removed, as other Requires of this file already load them (the Imports of AgentNodes and Gap04 kept). *)
+(* Modified by Theorem Labs, 2026-12: its 13 redefinitions of zify_convert_to_euclidean_division_equations_flag made
+   Local; 1 Local redefinition of a tactic from Stdlib's Zify, so its proofs run the same tactic body as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   a qualified name of a module of another merged file starts with that file's name; comments that gave a merged file's
+   path give its new place; lines that got too long are broken; 7 comments are reworded; 1 comment is removed. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AS/AsanNodesMmLib.v, SHA-256
+   085691146177c0820a5b141c2d7771d5a16a752e5e785c0e271d696df2fdb2e9; only the target's name and the library's path;
+   names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
+(* AS/AsanNodesMmLib: this library's text, with the edits that linux-process-semantics made to
+   theories/Common/AsanNodesMmLib.v; grant_post and slice_post also say that the channel's reader stays as it is,
+   for cs_ok's co_rdr *)
+(* is_ecall_at_sound_r and is_ecall_at_sound_rE: the ecall fetch over SEGS ++ VSEGS; Section Nodes has VSEGS;
+   refuse_cont is over the run's list *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
@@ -14,14 +30,39 @@ From LinuxProcessSemantics.LinuxProcessSem.Sys.Mm Require Import Mmap Mprotect.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import
   ExecutableSpecs Placement.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.FO.P04 Require Import Mmap Mprotect.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.FO.P04 Require MmapAndMprotect.
+Import MmapAndMprotect.Mmap MmapAndMprotect.Mprotect.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.FO Require Import FOCore FOStep.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import
-  PropExec CatExec CatSim SeqExec StoreOk ShapeAlg SpinAlg AgentLib AgentNodes Nodes AllocSim
-  AsanAcct AsanAcctShape AsanPlacement BackingAlgebra MmapSim RefNodes Gap04 NodesFO.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AxSymExec3 AxSymExec3Sound AxSymRun3 AsanPlanCore AsanPlan AsanPlanSound.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AsanCeil.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import PropExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require
+  AsanTraceLemmasAndSymbolicSteps_CatExec AsanTraceLemmas_Writes StoreOk ShapeAlg
+  AsanTraceLemmasAndSymbolicSteps_SpinLoopsAndLazyFrame BackingAlgebraAnd2More AsanTraceLemmasAndStartupSteps
+  AsanTraceLemmas_MmapAndAllocation AxSymExec3And3More AsanSymbolicStepsAndStartupPlan.
+Import AsanTraceLemmasAndSymbolicSteps_CatExec.CatExec
+  AsanTraceLemmas_Writes.CatSim
+  AsanTraceLemmasAndSymbolicSteps_CatExec.SeqExec
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS.StoreOk
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS.ShapeAlg
+  AsanTraceLemmasAndSymbolicSteps_SpinLoopsAndLazyFrame.SpinAlg
+  BackingAlgebraAnd2More.AgentLib
+  AsanTraceLemmasAndStartupSteps.AgentNodes
+  AsanTraceLemmasAndStartupSteps.Nodes
+  AsanTraceLemmas_MmapAndAllocation.AllocSim
+  AxSymExec3And3More.AsanAcct
+  AsanSymbolicStepsAndStartupPlan.AsanAcctShape
+  AsanSymbolicStepsAndStartupPlan.AsanPlacement
+  BackingAlgebraAnd2More.BackingAlgebra
+  AsanTraceLemmas_MmapAndAllocation.MmapSim
+  AsanTraceLemmasAndStartupSteps.RefNodes
+  AsanTraceLemmasAndStartupSteps.Gap04
+  AsanTraceLemmasAndStartupSteps.NodesFO.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AxSymExec3Sound
+  AsanPlanCore AsanPlan AsanStartupPlanAndTraceLemmas.
+Import AxSymExec3And3More.AxSymExec3 AxSymExec3Sound AsanSymbolicStepsAndStartupPlan.AxSymRun3 AsanPlanCore AsanPlan
+  AsanStartupPlanAndTraceLemmas.AsanPlanSound.
+Import BackingAlgebraAnd2More.AsanCeil.
 From Stdlib Require Import Zify.
+Local Ltac zify_convert_to_euclidean_division_equations_flag ::= constr:(Corelib.Init.Datatypes.false).
 Unset Lia Cache.
 Unset Nia Cache.
 Local Instance asanreflect_fx : PropExec.FPState := PropExec.fx0.
@@ -33,7 +74,7 @@ Local Ltac Stdlib.micromega.Lia.lia ::=
   first [ intros; Zify.zify_pre_hook; zify_elim_let; zify_op; (Zify.zify_iter_specs); Zify.zify_saturate; Zify.zify_post_hook; xlia zchecker
         | Zify.zify; xlia zchecker ].
 
-Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 
 
 Definition RES_hull_def (SEGS : list Segment) (A : AP.atable) : Prop :=
@@ -209,16 +250,6 @@ Proof.
   - intros (iv & Hin & H1 & H2). exists iv. split; [exact Hin|]. apply andb_true_intro. split; apply Z.leb_le; lia.
 Qed.
 
-Lemma page_in_ranges_false : forall p l,
-  page_in_ranges p l = false <->
-  forall iv, In iv l -> ~ (bv_unsigned (fst iv) <= bv_unsigned p /\ bv_unsigned p + page_size <= bv_unsigned (fst iv) + bv_unsigned (snd iv)).
-Proof.
-  intros p l. split.
-  - intros H iv Hin Hc. assert (T : page_in_ranges p l = true) by (apply (proj2 (page_in_ranges_true p l)); exists iv; tauto). congruence.
-  - intros H. destruct (page_in_ranges p l) eqn:E; [|reflexivity]. exfalso.
-    apply page_in_ranges_true in E as (iv & Hin & H1 & H2). exact (H iv Hin (conj H1 H2)).
-Qed.
-
 Lemma page_in_ranges_covers : forall p l z,
   page_in_ranges p l = true -> bv_unsigned p <= z < bv_unsigned p + page_size -> in_ivs z l = true.
 Proof.
@@ -295,10 +326,10 @@ Lemma page_base_facts : forall a : word,
   /\ bv_unsigned (page_base a) mod 4096 = 0.
 Proof.
   intros a. unfold page_base, page_base_of, page_size. pose proof (u64_range a) as Ha.
-  Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
+  Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
   assert (H : 0 <= bv_unsigned a / 4096 * 4096 <= bv_unsigned a) by lia.
   rewrite u64_lit by lia. split; [lia|]. split; [lia|]. rewrite Z.mod_mul by lia. reflexivity.
-  Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+  Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Qed.
 
 Lemma page_of_byte_in_aligned : forall (x : word) lo hi,
@@ -306,8 +337,8 @@ Lemma page_of_byte_in_aligned : forall (x : word) lo hi,
   lo <= bv_unsigned (page_base x) /\ bv_unsigned (page_base x) + 4096 <= hi.
 Proof.
   intros x lo hi Hlo Hhi Hx. pose proof (page_base_facts x) as (P1 & P2 & P3).
-  Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true). lia.
-  Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+  Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true). lia.
+  Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Qed.
 
 Lemma page_of_byte_out_aligned : forall (x : word) lo hi,
@@ -315,8 +346,8 @@ Lemma page_of_byte_out_aligned : forall (x : word) lo hi,
   bv_unsigned (page_base x) + 4096 <= lo \/ hi <= bv_unsigned (page_base x).
 Proof.
   intros x lo hi Hlo Hhi Hx. pose proof (page_base_facts x) as (P1 & P2 & P3).
-  Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true). lia.
-  Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+  Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true). lia.
+  Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Qed.
 
 
@@ -334,10 +365,6 @@ Proof.
   rewrite (proj2 (Z.leb_le _ _)) by lia. rewrite (proj2 (Z.ltb_lt _ _)) by lia. reflexivity.
 Qed.
 
-Lemma mrestrict_at : forall (H : word -> bool) M (x : word),
-  mrestrict H M x = if H x then None else M x.
-Proof. reflexivity. Qed.
-
 
 Lemma v_addi_pc : forall p, 0 <= p -> p + 4 < 2 ^ 64 -> v_addi (Z_to_bv 64 p) 4 = Z_to_bv 64 (p + 4).
 Proof. intros p H0 H4. unfold v_addi. rewrite u64_lit by lia. reflexivity. Qed.
@@ -352,8 +379,8 @@ Proof.
 Qed.
 
 (* the checker reads the ecall's word over SEGS; the run fetches it over SEGS ++ VSEGS,
-   and a non-executable tail does not change a fetch. Two shapes: this
-   text's and AsanNodesLibE's (pc bounds first). *)
+   and a non-executable tail does not change a fetch. Two shapes: this file's own, and
+   AsanNodesLibE's (pc bounds first). *)
 Lemma is_ecall_at_sound_r : forall SEGS VSEGS, Forall (fun s => seg_executable s = false) VSEGS ->
   forall cs, is_ecall_at SEGS cs = true ->
   exists w, fetch_word (SEGS ++ VSEGS) (Z_to_bv 64 (pc cs)) = Some w /\ is_ecall w = true /\ 0 <= pc cs /\ pc cs + 4 < 2 ^ 64.
@@ -378,9 +405,6 @@ Proof. intros b b' E E' [H1 H2] Hle. split; [|exact H2]. intros n Hn. apply H1. 
 
 Lemma env_agree_refl' : forall b E, env_agree b E E.
 Proof. intros. split; [intros; reflexivity | reflexivity]. Qed.
-
-Lemma env_agree_trans' : forall b E1 E2 E3, env_agree b E1 E2 -> env_agree b E2 E3 -> env_agree b E1 E3.
-Proof. intros b E1 E2 E3 [A1 B1] [A2 B2]. split; [intros n Hn; rewrite A1 by lia; apply A2; lia | congruence]. Qed.
 
 Lemma ext1_agree'' : forall E v a, env_agree v E (ext1 E v a).
 Proof.
@@ -455,14 +479,6 @@ Proof.
   intros x Hx. apply (H q (or_introl eq_refl) E). pose proof (S_range q). rewrite Z2Nat.id in Hx by lia. lia.
 Qed.
 
-Lemma filter_map_ext : forall {T U} (h : T -> U) (f : U -> bool) (f' : T -> bool) l,
-  (forall x, In x l -> f (h x) = f' x) -> List.filter f (map h l) = map h (List.filter f' l).
-Proof.
-  intros T U h f f' l H. induction l as [|x l IH]; cbn; [reflexivity|].
-  rewrite (H x (or_introl eq_refl)). rewrite (IH ltac:(intros y Hy; apply H; right; exact Hy)).
-  destruct (f' x); reflexivity.
-Qed.
-
 
 
 
@@ -493,14 +509,6 @@ Proof. intros flags a n m H. unfold with_mmap_backing. now rewrite H. Qed.
 
 Lemma with_mmap_backing_halted : forall flags a n m,
   m_halted (with_mmap_backing flags a n m) = m_halted m.
-Proof. intros. unfold with_mmap_backing. destruct (mmap_noreserve_b flags); reflexivity. Qed.
-
-Lemma with_mmap_backing_fs : forall flags a n m,
-  m_fs (with_mmap_backing flags a n m) = m_fs m.
-Proof. intros. unfold with_mmap_backing. destruct (mmap_noreserve_b flags); reflexivity. Qed.
-
-Lemma with_mmap_backing_vmmaps : forall flags a n m,
-  m_vmmaps (with_mmap_backing flags a n m) = m_vmmaps m.
 Proof. intros. unfold with_mmap_backing. destruct (mmap_noreserve_b flags); reflexivity. Qed.
 
 Lemma mmap_gates_core34 : forall flags,
@@ -552,11 +560,6 @@ Proof.
   pose proof (State.region_free_In _ _ _ _ _ Hfree Hin) as Hov.
   unfold iv_overlap in Hov. apply andb_false_iff in Hov as [Hov|Hov]; apply Z.ltb_ge in Hov; lia.
 Qed.
-
-Lemma mmap_errnos_ENOMEM : forall e, In e mmap_errnos -> e = ENOMEM.
-Proof. intros e [<-|[]]. reflexivity. Qed.
-Lemma mprotect_errnos_ENOMEM : forall e, In e mprotect_errnos -> e = ENOMEM.
-Proof. intros e [<-|[]]. reflexivity. Qed.
 
 Lemma errno_ret_ENOMEM : errno_ret ENOMEM = Z_to_bv 64 (two64 - 12).
 Proof. apply bv_eq. reflexivity. Qed.
@@ -635,7 +638,8 @@ Proof.
   apply node_instr_noacc; [exact Hh | reflexivity | eapply stepacc_ecall_epend; eassumption].
 Qed.
 
-(* An allocation node whose successors are its grants, over the filtered step (AS.NodesFO.node_chk_fo_w). *)
+(* An allocation node whose successors are its grants, over the filtered step
+   (AS.AsanTraceLemmasAndStartupSteps.NodesFO.node_chk_fo_w). *)
 Lemma node_chk_ev_mat : forall ms model x8 (I : Type)
     (effs : I -> SyscallEffect) (ms' : I -> Model) (evs : I -> list event) (i0 : I),
   m_halted model = None -> ms_svc_pending ms = Some x8 ->
@@ -675,25 +679,6 @@ Proof.
   - intros tr. split.
     + intros [i Hi]. exact (proj1 (t_emit_nil_eq K (srealizes_nonempty segs _ _ (Hc i)) tr) Hi).
     + intros Ht. exists i0. exact (proj2 (t_emit_nil_eq K (srealizes_nonempty segs _ _ (Hc i0)) tr) Ht).
-Qed.
-
-Lemma grant_not_refusable_na : forall flags model (a : word) nZ hint,
-  (0 <= nZ)%Z -> grant_ok_na hint model a nZ = true ->
-  mmap_noreserve_backed_ok flags model nZ = true ->
-  mmap_grant_refusable flags model nZ = false.
-Proof.
-  intros flags model a nZ hint HnZ Hg Hbk.
-  destruct (grant_ok_na_unpack _ _ _ _ Hg) as (Gal & Gpos & Gce & Gfree & _).
-  exact (mmap_grant_not_refusable flags model nZ a HnZ Gal Gpos Gce Gfree Hbk).
-Qed.
-
-Lemma reserve_not_refusable_na : forall model (a : word) nZ hint,
-  (0 <= nZ)%Z -> grant_ok_na hint model a nZ = true ->
-  mmap_reserve_refusable model nZ = false.
-Proof.
-  intros model a nZ hint HnZ Hg.
-  destruct (grant_ok_na_unpack _ _ _ _ Hg) as (Gal & Gpos & Gce & Gfree & _).
-  exact (mmap_reserve_not_refusable model nZ a HnZ Gal Gpos Gce Gfree).
 Qed.
 
 
@@ -945,7 +930,7 @@ Proof.
     rewrite Hu1 in E. change (bv_unsigned (Z_to_bv 64 0)) with 0%Z in E. lia. }
   assert (Hmc : map_contains (vm_maps (m_vmmaps model)) addr n = false).
   { apply region_free_not_contains; [unfold n; rewrite u64_lit by lia; lia|].
-    rewrite RefNodes.region_free_app in Hrf. apply andb_true_iff in Hrf. tauto. }
+    rewrite AsanTraceLemmasAndStartupSteps.RefNodes.region_free_app in Hrf. apply andb_true_iff in Hrf. tauto. }
   rewrite (mmap_check segs ms x8 model eff Hno). unfold check_mmap, check_mmap_fixed_overflow.
   destruct Hcore as [Hcore|Hcore].
   - destruct (mmap_gates_core50 flags (Z_to_bv 64 3) Hcore) as (Gm & Gn & _ & Gfn & Gfr).
@@ -1051,7 +1036,7 @@ Proof.
     rewrite Hu1 in E. change (bv_unsigned (Z_to_bv 64 0)) with 0%Z in E. lia. }
   assert (Hmc : map_contains (vm_maps (m_vmmaps model)) addr n = false).
   { apply region_free_not_contains; [unfold n; rewrite u64_lit by lia; lia|].
-    rewrite RefNodes.region_free_app in Hrf. apply andb_true_iff in Hrf. tauto. }
+    rewrite AsanTraceLemmasAndStartupSteps.RefNodes.region_free_app in Hrf. apply andb_true_iff in Hrf. tauto. }
   rewrite (mmap_check segs ms x8 model eff Hno). unfold check_mmap, check_mmap_fixed_overflow.
   destruct Hcore as [Hcore|Hcore].
   - destruct (mmap_gates_core50 flags (Z_to_bv 64 0) Hcore) as (Gm & Gn & Gfn & _ & _).
@@ -1184,212 +1169,6 @@ Qed.
 
 End OurSpecNodes2.
 
-
-Lemma page_base_aligned' : forall p : word, bv_unsigned p mod 4096 = 0 -> page_base p = p.
-Proof.
-  intros p Hp. unfold page_base, page_base_of, page_size. apply bv_eq. pose proof (u64_range p).
-  Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
-  rewrite u64_lit; lia.
-  Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
-Qed.
-
-Lemma iv_subtract_contained : forall (a sz : word) lo hi,
-  bv_unsigned a <= lo -> hi <= bv_unsigned a + bv_unsigned sz -> lo <= hi ->
-  iv_subtract a sz lo hi
-  = (if bv_unsigned a <? lo then [(a, Z_to_bv 64 (lo - bv_unsigned a))] else [])
-    ++ (if hi <? bv_unsigned a + bv_unsigned sz then [(Z_to_bv 64 hi, Z_to_bv 64 (bv_unsigned a + bv_unsigned sz - hi))] else []).
-Proof.
-  intros a sz lo hi H1 H2 H3. unfold iv_subtract.
-  rewrite Z.min_r by lia. rewrite Z.max_r by lia. reflexivity.
-Qed.
-
-Lemma map_replace_entry : forall (f : amap -> word * word) l m pcs,
-  map f (replace_entry l m pcs) = flat_map (fun m' => if amap_eqb m' m then map f pcs else [f m']) l.
-Proof.
-  intros f l m pcs. unfold replace_entry. rewrite flat_map_concat_map, concat_map, map_map, <- flat_map_concat_map.
-  apply flat_map_ext. intros m'. destruct (amap_eqb m' m); reflexivity.
-Qed.
-
-Lemma maps_subtract_map_replace : forall (f : amap -> word * word) l m pcs lo hi,
-  (forall m', In m' l -> amap_eqb m' m = false -> iv_subtract (fst (f m')) (snd (f m')) lo hi = [f m']) ->
-  (forall m', In m' l -> amap_eqb m' m = true -> iv_subtract (fst (f m')) (snd (f m')) lo hi = map f pcs) ->
-  maps_subtract (map f l) lo hi = map f (replace_entry l m pcs).
-Proof.
-  intros f l m pcs lo hi Hout Hin. rewrite map_replace_entry.
-  induction l as [|m' l IH]; [reflexivity|]. cbn [map flat_map maps_subtract].
-  destruct (f m') as [a sz] eqn:Ef. cbn [maps_subtract].
-  rewrite (IH ltac:(intros x Hx; apply Hout; right; exact Hx) ltac:(intros x Hx; apply Hin; right; exact Hx)). f_equal.
-  destruct (amap_eqb m' m) eqn:Heq.
-  - rewrite <- (Hin m' (or_introl eq_refl) Heq), Ef. reflexivity.
-  - pose proof (Hout m' (or_introl eq_refl) Heq) as X. rewrite Ef in X. cbn [fst snd] in X. exact X.
-Qed.
-
-Lemma in_replace_entry : forall l m pcs m',
-  In m' (replace_entry l m pcs) -> (In m' l /\ m' <> m) \/ (In m l /\ In m' pcs).
-Proof.
-  intros l m pcs m' H. unfold replace_entry in H. apply in_flat_map in H as (m0 & Hm0 & Hin).
-  destruct (amap_eqb m0 m) eqn:He.
-  - apply APS.amap_eqb_eq in He. subst m0. right. auto.
-  - destruct Hin as [<-|[]]. left. split; [exact Hm0|]. intros ->. rewrite amap_eqb_refl in He. discriminate.
-Qed.
-
-Lemma maps_subtract_in_pieces : forall l (b s : word) lo hi q,
-  In (b, s) l -> In q (iv_subtract b s lo hi) -> In q (maps_subtract l lo hi).
-Proof.
-  induction l as [|[a sz] l IH]; intros b s lo hi q Hin Hq; [destruct Hin|].
-  cbn [maps_subtract]. apply in_app_iff. destruct Hin as [Heq|Hin].
-  - injection Heq as -> ->. left. exact Hq.
-  - right. eapply IH; eassumption.
-Qed.
-
-Lemma seps_app_intro : forall l1 l2,
-  seps l1 -> seps l2 -> (forall p q, In p l1 -> In q l2 -> iv_disjoint p q) -> seps (l1 ++ l2).
-Proof.
-  induction l1 as [|p l1 IH]; intros l2 H1 H2 H12; [exact H2|].
-  inversion H1 as [|p' l' Hf Hl]; subst. cbn [app]. constructor.
-  - apply Forall_app. split; [exact Hf|]. apply Forall_forall. intros q Hq. apply H12; [left; reflexivity | exact Hq].
-  - apply IH; [exact Hl | exact H2 |]. intros a b Ha Hb. apply H12; [right; exact Ha | exact Hb].
-Qed.
-
-Lemma seps_iv_subtract : forall (a sz : word) lo hi,
-  iv_wf (a, sz) -> lo <= hi -> seps (iv_subtract a sz lo hi).
-Proof.
-  intros a sz lo hi Hwf Hlh. unfold iv_wf, B, S in Hwf. cbn [fst snd] in Hwf.
-  pose proof (u64_range a) as Ra. pose proof (u64_range sz) as Rs. unfold iv_subtract.
-  assert (S1 : forall p : word * word, seps [p]) by (intros p; apply seps_cons; [apply Forall_nil | apply seps_nil]).
-  destruct (Z.ltb_spec (bv_unsigned a) lo); destruct (Z.ltb_spec hi (bv_unsigned a + bv_unsigned sz)); cbn [app];
-    try apply S1; try apply seps_nil.
-  apply seps_cons; [|apply S1]. apply Forall_cons; [|apply Forall_nil].
-  unfold iv_disjoint. cbn [fst snd]. rewrite !u64_lit by lia. left. lia.
-Qed.
-
-Lemma seps_maps_subtract : forall l lo hi,
-  seps l -> ivs_wf l -> lo <= hi -> seps (maps_subtract l lo hi).
-Proof.
-  induction l as [|[a sz] l IH]; intros lo hi Hs Hwf Hlh; [constructor|].
-  apply ivs_wf_cons_inv in Hwf as [Ha Hl]. inversion Hs as [|p' l' Hf Htl]; subst.
-  cbn [maps_subtract]. apply seps_app_intro; [apply seps_iv_subtract; assumption | apply IH; assumption |].
-  intros p q Hp Hq.
-  destruct (iv_subtract_pieces a sz lo hi p Ha Hp) as (P1 & P2 & P3).
-  destruct (maps_subtract_pieces l lo hi q Hl Hq) as (r & Hr & Q1 & Q2 & Q3).
-  pose proof (proj1 (Forall_forall _ _) Hf r Hr) as D. unfold iv_disjoint in *. cbn [fst snd] in *. lia.
-Qed.
-
-Lemma iv_subtract_bounds : forall (a sz : word) lo hi q (ih ce : Z),
-  lo mod 4096 = 0 -> hi mod 4096 = 0 ->
-  0 < bv_unsigned sz -> bv_unsigned a mod 4096 = 0 -> bv_unsigned sz mod 4096 = 0 ->
-  ih <= bv_unsigned a -> bv_unsigned a + bv_unsigned sz <= ce -> ce <= 2 ^ 64 ->
-  In q (iv_subtract a sz lo hi) ->
-  0 < bv_unsigned (snd q) /\ bv_unsigned (fst q) mod 4096 = 0 /\ bv_unsigned (snd q) mod 4096 = 0
-  /\ ih <= bv_unsigned (fst q) /\ bv_unsigned (fst q) + bv_unsigned (snd q) <= ce.
-Proof.
-  intros a sz lo hi q ih ce Hlo Hhi Hsz Hal Hszl Hih Hce Hce64 Hq.
-  pose proof (u64_range a) as Ra. pose proof (u64_range sz) as Rs.
-  unfold iv_subtract in Hq. apply in_app_iff in Hq as [Hq|Hq].
-  - destruct (Z.ltb_spec (bv_unsigned a) lo); [|destruct Hq]. destruct Hq as [<-|[]]. cbn [fst snd].
-    rewrite u64_lit by lia.
-    Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
-    destruct (Z.le_gt_cases (bv_unsigned sz) (lo - bv_unsigned a)); [rewrite Z.min_l by lia | rewrite Z.min_r by lia]; repeat split; try lia.
-    Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
-  - destruct (Z.ltb_spec hi (bv_unsigned a + bv_unsigned sz)); [|destruct Hq]. destruct Hq as [<-|[]]. cbn [fst snd].
-    Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
-    destruct (Z.le_gt_cases hi (bv_unsigned a)); [rewrite !Z.max_l by lia | rewrite !Z.max_r by lia]; rewrite !u64_lit by lia; repeat split; try lia.
-    Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
-Qed.
-
-Lemma maps_subtract_bounds : forall l lo hi (ih ce : Z),
-  lo mod 4096 = 0 -> hi mod 4096 = 0 -> ce <= 2 ^ 64 ->
-  Forall (fun iv => 0 < bv_unsigned (snd iv) /\ bv_unsigned (fst iv) mod 4096 = 0 /\ bv_unsigned (snd iv) mod 4096 = 0
-                    /\ ih <= bv_unsigned (fst iv) /\ bv_unsigned (fst iv) + bv_unsigned (snd iv) <= ce) l ->
-  Forall (fun iv => 0 < bv_unsigned (snd iv) /\ bv_unsigned (fst iv) mod 4096 = 0 /\ bv_unsigned (snd iv) mod 4096 = 0
-                    /\ ih <= bv_unsigned (fst iv) /\ bv_unsigned (fst iv) + bv_unsigned (snd iv) <= ce) (maps_subtract l lo hi).
-Proof.
-  induction l as [|[a sz] l IH]; intros lo hi ih ce Hlo Hhi Hce HB; [constructor|].
-  apply Forall_cons_iff in HB as [(B1 & B2 & B3 & B4 & B5) HBl]. cbn [fst snd] in B1, B2, B3, B4, B5.
-  cbn [maps_subtract]. apply Forall_app. split; [|apply IH; assumption].
-  apply Forall_forall. intros q Hq. exact (iv_subtract_bounds a sz lo hi q ih ce Hlo Hhi B1 B2 B3 B4 B5 Hce Hq).
-Qed.
-
-Lemma sum_sizes_maps_subtract_le : forall l lo hi, ivs_wf l -> lo <= hi -> sum_sizes (maps_subtract l lo hi) <= sum_sizes l.
-Proof.
-  intros l lo hi Hwf Hlh. rewrite !sum_sizes_live, !live_bytes_sum_count.
-  rewrite (proj1 (proj2 (maps_subtract_sem l lo hi Hwf Hlh))). apply sum_count_mono. intros; reflexivity.
-Qed.
-
-Lemma replace_entry_notin : forall ms m pcs, ~ In m ms -> replace_entry ms m pcs = ms.
-Proof.
-  intros ms m pcs H. induction ms as [|h t IH]; [reflexivity|]. unfold replace_entry in *. cbn [flat_map].
-  destruct (amap_eqb h m) eqn:He.
-  - apply APS.amap_eqb_eq in He. subst h. exfalso. apply H. left. reflexivity.
-  - cbn [app]. f_equal. apply IH. intros Hin. apply H. right. exact Hin.
-Qed.
-
-Lemma maps_subtract_disjoint_id : forall l lo hi,
-  lo < hi ->
-  (forall iv, In iv l -> 0 < bv_unsigned (snd iv) /\ (bv_unsigned (fst iv) + bv_unsigned (snd iv) <= lo \/ hi <= bv_unsigned (fst iv))) ->
-  maps_subtract l lo hi = l.
-Proof.
-  intros l lo hi Hlh H. induction l as [|[a sz] l IH]; [reflexivity|]. cbn [maps_subtract].
-  destruct (H (a, sz) (or_introl eq_refl)) as [P D]. cbn [fst snd] in P, D.
-  rewrite (iv_subtract_disjoint a sz lo hi Hlh P D). cbn [app]. f_equal. apply IH. intros iv Hiv. apply H. right. exact Hiv.
-Qed.
-
-Lemma maps_match_app_pcs : forall E pcs ms l,
-  (forall pc, In pc pcs -> is_fog pc = false) -> maps_match E ms l ->
-  maps_match E (pcs ++ ms) (map (amap_den E) pcs ++ l).
-Proof.
-  intros E pcs ms l Hpf HM. induction pcs as [|pc pcs IH]; [exact HM|]. cbn [app map maps_match].
-  rewrite (Hpf pc (or_introl eq_refl)). exists (map (amap_den E) pcs ++ l). split; [reflexivity|].
-  apply IH. intros x Hx. apply Hpf. right. exact Hx.
-Qed.
-
-Lemma maps_match_subtract : forall E ms l m pcs lo hi,
-  maps_match E ms l -> seps l -> (forall iv, In iv l -> 0 < bv_unsigned (snd iv)) ->
-  In m ms -> is_fog m = false -> lo < hi ->
-  bv_unsigned (edenot E (am_base m)) <= lo -> hi <= bv_unsigned (edenot E (am_base m)) + bv_unsigned (edenot E (am_len m)) ->
-  map (amap_den E) pcs = iv_subtract (edenot E (am_base m)) (edenot E (am_len m)) lo hi ->
-  (forall pc, In pc pcs -> is_fog pc = false) ->
-  maps_match E (replace_entry ms m pcs) (maps_subtract l lo hi).
-Proof.
-  intros E ms. induction ms as [|h t IH]; intros l m pcs lo hi HM Hs Hpos Hm Hf Hlh Hc1 Hc2 Hpcs Hpf; [destruct Hm|].
-  cbn [maps_match] in HM. unfold replace_entry. cbn [flat_map]. fold (replace_entry t m pcs).
-  destruct (is_fog h) eqn:Hfh.
-  - assert (He : amap_eqb h m = false).
-    { destruct (amap_eqb h m) eqn:He; [|reflexivity]. apply APS.amap_eqb_eq in He. subst h. congruence. }
-    rewrite He. cbn [app maps_match]. rewrite Hfh.
-    assert (Hmt : In m t) by (destruct Hm as [<-|Hm]; [congruence | exact Hm]).
-    destruct HM as [HM | ([a sz] & l' & -> & Hsz & HM)].
-    + left. eapply IH; eassumption.
-    + right. inversion Hs as [|p l0 Hfa Hl]; subst. cbn [maps_subtract].
-      pose proof (proj1 (Forall_forall _ _) Hfa (amap_den E m) (maps_match_In E t l' m HM Hmt Hf)) as D.
-      unfold iv_disjoint, amap_den in D. cbn [fst snd] in D.
-      rewrite (iv_subtract_disjoint a sz lo hi Hlh (Hpos (a, sz) (or_introl eq_refl)) ltac:(lia)). cbn [app].
-      exists (a, sz), (maps_subtract l' lo hi). split; [reflexivity|]. split; [exact Hsz|].
-      eapply IH; try eassumption. intros iv Hiv. apply Hpos. right. exact Hiv.
-  - destruct HM as (l' & -> & HM). inversion Hs as [|p l0 Hfa Hl]; subst.
-    unfold amap_den at 1. cbn [maps_subtract].
-    destruct (amap_eqb h m) eqn:He.
-    + apply APS.amap_eqb_eq in He. subst h.
-      assert (Hnot : ~ In m t).
-      { intros Hmt. pose proof (proj1 (Forall_forall _ _) Hfa (amap_den E m) (maps_match_In E t l' m HM Hmt Hf)) as D.
-        pose proof (Hpos (amap_den E m) (or_introl eq_refl)) as P. unfold iv_disjoint, amap_den in D, P. cbn [fst snd] in D, P. lia. }
-      rewrite (replace_entry_notin t m pcs Hnot). rewrite <- Hpcs.
-      rewrite (maps_subtract_disjoint_id l' lo hi Hlh).
-      2:{ intros iv Hiv. split; [apply Hpos; right; exact Hiv|].
-          pose proof (proj1 (Forall_forall _ _) Hfa iv Hiv) as D. unfold iv_disjoint, amap_den in D. cbn [fst snd] in D. lia. }
-      apply maps_match_app_pcs; [exact Hpf | exact HM].
-    + assert (Hmt : In m t) by (destruct Hm as [<-|Hm]; [rewrite amap_eqb_refl in He; discriminate | exact Hm]).
-      pose proof (proj1 (Forall_forall _ _) Hfa (amap_den E m) (maps_match_In E t l' m HM Hmt Hf)) as D.
-      unfold iv_disjoint, amap_den in D. cbn [fst snd] in D.
-      pose proof (Hpos _ (or_introl eq_refl)) as P. unfold amap_den in P. cbn [snd] in P.
-      rewrite (iv_subtract_disjoint (edenot E (am_base h)) (edenot E (am_len h)) lo hi Hlh P ltac:(lia)). cbn [app maps_match]. rewrite Hfh.
-      exists (maps_subtract l' lo hi). split; [reflexivity|].
-      eapply IH; try eassumption. intros iv Hiv. apply Hpos. right. exact Hiv.
-Qed.
-
-
-
-
 Section Nodes.
 Variable SEGS : list Segment.
 (* SEGS is the checker's list; the run reads SEGS ++ VSEGS *)
@@ -1495,8 +1274,6 @@ Proof.
     intros E' HE'. exact HE'.
 Qed.
 
-
-Lemma bv5_of_nat : forall n, (n < 32)%nat -> Z_to_bv 5 (Z.of_nat n) = Z_to_bv 5 (Z.of_nat n). Proof. reflexivity. Qed.
 Lemma bv5_10 : (10%bv : bv 5) = Z_to_bv 5 (Z.of_nat 10). Proof. apply bv_eq. reflexivity. Qed.
 Lemma bv5_11 : (11%bv : bv 5) = Z_to_bv 5 (Z.of_nat 11). Proof. apply bv_eq. reflexivity. Qed.
 Lemma bv5_12 : (12%bv : bv 5) = Z_to_bv 5 (Z.of_nat 12). Proof. apply bv_eq. reflexivity. Qed.
@@ -1505,12 +1282,7 @@ Lemma bv5_14 : (14%bv : bv 5) = Z_to_bv 5 (Z.of_nat 14). Proof. apply bv_eq. ref
 Lemma bv5_15 : (15%bv : bv 5) = Z_to_bv 5 (Z.of_nat 15). Proof. apply bv_eq. reflexivity. Qed.
 Lemma bv5_17 : (17%bv : bv 5) = Z_to_bv 5 (Z.of_nat 17). Proof. apply bv_eq. reflexivity. Qed.
 
-Lemma some_inj : forall {T} (a b : T), Some a = Some b -> a = b.
-Proof. intros T a b H. injection H as H1. exact H1. Qed.
-
 Lemma CEIL_eq : alloc_ceiling = CEIL.
-Proof. reflexivity. Qed.
-Lemma KHI_eq : kHighMemBeg = KHI.
 Proof. reflexivity. Qed.
 
 Lemma Z_to_bv64_m1 : forall m1, m1 = two64 - 1 -> Z_to_bv 64 m1 = Z_to_bv 64 (-1).
@@ -1522,27 +1294,19 @@ Lemma reserved_free_above : forall E cs R FULL model (lo n : word),
   bv_unsigned lo + bv_unsigned n <= a_ylo cs ->
   region_free (vm_reserved (m_vmmaps model)) lo n = true.
 Proof.
-  (* port727 candidate: the image's own reservations lie below img_hi; the vDSO entries rx start at or above
-     a_ylo cs (co_res' fifth conjunct, AsanPlanSound r2), and the region ends at or below it *)
+  (* the image's own reservations lie below img_hi; the vDSO entries rx start at or above
+     a_ylo cs (the fifth conjunct of AsanPlanSound's co_res), and the region ends at or below
+     it *)
   intros E cs R FULL model lo n HC Hlo Hhi.
   destruct (co_res _ _ _ _ _ _ _ _ _ _ _ HC) as (rx & Hres & _ & _ & _ & Hrxy).
   rewrite Hres, region_free_app. apply andb_true_intro. split.
-  - apply RefNodes.region_free_intro. intros b s Hin.
+  - apply AsanTraceLemmasAndStartupSteps.RefNodes.region_free_intro. intros b s Hin.
     pose proof (proj1 (Forall_forall _ _) RES_hullH _ Hin) as [H1 H2]. cbn [fst snd] in H1, H2. right. lia.
-  - apply RefNodes.region_free_intro. intros b s Hin.
+  - apply AsanTraceLemmasAndStartupSteps.RefNodes.region_free_intro. intros b s Hin.
     pose proof (proj1 (Forall_forall _ _) Hrxy _ Hin) as H1. cbn [fst] in H1. left. lia.
 Qed.
-Lemma reserved_free_hull_clear : forall model (lo n : word),
-  vm_reserved (m_vmmaps model) = segments_reserved SEGS ->
-  bv_unsigned lo + bv_unsigned n <= img_lo A \/ img_hi A <= bv_unsigned lo ->
-  region_free (vm_reserved (m_vmmaps model)) lo n = true.
-Proof.
-  intros model lo n Hres Hlo. rewrite Hres. apply RefNodes.region_free_intro. intros b s Hin.
-  pose proof (proj1 (Forall_forall _ _) RES_hullH _ Hin) as [H1 H2]. cbn [fst snd] in H1, H2. lia.
-Qed.
 
-(* port727 candidate: a region inside an existing map misses every reserved range, by co_mres (lps Common
-   's lemma, at our cs_ok arity). *)
+(* a region inside an existing map misses every reserved range, by co_mres. *)
 Lemma reserved_free_inside : forall E cs R FULL model (iv : word * word) (lo n : word),
   CSOK E cs R FULL model ->
   In iv (vm_maps (m_vmmaps model)) ->
@@ -1552,7 +1316,7 @@ Lemma reserved_free_inside : forall E cs R FULL model (iv : word * word) (lo n :
 Proof.
   intros E cs R FULL model iv lo n HC Hin H1 H2.
   pose proof (proj1 (Forall_forall _ _) (co_mres _ _ _ _ _ _ _ _ _ _ _ HC) iv Hin) as HD.
-  apply RefNodes.region_free_intro. intros b s Hb.
+  apply AsanTraceLemmasAndStartupSteps.RefNodes.region_free_intro. intros b s Hb.
   pose proof (proj1 (Forall_forall _ _) HD (b, s) Hb) as D.
   unfold iv_disjoint in D. cbn [fst snd] in D. destruct D as [D|D]; [left|right]; lia.
 Qed.
@@ -1596,8 +1360,7 @@ Record grant_post (kd : mkind) (a n : word) (model model' : Model) : Prop := GP 
   gp_kernel : m_kernel model' = m_kernel model;
   gp_rdr : m_channel_reader model' = m_channel_reader model   (* for cs_ok's co_rdr *) }.
 
-(* port727 candidate: the vDSO window moves only with the mmap base and the initial sp (lps Common 's
-   lemma, word for word). *)
+(* the vDSO window moves only with the mmap base and the initial sp. *)
 Lemma vdso_top_eq : forall h h',
   vm_mmap_base h' = vm_mmap_base h -> vm_init_sp h' = vm_init_sp h ->
   vdso_top h' = vdso_top h.
@@ -1687,7 +1450,8 @@ Lemma maps_apart_of_region_free : forall E ms model (a n : word),
 Proof.
   intros E ms model a n Hmaps Hrf m Hin Hnf.
   rewrite region_free_app in Hrf. apply andb_prop in Hrf as [_ Hrf].
-  exact (RefNodes.region_free_In _ a n (edenot E (am_base m)) (edenot E (am_len m)) Hrf (maps_match_In E ms _ m Hmaps Hin Hnf)).
+  exact (AsanTraceLemmasAndStartupSteps.RefNodes.region_free_In _ a n (edenot E (am_base m)) (edenot E (am_len m)) Hrf
+    (maps_match_In E ms _ m Hmaps Hin Hnf)).
 Qed.
 
 Definition fresh_iv_ok (E : env) (lo n : Z) : Prop :=
@@ -1848,7 +1612,7 @@ Qed.
 
 Lemma grant_cs1_ok : forall E cs R FULL model kd (a n : word) nZ model' FULL' sr' R' knew be ne nhi (eager : bool) ylo' nx',
   CSOK E cs R FULL model ->
-  ylo' <= a_ylo cs ->   (* port727 candidate: co_res' fifth conjunct moves down only *)
+  ylo' <= a_ylo cs ->   (* co_res' fifth conjunct moves down only *)
   bv_unsigned n = nZ -> 0 < nZ -> nZ mod 4096 = 0 -> bv_unsigned a mod 4096 = 0 ->
   fresh_iv_ok E (bv_unsigned a) nZ ->
   region_free (vm_reserved (m_vmmaps model) ++ vm_maps (m_vmmaps model)) a n = true ->
@@ -1916,7 +1680,7 @@ Proof.
   - rewrite (gp_maps _ _ _ _ _ GPo). constructor; [|exact Xseps].
     apply Forall_forall. intros [b s] Hin. unfold iv_disjoint. cbn [fst snd]. rewrite Un.
     rewrite region_free_app in Hrf. apply andb_prop in Hrf as [_ Hrf2].
-    pose proof (RefNodes.region_free_In _ a n b s Hrf2 Hin). rewrite Un in *. lia.
+    pose proof (AsanTraceLemmasAndStartupSteps.RefNodes.region_free_In _ a n b s Hrf2 Hin). rewrite Un in *. lia.
   - exact Hwf'.
   - rewrite (gp_maps _ _ _ _ _ GPo). unfold APS.atop in *. rewrite (gp_isp _ _ _ _ _ GPo). apply Forall_cons; [|exact Xbounds].
     cbn [fst snd]. unfold APS.hull_clear. cbn [fst snd]. rewrite Un, TOP. unfold APS.uE in *. repeat split; try lia.
@@ -1982,7 +1746,7 @@ Proof.
     rewrite (gp_res _ _ _ _ _ GPo), (gp_maps _ _ _ _ _ GPo). apply Forall_cons; [|exact Xmres].
     rewrite region_free_app in Hrf. apply andb_prop in Hrf as [Hrf1 _].
     apply Forall_forall. intros [b s] Hin. unfold iv_disjoint. cbn [fst snd]. rewrite Un.
-    pose proof (RefNodes.region_free_In _ a n b s Hrf1 Hin). rewrite Un in *. lia.
+    pose proof (AsanTraceLemmasAndStartupSteps.RefNodes.region_free_In _ a n b s Hrf1 Hin). rewrite Un in *. lia.
   - (* co_vdso (the same): the vDSO pair and the reserved list are unchanged by the grant *)
     rewrite (gp_res _ _ _ _ _ GPo), (gp_kernel _ _ _ _ _ GPo),
       (vdso_top_eq _ _ (gp_mbase _ _ _ _ _ GPo) (gp_isp _ _ _ _ _ GPo)).
@@ -2055,7 +1819,7 @@ Proof.
   assert (Hz2 : bv_unsigned a <= z < bv_unsigned a + bv_unsigned n) by (unfold z; lia).
   pose proof (HUcov z Hz1) as Hin. unfold in_ivs in Hin. apply existsb_exists in Hin as [[b sz] [Hbin Hbz]].
   cbn [fst snd] in Hbz. apply andb_prop in Hbz as [B1 B2]. apply Z.leb_le in B1. apply Z.ltb_lt in B2.
-  pose proof (RefNodes.region_free_In _ a n b sz Hrf1 Hbin) as D. lia.
+  pose proof (AsanTraceLemmasAndStartupSteps.RefNodes.region_free_In _ a n b sz Hrf1 Hbin) as D. lia.
 Qed.
 
 Lemma lit_ivs_covered : forall E ms l iv z,
@@ -2094,7 +1858,7 @@ Proof.
   unfold band_covered in Hb.
   destruct (band_covered_from_sound _ _ _ _ z Hb Hz1) as (iv & Hiv & Hziv).
   destruct (lit_ivs_covered E (a_maps cs) _ iv z (co_maps _ _ _ _ _ _ _ _ _ _ _ HC) Hiv Hziv) as (b & sz & Hbin & Hbz).
-  pose proof (RefNodes.region_free_In _ a n b sz Hrf2 Hbin) as D. lia.
+  pose proof (AsanTraceLemmasAndStartupSteps.RefNodes.region_free_In _ a n b sz Hrf2 Hbin) as D. lia.
 Qed.
 
 Lemma lowbound_from_sound : forall (a n : word) ivs fuel nn c,
@@ -2129,7 +1893,7 @@ Proof.
     +
       destruct (lit_ivs_covered E (a_maps cs) _ iv z (co_maps _ _ _ _ _ _ _ _ _ _ _ HC) Hin Hz) as (b & sz & Hbin & Hbz).
       rewrite region_free_app in Hrf. apply andb_prop in Hrf as [_ Hrf2].
-      pose proof (RefNodes.region_free_In _ a n b sz Hrf2 Hbin) as D. lia.
+      pose proof (AsanTraceLemmasAndStartupSteps.RefNodes.region_free_In _ a n b sz Hrf2 Hbin) as D. lia.
   -
     Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true). lia.
     Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
@@ -2358,13 +2122,10 @@ Qed.
 Lemma gap_weight_eq : forall nZ l, gap_weight nZ l = sum_sizes l + Z.of_nat (length l) * (nZ + 4095).
 Proof. induction l as [|[b sz] l IH]; cbn -[Z.of_nat Z.add Z.mul]; [lia|]. rewrite IH. rewrite Nat2Z.inj_succ. cbn [snd]. lia. Qed.
 
-(* LPS : [grant_ok_na] now carries [Placement.linux_place_is], so the
-   free gap the plan's totals leave is no longer the witness -- it only shows
-   Linux's search cannot come back empty.  [Placement.linux_place_exists]
-   (Checks/Placement.v:867) turns the gap into the address Linux itself gives,
-   and that is the address this lemma now produces.  The two added premises
-   ([0 < nZ], [nZ mod page_size = 0]) are what that lemma asks for; the single
-   caller (AsanNodesMmA) already holds both from [mmap_len_sound]. *)
+(* [grant_ok_na] carries [Placement.linux_place_is], so the free gap that the plan's totals leave only shows that
+   Linux's search cannot come back empty.  [Placement.linux_place_exists] turns the gap into the address Linux itself
+   gives, and that is the address this lemma produces.  Its premises [0 < nZ] and [nZ mod page_size = 0] are what that
+   lemma asks for; the caller (AsanNodesMmA) has both from [mmap_len_sound]. *)
 Lemma gap_ok_sound : forall E cs R FULL model nhi nZ,
   CSOK E cs R FULL model -> gap_ok A cs nhi = true ->
   0 < nZ <= nhi -> nZ mod page_size = 0 ->
@@ -2437,9 +2198,6 @@ Lemma refuse_eq : forall cs,
 Proof. reflexivity. Qed.
 
 Lemma refuse_pc : forall cs, pc (refuse cs) = pc cs + 4.
-Proof. reflexivity. Qed.
-
-Lemma refuse_nxt : forall cs, nxt (refuse cs) = nxt cs.
 Proof. reflexivity. Qed.
 
 Lemma refuse_ok : forall E cs R FULL model,
@@ -2530,7 +2288,8 @@ Proof.
   intros E cs R FULL model b off ne lo n HC Hnf Hall Hs Hn Himg Hylo.
   rewrite region_free_app. apply andb_true_intro. split.
   - eapply reserved_free_above; [exact HC | exact Himg | exact Hylo].
-  - rewrite (proj1 (maps_match_exact' E _ _ Hnf) (co_maps _ _ _ _ _ _ _ _ _ _ _ HC)). apply RefNodes.region_free_intro. intros bm sm Hin.
+  - rewrite (proj1 (maps_match_exact' E _ _ Hnf) (co_maps _ _ _ _ _ _ _ _ _ _ _ HC)). apply
+    AsanTraceLemmasAndStartupSteps.RefNodes.region_free_intro. intros bm sm Hin.
     apply in_map_iff in Hin as (m & Hm & Hinm). unfold amap_den in Hm. injection Hm as <- <-.
     pose proof (proj1 (forallb_forall _ _) Hall m Hinm) as Hap.
     pose proof (ranges_apart_x_sound SEGS E _ (kn cs) b off ne (am_base m) 0 (am_len m) (co_know _ _ _ _ _ _ _ _ _ _ _ HC) Hap) as D.
@@ -2803,7 +2562,8 @@ Proof.
   destruct (proj1 (Forall_forall _ _) (co_holes _ _ _ _ _ _ _ _ _ _ _ HC) h Hin Hh) as [F1 F2].
   rewrite Hhb, Hhn in F1.
   split; [apply cs_ok_unhole; exact HC|]. split.
-  - apply RefNodes.region_free_intro. intros b' s' Hin'. rewrite Un. destruct (F1 (b', s') Hin'); cbn [fst snd] in *; lia.
+  - apply AsanTraceLemmasAndStartupSteps.RefNodes.region_free_intro. intros b' s' Hin'. rewrite Un. destruct (F1 (b',
+    s') Hin'); cbn [fst snd] in *; lia.
   - intros m Hm Hk. pose proof (proj1 (forallb_forall _ _) Hap m Hm) as X. cbn beta in X. rewrite Hk in X. cbn [negb orb] in X.
     pose proof (ranges_apart_x_sound SEGS E _ (kn cs) b off ne (am_base m) 0 (am_len m) HK X) as D.
     unfold estart in D at 2 3. cbn [a_base a_off] in D. unfold elenZ in D. rewrite Hest, Hne, Un in D. unfold uE. lia.
@@ -2856,11 +2616,6 @@ Proof.
     unfold iv_disjoint, B, S in *. cbn [fst snd] in Hq. lia.
   - pose proof (IH Hl Hin) as IH'. rewrite iv_count_in_rng_disjoint; [lia|].
     pose proof (proj1 (Forall_forall _ _) Hf (b, s) Hin) as D. unfold iv_disjoint, B, S in *. cbn [fst snd] in D. lia.
-Qed.
-
-Lemma rekind_den : forall E ms m, map (amap_den E) (rekind ms m) = map (amap_den E) ms.
-Proof.
-  intros E ms m. unfold rekind. rewrite map_map. apply map_ext. intros m'. destruct (amap_eqb m' m); reflexivity.
 Qed.
 
 Lemma in_rekind : forall ms m m', In m' (rekind ms m) ->

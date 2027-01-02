@@ -1,6 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made for LPS 727298f3 in place of the recorded hand-off states of AB01.v and the recorded join state of AB03.v: both computed in the build from the start-up run by check, per CONFIG_RSEQ flag, with Reusable/PlanRegen.v; the shape of cgif/cgif_file_fuzzer's A/AB01r.v in this working copy; the definitions of libreac/fuzz_boxreg's A/AB01r.v for this unit's ASan+UBSan build (lib/B), with this unit's module paths and its renumbering [vsh] read from this unit's own start-up run, without its computations, and the arms of the plan's first case split after the band join, so that B/YB01r0.v and B/YB01r1.v collect the hand-off states of each arm, one file per flag, the hand-off states collected in one run of the check (the layout of plugin-hostd/fuzz_command's B/YB01rb.v). *)
+(* Modified by Theorem Labs, 2026-12: the start-up run is computed by the fast checker of common/Reusable/PlanEq.v,
+   over the table of the instructions that the run visits ([startup_visited] in YB01rv.v) in place of the ranges of
+   the text. *)
 (* The start-up run's hand-off states and its band join state, per value [r] of the run's
    CONFIG_RSEQ flag (0 or 1), computed from the run rather than recorded: the definitions.
    B/YB01r0.v and B/YB01r1.v compute them, one flag each, and B/YB01r.v puts them together.
@@ -16,19 +19,24 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.omx_clap_core.fuzz_state.images Require Import AsanUbsan.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import
 YK11 YK0c YK09 YA01 YA0c YA02 YA0h PlanRegen.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B Require Import YB12 YB1h YB1l YB05.
+From OSSVerify.Common.Reusable Require PlanEq.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B Require Import YB12 YB1h YB1l YB05 YB01rv.
 Import ListNotations.
 Import AX2. Import APG.
 Open Scope Z_scope.
 
-(* the certificate's own check, at flag [r], from state [cs] under loop context [lc] *)
+(* The table of the instructions that [startup_visited] (YB01rv.v) lists.  It is a constant because the
+   virtual machine computes a constant once for all uses. *)
+Definition ITS : itab := mk_itab_ranges TSEGS startup_visited.
+(* the certificate's own check in its fast form (PlanEq.v of common/Reusable), at flag [r], from
+   state [cs] under loop context [lc] *)
 Definition chk_from (r : Z) (HS : nat -> option acs) (lc : option loopctx) (cs : acs) (p : plan) : cres :=
-check TSEGS (mk_itab_ranges TSEGS startup_plan_tfib_ranges) TFIB NX0G YA02.LIMIT r (XNG TSEGS tfib_XN1) XE0 XB0 HS
+PlanEq.checkF TSEGS ITS TFIB NX0G YA02.LIMIT r (XNG TSEGS tfib_XN1) XE0 XB0 HS
 (fun _ _ => true) 0%nat 400000%nat 3000%nat lc cs p.
-(* the same check run once by [check_coll] (Reusable/YA0c.v), giving each hand-off it reaches
+(* the same check run once by [check_collF] (PlanEq.v), giving each hand-off it reaches
    to PlanRegen's [hvisit], from [bm] (the collector's fuel left and its hand-off map) *)
 Definition coll_from (r : Z) (lc : option loopctx) (cs : acs) (p : plan) (bm : nat * list (nat * acs)) : cres * (nat * list (nat * acs)) :=
-check_coll TSEGS (mk_itab_ranges TSEGS startup_plan_tfib_ranges) TFIB NX0G YA02.LIMIT r (XNG TSEGS tfib_XN1) XE0 XB0
+PlanEq.check_collF TSEGS ITS TFIB NX0G YA02.LIMIT r (XNG TSEGS tfib_XN1) XE0 XB0
 (fun _ _ => true) 0%nat 400000%nat _ hvisit 3000%nat lc cs p bm.
 Definition chk (r : Z) (HS : nat -> option acs) (p : plan) : cres :=
 chk_from r HS None (init_acs_of_g r TFIB) p.

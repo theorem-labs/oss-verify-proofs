@@ -32,7 +32,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/ReplyRINV_gone.v, with its module paths and module names changed; 459 of its 2492 lines of code are new or changed and 890 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* proves no function (rule 24; kind: segment lemma): the RINV side of the four closing model lemmas of image B's
-   composed top (lib/B/ReplyBTop.v Section btop :146-149, B-TOPX-OWNERS.md (sha256 705727227472; internal record) rows 94-97)
+   composed top (lib/B/ReplyBTop.v Section btop :146-149, a working note, not in this delivery (sha256 705727227472; internal record) rows 94-97)
    GN_RI_pairs_x / GN_RI_read_x / GN_RI_step_x / GN_RI_end_x, at RINV := ReplyRINVB.fr_RINV.  Relocated from the
    proved image-A twin ReplyRINV_gone.v (sha256 eb31e3d6b9bf; internal record; "A" below).
    STATE (2026-10-30, on the room's gone_base text = except GN_LS_rig, which no proof here
@@ -43,7 +43,7 @@
      (RG.GN_RI_step_room / RG.GN_RI_end_ls), which waits for B's v3 LS instance (a Theorem Labs lane's ruling 06:02Z: fr_LS3_B /\
      fr_OUT /\ fr_ENT, row G-BLS3-port; A's twins are lib/A/ReplyLS3cTopxGoneF.v and ReplyLS3oGn.v).
      RG.GN_RI_step_of_parts / RG.GN_RI_end_of_parts give each row from its two halves.
-   - KF-COUNT (a Theorem Labs lane 09:35Z): no lemma here is specialised to a meter.  The step's LS half splits further, as A's
+   - a Theorem Labs lane (a Theorem Labs lane 09:35Z): no lemma here is specialised to a meter.  The step's LS half splits further, as A's
      (lib/A/ReplyLS3cTopxGone8.v), into the room conjunct RG.GN_RI_step_room and the two meter
      conjuncts RG.GN_RI_step_cnl_meter / RG.GN_RI_step_cshe_meter; RG.GN_RI_step_ls_of_room_mt gives the LS half from
      the three at EVERY meter MT (k3's B instance takes MT := MT_sec), and RG.GN_RI_step_ls_of_room is its corollary at
@@ -2361,7 +2361,7 @@ End rows.
 
 (* ================================================================== the split of the two rows (a Theorem Labs lane 06:00Z):
    each row's premise list, VERBATIM from lib/B/W_LLVMFuzzerTestOneInput_gone_base.v (GN_RI_step :599-638,
-   GN_RI_end :640-661: REQ1-REQ3 after the per-entry premise, REQ4 last in the step; KF-COUNT's binder q and
+   GN_RI_end :640-661: REQ1-REQ3 after the per-entry premise, REQ4 last in the step; a Theorem Labs lane's binder q and
    premises gn_runc .. q / gn_cst cx m m1 q cst, and the step's check_no_loss post at its own cost), with its
    conclusion cut into the RINV half (_ri, proved below for ANY LS and ANY meter MT at RINV := fr_RINV) and the LS /
    meter half (_ls; for the step also split into the room conjunct _room and the meter conjuncts _cnl_meter /
@@ -2374,7 +2374,7 @@ Variable MT : ameter_ops.
 Variable LS : lfcx -> Z -> lmod -> alayout -> astate -> Prop.
 Variable RINV : lfcx -> Z -> lmod -> Prop.
 Variable MMAX : Z.
-(* KF-COUNT (gone_base): the loop's meter cost and the arm's cost bound, at this Section's meter, so the
+(* A Theorem Labs lane (gone_base): the loop's meter cost and the arm's cost bound, at this Section's meter, so the
    premise texts below read as gone_base's *)
 Local Notation gn_runc := (W_LLVMFuzzerTestOneInput_gone_base.gn_runc MT).
 Local Notation gn_cst := (W_LLVMFuzzerTestOneInput_gone_base.gn_cst MT).
@@ -2607,7 +2607,7 @@ Proof.
     Hfr.
   exact (rg_end_rinv_side cx t m hs qs c2 O2 cap2 out2 m1 mc A HRI Hop HE HG HP HA Hrok R).
 Qed.
-(* the LS half of the step from its room conjunct and its two meter conjuncts, at EVERY meter MT (KF-COUNT: k3's B
+(* the LS half of the step from its room conjunct and its two meter conjuncts, at EVERY meter MT (a Theorem Labs lane: k3's B
    instance takes MT := MT_sec); the proof reads no meter law *)
 Lemma GN_RI_step_ls_of_room_mt : forall (B : asyms) (MT : ameter_ops)
     (LS : lfcx -> Z -> lmod -> alayout -> astate -> Prop) RINV MMAX,

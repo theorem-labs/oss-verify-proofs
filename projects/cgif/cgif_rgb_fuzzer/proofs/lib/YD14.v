@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the new stack geometry: runs_main_tfa reads the strings block up to the entry draw's top, ending in the execfn string, in place of strings then random bytes, and argH_range2's string window ends at that top; the TRA main-entry section takes the mmap base and the launch premises valid_launch and entry_launch_ok_va in place of entry_stack_fits, with SINV0, argH0, E0 and wrap_mem over the run's ProcInput and the layout environment at the entry draw's top, the run's CONFIG_RSEQ flag and execfn string; slot 4 read as the stack pad block_pad_len in ev4 and the gap word in ev9; layout_facts with eight conjuncts; the image's entry pc TPC for wrap_mem; the spellings, the value table and the per-state checks taken at the run's CONFIG_RSEQ setting, argv[0] and AT_RANDOM at the head size 472 + 32 r with the gap word, over the hand-off states computed in YB00r.v, with the thread-id and canary variables read from those states and the stack window fact at stack_window_depth). *)
+(* Modified by Theorem Labs, 2026-12: its comments call the build cluster by its name, and their line numbers name the lines they cite, as does the count of YA02's hypotheses. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -166,8 +167,8 @@ Definition rjust (two : bool) (rz : Z) (ch : acs) (r : YQ0b.region) : bool :=
 Definition R_stk : YQ0b.region := YQ0b.mkRegion (Some 0%nat) (- WSTK) 0 (- WSTK) 0 [].
 Definition TRA_MAIN : Z := 0x80b0c.
 (* #38: the entry pc of this image as the [pc : N] that YQ0a's Section t takes
-   (YQ0a.v:392); [a_entry TRA] is the same number written as a Z, which is the
-   spelling the start-up theorem hands the memory down in (YB0r.v:87).  The
+   (YQ0a.v:393); [a_entry TRA] is the same number written as a Z, which is the
+   spelling the start-up theorem hands the memory down in (YB0r.v:92).  The
    bridge is proved once, here, and used by [m1_pristine]. *)
 Definition TPC : N := Asan.M.init_pc.
 Lemma tpc_entry : Z.of_N TPC = a_entry TRA.
@@ -189,15 +190,15 @@ injection H as <-. apply find_some in F as [F _].
 unfold HS_tra_list_r. exact (in_map snd _ _ F).
 Qed.
 (* 08b1429: THE STACK GEOMETRY INVERTED.  The strings now sit at the TOP of the
-   entry block and run up to [ed_top rnd] ([YQ0a.stack_tail], YQ0a.v:384-385),
-   while the 16 AT_RANDOM bytes moved DOWN into the head ([z_rand], YQ0a.v:206,
-   and [lay_strs], :460).  So the old [stack_strs]/[pad_len] pair is gone - both
+   entry block and run up to [ed_top rnd] ([YQ0a.stack_tail], YQ0a.v:385-386),
+   while the 16 AT_RANDOM bytes moved DOWN into the head ([z_rand], YQ0a.v:207,
+   and [lay_strs], :461).  So the old [stack_strs]/[pad_len] pair is gone - both
    name quantities the model no longer has - and the tail entry is
    strings-to-top rather than strings-then-random.  [envp_block] is measured
-   from the top and carries the execfn (YO3p.v:109-110); only [z_envp] keeps
+   from the top and carries the execfn (YO3p.v:130-131); only [z_envp] keeps
    [sp], because the envp POINTER ARRAY still sits just above sp.  This is
-   deliberately YO3p's [runs_main] shape (YO3p.v:111-119) minus its unused
-   [rnd], which is the shape YD0g.v:68 and the whole YD family are written
+   deliberately YO3p's [runs_main] shape (YO3p.v:132-140) minus its unused
+   [rnd], which is the shape YD0g.v:69 and the whole YD family are written
    against. *)
 Definition runs_main_tfa (two : bool) (sp top : word) (av ev : list (list byte)) (xf : list byte) : list (Z * list byte) :=
 (z_envp (bv_unsigned sp) av, envp_block top av ev xf)
@@ -211,9 +212,9 @@ Hypothesis Hsp : valid_sp sp.
 Hypothesis Hva : valid_argv (in_argv inp).
 Hypothesis Hve : valid_envp (in_envp inp).
 Hypothesis Hvl : valid_launch inp.
-(* #38: [entry_stack_fits] is gone from YA02's section - YA02.v:48-57 lists the
-   eleven hypotheses it now has and that is not among them - and every layout
-   fact is taken off the launch instead, here as at YQ0a.v:410 and YA02.v:57. *)
+(* #38: [entry_stack_fits] is gone from YA02's section - YA02.v:50-59,:85,:92 list the
+   twelve hypotheses it now has and that is not among them - and every layout
+   fact is taken off the launch instead, here as at YQ0a.v:411 and YA02.v:59. *)
 Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk mbase rdraw) inp.
 Variable h : nat.
 Variables (ch : acs) (E : env) (R : bvmap 5 word) (FULL : word -> option byte) (model : Model).
@@ -227,7 +228,7 @@ Hypothesis Hch : HS_tra_r (rseq_z (kb_rseq (in_kernel inp))) h = Some ch.
 #[local] Notation top := (ed_top rdraw) (only parsing).
 #[local] Notation zt := (bv_unsigned (ed_top rdraw)) (only parsing).
 (* #38: YA02's section is over the run, and [E0]/[argH0]/[SINV0] discharge as
-   YB0r.v:84-88 spells them - [SINV0 TRA TPH sp rdraw brk mbase inp],
+   YB0r.v:89-93 spells them - [SINV0 TRA TPH sp rdraw brk mbase inp],
    [argH0 sp rdraw inp], [E0 sp rdraw brk inp].  [uid] and [hw] leave: they come
    off [inp] now. *)
 #[local] Notation SINV := (YA02.SINV0 TRA TPH sp rdraw brk mbase inp).
@@ -269,7 +270,7 @@ Qed.
 Lemma ev8 : ev E 8 = in_uid inp.
 Proof. rewrite (HE 8%nat) by (unfold NX0G; lia). reflexivity. Qed.
 (* #38: slot 4 of [YA02.vals0] is [W], the arch_align_stack pad in BYTES
-   (YA02.v:121 and :124), where it used to be a word count derived from
+   (YA02.v:130 and :133), where it used to be a word count derived from
    [rand_off].  [rand_off] has ZERO lines in the model at 75d69e00, so this is a
    RESTATEMENT and not a re-threading: the residue the old lemma computed - and
    with it the literal 184, which was [24 + auxv_size] under the ten-pair table
@@ -339,11 +340,11 @@ Qed.
 (* #38: a [Local Notation], not a [Let].  [lia] compares atoms syntactically and
    never unfolds a [Let] (nor a [set]), so a [Let]-bound projection in the goal
    cannot meet a hypothesis that spells it out even though the two are
-   convertible; measured, then confirmed by a farm round.  [layout_facts] now
-   has EIGHT conjuncts (YQ0a.v:579-587) and DROPPED
+   convertible; measured, then confirmed by a build-cluster round.  [layout_facts] now
+   has EIGHT conjuncts (YQ0a.v:580-588) and DROPPED
    [z_rand zsp av ev + 16 < 2^63]: the random block moved, so that conjunct
    became [z_rand + 16 <= z_strs].  Where a bound to a power of two is needed it
-   is taken from the surviving form, [z_rand_end] (YQ0a.v:618), never invented. *)
+   is taken from the surviving form, [z_rand_end] (YQ0a.v:619), never invented. *)
 #[local] Notation LF := (YQ0a.layout_facts inp mbase sp brk rdraw Hsp Hlau).
 Lemma uS0 : u eSp0 = usp.
 Proof.
@@ -661,11 +662,11 @@ apply andb_prop in H as [H1 H]. apply andb_prop in H as [_ H3]. rewrite H1, H3. 
 Qed.
 Definition H1 : word -> bool := fun a => (HID a && negb (argH E a) && negb (sliverb sp a))%bool.
 #[local] Notation m1 := (mrestrict H1 FULL).
-(* #38: [wrap_mem] migrated to the run (YQ0a.v:404) - [inp mbase ph entry sp rnd],
+(* #38: [wrap_mem] migrated to the run (YQ0a.v:405) - [inp mbase ph entry sp rnd],
    with the entry as a word.  Spelt here at [Z.of_N TPC] so that YQ0a's Section t
    lemmas, whose [m0] is [Z_to_bv 64 (Z.of_N pc)], unify by [pc := TPC] with no
    hand-supplied argument; [HM] arrives in the start-up theorem's own spelling
-   [a_entry TRA] (YB0r.v:87) and [m1_pristine] bridges the two once. *)
+   [a_entry TRA] (YB0r.v:92) and [m1_pristine] bridges the two once. *)
 #[local] Notation m0 := (wrap_mem inp mbase TPH (Z_to_bv 64 (Z.of_N TPC)) sp rdraw).
 Lemma H1_sub : hsub H1 HID.
 Proof. intros a Ha. unfold H1 in Ha. apply andb_prop in Ha as [Ha _]. apply andb_prop in Ha as [Ha _]. exact Ha. Qed.
@@ -712,11 +713,11 @@ rewrite (HM a Ha). rewrite <- ?tpc_entry. reflexivity.
 Qed.
 (* #38: THE GEOMETRY INVERTED, so this window is a RESTATEMENT, not a
    re-threading.  [YA02.argH0]'s second disjunct is [STR0 <= z < utop] with
-   [STR0 = usp + CHEAD + W] (YA02.v:122, :129-132), and [YA02.str0_hi] (:269)
+   [STR0 = usp + CHEAD + W] (YA02.v:131, :138-141), and [YA02.str0_hi] (:278)
    gives [STR0 + LSTR + 8 = utop], i.e. [STR0 = z_strs zt av ev xf]
-   (YQ0a.v:197-198).  The strings therefore run UP TO THE TOP: the old upper
+   (YQ0a.v:198-199).  The strings therefore run UP TO THE TOP: the old upper
    bound [z_rand] is wrong, because the random block moved BELOW them into the
-   head (YQ0a.v:206 and the surviving [lay_strs], :460).  [rand_off],
+   head (YQ0a.v:207 and the surviving [lay_strs], :461).  [rand_off],
    [rand_off_bound], [rand_off_mod8], [struct_size_eq] and [length_bsb] are all
    gone from the model, and with the subtraction they served. *)
 Lemma argH_range2 : forall z, z_strs zt argv envp xfn <= z < zt -> argH E (Z_to_bv 64 z) = true.
@@ -830,7 +831,7 @@ unfold SP_LO in SL.
 pose proof (YQ0a.z_argv_bounds inp rdraw 0 ltac:(lia)) as [B0a B0b].
 (* #38: the random block is no longer the upper fence of the string area - it
    sits BELOW it now - so [R_argv1]'s separation from the image regions is taken
-   from [strs_lo] (YQ0a.v:630) rather than from [z_rand]. *)
+   from [strs_lo] (YQ0a.v:631) rather than from [z_rand]. *)
 assert (TWO : forall r, In r (if two then [R_argv1] else []) ->
 two = true /\ r = R_argv1 /\ bv_unsigned (ew EL 2) = z_argv zt argv envp xfn 1
 /\ z_argv zt argv envp xfn 0 + 1 <= z_argv zt argv envp xfn 1
@@ -872,7 +873,7 @@ destruct (Nat.lt_ge_cases j (length l1)) as [Hl|Hg].
 replace (a + Z.of_nat j) with (a + Z.of_nat (length l1) + Z.of_nat (j - length l1)) by lia. apply B2. lia.
 Qed.
 (* #38: [stack_strs_end] is gone with [stack_strs].  Its replacement is
-   [YQ0a.stack_tail_end] (YQ0a.v:565), which says the tail ends AT [ed_top rnd]
+   [YQ0a.stack_tail_end] (YQ0a.v:566), which says the tail ends AT [ed_top rnd]
    rather than at the random block, and which discharges [inp rnd] only. *)
 Theorem runs_main_m1 : forall two, two_ok two -> runs_at usp m1 (runs_main_tfa two sp top argv envp xfn).
 Proof.

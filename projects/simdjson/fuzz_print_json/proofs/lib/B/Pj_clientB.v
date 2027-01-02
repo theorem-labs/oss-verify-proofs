@@ -2,12 +2,13 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the client's hand-off fact is stated for each CONFIG_RSEQ value over the hand-off states the start-up certificate computes. *)
+(* Modified by Theorem Labs, 2026-12: BothStartupStates.v, which now holds the hand-off states, is imported in place of BothStartupCert.v. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Monad Specs Run Fs.
 From OSSVerify.Proofs.simdjson.fuzz_print_json.lib.Lib Require Import Ceiling RzCPS.
 From OSSVerify.Proofs.simdjson.fuzz_print_json.lib.Sj Require Import SjTape.
-From OSSVerify.Proofs.simdjson.fuzz_print_json.lib.AS Require Import AsanPlan BothStartupCert.
+From OSSVerify.Proofs.simdjson.fuzz_print_json.lib.AS Require Import AsanPlan BothStartupStates.
 From OSSVerify.Proofs.simdjson.fuzz_print_json.lib.A Require Import Shadow.
 From OSSVerify.Proofs.simdjson.fuzz_print_json.lib.B Require Import Layout RT_iface RT_iface2 RT_state RT_rep RT_malcore_stmt RT_refillstmt RT_sys_stmt RT_sys_fixed
   RT_sys_grant RT_sys_madvise RT_sys_munmap RT_refill RT_contracts RT_contracts2 RT_malsec RT_freestmt RT_drain_ldefs RT_drain_istmt RT_drain_fin

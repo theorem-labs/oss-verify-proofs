@@ -1,4 +1,5 @@
 (* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -8,8 +9,8 @@ From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Lib Require Import PropExec MStat
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Common Require Import MM_syscalls StrFun.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.LibA Require Import SysStepF.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Spec Require Import STree AsanCtrl AsanEmbed.
-From OSSVerify.Proofs.zstd.zstd_frame_info.lib.BothW Require Import BImg AProto ABase ABytes AKit AKit2 AKitQ AModelFacts APrimFacts ASecFacts ASecSlog RT_stubs ARep ARepKit
-     F_memset F_apoison F_apoison0 F_aalloc3 F_acache3 F_ammap F_ammapz.
+From OSSVerify.Proofs.zstd.zstd_frame_info.lib Require Import BothW.BImg BothW.AProto BothW.ABase BothW.ABytes BothW.AKit BothW.AKit2 BothW.AKitQ AsanW.AModelFacts AsanW.APrimFacts BothW.ASecFacts BothW.ASecSlog BothW.RT_stubs BothW.ARep BothW.ARepKit
+     BothW.F_memset BothW.F_apoison BothW.F_apoison0 BothW.F_aalloc3 BothW.F_acache3 BothW.F_ammap BothW.F_ammapz.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Common Require Import RunDraw.
 Import ListNotations.
 Import Exc.

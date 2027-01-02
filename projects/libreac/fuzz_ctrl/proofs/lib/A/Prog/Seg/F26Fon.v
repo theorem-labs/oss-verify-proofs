@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/P2.v, with its module names changed; 256 of its 289 lines of code are new or changed and 363 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/F26.v; 35 of its 92 lines of code are new or changed and 232 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/Prog/Seg/F26Fon.v -- route (C) twin of f26_evt_F of lib/A/Prog/Seg/F26F.v (not in this delivery; BASE below) (a Theorem Labs lane 12:52Z twin rule: an ADDITIVE
    beside-file; lib/A/Prog/Seg/F26F.v (not in this delivery) stays byte-identical).  Writer: a Theorem Labs lane, for glue stage seg_F26.
    proves no function (kind: segment lemma).
@@ -23,8 +24,8 @@
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06 YN2e.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06 A.Reusable.YN2e.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTInv AsanRTFacts PContract MemNorm
@@ -76,13 +77,13 @@ Proof.
     Fr fc m spv phi uk lo bs -> -> -> Hphi1 Hphi2 Hspv Hstk Hlo Hlen Hbs Hdjp HAC HADp HOUT
     RFR RGOT RCK RP20 RSH.
   assert (Hspu : bv_unsigned (Z_to_bv 64 spv) = spv) by
-    (apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit; lia).
+    (apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit; lia).
   step. step. step. step.
   eapply ExecF.evtF_cut.
   { eapply PU with (p := phi + 18) (c := 0) (bs := bs) (lo := lo) (RNG := RNG).
-    - first [rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia;
+    - first [rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia;
       lia | reflexivity].
-    - first [rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia;
+    - first [rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia;
       lia | reflexivity].
     - rewrite Hspu. exact Hstk.
     - rewrite Hspu. unfold REAC_PORTS_UNKNOWN_FRAME. lia.
@@ -104,8 +105,8 @@ Proof.
   lazymatch goal with
   | |- ExecF.evtF _ _ _ (MS _ _ ?pcx _ _ _ _) =>
       replace pcx with (Z_to_bv 64 0x82604)
-        by (symmetry; first [ rewrite ?OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.ret_pc_fold;
-          apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.ret_pc_even; lia
+        by (symmetry; first [ rewrite ?OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.ret_pc_fold;
+          apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.ret_pc_even; lia
                             | apply bv_eq; vm_compute; reflexivity
                             | vm_compute; reflexivity ])
   end.

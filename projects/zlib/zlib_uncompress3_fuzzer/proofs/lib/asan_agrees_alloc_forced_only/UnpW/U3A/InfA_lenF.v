@@ -1,7 +1,11 @@
 (* reloc-zl14c 7c2829dec1a13deffa819146f5fb2d43 *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-(* [comment removed for export] *)
+(* Modified by Theorem Labs, 2026-12. Use the common fast path and table result. *)
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.Contracts.Stream Require Decode.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -41,7 +45,7 @@ Local Ltac transport_call_extra segs W m m' MU WM ::= farr_call_extra segs W m m
 Lemma bv8_mod256 : forall x, Z_to_bv 8 (x mod 256) = Z_to_bv 8 x.
 Proof.
   intros x. apply bv_eq. rewrite !Z_to_bv_unsigned. unfold bv_wrap, bv_modulus. change (2 ^ Z.of_N 8) with 256. rewrite Z.mod_mod by lia. reflexivity.
-  Unshelve. all: try exact (Z_to_bv 64 0).   (* [U14] an earlier development run: the v240 vestige binder *)
+  Unshelve. all: try exact (Z_to_bv 64 0).   (* [U14] the v240 vestige binder *)
 Qed.
 
 Section CANSEC1. Context {rc : runConstT}.
@@ -63,7 +67,7 @@ Section S.
   Lemma f8arr_mod256 : forall m A n f, f8arr asegs m A n f -> f8arr asegs m A n (fun i => f i mod 256).
   Proof.
     intros m A n f H. unfold f8arr in *. erewrite map_ext; [exact H|]. intros a. cbv beta. apply bv8_mod256.
-    Unshelve. all: try exact (Z_to_bv 64 0).   (* [U14] an earlier development run: the v240 vestige binder *)
+    Unshelve. all: try exact (Z_to_bv 64 0).   (* [U14] the v240 vestige binder *)
   Qed.
 
   Lemma lfast_walk : forall (cx : ictx) (ly : ilay) (st : ist) (lf cf wf fo : Z -> Z) (v0 v8 v240 vnext j512 j520 zni zai zti zno zao zto zmsg zopq zdt zadl zres zp1 zp2 zp3 havedict dmax check total shold sbits back was pad : word)
@@ -183,7 +187,10 @@ Section S.
     (* [comment removed for export] *)
     intros ms' PO.
     destruct PO as (cin' & cout' & hold' & bits' & mode' & fo' & zmsg' & t0' & t1' & t2' & a0' & a1' & a2' & a3' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & m'
-                    & EQ & MUc & WMc & MIc & STKc & CI' & CO' & BI' & HO' & BL' & W1' & W2' & MD' & STRM' & SSC' & OUT' & FOR').
+                    & EQ & MUc & WMc & MIc & STKc & Returned).
+    apply Decode.receive in Returned.
+    destruct Returned as ((CI' & CO' & BI' & HO' & BL' & W1' & W2' & MD' & _) &
+                           STRM' & SSC' & OUT' & FOR').
     subst ms'. rewrite ?(unsigned_lit SPA) in MUc, STKc by (clear - LAYF; pose proof atop_range; lia).
     Local Ltac dj LAYF TLAY DLAY := unfold ifast_W, IFAST_STACK; cbn [disjoint_from]; clear - LAYF TLAY DLAY; pose proof atop_range; lia.
     pose proof (rw_cells_transport asegs _ _ _ _ _ FRM MUc WMc ltac:(match goal with |- context [Z.of_nat (cells_size ?l)] => change (Z.of_nat (cells_size l)) with 536 end; dj LAYF TLAY DLAY)) as FRM'.
@@ -229,7 +236,7 @@ Section S.
       Time zrunb [0x8e2ec].
       eapply (KD (IST BAD last flags cin' cout' hold' bits' out ret len offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) lf cf wf fo');
         [exact SI2| exact ME2| exact ARR'| change BAD with 16209; inf_vis_close| inf_hid_close].
-    Unshelve. all: try exact (Z_to_bv 64 0).   (* [U14] an earlier development run: the v240 vestige binder *)
+    Unshelve. all: try exact (Z_to_bv 64 0).   (* [U14] the v240 vestige binder *)
   Time Qed.
 
   (* [comment removed for export] *)

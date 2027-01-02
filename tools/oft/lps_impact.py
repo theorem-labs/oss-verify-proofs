@@ -20,6 +20,20 @@ CI gives it, and the run costs one facts load per unit.
                      [--units proved|all] [--shard K/N] [--first FILE]
                      [--jobs N] [--work DIR] --out DIR
 
+It reads the units, their proofs and their statements from
+index/harnesses.tsv, index/proofs.tsv and index/statements.tsv.  The public
+repository's main commits them, as each release renders them, and where
+HEAD's tree commits index/harnesses.tsv the files are read.  This
+repository's main holds none of the shared generated files
+(tools/oft/paths.py SHARED), and a render `oft generate` left in a checkout
+of it is ignored by git and kept as it is when HEAD moves, so it may be older
+than the facts: there the three tables are rendered from the facts in
+memory, once per process, as `oft generate` renders them; no file of that
+render is read, and nothing is written to the tree.  A checkout (a .git at
+its top) that git cannot answer for has its tables rendered the same way.  A
+tree with no .git at its top is read as it is when it holds
+index/harnesses.tsv.
+
 Both arms are read per proof, never per unit.  `oft check` runs every step of
 a unit and keeps going, and it names each step it fails (`FAIL <proof path>:
 ...`) and each proof that passed (`<proof path>: proves <id>; assumptions:
@@ -113,6 +127,8 @@ import threading
 import time
 import uuid
 
+from . import facts, generate, layout, rules
+
 HEADER_UNITS = ("unit", "parts", "result", "stage", "exit", "first_error", "proofs_pass", "proofs_fail",
                 "wall_s", "control", "control_stage", "control_exit")
 HEADER_IMPACT = ("id", "kind", "reading", "status", "revision_change", "proof", "recheck", "class", "stage",
@@ -150,13 +166,80 @@ class ImpactError(RuntimeError):
 
 def _tsv(path):
     with open(path, encoding="utf-8") as f:
-        rows = [l.rstrip("\n").split("\t") for l in f if l.strip()]
+        return _rows(f.read())
+
+
+def _rows(text):
+    rows = [line.split("\t") for line in text.split("\n") if line.strip()]
     return rows[0], rows[1:]
 
 
+# The three tables this command reads, rendered from the facts, by the real path of each tree whose index/ files it
+# does not read (_reads_files): once per process (_index).
+_RENDERED = {}
+
+
+def _reads_files(root):
+    """Whether _index reads the three tables from the files of index/ at root.  Where git names root as the top of a
+    work tree, by its HEAD: when HEAD's tree commits index/harnesses.tsv (`git ls-tree HEAD`), as it does in the
+    public repository, where each release commits the rendered index.  This repository's commits hold none of the
+    shared generated files (tools/oft/paths.py SHARED), so a checkout of it holds at most a render that `oft generate`
+    left there, which git ignores and keeps as it is when HEAD moves: it may be older than HEAD's facts, and it is
+    never read.  A checkout whose HEAD git cannot list (no commit yet) commits no file either.  A tree with a .git
+    entry at root (a directory, or the file of a worktree or a submodule) is a checkout even where git cannot answer
+    for it (no git program, git refuses the tree under safe.directory, GIT_DIR names no repository, or git's top of
+    the work tree is another directory): its files are not read, and the tables are rendered.  A tree with no .git at
+    root that git does not name as a top (a copy of a tree, an unpacked archive of one, or such a tree inside another
+    repository's work tree, whose HEAD says nothing of it) has no HEAD to judge its files by: its files are read when
+    index/harnesses.tsv is there, and the tables are rendered when it is not."""
+    try:
+        top = subprocess.run(["git", "-C", root, "rev-parse", "--show-toplevel"], capture_output=True, text=True)
+        if top.returncode == 0 and os.path.realpath(top.stdout.rstrip("\n")) == os.path.realpath(root):
+            listed = subprocess.run(["git", "-C", root, "ls-tree", "HEAD", "--", "index/harnesses.tsv"],
+                                    capture_output=True, text=True)
+            return listed.returncode == 0 and listed.stdout.strip() != ""
+    except OSError:                  # no git program here
+        pass
+    checkout = os.path.exists(os.path.join(root, ".git"))
+    return not checkout and os.path.isfile(os.path.join(root, "index", "harnesses.tsv"))
+
+
+def _index(root, name):
+    """(header, rows, where) of index/<name> at root, for name harnesses.tsv, proofs.tsv or statements.tsv, where
+    `where` names what was read, for an error to cite.  The file is read where _reads_files says so: the public
+    repository's checkouts, whose HEAD commits the rendered index, and a tree with no .git at root that holds it.
+    Anywhere else, as in every checkout of this repository, the three tables are rendered from root's facts, as `oft
+    generate` renders them, once per process; nothing is written to the tree."""
+    path = os.path.join(root, "index", name)
+    if _reads_files(root):
+        return _tsv(path) + (path,)
+    key = os.path.realpath(root)
+    if key not in _RENDERED:
+        _RENDERED[key] = _render_index(root)
+    return _RENDERED[key][name] + ("index/%s rendered from the facts" % name,)
+
+
+def _render_index(root):
+    """{name: (header, rows)} of the three tables, as generate.index_files renders them from the tree at root, which
+    is built as generate.run builds it: the facts and the rules' checks.  It refuses as generate.run does: when the
+    facts have an error, and when a sparse tree lacks proof libraries of its fuzz targets."""
+    tree = facts.load(root)
+    rules.check(tree)
+    rules.symbol_facts(tree)
+    if tree.errors:
+        raise ImpactError("\n".join(["error: " + e for e in tree.errors] + [
+            "oft lps-impact: the index of %s is rendered from its facts, which have %d error(s): no index rendered"
+            % (root, len(tree.errors))]))
+    missing = layout.unwritten_libraries(root, sorted("%s/%s" % (h.project.name, h.name) for h in tree.harnesses()))
+    if missing:
+        raise ImpactError(layout.unwritten_libraries_message("oft lps-impact", missing, root))
+    files = generate.index_files(tree)
+    return {name: _rows(files["index/" + name]) for name in ("harnesses.tsv", "proofs.tsv", "statements.tsv")}
+
+
 def units_of(root, scope):
-    """Every unit of the tree (`all`), or every unit with a proof (`proved`), sorted."""
-    _, rows = _tsv(os.path.join(root, "index", "harnesses.tsv"))
+    """Every unit of the tree (`all`), or every unit with a proof (`proved`), sorted: index/harnesses.tsv (_index)."""
+    _, rows, _ = _index(root, "harnesses.tsv")
     every = sorted("%s/%s" % (r[0], r[1]) for r in rows)
     proved = proof_units(root)
     if scope == "proved":
@@ -165,8 +248,8 @@ def units_of(root, scope):
 
 
 def proof_units(root):
-    """The units index/proofs.tsv gives a proof."""
-    _, rows = _tsv(os.path.join(root, "index", "proofs.tsv"))
+    """The units index/proofs.tsv gives a proof (_index)."""
+    _, rows, _ = _index(root, "proofs.tsv")
     return {"%s/%s" % (r[0], r[1]) for r in rows}
 
 
@@ -656,7 +739,7 @@ def run(root, out, commit, image, control=None, scope="all", shard_spec=None, fi
         units = shard(units, k, n)
     if first:
         with open(first, encoding="utf-8") as f:
-            units = order_first(units, [l.strip() for l in f if l.strip()])
+            units = order_first(units, [entry.strip() for entry in f if entry.strip()])
     proved = proof_units(root)
     rows = []
     queue = list(units)
@@ -739,8 +822,8 @@ def write_units(out, rows, commit, image, line, scope):
 
 
 def _columns(header, path, want):
-    """{name: index} of the columns `want` in `header`, or an error naming the file: this index is read by name,
-    so that a column inserted in it does not silently shift a statement's reading, status or proof."""
+    """{name: index} of the columns `want` in `header`, or an error naming `path`, where header was read: this index
+    is read by name, so that a column inserted in it does not silently shift a statement's reading, status or proof."""
     at = {name: i for i, name in enumerate(header)}
     missing = [w for w in want if w not in at]
     if missing:
@@ -762,9 +845,8 @@ def write_impact(root, out, rows):
     statements to check.  The control image is read the same way, proof by proof: a unit with a proof that was
     broken before the model moved must not report the proofs this move broke as `pre-existing`."""
     by_unit = {r["unit"]: r for r in rows}
-    spath = os.path.join(root, "index", "statements.tsv")
-    header, stmts = _tsv(spath)
-    at = _columns(header, spath, STATEMENT_COLUMNS)
+    header, stmts, where = _index(root, "statements.tsv")
+    at = _columns(header, where, STATEMENT_COLUMNS)
     path = os.path.join(out, "impact.tsv")
     with open(path, "w", encoding="utf-8") as f:
         f.write("\t".join(HEADER_IMPACT) + "\n")

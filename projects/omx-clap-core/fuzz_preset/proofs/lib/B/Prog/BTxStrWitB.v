@@ -167,6 +167,11 @@ Proof. vm_compute. reflexivity. Qed.
 (* ---- (2) INSTANCE WITNESSES of the walk's static image premises (B := YD2l.TfibB) ---- *)
 (* ts_lit_img_B: .str.27 (the quote, 0x21320) and .str.28 (the backslash, 0x21340), one byte each, read-only, not owned, not errno,
    their granules' const-shadow cells 0x7fffc264 / 0x7fffc268 = 2 (YF0m.Tfib_const_shadow) *)
+Local Ltac in_by_search :=
+  lazymatch goal with |- In ?c ?l =>
+    let c' := eval vm_compute in c in let l' := eval vm_compute in l in
+    let rec at_ q k := lazymatch q with c' :: _ => k | _ :: ?r => at_ r (S k) end in
+    let n := at_ l' 0%nat in apply (nth_error_In l n); vm_compute; reflexivity end.
 Lemma tsw_lit_img_TfibB :
   kept_img (PA := PA) TB (VAL (A_OBJ 2) + 70432) 1 /\ kept_img (PA := PA) TB (VAL (A_OBJ 2) + 70464) 1.
 Proof.
@@ -180,7 +185,7 @@ rewrite tsw_obj2_B. split; unfold kept_img;
   intros ly. cbn [as_const YD2l.TfibB]. unfold YF0m.Tfib_const.
   apply in_or_app. right. apply in_or_app. right.
   replace (shadow_addr 0x21320) with 0x7fffc264 by (vm_compute; reflexivity).
-  unfold YF0m.Tfib_const_shadow. repeat (first [left; reflexivity | right]).
+  unfold YF0m.Tfib_const_shadow. in_by_search.
 - assert (Ea : a = 0x21340) by lia. subst a.
   split; [apply tsw_in_ro_b_sound; vm_compute; reflexivity|].
   split; [apply tsw_not_in_zrs; vm_compute; reflexivity|].
@@ -189,7 +194,7 @@ rewrite tsw_obj2_B. split; unfold kept_img;
   intros ly. cbn [as_const YD2l.TfibB]. unfold YF0m.Tfib_const.
   apply in_or_app. right. apply in_or_app. right.
   replace (shadow_addr 0x21340) with 0x7fffc268 by (vm_compute; reflexivity).
-  unfold YF0m.Tfib_const_shadow. repeat (first [left; reflexivity | right]).
+  unfold YF0m.Tfib_const_shadow. in_by_search.
 Qed.
 
 (* ts_hex_img_B: tx_string.hex (0x212e0, 16 bytes) lies in one zero-shadow range of TfibB, read-only, not owned,
@@ -199,7 +204,7 @@ Proof.
 rewrite tsw_obj2_B. unfold kept_at. right. left.
 split; [|split; [vm_compute; discriminate|split; [vm_compute; discriminate|]]].
 - unfold in_zs. exists 0x212e0, (0x212f0 - 0x212e0). split; [|lia].
-  cbn [as_zero_shadow YD2l.TfibB]. unfold YF0m.Tfib_zero_shadow. repeat (first [left; reflexivity | right]).
+  cbn [as_zero_shadow YD2l.TfibB]. unfold YF0m.Tfib_zero_shadow. in_by_search.
 - intros a Ha.
   assert (H : zallb (fun x => tsw_in_ro_b SEGS (@pa_relro_lo _ BLIST PA) (@pa_relro_hi _ BLIST PA) x &&
                      negb (existsb (tsw_zr_b x) (as_owned_static TB))) 0x212e0 16 = true)
@@ -256,7 +261,7 @@ apply andb_prop in Hb as [H1 H2]. split.
   discriminate H2.
 Qed.
 
-(* PAL and LAWS: PALibB's witnesses at the same instance, cited (PALibB.v 5baa19c890f7 :58 / :80) *)
+(* PAL and LAWS: PALibB's witnesses at the same instance, cited (PALibB.v 5baa19c890f7 :59 / :81) *)
 Lemma tsw_PAL_TfibB : YC1fP.PALib (PI := PA) TB.
 Proof. exact PALibB.exvi_eh_palib. Qed.
 

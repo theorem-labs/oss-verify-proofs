@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/CrcB.v, with its module paths and module names changed; 443 of its 506 lines of code are new or changed and 451 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* fuzz_preset, walk of check_round_trip on the #102 pins, IMAGE B' (asan-ubsan
    d663f82d7f488d30, unstripped twin c90d4fa54d43160b), FREE-PIECES-102 Part 7a row T7 = CRT-B-CEXIT (segment C + the
    exit, B' entry + 0x6f8 .. + 0x80c): the READER LAYER of the row. Everything the walk needs to know about the bytes
@@ -23,7 +25,7 @@
      S1's lib/B/Prog/FuzzStrdupB.v (sd_hull_img, sd_amr8, sd_src_shadow's kept_img arm).
 
    NAMED SECTION HYPOTHESES (each one stated with its text where it is taken):
-   - LAWS : AR_laws_x SEGS B ARx cf_head (the same hypothesis lib/B/Prog/Crt102B_T4.v:492 takes; discharged at the
+   - LAWS : AR_laws_x SEGS B ARx cf_head (the same hypothesis lib/B/Prog/Crt102B_T4.v:494 takes; discharged at the
      instance ARcfx by lib/Reusable/YGcallcf.v AR_laws_x_xs).
    - BOK : asyms_ok B (only for the read-only strings: aso_zshadow, the 8-alignment of as_zero_shadow's ranges;
      image B's generated start-up facts carry it, AF0m.v-style ts_ok / YF0m).
@@ -272,7 +274,7 @@ Context {PI : PrhImg} {L : ptable asym} {PA : PAImg L}.
 Variable B : asyms.
 Variable ARx : alayout -> astate -> list Z -> world SEGS -> (word -> option byte) -> Model -> Prop.
 (* NAMED HYPOTHESIS LAWS: the allocator relation's laws at the harness head length cf_head. Text
-   `AR_laws_x SEGS B ARx cf_head`, the same hypothesis lib/B/Prog/Crt102B_T4.v:492 takes; owner: the engine,
+   `AR_laws_x SEGS B ARx cf_head`, the same hypothesis lib/B/Prog/Crt102B_T4.v:494 takes; owner: the engine,
    discharged at the instance ARcfx by lib/Reusable/YGcallcf.v AR_laws_x_xs. *)
 Hypothesis LAWS : AR_laws_x SEGS B ARx cf_head.
 
@@ -327,7 +329,7 @@ replace (SHADOW_OFF + y / 8) with (SHADOW_OFF + a / 8 + (y / 8 - a / 8)) by lia.
 Qed.
 
 (* ---- THE SHADOW WINDOWS the walk's three ASan shadow loads read, in the symbolic engine's reader spelling
-   (YP0j.v:343 rd_of over the restricted memory, :345-346 shent_ok's range_addressable): any window inside a live
+   (YP0j.v:458 rd_of over the restricted memory, :460-461 shent_ok's range_addressable): any window inside a live
    block, and its two instances, the key word keys[i] (8 bytes) and the first 24 bytes of the kid kids[i] (type at
    0, str at 16) ---- *)
 Lemma cb7t_sh_win : forall ly S Hp (W : world SEGS) mem Lam peak cnt fail ran most own ly1 S1 Hp1 (W1 : world SEGS) mem1 md1

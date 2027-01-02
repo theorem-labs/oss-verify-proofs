@@ -1,10 +1,11 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: files that nothing here uses are no longer loaded. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import
   ZIface DeflateState Trees DeflateLz DeflateBlk Deflate DeflSlowModel DeflateInvKeep DeflateInv DeflInvCore DeflInvMain
-  BoundArith BoundInv BoundCore BoundCall HarnessKit HarnessFacts HarnessSmallStages HarnessSmallFacts HarnessSmallBound HarnessFlush HarnessFlushFacts.
+  BoundArith BoundInv BoundCore BoundCall HarnessKit HarnessFacts HarnessSmallStages HarnessSmallFacts HarnessSmallBound HarnessFlushFacts.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.D6S Require Import DeflSlow6_1 DeflSlow6_M DeflSlow6_Bridge Defl6_M DeflInst6 TFlush_M.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.D6U Require Import Defl6u_5 DeflInst6u.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan Require Import ExFlushIface.

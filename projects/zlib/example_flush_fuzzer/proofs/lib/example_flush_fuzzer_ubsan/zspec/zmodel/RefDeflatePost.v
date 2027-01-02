@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma zlength_of_nat, which no proof uses, is taken out. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import ZIface DeflateState Trees DeflateLz DeflateBlk Deflate.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -27,5 +28,3 @@ Lemma cs_output_rev : forall st, cs_output st = rev (cs_out_rev st).
 Proof. intros st. unfold cs_output. rewrite rev_append_rev, app_nil_r. reflexivity. Qed.
 Lemma zlength_cs_output : forall st, zlength (cs_output st) = zlength (cs_out_rev st).
 Proof. intros st. rewrite cs_output_rev. unfold zlength. rewrite length_rev. reflexivity. Qed.
-Lemma zlength_of_nat : forall {X} (l : list X), zlength l = Z.of_nat (length l).
-Proof. reflexivity. Qed.

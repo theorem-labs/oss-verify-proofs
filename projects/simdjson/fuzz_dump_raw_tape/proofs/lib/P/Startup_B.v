@@ -170,7 +170,7 @@ Proof. intros la entry sp top argv envp execfn uid gid hw Hr. unfold auxv_words,
    A TWIN rather than one definition parametric in [la_rseq la]: both [_length]
    lemmas are [reflexivity] over a 54-58 element closed list, and under a binder
    for the flag neither reduces -- the same reason a single r-parametric startup
-   certificate cannot be [cert_refl]'d.  Consumers case-split on [kb_rseq]
+   certificate cannot be run by the VM.  Consumers case-split on [kb_rseq]
    instead.  [recorded_kernel] leaves [kb_rseq] free (75d69e00 Run.v:4575-4577),
    so both arms must exist; [Startup.v]'s [startup_spec] walks both, so it takes
    no kernel premise. *)
@@ -236,3 +236,4 @@ Proof.
     eapply (IH Q); [exact NZ | exact B |].
     cbn [length] in HQ. exact_evt HQ.
 Qed.
+(* Modified by Theorem Labs, 2026-12: the comment above auxv27 no longer names a tactic that these files do not use. *)

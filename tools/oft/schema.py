@@ -71,6 +71,9 @@ SCALARS = {
     "archive-name": r"[A-Za-z0-9._+-]+\.a",
     # an SPDX expression whose parenthesised groups may sit anywhere, as a library's own files state it
     "spdx-expression": r"\(*[A-Za-z0-9.+-]+\)*( (AND|OR|WITH) \(*[A-Za-z0-9.+-]+\)*)*",
+    # an image's tree digest as `theorem build` gives it and `theorem check` reads it (theorem-cli,
+    # plugins/check/steps/image.c): 64 lower-case hex digits, `/`, and a size in decimal with no leading zero
+    "tree-digest": r"[0-9a-f]{64}/(0|[1-9][0-9]*)",
 }
 
 _CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")

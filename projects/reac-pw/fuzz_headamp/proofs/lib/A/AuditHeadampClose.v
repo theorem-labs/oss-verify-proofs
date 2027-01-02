@@ -38,6 +38,8 @@
    its entry, read by the plain slot of the agreement statements); with Print Assumptions of image A's errno witness
    and of the slot invariant's two theorems. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the 16 Print Assumptions sentences are taken out, so this file shows types
+   only. *)
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A Require AD2o HeadampAllocClose HeadampAsanTop HeadampClose
   HeadampPlainSlot HPgM3aSat.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Pod Require Sat HeadampSat HeadampBin.
@@ -45,33 +47,17 @@ From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Prog Require SlotInvSat.
 About AD2o.ASAN_T_closed.
 About AD2o.headamp_asan_agrees_closed.
 About AD2o.headamp_asan_halts_closed.
-Print Assumptions AD2o.headamp_asan_halts_closed.
 Check HeadampAllocClose.headamp_amalloc_closed.
 Check HeadampAllocClose.headamp_afree_closed.
 Check HeadampAllocClose.headamp_aicpy_closed.
 About HeadampPlainSlot.headamp_plain_slot_ag_closed.
-Print Assumptions HeadampPlainSlot.headamp_plain_slot_ag_closed.
 About HeadampAsanTop.asan_agrees_of_asan_side.
-Print Assumptions HeadampAsanTop.asan_agrees_of_asan_side.
 About HeadampAsanTop.asan_halts_of_asan_side.
-Print Assumptions HeadampAsanTop.asan_halts_of_asan_side.
 About HeadampAsanTop.asan_ubsan_agrees_of_asan_side.
-Print Assumptions HeadampAsanTop.asan_ubsan_agrees_of_asan_side.
 About HeadampAsanTop.asan_ubsan_halts_of_asan_side.
-Print Assumptions HeadampAsanTop.asan_ubsan_halts_of_asan_side.
 About HeadampClose.ASAN_T_of_parts.
-Print Assumptions HeadampClose.ASAN_T_of_parts.
 About HeadampClose.ASAN_UBSAN_T_of_parts.
-Print Assumptions HeadampClose.ASAN_UBSAN_T_of_parts.
 About HeadampClose.headamp_asan_agrees_of_parts.
-Print Assumptions HeadampClose.headamp_asan_agrees_of_parts.
 About HeadampClose.headamp_asan_halts_of_parts.
-Print Assumptions HeadampClose.headamp_asan_halts_of_parts.
 About HeadampClose.headamp_asan_ubsan_agrees_of_parts.
-Print Assumptions HeadampClose.headamp_asan_ubsan_agrees_of_parts.
 About HeadampClose.headamp_asan_ubsan_halts_of_parts.
-Print Assumptions HeadampClose.headamp_asan_ubsan_halts_of_parts.
-Print Assumptions HPgM3aSat.hq_errno_rw_A.
-Print Assumptions HPgM3aSat.hq_errno_rw_of.
-Print Assumptions OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Prog.SlotInvSat.slotinv_entry_sat.
-Print Assumptions OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Prog.SlotInvSat.slotinv_four_block_room.

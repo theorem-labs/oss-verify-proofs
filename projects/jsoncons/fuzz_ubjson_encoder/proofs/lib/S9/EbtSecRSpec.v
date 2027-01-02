@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require BvWfKernel.
 
@@ -7,9 +8,9 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
 From OSSVerify.jsoncons.fuzz_ubjson_encoder.images Require Import AsanUbsan.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import PropExec CatExec CatSim SeqExec StepTac StoreOk Hoare WalkTac MmapSim As0StepLib ArtMem ArtRegs ArtAtomics ArtAtomics2 ArtTac EbtLeaf EbtAllocG EbtSecAlloc.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.PropExec S8.CatExec S8.CatSim S8.SeqExec S8.StepTac S8.StoreOk S8.Hoare S8.WalkTac S8.MmapSim S8.As0StepLib S8.ArtMem S8.ArtRegs S8.ArtAtomics S8.ArtAtomics2 S8.ArtTac S9.EbtLeaf S9.EbtAllocG S9.EbtSecAlloc.
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import ArtSizeLog.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import EbtPoison EbtPoisonRun EbtPoison2 ArtRuns ArtRunsMem EbtFp EbtCellEx EbtImgCell EbtSecAllocPost.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S9.EbtPoison S9.EbtPoisonRun S9.EbtPoison2 S8.ArtRuns S8.ArtRunsMem S9.EbtFp S9.EbtCellEx S9.EbtImgCell S9.EbtSecAllocPost.
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import EbtUnwind EbtCellJoin.
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import Eb0_code_r719b0_719e8.
 Import ListNotations.

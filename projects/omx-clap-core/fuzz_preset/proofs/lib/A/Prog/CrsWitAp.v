@@ -1,5 +1,5 @@
 (* fuzz_preset, image A' (the #102 pins): INSTANCE WITNESSES of the three image premises of crs_seg_E
-   (lib/A/Prog/CrsSeg_E.v, row CR-E of the crcs walk) that PALibA does not cover (h-rw-man-5, 2026-10-29): each lemma
+   (lib/A/Prog/CrsSeg_E.v, row CR-E of the crcs walk) that PALibA does not cover (a Theorem Labs lane, 2026-10-29): each lemma
    is the premise's text with B := AD2l.TfibB and PA := PI_prog_A, the statement the composition plugs in, closed by
    computation (the PALibB form, lib/B/PALibB.v blob 415450eb4ece).
      crs_wit_pal_uar_img_A'    = HX_pal_uar_img    : the use-after-return option cell lies in the image band

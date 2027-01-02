@@ -2,11 +2,13 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs: made for reac-repacer/fuzz_uci's ASan image from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/A/DecodeClose.v (the closing form: one named Section hypothesis per open part, the parts proved elsewhere applied as Lemmas of the hypotheses' names and statements, the program contract LIB_CONTRACT from the entry walk and its callees, the two statements from AsanTop; its About / Print Assumptions commands are left out, because on this image's core those commands for the three tops take about 13 minutes per build) and libreac/fuzz_grant proofs/libreac/fuzz_grant/lib/A/AGrantT.v (the driver step: the core arguments of tfib_srealizesX, the run ceiling and TFIB_T), with the sink guard of fuzz_grant's lib/A/GrantTop.v; names GrantB -> UciB, the library shape fuzz_uci's checksum_shape, fuzz_uci's own program statements and rows; module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch premises valid_launch and entry_launch_ok_va). *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* The closing side of fuzz_uci's two ASan statements (this file is assembly: it proves no function).
 
    TFIB_T (lib/A/UciTFIB.v) is closed as fuzz_grant's lib/A/AGrantT.v closes it: the relocated core's
    lib/A/AD1q.v:71 tfib_srealizesX joins the start-up certificate (lib/A/AB1n.v:54 tfib_startup_T1) and the driver's
-   closed walk (lib/A/AD1q.v:69 DRV_MAINX, from lib/A/AD1p.v tfib_drv_main) over the program contract of the entry
+   closed walk (lib/A/AD1q.v:77 DRV_MAINX, from lib/A/AD1p.v tfib_drv_main) over the program contract of the entry
    function (lib/A/ACfn.v:73 tfib_lib_contract_x_all) and the runtime walks. Every argument of tfib_srealizesX is a
    core lemma at B := UciB (lib/A/AD2l.v:16) except the program contract, LIB_CONTRACT below, which the entry's walk
    statement (lib/A/Prog/LLVMFuzzerTestOneInput_cg.v) gives from its callees' contracts. From TFIB_T, lib/A/AsanTop.v
@@ -93,7 +95,7 @@ Lemma valid_sp_windowU : forall sp, valid_sp sp -> (sp_window_lo <= bv_unsigned 
 Proof. intros sp (H1 & H2 & _). split; [exact H1 | exact H2]. Qed.
 
 (* The image's data the parts are stated at. *)
-(* segs: image A's loaded segments (lib/A/UciTFIB.v; = lib/A/AB1v.v:14 tfibsegs = lib/A/AB1h.v:20 TSEGS). *)
+(* segs: image A's loaded segments (lib/A/UciTFIB.v; = lib/A/AB1v.v:14 tfibsegs = lib/A/AB1h.v:22 TSEGS). *)
 Local Abbreviation segs := ucisegs0.
 (* B: the image's symbol and trace record, lib/A/AD2l.v:16 UciB (UciB_syms : UciSyms UciB at :74). *)
 Local Abbreviation B := AD2l.UciB.
@@ -265,7 +267,7 @@ Proof.
   - split; [|exact Himg]. unfold app_addr, in_app, ASAN_CEIL in *. lia.
   - split; [exact H4096|]. split; [|exact Hceil]. unfold zone2, off_img, kLowShadowBeg, kHighMemBeg in *. lia.
 Qed.
-(* HB_SINK_IMG_LAWS / HB_SINK_KEPT / HB_META_KEPT: the core's sink record laws, lib/A/AD1u.v:44 tfib_AIL, and
+(* HB_SINK_IMG_LAWS / HB_SINK_KEPT / HB_META_KEPT: the core's sink record laws, lib/A/AD1u.v:52 tfib_AIL, and
    Reusable/YE01.v:85 asink_none_kept / :156 ameta_inv_kept specialised to one journal step. *)
 Lemma HB_SINK_IMG_LAWS : @asink_img_laws SK segs B KS.
 Proof. apply AD1u.tfib_AIL; first [exact UciB_syms | apply AR_laws_ok]. Qed.

@@ -24,8 +24,8 @@ From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YK11 YK0
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YG00 YG01 YG0f YG0v YG0n YG0d YI00.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require YI5b YI5c.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require Import YB1v.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Rt Require Import ConstsViewDef MemchrDef.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import UciPSyms UciPAddr UciCg.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require Import A.Rt.ConstsViewDef A.Rt.MemchrDef.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require Import A.Prog.UciPSyms B.Prog.UciPAddr B.Prog.UciCg.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Spec Require Import UciModel.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Prog Require rp_uci_int_c.
 Import ListNotations.

@@ -8,6 +8,12 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import strcmp
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import check_round_trip_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import SRCF.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Open Scope Z_scope.
 
 (* The member compares of check_round_trip (fuzz_preset.c:742-765, round_trip_rewrite inlined) in the #102 ubsan twin
@@ -24,6 +30,8 @@ Ltac crt_if b :=
 
 Ltac crt_side := unfold_cond; rewrite ?unsigned_lit by lia; solve_cond_rec.
 
+(* from here on: lia without the equations of quotients and remainders; no proof below needs them *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Lemma crt_modat_img : forall m, mem_inv rsegs m -> bytes_at rsegs m MOD_AT_A (map (Z_to_bv 8) (MOD_AT ++ [0])).
 Proof.
   intros m MI. apply ro_bytes_at; [exact MI | unfold MOD_AT_A; lia | cbn; unfold MOD_AT_A; lia |].

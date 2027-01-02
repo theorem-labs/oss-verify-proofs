@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Test file (a Theorem Labs lane; a build target of every glue green). Gate 6h probe for the asan-ubsan glue in the WIDEST
    context (a Theorem Labs lane 07:16Z): every module lib/AU/G_Close.v Requires, the four G files (G_Sink, G_Drv, G_Top, G_Close),
    lib/SceneAsanBase.v and lib/AU/SceneAsanTop.v are Required AND Imported, and SinkGuard is in effect. Each `Fail`
@@ -16,11 +17,11 @@ From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require SceneAsanTop.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require SinkGuard.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YK11 YK15 YK18 YK0c YK0e YG0f YG00 YG01 YG0n YG0d YG05 YG0q YG0t YK04 YA0i YA0n YI16 YO05 YO09 YO06 YO01 YM05.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YK09 YA0c YA0e YA01 YA02.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YCbq YC5d YCbp.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import Reusable.YCbq AU.YC5d AU.YCbp.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YE00.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YE01.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import Reusable.YE01.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import AsStackSz StackFreeDef SetShadowDef.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import PaTable PaSym SceneSyms SceneList SceneCode ScenePa SceneImg ScenePaLib SceneBase SceneRo SceneFrame.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import A.Prog.PaTable A.Prog.PaSym AU.Prog.SceneSyms AU.Prog.SceneList AU.Prog.SceneCode AU.Prog.ScenePa AU.Prog.SceneImg AU.Prog.ScenePaLib AU.Prog.SceneBase A.Prog.SceneRo AU.Prog.SceneFrame.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Prog Require Import SceneBlock.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import P_kind_of_link1 P_reac_ctrl_checksum_verify P_reac_ctrl_parse.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import P_check_step_frame P_check_step_cut P_check_step.

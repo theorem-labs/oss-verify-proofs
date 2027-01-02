@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMrecT3.v (lane B1 drain composition, DoRecycle chain; the chain's two function pairs, Quarantine::DoRecycle and LocalCache::Deallocate, re-checked EQUAL-mod-pcrel by cmpkit 4bbd3a74be89 strictcmp2 16982e3ef42b; file sha256 4ecf1a4b4587) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 1 image addresses moved by code-verified function pairs (0 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by funcpair.py; 1 code pcs the tool read as sizes, by funcpair.py); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/DMrecT3.v, with its module paths and module names changed; 10 of its 133 lines of code are new or changed and 9 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* F1 priming row R3 (re-hide at a secondary recycle): Quarantine::DoRecycle (0x33cf8), the outer loop's pop to the first Recycle call, at the re-hide
    twins (DMrecLRh's states), made from lib/A/DMrecT3.v (T_O_r).  T_O_rh: DMrecT3.T_O_r with the states -> DMrecLRh's; the segment keeps the world and the model state, so the accumulated frame's clauses carry through unchanged.
    A new file, so that the released DMrec* files stay byte-unchanged.
@@ -26,7 +27,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YFhh.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YFhf YFhd YFhl YFhg.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ImgBaseDG AGif2reply DGif0reply DIfaceR DMspec DMiface.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.ImgBaseDG B.AGif2reply B.DGif0reply B.DIfaceR A.DMspec A.DMiface.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require YFhi DMwalkIF DMrecS DMrecL DMrecS2 DMrecS3 DMrecT1 MemnormT MemnormHitG MemnormLocG DMrecT3 DMrecLRh DMrecS3Rh YGcfRehidePost YGcfRecStep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ErrnoG ErrnoApart ErrnoApartreply.
 Import ListNotations.

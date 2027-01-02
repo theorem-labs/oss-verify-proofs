@@ -11,7 +11,7 @@
    every FP state. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/AnswerClosed.v; 94 of its 123 lines of code are new or changed and 29 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/CmdReplyWalksClosed.v, with its module paths and module names changed; 55 of its 105 lines of code are new or changed and 73 lines of the source are left out. *)
-(* The closing pattern of a Theorem Labs lane's PASS4-REFIT.md section F on the ASan+UBSan build fuzz_command.asan-ubsan (lib/B),
+(* The closing pattern of a Theorem Labs lane's working note, not in this delivery, section F on the ASan+UBSan build fuzz_command.asan-ubsan (lib/B),
    for the B walks of the reply checks and send_message: rec_code_declared, sup_reply_code, syntax_reply_matches,
    check_reply_answer, rec_shape_of, send_message (lib/B/Prog/<fn>.v, t<fn>_spec_holds) and check_reply
    (lib/B/Prog/check_reply.v, pb_check_reply). Each walk's per-binary record hypotheses are discharged at the pinned
@@ -46,7 +46,7 @@ Section closed. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 #[local] Notation SIG s := (@pa_sigma rc cmd_listing PI s).
 Variable B : asyms.
 Variable MT : ameter_ops.
-(* the allocator record and the meter's laws (a Theorem Labs lane's RULING-STMT.md section 1) *)
+(* the allocator record and the meter's laws (a Theorem Labs lane's working note, not in this delivery, section 1) *)
 Hypothesis HB : YF0m.CmdBSyms B.
 Hypothesis MTL : ameter_laws MT.
 Hypothesis MTFL : ameter_fs_laws MT.

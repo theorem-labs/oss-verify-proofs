@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (a Theorem Labs lane, row img-fvzones-A of a Theorem Labs lane's REPLY-IMG-ROWS.md (sha256 a33a582e3ffd; internal record), for the cf layer at
+(* Theorem Labs, 2026-10-30 (a Theorem Labs lane, row img-fvzones-A of a Theorem Labs lane's working note, not in this delivery (sha256 a33a582e3ffd; internal record), for the cf layer at
    plugin-hostd/fuzz_reply).  rule 24: no function proved (kind: image rows; closed computations at reply's image A,
    fuzz_reply.asan, pin 42c58610e125).  Reuse search: proof-index FV_IAL FV_ZONE3 DZONE_OWNED IZONE_OWNED (index
    built 2026-10-30T04:38:19Z): only the cf layer's Definitions and fuzz_preset's own discharge (WrapFreeATop.v:88), no

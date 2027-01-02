@@ -38,7 +38,7 @@
    by the lemmas STK_reac_box_catalogue_B (the value 16) and catA_B (listing object 77 of B's seg_objs). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/reac_box_catalogue.v, with its module paths and module names changed; 430 of its 485 lines of code are new or changed and 398 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* m_file on fuzz_segconf.asan (image A), segment S_MF_FRONT, the call pieces of the line head (MF-CUTS-A.md section 4;
+(* m_file on fuzz_segconf.asan (image A), segment S_MF_FRONT, the call pieces of the line head (a working note, not in this delivery, section 4;
    lib/A/Prog/m_file_s_front_m.v's points):
      fr_head  HEAD 0x860d0 `li a1,10; mv a0,s11; jal` the strchr wrapper (trampoline 0x43a28, the interceptor-layer owner's row 6
               RtSeg.astrchr_realizes): back at SC 0x860dc with a0 = the line's '\n' or 0 (fr_nl);

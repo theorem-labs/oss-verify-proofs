@@ -2,9 +2,9 @@ schema: oss-fuzz-theorems/harness/1
 project: zlib
 harness: api-driver
 rocq: OssFuzzTheorems.zlib.api_driver
-origin: this-repository
+origin: oss-verify
 summary: Runs a small program of zlib API calls read from its input, covering deflate, inflate and their stream options.
-entry: LLVMFuzzerTestOneInput
+entry: target_run
 source:
   files: []
   modified: false

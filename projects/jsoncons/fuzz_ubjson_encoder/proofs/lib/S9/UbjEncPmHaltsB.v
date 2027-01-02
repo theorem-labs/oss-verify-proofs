@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the SIGPIPE disposition as a launch variable; the new launch (process input, auxv, group id, exec file name); the read-only-backing form of the system-call steps; the run over the run's segments; the channel-reader premise of writev; the BMode context; imports. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require BvWfKernel.
 
@@ -9,13 +10,13 @@ From stdpp.bitvector Require Import definitions.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence MustExit HaltsAllowed.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.jsoncons.fuzz_ubjson_encoder.images Require Import AsanUbsan.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import PropExec StoreOk AsanAcct HeapIface HeapIfaceA IcptIfaceAB0 LibIface LibIfaceAB LibIfaceAE L5Defs L5Core L5DefsAB0 HeapIfaceAEx HeapIfaceAExI HeapIfaceAEr HandoffBridgeK ArtRuns ArtBridge EbrInv EbrFsInv EbrIfaceInst EbrIfaceLayoutPM EbrIfaceMcmp EbrFam EbrFamTop ErbMainPhaseA ErbInstA ErbInstAX ErbDiagArms ErbUsageArm ErbDrvMain Eb0Drv_defs Eb0DrvLibL Eb0DrvLibInit Eb0DrvG Eb0ExitCells.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.PropExec S8.StoreOk S8.AsanAcct S8.HeapIface S8.HeapIfaceA S9.IcptIfaceAB0 S8.LibIface S8.LibIfaceAB S8.LibIfaceAE S8.L5Defs S8.L5Core S9.L5DefsAB0 S8.HeapIfaceAEx S8.HeapIfaceAExI S8.HeapIfaceAEr S8.HandoffBridgeK S8.ArtRuns S8.ArtBridge S9.EbrInv S9.EbrFsInv S9.EbrIfaceInst S9.EbrIfaceLayoutPM S9.EbrIfaceMcmp S9.EbrFam S9.EbrFamTop S9.ErbMainPhaseA S9.ErbInstA S9.ErbInstAX S9.ErbDiagArms S9.ErbUsageArm S9.ErbDrvMain S9.Eb0Drv_defs S9.Eb0DrvLibL S9.Eb0DrvLibInit S9.Eb0DrvG S9.Eb0ExitCells.
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import PmLayout.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import PmModel PmStatics PmStaticsA PmSpecs PmSpecsA PeSpecsAb PeSpecsAmc.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.PmModel S8.PmStatics S8.PmStaticsA S8.PmSpecs S9.PmSpecsA S9.PeSpecsAb S8.PeSpecsAmc.
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import PeCLayout PeCLayoutB.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import PeCSinkA PeCSpecsA PeCSpecsAb PeCStaticsA PeTopAL PeTopALChkB PeCTopB PeCTopAsmB PeBLayFacts PeBExitCells UbjEncPmAsanLibB.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import BMode ShapeAlg SpinAlg Spec BigintSpec KillFree HaltsKit UbjEncShapes FrmInitB AsanInitK Eb0DefsK.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require SRomStable.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S9.PeCSinkA S9.PeCSpecsA S9.PeCSpecsAb S8.PeCStaticsA S9.PeTopAL S9.PeTopALChkB S9.PeCTopB S9.PeCTopAsmB S9.PeBLayFacts S9.PeBExitCells S9.UbjEncPmAsanLibB.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.BMode S8.ShapeAlg S8.SpinAlg S8.Spec S8.BigintSpec S8.KillFree S8.HaltsKit S8.UbjEncShapes S9.FrmInitB S8.AsanInitK S9.Eb0DefsK.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require S8.SRomStable.
 Import ListNotations.
 Open Scope Z_scope.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

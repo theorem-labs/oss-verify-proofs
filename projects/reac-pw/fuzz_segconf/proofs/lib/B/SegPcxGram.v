@@ -10,10 +10,10 @@
    - Section PcomS: for any piece predicate whose pieces have their arm, the scan accepts the format.
    The released pieces' arms (RT_pf_d.v, RT_pf_c.v, ...) are carried to PRel p in SegPcomU.v. Pure: no machine
    state, no image value. *)
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz Require BvWfKernel.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require A.Bz.BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A Require Import I_pcxgram.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtPFPf RtPFSeg.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Bz.A.I_pcxgram.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Rt.RtPFPf B.Rt.RtPFSeg.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import SegPfStep.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

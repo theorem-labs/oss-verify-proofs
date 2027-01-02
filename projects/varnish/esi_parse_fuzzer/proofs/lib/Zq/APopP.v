@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -67,7 +69,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Step.solve_load ::= first [OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Zd.DA_Tac.solve_load_guarded | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Tac.solve_load_image].
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.   (* [comment removed for export] *)
 Import ListNotations.
@@ -76,7 +78,7 @@ Local Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Dieta54.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 
 Notation wz z := (Z_to_bv 64 z) (only parsing).
@@ -199,7 +201,7 @@ Context {Clg : Ceiling}.
   Proof.
     (first [ pose proof ((max_count_range _ CR)) as dR_3; dand3 dR_3 as M1 M2 M3 | pose proof (max_count_range _ CR) as (M1 & M2 & M3) ]). rewrite Z.shiftr_div_pow2 by lia. change (2^1) with 2.
     assert (D : max_count c / 2 = kk) by (rewrite M2, Z.mul_comm, Z_div_mult by lia; reflexivity).
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+    OSSVerify.Common.Lib.AndN.rsplit; lia.
   Qed.
   #[using="CR"] Lemma ar_csr : 32 <= size <= 65536. Proof. pose proof (class_size_range c CR) as X. unfold kMaxSize in X. exact X. Qed.
   (* [comment removed for export] *)
@@ -208,7 +210,7 @@ Context {Clg : Ceiling}.
   Proof.
     (first [ pose proof ((wfR A W)) as dR_4; dand3 dR_4 as WR _ _ | destruct (wfR A W) as (WR & _ & _) ]). (first [ pose proof ((WR c CR)) as dR_5; dand12 dR_5 as A1 A2 A3 A4 A5 A6 A7 _ _ _ A11 A12 | destruct (WR c CR) as (A1 & A2 & A3 & A4 & A5 & A6 & A7 & _ & _ & _ & A11 & A12) ]).
     pose proof (wf_au_cap A c W CR) as [AUC _].
-    unfold kUserMapSize, kFreeArrayMapSize in *. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try tauto; try lia.
+    unfold kUserMapSize, kFreeArrayMapSize in *. OSSVerify.Common.Lib.AndN.rsplit; try tauto; try lia.
   Qed.
   #[using="CR W Clg"] Lemma ar_nfcc : nf <= au / size.
   Proof.
@@ -219,7 +221,7 @@ Context {Clg : Ceiling}.
   #[using="SHORT EMP CR W Clg"] Lemma ar_cap : au <= size * (Z.of_nat (length (a_paid A c)) + 7) + class_slack c.
   Proof. exact (pop_cap A c W CR EMP SHORT). Qed.
   #[using="SHORT CR W Clg"] Lemma ar_ks : 1 <= kk - nf <= 8 /\ (kk - nf) * size <= 8 * 65536 /\ 0 < (kk - nf) * size /\ (kk - nf) * size <= 8 * size.
-  Proof. (first [ pose proof (ar_k) as dR_8; dand3 dR_8 as _ K _ | pose proof ar_k as (_ & K & _) ]). pose proof ar_csr as CSR. (first [ pose proof (ar_reg) as dR_9; dand10 dR_9 as _ _ _ _ _ _ _ _ _ NF0 | pose proof ar_reg as (_ & _ & _ & _ & _ & _ & _ & _ & _ & NF0) ]). split; [lia|]. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; nia. Qed.
+  Proof. (first [ pose proof (ar_k) as dR_8; dand3 dR_8 as _ K _ | pose proof ar_k as (_ & K & _) ]). pose proof ar_csr as CSR. (first [ pose proof (ar_reg) as dR_9; dand10 dR_9 as _ _ _ _ _ _ _ _ _ NF0 | pose proof ar_reg as (_ & _ & _ & _ & _ & _ & _ & _ & _ & NF0) ]). split; [lia|]. OSSVerify.Common.Lib.AndN.rsplit; nia. Qed.
 
   (* [comment removed for export] *)
   Lemma ar_ums_cases : (pop_ums = 0 /\ au + (kk - nf) * size <= mu) \/
@@ -233,9 +235,9 @@ Context {Clg : Ceiling}.
     (first [ pose proof (ar_reg) as dR_10; dand10 dR_10 as (R1 & R2) R3 R4 R5 R6 R7 R8 R9 R10 R11 | pose proof ar_reg as ((R1 & R2) & R3 & R4 & R5 & R6 & R7 & R8 & R9 & R10 & R11) ]). pose proof ar_cap as CAP. (first [ pose proof (ar_ks) as dR_11; dand4 dR_11 as K1 K2 K3 K4 | pose proof ar_ks as (K1 & K2 & K3 & K4) ]). pose proof ar_csr as CSR.
     unfold kUserMapSize.
     destruct ar_ums_cases as [[E F]|[E F]]; rewrite E.
-    - rewrite Z.add_0_r. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia; try reflexivity.
+    - rewrite Z.add_0_r. OSSVerify.Common.Lib.AndN.rsplit; try lia; try reflexivity.
     - pose proof (roundup_famap_range (au + (kk - nf) * size - mu) ltac:(lia)) as ((U1 & U2) & U3). unfold kUserMap. change 0x40000 with 262144.
-      OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia; try exact U3.
+      OSSVerify.Common.Lib.AndN.rsplit; try lia; try exact U3.
   Qed.
   #[using="SHORT EMP CR W Clg"] Lemma ar_nc : 0 <= pop_nc /\ au + pop_nc * size <= mu + pop_ums /\ mu + pop_ums < au + pop_nc * size + size /\ kk - nf <= pop_nc /\ pop_nc < 9 + 8192.
   Proof.
@@ -246,7 +248,7 @@ Context {Clg : Ceiling}.
     assert (Q0 : 0 <= x / size) by (apply Z.div_pos; lia).
     assert (QK : kk - nf <= x / size) by (apply Z.div_le_lower_bound; [lia| unfold x; lia]).
     assert (QU : x / size < 9 + 8192) by (apply Z.div_lt_upper_bound; [lia| unfold x in *; nia]).
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia; unfold x in *; nia.
+    OSSVerify.Common.Lib.AndN.rsplit; try lia; unfold x in *; nia.
   Qed.
   (* [comment removed for export] *)
   Lemma ar_fam_cases : (pop_fam = 0 /\ 4 * (nf + pop_nc) <= mfa) \/
@@ -263,7 +265,7 @@ Context {Clg : Ceiling}.
     assert (CC0 : 0 <= au / size) by (apply Z.div_pos; lia).
     unfold kFreeArrayMapSize, kFreeArraySize in *.
     destruct ar_fam_cases as [[E F]|[E F]]; rewrite E.
-    - rewrite Z.add_0_r. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia; try reflexivity.
+    - rewrite Z.add_0_r. OSSVerify.Common.Lib.AndN.rsplit; try lia; try reflexivity.
     - pose proof (roundup_famap_range (4 * (nf + pop_nc)) ltac:(lia)) as ((V1 & V2) & V3). unfold kFaMap in *.
       set (nm := round_up (4 * (nf + pop_nc)) 262144) in *.
       pose proof (Z_div_mod_eq_full nm 262144) as Q1. rewrite V3, Z.add_0_r in Q1.
@@ -271,7 +273,7 @@ Context {Clg : Ceiling}.
       assert (FM : (nm - mfa) mod 262144 = 0).
       { pose proof (Z_div_mod_eq_full mfa 262144) as Q2. rewrite R7, Z.add_0_r in Q2.
         replace (nm - mfa) with ((nm / 262144 - mfa / 262144) * 262144) by lia. apply Z_mod_mult. }
-      OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia. exact FM.
+      OSSVerify.Common.Lib.AndN.rsplit; try lia. exact FM.
   Qed.
 End Arith.
 
@@ -293,7 +295,7 @@ Proof.
   (intros W tsd ctx thr sb w w'; (first [ intro dR_23; dand8 dR_23 as P1 P2 P3 P4 P5 P6 P7 P8 | intros (P1 & P2 & P3 & P4 & P5 & P6 & P7 & P8) ]); intros MU TS DJ DC). unfold pop_statics.
   split; [exact (poison_consts_munch W w w' P1 MU DJ)|].
   split; [apply (thread_cells_munch W w w' _ _ _ _ P2 MU); [reflexivity| exact TS| exact DJ| exact DC]|].
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; (eapply ro_cells_transport; [eassumption| exact MU| apply DJ; unfold ANodeA7.CF; cbn; lia]).
+  OSSVerify.Common.Lib.AndN.rsplit; (eapply ro_cells_transport; [eassumption| exact MU| apply DJ; unfold ANodeA7.CF; cbn; lia]).
 Qed.
 
 Section Entry.
@@ -343,7 +345,7 @@ Context {Clg : Ceiling}.
     unfold off_ri_num_freed, off_ri_mapped_free_array, off_ri_allocated_user, off_ri_allocated_meta, off_ri_mapped_user, off_ri_mapped_meta, off_ri_exhausted in *.
     assert (TMi : forall a j, ri <= a -> a + j <= ri + 4096 -> mapped v a j).
     { intros a j H1 H2 i Hi. replace (a + i) with (ri + (a - ri + i)) by lia. apply MRI. lia. }
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits.
+    OSSVerify.Common.Lib.AndN.and_splits.
     - apply ro_rw; [apply u64_ro; exact MX0| apply TMi; cbn; lia].
     - apply ro_rw; [apply u64_ro; exact Hnf| apply TMi; cbn; lia].
     - apply ro_rw; [apply u64_ro; exact Hfa| apply TMi; cbn; lia].
@@ -398,7 +400,7 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require AndN.   (* [comme
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.   (* [comment removed for export] *)
 Import ListNotations.
@@ -432,7 +434,7 @@ Proof.
   intros. unfold sub_fp, pop_Wi. cbn [outside]. intros x Hx.
   pose proof (Z.div_le_mono ums ums' 8 ltac:(lia) ltac:(lia)). pose proof (Z.div_le_mono fam fam' 8 ltac:(lia) ltac:(lia)).
   pose proof (Z.div_pos ums 8 ltac:(lia) ltac:(lia)). pose proof (Z.div_pos fam 8 ltac:(lia) ltac:(lia)).
-  repeat match goal with H : _ /\ _ |- _ => destruct H end. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia.
+  repeat match goal with H : _ /\ _ |- _ => destruct H end. OSSVerify.Common.Lib.AndN.rsplit; try lia.
 Qed.
 
 Section Pkg.
@@ -493,7 +495,7 @@ Context {Clg : Ceiling}.
   Lemma pk_FAM : 0 <= Fm /\ Fm mod kFreeArrayMapSize = 0 /\ mfa + Fm <= 4 * (au / class_size c) + kFreeArrayMapSize /\ mfa + Fm <= kFreeArraySize.   (* [comment removed for export] *)
   Proof. exact (proj1 (ar_fam A c W0 CR EMP SHORT)). Qed.
   Lemma pk_NC : 0 <= N /\ au + N * class_size c <= mu + U /\ 4 * (nf + N) <= mfa + Fm.
-  Proof. (first [ pose proof ((ar_nc A c W0 CR EMP SHORT)) as dR_1; dand3 dR_1 as N1 N2 _ | pose proof (ar_nc A c W0 CR EMP SHORT) as (N1 & N2 & _) ]). (first [ pose proof ((ar_fam A c W0 CR EMP SHORT)) as dR_2; dand3 dR_2 as _ F2 _ | pose proof (ar_fam A c W0 CR EMP SHORT) as (_ & F2 & _) ]). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption. Qed.
+  Proof. (first [ pose proof ((ar_nc A c W0 CR EMP SHORT)) as dR_1; dand3 dR_1 as N1 N2 _ | pose proof (ar_nc A c W0 CR EMP SHORT) as (N1 & N2 & _) ]). (first [ pose proof ((ar_fam A c W0 CR EMP SHORT)) as dR_2; dand3 dR_2 as _ F2 _ | pose proof (ar_fam A c W0 CR EMP SHORT) as (_ & F2 & _) ]). OSSVerify.Common.Lib.AndN.rsplit; assumption. Qed.
   Lemma pk_POS : mu + U = 0 -> Fm = 0 /\ N = 0.
   Proof.
     intros Z0. exfalso. (first [ pose proof ((ar_ums A c W0 CR EMP SHORT)) as dR_3; dand3 dR_3 as _ U4 _ | pose proof (ar_ums A c W0 CR EMP SHORT) as (_ & U4 & _) ]). (first [ pose proof ((ar_ks A c W0 CR SHORT)) as dR_4; dand4 dR_4 as _ _ K3 _ | pose proof (ar_ks A c W0 CR SHORT) as (_ & _ & K3 & _) ]).
@@ -524,7 +526,7 @@ Context {Clg : Ceiling}.
     assert (D3 : 0 <= mu / 8) by (apply Z.div_pos; lia). assert (D4 : 0 <= mfa / 8) by (apply Z.div_pos; lia).
     assert (D5 : (mu + U) / 8 <= 468750000) by (apply Z.div_le_upper_bound; lia).
     assert (D6 : (mfa + Fm) / 8 <= 67108864) by (apply Z.div_le_upper_bound; lia).
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try assumption; try lia.
+    OSSVerify.Common.Lib.AndN.and_splits; try assumption; try lia.
   Qed.
 
   (* [comment removed for export] *)
@@ -533,7 +535,7 @@ Context {Clg : Ceiling}.
     destruct L as (L1 & L2 & (T1 & T2 & T3 & T4) & (B1 & B2 & B3 & B4 & B5) & (Q1 & Q2 & Q3 & Q4 & Q5 & Q6 & Q7 & Q8 & Q9 & Q10) & (H1 & H2 & H3 & H4 & H5));
     unfold kFreeArrayOffset in *;
     set (S1 := sh (rb + mu)) in *; set (S2 := sh (region_beg sb c + 3758096384 + mfa)) in *; set (u8 := U / 8) in *; set (f8 := Fm / 8) in *;
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try exact I; try (destruct (a_cache_inited A)); lia.
+    OSSVerify.Common.Lib.AndN.and_splits; try exact I; try (destruct (a_cache_inited A)); lia.
   Lemma pk_Wmax_img : forall a l, 0x10000 <= a -> a + l <= 0x60a000 -> disjoint_from (pk_Wi U Fm N) a l.
   Proof. intros a l A1 A2. pose proof pk_lin as L. wmax_tac L. Qed.
   Lemma pk_Wmax_hi : forall a l, sa <= a -> disjoint_from (pk_Wi U Fm N) a l.

@@ -1,53 +1,127 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_ubsan_agrees_alloc_forced_only/BothW/AD_handoff0.v, SHA-256
+   ccb302a44fbae70c667576416d3153152ef8fd3441b355aa82ac4dae30440930; loads name the new library's files; tactic settings
+   that came from other files are Local lines; a tactic of this file alone is Local; a loaded file has one of the same
+   name; names the joined files without a walk for the modules that stand there now; names of files that are joined now;
+   comments added or reworded. *)
+(* Modified by Theorem Labs, 2026-12: loads and names of other files brought up to date; a tactic called by another
+   name. *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation Strings.String.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge SysStep ITree Nodes Decode Arr FP MonadX Bytes InitMem Mem Cells Frame.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Common Require Import DrvAgree.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.LibA Require Import ExecF Shadow.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import MainExport MainFactsBoth MainEntryBoth.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac
+  RegsEquivAnd2More.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Tac
+  RegsEquivAnd2More.Image.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineStepsAndNumberGoals.
+Import MachineStepsAndNumberGoals.ZBridge.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require SysStepAndMonadX
+  ITree Nodes Decode Arr MemAnd3More InitMem Cells.
+Import SysStepAndMonadX.SysStep ITree
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Decode Arr MemAnd3More.FP
+  SysStepAndMonadX.MonadX MemAnd3More.Bytes InitMem MemAnd3More.Mem Cells RegsEquivAnd2More.Frame.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require
+  SFW1_lemmasAnd2More.
+Import SFW1_lemmasAnd2More.DrvAgree.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require StepFAndExecF
+  Shadow.
+Import StepFAndExecF.ExecF Shadow.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AsanMainEntry.
+Import AsanMainEntry.MainExport.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require MainFactsBoth_general.
+Import MainFactsBoth_general.MainFactsBoth.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import
+  MainFactsBoth MainEntryBoth.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only Require Import BothMain.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Spec Require Import Prelim Stdio.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import BImg ABytes StdioFiles Stdio_kit Stdio_iface F_syscalls AExit F_module_dtor AHarness_iface ADriver_iface.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Prelim
+  StdioAnd5More.
+Import Prelim StdioAnd5More.Stdio.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import BImg
+  ABytes StdioFiles.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ck Require C8_Iface C8_2.
+Import C8_2.StdioFiles.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require BothRuntimeState_general2And3More.
+Import BothRuntimeState_general2And3More.Stdio_kit_general.Stdio_kit.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require
+  Stdio_kitAndRtCells.
+Import Stdio_kitAndRtCells.Stdio_kit.
+Import C8_Iface.Stdio_kit.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import
+  Stdio_iface F_syscalls.
+Import C8_2.F_syscalls.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require BothExit.
+Import BothExit.AExit.
+Import C8_2.AExit.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require
+  BothOutputAndExit.
+Import BothOutputAndExit.F_module_dtor.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ck Require C8_3.
+Import C8_3.F_module_dtor.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require AD_main_C_generalAnd6More.
+Import AD_main_C_generalAnd6More.AsanOutputAndExit_general2.ADriver_iface.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require
+  AHarness_iface F_tlsgaAnd5More.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW.AHarness_iface
+  F_tlsgaAnd5More.ADriver_iface.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require
+  STRW_memsetAndRunDraw.
+Import STRW_memsetAndRunDraw.RunDraw.
 From Stdlib Require Uint63.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require HexScanFast RwZeroFast.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require HexScanFastAnd2More
+  RwZeroFast.
+(* the settings that this file had from the files that it loads *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require LiaTuning ZifyLit.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require AsanHandoff_general
+  SFModel_generalAndF_memset_general.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require
+  AD_handoff0_facts2.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac PreOmega.Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
+Local Ltac Lia.lia ::= LiaTuning.lia_tuned.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac
+  MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.Step.is_concrete_map R ::= Tac.is_concrete_map_of_tac R.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_get ::= Tac.map_cbv_get_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_set ::= Tac.map_cbv_set_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store ::= Tac.mem_after_store_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store_opt ::= Tac.mem_after_store_opt_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.solve_load ::= Tac.solve_load_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.transport_chunks segs m a bs ::= Tac.transport_chunks_of_tac segs m a bs.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_FastStepsAndStepDiet MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.Step.step_core segs R F pc fc rv m ro ::=
+  MachineSteps_FastStepsAndStepDiet.StepFast.step_core_of_stepfast segs R F pc fc rv m ro.
+Local Ltac MachineStepsAndNumberGoals.Step.zstep ::= MachineSteps_FastStepsAndStepDiet.StepFast.zstep_of_stepfast.
+
+Local Ltac StepFAndExecF.StepF.step_core segs RNG R F pc fc rv m ro ::= StepFAndExecF.StepF.step_core_of_stepf segs RNG
+  R F pc fc rv m ro.
+Local Ltac StepFAndExecF.StepF.zstep ::= StepFAndExecF.StepF.zstep_of_stepf.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require SFModel.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.ZBridge.zs_wrap e ::= MachineStepsAndNumberGoals.ZBridge.zs_wrap_land e.
+Local Ltac MachineStepsAndNumberGoals.ZBridge.zs_wrap_in e H ::= MachineStepsAndNumberGoals.ZBridge.zs_wrap_land_in e H.
+Local Ltac MachineStepsAndNumberGoals.ZBridge.zs_idioms ::=
+  SFModel_generalAndF_memset_general.SFModel_general.SFModel.zs_idioms_sf.
+Local Ltac MachineStepsAndNumberGoals.ZBridge.zs_idioms_in H ::=
+  SFModel_generalAndF_memset_general.SFModel_general.SFModel.zs_idioms_sf_in H.
+
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require ZifyLit.
+Local Ltac ZifyLit.zify_pre_extra ::= RunDraw.atop_facts.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
-Section CANSEC1. Context {rc : runConstT}.
-Definition ho_pfact_eqb (f g : pfact) : bool :=
-  match f, g with
-  | PVar n lo hi, PVar n' lo' hi' => Nat.eqb n n' && Z.eqb lo lo' && Z.eqb hi hi'
-  | PRange e lo hi, PRange e' lo' hi' => zexp_eqb e e' && Z.eqb lo lo' && Z.eqb hi hi'
-  | PDisj a1 n1 a2 n2, PDisj a1' n1' a2' n2' => zexp_eqb a1 a1' && Z.eqb n1 n1' && zexp_eqb a2 a2' && Z.eqb n2 n2'
-  | _, _ => false
-  end.
-Lemma ho_pfact_eqb_eq : forall f g, ho_pfact_eqb f g = true -> f = g.
-Proof.
-  intros f g H. destruct f, g; cbn in H; try discriminate;
-    repeat (apply andb_prop in H as [H ?X]);
-    repeat match goal with
-    | K : zexp_eqb _ _ = true |- _ => apply zexp_eqb_eq in K
-    | K : Z.eqb _ _ = true |- _ => apply Z.eqb_eq in K
-    | K : Nat.eqb _ _ = true |- _ => apply Nat.eqb_eq in K
-    end; subst; reflexivity.
-Qed.
-Lemma ho_pfact_find : forall V (l : list pfact) f,
-  Forall (pfact_ok V) l -> existsb (ho_pfact_eqb f) l = true -> pfact_ok V f.
-Proof.
-  intros V l f HF HE. apply existsb_exists in HE as (g & Hin & Hg). apply ho_pfact_eqb_eq in Hg. subst g.
-  exact (proj1 (Forall_forall _ _) HF f Hin).
-Qed.
-
-End CANSEC1.
 Ltac mf V m HM f H := pose proof (mfact_find bsegs V m _ f HM ltac:(vm_compute; reflexivity)) as H; cbn [mfact_ok zv cellw] in H.
-Ltac pf V HP f H := pose proof (ho_pfact_find V _ f HP ltac:(vm_compute; reflexivity)) as H; cbn [pfact_ok zv] in H.
+Import AsanHandoff_general.AD_handoff0.
 
 Section CANSEC2. Context {rc : runConstT}.
 Lemma aimg_chunk : forall V m (l : list mfact) A cs,
@@ -68,12 +142,11 @@ Proof.
 Qed.
 
 End CANSEC2.
-Ltac aimg V m HM A cs H :=
-  pose proof (aimg_chunk V m _ A cs HM ltac:(vm_compute; reflexivity) ltac:(cbn; repeat split; exact I)
-                ltac:(vm_compute; reflexivity) ltac:(lia) ltac:(cbn; lia)) as H.
+Ltac aimg := AsanHandoff_general.AD_handoff0.aimg_with aimg_chunk.
 
 Notation z64 := (Z_to_bv 64 0).
 
+Import AD_handoff0_facts2.AD_handoff0.
 Section CANSEC3. Context {rc : runConstT}.
 Lemma stderr_wfile0_init : forall V m, Forall (mfact_ok bsegs V m) both_mem_facts -> stderr_wfile0 m.
 Proof.
@@ -132,25 +205,8 @@ Proof.
   - cbn [cells_size csize]. rewrite Nat.add_0_r, Z2Nat.id by lia. split; [lia|]. split; [lia|]. exact W3.
 Qed.
 
-Lemma rw_cells_join : forall m A n1 n2 (j1 j2 : list byte),
-  rw_cells bsegs m A [CB n1 j1] -> rw_cells bsegs m (A + Z.of_nat n1) [CB n2 j2] ->
-  rw_cells bsegs m A [CB (n1 + n2)%nat (j1 ++ j2)].
-Proof.
-  intros m A n1 n2 j1 j2 H1 H2.
-  pose proof H1 as [[[L1 _] _] _]. pose proof H2 as [[[L2 _] _] _]. cbn in L1, L2.
-  assert (H : rw_cells bsegs m A ([CB n1 j1] ++ [CB n2 j2])).
-  { apply (proj2 (rw_cells_app bsegs m A [CB n1 j1] [CB n2 j2])). split; [exact H1|]. cbn [cells_size csize]. rewrite Nat.add_0_r. exact H2. }
-  eapply rw_cells_recast; [exact H| cbn; split; [rewrite app_length; lia| exact I]| cbn [cells_bytes cbytes app]; rewrite !app_nil_r; reflexivity| cbn; lia].
-Qed.
-
 Lemma rw_C1_CB : forall m A (b : byte), rw_cells bsegs m A [C1 b] -> rw_cells bsegs m A [CB 1 [b]].
 Proof. intros m A b H. eapply rw_cells_recast; [exact H| cbn; split; [reflexivity| exact I]| reflexivity| reflexivity]. Qed.
-
-Lemma bytes_eq_of_unsigned : forall (bs bs' : list byte), map bv_unsigned bs = map bv_unsigned bs' -> bs = bs'.
-Proof.
-  induction bs as [|b bs IH]; intros [|b' bs'] H; cbn in H; try discriminate; [reflexivity|].
-  injection H as Hb Hbs. f_equal; [apply bv_eq; exact Hb| apply IH; exact Hbs].
-Qed.
 
 Lemma rw_C8_C4 : forall m A (v lo hi : word),
   rw_cells bsegs m A [C8 v] -> cells_bytes [C4 lo; C4 hi] = cells_bytes [C8 v] -> rw_cells bsegs m A [C4 lo].
@@ -168,7 +224,6 @@ Proof.
 Qed.
 
 End CANSEC3.
-Ltac norm_addr := match goal with |- rw_cells _ _ ?A _ => let a := eval vm_compute in A in change A with a end.
 
 Section CANSEC4. Context {rc : runConstT}.
 Lemma zchunk_pointwise : forall m A n, rw_cells bsegs m A [CB (Z.to_nat n) (zeros n)] -> 0x67f000 <= A ->
@@ -181,9 +236,6 @@ Proof.
   rewrite ref_mrd_overlay in B; [exact B|]. right. rewrite wa_unsigned; lia.
 Qed.
 
-Definition zlit_of (e : zexp) : option Z := match e with ZLit z => Some z | _ => None end.
-Lemma zlit_of_zv : forall V e z, zlit_of e = Some z -> zv V e = z.
-Proof. intros V e z H. destruct e; cbn in H; try discriminate. injection H as ->. reflexivity. Qed.
 Definition mzero_covb (lo n : Z) (f : mfact) : bool :=
   match f with
   | MZero a n' => match zlit_of a with Some a' => (a' <=? lo) && (lo + n <=? a' + n') | None => false end
@@ -214,7 +266,8 @@ Section HandoffFacts.
   Lemma sh_zero1 : forall i, 0 <= i < 9452 -> m (wa (2147459072 + i)) = Some (Z_to_bv 8 0).
   Proof. mf V m HM (MZero (ZLit 2147459072) 9452) H. exact H. Qed.
   Lemma rwz_fast : forall A n, 0xd3000 <= A -> 0 <= n -> A + n <= 0x67f000 ->
-    HexScanFast.scanP (HexScanFast.byte_zeroI Tgt_zlib_uncompress2_fuzzer_both_seg_bytes_003) 64 (Uint63.of_Z (A - 0xd3000)) (Uint63.of_Z n) = true ->
+    HexScanFastAnd2More.HexScanFast.scanP (HexScanFastAnd2More.HexScanFast.byte_zeroI
+      Tgt_zlib_uncompress2_fuzzer_both_seg_bytes_003) 64 (Uint63.of_Z (A - 0xd3000)) (Uint63.of_Z n) = true ->
     rw_bytes_b bsegs A (repeat (Z_to_bv 8 0) (Z.to_nat n)) = true.
   Proof.
     apply (RwZeroFast.rw_bytes_b_zero_fast bsegs Tgt_zlib_uncompress2_fuzzer_both_segment_003 Tgt_zlib_uncompress2_fuzzer_both_seg_bytes_003 0xd3000 0x67f000);
@@ -581,17 +634,7 @@ Section HandoffFacts2.
   Notation usp := (32768 * V 0%nat + (16 * V 6%nat + 4096 * V 10%nat)).
   Hypothesis HAT : 32768 * V 0%nat + 4096 * V 10%nat + 16 * V 6%nat - 8388608 = ATOP.
 
-  Lemma tid_range : 1 <= V 44%nat <= 4194303.
-  Proof. clear HAT. pf V HP (PVar 44 1 4194303) H. exact H. Qed.
-
-  Lemma sh_sub0 : forall base len lo hi,
-    (forall i, 0 <= i < len -> m (wa (base + i)) = Some (Z_to_bv 8 0)) ->
-    base <= lo -> lo <= hi -> hi <= base + len -> 0 <= base -> base + len <= 2^64 ->
-    shadow_bytes m lo hi (fun _ => 0).
-  Proof.
-    clear HAT. intros base len lo hi Hz H1 H2 H3 H4 H5. split; [lia|]. split; [lia|]. intros s Hs.
-    replace s with (base + (s - base)) by lia. apply Hz. lia.
-  Qed.
+  Local Abbreviation sh_sub0 := (AsanHandoff_general.AD_handoff0.sh_sub0 m).
 
   Lemma harness_sh_init : harness_invA m.
   Proof.
@@ -727,8 +770,8 @@ Section HandoffFacts2.
     - unfold app_blk, Shadow.KLOW, Shadow.KHIGH, Shadow.KEND. lia.
   Qed.
 End HandoffFacts2.
-(* argv[0] / argv[1]'s pointer words now come from asan_argv_facts r (AS/MainFactsAsan
-   ; r = the kernel build's rseq bit, amain_at's argv-facts conjunct), not from asan_mem_facts. *)
+(* argv[0] / argv[1]'s pointer words now come from both_argv_facts r (AS/MainFactsBoth; r = the kernel build's rseq bit,
+   amain_at's argv-facts conjunct), not from both_mem_facts. *)
 Section ArgvPtrs727.
   Variables (V : nat -> Z) (m : word -> option byte) (r : Z).
   Hypothesis HAF : Forall (mfact_ok bsegs V m) (both_argv_facts r).
@@ -748,11 +791,6 @@ Section ArgvPtrs727.
     cbn [mfact_ok zv cellw] in H0, H1. split; [exact H0| exact H1].
   Qed.
 End ArgvPtrs727.
-Lemma firstn_add_split : forall {A} (a b : nat) (l : list A), firstn (a + b) l = firstn a l ++ firstn b (skipn a l).
-Proof.
-  intros A a b l. revert l. induction a as [|a IH]; intros l; [reflexivity|].
-  destruct l as [|x l]; cbn; [destruct b; reflexivity| f_equal; apply IH].
-Qed.
 
 Lemma bytes_at_agree : forall (m m' : word -> option byte) a bs,
   bytes_at bsegs m a bs -> (forall z, a <= z < a + Z.of_nat (length bs) -> m' (wa z) = m (wa z)) -> bytes_at bsegs m' a bs.
@@ -761,9 +799,8 @@ Proof.
   unfold mrd. rewrite (AG (a + Z.of_nat i)) by lia. apply (H i Hi).
 Qed.
 
-(* the strings block of 's entry block (StackLayout.build_stack_bytes): the argv and
-   envp strings, the exec name, its NUL and an 8-byte zero slot, from Lib/InitMem's str_base up to the stack VMA's
-   end [ed_top draw]. *)
+(* the strings block of the process's entry block (StackLayout.build_stack_bytes): the argv and envp strings, the exec
+   name, its NUL and an 8-byte zero slot, from Lib/InitMem's str_base up to the stack VMA's end [ed_top draw]. *)
 Section StringBlock.
   Variables (inp : ProcInput) (mbase : word) (ph : PhdrInfo) (entry sp : word) (draw : EntryDraw) (m : word -> option byte).
   Notation usp := (bv_unsigned sp).
@@ -837,8 +874,6 @@ Section StringBlock.
   Qed.
 End StringBlock.
 End CANSEC4.
-Ltac lit_divs := repeat match goal with |- context [?a / ?b] =>
-  let v := eval vm_compute in (a / b) in lazymatch v with Zpos _ => change (a / b) with v | Z0 => change (a / b) with v end end.
 
 Section CANSEC5. Context {rc : runConstT}.
 Section VisRng.
@@ -847,76 +882,18 @@ Section VisRng.
   Hypothesis HP : Forall (pfact_ok V) both_pure_facts.
   Hypothesis HAT : 32768 * V 0%nat + 4096 * V 10%nat + 16 * V 6%nat - 8388608 = ATOP.
 
-  Lemma page_base_of_val : forall z, 0 <= z < 2^64 -> bv_unsigned (page_base_of z) = z / 4096 * 4096.
-  Proof.
-    clear A0I HP HAT. intros z Hz. unfold page_base_of, page_size. rewrite Z_to_bv_unsigned, bv_wrap_small; [reflexivity|].
-    unfold bv_modulus. change (2 ^ Z.of_N 64) with (2^64). Z.div_mod_to_equations. lia.
-  Qed.
 
-  Lemma vis_rng_gen : forall b n lo len,
-    In (pagedown b, pageup (b + n)) (allow_of 2147450880 V both_vis) ->
-    b <= lo -> lo + len <= b + n -> 0 <= lo -> lo + len <= 2^64 ->
-    rng (fp_ok lz AL) lo len.
-  Proof.
-    clear HP HAT. intros b n lo len HIN H1 H2 H3 H4. apply rng_fp_ok_allowed; [lia| lia|].
-    intros p (z & Hz & ->). pose proof (page_base_of_val z ltac:(lia)) as PV.
-    apply A0I; [rewrite PV; Z.div_mod_to_equations; lia|].
-    exists (pagedown b, pageup (b + n)). split; [exact HIN|]. cbn [fst snd]. rewrite PV. unfold pagedown, pageup.
-    Z.div_mod_to_equations. nia.
-  Qed.
+  Local Abbreviation vis_rng := (AD_handoff0_facts2.AD_handoff0.vis_rng lz AL V A0I).
 
-  Lemma allow_in_app : forall k bn, nth_error both_vis k = Some bn ->
-    In (pagedown (zv V (fst bn)), pageup (zv V (fst bn) + zv V (snd bn))) (allow_of 2147450880 V both_vis)
-    /\ In (pagedown (2147450880 + zv V (fst bn) / 8), pageup (2147450880 + (zv V (fst bn) + zv V (snd bn)) / 8)) (allow_of 2147450880 V both_vis).
-  Proof.
-    clear A0I HP HAT. intros k bn Hk. unfold allow_of. split; apply in_flat_map; exists bn; split; try (eapply nth_error_In; exact Hk); cbn; tauto.
-  Qed.
-
-  Lemma vis_rng : forall k bn lo len, nth_error both_vis k = Some bn ->
-    zv V (fst bn) <= lo -> lo + len <= zv V (fst bn) + zv V (snd bn) -> 0 <= lo -> lo + len <= 2^64 -> rng (fp_ok lz AL) lo len.
-  Proof. clear HP HAT. intros k bn lo len Hk H1 H2 H3 H4. eapply vis_rng_gen; [exact (proj1 (allow_in_app k bn Hk))| lia| lia| lia| lia]. Qed.
-
-  Lemma vis_rng_sh : forall k bn lo len, nth_error both_vis k = Some bn ->
-    2147450880 + zv V (fst bn) / 8 <= lo -> lo + len <= 2147450880 + (zv V (fst bn) + zv V (snd bn)) / 8 -> 0 <= lo -> lo + len <= 2^64 ->
-    rng (fp_ok lz AL) lo len.
-  Proof.
-    clear HP HAT. intros k bn lo len Hk H1 H2 H3 H4.
-    eapply (vis_rng_gen (2147450880 + zv V (fst bn) / 8) ((zv V (fst bn) + zv V (snd bn)) / 8 - zv V (fst bn) / 8));
-      [| lia| lia| lia| lia].
-    replace (2147450880 + zv V (fst bn) / 8 + ((zv V (fst bn) + zv V (snd bn)) / 8 - zv V (fst bn) / 8)) with (2147450880 + (zv V (fst bn) + zv V (snd bn)) / 8) by lia.
-    exact (proj2 (allow_in_app k bn Hk)).
-  Qed.
+  Local Abbreviation vis_rng_sh := (AD_handoff0_facts2.AD_handoff0.vis_rng_sh lz AL V A0I).
 
   Lemma rng_image : forall lo len, 0x10000 <= lo -> lo + len <= 0x67f000 -> rng (fp_ok lz AL) lo len.
   Proof. clear HP HAT. intros lo len H1 H2. eapply (vis_rng 11); [reflexivity| cbn; lia| cbn; lia| lia| lia]. Qed.
   Lemma rng_image_sh : forall lo len, 0x7fffa000 <= lo -> lo + len <= 0x800c7e00 -> rng (fp_ok lz AL) lo len.
   Proof. clear HP HAT. intros lo len H1 H2. eapply (vis_rng_sh 11); [reflexivity| cbn; lit_divs; lia| cbn; lit_divs; lia| lia| lia]. Qed.
-  Lemma rng_stackside : forall lo len, ATOP <= lo -> lo + len <= 2^47 -> rng (fp_ok lz AL) lo len.
-  Proof.
-    intros lo len H1 H2. atop_facts. pf V HP (PVar 0 4294901760 4294967295) P0. pf V HP (PVar 6 0 255) P6. pf V HP (PVar 10 0 7) P10.
-    eapply (vis_rng 12); [reflexivity| cbn; lia| cbn; lia| lia| lia].
-  Qed.
-  Lemma rng_stackside_sh : forall lo len, shad ATOP <= lo -> lo + len <= 17594333495296 -> rng (fp_ok lz AL) lo len.
-  Proof.
-    intros lo len H1 H2. atop_facts. pf V HP (PVar 0 4294901760 4294967295) P0. pf V HP (PVar 6 0 255) P6. pf V HP (PVar 10 0 7) P10.
-    rewrite shad_div in H1. unfold AsanEmbed.ASHOFF in H1.
-    eapply (vis_rng_sh 12); [reflexivity| cbn -[Z.div Z.mul Z.add]; Z.div_mod_to_equations; lia| cbn -[Z.div Z.mul Z.add]; Z.div_mod_to_equations; lia| lia| lia].
-  Qed.
-  Lemma rng_fake : forall (P393 : 4096 <= 4096 * V 377%nat /\ 4096 * V 377%nat + 11571200 <= ATOP),
-    rng (fp_ok lz AL) (4096 * V 377%nat) 11571200 /\ rng (fp_ok lz AL) (shad (4096 * V 377%nat)) (shlen 11571200).
-  Proof.
-    clear HP HAT. intros P393. atop_facts. split.
-    - eapply (vis_rng 3); [reflexivity| cbn; lia| cbn; lia| lia| lia].
-    - rewrite shad_div. unfold shlen, AsanEmbed.ASHOFF. rewrite !Z.shiftr_div_pow2 by lia. change (2^3) with 8.
-      eapply (vis_rng_sh 3); [reflexivity| cbn -[Z.div Z.mul]; lia| cbn -[Z.div Z.mul]; Z.div_mod_to_equations; lia| lia| Z.div_mod_to_equations; lia].
-  Qed.
-  Lemma rng_dtls : forall (P310 : 4096 <= 4096 * V 310%nat /\ 4096 * V 310%nat + 4096 <= ATOP), rng (fp_ok lz AL) (4096 * V 310%nat) 4096.
-  Proof. clear HP HAT. intros P310. atop_facts. eapply (vis_rng 4); [reflexivity| cbn; lia| cbn; lia| lia| lia]. Qed.
-  Lemma rng_empty : forall b, 0 <= b <= 2^64 -> rng (fp_ok lz AL) b 0.
-  Proof. clear A0I HP HAT. intros b Hb. apply rng_fp_ok; [lia| lia|]. intros z Hz. lia. Qed.
 End VisRng.
-(* ArgPack over 's strings block (StringBlock above): the same conclusion per argv
-   string, with SB = Lib/InitMem's str_base of the stack VMA's end. *)
+(* ArgPack over the entry block's strings (StringBlock above): the same conclusion per argv string, with SB =
+   Lib/InitMem's str_base of the stack VMA's end. *)
 Section ArgPack.
   Variables (V : nat -> Z) (inp : ProcInput) (mbase : word) (ph : PhdrInfo) (entry sp : word) (draw : EntryDraw)
             (m : word -> option byte).
@@ -936,8 +913,6 @@ Section ArgPack.
   Hypothesis HAT : 32768 * V 0%nat + 4096 * V 10%nat + 16 * V 6%nat - 8388608 = ATOP.
   Hypothesis HID : forall z, SB <= z < SB + Z.of_nat (length (SBLK inp)) -> m (wa z) = wrap_mem inp mbase ph entry sp draw (wa z).
 
-  Definition round_dn64 (x : Z) : Z := x / 64 * 64.
-  Definition round_up64 (x : Z) : Z := (x + 63) / 64 * 64.
 
   Lemma sb_ge : usp + 24 <= SB.
   Proof.

@@ -3,8 +3,9 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMdrainUA.v (drain recycle tail and top; file sha256 d418e2eb1b5d) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 1 image addresses moved by code-verified function pairs (1 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py), and 1 pcs named in comments; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/DMdrainUA.v, with its module paths, module names and addresses changed; 28 of its 308 lines of code are new or changed and 15 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (lane F2b, CfF2b): the lib/B twin of lib/A/DMdrainUARh.v by path (a working branch), with lib.A -> lib.B in the Require lines and image B's names (the rows _reply_B, YGcfInstCdeallocB; CfParams_reply stays lib/A/CfParamsReply's, the one record the B files use; image B's addresses: Recycle's return after DoRecycle 0x33b58 and its DoRecycle call 0x33b54, as lib/B/DMdrainUA.v / DMdrainU7Rh.v). *)
-(* Theorem Labs, 2026-10-30 (lane F2b, CfF2b; drain-rh split row (b2), route P): the drain's SHARED RECYCLE TAIL at
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Theorem Labs, 2026-10-30 (lane F2b, a Theorem Labs lane): the lib/B twin of lib/A/DMdrainUARh.v by path (a working branch), with lib.A -> lib.B in the Require lines and image B's names (the rows _reply_B, YGcfInstCdeallocB; CfParams_reply stays lib/A/CfParamsReply's, the one record the B files use; image B's addresses: Recycle's return after DoRecycle 0x33b58 and its DoRecycle call 0x33b54, as lib/B/DMdrainUA.v / DMdrainU7Rh.v). *)
+(* Theorem Labs, 2026-10-30 (lane F2b, a Theorem Labs lane; drain-rh split row (b2), route P): the drain's SHARED RECYCLE TAIL at
    the re-hide relation - the twin of DMdrainUA.recyc_tail over amreal' (= amrealG tfibsegs (wle' tfibsegs RZ_cf),
    so a route-P instance of the generic engine at R := wle').  Every stage before DoRecycle is DMdrainUA's text
    (rewrites of the itree and facts about the cut, no world step).  DoRecycle runs at its primed contract
@@ -30,8 +31,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YO0a.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1w YFeq YFew YFeu YFey YFgj YFhf YFgt.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05 YGcfNames YG00cf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ImgBaseDG AGif2reply DGif0reply.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import DMspec DMiface DIfaceR MnEnq MnRecycle DMwalkIF.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.ImgBaseDG B.AGif2reply B.DGif0reply.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.DMspec A.DMiface B.DIfaceR B.MnEnq B.MnRecycle B.DMwalkIF.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import DMdrainK DMdrainM DMdrainQ DMdrainG1 DMdrainG3 DMdrainG4 DMdrainT7.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require DMdrainU3 DMdrainU6 DMdrainU7 DMdrainU8 DMdrainU9 DMdrainUB DMdrainUC DMdrainUD.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require DMsegD DMdeq ErrnoG MemnormT DMdrainT5.

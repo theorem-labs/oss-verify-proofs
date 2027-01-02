@@ -1,7 +1,7 @@
 (* check_no_overread 0x811c8 (fs.c), fs.asan: the TAIL of the ASan walk - the epilogue, the `ret` and the R2 arms of
    that range. a Theorem Labs lane owns the statement (lib/A/FSH_Fn_cno.v check_no_overread_spec) and the walk file
    lib/A/FSW_check_no_overread.v; this file proves ONE of that file's call-step interface statements,
-   `cno_tail_ret_T B` (FSW_check_no_overread.v:1124 at a working branch, the CTX-free interface,
+   `cno_tail_ret_T B` (FSW_check_no_overread.v:1125 at a working branch, the CTX-free interface,
    = cno_from cno_ss_R INV_R), with the name cno_tail_ret.
    The other call steps of the tail are cno_call_bcmp / cno_call_afree (the other tail hand's,
    lib/A/FSW_check_no_overread_tail.v) and cno_call_ffree (lib/A/FSW_check_no_overread_ffree.v). Rule 24: this file
@@ -70,7 +70,7 @@ Fail Definition probe_SK : Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : Reusable.YI14.sink_syms := _.
 
 (* ================= the engine's answers over this range (MEASURED here, by vm_compute) ================= *)
-(* the pre-state is a Theorem Labs lane's cno_ss_R (FSW_check_no_overread.v:932) = cno_ss 0x8144c 19 18 cno_flag_chunk
+(* the pre-state is a Theorem Labs lane's cno_ss_R (FSW_check_no_overread.v:1133) = cno_ss 0x8144c 19 18 cno_flag_chunk
    cno_cssl_R: the thirteen saved words at s0, the fake frame at atom 19 with its flag word at frame + 120, the
    frame's sixteen shadow bytes at atom 18, and the slots at s1 with the frame address at sp1 + 0x10. The epilogue
    also WRITES the flag byte, which is not a byte of the frame (AR_flag_law owns it, AR_frames_law does not own any
@@ -188,7 +188,7 @@ Let LAWS : AR_laws tfibsegs B := AR_laws_ok tfibsegs B.
 (* the two fake-stack laws FSW_frame's release step consumes. Both are PROVED here, not assumed: the free law is
    YG0t.astack_free_law_ok, and the flag law is AR_flag_law plus AR_client_img_law over S0's image cover
    (AF0x.img_cover_of_ledger), which is a Theorem Labs lane's crcs_FFL (a working branch
-   lib/A/FSH_check_reject_clean_starved.v:393, the donor's link_FFL, cgif lib/A/ACfi.v:76-87). *)
+   lib/A/FSH_check_reject_clean_starved.v:394, the donor's link_FFL, cgif lib/A/ACfi.v:76-87). *)
 Lemma cno_ASF : astack_free_law tfibsegs B.
 Proof. exact (astack_free_law_ok tfibsegs B). Qed.
 Lemma cno_FFL : frame_flag_lawP tfibsegs B.
@@ -206,7 +206,7 @@ split; [exact Hp|]. split; [exact Ho|]. split.
 Qed.
 
 (* ================= the tail: the epilogue, the frame release and the `ret` =================
-   a Theorem Labs lane's cno_tail_ret_T (FSW_check_no_overread.v:1124): from a machine at which cno_ss_R holds under an env E
+   a Theorem Labs lane's cno_tail_ret_T (FSW_check_no_overread.v:1141): from a machine at which cno_ss_R holds under an env E
    whose atoms are cno_E's, with the walk's journal at k = EV_check_no_overread over the entry's U and blocks, to
    check_no_overread_spec's post. *)
 Lemma cno_tail_ret : cno_tail_ret_T B.

@@ -167,6 +167,8 @@ Ltac br_eqt H :=
       replace (x =? y) with true by (symmetry; exact H); cbn [negb]
   end.
 
+(* The names below are unfolded last when two terms are compared: without this lists of bytes are computed first. *)
+Local Strategy 1000 [upd put sub s32_at].
 Theorem check_state_settle_holds : check_state_settle_contract.
 Proof.
   unfold check_state_settle_contract.

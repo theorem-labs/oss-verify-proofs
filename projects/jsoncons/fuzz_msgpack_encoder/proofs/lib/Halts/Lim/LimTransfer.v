@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by gabelogan195, 2026-11: copied from projects/openssl/bndiv/proofs/lib/Lib/LimTransfer.v at commit f92feaf8b7, whole, with the module path OSSVerify.Proofs.openssl.bndiv.lib.Lib changed to OSSVerify.Proofs.jsoncons.fuzz_msgpack_encoder.lib.Halts.Lim and nothing else. *)
-(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the step lemma sstep_fit covers the vDSO call arm of sstep and the transfer lim_transfer_scfg runs over run_segments, with comments on these changes. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 by taking every line below these licence lines from projects/skcms/iccprofile_info/proofs/lib/Halts/Lim/LimTransfer.v as the model update ports it, with its module path changed, and its comments that named skcms/iccprofile_info's files as this tree's say whose files they are: the step lemma sstep_fit covers the vDSO call arm of sstep and the transfer lim_transfer_scfg runs over run_segments, with comments on these changes. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase Fs State Monad Specs RiscvSemantics MemImageType Run.
@@ -43,8 +43,7 @@ Proof.
      vdso_materialization_fault, vdso_unmodeled, syscall, syscall_materialization_fault,
      exit, killed, syscall_unmodeled).  The two SError vdso arms cannot unify
      with this lemma's [SNext c'] index and discharge themselves; [vdso_call] concludes
-     [SNext] and is the one goal they add.  Binders spelled as the sites in
-     [Asan/SpinAlgCfg.v:384/:438/:490] spell them. *)
+     [SNext] and is the one goal they add. *)
   inversion Hss as
     [ ms0 m0 ms1 m1 Hh Hsvc Hacc
     | | | ms0 m0 fn n eff m1 m2 evs0 Hh Hsvc Hacc1 Hfn Hn Hs Hef Hh1 Hmat

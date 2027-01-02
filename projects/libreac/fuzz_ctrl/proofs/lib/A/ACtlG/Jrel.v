@@ -89,7 +89,7 @@ Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ACtlCutP.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ShadowRwOn.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ACtlRtC.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ProgBridge.
-Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg.YTailF.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ACtlG.Kit.
 Import ListNotations.
@@ -118,7 +118,7 @@ Module LST := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Step.
 Module LFR := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Frame.
 Module PB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ProgBridge.
 Module ART := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.AsanRT.
-Module AK11 := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Module AK11 := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 Module YTF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg.YTailF.
 
 (* The core's segment list, as ACtlCut.v and ACtl.v bind it. *)

@@ -2,6 +2,11 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumD.v, with its module paths and module names changed; 1378 of its 1493 lines of code are new or changed and 601 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: slow calls of lia get only the facts that they need; a contradiction is looked for
+   last, not first, in a choice of cases; three commands that only wrote text are taken out; other line numbers in 1
+   comment. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* fuzz_preset, slice S5b, lane WalkNumEnd (worker a Theorem Labs lane, for a Theorem Labs lane): parse_value's NUMBER ARM, its LAST
    SEGMENT in image A - listing rows 299..328 of the neutral per-function listing of the pinned rebuilt image A
    (the internal file neutral_dis.py omx-clap-core-preset-ranout/asan/fuzz_preset parse_value; image sha256 d83eb25dbf0df6d5...,
@@ -36,7 +41,7 @@
    (Section mt). No premise moved for a callee's text. Nothing outside this file cites vne_seg_299.
    THEOREM vrd_num_end : vrd_num_end_stmt. SECTION HYPOTHESES (Section e): LAWS (the engine's laws), HW
    (PRH_Base.prh_head_wide, 8 <= cf_head: a harness head word lies apart from the node; a Theorem Labs lane's preset_head_wide,
-   lib/A/CfParamsPreset.v:95, discharges it), H_pst_img (alloc.c's statics are image bytes: S1ImgA.pst_in_img_A).
+   lib/A/CfParamsPreset.v:204, discharges it), H_pst_img (alloc.c's statics are image bytes: S1ImgA.pst_in_img_A).
    FILES TAKEN BY PATH: lib/Reusable/YAkMemnorm.v (blob 96c72061b4d4) and YSRrMemnorm.v (blob a1c1ece77b14) from
    a working branch; YC80xf_inv.v (blob 082f0c430210) from a working branch.
    Cited: VrdRefJoinP.vrd_ref_join_P (this branch), VrdLedgerEv.vle_alloc (the S3 walk).
@@ -202,7 +207,7 @@ Proof.
     (Z.eqb_spec c 43), (Z.eqb_spec c 45); cbn in H; try discriminate H; lia.
 Qed.
 
-(* strtod's bits are a word (RESTATEMENT of the released plain lib/Prog/PvNum.v:202-223 pvn_r64 / pvn_to_d_range,
+(* strtod's bits are a word (RESTATEMENT of the released plain lib/Prog/PvNum.v:210-231 pvn_r64 / pvn_to_d_range,
    which loads the plain kit; the land case uses YK0o.fp_Z_land_range_l) *)
 Local Ltac vne_r64 :=
   lazymatch goal with
@@ -457,7 +462,7 @@ Local Ltac vne_wr HWN HWQ :=
   intros a (r & Hin & Hr); vne_rl Hin; repeat (destruct Hin as [<- | Hin]); try contradiction;
   cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hr;
   repeat match goal with Hu : bv_unsigned (ew _ _) = _ |- _ => rewrite Hu in Hr end;
-  first [ exfalso; lia | apply HWN; lia | apply HWQ; lia ].
+  first [ apply HWN; lia | apply HWQ; lia | exfalso; lia ].
 (* membership in a literal register list *)
 Local Ltac vne_in := cbn [In vne_kl vne_kl2 vne_kl3 vne_kl4]; repeat (first [left; reflexivity | right]).
 Local Ltac vne_sub Hr := unfold vne_kl, vne_kl2, vne_kl3, vne_kl4 in *; cbn [In] in Hr |- *; intuition.
@@ -1220,7 +1225,7 @@ Definition vrd_num_end_stmt : Prop :=
 Context {HL : Z}.
 Hypothesis LAWS : AR_laws_x segs B ARx HL.
 (* instance facts: the harness head is at least one word wide (the kit's prh_head_wide; a Theorem Labs lane's preset_head_wide,
-   lib/A/CfParamsPreset.v:95), and alloc.c's statics are image bytes (S1ImgA.v pst_in_img_A at prh_img_A) *)
+   lib/A/CfParamsPreset.v:204), and alloc.c's statics are image bytes (S1ImgA.v pst_in_img_A at prh_img_A) *)
 Hypothesis HW : prh_head_wide.
 Hypothesis H_pst_img : forall a, Exists (in_zr a) prh_pst -> in_img segs a.
 
@@ -1432,7 +1437,7 @@ assert (HNEW : ~ In (res - cf_head, n + 1 + cf_head) (ablocks B ly0 S0)).
 { intros Hin. rewrite EAB2', map_app in HPW2. apply pairwise_app_l in HPW2 as [HPB _]. cbn [map] in HPB.
   pose proof (vne_pw_app _ _ _ _ HPB (in_map (fun b0 : Z * Z => (fst b0, req_size (snd b0))) _ _ Hin) (in_eq _ _))
     as D.
-  unfold zdisjoint in D. cbn [fst snd] in D. rewrite Hrq in D. lia. }
+  unfold zdisjoint in D. cbn [fst snd] in D. rewrite Hrq in D. clear - HW8 Hn D; lia. }
 assert (HLB : forall h k0, In (h, k0) Lam -> 4096 <= h - cf_head /\ h - cf_head + 8 <= alloc_ceiling).
 { intros h k0 Hin. destruct (prh_ledger_hblock B ly0 S0 Hp0 W0 mem0 Lam peak cnt fail ran h k0 most own HLED0 Hin)
     as (Hk & Hab & _).
@@ -1469,9 +1474,13 @@ assert (HLS : Ledger.lsum [(res, n + 1)] = PjGrammar.held [EAlloc (S (length txt
   by (unfold Ledger.lsum; cbn; lia).
 (* the machine segment *)
 refine (vne_seg_299_P (fx := fx2) B ARx SK LAWS P PLAW d e q v ly0 S0 Hp0 W0 regs0 mem0 md0 pos ly2 S2 Hp2 k W regs
-  mem md fr res cc n (p' + n) bits txt _ HJ HPc R19 R20 R22 R23 R25 R27 FA0 Hv0 Hv8 ltac:(lia) ltac:(lia) Hq8
-  ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) (eq_sym Hn) Hcc ltac:(lia) ltac:(lia) HNUM ltac:(lia) ltac:(lia) VE GT
-  RAv (vrd_amem_sub v 56 v 24 Hamv ltac:(lia) ltac:(lia) ltac:(lia)) RAq Amq RAr Amr HWN HWQ _ _).
+  mem md fr res cc n (p' + n) bits txt _ HJ HPc R19 R20 R22 R23 R25 R27 FA0 Hv0 Hv8 ltac:((clear - C1 SC; lia))
+  ltac:((clear - Hclo Hlo Hq0 HSTK HFB2'; lia)) Hq8
+  ltac:((clear - H47 Htop2 Hetop Hq1; lia)) ltac:((clear - Ht4096 Htceil C1 Hp'r HLr' HLe Hn; lia))
+  ltac:((clear - HFB2'; lia)) ltac:((clear - C1 HFB2'; lia)) (eq_sym Hn) Hcc ltac:((clear - HW8 HN4096; lia))
+  ltac:((clear - C1 HNc; lia)) HNUM ltac:((clear - Hclo Hlo Hq0 HSTK SC; lia)) ltac:((clear - HW8 SN; lia)) VE GT
+  RAv (vrd_amem_sub v 56 v 24 Hamv ltac:((clear; lia)) ltac:((clear; lia)) ltac:((clear; lia))) RAq Amq RAr Amr HWN HWQ
+  _ _).
 - (* ===== row 326, refused (rows 311 / 315 taken): rv = -1 ===== *)
   intros regs' mem' md' HJ' HPM' HK' R21' KEEP MG VB Hwh.
   assert (KW : forall a, spZ regs0 <= a < spZ regs0 + e -> ~ inFP (rd_fp q v) a -> ~ (v + 8 <= a < v + 16)).
@@ -1487,8 +1496,8 @@ refine (vne_seg_299_P (fx := fx2) B ARx SK LAWS P PLAW d e q v ly0 S0 Hp0 W0 reg
         pose proof (@pa_segs_low _ A_prog_listing PI_prog_A a Himg) as Hlo'.
         apply KEEP; [lia|]. intros Hx. exact (SI a ltac:(lia) Himg).
       - intros h k0 i Hin Hi. destruct Hin as [E | Hin].
-        + injection E as <- <-. apply KEEP; lia.
-        + pose proof (HLB h k0 Hin). pose proof (SH h k0 Hin). apply KEEP; lia.
+        + injection E as <- <-. apply KEEP; (clear - C1 HW8 Hn HN4096 HNc Hi SN; lia).
+        + pose proof (HLB h k0 Hin). pose proof (SH h k0 Hin). apply KEEP; (clear - C1 Hi H H0; lia).
       - intros a k0 _ H. exact H.
       - apply Permutation_refl. }
     split; [exact HRL2|]. split; [rewrite HGT; exact HHU2|]. split; [exact HLV|]. split; [exact HTR|].
@@ -1513,7 +1522,8 @@ refine (vne_seg_299_P (fx := fx2) B ARx SK LAWS P PLAW d e q v ly0 S0 Hp0 W0 reg
       split; [split; [lia | eapply val_mem_kept; [|exact V16]; intros kk Hk; cbn in Hk; apply KEEP; lia]|].
       split; [split; [lia | apply vne_val0; intros i Hi; cbn in Hi; rewrite KEEP by lia; apply HZ; lia]|]. split; [split; [lia | apply vne_val0; intros i Hi; cbn in Hi; rewrite KEEP by lia; apply HZ; lia]|]. split; [split; [lia | apply vne_val0; intros i Hi; cbn in Hi; rewrite KEEP by lia; apply HZ; lia]|]. split; [lia | apply vne_val0; intros i Hi; cbn in Hi; rewrite KEEP by lia; apply HZ; lia]. }
     assert (HAP : pj_apartR [(res, n + 1)] v)
-      by (intros b0 x Hb Hx; destruct Hb as [<- | []]; unfold pj_holdsR in Hx; cbn [fst snd] in Hx; lia).
+      by (intros b0 x Hb Hx; destruct Hb as [<- | []]; unfold pj_holdsR in Hx; cbn [fst snd] in Hx;
+      (clear - HW8 SN Hx; lia)).
     (* THE FREE ORDER (the kit's cut, FREEORD-NONE): the one block, the node's str, at every depth (VrdNum.vrd_str_fo);
        the model's list is the leaf's of the trace [EAlloc (S |txt|)] (VrdNum.vrd_frees_leaf) *)
     split.
@@ -1549,8 +1559,9 @@ refine (vne_seg_299_P (fx := fx2) B ARx SK LAWS P PLAW d e q v ly0 S0 Hp0 W0 reg
     { unfold vrd_saved in HSAV |- *.
       destruct HSAV as (V1 & V2 & V3 & V4 & V5 & V6 & V7 & V8 & V9 & V10 & V11 & V12 & V13).
       repeat split; (eapply val_mem_kept; [|eassumption]); intros kk Hk; cbn in Hk;
-        (apply KEEP; [lia | vne_nstk KSTK]). }
-    split; [rewrite <- Efr; eapply val_mem_kept; [|exact VF56]; intros kk Hk; cbn in Hk; apply KEEP; lia|].
+        (apply KEEP; [(clear - Hclo Hlo Hhi H47 HSTK HFB2' Hk; lia) | vne_nstk KSTK]). }
+    split; [rewrite <- Efr; eapply val_mem_kept; [|exact VF56]; intros kk Hk; cbn in Hk; apply KEEP;
+    (clear - C1 HFB2' Hk SF; lia)|].
     split; [rewrite EFR2; left; reflexivity|].
     split; [exact FZ2|].
     split; [lia|].
@@ -1582,8 +1593,8 @@ refine (vne_seg_299_P (fx := fx2) B ARx SK LAWS P PLAW d e q v ly0 S0 Hp0 W0 reg
         pose proof (@pa_segs_low _ A_prog_listing PI_prog_A a Himg) as Hlo'.
         apply KEEP; [lia | intros Hx; exact (SI a ltac:(lia) Himg) | intros Hx; exact (SI a ltac:(lia) Himg) | lia].
       - intros h k0 i Hin Hi. destruct Hin as [E | Hin].
-        + injection E as <- <-. apply KEEP; lia.
-        + pose proof (HLB h k0 Hin). pose proof (SH h k0 Hin). apply KEEP; lia.
+        + injection E as <- <-. apply KEEP; (clear - C1 HW8 Hn HN4096 HNc Hi SN Hclo Hlo Hq0 HSTK; lia).
+        + pose proof (HLB h k0 Hin). pose proof (SH h k0 Hin). apply KEEP; (clear - C1 Hi H H0 Hclo Hlo Hq0 HSTK; lia).
       - intros a k0 _ H. exact H.
       - apply Permutation_refl. }
     split; [exact HRL2|]. split; [rewrite HGT; exact HHU2|]. split; [exact HLV|]. split; [exact HTR|].
@@ -1604,9 +1615,15 @@ refine (vne_seg_299_P (fx := fx2) B ARx SK LAWS P PLAW d e q v ly0 S0 Hp0 W0 reg
       split; [split; [cbn; lia | exact VT]|].
       split; [split; [exact Hbits | exact VB]|].
       split; [split; [lia | eapply val_mem_kept; [|exact V16]; intros kk Hk; cbn in Hk; apply KEEP; lia]|].
-      split; [split; [lia | apply vne_val0; intros i Hi; cbn in Hi; rewrite KEEP by lia; apply HZ; lia]|]. split; [split; [lia | apply vne_val0; intros i Hi; cbn in Hi; rewrite KEEP by lia; apply HZ; lia]|]. split; [split; [lia | apply vne_val0; intros i Hi; cbn in Hi; rewrite KEEP by lia; apply HZ; lia]|]. split; [lia | apply vne_val0; intros i Hi; cbn in Hi; rewrite KEEP by lia; apply HZ; lia]. }
+      split; [split; [lia | apply vne_val0; intros i Hi; cbn in Hi; rewrite KEEP by lia; apply HZ; lia]|].
+      split; [split; [(clear; lia) | apply vne_val0; intros i Hi; cbn in Hi; rewrite KEEP by
+      (clear - Hv0 C1 SC Hi Hclo Hlo Hq0 HSTK; lia); apply HZ; (clear - Hi; lia)]|].
+      split; [split; [(clear; lia) | apply vne_val0; intros i Hi; cbn in Hi; rewrite KEEP by
+      (clear - Hv0 C1 SC Hi Hclo Hlo Hq0 HSTK; lia); apply HZ; (clear - Hi; lia)]|].
+      split; [lia | apply vne_val0; intros i Hi; cbn in Hi; rewrite KEEP by lia; apply HZ; lia]. }
     assert (HAP : pj_apartR [(res, n + 1)] v)
-      by (intros b0 x Hb Hx; destruct Hb as [<- | []]; unfold pj_holdsR in Hx; cbn [fst snd] in Hx; lia).
+      by (intros b0 x Hb Hx; destruct Hb as [<- | []]; unfold pj_holdsR in Hx; cbn [fst snd] in Hx;
+      (clear - HW8 SN Hx; lia)).
     (* THE FREE ORDER (the kit's cut, FREEORD-NONE): the number's one block, its str, at every depth *)
     split.
     { intros HH nn _. exists [(res, n + 1)]. split.
@@ -1621,7 +1638,8 @@ refine (vne_seg_299_P (fx := fx2) B ARx SK LAWS P PLAW d e q v ly0 S0 Hp0 W0 reg
       split; [eapply val_mem_kept; [|exact Vq16]; intros kk Hk; cbn in Hk; apply KEEP; lia|].
       split; [intros x Hx; apply (writable_at_grows segs _ _ x MG); exact (Hrwq x Hx)|].
       split; [exact Hq8|]. split; [exact Ht0|]. split; [exact Htl|]. split; [lia|]. split; [exact Hlen|].
-      split; [apply (vrd_garr8_keep (w_H W) mem mem'); [|exact GTt]; intros j Hj; apply KEEP; lia|].
+      split; [apply (vrd_garr8_keep (w_H W) mem mem'); [|exact GTt]; intros j Hj; apply KEEP;
+      (clear - Ht4096 Htceil C1 Hlen Hj Dtv Hclo Hlo Hq0 HSTK; lia)|].
       split; [exact Dqt | exact Hd32]. }
     split.
     { cbn [pj_nodeR].
@@ -1635,7 +1653,8 @@ refine (vne_seg_299_P (fx := fx2) B ARx SK LAWS P PLAW d e q v ly0 S0 Hp0 W0 reg
       split; [left; reflexivity|]. split; [lia|]. split; [lia|].
       split; [eapply Forall_impl; [|exact HNUM]; intros c0 Hc0; exact (vne_numch_rng c0 Hc0)|].
       apply (vrd_garr8_keep (w_H W) mem mem'); [|exact GT].
-      intros j Hj. rewrite length_app in Hj. cbn [length] in Hj. apply KEEP; lia. }
+      intros j Hj. rewrite length_app in Hj. cbn [length] in Hj.
+      apply KEEP; (clear - C1 HW8 Hn HN4096 HNc Hj SN Hclo Hlo Hq0 HSTK; lia). }
     (* CAP: a number is no container, pj_ncapR holds of it by computation *)
     split; [exact I|].
     rewrite HLS. cbn [PjGrammar.held PjGrammar.held_ev]. lia. }
@@ -1660,8 +1679,10 @@ refine (vne_seg_299_P (fx := fx2) B ARx SK LAWS P PLAW d e q v ly0 S0 Hp0 W0 reg
     { unfold vrd_saved in HSAV |- *.
       destruct HSAV as (V1 & V2 & V3 & V4 & V5 & V6 & V7 & V8 & V9 & V10 & V11 & V12 & V13).
       repeat split; (eapply val_mem_kept; [|eassumption]); intros kk Hk; cbn in Hk;
-        (apply KEEP; [lia | vne_nstk KSTK | vne_nstk KSTK | lia]). }
-    split; [rewrite <- Efr; eapply val_mem_kept; [|exact VF56]; intros kk Hk; cbn in Hk; apply KEEP; lia|].
+        (apply KEEP; [(clear - Hclo Hlo Hhi H47 HSTK HFB2' Hk; lia) | vne_nstk KSTK | vne_nstk KSTK |
+        (clear - Hq0 Hk; lia)]). }
+    split; [rewrite <- Efr; eapply val_mem_kept; [|exact VF56]; intros kk Hk; cbn in Hk; apply KEEP;
+    (clear - C1 HFB2' Hk SF Hclo Hlo Hq0 HSTK; lia)|].
     split; [rewrite EFR2; left; reflexivity|].
     split; [exact FZ2|].
     split; [lia|].
@@ -1708,8 +1729,3 @@ Proof.
     2%nat ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia)) as H.
   exact H.
 Qed.
-
-Print Assumptions vne_wit_granted.
-Print Assumptions vne_wit_move.
-
-Print Assumptions vrd_num_end.

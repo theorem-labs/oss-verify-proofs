@@ -872,7 +872,7 @@ split; [intros a Ha _ Hs; apply Hfr; [exact Ha | intros Hc'; apply Hs; lia]|].
 exact Hpr.
 Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) section 0): the memchr join at a world relation R.  DJ_x / DLL_x / DLR_x / DLC_x /
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) section 0): the memchr join at a world relation R.  DJ_x / DLL_x / DLR_x / DLC_x /
    LCORE_x / DMEM_x / dPOST_x -> their R twins (W_drain_cx_x.v and the Section wR above), ajournal_gx_x ->
    ajournal_gx_xR .. R, SRr SEGS -> SRrG SEGS R, the runs and the branch -> their SRrG forms (W_journal_x.v
    paj_run_x_xG / paj_run_to_x_xG, W_kit.v paj_branch_xR), the memchr entry -> W_sites_x.v aj_gx_entry_at_xR (the

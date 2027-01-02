@@ -13,6 +13,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_codec/lib/A/Prog/CPgWalk.v; 312 of its 358 lines of code are new or changed and 587 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_codec/lib/A/Prog/check_bytes_A.v; 619 of its 669 lines of code are new or changed and 308 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: one lia on numbers gets no hypothesis. *)
 (* The image-A walk of diginet_strip_leds_encode (0x85834, 146 instructions, frame 16, a leaf) against
    lib/A/Prog/CPgEncC.v's cdc_sleds_specX, over the concrete image table of lib/A/ACef.v and the shared
    plumbing of lib/A/Prog/CPgWalk.v.
@@ -496,7 +497,7 @@ Ltac sl_pick EX :=
       lazymatch l with
       | cons (YP09.mkChunk ?off (CVal ?n ?e)) ?t =>
           first [ exists off, n, e; split;
-                  [ cbn [Z.of_nat Z.of_N]; lia
+                  [ cbn [Z.of_nat Z.of_N]; clear; lia
                   | split; [cbn [In]; repeat (first [left; reflexivity | right]) | sl_byte EX] ]
                 | go t ]
       | _ => fail "sl_pick: no chunk holds this byte"

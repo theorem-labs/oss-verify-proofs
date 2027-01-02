@@ -6,6 +6,10 @@
 (* Modified by Theorem Labs, 2026-10: grant A's file relocated to image B (fuzz_grant.asan-ubsan fde52226dc48) by port_core 53ec3af2afc9, A -> B; the numbers below are image B's unless a comment says image A. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/B/YD1w.v (donor image sha256 fde52226dc48), with its module paths changed, names GrantSyms -> WireSyms and its addresses moved to reac-repacer/fuzz_wire's ASan+UBSan build. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's channel-reader fact for fdchan's third conjunct; the CONFIG_RSEQ-sized auxiliary vector; the launch's ProcInput, mmap base and entry draw; the launch's string area with the exec file name); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 2 comments reworded. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -22,17 +26,14 @@ Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
 Section c. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {LS : lib_shape}.
 Variable B : asyms.
-(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:209-210): entry-draw top,
+(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (common/Reusable/YP08.v): entry-draw top,
    the run's own [kb_rseq] flag, and the execfn.  Every Prop below therefore carries the draw.
-   Shape copied from the in-tree ported donor YD1v.v:31-32 / YL0q.v Section b: binders
+   Shape copied from the in-tree ported donor YD1v.v's [cannot_open_tfa] / YL0q.v Section b: binders
    [sp brk mbase] .. [inp] .. [a0 p] .. [rnd], premises
    [valid_sp; in_argv =; valid_argv (in_argv inp); valid_envp; valid_launch;
     entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp; valid_input].
    [entry_stack_fits] is DROPPED rather than kept: it is implied by [entry_launch_ok_va]
-   ([entry_launch_ok_va_fits], 75d69e00 Run.v:3718-3722).  MEASURED: this file consumed it
-   nowhere -- grep for [entry_stack_fits] over YD1w.v returns no hit.  Firing control for
-   that zero: the same query fires on YD2i.v:264 and YD2i.v:754, two genuine direct
-   consumptions, in a section that is not one of these Props. *)
+   ([entry_launch_ok_va_fits], 75d69e00 Run.v:3718-3722).  This file does not use it. *)
 #[local] Notation ELV sp rnd a0 p inp xw xd :=
 (YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp)) [a0; p] (in_envp inp) (in_execfn inp) xw xd).
 Lemma blk_shift : forall H m buf len data off,
@@ -59,15 +60,14 @@ Definition tail_at (ss : sstate) (E : YP0m.env) (sp : word) (inp : ProcInput) (a
 (W : world tfibsegs) (ms : machine_state) (md : Model) (ly : alayout) (S : astate) (pb : sptr) (cap : Z) : Prop :=
 st_ok tfibsegs E ss (restrict (w_H W) ms) /\
 bv_unsigned (ew E A_BUF) = sptr_addr B ly pb /\ bv_unsigned (ew E A_LEN) = dlen data /\
-(* [runs_main_tfa] is SIX-argument at 75d69e00 (YD2i.v:148): it gained the entry-draw top and
+(* [runs_main_tfa] is SIX-argument at 75d69e00 (YD2i.v:196): it gained the entry-draw top and
    the execfn.  [tail_at] is handed WHOLE to lemmas in six files this lane does not own
    (YD27, YD2b, YD2c, YD2d, YD2e, YD2g), so per the Section rule the new value is quantified
    EXISTENTIALLY here instead of becoming a fourteenth parameter: the arity is unchanged and
    every one of those call sites still typechecks.  Providers have the draw in hand, so the
    witness is free; consumers that merely re-frame the fact ([YD2g]) [destruct] and re-[exists].
-   MEASURED that no consumer needs the concrete draw: in YD27's [fw_leaf] (YD27.v:791-796)
-   this conjunct is bound as [HR] and never used again in the proof body.  Firing control for
-   that zero: the same scan over the same body finds [HAR], [HTOP] and [HFI] used repeatedly. *)
+   MEASURED that no consumer needs the concrete draw: in YD27's [fw_leaf] (YD27.v:811-817)
+   this conjunct is bound as [HR] and never used again in the proof body. *)
 (exists rnd : EntryDraw, runs_at (bv_unsigned sp) (mrestrict (w_H W) (ms_mem ms))
 (runs_main_tfa true sp (ed_top rnd) [a0; p] (in_envp inp) (in_execfn inp))) /\
 AI tfibsegs (w_H W) (w_A W) md /\ AR tfibsegs B ly S W (ms_mem ms) md /\ top_ok (bv_unsigned sp) ly /\

@@ -14,8 +14,9 @@
    The 17 UBSan traps (all branching to the `unimp` at 0x88e24) are decided by the seeds' facts and two seeded
    unsigned conditions; none of them is a goal of this walk. The frame chain the malloc call reads (chain_pre) is
    afn_pre's own chain when n = 0 (s0 is still the caller's) and the empty chain below alloc_ceiling when n > 0
-   (s0 is the running length): a Theorem Labs lane's PASS4-REFIT.md section B, achain_chain_pre. The statement has no premise on
+   (s0 is the running length): a Theorem Labs lane's working note, not in this delivery, section B, achain_chain_pre. The statement has no premise on
    the stack above len (pass 5b). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The walk: the entry and the prologue (jw_entry); loop A, one word per pass, sums |w_k| + 1 with the strlen entry
    (jw_loopA, by induction on the words left); the malloc call of join_need ws + 1 bytes (jw_call); the null check and
    the block's first byte (jw_M2); loop B, one word per pass, writes the separator and the word with __asan_memcpy
@@ -36,21 +37,21 @@ BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0j YK0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01 YP00 YP0i YCbn.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN3v YI04 YG0s.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaStep.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaStep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d YCbq.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YI16 YG0p YC5d YG0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YI08.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaRun PaShadow PaJournal CmdSyms CmdList CmdPa CmdPaLib.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaDenot PaSB PaLibG PaLibH PaLibF PaCallRun PaCall.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdPaLib.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaDenot A.Prog.PaSB B.Prog.PaLibG B.Prog.PaLibH B.Prog.PaLibF B.Prog.PaCallRun B.Prog.PaCall.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtString.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecInv.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require joined_c.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdRep CmdObj PaArt joined_c.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.PaArt B.Prog.joined_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdRecFacts.
 Import ListNotations.
@@ -205,7 +206,7 @@ Variable MT : ameter_ops.
 Hypothesis AMALLOC4 : forall fx0 : YK11.FPState, @amalloc04_rule fx0 rc SK SEGS B MT.
 Hypothesis AMEMCPY : forall fx0 : YK11.FPState, @aintrin_realizes fx0 rc SEGS B OCpy (SIG CS___asan_memcpy).
 Hypothesis ASTRLEN : forall fx0 : YK11.FPState, @astrlen_realizes fx0 rc SEGS B (SIG CS___interceptor_trampoline_strlen).
-(* the per-binary record (a Theorem Labs lane's ruling, a Theorem Labs lane's RULING-STMT.md; CmdRecFacts.v): the malloc trampoline
+(* the per-binary record (a Theorem Labs lane's ruling, a Theorem Labs lane's working note, not in this delivery; CmdRecFacts.v): the malloc trampoline
    is the malloc rule's entry and the shadow base cell is the record's (TL); the allocator record of the image's
    symbols (HB) and the image facts (IMG), from which: the bytes after a word's terminator up to its 8-byte word are
    readable (cmd_heap_tail_vis, every word being in a live block); every read-only byte is in the image
@@ -1553,7 +1554,7 @@ Qed.
 (* the malloc call (0x88c48) of join_need ws + 1 bytes, then jw_M2. s0 at the call holds the running length (n > 0,
    below alloc_ceiling: achain_low) or still the caller's value (n = 0: afn_pre's own chain); the caller of this
    lemma hands the matching achain, and achain_chain_pre (YCbq.v:327) turns it into the chain_pre the malloc rule
-   reads, at the call's sp (a Theorem Labs lane's PASS4-REFIT.md section B) *)
+   reads, at the call's sp (a Theorem Labs lane's working note, not in this delivery, section B) *)
 Lemma jw_call : forall rT mT dT (s0v : Z) (chv : list (Z * Z * Z)),
 ajournal SEGS B JOINED_STK sp0 FPj ly S W mem md [] ly S W mT dT 0 ->
 jframe (mrestrict (w_H W) mT) -> (forall a, sp0 <= a < 2 ^ 64 -> rdW W mT a = rdW W mem a) ->
@@ -2055,7 +2056,7 @@ Qed.
 End ctx.
 (* tjoined_spec (lib/B/Prog/joined_c.v) with the premises on *len last. On this build s0 at the malloc call
    (0x88c48) is the running length, not len, so the frame chain the malloc
-   rule reads comes from afn_pre's own chain (n = 0) or from achain_low (n > 0), a Theorem Labs lane's PASS4-REFIT.md
+   rule reads comes from afn_pre's own chain (n = 0) or from achain_low (n > 0), a Theorem Labs lane's working note, not in this delivery
    section B. The alignment premises W0 mod 8 = 0 and arr mod 8 = 0 ARE used here: they refute the UBSan traps
    0x88b90 and 0x88c08 / 0x88cc8 / 0x88d3c. *)
 Theorem tjoined_core : forall ly S W (regs : bvmap 5 word) mem md ch (W0 arr outp : Z) (wp : list Z) (ws : list (list byte)),

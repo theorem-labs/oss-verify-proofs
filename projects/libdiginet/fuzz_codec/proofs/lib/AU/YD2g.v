@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from projects/libreac/fuzz_knock/proofs/lib/A/AD2g.v (donor image sha256 61768cf4739b), with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/AD2g.v of this library by derive_y.py: module names A.Axyz -> AU.Yxyz, addresses moved from libdiginet/fuzz_codec's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/AD2g.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput and its premises; the top-anchored stack strings; the CONFIG_RSEQ auxv layout; the channel-reader premise of fdchan). *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.AU Require YImgTopU.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -108,7 +109,7 @@ bv_unsigned (ew E 0) = usp ->
 st_ok tfibsegs E ss (restrict (w_H W) ms') ->
 frame_of E rs (ms_mem ms) (ms_mem ms') -> frame_of E rs (mrestrict (w_H W) (ms_mem ms)) (mrestrict (w_H W) (ms_mem ms')) ->
 bv_unsigned (ew E A_BUF) = sptr_addr B ly pb -> bv_unsigned (ew E A_LEN) = dlen data ->
-(* [tail_at]'s [runs_at] conjunct is EXISTENTIAL at 75d69e00 (YD1w.v:67-68) and
+(* [tail_at]'s [runs_at] conjunct is EXISTENTIAL at 75d69e00 (YD1w.v:68-69) and
    [runs_main_tfa] is SIX-argument.  [tail_after] only re-frames that conjunct, so it takes
    and returns it in the existential form; the one caller that holds the PLAIN fact
    ([tfib_hdr_at], whose premise comes from [hdr_tfa]) packs it once, below. *)
@@ -164,7 +165,7 @@ Proof.
 intros ws W ms md ly S data pb cap Hlk HLc HS HR HAI HAR HTOP Hbl Hpb H42 Hcap Hnev Hminv Hbytes HFI Hfs Hfds Hcr.
 pose proof Hsp as (Ulo & Uhi & U16). pose proof (u64_range sp) as Usp. pose proof (top_ok_ceil _ _ HTOP) as HCT.
 (* [tail_after] now takes the [runs_at] fact in [tail_at]'s EXISTENTIAL form
-   (YD1w.v:67-68); [hdr_tfa] hands this proof the plain one, so pack it once here. *)
+   (YD1w.v:68-69); [hdr_tfa] hands this proof the plain one, so pack it once here. *)
 pose proof (ex_intro (fun rnd0 : EntryDraw => runs_at usp (mrestrict (w_H W) (ms_mem ms))
 (runs_main_tfa true sp (ed_top rnd0) [a0; p] envp (in_execfn inp))) rnd HR) as HRx.
 pose proof (YM05.ceil_le_top _ HCT) as CLE. unfold stack_max_size in CLE.

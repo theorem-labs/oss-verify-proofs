@@ -24,39 +24,39 @@ From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Rt Require Import FMupoison.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt Require Import StrncmpFmhB.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require YO0f.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B Require FMbz_str FMbz_bridge FMrt_lift FMbz_clean.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Common.PropExec.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Common.PropExec.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.ImageA.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.MState.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Exec.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Mem.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Frame.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Cells.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Step.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.Shadow.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.MState.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Exec.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Mem.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Frame.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Cells.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Step.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.A.Shadow.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.R_m2s.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_consts.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_qck.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_strncmpw.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Spec.StrFun.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Spec.StrFun.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
-Module BPE := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Common.PropExec.
+Module BPE := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Common.PropExec.
 Module BI := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.ImageA.
-Module BMS := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.MState.
-Module BE := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Exec.
-Module BM := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Mem.
-Module BF := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Frame.
-Module BC := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Cells.
-Module BS := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Step.
-Module BSh := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.Shadow.
+Module BMS := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.MState.
+Module BE := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Exec.
+Module BM := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Mem.
+Module BF := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Frame.
+Module BC := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Cells.
+Module BS := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Step.
+Module BSh := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.A.Shadow.
 Module BR := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.R_m2s.
 Module BK := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_consts.
 Module BQ := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_qck.
 Module BSC := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_strncmpw.
-Module BSF := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Spec.StrFun.
+Module BSF := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Spec.StrFun.
 
 (* ---- byte arithmetic ---- *)
 Lemma u8z : forall c, 0 <= c < 256 -> bv_unsigned (Z_to_bv 8 c) = c.

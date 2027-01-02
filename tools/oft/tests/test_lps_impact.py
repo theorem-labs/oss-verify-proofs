@@ -4,13 +4,25 @@ import contextlib
 import io
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from unittest import mock
 
-from oft import keys, lps_impact
+from oft import lps_impact, paths
+from oft.tests import helpers
+from oft.tests.test_records import add_proof
+
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = ("/tools/oft/phrasebook.yaml",)
+TEST_FOLDERS = (
+    "/tools/oft/schemas",
+    "/tools/oft/templates",
+    "fixtures/tree",
+)
+TEST_NAMED = ("/release.yaml",)
 
 HARNESSES = (
     "project\tharness\torigin\tbuilds\tstatements\topen\tproved\tfalse\n"
@@ -100,6 +112,94 @@ class Units(unittest.TestCase):
             self.assertEqual(len(lps_impact.units_of(d, "all")), 7)
             self.assertEqual(lps_impact.units_of(d, "proved"), ["b/h1"])
             self.assertEqual(lps_impact.proof_units(d), {"b/h1"})
+
+    def test_units_of_reads_a_harnesses_tsv_with_the_model_and_checker_columns(self):
+        """index/harnesses.tsv ends in the columns model and checker (OSSV-798, D1): units_of reads its first two
+        columns, and gives the same units."""
+        checker = "ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:" + "7" * 64
+        lines = HARNESSES.splitlines()
+        wider = "".join(line + ("\tmodel\tchecker" if i == 0 else "\t%s\t%s" % ("c0" * 20, checker)) + "\n"
+                        for i, line in enumerate(lines))
+        with tempfile.TemporaryDirectory() as d:
+            tree(d)
+            want = {scope: lps_impact.units_of(d, scope) for scope in ("all", "proved")}
+            write(os.path.join(d, "index", "harnesses.tsv"), wider)
+            self.assertEqual({scope: lps_impact.units_of(d, scope) for scope in ("all", "proved")}, want)
+            self.assertEqual(len(want["all"]), 7)
+            self.assertEqual(want["proved"], ["b/h1"])
+
+    def test_a_tree_without_its_index_files_reads_the_same_from_its_facts(self):
+        """This repository's main holds no index/ (tools/oft/paths.py SHARED); the public repository's main holds
+        it.  Without index/harnesses.tsv, lps-impact renders the three tables from the facts in memory, gets the
+        answers the rendered files give, and writes no file."""
+        def read(root, out):
+            every = lps_impact.units_of(root, "all")
+            rows = [dict(unit=u, parts="statements", result="pass", stage="none", first_error="") for u in every]
+            with open(lps_impact.write_impact(root, out, rows), encoding="utf-8") as f:
+                return every, lps_impact.units_of(root, "proved"), lps_impact.proof_units(root), f.read()
+        with helpers.tree(render=False) as t, tempfile.TemporaryDirectory() as out:
+            add_proof(t, "zlib/checksum_fuzzer/plain_halts")
+            self.assertEqual(t.generate(), 0, t.last_output)
+            rendered = read(t.root, out)
+            self.assertEqual(rendered[1], ["zlib/checksum_fuzzer"])
+            shutil.rmtree(t.path("index"))
+            self.assertEqual(read(t.root, out), rendered)
+            self.assertFalse(os.path.exists(t.path("index")))
+
+    def test_a_render_left_in_a_checkout_whose_head_tracks_no_index_is_not_read(self):
+        """In this repository's checkouts index/ is an ignored render, which git leaves as it is when HEAD moves: a
+        render made before a proof was committed gives that unit no proof.  HEAD's tree tracks no index/harnesses.tsv,
+        so lps-impact renders the three tables from the facts in memory, as _render_index does, and reads none of the
+        files of that render."""
+        sid, unit = "zlib/checksum_fuzzer/plain_halts", "zlib/checksum_fuzzer"
+        with helpers.tree(render=False) as t, tempfile.TemporaryDirectory() as out:
+            helpers.git_repo(t.root)
+            self.assertEqual(t.generate(), 0, t.last_output)
+            # git ignores the render, as this repository's .gitignore ignores the shared generated files
+            os.makedirs(t.path(".git", "info"), exist_ok=True)
+            with open(t.path(".git", "info", "exclude"), "a", encoding="utf-8") as f:
+                f.write("".join("/%s\n" % rel for rel in t.files() if paths.is_shared(rel)))
+            add_proof(t, sid)
+            helpers.git_commit(t.root, "a proof")
+            self.assertEqual(helpers.git(t.root, "ls-tree", "HEAD", "--", "index/harnesses.tsv"), "")
+            self.assertNotIn("zlib\tchecksum_fuzzer\t", t.read("index/proofs.tsv"))   # the render is stale
+            fresh = lps_impact._render_index(t.root)
+            every = sorted("%s/%s" % (r[0], r[1]) for r in fresh["harnesses.tsv"][1])
+            proved = {"%s/%s" % (r[0], r[1]) for r in fresh["proofs.tsv"][1]}
+            self.assertIn(unit, proved)
+            self.assertEqual(lps_impact.proof_units(t.root), proved)
+            self.assertEqual(lps_impact.units_of(t.root, "proved"), [u for u in every if u in proved])
+            rows = [dict(unit=u, parts="statements", result="pass", stage="none", first_error="") for u in every]
+            with open(lps_impact.write_impact(t.root, out, rows), encoding="utf-8") as f:
+                got = next(line.split("\t") for line in f if line.startswith(sid + "\t"))
+            header, stmts = fresh["statements.tsv"]
+            at = lps_impact._columns(header, "the fresh render", lps_impact.STATEMENT_COLUMNS)
+            want = next(s for s in stmts if s[at["id"]] == sid)
+            self.assertEqual((got[3], got[5]), (want[at["status"]], want[at["proof"]]))
+
+    def test_a_render_left_in_a_checkout_git_cannot_answer_for_is_not_read(self):
+        """A tree with a .git at its top is a checkout even where git cannot answer for it (here GIT_DIR names no
+        repository, as when git refuses the tree under safe.directory or GIT_DIR points elsewhere): its index/ may be
+        a stale render, so lps-impact renders the three tables from the facts and reads none of its files."""
+        sid, unit = "zlib/checksum_fuzzer/plain_halts", "zlib/checksum_fuzzer"
+        with helpers.tree(render=False) as t:
+            helpers.git_repo(t.root)
+            self.assertEqual(t.generate(), 0, t.last_output)
+            add_proof(t, sid)
+            self.assertNotIn("zlib\tchecksum_fuzzer\t", t.read("index/proofs.tsv"))   # the render is stale
+            nowhere = os.path.join(os.path.dirname(t.root), "no-repository")
+            with mock.patch.dict(os.environ, {"GIT_DIR": nowhere}):
+                top = subprocess.run(["git", "-C", t.root, "rev-parse", "--show-toplevel"], capture_output=True)
+                self.assertNotEqual(top.returncode, 0)
+                self.assertFalse(lps_impact._reads_files(t.root))
+                self.assertIn(unit, lps_impact.proof_units(t.root))
+
+    def test_a_tree_without_its_index_files_whose_facts_have_an_error_is_refused(self):
+        """As `oft generate` refuses it: no table is rendered from facts with an error."""
+        with helpers.tree(render=False) as t:
+            os.remove(t.path("release.yaml"))
+            with self.assertRaisesRegex(lps_impact.ImpactError, "error: release.yaml: missing"):
+                lps_impact.units_of(t.root, "all")
 
 
 class Outcomes(unittest.TestCase):
@@ -208,9 +308,9 @@ class Rows(unittest.TestCase):
                 lps_impact.run(root, out, "abc", "img", control=control, scope="all", jobs=1,
                                work_root=os.path.join(d, "w"), line="def", printer=lambda *a: None)
             with open(os.path.join(out, "units.tsv"), encoding="utf-8") as f:
-                units = [l.rstrip("\n").split("\t") for l in f]
+                units = [line.rstrip("\n").split("\t") for line in f]
             with open(os.path.join(out, "impact.tsv"), encoding="utf-8") as f:
-                impact = [l.rstrip("\n").split("\t") for l in f]
+                impact = [line.rstrip("\n").split("\t") for line in f]
             return units, impact, seen
 
     def unit_row(self, units, unit):
@@ -333,7 +433,7 @@ class Rows(unittest.TestCase):
                 lps_impact.run(root, out, "abc", "img", jobs=1, work_root=os.path.join(d, "w"),
                                printer=lambda *a: None)
             with open(os.path.join(out, "units.tsv"), encoding="utf-8") as f:
-                units = [l.rstrip("\n").split("\t") for l in f]
+                units = [line.rstrip("\n").split("\t") for line in f]
         at = {name: i for i, name in enumerate(units[1])}
         for row in units[2:]:
             self.assertEqual(row[at["result"]], "infra")
@@ -406,7 +506,7 @@ class Rows(unittest.TestCase):
                 lps_impact.run(root, out, "abc", "img", jobs=2, work_root=os.path.join(d, "w"),
                                printer=lambda *a: None)
             with open(os.path.join(out, "units.tsv"), encoding="utf-8") as f:
-                units = [l.rstrip("\n").split("\t") for l in f]
+                units = [line.rstrip("\n").split("\t") for line in f]
         at = {name: i for i, name in enumerate(units[1])}
         for row in units[2:]:
             self.assertEqual(row[at["result"]], "infra")
@@ -671,7 +771,7 @@ class StandInDocker(unittest.TestCase):
             got = {"harvested": [p for p in logs if os.path.isfile(os.path.join(out, "logs", p))],
                    "units.tsv": self.marked(os.path.join(out, "units.tsv")),
                    "impact.tsv": self.marked(os.path.join(out, "impact.tsv")),
-                   "refused": [l for l in done.stderr.splitlines() if l.startswith("lps-impact: ")]}
+                   "refused": [line for line in done.stderr.splitlines() if line.startswith("lps-impact: ")]}
         self.assertEqual(got, {
             # the logs the forged paths resolve to inside the run were there to be read
             "harvested": list(logs),
@@ -723,6 +823,7 @@ class Flags(unittest.TestCase):
         from oft import __main__ as entry
         got = {}
         with tempfile.TemporaryDirectory() as d:
+            subprocess.run(["git", "init", "-q", d], check=True, capture_output=True)
             with mock.patch.object(lps_impact, "run", lambda *a, **kw: got.update(kw) or 0):
                 rc = entry.main(["--root", d, "lps-impact", "--commit", "c", "--checker-image", "i",
                                  "--shard", "2/3", "--jobs", "3", "--out", os.path.join(d, "out")])
@@ -732,10 +833,30 @@ class Flags(unittest.TestCase):
         self.assertEqual(got["jobs"], 3)
 
 
-class Checker(unittest.TestCase):
-    def test_does_not_touch_the_checker_key(self):
-        self.assertTrue(keys.not_the_checker("tools/oft/lps_impact.py"))
+    def test_the_git_only_commands_refuse_only_in_a_jj_only_workspace(self):
+        from oft import __main__ as entry
 
+        for markers in ((), (".jj",), (".git", ".jj")):
+            with tempfile.TemporaryDirectory() as root:
+                for marker in markers:
+                    os.mkdir(os.path.join(root, marker))
+                for command, args in (
+                    ("release-tree", []),
+                    ("lps-impact", ["--commit", "c", "--checker-image", "i", "--out", os.path.join(root, "out")]),
+                ):
+                    with self.subTest(markers=markers, command=command), \
+                            contextlib.redirect_stderr(io.StringIO()) as error, \
+                            mock.patch("oft.release_tree.run", return_value=0) as release, \
+                            mock.patch("oft.lps_impact.run", return_value=0) as impact:
+                        refused = markers == (".jj",)
+                        self.assertEqual(entry.main(["--root", root, command, *args]), int(refused))
+                        self.assertEqual(release.call_count, int(command == "release-tree" and not refused))
+                        self.assertEqual(impact.call_count, int(command == "lps-impact" and not refused))
+                        self.assertEqual(error.getvalue(), "oft %s: run this in a git checkout\n" % command
+                                         if refused else "")
+
+
+class Checker(unittest.TestCase):
     def test_runs_the_unit_as_check_units_runs_it(self):
         calls = []
         with mock.patch.object(lps_impact.subprocess, "run",

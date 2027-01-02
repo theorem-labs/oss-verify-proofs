@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumE.v, with its module paths and module names changed; 1015 of its 1127 lines of code are new or changed and 1803 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia get only the facts that they need. *)
 (* fuzz_preset, slice S8a EX-VALUE, image A' (#102 asan, 1be0f53d / unstripped twin bff8519b): PIECE 3 of the walk of
    ex_value (A 0x832a4), ev_string: 0x834cc-0x83550, 0x83cb0-0x83cb4 and the report arms 0x83e90-0x83ea0,
    0x83ebc-0x83ec8, 0x8400c-0x84014 (48 instructions), from P_KIND at EV_STR through `jal ex_string`, v->type and
@@ -92,6 +94,8 @@ Variable ARx : alayout -> astate -> list Z -> world SEGS -> (word -> option byte
 Variable SK : YI16.sink_head.
 Context {hl : Z}.  (* AR_laws_x's head length (YCbqG.v), implicit: inferred from LAWS *)
 Hypothesis LAWS : AR_laws_x SEGS B ARx hl.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* the real stack's shadow bytes read 0 (S8aDisp's ZSB_x text = the engine's alx_zshadow_byte, AR_laws_x field 13) *)
 Lemma ZSB_x : forall ly S Hp W mem md a, ARx ly S Hp W mem md -> ly_stk_lo ly <= a < ly_stk_hi ly ->
   aview SEGS (w_H W) mem (SHADOW_OFF + a / 8) = Some 0.
@@ -123,7 +127,7 @@ Hypothesis HSHD : forall ly S Hp W mem md p n, ARx ly S Hp W mem md -> In (p, n)
 (* STAND-IN: the ex_string walk (the kit's text tex_string_specX, PRH_FnEx.v; owner the unit owner's S8b lane), at every float
    state (ex_string reaches no float instruction; the unit owner ruled the forall fx1 form) *)
 Hypothesis STRX : forall fx1, tex_string_specX (fx := fx1) (PI := PIA) (L := A_prog_listing) (PA := PA) B ARx SK.
-(* STAND-IN, owner c-libc-stdio: the strcmp row at __wrap_strcmp (`jal wrapper_strcmp` at 0x83528), at every float
+(* STAND-IN, owner a Theorem Labs lane: the strcmp row at __wrap_strcmp (`jal wrapper_strcmp` at 0x83528), at every float
    state, in its xrom form YGcallMxmn.astrcmp_realizes_xrom: its read-only premise is arodata_okP over the call's view
    (supplied from ev_pre by S8aWord.ev_rod) and its post keeps memnorm. The text pieces 7 + 8 take (S8aItemsTop.v SCMP).
    Supplier on #102: ps_strcmp_xrom_A / ps_strcmp_xrom_xs_A (lib/A/PSstrRo.v blob 4de202368a14, on int102 and on this
@@ -945,11 +949,14 @@ assert (HA1 : forall z, 0 <= z < 2 ^ 64 -> ~ (ea_q a + 32 <= z < ea_q a + 36) ->
 psrr_branch_tok RUN BR HS SHOK D_Bspan.
 - (* v->type <> PJ_STRING (0x83530-0x83550): in->differs := 1 *)
   lazymatch type of Hc with branch_taken _ (sv_denot ?EE _) _ = _ =>
-    rewrite (ev_bne_lit EE 34%nat (PjTree.tag (ea_t a)) 4 ltac:(vn_ewn; exact E34) ltac:(lia) ltac:(lia)) in Hc end.
+    rewrite (ev_bne_lit EE 34%nat (PjTree.tag (ea_t a)) 4 ltac:(vn_ewn; exact E34) ltac:((clear - Htg32; lia))
+    ltac:((clear; lia))) in Hc end.
   apply negb_true_iff, Z.eqb_neq in Hc. rename Hc into Htn.
   paj_run_to_tok_x_inv RUNTOI HS HJ SHOK HMN D_Bspan (EV0 + EV_EXIT).
   all: try (eapply (vn_obl _ _ _ 19 _ (ea_q a) _ (ea_q a + 24) 16);
-            [vn_ewn; exact E24 | vn_ewn; exact E19 | lia | lia | lia | lia | exact (HQRA _ _ (proj1 HJ)) | lia | lia]).
+            [vn_ewn; exact E24 | vn_ewn; exact E19 | (clear - Hceil Hslo Hspq EK C1; lia) |
+            (clear - Hdtop Htop H47 Hq40; lia) | (clear; lia) | (clear; lia) | exact (HQRA _ _ (proj1 HJ)) |
+            (clear; lia) | (clear; lia)]).
   all: try (vn_awr U19).
   assert (HA2 : forall z, 0 <= z < 2 ^ 64 -> ~ (ea_q a + 32 <= z < ea_q a + 36) ->
             aview SEGS (w_H W) (ms_mem ms0) z = aview SEGS (w_H W) mem z).
@@ -979,7 +986,8 @@ psrr_branch_tok RUN BR HS SHOK D_Bspan.
     intros Heq. apply Htn. rewrite Heq. reflexivity.
 - (* v->type = PJ_STRING: the tree is JStr s', v->str a harness block of the ledger *)
   lazymatch type of Hc with branch_taken _ (sv_denot ?EE _) _ = _ =>
-    rewrite (ev_bne_lit EE 34%nat (PjTree.tag (ea_t a)) 4 ltac:(vn_ewn; exact E34) ltac:(lia) ltac:(lia)) in Hc end.
+    rewrite (ev_bne_lit EE 34%nat (PjTree.tag (ea_t a)) 4 ltac:(vn_ewn; exact E34) ltac:((clear - Htg32; lia))
+    ltac:((clear; lia))) in Hc end.
   apply negb_false_iff, Z.eqb_eq in Hc. rename Hc into Ht4.
   assert (Hts : exists s', ea_t a = PjTree.JStr s').
   { destruct (ea_t a) as [| | | t1 c1 | s1 | l1 | m1]; cbn [PjTree.tag] in Ht4; try discriminate Ht4.
@@ -1003,9 +1011,12 @@ psrr_branch_tok RUN BR HS SHOK D_Bspan.
   paj_run_tok_x_inv RUNI HS HJ SHOK HMN D_Bspan.
   all: try (first
     [ eapply (vn_obl _ _ _ 23 _ (ea_v a) _ (ea_v a) 56);
-        [vn_ewn; exact E24 | vn_ewn; exact E23 | lia | lia | lia | lia | exact HRv1 | lia | lia]
+        [vn_ewn; exact E24 | vn_ewn; exact E23 | (clear - Hvlo; lia) | (clear - Hvhi; lia) | (clear; lia) | (clear; lia)
+        | exact HRv1 | (clear; lia) | (clear; lia)]
     | eapply (vn_obl _ _ _ 19 _ (ea_q a) _ (ea_q a + 24) 16);
-        [vn_ewn; exact E24 | vn_ewn; exact E19 | lia | lia | lia | lia | exact (HQRA _ _ (proj1 HJ)) | lia | lia] ]).
+        [vn_ewn; exact E24 | vn_ewn; exact E19 | (clear - Hceil Hslo Hspq EK C1; lia) |
+        (clear - Hdtop Htop H47 Hq40; lia) | (clear; lia) | (clear; lia) | exact (HQRA _ _ (proj1 HJ)) | (clear; lia) |
+        (clear; lia)] ]).
   all: try (vn_awr U19).
   assert (HA2 : forall z, 0 <= z < 2 ^ 64 -> ~ (ea_q a + 32 <= z < ea_q a + 36) ->
             aview SEGS (w_H W) (ms_mem ms0) z = aview SEGS (w_H W) mem z).
@@ -1014,7 +1025,8 @@ psrr_branch_tok RUN BR HS SHOK D_Bspan.
   vn_cell HS (SOff 33 0) HCQ.
   cbn [base_val YP09.r_base] in HCQ. vn_ewn_in HCQ. rewrite U19 in HCQ.
   lazymatch type of HCQ with context [sv_denot ?EE (SOff 33 0)] =>
-    rewrite (ev_denot_off EE 33 (ea_dl a) 0 ltac:(vn_ewn; exact E33) ltac:(lia) ltac:(lia)) in HCQ end.
+    rewrite (ev_denot_off EE 33 (ea_dl a) 0 ltac:(vn_ewn; exact E33) ltac:((clear - Hdl; lia))
+    ltac:((clear - Hdl; lia))) in HCQ end.
   rewrite Z.add_0_r, unsigned_lit_small in HCQ by lia.
   (* the state at the call is the activation's outside in->differs: its read-only view (ev_rod) *)
   assert (HRAW : forall x : word, ~ ev_wr a (bv_unsigned x) -> mrestrict (w_H W) (ms_mem ms0) x = mrestrict (w_H W) mem x).
@@ -1110,7 +1122,7 @@ psrr_branch_tok RUN BR HS SHOK D_Bspan.
       apply (apresent_writable SEGS). apply Hpres2J. lia.
     - intros z Hz. cbn [YP09.r_base YP09.r_lo YP09.r_hi base_val] in Hz. vn_ewn_in Hz. rewrite U23 in Hz.
       destruct (Hfoot z ltac:(left; lia)) as (_ & _ & Hns & _). change (spZ (ea_regs a)) with (sp0a a) in Hns.
-      apply mbyte_of_aview. apply Hfr2; [lia | unfold ESTACK; lia].
+      apply mbyte_of_aview. apply Hfr2; [(clear - Hvlo Hvhi Hz; lia) | unfold ESTACK; (clear - EK HS1 Hns; lia)].
     - intros z Hz. cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hz. exfalso. lia. }
   specialize (HSX HRKX). clear HRKX. rewrite <- restrict_mkst_fx in HSX.
   lazymatch type of HSX with st_ok_pi _ _ ?E1 _ _ =>
@@ -1127,7 +1139,8 @@ psrr_branch_tok RUN BR HS SHOK D_Bspan.
     vn_cell HS (SOff 33 0) HCH.
     cbn [base_val YP09.r_base] in HCH. vn_ewn_in HCH. rewrite U19 in HCH.
     lazymatch type of HCH with context [sv_denot ?EE (SOff 33 0)] =>
-      rewrite (ev_denot_off EE 33 (ea_dl a) 0 ltac:(vn_ewn; exact E33) ltac:(lia) ltac:(lia)) in HCH end.
+      rewrite (ev_denot_off EE 33 (ea_dl a) 0 ltac:(vn_ewn; exact E33) ltac:((clear - Hdl; lia))
+      ltac:((clear - Hdl; lia))) in HCH end.
     rewrite Z.add_0_r, unsigned_lit_small in HCH by lia.
     assert (HAF : forall z, 0 <= z < 2 ^ 64 -> ~ (S1a a - 8192 <= z < S1a a) -> ~ (ea_q a + 32 <= z < ea_q a + 36) ->
               aview SEGS (w_H W) (ms_mem ms1) z = aview SEGS (w_H W) mem z).
@@ -1155,7 +1168,9 @@ psrr_branch_tok RUN BR HS SHOK D_Bspan.
     assert (Hne : s' <> s) by (intro Heq; apply Hrv0; apply Hcmp'; exact Heq).
     paj_run_to_tok_x_inv RUNTOI HS HJ SHOK HMN D_Bspan (EV0 + EV_EXIT).
     all: try (eapply (vn_obl _ _ _ 19 _ (ea_q a) _ (ea_q a + 24) 16);
-              [vn_ewn; exact E24 | vn_ewn; exact E19 | lia | lia | lia | lia | exact (HQRA _ _ (proj1 HJ)) | lia | lia]).
+              [vn_ewn; exact E24 | vn_ewn; exact E19 | (clear - Hceil Hslo Hspq EK C1; lia) |
+              (clear - Hdtop Htop H47 Hq40; lia) | (clear; lia) | (clear; lia) | exact (HQRA _ _ (proj1 HJ)) |
+              (clear; lia) | (clear; lia)]).
     all: try (vn_awr U19).
     vn_cell HS (SLit 1) HCH.
     cbn [base_val YP09.r_base] in HCH. vn_ewn_in HCH. rewrite U19 in HCH. rewrite vn_lit in HCH by lia.

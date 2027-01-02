@@ -4,12 +4,13 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DGfz.v (a working branch, c5 + memnorm; file sha256 f72607ef7c18) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 22 image addresses moved by code-verified function pairs (21 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py), and 2 pcs named in comments; 1 hand maps (agreloc-resolve-R.tsv, each with its evidence: pinned image bytes, YImgTop, the unit AF twin); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/DGfz.v, with its module paths, module names, addresses and numbers changed; 275 of its 813 lines of code are new or changed and 193 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* lib/B: the Deallocate drain arm at image B under the re-hide (WalkSigDrh.wsr_drn, the drain field CfF2a's record
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* lib/B: the Deallocate drain arm at image B under the re-hide (WalkSigDrh.wsr_drn, the drain field a Theorem Labs lane's record
    states PRIMED), at round 3 part 3; lib/A's MemnormDdrnRh.v at image B's addresses and module names: Quarantine::Drain recycles the popped chunks (DoRecycle, Recycle's secondary arm), and a secondary
    Recycle re-hides the dead map's shadow interior, so the arm runs at YG0dH.amreal' over YGcfRehidePost.RZ_cf and ends in
    the primed leaf YGcfMallocComposeERhBase.dealloc_leaf_raw_em_rh.  The interface is DIfaceRh.DIface_rh (DIface at the
    re-hide twins of its drain and Recycle fields; the walk reads neither) and the drain is the seam
-   DIfaceRh.de_drain_m_rh_t (the field form of CfF2b's closed drain YGcfInstDrainTopRh.ds_drain_rh_cf), NOT the released
+   DIfaceRh.de_drain_m_rh_t (the field form of a Theorem Labs lane's closed drain YGcfInstDrainTopRh.ds_drain_rh_cf), NOT the released
    MnDrain.de_drain_m_t, which a real recycle breaks.
    - [to_enq_rh]: DGg1.to_enq at amreal' (Deallocate's entry to Put's call of QuarantineCache::Enqueue; its
      segments re-hide nothing and lift by YA0nH.SRr_SRr').
@@ -38,8 +39,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YFfj.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YFew DGgm DGfw DGgd DGgf YFeu.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG0k.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB13.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AllocG DeallocG AGif0n DMspec DGif0.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AGif2reply ImgBaseDG DGif0reply DIfaceR.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.AllocG B.DeallocG B.AGif0n A.DMspec B.DGif0.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.AGif2reply A.ImgBaseDG B.DGif0reply B.DIfaceR.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require DGg1.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require ErrnoG DGleafE ErrnoApart.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05.

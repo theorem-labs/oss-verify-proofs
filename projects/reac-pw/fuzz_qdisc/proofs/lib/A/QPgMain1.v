@@ -5,7 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: made for reac-pw/fuzz_qdisc image A (fuzz_qdisc.asan, sha256
    980e2b8458528060633e6c98fff20d2f46b97738c06eae4307d09f59c82c890e) from
    proofs/libreac/fuzz_knock/lib/A/APgMain3.v (its in_byte, fin_conj and lemma rt_S3, lines 56-60, 85-92 and
-   128-236), with its module paths changed (h-small-a3), knock's frame
+   128-236), with its module paths changed (a Theorem Labs lane), knock's frame
    arguments (fpos, F, EFA3, HpF) dropped because qdisc's harness owns no fake frame (lib/A/QPgRt.v, change
    Q1), a fourth path added (qdisc's loop head also takes rem = 0) and the selector's mod-6 arithmetic added
    (denot_qd_lead, U_qd_q, U_qd_sel). rule 24 (reuse): no function is proved here; this is SEGMENT S1, the

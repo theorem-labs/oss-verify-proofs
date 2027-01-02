@@ -36,6 +36,9 @@
    slot 106, the byte q + k a one-byte region on slot 530, the call through aj_strlen_atS with the call site
    pin_strlen_site_main), pm_S2 is their composition. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -52,8 +55,8 @@ From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Prog Require Import pin_spec.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import AWalkFw0 YCef YF0l YCej YCeh YCem YCep.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import AWalkFw1 AWalkFw2 YCfm.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A Require Import PPgBase PPgCSpec PPgWrap.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import PPgMainCall PPgMainRt PPgMainSt.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt Require Import StrlenDef WrapRo.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.PPgMainCall AU.PPgMainRt AU.PPgMainSt.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.Rt.StrlenDef A.Rt.WrapRo.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A.Prog Require Import PinBlkTail.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
@@ -230,6 +233,8 @@ split; [apply (range_addressable_of_block tfibsegs B LAWS ly3 S3 W3 mem3 md3 p n
 intros Hk; apply (shadow_hull_vis_of_block tfibsegs B LAWS ly3 S3 W3 mem3 md3 p n); [exact HAR3 | exact Hp3 | lia | rewrite Hrqn; lia | exact Hk].
 Qed.
 (* Q -> M: 0x80848 .. 0x80860, the k = 0 branch and the checked_memcpy branch *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma pm_S2q : rt_from B MT FP POST ss_M (INV_M B MT) -> rt_from B MT FP POST ss_Q (INV_Q B MT).
 Proof.
 intros RM. rt_prelude.

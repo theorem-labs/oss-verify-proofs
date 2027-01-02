@@ -7,6 +7,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/R7tail.v; 1150 of its 1202 lines of code are new or changed and 1180 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/ACtlG/R7.v, with its module names changed; 269 of its 325 lines of code are new or changed and 1146 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/P2.v -- GLUE for stage seg_P2 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput (lib/A/ACtl.v:715):
      glue_seg_P2 : forall POST, CF POST C_A81b14 -> CF POST C_A81b10
    with ACtl.v's own CF notation (SK := A.AE2k.tfib_sink_head, FP := []), i.e. exactly ACtl.v's Section hypothesis
@@ -73,7 +74,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Reusable.YK04 Reusable.YK04R
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.AB1v A.AE2k A.ACfn A.Img0 A.AsanRT A.AsanRTFacts.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ACtlK A.ACtlCut A.ACtlCutP.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgBridge.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.MemNorm A.MemNormTr A.Prog.ImgBounds.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.MemNorm A.MemNormTr B.Prog.ImgBounds.
 (* route (C): the narrowed runtime predicate and its leaf *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ShadowRwOn A.ACtlRtC.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.Seg.P1 A.Prog.Seg.P2F_on.
@@ -131,7 +132,7 @@ Qed.
 (* p2_ro_at_write: a write outside the image's read-only addresses keeps ro_agree_at. *)
 Lemma p2_ro_at_write : forall (m : word -> option byte) (a : Z) (bs : list byte),
   A.ACtlK.ro_agree_at m -> 0 <= a -> a + Z.of_nat (length bs) <= 2 ^ 64 ->
-  A.Prog.ImgBounds.IMG_HI <= a ->
+  B.Prog.ImgBounds.IMG_HI <= a ->
   A.ACtlK.ro_agree_at (write_to_mem m (Lib.Mem.wa a) bs).
 Proof.
   intros m a bs H Ha Hl Himg x Hx.
@@ -191,7 +192,7 @@ Proof.
     unfold Reusable.YG0f.frame_addr. rewrite EF. reflexivity. }
   assert (HFB6 : Reusable.YG00.fs_frame_bytes 6 = 4096) by reflexivity.
   rewrite <- Efr, HFB6 in Hfceil, Hfapp. rewrite <- Efr in Hfimg, Hf4096.
-  unfold A.Prog.ImgBounds.IMG_HI in Hfimg.
+  unfold B.Prog.ImgBounds.IMG_HI in Hfimg.
   unfold Reusable.YG0f.in_app, Reusable.YG0f.kLowShadowBeg, Reusable.YG0f.kHighMemBeg,
     Reusable.YG0f.ASAN_CEIL in Hfapp.
   pose proof HFRAC as (Af & spf & F2 & F16 & FspZ & _ & _ & F9 & _ & F19 & _ & Ffr32 & FA32 & FAc & FspA & FfrA &
@@ -240,7 +241,7 @@ Proof.
     intros a Ha. unfold A.Prog.Seg.P2F_on.RFon.seg_P2_run_shadow_R in Ha.
     assert (Ea : a = Sh + 332) by (rewrite Ha; reflexivity).
     rewrite Ea. apply HFsh. lia. }
-  pose proof (A.Prog.Seg.P2F_on.seg_P2_run_F_on (fx := A.Reusable.YK11.mkFP CK11.fp_regs CK11.fp_csr)
+  pose proof (A.Prog.Seg.P2F_on.seg_P2_run_F_on (fx := B.Reusable.YK11.mkFP CK11.fp_regs CK11.fp_csr)
     regs3 mem3 fr RNG ltac:(unfold ACtlCut.rgv in F19; exact F19)
     ltac:(exact (HSH 332 ltac:(lia))) HSW332 ltac:(exact RSH)) as HRUN.
   pose proof (A.ProgBridge.fevt_of_evtF _ _ _ HRUN) as HFS.
@@ -429,7 +430,7 @@ Proof.
     split; [exact Himg'|].
     rewrite Em'.
     exact (p2_ro_at_write mem3 (Sh + 332) bs HRO ltac:(lia) ltac:(lia)
-             ltac:(unfold A.Prog.ImgBounds.IMG_HI; lia)).
+             ltac:(unfold B.Prog.ImgBounds.IMG_HI; lia)).
 Qed.
 
 End GlueP2.

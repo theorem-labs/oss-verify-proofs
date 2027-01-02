@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from A/AB1h.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Generator: tools/startup/gen_geom.py sha256 62d913384d64f806abd4c64988fe0dd3acec6cc5f7b3a7be6c55ff04693a6d93; image sha256 bff8519bbe3ea0e4d8edf35fa48015b5846960886633a77a5e9f86cb565bd590; donor A/AB1h.v blob 1f0e0dadf07e1f8f983686cdc46f0df67c4a7bf5. *)
 (* Theorem Labs, 2026-11: cut to the declarations the usage path at 16 GiB uses. *)
+(* Modified by Theorem Labs, 2026-12: tfib_hex3 is the lemma of AB13.v, not a second scan of the same bytes. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -16,6 +17,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK0c
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.BudgetWit.AW Require Import YA0c_w.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.BudgetWit.AW Require Import YA0e_w YA0f_w YA02_w.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require Import AB12.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require AB13.
 Unset Lia Cache. Unset Nia Cache.
 Import ListNotations.
 Import AX2. Import APC. Import APG.
@@ -72,7 +74,7 @@ Proof. vm_compute. reflexivity. Qed.
 Lemma tfib_hex2 : scanN Asan_seg_bytes_002 64 0 8192 = true.
 Proof. vm_compute. reflexivity. Qed.
 Lemma tfib_hex3 : scanN Asan_seg_bytes_003 64 0 5623808 = true.
-Proof. native_compute. reflexivity. Qed.
+Proof. exact AB13.tfib_hex3. Qed.
 Lemma tfib_len2 : Z.to_N (Uint63.to_Z (PrimString.length Asan_seg_bytes_002) / 2) = 8192%N.
 Proof. vm_compute. reflexivity. Qed.
 Lemma tfib_len3 : Z.to_N (Uint63.to_Z (PrimString.length Asan_seg_bytes_003) / 2) = 5623808%N.

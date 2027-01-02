@@ -4,7 +4,7 @@
    lib/A/FSRealloc_rmodel.v, Required and exported here) and the copy contract [amemcpy_realizes] for musl memcpy.
 
    Rule 24 (released-proof lookup): a Theorem Labs lane (internal path; ossv proof
-   index v5, 2026-10-28T21:58:24Z, ossv/recipes) answered CONFIRM for the realloc chain: no released
+   index v5, 2026-10-28T21:58:24Z, a working branch) answered CONFIRM for the realloc chain: no released
    ASan-image proof of any fuzz_state function.  The donor is cgif_rgb's released lib/YF78.v:553 (with YF6s-YF6u,
    YF67, YF63, YF68, YF6o, YF6p); the owner ruling (a Theorem Labs lane, 2026-10-28 23:20-23:23Z) is that fuzz_state
    walks a Theorem Labs lane's shared thin segments directly on its own images, one text.  This file is that text's instance.
@@ -101,7 +101,7 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 (* SINK GUARD (a Theorem Labs lane 02:29Z): a SUCCESS here (the build errors naming this line) means a WRONG sink instance resolved. *)
-Fail Definition probe_SK : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI16.sink_head := _.
+Fail Definition probe_SK : OSSVerify.Common.Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI14.sink_syms := _.
 
 Module FSP := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.FSupoison.
@@ -355,7 +355,7 @@ split.
       rewrite (M2in (Z_to_bv 64 (d + i))); rewrite unsigned_lit_small by lia; [|lia].
       replace (Z.to_nat (d + i - d)) with (Z.to_nat i) by lia. reflexivity. }
   replace (x + i) with (x + Z.of_nat (Z.to_nat i)) by lia. rewrite (BS (Z.to_nat i) ltac:(lia)). reflexivity. }
-(* the frame on the raw memory (c5's amemcpy_realizes, ReallocG.v:251): M2out *)
+(* the frame on the raw memory (c5's amemcpy_realizes, ReallocG.v:255): M2out *)
 split; [exact M2out|].
 intros a (Hh & b & Hb). split; [exact Hh|].
 destruct (Z_lt_le_dec (bv_unsigned (Z_to_bv 64 a)) d) as [L1|L1];

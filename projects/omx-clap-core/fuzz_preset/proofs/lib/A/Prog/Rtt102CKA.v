@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/ExvB_Loop_kitQ.v, with its module paths and module names changed; 1902 of its 1944 lines of code are new or changed and 154 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 4 comments. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* fuzz_preset, program walk of round_trip_text on the #102 pins, image A' (asan, sha256 1be0f53d96cb9d6c, unstripped
    twin bff8519bbe3ea0e4, entry A' 0x8496c): STRETCH CK of the cut layer lib/A/Prog/Rtt102Cut.v (lane WalkRtt102.RttX
    for the text owner): RTT_SEG_CK = rtt_seg RT_X rtt_at_x -> rtt_seg RT_CK rtt_at_ck.
@@ -423,7 +425,7 @@ Qed.
 End tr.
 
 (* ======================================================================================================== *)
-(* ---- 2. concrete steps of register-only code (Rtt102FR1KitA.v :57-164, = H5RttS4.v's s4_ steps), and the
+(* ---- 2. concrete steps of register-only code (Rtt102FR1KitA.v :58-165, = H5RttS4.v's s4_ steps), and the
    two forms that file lacks: `bnez` not taken and the unlinked `j` ---- *)
 Section stp. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Context {L : ptable asym} {PL : PAListing L} {PI : PAImg L}.
@@ -580,7 +582,7 @@ eapply (YSRrG.SRrG_step SEGS (YA0nH.wle' SEGS YGcfRehidePost.RZ_cf) pa_wx W); [r
 Qed.
 End stp.
 
-(* ---- pure helpers (Rtt102FR1KitA.v :168-204) ---- *)
+(* ---- pure helpers (Rtt102FR1KitA.v :169-205) ---- *)
 Lemma ck_rdword_of_val_mem : forall segs H mem a v,
   val_mem segs (mrestrict H mem) a 8 v -> 0 <= v < 2 ^ 64 -> rdword (aview segs H mem) a = Some v.
 Proof.
@@ -622,7 +624,7 @@ Proof.
 intros segs H mem a [Hh [b Hb]]. unfold aview, mbyte, mrestrict. rewrite Hh, Hb. discriminate.
 Qed.
 
-(* ---- the class-24 bound from the run position: the driver interface owner's PresetCfnA.v:457-485 (iface_hruns_big, counts_of_room_pos,
+(* ---- the class-24 bound from the run position: the driver interface owner's PresetCfnA.v:458-486 (iface_hruns_big, counts_of_room_pos,
    counts_of_room_pos_rl), restated over the same two lemmas it cites: PresetCfnA.v Requires the plain image's
    lib/ZImage.v, which does not build on the #102 pins (pins102 build: "Unable to unify zpc0 with
    Z.of_N Plain.M.init_pc"); PresetLiveSec and CfRoomLivePreset do not need it ---- *)
@@ -723,12 +725,12 @@ Variables (CTX0 : list (list Z)).
 (* the allocator laws at the cf instance's head (engine fold, YCbqG.v AR_laws_x; S10TxString.v:163) *)
 Hypothesis LAWS : AR_laws_x SEGS B ARx cf_head.
 (* The kit's ONE spelling of the head width (PRH_Base.v:187-195; owner the preset instantiation, the cf instance owner's
-   preset_head_wide, lib/A/CfParamsPreset.v:95) *)
+   preset_head_wide, lib/A/CfParamsPreset.v:204) *)
 Hypothesis HW : prh_head_wide.
 
 Section r. Context {fx : YK11.FPState}.
 (* ---- 3. a call of a program text from a concrete state (Rtt102FR1Kit.v fr_call_at, =
-   YCbqGcall.v:108 aj_call_x_sp without its symbolic-state premise), at RZW: the callee concludes SRr' with its
+   YCbqGcall.v:191 aj_call_x_sp without its symbolic-state premise), at RZW: the callee concludes SRr' with its
    journal at RZW (apost_base_xR) ---- *)
 Lemma ck_call_at : forall W regs memc STK0 sp0 FP ly S Hp W0 mem md own lyc Sc Hpc mdc k STK1 FP1 (o : Z) raw ch1 pc
   (Q : alayout -> astate -> list Z -> world SEGS -> bvmap 5 word -> (word -> option byte) -> Model -> Prop),
@@ -2089,7 +2091,7 @@ eapply (YSRrG.SRr'_bind SEGS YGcfRehidePost.RZ_cf).
         cidd posd HAR HLED Hfds ltac:(rewrite Fa; lia) ltac:(rewrite Fa; lia)
         ltac:(intros bk Hbk; exact (HincL _ (HDL _ Hbk))) (ri_doc D) ltac:(left; lia)) as Hz.
       lia. }
-    (* same's text is a PLAIN SRr (fpostm, its journal at wle): lifted into the R premise (the internal file WLE-CONTRACT.md recipe R5,
+    (* same's text is a PLAIN SRr (fpostm, its journal at wle): lifted into the R premise (the internal working note, not in this delivery recipe R5,
        YA0nH.SRr_SRr' and YCbqG.apost_base_x_R_lift at YA0nH.wle_wle') *)
     pose proof (TSAME fxc ly S Hp W regsT mem mdT ch1 (ri_doc D) back (ri_t D) (ri_t D) (ri_D D) Db Lamr peakr cntr
       SIZE_MAXZ (ri_ran D) (ri_most D) 0 HFP HSU T10 T11 HDT HBT ltac:(unfold DOC_D, PjGrammar.MAXD in *; lia) HF1 HF2

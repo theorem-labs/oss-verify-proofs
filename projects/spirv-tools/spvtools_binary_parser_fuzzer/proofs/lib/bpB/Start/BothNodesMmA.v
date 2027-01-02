@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the mmap decline premise place_declined_b). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 From OSSVerify.Proofs.spirv_tools.spvtools_binary_parser_fuzzer.lib Require BvWfKernel.
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -136,7 +137,7 @@ Let shadow_facts_new_ok := BothNodesMmLib.shadow_facts_new_ok SEGS A LIMIT SINV 
 (* #38: [slice_args]'s reserved half is now [reserved_free_inside] over [co_mres]
    (BothNodesMmLib.v:2935) rather than [reserved_free_above], so its proof no longer
    mentions RES_hull and Coq discharges one section variable fewer.  Read off the
-   proof body, and confirmed by an earlier farm round, whose error at this
+   proof body, and confirmed by an earlier build-cluster round, whose error at this
    line gives RES_hull against RES_cover's expected type. *)
 Let slice_args := BothNodesMmLib.slice_args SEGS A LIMIT SINV argH FS0 RES_len RES_cover HULL_ok.
 Let slice_hyps := BothNodesMmLib.slice_hyps SEGS A LIMIT SINV argH FS0.
@@ -508,7 +509,7 @@ Proof.
   eapply (srz_mprotect1 SEGS R (Z_to_bv 64 (pc cs)) FULL (seg_rom SEGS) model w addr len TB Hf He Hhalt R17 R10 Hal R11 ltac:(lia)).
   - unfold two_pow_64. fold nZ. unfold CEILMAX in HaC. lia.
   - exact R12.
-  - (* see bpA/Start/AsanNodesMmA.v:492-503; co_vdso is
+  - (* see bpA/Start/AsanNodesMmA.v:513-528; co_vdso is
        bpB/Start/BothPlanSound.v:343-345 and the two steps are
        bpB/Start/BothRefNodes.v:306-309 and :297-299 *)
     apply region_free_intro. intros b' s' Hin.

@@ -1,4 +1,7 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs: reac-repacer/fuzz_wire's check_forward in image A, in the caller-journal form of reac-repacer/fuzz_uci's lib/A/Prog/check_value_cg.v and check_clamp_cg.v (themselves in the form of proofs/libreac/fuzz_decode/lib/A/Prog/check_round_trip_cg.v at recipes; cgif_file_fuzzer lib/A/ACey.v trfc_specX, lib/YC20.v tlzw_spec): the A core's names (lib/A/AB1v.v, lib/A/AE2k.v, lib/Reusable/YCbq.v / YC5d.v), the listing modules lib/A/Prog's, the heap buffer premise of check_value_cg.v, the post of check_clamp_cg.v (no allocator event, no meter charge), and its leaf callee rp_fwd_class taken as check_clamp_cg.v takes its leaf, by lib/A/Prog/WireCg.v wire_leaf_at (rp_fwd_class writes no caller byte); every address in the comments measured on fuzz_wire.asan. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* check_forward_cg: the ASan walk contract of check_forward (fuzz_wire.asan 0x7fff0 = wire_sigma WS_check_forward), as
    STATEMENTS only (no proof).
 
@@ -34,7 +37,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog Require Import WirePSyms
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog Require rp_fwd_class_cg.
 Import ListNotations.
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module LFC := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog.rp_fwd_class_cg.
 #[global] Remove Hints OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YI5c.src0_sink

@@ -5,6 +5,12 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import Img0.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Spec Require Import PjGrammar.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import memset_c PjIn PjStruct ReaderRes ReaderKB.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Open Scope Z_scope.
 
 Definition pp_pro_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word) (fc : bv 32)
@@ -507,11 +513,13 @@ Proof.
     - destruct (Z.eq_dec a' (a - 16)) as [E1|E1]; [destruct (Z.eq_dec k' (k + 16)) as [E2|E2]|].
       + apply NL. unfold lin. replace (a' + 16) with a by lia. replace (k' - 16) with k by lia. exact HI.
       + pose proof (mr_blocks_disjoint B _ (aa_laws API) L A mem md HM) as PW.
-        destruct (rk_pairwise_in _ _ _ _ PW HB HB' ltac:(intros E; injection E as E3 E4; lia)) as [R|R];
-          unfold ranges_disjoint in R; cbn [fst snd] in R; lia.
+        destruct (rk_pairwise_in _ _ _ _ PW HB HB' ltac:(intros E; injection E as E3 E4; (clear - E2 E4; lia))) as
+        [R|R];
+          unfold ranges_disjoint in R; cbn [fst snd] in R; (clear - Pb Hi Hx Hk E1 R; lia).
       + pose proof (mr_blocks_disjoint B _ (aa_laws API) L A mem md HM) as PW.
-        destruct (rk_pairwise_in _ _ _ _ PW HB HB' ltac:(intros E; injection E as E3 E4; lia)) as [R|R];
-          unfold ranges_disjoint in R; cbn [fst snd] in R; lia.
+        destruct (rk_pairwise_in _ _ _ _ PW HB HB' ltac:(intros E; injection E as E3 E4; (clear - E1 E3; lia))) as
+        [R|R];
+          unfold ranges_disjoint in R; cbn [fst snd] in R; (clear - Pa Pb Hi Hx Hk R; lia).
     - destruct (OUTL a' k' HL'); lia. }
   assert (LG1 : ledger B L A mem1 Lam peak cnt fail).
   { apply (rk_ledger_keep L A mem mem1 Lam peak cnt fail LG).
@@ -623,7 +631,8 @@ Proof.
     - exact MU1.
     - exact WM1'.
     - intros a [Ha|Ha]; [rewrite SEG; apply HWS; exact Ha | apply HER; exact Ha].
-    - intros x Hx Hs He. unfold scratch_k, pj_parse_writes in Hs, He. cbn [outside]. split; [lia|]. split; [|exact I]. tauto.
+    - intros x Hx Hs He. unfold scratch_k, pj_parse_writes in Hs, He. cbn [outside]. split; [(clear - HK Hs; lia)|].
+    split; [|exact I]. tauto.
     - intros i Hi. cbn [outside]. split; [lia|]. split; [|exact I].
       intros Hx. exact (proj1 (OUTN _ Hx) ltac:(right; unfold static_owned; right; right; left; lia)).
     - lia.
@@ -639,11 +648,14 @@ Proof.
     - exact HAC.
     - lia.
     - intros a Ha Hs He. unfold scratch_k, pj_parse_writes in Hs, He.
-      apply NE1; [tauto | tauto | unfold pj_in_set; lia | apply BLKH; lia].
+      apply NE1; [(clear - He; tauto) | (clear - He; tauto) | unfold pj_in_set; (clear - HK Hs; lia) | apply BLKH;
+      (clear - Ha; lia)].
     - intros a Ha Hs He. pose proof (rk_img_bound SEG a Ha). unfold scratch_k, pj_parse_writes in Hs, He.
-      apply NE1; [tauto | tauto | unfold pj_in_set; lia | apply BLKI; exact Ha].
+      apply NE1; [(clear - He; tauto) | (clear - He; tauto) | unfold pj_in_set; (clear - HAC HCEIL HK H; lia) | apply
+      BLKI; exact Ha].
     - intros p n i Hp Hp1 Hi He. destruct (mr_blocks B _ (aa_laws API) L A mem md p n i HM Hp Hi) as (_ & R1 & R2 & _).
-      unfold pj_parse_writes in He. apply NE1; [tauto | tauto | unfold pj_in_set; lia |].
+      unfold pj_parse_writes in He. apply NE1; [(clear - He; tauto) | (clear - He; tauto) | unfold pj_in_set;
+      (clear - HAC HK Hi R2; lia) |].
       exact (BLKB p n i Hp (S2' p n Hp ltac:(tauto)) Hi).
     - intros p n _ _ F. exact F.
     - intros a Ha Hd. unfold scratch_k in Ha, Hd. rewrite S1 in Hd.
@@ -652,7 +664,8 @@ Proof.
       destruct Hq as [Hq|Hq].
       + right. destruct WRQ2 as (_ & _ & W). unfold writable_at.
         replace a with (spZ regs - 40 + (a - (spZ regs - 40))) by lia. apply W. lia.
-      + left. apply NE1; [lia | intros Hs; pose proof (STL a Hs); lia | unfold pj_in_set; lia | apply BLKH; lia]. }
+      + left. apply NE1; [(clear - DJS Ha Hd; lia) | intros Hs; pose proof (STL a Hs); (clear - HAC HCEIL Ha Hd H; lia)
+      | unfold pj_in_set; (clear - Hq; lia) | apply BLKH; (clear - HAC Ha Hd; lia)]. }
   assert (AUXB2 : st_init_done A1 = false ->
     (spZ regs <= out /\ auxv_pre B (ly_sec L) (out + 56) mem2) \/
     (out + 56 <= spZ regs - PJ_PARSE_K /\ auxv_pre B (ly_sec L) (spZ regs) mem2)).
@@ -661,7 +674,8 @@ Proof.
     assert (KH : forall a, spZ regs <= a < 2 ^ 63 -> ~ (out <= a < out + 56) ->
                    mbyte (ms_segs B) mem2 a = mbyte (ms_segs B) mem1 a).
     { intros a Ha Ho. refine (proj1 (H2 a _ _ _)); [lia | unfold scratch_k; rewrite S1; lia |].
-      apply NE1; [exact Ho | intros Hs; pose proof (STL a Hs); lia | unfold pj_in_set; lia | apply BLKH; lia]. }
+      apply NE1; [exact Ho | intros Hs; pose proof (STL a Hs); (clear - HAC HCEIL HK Ha H; lia) | unfold pj_in_set;
+      (clear - Ha; lia) | apply BLKH; (clear - HAC HK Ha; lia)]. }
     destruct (AUXB1 HI) as [[Ho AV]|[Ho AV]]; [left|right]; (split; [exact Ho|]);
       (apply (rk_auxv_keep _ _ mem1 mem2 AV (X2 HI1)); intros a Ha; apply KH; lia). }
   assert (SAV2 : rw_cells rsegs mem2 (spZ regs - 48 + 32) [C8 (reg_get regs 8); C8 (reg_get regs 1)]).
@@ -704,8 +718,11 @@ Proof.
             assert (Hd : spZ regs - 48 - PARSE_VALUE_K 0 <= a \/ a < spZ regs - 48 - PARSE_VALUE_K 0) by lia.
             destruct Hd as [Hd|Hd].
             - apply C2. left. rewrite S1. lia.
-            - destruct (H2 a ltac:(lia) ltac:(unfold scratch_k; rewrite S1; lia)
-                          ltac:(apply NE1; [lia | intros Hs; pose proof (STL a Hs); lia | unfold pj_in_set; lia | apply BLKH; lia]))
+            - destruct (H2 a ltac:((clear - HAC Rsp HK Ha; lia))
+            ltac:(unfold scratch_k; rewrite S1; (clear - HAC HCEIL HK ERRL Ha Hd; lia))
+                          ltac:(apply NE1; [(clear - HK OUTS Ha; lia) | intros Hs; pose proof (STL a Hs);
+                          (clear - HAC HCEIL HK Ha H; lia) | unfold pj_in_set; (clear - Ha; lia) | apply BLKH;
+                          (clear - HAC HK Ha; lia)]))
                 as [_ HW2].
               apply HW2. unfold writable_at. apply WM1'. rewrite SEG. apply HWS. lia. }
           split; [transitivity (getr regs3 (Z_to_bv 5 4)); [reflexivity|]; rewrite (CS3 4 ltac:(lia)); exact HTP|].
@@ -721,10 +738,10 @@ Proof.
         + unfold pj_place. destruct OUTB1 as [Ho|(a' & k' & HB' & NL & Pa & Pb)];
             [left; rewrite F2; pose proof (proj1 (proj2 (proj2 PRW))); lia | right; left; exists a', k'; tauto].
         + intros Hs HI1. rewrite F2 in Hs. destruct Y2 as (_ & YS & _). rewrite YS.
-          destruct (AUXB2 HI1) as [[_ AV]|[Ho _]]; [exact AV | lia].
+          destruct (AUXB2 HI1) as [[_ AV]|[Ho _]]; [exact AV | (clear - HK Hs Ho; lia)].
         + intros i Hi. destruct (PEX i Hi) as (_ & Hs & He & Hn). split; [|tauto].
           destruct OUTB1 as [Ho|(a' & k' & HB' & NL & Pa & Pb)].
-          * intros Ho'. pose proof (OWL _ _ _ _ _ M2 Ho'). lia.
+          * intros Ho'. pose proof (OWL _ _ _ _ _ M2 Ho'). clear - HAC HK Ho Hi H; lia.
           * destruct (rk_blk_facts L1 A1 mem2 md1 a' k' M2 HB') as (_ & _ & BF).
             destruct (BF (out + i - a') ltac:(lia)) as (_ & NO). replace (a' + (out + i - a')) with (out + i) in NO by lia.
             exact NO. }
@@ -739,7 +756,8 @@ Proof.
     { apply (rk_rw_cells_keep mem2 mem3 _ _ SAV2). intros i Hi. cbn in Hi.
       destruct (H3 (spZ regs - 48 + 32 + i)) as [E1 E2]; [lia | unfold scratch_k; rewrite F2; lia | |].
       - unfold pj_free_writes. intros (_ & [H|[H|H]]);
-          [lia | exact (BLKH (spZ regs - 48 + 32 + i) ltac:(lia) H) | pose proof (STL _ H); lia].
+          [(clear - HK OUTS Hi H; lia) | exact (BLKH (spZ regs - 48 + 32 + i) ltac:((clear - HAC HK Hi; lia)) H) | pose
+          proof (STL _ H); (clear - HAC HCEIL HK Hi H0; lia)].
       - rewrite SEG in E1, E2. split; [exact E1 | tauto]. }
     rewrite F1. rewrite SEG.
     eapply rk_kA; [exact Hh2 | exact Hl2 | |].
@@ -763,16 +781,18 @@ Proof.
       - exact HAC.
       - lia.
       - intros a Ha Hs He. unfold pj_free_writes, scratch_k, pj_parse_writes in *.
-        intros (_ & [H|[H|H]]); [tauto | exact (BLKH a ltac:(lia) H) | tauto].
+        intros (_ & [H|[H|H]]); [(clear - He H; tauto) | exact (BLKH a ltac:((clear - Ha; lia)) H) |
+        (clear - He H; tauto)].
       - intros a Ha Hs He. unfold pj_free_writes, pj_parse_writes in *.
-        intros (_ & [H|[H|H]]); [tauto | exact (BLKI a Ha H) | tauto].
+        intros (_ & [H|[H|H]]); [(clear - He H; tauto) | exact (BLKI a Ha H) | (clear - He H; tauto)].
       - intros p n i Hp Hp1 Hi He. unfold pj_free_writes, pj_parse_writes in *.
-        intros (_ & [H|[H|H]]); [tauto | exact (BLKB p n i Hp Hp1 Hi H) | tauto].
+        intros (_ & [H|[H|H]]); [(clear - He H; tauto) | exact (BLKB p n i Hp Hp1 Hi H) | (clear - He H; tauto)].
       - intros p n Hp Hp1 HF. unfold freed in HF. apply (NB _ _ HF).
         replace (ptr_addr L p + 16 - 16) with (ptr_addr L p) by lia. replace (n - 16 + 16) with n by lia.
         exact (rk_blk_of_user L A p n Hp).
       - intros a Ha Hd. left. unfold pj_free_writes, scratch_k in *. rewrite F2 in Hd.
-        intros (_ & [H|[H|H]]); [lia | apply (BLKH a); [lia | exact H] | pose proof (STL a H); lia]. }
+        intros (_ & [H|[H|H]]); [(clear - DJS Ha Hd H; lia) | apply (BLKH a); [(clear - HAC Ha Hd; lia) | exact H] |
+        pose proof (STL a H); (clear - HAC HCEIL Ha Hd H0; lia)]. }
     split; [exact RDC3|]. split; [exact LG3|]. split; [exact RUNN|].
     split; [exact OKS|]. split; [exact CNT1|]. split; [exact FA1|]. split; [exact PK1|].
     split; [unfold zb in HP1; rewrite length_map in HP1; change (Z.of_nat (MAXD - 0)) with 32 in HP1; lia|].

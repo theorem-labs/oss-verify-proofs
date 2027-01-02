@@ -4,6 +4,9 @@
 (* Modified by Theorem Labs, 2026-10: copied from projects/cgif/cgif_file_fuzzer/proofs/lib/YK1g.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/Reusable/YK1g.v (fuzz_knock's released ASan tree); module paths changed to libdiginet/fuzz_codec. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the statement of [chain_mst_realizes_mmap] and the tactics [sym_halted],
+   [sym_no_lazy] and [chain_mst] name this target's own YK0v.v by its full path, because the shared YK0v.v is loaded
+   too now. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -176,23 +179,24 @@ End j.
 Ltac sym_halted :=
 solve [ reflexivity
 | eassumption
-| (rewrite ?YK0v.mmap_model_halted, ?YK0v.munmap_model_halted;
+| (rewrite ?OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable.YK0v.mmap_model_halted,
+?OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable.YK0v.munmap_model_halted;
 solve [ reflexivity | eassumption ])
 | (cbn [cfg_model m_halted]; autorewrite with model; solve [ reflexivity | eassumption ]) ].
 Ltac sym_no_lazy :=
 cbn [cfg_model];
 repeat first
-[ rewrite YK0v.mmap_model_lazy
-| apply YK0v.munmap_model_no_lazy ];
+[ rewrite OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable.YK0v.mmap_model_lazy
+| apply OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable.YK0v.munmap_model_no_lazy ];
 solve [ reflexivity | eassumption ].
 Section o.
 Context {fx : FPState}.
 End o.
 Ltac chain_mst :=
 first [ eapply YK0i.msteps_to_wexit
-| eapply YK0v.msteps_twm
-| eapply YK0v.msteps_twm_tail
-| eapply YK0v.msteps_tmw
+| eapply OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable.YK0v.msteps_twm
+| eapply OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable.YK0v.msteps_twm_tail
+| eapply OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable.YK0v.msteps_tmw
 | eapply YK1d.msteps_to_rd
 | eapply msteps_to_wr
 | eapply YK1i.msteps_to_wall_tail
@@ -219,8 +223,8 @@ Lemma chain_mst_realizes_mmap : forall segs ms ms' model a n T,
 m_halted model = None ->
 m_vm_lazy model = [] ->
 msteps segs ms ms' ->
-YK15.realizes segs (mkCfg ms' (YK0v.mmap_model a n model)) T ->
-YK15.realizes segs (mkCfg ms (YK0v.mmap_model a n model)) T.
+YK15.realizes segs (mkCfg ms' (OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable.YK0v.mmap_model a n model)) T ->
+YK15.realizes segs (mkCfg ms (OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable.YK0v.mmap_model a n model)) T.
 Proof.
 intros segs ms ms' model a n T Hh Hlazy Hms Hr.
 chain_mst; [exact Hms | exact Hr].

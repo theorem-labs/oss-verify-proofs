@@ -1,4 +1,4 @@
-(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/A/Prog/GrantRo.v (a working branch 85e206d1c4c) for libreac/fuzz_boxreg, as fuzz_identity's lib/A/Prog/IdentRo.v (ea5560a967b) carries it: module paths changed; IMG_LO / IMG_HI come from Reusable/YImgTop.v and the registered globals named below are fuzz_boxreg.asan's (5, not identity's 50); YI0f (cgif's frame-flush model, which this file does not use and fuzz_boxreg's lib does not have) is not required. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/A/Prog/GrantRo.v for libreac/fuzz_boxreg, as fuzz_identity's lib/A/Prog/IdentRo.v carries it: module paths changed; IMG_LO / IMG_HI come from Reusable/YImgTop.v and the registered globals named below are fuzz_boxreg.asan's (5, not identity's 50); YI0f (cgif's frame-flush model, which this file does not use and fuzz_boxreg's lib does not have) is not required. *)
 (* The image's read-only data is marked usable, in every state.
 
    The memory-checking runtime registers the program's globals at start-up and

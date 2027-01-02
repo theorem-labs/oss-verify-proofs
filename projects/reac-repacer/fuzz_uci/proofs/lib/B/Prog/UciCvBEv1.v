@@ -9,6 +9,7 @@
    crt_sh1F, takeF and crt_lits copied as cv_sh1F, takeF and cv_lits, module paths changed to reac_repacer.fuzz_uci). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/UciCvEvA.v, with its module paths, module names and addresses changed; 142 of its 432 lines of code are new or changed and 112 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* UciCvBEv1: cv_ev_of_dgt proves lib/B/Prog/UciCvBIface.v cv_ev_stmt_F from cv_dgt_stmt_F, i.e. the walk of
    check_value's inlined expected_value in image B (fuzz_uci.asan-ubsan) from the return of rp_uci_int (+0x06c) to
    the digit loop's set-up (+0x15c), whose rest cv_dgt_stmt_F states. The image-B twin of lib/A/Prog/UciCvEvA.v (the
@@ -34,8 +35,8 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib Require Import PropExec MState Mem Cells Exec Frame Step Tac
   Bytes ZBridge.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require Import Img0 AsanCells.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import AsanKA AsanKAProof UciPSyms UciPAddr
-  UciCvBIface.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require Import B.Prog.AsanKA B.Prog.AsanKAProof A.Prog.UciPSyms B.Prog.UciPAddr
+  B.Prog.UciCvBIface.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Spec Require Import UciModel.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib Require Import ExecF StepF.
 Import ListNotations.

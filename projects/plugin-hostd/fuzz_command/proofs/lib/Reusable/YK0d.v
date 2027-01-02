@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YK0d.v, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: carryG decides a store against a whole group of facts where it can (verdictS, chainKS), with the same result; the code for it is taken from another project's file (its SHA-256 is at end of file). *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -3220,8 +3221,48 @@ match sxs with
 | [] => []
 | sx :: rest => if verdict sx g then mk_fl g rest else (sx, rest) :: mk_fl g rest
 end.
-Definition gfl : Type := (gval * list (stx * list stx))%type.
-Definition mk_gl (bnds : gtab) (sxs : list stx) : ptree gfl := pt_map (fun g => (g, mk_fl g sxs)) bnds.
+(* The facts at one literal extent [kk, kk + m) that a store at the same base leaves as they are when it lies outside
+   that extent (prune_same_apart). *)
+Definition plainK (K : kentry) : bool :=
+match K with
+| KWord _ w _ => Z.ltb (Z.of_nat w) two64
+| KZero _ (ELit l) | KFill _ (ELit l) _ | KUnk _ (ELit l) => (Z.ltb 0 l && Z.ltb l two64)%bool
+| KBlob _ (ELit _) _ => true
+| _ => false
+end.
+(* [verdict] for the [plainK] facts of a group, which also skips a store at the group's own base that lies outside the
+   group, and a store at another base that a KDisj fact keeps apart from a region at the group's own base [ob] that
+   holds the whole group *)
+Fixpoint in_sides1 (bc : bctx) (D : list (saddr * expr)) (kb : expr) (lo hi : Z) : bool :=
+match D with
+| [] => false
+| (c, m) :: r =>
+if (if expr_eqb kb (a_base c)
+then (if Z.leb (a_off c) lo then match xloB bc m with Some ml => Z.leb hi (a_off c + ml) | None => false end else false)
+else false)
+then true else in_sides1 bc r kb lo hi
+end.
+Definition verdictS (bc : bctx) (ob : option expr) (sx : stx) (g : gval) : bool :=
+match g with
+| (b, _, (glo, ghi)) =>
+if Pos.eqb b (sx_bid sx)
+then (if Z.leb ghi (a_off (sx_a sx)) then true else Z.leb (a_off (sx_a sx) + Z.of_nat (sx_w sx)) glo)
+else if verdict sx g then true
+else match ob with
+| Some kb => in_sides1 bc (sp_D (sx_sp sx)) kb glo ghi
+| None => false
+end
+end.
+Fixpoint mk_flS (bc : bctx) (ob : option expr) (g : gval) (sxs : list stx) : list (stx * list stx) :=
+match sxs with
+| [] => []
+| sx :: rest => if verdictS bc ob sx g then mk_flS bc ob g rest else (sx, rest) :: mk_flS bc ob g rest
+end.
+Definition gfl : Type := (gval * list (stx * list stx) * list (stx * list stx))%type.
+Definition ob_of (info : ptree binfo) (b : positive) : option expr :=
+match pt_get info b with Some bi => Some (bi_base bi) | None => None end.
+Definition mk_gl (bc : bctx) (info : ptree binfo) (bnds : gtab) (sxs : list stx) : ptree gfl :=
+pt_map (fun g => (g, mk_fl g sxs, mk_flS bc (ob_of info (fst (fst g))) g sxs)) bnds.
 Definition obr_eqb (a b : option (Z * Z)) : bool :=
 match a, b with
 | Some (x1, y1), Some (x2, y2) => Z.eqb x1 x2 && Z.eqb y1 y2
@@ -3252,6 +3293,28 @@ end) l
 end
 end
 end.
+(* [chainKF] for a [plainK] fact at base [kb] and extent [lo, hi) *)
+Fixpoint chainKS (bc : bctx) (fl : list (stx * list stx)) (K : kentry) (kb : expr) (lo hi : Z) (same_of : positive -> bool)
+(br2 : option (Z * Z)) : list kentry :=
+match fl with
+| [] => [K]
+| (sx, rest) :: fl' =>
+if (if same_of (sx_bid sx)
+then (if Z.leb hi (a_off (sx_a sx)) then true else Z.leb (a_off (sx_a sx) + Z.of_nat (sx_w sx)) lo)
+else false)
+then chainKS bc fl' K kb lo hi same_of br2
+else
+match prune1pcK bc (sx_sp sx) (sx_a sx) (sx_w sx) (sx_v sx) K (same_of (sx_bid sx)) br2 with
+| PKeep => chainKS bc fl' K kb lo hi same_of br2
+| PRepl l =>
+flat_map (fun K' => match kbase K' with
+| Some kb' => if expr_eqb kb' kb then chainK2 bc rest K' (Some kb) same_of br2 else chain_slow bc rest [K']
+| None => chain_slow bc rest [K']
+end) l
+end
+end.
+Definition plainD (K : kentry) (ei : einfo) : option (expr * Z) :=
+if plainK K then match kbase K, ei_m ei with Some kb, Some m => Some (kb, m) | _, _ => None end else None.
 Fixpoint entriesG (bc : bctx) (sxs : list stx) (gl : ptree gfl) (kn : list kentry) (infos : list (option einfo)) : list kentry :=
 match kn, infos with
 | K :: rest, oi :: irest =>
@@ -3261,7 +3324,13 @@ let okb := kbase K in
 let same_of := match okb with Some _ => Pos.eqb (ei_bid ei) | None => fun _ => false end in
 let br2 := match okb with Some _ => ei_br ei | None => None end in
 match pt_get gl (ei_gid ei) with
-| Some (g, fl) => if inb g ei then chainKF bc fl K okb same_of br2 else chainK2 bc sxs K okb same_of br2
+| Some (g, fl, flS) =>
+if inb g ei then
+match plainD K ei with
+| Some (kb, m) => chainKS bc flS K kb (ei_k ei) (ei_k ei + m)%Z same_of br2
+| None => chainKF bc fl K okb same_of br2
+end
+else chainK2 bc sxs K okb same_of br2
 | None => chainK2 bc sxs K okb same_of br2
 end
 | None => chainK2 bc sxs K None (fun _ => false) None
@@ -3271,8 +3340,8 @@ end.
 Definition carryG (bc : bctx) (log : list sentry) (kn : list kentry) : list kentry :=
 let '(sxs, t0) := mk_stxs bc log nt_empty in
 let '(r, gs) := scan_entries bc kn t0 gst_empty in
-let '(infos, _) := r in
-stores_part bc sxs ++ entriesG bc sxs (mk_gl (gs_bnds gs) sxs) kn infos.
+let '(infos, t1) := r in
+stores_part bc sxs ++ entriesG bc sxs (mk_gl bc (nt_info t1) (gs_bnds gs) sxs) kn infos.
 Lemma zlit64_idem : forall z, zlit64 (zlit64 z) = zlit64 z.
 Proof.
 intros z. unfold zlit64. destruct (Z.leb 0 z && Z.ltb z two64)%bool eqn:E; [rewrite E; reflexivity|].
@@ -3390,9 +3459,106 @@ apply Z.eqb_eq in X. apply Z.eqb_eq in Y. subst x2 y2.
 exists lo1, hi1, lo2, hi2. split; [reflexivity|]. split; [reflexivity|].
 unfold sx_m1 in Hv. apply Bool.orb_prop in Hv. destruct Hv as [H|H]; apply Z.leb_le in H; lia.
 Qed.
+Lemma zlit64_mod : forall z, zlit64 z = (z mod 2 ^ 64)%Z.
+Proof.
+intros z. unfold zlit64. change two64 with (2 ^ 64)%Z. destruct (Z.leb 0 z && Z.ltb z (2 ^ 64))%bool eqn:E; [|reflexivity].
+apply andb_prop in E as [E1 E2]. apply Z.leb_le in E1. apply Z.ltb_lt in E2. symmetry. apply Z.mod_small. split; assumption.
+Qed.
+Lemma ktrim_apart : forall mk kb kk l k w,
+(0 < l < 2 ^ 64)%Z -> (kk + l <= k \/ k + Z.of_nat w <= kk)%Z -> ktrim mk kb kk l k w = [mk (SA kb kk) (ELit l)].
+Proof.
+intros mk kb kk l k w Hl H. unfold ktrim. rewrite (Z.mod_small l (2 ^ 64)) by (split; [lia | exact (proj2 Hl)]).
+generalize (proj1 Hl). clear Hl. intros Hl. cbv zeta. destruct H as [H|H].
+- replace (Z.min k (kk + l)) with (kk + l)%Z by lia. replace (Z.max kk (k + Z.of_nat w)) with (k + Z.of_nat w)%Z by lia.
+replace (Z.ltb kk (kk + l)) with true by (symmetry; apply Z.ltb_lt; lia).
+replace (Z.ltb (k + Z.of_nat w) (kk + l)) with false by (symmetry; apply Z.ltb_ge; lia).
+replace (kk + l - kk)%Z with l by lia. reflexivity.
+- replace (Z.min k (kk + l)) with k by lia. replace (Z.max kk (k + Z.of_nat w)) with kk by lia.
+replace (Z.ltb kk k) with false by (symmetry; apply Z.ltb_ge; lia).
+replace (Z.ltb kk (kk + l)) with true by (symmetry; apply Z.ltb_lt; lia).
+replace (kk + l - kk)%Z with l by lia. reflexivity.
+Qed.
+Lemma apart_orb : forall a b c d : Z, (a <= b \/ c <= d)%Z -> (Z.leb a b || Z.leb c d)%bool = true.
+Proof. intros a b c d [H|H]; apply Bool.orb_true_iff; [left|right]; apply Z.leb_le; exact H. Qed.
+Lemma prune_same_apart : forall bc sp wa w wv K kb kk m br2,
+kbase K = Some kb -> kdescr K = Some (kb, kk, Some m) -> plainK K = true ->
+(kk + m <= a_off wa \/ a_off wa + Z.of_nat w <= kk)%Z ->
+prune1pcK bc sp wa w wv K true br2 = PKeep \/ prune1pcK bc sp wa w wv K true br2 = PRepl [K].
+Proof.
+assert (Z64 : forall z, (Z.ltb 0 z && Z.ltb z two64)%bool = true -> (0 < z < 2 ^ 64)%Z /\ zlit64 z = z).
+{ intros z H. apply andb_prop in H as [H1 H2]. apply Z.ltb_lt in H1. apply Z.ltb_lt in H2. change two64 with (2 ^ 64)%Z in H2.
+split; [split; assumption|]. rewrite zlit64_mod. apply Z.mod_small. split; [lia | exact H2]. }
+intros bc sp [wb k0] w wv K kb kk m br2 HB HD HP H. cbn [a_off] in H.
+destruct K as [[b k] w' v|[b k] len|[b k] len bk|lo hi|e' m'|e' lo' hi'|[b k] n|a1 n1 a2 n2|[b k] len fc|[b k] len];
+cbn [kbase kdescr] in HB, HD; try discriminate HB; try discriminate HD; injection HB as ->.
+- injection HD as -> <-. cbn [plainK] in HP. apply Z.ltb_lt in HP. change two64 with (2 ^ 64)%Z in HP.
+rewrite zlit64_mod, (Z.mod_small (Z.of_nat w')) in H by (split; [apply Nat2Z.is_nonneg | exact HP]).
+left. cbv beta iota zeta delta [prune1pcK a_base a_off]. rewrite (apart_orb _ _ _ _ H). reflexivity.
+- destruct len as [z| | | | | | |]; try discriminate HD. injection HD as -> <-. cbn [plainK] in HP. destruct (Z64 _ HP) as [B E]. rewrite E in H.
+right. cbv beta iota zeta delta [prune1pcK a_base a_off]. rewrite (ktrim_apart KZero kb kk z k0 w B H). reflexivity.
+- destruct len as [z| | | | | | |]; try discriminate HD. injection HD as -> <-. rewrite zlit64_mod in H.
+left. cbv beta iota zeta delta [prune1pcK a_base a_off]. rewrite (apart_orb _ _ _ _ H). reflexivity.
+- destruct len as [z| | | | | | |]; try discriminate HD. injection HD as -> <-. cbn [plainK] in HP. destruct (Z64 _ HP) as [B E]. rewrite E in H.
+right. cbv beta iota zeta delta [prune1pcK a_base a_off]. rewrite (ktrim_apart (fun a n => KFill a n fc) kb kk z k0 w B H). reflexivity.
+- destruct len as [z| | | | | | |]; try discriminate HD. injection HD as -> <-. cbn [plainK] in HP. destruct (Z64 _ HP) as [B E]. rewrite E in H.
+right. cbv beta iota zeta delta [prune1pcK a_base a_off]. rewrite (ktrim_apart KUnk kb kk z k0 w B H). reflexivity.
+Qed.
+Lemma chainK2_skip : forall bc sx rest K kb kk m same_of br2,
+kbase K = Some kb -> kdescr K = Some (kb, kk, Some m) -> plainK K = true -> same_of (sx_bid sx) = true ->
+(kk + m <= a_off (sx_a sx) \/ a_off (sx_a sx) + Z.of_nat (sx_w sx) <= kk)%Z ->
+chainK2 bc (sx :: rest) K (Some kb) same_of br2 = chainK2 bc rest K (Some kb) same_of br2.
+Proof.
+intros bc sx rest K kb kk m same_of br2 HB HD HP HS H. cbn [chainK2]. rewrite HS.
+destruct (prune_same_apart bc (sx_sp sx) (sx_a sx) (sx_w sx) (sx_v sx) K kb kk m br2 HB HD HP H) as [E|E]; rewrite E; [reflexivity|].
+cbn [flat_map]. rewrite HB, p_expr_eqb_refl, app_nil_r. reflexivity.
+Qed.
+Lemma in_sides1_ok : forall bc D kb lo hi kk m,
+(lo <= kk)%Z -> (kk + m <= hi)%Z -> in_sides1 bc D kb lo hi = true -> in_sidesB bc D kb kk m = true.
+Proof.
+intros bc D kb lo hi kk m H1 H2. induction D as [|[c n] r IH]; intros H; [discriminate H|]. cbn [in_sides1 in_sidesB] in H |- *.
+destruct (sub_itvB bc kb kk m c n) eqn:S; [reflexivity|]. apply IH. clear IH. unfold sub_itvB in S.
+destruct (expr_eqb kb (a_base c)); [|exact H]. cbn [andb] in S.
+destruct (Z.leb (a_off c) lo) eqn:L; [|exact H]. apply Z.leb_le in L.
+replace (Z.leb (a_off c) kk) with true in S by (symmetry; apply Z.leb_le; lia).
+destruct (xloB bc n) as [ml|]; [|exact H]. destruct (Z.leb hi (a_off c + ml)) eqn:R; [|exact H]. apply Z.leb_le in R.
+replace (Z.leb (kk + m) (a_off c + ml)) with true in S by (symmetry; apply Z.leb_le; lia). discriminate S.
+Qed.
+Lemma prune1pcK_keep_side : forall bc sp wa w wv K kb kk m br2,
+kbase K = Some kb -> kdescr K = Some (kb, kk, Some m) -> in_sidesB bc (sp_D sp) kb kk m = true ->
+prune1pcK bc sp wa w wv K false br2 = PKeep.
+Proof.
+intros bc sp wa w wv K kb kk m br2 HB HD HS.
+destruct K as [[b k] w' v|[b k] len|[b k] len bk|lo hi|e' m'|e' lo' hi'|[b k] n|a1 n1 a2 n2|[b k] len fc|[b k] len];
+cbn [kbase kdescr] in HB, HD; try discriminate HB; try discriminate HD; injection HB as ->;
+try (destruct len as [z| | | | | | |]; try discriminate HD); injection HD as -> <-;
+unfold prune1pcK; cbn [a_base a_off]; unfold ranges_apart_pcB; cbn [elen]; rewrite HS;
+repeat match goal with |- context [if ?x then true else true] => destruct x end; reflexivity.
+Qed.
+Lemma chainKS_eq : forall bc ob g sxs K kb kk m same_of br2,
+kbase K = Some kb -> kdescr K = Some (kb, kk, Some m) -> plainK K = true ->
+(forall sx rest, In sx sxs -> verdictS bc ob sx g = true ->
+chainK2 bc (sx :: rest) K (Some kb) same_of br2 = chainK2 bc rest K (Some kb) same_of br2) ->
+chainKS bc (mk_flS bc ob g sxs) K kb kk (kk + m)%Z same_of br2 = chainK2 bc sxs K (Some kb) same_of br2.
+Proof.
+intros bc ob g sxs K kb kk m same_of br2 HB HD HP. induction sxs as [|sx rest IH]; intros Hf; [reflexivity|].
+assert (IH' : chainKS bc (mk_flS bc ob g rest) K kb kk (kk + m)%Z same_of br2 = chainK2 bc rest K (Some kb) same_of br2)
+by (apply IH; intros; apply Hf; [right|]; assumption).
+cbn [mk_flS]. destruct (verdictS bc ob sx g) eqn:Hv; [rewrite (Hf sx rest (or_introl eq_refl) Hv); exact IH'|].
+cbn [chainKS]. destruct (same_of (sx_bid sx)) eqn:HS.
+- destruct (Z.leb (kk + m) (a_off (sx_a sx))) eqn:L1; [|destruct (Z.leb (a_off (sx_a sx) + Z.of_nat (sx_w sx)) kk) eqn:L2].
++ rewrite (chainK2_skip bc sx rest K kb kk m same_of br2 HB HD HP HS (or_introl (proj1 (Z.leb_le _ _) L1))). exact IH'.
++ rewrite (chainK2_skip bc sx rest K kb kk m same_of br2 HB HD HP HS (or_intror (proj1 (Z.leb_le _ _) L2))). exact IH'.
++ cbn [chainK2]. rewrite HS. destruct (prune1pcK _ _ _ _ _ K _ br2); [exact IH'|reflexivity].
+- cbn [chainK2]. rewrite HS. destruct (prune1pcK _ _ _ _ _ K _ br2); [exact IH'|reflexivity].
+Qed.
+Lemma plainD_ok : forall K ei kb m, plainD K ei = Some (kb, m) -> plainK K = true /\ kbase K = Some kb /\ ei_m ei = Some m.
+Proof.
+intros K ei kb m H. unfold plainD in H. destruct (plainK K); [|discriminate H]. destruct (kbase K); [|discriminate H].
+destruct (ei_m ei); [|discriminate H]. injection H as -> ->. repeat split; reflexivity.
+Qed.
 Lemma entriesG_eq : forall fk sxs bnds kn infos t1,
 NTI (mkbc fk) t1 -> Forall (SX_OK (mkbc fk) t1) sxs -> Forall2 (EINF (mkbc fk) t1) kn infos ->
-entriesG (mkbc fk) sxs (mk_gl bnds sxs) kn infos = chainRo fk (map strip sxs) kn.
+entriesG (mkbc fk) sxs (mk_gl (mkbc fk) (nt_info t1) bnds sxs) kn infos = chainRo fk (map strip sxs) kn.
 Proof.
 intros fk sxs bnds kn infos t1 HT HS HF. induction HF as [|K oi rest irest HK HF IH].
 - cbn. clear. induction sxs as [|sx r IH]; [reflexivity|]. cbn. destruct (strip sx). exact IH.
@@ -3413,6 +3579,25 @@ split; [exact Hbr|]. exact (Forall_SX_same _ _ _ _ _ HT HIn HS). }
 unfold mk_gl. rewrite pt_get_map.
 destruct (pt_get bnds (ei_gid ei)) as [g|]; [|apply FULL; reflexivity].
 destruct (inb g ei) eqn:Hinb; [|apply FULL; reflexivity].
+destruct (plainD K ei) as [[kb m]|] eqn:HPD.
+{ apply plainD_ok in HPD as (HP & HB & Hm). rewrite <- (FULL (kbase K) eq_refl), HB.
+assert (HD' : kdescr K = Some (kb, ei_k ei, Some m)).
+{ rewrite HD, Hm. destruct (kdescr_kbase _ _ _ _ HD) as [HB'|(lo & hi & -> & _ & _)]; [|discriminate HB].
+rewrite HB in HB'. injection HB' as ->. reflexivity. }
+refine (chainKS_eq (mkbc fk) (ob_of (nt_info t1) (fst (fst g))) g sxs K kb (ei_k ei) m (Pos.eqb (ei_bid ei)) (ei_br ei) HB HD' HP _).
+intros sx rest0 Hsx Hv. destruct g as [[b obr] [glo ghi]]. cbn [verdictS fst] in Hv. pose proof Hinb as Hi. unfold inb in Hi. rewrite Hm in Hi.
+apply andb_prop in Hi as [Hi H4]. apply andb_prop in Hi as [Hi H3]. apply andb_prop in Hi as [H1 _].
+apply Pos.eqb_eq in H1. apply Z.leb_le in H3. apply Z.leb_le in H4. destruct (Pos.eqb b (sx_bid sx)) eqn:Hbid.
+- apply (chainK2_skip (mkbc fk) sx rest0 K kb (ei_k ei) m); [exact HB | exact HD' | exact HP | rewrite <- H1; exact Hbid|].
+destruct (Z.leb ghi (a_off (sx_a sx))) eqn:L; [apply Z.leb_le in L; left; lia | apply Z.leb_le in Hv; right; lia].
+- assert (Hkb : ei_kb ei = kb) by (rewrite HD in HD'; injection HD' as E _; exact E). cbn [chainK2].
+destruct (verdict sx (b, obr, (glo, ghi))) eqn:Hv0.
++ destruct (verdict_inb_num _ _ _ _ Hv0 Hinb Hm) as (Hne & lo1 & hi1 & lo2 & hi2 & Hsp & Hbr2 & Hnum). rewrite Hkb in Hbr.
+rewrite Hne, Hbr. rewrite (prune1pcK_keep_based (mkbc fk) (sx_sp sx) (sx_a sx) (sx_w sx) (sx_v sx) K kb (ei_k ei) m lo1 hi1 lo2 hi2 HB HD' Hsp (eq_trans (eq_sym Hbr) Hbr2) Hnum). reflexivity.
++ unfold ob_of in Hv. rewrite H1 in Hv. destruct (proj1 HT _ _ _ HIn) as (_ & Hinfo & _). rewrite Hinfo in Hv. cbn [bi_base] in Hv.
+rewrite Hkb in Hv.
+rewrite <- H1, Hbid. rewrite (prune1pcK_keep_side (mkbc fk) (sx_sp sx) (sx_a sx) (sx_w sx) (sx_v sx) K kb (ei_k ei) m (ei_br ei) HB HD'); [reflexivity|].
+apply (in_sides1_ok (mkbc fk) (sp_D (sx_sp sx)) kb glo ghi); [exact H3 | lia | exact Hv]. }
 rewrite <- (FULL (kbase K) eq_refl). apply chainKF_eq.
 intros sx Hsx Hv.
 assert (Hm : exists m, ei_m ei = Some m).
@@ -3456,3 +3641,4 @@ destruct hints as [|h hs]; [|apply carryB_eq].
 rewrite carry_vertical, carryG_eq. reflexivity.
 Qed.
 End AX2B.
+(* SHA-256 of the other project's file named above: 14278feb683b148483aef5f3893e45921342e8607e66e2a4239e0df7ff60a3d8 *)

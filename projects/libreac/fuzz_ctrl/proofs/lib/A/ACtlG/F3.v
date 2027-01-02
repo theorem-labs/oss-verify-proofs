@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/R10A.v, with its numbers changed; 2171 of its 2324 lines of code are new or changed and 2224 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/ACtlG/R10.v, with its module paths changed; 731 of its 781 lines of code are new or changed and 2274 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/F3.v -- GLUE for stage seg_F3 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput
    (lib/A/ACtl.v seg_F3, W piece W4a): the frame turn's first reac_ctrl_parse call, at 0x81df8.  Written by
    a Theorem Labs lane (brief stage-parse-sites.md (a working note, not in this delivery)); single writer.
@@ -107,10 +108,10 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgBridge A.ProgWorld A.P
 (* route (C): the narrowed cut conjunct and its producer from AR (no VIS0 / OWNED_RO). *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ShadowRwOn A.ACtlRtC A.ProgWorldCtlRtC.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgWorldVisFrame.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.C_reac_ctrl_parse A.Prog.CtrlImg A.Prog.ImgBounds.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.C_reac_ctrl_parse A.Prog.CtrlImg B.Prog.ImgBounds.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.SlotModel A.Prog.reac_ctrl_kind_name_c.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.Seg.F3 A.Prog.Seg.F3F A.Prog.Seg.F3Fs.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Spec.StrFun Prog.RcParse.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Spec.StrFun Prog.RcParse.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ACtlG.Kit A.ACtlG.F6_ebc.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.ExecF OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.MState.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Regs6ss OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Mem.
@@ -643,7 +644,7 @@ Proof.
                                     Z.div_mod_to_equations; lia)).
     apply KC.
     - destruct (A.ProgBridge.img_vis_W W3) as (_ & _ & Hv). apply Hv.
-      unfold A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI. lia.
+      unfold B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI. lia.
     - rewrite (LMe.wa_unsigned a ltac:(lia)). right. right. left. split; [exact Himg|]. split.
       + rewrite (A.AF0m.ts_owned _ TFIB_SYMS). intros Hex. apply Exists_exists in Hex.
         destruct Hex as (r & Hr & Hz). pose proof (proj1 (forallb_forall _ _) OWB r Hr) as Hrb.

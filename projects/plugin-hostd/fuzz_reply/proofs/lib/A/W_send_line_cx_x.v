@@ -245,7 +245,7 @@ SRr SEGS WL (mkCfg (mkst regsL (Z_to_bv 64 (BASE + A_sl_loop)) memL (seg_rom SEG
 (sl_post_x B PST ARx MT RP RG regsE ly S Hp W mem md c O mx no cap out Bl kr).
 (* W_send_line_cx.v:293 sl_entry_stmt: the entry over the loop gives W_contract_x.v's sl_spec_x *)
 Definition sl_entry_stmt_x : Prop := sl_loop_stmt_x -> sl_spec_x B PST ARx MT RP MMAX RG A_send_lineP.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): this Section's texts at a world relation R.  Each <name>_xR below is <name>_x
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): this Section's texts at a world relation R.  Each <name>_xR below is <name>_x
    with the journal ajournal_gx_x -> ajournal_gx_xR .. R, SRr SEGS -> SRrG SEGS R, sl_post_x / sl_spec_x -> their R
    twins (W_send_line_xR.v, R right after ARx), and every carrier it names -> its R twin; every other token is the
    strict text's.  At R := wle each is its strict twin by conversion. ---- *)

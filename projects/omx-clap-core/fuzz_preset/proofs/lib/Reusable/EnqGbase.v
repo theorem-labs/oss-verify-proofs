@@ -2,7 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/EnqGbase.v (a working branch, file sha256 21597ef008ab), lane B2's frame-generic Enqueue arm on the cf layer (no image numeral); module paths changed only: 52 modules to this unit's lib/Reusable. No other edit; no image numeral is stated here. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (lane B2 of the Theorem Labs walk lanes; integrator ReallocPrimary).
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
+(* Theorem Labs, 2026-10-30 (lane B2 of the Theorem Labs walk lanes; a Theorem Labs lane).
    rule 24: proves function __sanitizer::QuarantineCache<__asan::QuarantineCallback>::Enqueue (the room / hit / miss
    arms as called from QuarantineChunk), frame-generic, at cgif_file_fuzzer's asan-ubsan image (Enqueue 0x35800).
    Reuse search: `proof-index Enqueue QuarantineBatch QuarantineCache Put` 2026-10-29T23:07:48Z, exit 3,
@@ -18,7 +19,7 @@
    - the image side: the segment list [segs], Enqueue's entry [A_ENQ], and, per arm, the walk's post [ARET*] and
      the walk's window [WIN*].
    So this file and the three arms name NO image and NO model.  An instance proves each field once: cgif_file's is
-   EnqGcgif.v (from the released lemmas), the shared cf instance's is the layer's (CfF1's YGcfInstEnq.v), and a
+   EnqGcgif.v (from the released lemmas), the shared cf instance's is the layer's (a Theorem Labs lane's YGcfInstEnq.v), and a
    unit that relocates the walk gives its own [ARET*] / [WIN*] without touching the arms.
 
    What stays here, and is therefore proved ONCE for every instance and every image:
@@ -83,7 +84,7 @@ Variable B : asyms.
 
 (* ---- The model. ---- *)
 (* [EPRE] is opaque: the cf instance's premise drops cgif's budget, [refill_reg] and the [rroom] half of
-   [qloosem] (CfF1, 2026-10-29 23:5xZ), and no arm below reads them. *)
+   [qloosem] (a Theorem Labs lane, 2026-10-29 23:5xZ), and no arm below reads them. *)
 Variable ARX : Z -> alayout -> astate -> world segs -> (word -> option byte) -> Model -> Prop.
 Variable AOX : alayout -> astate -> Z -> Prop.
 Variable EPRE : Z -> alayout -> astate -> world segs -> bvmap 5 word -> (word -> option byte) -> Model -> chunk -> Prop.
@@ -200,7 +201,7 @@ Record EnqIfaceHit : Prop := {
   ih_rmaxd_ok : 2 ^ 31 <= RMAXD <= kFreeArrayOffset;
   (* the class-24 region's mapped-user bound of this instance (RMAXD; no literal here).  cgif_file takes
      RMAXD := 2 ^ 31 (YFf2.nb_geom's fifth conjunct); the cf instance takes RMAXD := kFreeArrayOffset, which
-     [batch_room_cf] (YG00cf.v:350-351, `rg_mapped_user + kUserMapSize <= kFreeArrayOffset`) gives at once. *)
+     [batch_room_cf] (YG00cf.v:363-364, `rg_mapped_user + kUserMapSize <= kFreeArrayOffset`) gives at once. *)
   ih_rmax : forall inst ly X W regs mem md k l, EPRE inst ly X W regs mem md k ->
     need_new_batch (st_qthread X) = true -> pc_chunks (cache X kBatchClass) = l -> l <> [] ->
     rg_mapped_user (reg X kBatchClass) <= RMAXD;

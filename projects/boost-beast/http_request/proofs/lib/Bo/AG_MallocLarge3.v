@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3; internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 From OSSVerify.Proofs.boost_beast.http_request.lib.Common Require KReplay.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -90,16 +91,16 @@ Scheme kc__5 := Elimination for Corelib.Init.Logic.ex Sort Prop.
   Proof.
     (* LPS revision repair (#38 / 75d69e00, checker 2c6b6db8).  The recorded KReplay body of
        [amodelx_after] was typed against the pre-#38 [akernel], which was a FLAT conjunction.  At
-       #38 [akernel mo := akernel_pre mo /\ akernel_resx mo] (Bo/AllocRepX.v:275), so the body's
+       #38 [akernel mo := akernel_pre mo /\ akernel_resx mo] (Bo/AllocRepX.v:307), so the body's
        final [conj] lands where [akernel_resx] now sits.  Kernel, verbatim, from the retained TAIL
        of the owning action (the [In environment] block is what dune's cut removed):
          "… region_free (vm_noaccess (m_vmmaps mo')) a n = true"
          while it is expected to have type "akernel s2 mo'".
-       a farm round at source, and
+       a build-cluster round at source, and
        independently in BeastAk1Ceiling's round at the same sha, same
        characters 63590-63594.
        That first error is the blob LINE ITSELF, so every line above it is certified by the failing
-       round: this file's Section, its [Let] bounds, and [:88 Theorem amodelx_after] all elaborate
+       round: this file's Section, its [Let] bounds, and [:90 Theorem amodelx_after] all elaborate
        under the new [akernel].  NO STATEMENT MOVES.
        Re-authored as explicit text from the plain-text donor
        openssl/echconfiglist_parser As/AG_MallocLarge3.v:81-209 (214 lines, ZERO blobs, name-for-name
@@ -200,7 +201,7 @@ Scheme kc__5 := Elimination for Corelib.Init.Logic.ex Sort Prop.
     (* [comment removed for export] *)
     (* #38 RESERVED-CEILING-CLASS.  The donor's single numbered [destruct AK as (K1 & … & K11)]
        is the ONE line of its proof that must not be transcribed: at #38 [akernel mo] is the PAIR
-       [akernel_pre mo /\ akernel_resx mo] (Bo/AllocRepX.v:275), so an 18-way positional pattern is
+       [akernel_pre mo /\ akernel_resx mo] (Bo/AllocRepX.v:307), so an 18-way positional pattern is
        one level short.  That is exactly the recorded body's defect, which the kernel reported as
        "… region_free (vm_noaccess (m_vmmaps mo')) a n = true" — [akernel_pre]'s LAST conjunct —
        "while it is expected to have type akernel s2 mo'": a flat chain whose final [conj] lands
@@ -219,7 +220,7 @@ Scheme kc__5 := Elimination for Corelib.Init.Logic.ex Sort Prop.
            cons, to [na1] and to [eager_used].  [akernel_resx] is unfolded explicitly because it is
            a constant and would otherwise hide the [m_vmmaps mo2] the rewrite needs.  [cbv beta zeta]
            removes the [let h := … in] that [akernel_resx]'s body carries, and the two [change]s
-           re-fold [h]/[h2] because [set] at :118 folded only the occurrences that existed THEN —
+           re-fold [h]/[h2] because [set] at :120 folded only the occurrences that existed THEN —
            a later [unfold] reintroduces the unfolded spelling and [rewrite VR2] would not find it. *)
         unfold akernel_resx in AKres |- *. cbv beta zeta in AKres |- *.
         change (m_vmmaps mo2) with h2. change (m_vmmaps mo) with h.
@@ -244,7 +245,7 @@ Scheme kc__5 := Elimination for Corelib.Init.Logic.ex Sort Prop.
            [RefNodes.v:882]'s - this file imports [LazyNodes], not [RefNodes]. The two
            share a name and differ in conclusion: the model's yields the BOOLEAN
            [iv_overlap lo n a sz = false], measured verbatim by
-           a farm round at this line. Converting rather than importing
+           a build-cluster round at this line. Converting rather than importing
            [RefNodes]: [iv_overlap a1 n1 a2 n2 := (a1 <? a2+n2) && (a2 <? a1+n1)]
            ([State.v:7622-7624]), so [andb_false_iff] splits it and [Z.ltb_ge] turns each
            arm into one side of the disjunction - the FIRST arm giving the RIGHT disjunct

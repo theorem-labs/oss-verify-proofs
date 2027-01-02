@@ -15,7 +15,7 @@
    so hit_facts_cf states `coff + kBatchBytes <= kFreeArrayOffset`.
    IMAGE-SPECIFIC (cgif_file's image, TfibSyms): each unit relocates this file to its own image, with YFf1cf.v.
    rule 24: no function proved (kind: memory facts of the allocator relation at Enqueue's entry). *)
-(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/YFfqcf.v (CfF1 round-2 re-fit; file sha256 214b7858de28) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; taken by path: no numeral of it names an image address, none changed. *)
+(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/YFfqcf.v (a Theorem Labs lane round-2 re-fit; file sha256 214b7858de28) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; taken by path: no numeral of it names an image address, none changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/YFfqcf.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), taken by path: no numeral of it names an image address that differs in fuzz_reply.asan-ubsan. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.

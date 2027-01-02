@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YC4a.v for libreac/fuzz_boxreg's program walk (as fuzz_identity's lib/A/Prog/IdentPa.v, ea5560a967b): module paths changed; the listing is fuzz_boxreg.asan's one listing over bsym (cgif's two listings, PAImg2 and the cross-listing calls are left out); the image range is Reusable/YImgTop.v's [IMG_LO, IMG_TOP) and pa_obj_img covers its 14 objects. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YC4a.v for libreac/fuzz_boxreg's program walk (as fuzz_identity's lib/A/Prog/IdentPa.v): module paths changed; the listing is fuzz_boxreg.asan's one listing over bsym (cgif's two listings, PAImg2 and the cross-listing calls are left out); the image range is Reusable/YImgTop.v's [IMG_LO, IMG_TOP) and pa_obj_img covers its 14 objects. *)
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require Import YImgTop.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -15,7 +15,7 @@ From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require Import YK04 YG00 
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Prog Require Import PaRun PaShadow BoxSyms BoxList.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require YI5b YI5c.
-(* Guard (a Theorem Labs lane 22:56Z; fuzz_state S0 bffd3c8f802): YI5b / YI5c declare the PLAIN build's sink instances as global
+(* Guard (a Theorem Labs lane 22:56Z; fuzz_state S0): YI5b / YI5c declare the PLAIN build's sink instances as global
    hints; a walk that leaves SK : sink_head (or sink_syms / sink_laws) implicit would silently get the plain values.
    Every file of this listing's walk layer Requires BoxPa, so the hints are removed here for all of them. *)
 (* global on purpose: keeps the plain sink instances out of every importer of this file (knock-case defect, a Theorem Labs lane's 06:30Z sweep; a Theorem Labs lane 10:42Z) *)

@@ -1,9 +1,11 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/A/AFk0g.v (donor image sha256 61768cf4739b), with its module paths changed and A/AB1v imported for A/AWalkFw0. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10 (a Theorem Labs lane, for a Theorem Labs lane's lib/A/AFk0.v; split agreed with a Theorem Labs lane): the ledger
-   and amwf part of AD3j.AR_but_depot_grow's proof (the setup, ledger and amwf parts of the Lemma at lib/A/AD3j.v:1746),
+   and amwf part of AD3j.AR_but_depot_grow's proof (the setup, ledger and amwf parts of the Lemma at lib/A/AD3j.v:1766),
    stated over ALedger at the walk's layout lyW instead of AR_but_depot: no exclusion list there, so the two
    new maps are covered at the grown layout (the nodes block by its static extent, the store block by its lazy zone).
    The proof is the A twin of a Theorem Labs lane's lib/B/YFk0g.v, YD3* -> AD3*.

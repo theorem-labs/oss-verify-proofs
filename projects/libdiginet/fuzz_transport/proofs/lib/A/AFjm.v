@@ -3,7 +3,12 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFjm.v, with its module paths changed, names TfibSyms -> GrantSyms and its addresses moved to libreac/fuzz_grant's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; in three places the lia of YM05.v comes back before a lemma, so that its
+   statement stays the same. *)
 (* Relocated from proofs/libreac/fuzz_grant/lib/A/AFjm.v by port_core 83f5203d2a2f onto libdiginet/fuzz_transport (asan). *)
+(* Modified by Theorem Labs, 2026-12: the comments on the lemmas that keep section hypotheses say why: callers pass
+   them, and the faster lia would drop some. *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -22,6 +27,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YO0a
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A Require Import AB1w AE3d AFhy AFhz AFi0 AFi4 AFi9 AB13.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM05.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Ltac ceil := try (let H := fresh "CR" in let H2 := fresh "CR" in pose proof (proj1 (@YG0f.ASAN_CEIL_range _)) as H; pose proof H as H2; unfold YG0f.ASAN_CEIL in H2).
 Local Set Warnings "-abstract-large-number".
@@ -252,6 +258,8 @@ repeat split; try assumption; clear M1 M2 M3 M4 M5; nia.
 Qed.
 Lemma tr_length : (1 <= length tr <= 30)%nat.
 Proof. unfold tr, call_trace. destruct (frame0_ok ly regs0); [apply unwind_of_chain_length | cbn; lia]. Qed.
+(* up to the next such line: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma high_facts :
 zone3 T kThreadObjSize /\ T + kThreadObjSize <= ASAN_CEIL /\ kHighMemBeg <= ly_prim ly /\ ly_prim ly <= SB /\
 SB + kSpaceSize + 4096 <= ly_prim ly + kPrimResvSize /\ ly_prim ly + kPrimResvSize <= ASAN_CEIL /\
@@ -354,6 +362,8 @@ Lemma WINP_WIN : forall a, WINP a -> WIN a.
 Proof. intros a H. unfold WIN. unfold WINP in H. destruct H as [H|[H|H]]; [left | right; left | right; right; left]; exact H. Qed.
 Definition WIN1P (a : Z) : Prop := (sp0 - ASTACK <= a < sp0 - IFRAME) \/ (sp0 - 64 <= a < sp0) \/ WINT a \/ WINI a.
 Definition WIN1 (a : Z) : Prop := WIN1P a \/ WINM a.
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_div.
 Lemma WIN1P_WINP : forall a, WIN1P a -> WINP a.
 Proof. intros a H. unfold WIN1P, WINP, IFRAME, ASTACK in *. destruct H as [H|[H|H]]; [left; lia | left; lia | right; exact H]. Qed.
 Lemma WIN1_WIN : forall a, WIN1 a -> WIN a.
@@ -394,6 +404,8 @@ destruct bt as [x|], bu as [y|]; cbn in H1; try discriminate.
 Qed.
 Definition in_win (E : env) (a : Z) (t : option nat * Z * Z) : Prop :=
 base_val E (fst (fst t)) + snd (fst t) <= a < base_val E (fst (fst t)) + snd t.
+(* up to the next such line: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma WSKELP_WINP : forall (E : env) a t,
 (forall k, (k < sHAV)%nat -> ew E k = ew E0 k) -> In t WSKELP -> in_win E a t -> WINP a.
 Proof. try clear Hmap_apart; try clear Hmap.
@@ -507,6 +519,8 @@ Hypothesis U1 : tfib_unwind_spec.
 Lemma all_disjoint_of_forall : forall (E : env) r rs,
 (forall r', In r' rs -> extent_disjoint E r r') -> all_disjoint E r rs.
 Proof. intros E r rs H. induction rs as [|r' rs IH]; cbn; [exact I|]. split; [apply H; left; reflexivity | apply IH; intros x Hx; apply H; right; exact Hx]. Qed.
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_div.
 Lemma img_rw_writable : forall (m : word -> option byte) a, 0xa3000 <= a < 0x616000 -> writable_at tfibsegs m a.
 Proof. intros m a Ha. unfold writable_at. apply AB13.tfib_rw_window. rewrite unsigned_lit_small by lia. exact Ha. Qed.
 Lemma kept_of_frame : forall (E : env) (m m1 : word -> option byte) (X : Z -> Prop) r,
@@ -561,6 +575,8 @@ first [ apply off_img_high; tac | apply off_T; tac | apply off_C; tac | apply of
 Definition DZONE (a : Z) : Prop :=
 (0x17e8c8 <= a < 0x5cf050) \/ (ly_NB ly <= a < ly_NB ly + kNodesBlockSize) \/ (ly_SB ly <= a < ly_SB ly + kStoreBlockSize).
 Variable DPOST : Z -> (word -> option byte) -> Prop.
+(* up to the next such line: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma DZONE_disj : forall a, DZONE a -> ~ WIN a /\ ~ (sp0 - ASTACK <= a < sp0).
 Proof.
 intros a Ha. pose proof high_facts as (F1 & _ & _ & _ & _ & _ & _ & _ & F9 & _).
@@ -764,6 +780,8 @@ Definition stack_shaped (ss : sstate) : bool :=
 (existsb (win_eqb (Some 2%nat, - ASTACK, - IFRAME)) (windows (ss_mem ss))
 || (existsb (win_eqb (Some 2%nat, - ASTACK, - 2272)) (windows (ss_mem ss)) && existsb (win_eqb (Some 2%nat, - 2272, - IFRAME)) (windows (ss_mem ss))))
 && existsb (win_eqb (Some 2%nat, -64, 0)) (windows (ss_mem ss)).
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_div.
 Lemma window_present : forall (Hh : word -> bool) (E' : env) rs (m : word -> option byte) b wlo whi a,
 mem_ok tfibsegs E' (mrestrict Hh m) rs -> In (b, wlo, whi) (windows rs) ->
 base_val E' b + wlo <= a < base_val E' b + whi -> TFIB_IMG_END <= a < 2 ^ 64 -> apresent Hh m a.

@@ -6,6 +6,8 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.LinuxProcessSem.Sys Require Import Uapi.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import ITree Nodes Decode.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import Monad. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Spec Require Import Prog ProgDetIface.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_ProgDetLogic () := KReplay.lz_vm "##>{I99OSSVerify6Proofs4zlibDexample_large_fuzzer3libNubsan_agrees_alloc_forced_only3Lib5Nodes4node00I4ELinuxProcessSemantics?!s<25State5Model00C!tewITree4respI47Corelib4Init9Datatypes4list!u'Tevent00C:!u'q4UnpW4Spec<ProgDetIface9no_enomemC!x'|5nstep!uG~!uG&Logic6ans_ok!w[,7Numbers7BinNums1Z00I45stdpp9bitvector;definitions2bv00K!sg=N02!sD=8positive!sKI3K!|B~ode01K!z]15!vD$4True01!tK~!tK$2!t/~!t/$!v]~!v]%4!t/~!t/$5!t/~!t/$6!t/~!t/$7!t/~!t/$8!t/~!t/$9I!|272eq00C56Stdlib6ZArith6BinInt1Z4land!#5&|4Prog;MAP_FIXED_Z!#4>=Z!~#~!~#&:!t/~!t/$;".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
@@ -66,9 +68,7 @@ Qed.
 
 Lemma ans_ok_of_no_enomem : forall n mo rsp mo' evs, no_enomem n mo -> nstep n mo rsp mo' evs -> ans_ok n rsp.
 Proof.
-  intros n mo rsp mo' evs Hn Hst. destruct n; cbn in *; try exact I.
-  - intros Hf. exact (Hn Hf _ _ _ Hst).
-  - exact (Hn _ _ _ Hst).
+  ltac2:(KReplay.run1z (kr_t_ProgDetLogic ()) [] "##8sp%1p'2g0000S10g001QS11g002GQ!s-$3fS12g004FO1g005<S13f4f3O2g006mS14f5f4f3f2f1O5Q10Q13f0f6O2Q14f1f7f6f5f4O5g008MS15f2f7O2i203HstpB1120i212Hn!s2$1f6g00:;S16Q12Q!tI$:Yg00;<g00;ZS17Q!s%$g00<?O1!s$,S18O1Q13g00<dS19f1f0O2f9!tW$Q19!to$2f:f9f8f7!t^$>ES1:Q15Q19f3f2O2f:O2epB0120!s+$1i224bufs!s4$2i232fd!s2$3!t,%Q18!tA%>aS1;f0O1f7!t?&;f1O1f8!uw%O5Q!t8&;f2O1f8!t6444path!s4$4f0O1Q16!s%'3g00@BS1<f2!tD$3f;!t2&<!w>&3f<f;f:f9!t6,<!w[%O3f<!t:455count!s5$5i263buf!s3$6!uR&!t6&!tL+AcS1=!uT0=!uT9=!uT8!s|&!uL-3g00CDS1>!wl2>!wl3!t#'>!wg<73req!s3$7!w`13g00DeS1?f5!t+&?!zJ%f3!s~,?f6!sx2!tn+FFS1@!uk0@!uk9@!xA:84cod!s:%8!us+3g00GgS1A!t$0A!t$9A!vm=7!y;2!t%&IHS1Bf!x0'4f=!t/&B!}Z+4f>f=f<f;!{i$JiQ16g00KCf2g00Ka!~6$MLO3f2f0f?!sS$1O5i292H!y;%9!ti$B!~U'O4f>!uq4:5flag!|E%:i2;4pro!z-%;i2<3len!s3$<i2=4addr!s4$=!u-,!uI/MjS1C!y>2C!y>;C!y>:!t=%!t5&!y7&!vW0OKS1D!|o4D!|o5f1!s2&!tu$5Q1D!|x<!ug%!tI0!t/&i2>1nn0112>000;20123122101243!s3%612510123!sC&70010128101274012=12<12;12:2!s4&3!s<,!uZ%!w[1?3ev!wY%?i2@3mo'!s3$@i2A3rsp!s3$Ai2B2mo!s2$B!s+$>o").
 Qed.
 
 Lemma stepR_ans_ok : forall sel n mo rsp mo' evs, stepR sel n mo rsp mo' evs -> ans_ok n rsp.

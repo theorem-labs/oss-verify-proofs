@@ -20,22 +20,25 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/B/W_relay_finish.v, with its module paths and module names changed; 2648 of its 2780 lines of code are new or changed and 4211 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/FuzzReallocB_p102.v, with its module names changed; 322 of its 379 lines of code are new or changed and 2723 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; a conjunction of reads is split by its four conj, since repeat split
+   computed the listing. *)
 (* fuzz_preset, the #102 re-walk of fuzz_malloc on image B' (asan-ubsan, pinned d663f82d, unstripped twin c90d4fa5;
    merged alloc.c fuzz_malloc :80-93 with refused :70-78): B' 0x85d08, 45 instructions, frame 16, own out of line at
-   0x85dbc. Slot B_prog_slot AS_fuzz_malloc of h-verbs-1's #102 whole-program listing lib/B/Listing_prog.v /
+   0x85dbc. Slot B_prog_slot AS_fuzz_malloc of a Theorem Labs lane's #102 whole-program listing lib/B/Listing_prog.v /
    PAImg_prog.v (objects numbered BY NAME by the internal file pins102.json).
-   THIS PART IS STATEMENT-INDEPENDENT (row AL2's prep, h-verbs-4): it names no kit text (no PRH_Base / PRH_FnAlloc /
+   THIS PART IS STATEMENT-INDEPENDENT (row AL2's prep, a Theorem Labs lane): it names no kit text (no PRH_Base / PRH_FnAlloc /
    PrhImg term), so a text change cannot invalidate it. It ports from s1b's lib/B/Prog/FuzzMallocB.v.wip (the V1
    walk) the parts that do not mention the text: the listing and image facts, the symbolic state, the
    write windows and their keep lemmas, the entry state (generalised over the allocator relation and the frame
    budget), and the pure engine runs of every segment, the REFUSED arm's four paths included.
-   The V1 -> V2 change of the code (the internal file REWALK-102-PLAN.md section 2; capstone on the twin): refused(n) (16 new
+   The V1 -> V2 change of the code (the internal working note, not in this delivery, section 2; capstone on the twin): refused(n) (16 new
    instructions at +0x60..+0x9c) replaces V1's three-instruction g_ran_out store; the CHOSEN-FAIL j and the TOOBIG
    branch now target +0xa0 / +0x60; the rest is equal. refused(n) reads g_live, g_peak and g_most and writes g_peak
    (when peak < held) and g_ran_out (when n <= g_most), with held = live + n, or SIZE_MAX when that add carries.
    RULE-24 (2026-10-29T14:40Z): `proof-index fuzz_malloc` 20 named / 73 by address / 13 released lemmas (another
    engine), `0x85d08` and `0x85dbc` 0 released (their UNRELEASED hits are other binaries), control pj_parse_holds 7;
-   path-scoped git grep of s1b, walkkit-next, walkkit-rlfix, genN and origin/release/*: no walk of B' fuzz_malloc.
+   path-scoped git grep of s1b, walkkit-next, walkkit-rlfix, genN and working branches: no walk of B' fuzz_malloc.
    Record: the internal file p102-AL2-prep.md.
    OBJECT ATOMS by name only: the six OBJ_* below are the one place their pins102 numbers appear.
    Numerals: 16 (LENGTH: the frame, `addi sp, sp, -16`); 8 / 1 (LENGTH: widths of size_t and of g_ran_out's one
@@ -69,6 +72,8 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the alloc.c statics fuzz_malloc touches, BY NAME (the internal file pins102.json objects[k], a working branch;
    the d42e listing keeps v4's 7..11 and gives the #102 statics 13 / 14) ---- *)
 Definition OBJ_g_count : nat := A_OBJ 7.
@@ -162,7 +167,7 @@ Definition fm_reads (i : nat) (o : nat) : Prop :=
    g_live (+0x64), g_peak (+0x70) and g_most (+0x8c) *)
 Lemma fm_reads_objs : fm_reads 5 OBJ_g_count /\ fm_reads 7 OBJ_g_fail_at /\ fm_reads 25 OBJ_g_live /\
   fm_reads 28 OBJ_g_peak /\ fm_reads 35 OBJ_g_most.
-Proof. repeat split; vm_compute; reflexivity. Qed.
+Proof. refine (conj _ (conj _ (conj _ (conj _ _)))); vm_compute; reflexivity. Qed.
 (* the malloc call at +0x44 (its return slot +0x48 = FM_K + 72), the TAIL call of own at +0x5c, the ret at +0xb0,
    and own right after the 45 instructions *)
 Lemma fm_call_slot : fm_slot 17 = Some (PCall AS___wrap_malloc (1%bv : bv 5)).
@@ -378,7 +383,7 @@ pose proof (fm_chunk_val E m rs i r off n e v Hm Hi Hc He Hv Hn) as H.
 rewrite Hb in H. cbn [base_val] in H. rewrite (fm_obj_env E k HE Hk) in H. exact H.
 Qed.
 
-(* ---- the entry state (fuzz_grant's GrantAllocate.v alloc_entry, origin/cold/pg-prog), for ANY allocator relation
+(* ---- the entry state (fuzz_grant's GrantAllocate.v alloc_entry, a working branch), for ANY allocator relation
    ARx and ANY frame budget STK >= 16: the statics' values are premises at their listing objects ---- *)
 Lemma fm_entry : forall (B : asyms) ARx STK ly S Hp W regs mem md ch n cnt fail ran live peak most,
   afn_pre_x SEGS B ARx STK ly S Hp W regs mem md ch -> 16 <= STK ->

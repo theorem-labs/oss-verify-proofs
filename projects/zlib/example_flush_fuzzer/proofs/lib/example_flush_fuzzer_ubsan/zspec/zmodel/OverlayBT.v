@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: lia's search for the signs of quotients is switched off. *)
 
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import ZIface DeflateState Trees HuffTree HuffHeap HuffBuild HuffBuild2 HuffGen HuffGen2 HuffPen HuffSpec DeflateInvKeep.
@@ -8,6 +9,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.z
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
 Lemma cty_bt : forall X t FC DL HP HL HM DP BC OL SL MC,
   cty (bt_upd X t FC DL HP HL HM DP BC OL SL MC) -> u16a FC /\ u16a DL /\ u8a DP /\ u16a BC.

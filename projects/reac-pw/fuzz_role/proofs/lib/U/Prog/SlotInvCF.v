@@ -4,6 +4,9 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/Prog/LLVMFuzzerTestOneInput_c.v, with its module paths changed; 150 of its 167 lines of code are new or changed and 50 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_lock/lib/Prog/FrameRet.v, with its module paths, module names and addresses changed; 286 of its 324 lines of code are new or changed and 129 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YI16 and 2 other modules in place of removed files with the same code; Reusable.YK0i and 18 other modules in place of removed files that only loaded them; 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 (* The cut-free (agreement) copy of the slot frame and cut invariants of reac-pw/fuzz_role LLVMFuzzerTestOneInput
    (UBSan, [0x12ec0, 0x14224)): lib/U/Prog/SlotFR.v and lib/U/Prog/SlotInv.v with SR := SRcf, in one file.
    Model: reac-pw/fuzz_pin's U/Prog/SlotInvCF.v, itself in the form of libreac/fuzz_ctrl's released
@@ -24,11 +27,9 @@
 From Stdlib Require Import ZArith List Bool Lia Permutation Wf_nat Wellfounded.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YK11 YK0i YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require Import YK11 YK0i YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YL0g YI16 YM05.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YL01 YL00 YI06 YI14 YL0i.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Lib Require Import Mem Frame.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U Require Import Img0 Contract FrameAPI SlotAgree AgreeLift.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Lib Require Exec RegisterBridge Regs6ss MState.
@@ -240,8 +241,8 @@ Proof.
 Qed.
 
 (* room_ag at role's request bound 2^26 (libreac/fuzz_decode's U/Prog/LLVMFuzzerTestOneInput_cfb.v room_ag_big):
-   room_slots from AllocRoom.room_slots_big, the cap below CAP_AG, the bytes below 2^29. (U/AllocRoom's CAPMAX
-   and AgreeCap's are two constants of the same value, so the cap bound is computed.) *)
+   room_slots from AllocRoom.room_slots_big, the cap below CAP_AG, the bytes below 2^29. (CAP_AG = 1024 is at
+   most AllocRoom's CAPMAX = 296960, by computation.) *)
 Lemma room_ag_big : forall b n, sb_live b + 1 <= sb_cap b -> 128 <= sb_cap b <= CAP_AG ->
   0 <= sb_bytes b -> sb_bytes b + n <= 2 ^ 29 -> 0 <= n <= 2 ^ 26 -> room_ag b n.
 Proof.
@@ -378,7 +379,7 @@ Definition Post (g : ghost) (c : config) : Prop :=
 (* H(X): every configuration of cut X runs, in the SR sense, to Post. *)
 Definition Hcut (X : ghost -> config -> Prop) : Prop := forall g c, X g c -> SR segs c (Post g).
 
-(* The cut-free slot obligation for this function (U/AgreeFrame's ubsan_agrees_of_slots): G = frame_G = [], GI
+(* The cut-free slot obligation for this function (AgreeFrame's ubsan_agrees_of_slots): G = frame_G = [], GI
    trivial. *)
 Definition slot_goal : Prop :=
   forall j, (j < 4)%nat -> lib_contract_cg B API [] frame_RELRO (fun _ _ => True) j ENTRY ra empty SLOT_STACK.

@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/jsoncons/fuzz_bigint/lib/L5TCopyS.v, with its module paths and module names changed; 1417 of its 1432 lines of code are new or changed and 233 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: no longer requires reac_box_model_block_binv.v, reac_box_model_block_binv2.v and reac_box_model_block_cases2.v, which it did not use. The comments below cite reac_box_model_block_cases2.v and reac_box_model_block_binv.v, which theorem-labs/oss-verify-proofs commit 6d15d8457aeecc77db61395ec8bcb3879b1d0f8b holds and this library no longer has. *)
 (* Footprint (_F) re-run of reac_box_model_block_cases2.v at a working branch (proved v1.9
    run of record) over lib/Lib/StepF: cs4_F, cs5_F and a4_cl_mc_loc_F follow their scripts, with four new helper lemmas, two OfF bounds, three corollaries of the runs and five Lets; the script edits include `hide_sec.` and footprint steps, and a4_cl_mc_loc_F also takes RSr, RSsh and SSsh.  Image: fuzz_ctrl.asan (libreac v1.9.0), ELF
    sha256 78efaeda1de51f8cb9208f86af7467cc8cb84e10c53295e7b6c3dce28ddcbebd.  FACTS.  Const cells
@@ -10,7 +11,7 @@
    name at rname row and the function's own window; every other value they use is an instruction immediate).
 
    Part a of the two-file twin of reac_box_model_block_cases2.v (a Theorem Labs lane's bmbF inventory, section 6 (a working note, not in this delivery)):
-   cs4_F (_cases2.v:328), cs5_F (:497) and a4_cl_mc_loc_F (:1078).  The five b = 6 lemmas (a4_cs6_name,
+   cs4_F (_cases2.v:332), cs5_F (:501) and a4_cl_mc_loc_F (:1082).  The five b = 6 lemmas (a4_cs6_name,
    a4_cs6_rsum, a4_cs6_bsum, a4_cs6_tail, cs6) are part b, reac_box_model_block_cases2bF.v, which imports this
    file.
 
@@ -45,8 +46,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog Require Import RcModel RcLib Rc
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT ShadowRwOn.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import RcAsanRT RcAsanFP RcAsanFPLib
   asan_stack_malloc_c asan_memset_c asan_memcpy_c build_dt1_single_c reac_box_model_block_c
-  reac_box_model_block_base reac_box_model_block_epi reac_box_model_block_binv reac_box_model_block_binv2
-  reac_box_model_block_cases2.
+  reac_box_model_block_base reac_box_model_block_epi.
 (* the shared footprint forms of the two runtime helpers, and the footprint statements of this family *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import RngBytes.
 (* route (C): the audited narrow shadow region of this function (a Theorem Labs lane), as a STATEMENT leaf. *)
@@ -68,8 +68,6 @@ Module C_ON := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.reac_box_model_bloc
 
 Module B := reac_box_model_block_base.
 Module BEPI := reac_box_model_block_epi.
-Module BINV := reac_box_model_block_binv.
-Module BINV2 := reac_box_model_block_binv2.
 Module BF := reac_box_model_block_baseF.
 Module BEPIF := reac_box_model_block_epiF.
 Module BINVF := reac_box_model_block_binvF.
@@ -189,7 +187,7 @@ Ltac add1 X :=
 Definition mb_hide (P : Prop) : Prop := P.
 
 Section MainF.
-  (* reac_box_model_block_cases2.v:54-91 verbatim, except: the three callee contracts in their footprint forms
+  (* reac_box_model_block_cases2.v:71-108 verbatim, except: the three callee contracts in their footprint forms
      (asan_memcpy_cF.v, asan_memset_cF.v, build_dt1_single_c.v), and no stack-malloc contract at all. *)
   Variables (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word) (fc : bv 32)
     (m : word -> option byte) (p b o FS off A : Z) (row nb ob : list byte).
@@ -269,7 +267,7 @@ Section MainF.
      (decision (A): the originals' pure Definitions are reused, never redefined; same text as
      reac_box_model_block_binvF.v:156-164). *)
   Notation FK := (B.FK FS A).
-  (* route (C): BV over the NARROWED shadow premise (a Theorem Labs lane's BV_F = BINV.BV with JX's `shadow_rw mc`
+  (* route (C): BV over the NARROWED shadow premise (a Theorem Labs lane's BV_F = reac_box_model_block_binv.v's BV with JX's `shadow_rw mc`
      replaced by `shadow_rw_on (reac_box_model_block_shadow_R ...) mc`); same binders. *)
   Notation BV := (BINVF.BV_F ra sp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 m p b o FS A row nb).
   Notation RB := (BINVF.RB_F sp gp tp p o off A).
@@ -1568,7 +1566,7 @@ Section OfF.
      universal `shadow_rw m'` of B.Q0 is not provable, so a Theorem Labs lane's bmb_KR_Q0 is at this constant. *)
   Notation Q0 := (C_ON.reac_box_model_block_post_on ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11
                     F fc m p b o FS row nb).
-  (* route (C): BV over the NARROWED shadow premise (a Theorem Labs lane's BV_F = BINV.BV with JX's `shadow_rw mc`
+  (* route (C): BV over the NARROWED shadow premise (a Theorem Labs lane's BV_F = reac_box_model_block_binv.v's BV with JX's `shadow_rw mc`
      replaced by `shadow_rw_on (reac_box_model_block_shadow_R ...) mc`); same binders. *)
   Notation BV := (BINVF.BV_F ra sp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 m p b o FS A row nb).
   Notation RB := (BINVF.RB_F sp gp tp p o off A).
@@ -1637,7 +1635,7 @@ Section OfF.
     try (apply ExecF.rng_all; cbn [Z.of_nat]; Z.div_mod_to_equations; lia);
     try (cbn [Z.of_nat]; Z.div_mod_to_equations; lia).
 
-  (* reac_box_model_block_cases2.v:315 *)
+  (* reac_box_model_block_cases2.v:332 *)
   Lemma cs4_of_F : forall fr f spc j n w56 mc J
       (x1 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 x21 x22 x26 x27 x28 x29 x30 x31 : word),
     FK fr f spc j n w56 -> p <> 0 -> o <> 0 -> b = 4 -> BV fr j n w56 mc (zeros 32) J ->
@@ -1651,7 +1649,7 @@ Section OfF.
       try eassumption; try assumption; try (apply bmb_KR_Q00; all_rng); all_rng.
   Qed.
 
-  (* reac_box_model_block_cases2.v:484 *)
+  (* reac_box_model_block_cases2.v:501 *)
   Lemma cs5_of_F : forall fr f spc j n w56 mc J
       (x1 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 x21 x22 x26 x27 x28 x29 x30 x31 : word),
     FK fr f spc j n w56 -> p <> 0 -> o <> 0 -> b = 5 -> BV fr j n w56 mc (zeros 32) J ->
@@ -1665,7 +1663,7 @@ Section OfF.
       try eassumption; try assumption; try (apply bmb_KR_Q00; all_rng); all_rng.
   Qed.
 
-  (* reac_box_model_block_cases2.v:1065; the continuation premise stays in evtF form at ExecF.RNG_all (the
+  (* reac_box_model_block_cases2.v:1082; the continuation premise stays in evtF form at ExecF.RNG_all (the
      lemma passes it on, so an old evt continuation cannot be re-played by a footprint run). *)
   Lemma a4_cl_mc_loc_of_F : forall fr f spc j n w56 mc X J (ret : Z) (dd nn : nat) (SS : Z) (src : list byte)
       (a0 a1 a2 t0 t1 t2 a3 a4 a5 a6 a7 s5' s6' s10' s11' t3 t4 t5 t6 : word),

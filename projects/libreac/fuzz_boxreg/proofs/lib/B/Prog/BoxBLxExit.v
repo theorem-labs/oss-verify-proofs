@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YCbq.v, with its module paths changed and off_img's image range set to libreac/fuzz_boxreg's own (Reusable/YImgTop.v IMG_LO, IMG_TOP). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/Reusable/YCbq.v, with its module paths and module names changed; 447 of its 579 lines of code are new or changed and 2830 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The exit phase of the B walk of LLVMFuzzerTestOneInput (fuzz_boxreg.asan-ubsan), from the cut LI_X at 0x80e54
    (BoxBLxDefs.v): free (r) at 0x80e58 (afree04_rule through YC85.v afree04_sub: (r, 288) is the registry block that
    lblk adds to the caller's blocks, not one of the caller's, so the rule's footprint premise is vacuous); the frame's
@@ -29,7 +30,7 @@ From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require Import YG0s YI16 
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Prog Require Import PaRun PaShadow PaJournal BoxBase YC4b.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Prog Require Import BoxBSyms BoxBList BoxBPa BoxBPaLib BoxBFrame.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Prog Require Import YC1g YC1h YC85.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt Require Import SetShadowDef.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import A.Rt.SetShadowDef.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require Import YImgTop.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Prog Require Import BoxBLxDefs BoxBLxSeat.
 Import ListNotations.

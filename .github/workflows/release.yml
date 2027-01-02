@@ -12,17 +12,16 @@
 # (the rows of `./oft fetch --all --list` whose first field is the tag): the
 # publishing workflow of the internal repository makes it, or a maintainer, or
 # the enrollment workflow's upload (tools/enroll/upload) for a project's
-# archives.  The tag is pushed on a commit of main once that commit passed the
-# publishing check.  This workflow publishes it only if
+# archives. This workflow publishes the release only if
 #   - the tag is v<release> or v<release>-src, for the release that
 #     release.yaml at the tag describes;
-#   - the tagged commit is on main, and the publishing check passed exactly
-#     that commit (its check run, below) or a code owner approved exactly that
-#     commit in a pull request merged into main (below);
+#   - the tagged commit is on main;
 #   - the draft holds exactly the files the facts attach to this tag, each
 #     with the SHA-256 the facts pin, and still does just before it is
 #     published (a GPL or LGPL binary archive never ships without its source
-#     archive: `oft lint` refuses such facts);
+#     archive: `oft lint` refuses such facts); a draft that holds a file of the
+#     name of the source archive oss-verify-proofs-<release>.tar.gz is not
+#     published (below);
 # then writes the CHANGELOG section as the release notes and publishes.  Each
 # of the two tags is checked and published on its own; v<release> becomes the
 # repository's Latest release unless a newer full release is already published,
@@ -31,30 +30,52 @@
 # attaches no file and needs no draft: this workflow creates its v<release>
 # when there is none, and it has no v<release>-src.
 #
-# The publishing check runs outside this repository, on the whole commit, before
-# the commit is pushed here.  It passes the commit with one check run on it,
-# made by a GitHub App: ossv-publish/checked by the publishing workflow and,
-# until the gate's publish path retires, ossv-gate/publish by the gate, both
-# with the OSS Verify App 5447700.  The newest check run of the two decides.
-#
-# A release can also come through a public pull request that a person
-# approves.  The tagged commit is then the head of a pull request that was
-# merged into main, and a code owner of release.yaml approved that pull request
-# at exactly that commit.  The owners are those that .github/CODEOWNERS on main
-# names for release.yaml: that file names the release that the tag publishes,
-# and every release changes it.
+# Who may create a v* tag here is the repository's tag rulesets' to decide:
+# people with write access, the teams research and engineering, the
+# organization owners and, of the GitHub Apps, only the pair App
+# theorem-publisher (App 5605394); no actor can move or delete one.  This
+# workflow publishes any of them on a commit of main and reads no pusher: a
+# tag's push runs the tagged commit's own release.yml, so a test of the pusher
+# here would be the tag creator's to choose.  theorem-publisher pushes a
+# platform release's tags and a project publication's, from the workflows of
+# the internal repository that its sign-in admits, each reviewed on the main
+# branch of that repository, and each of them checks that the commit is on main
+# before it tags it.
 #
 # Once every release the facts attach a file to is published, it runs the
 # weekly sweep on the fuzz targets of the projects that this release (v<release>
 # or v<release>-src) attaches a file to, against the files as published.  A
 # release that attaches no file starts no sweep: weekly.yml's own Monday run
 # checks every proof again.
+#
+# An annotated v* tag, whoever pushed it, gets attestations of the release's source archive,
+# oss-verify-proofs-<release>.tar.gz, git archive of the tagged commit P built by the tag's own recipe
+# tools/oft/templates/source-archive.sh, which refuses a name that is no release number, so that tag fails with no
+# attestation.  When the message is exactly the two lines `record_sha256: <SHA-256>` and `archive_sha256: <SHA-256>`,
+# as a platform release's v<release> has it, the archive gets SLSA build provenance and an in-toto test-result
+# attestation whose result is PASSED and whose one configuration is the record's SHA-256, the record of the check that
+# the release took, and the message's archive_sha256 must be the archive's.  Any other annotated tag of this run's
+# commit, under its own name, gets the provenance alone.  A lightweight tag, as a project publication's tags and a
+# platform release's v<release>-src are, names no kept SHA-256 and gets none.  The job archive builds the archive with
+# no identity token, so the tag's recipe runs in no job that can get a signing token; the job attest runs no file of
+# the tag and names the archive to actions/attest by its SHA-256 and its name alone: the archive goes on no release,
+# since GitHub takes no release file of 2 GiB or more, so the job publish publishes no draft that holds a file of its
+# name.  GitHub signs each attestation as this workflow at the tag and at P.  A release made before its release commit
+# carries these two jobs has no attestation.  A reader builds the archive from the tag with the tag's recipe, checks
+# each attestation that the tag's kind gets with gh 2.102.0 or newer (an older gh matches the signer as a prefix), and
+# reads in its JSON answer the certificate's sourceRepositoryIdentifier (the repository's numeric id), the provenance's
+# one resolved dependency's gitCommit, P, and the test result's PASSED and record SHA-256:
+#   gh attestation verify <the archive> --repo theorem-labs/oss-verify-proofs \
+#     --cert-identity https://github.com/theorem-labs/oss-verify-proofs/.github/workflows/release.yml@refs/tags/v<release> \
+#     --source-ref refs/tags/v<release> --source-digest <P> --deny-self-hosted-runners --predicate-type <the type> \
+#     --format json
 name: release
 on:
   push:
     tags: ["v*"]
 permissions:
   contents: read
+cache-mode: none
 defaults:
   run:
     shell: bash
@@ -64,13 +85,36 @@ env:
 jobs:
   publish:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    # no run of this job finished in the 7 days 2026-11-27 to 2026-12-03; its last finished run, 0.05 min (run
+    # 40445715752), is below 45, so 45 (R9 of Dispatch issue OSSV-1099, its table r9-ceilings-md)
+    timeout-minutes: 45
     permissions:
       contents: write   # to publish the tag's release, or create it when it attaches no file: nothing else is written
-      checks: read      # to read the publishing check's check run on the tagged commit
-      pull-requests: read  # to read the pull request whose head is the tagged commit, and its reviews
     steps:
+      # The tag's tree without the proof libraries, but each library's lib/dune and lib/Instances/ and a whole
+      # program's lib/top-lemmas.txt and lib/dependencies.yaml (lint's top-lemmas rule parses the list): the sparse
+      # set of pr.yml's job lint, on which `oft lint --release` and `oft generate --check` run as they run there (lint
+      # judges a file that the set leaves out by its name).  The whole tree does not fit on this runner's disk: release
+      # 2026.12.0 holds 427,208 files, 16.5 GB, and the proof libraries are 14.5 GB of them (a checkout of the whole
+      # tag ran out of disk).  The libraries' bytes are read before the commit reaches main, outside this job: by the
+      # internal repository's publishing check on the whole commit of a project publication, and for a platform release
+      # by its scans of each file that the release adds or changes.
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/proofs/*/*/lib/*
+            /proofs/*/*/lib/dune
+            /proofs/*/*/lib/Instances/
+            /proofs/*/*/lib/top-lemmas.txt
+            /proofs/*/*/lib/dependencies.yaml
+            !/projects/*/*/proofs/lib/*
+            /projects/*/*/proofs/lib/dune
+            /projects/*/*/proofs/lib/Instances/
+            /projects/*/*/proofs/lib/top-lemmas.txt
+            /projects/*/*/proofs/lib/dependencies.yaml
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
@@ -81,123 +125,25 @@ jobs:
           want="v$(python -c 'import yaml; print(yaml.safe_load(open("release.yaml"))["release"])')"
           [ "$GITHUB_REF_NAME" = "$want" ] || [ "$GITHUB_REF_NAME" = "$want-src" ] || {
             echo "::error::tag $GITHUB_REF_NAME, but release.yaml says $want (or $want-src, its source release)"; exit 1; }
-      - name: the tagged commit is on main, and the publishing App passed exactly it
+      # No pusher, pull request, review or check run is read: the header says why.
+      - name: the tagged commit is on main
         env:
           GH_TOKEN: ${{ github.token }}
-          # The publishing check, outside this repository, checks the whole commit before it is pushed here, and then
-          # creates one check run of a fixed name on it, with its own GitHub App.  Only a check run of that name made by
-          # that App counts: a check run is bound to the App whose token created it, and any account or workflow with
-          # write access can create one of any name (a workflow's token creates it as the github-actions App), so the
-          # name alone proves nothing.  Two such pairs count: the publishing workflow's, and, until the gate's publish
-          # path retires, the gate's; both are the OSS Verify App's (publish.yml says how it mints its token).
-          PUBLISH_CHECK: ossv-publish/checked
-          PUBLISH_APP_ID: "5447700"
-          GATE_CHECK: ossv-gate/publish
-          GATE_APP_ID: "5447700"
-          # A code owner's approval counts when .github/CODEOWNERS on main names that person as an owner of this file.
-          OWNED_PATH: release.yaml
         run: |
           set -euo pipefail
-          # The check run is the evidence, not a run of this repository's workflows: pr.yml's and release-check.yml's
-          # runs of a push check what that push changes, and a run can be cancelled or stopped by a runner limit while
-          # the commit it would have checked is the one the publishing check passed.  The newest check run of the two
-          # pairs on the commit decides, so either can withdraw a pass by creating another.
-          on_main="$(gh api "repos/$GITHUB_REPOSITORY/compare/main...$GITHUB_SHA" --jq .status)"
+          on_main="$(gh api "repos/$GITHUB_REPOSITORY/compare/main...$GITHUB_SHA" --jq .status)" || {
+            echo "::error::could not compare $GITHUB_SHA with main: no answer is no pass; re-run this workflow"; exit 1; }
           case "$on_main" in
             identical|behind) ;;
             *) echo "::error::$GITHUB_SHA is not on main ($on_main): tag a commit of main"; exit 1 ;;
           esac
-          # The other evidence: the tagged commit is the head of a pull request that was merged into main, and a code
-          # owner of OWNED_PATH approved that pull request at exactly that commit.  An approval at an earlier head
-          # approved another tree, so it does not count.  The owners are those that .github/CODEOWNERS on main gives
-          # the path by GitHub's rule: the last line whose pattern matches the path decides.  Only a user counts: this
-          # job's token cannot read the members of a team.  A failed call fails the step, since no answer is no pass.
-          prs="$(gh api --paginate "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls?per_page=100" \
-                   --jq '.[] | select(.merged_at != null and .base.ref == "main" and .head.sha == env.GITHUB_SHA)
-                         | .number')" || {
-            echo "::error::could not list the pull requests of $GITHUB_SHA: no answer is no pass; re-run this workflow"; exit 1; }
-          : > "$RUNNER_TEMP/approvals.tsv"
-          for pr in $prs; do
-            PR="$pr" gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$pr/reviews?per_page=100" \
-              --jq '.[] | select(.state == "APPROVED" and .commit_id == env.GITHUB_SHA)
-                    | [env.PR, (.id | tostring), .user.login] | @tsv' >> "$RUNNER_TEMP/approvals.tsv" || {
-              echo "::error::could not list the reviews of pull request #$pr: no answer is no pass; re-run this workflow"; exit 1; }
-          done
-          if [ -s "$RUNNER_TEMP/approvals.tsv" ]; then
-            gh api -H "Accept: application/vnd.github.raw" \
-              "repos/$GITHUB_REPOSITORY/contents/.github/CODEOWNERS?ref=main" > "$RUNNER_TEMP/CODEOWNERS" || {
-              echo "::error::could not read .github/CODEOWNERS on main: no answer is no pass; re-run this workflow"; exit 1; }
-            # The owners of OWNED_PATH, a file at the top of the tree, one login per line.  A pattern is a path from the
-            # top of the tree, so a leading / changes nothing here; ** spans folders, and * and ? match within a name;
-            # a pattern that ends in / names a folder.  CODEOWNERS has no [ ] range, no escape and no ! (GitHub's
-            # "About code owners").  A line with no owner leaves the path with none.
-            python - "$RUNNER_TEMP/CODEOWNERS" > "$RUNNER_TEMP/owners.txt" <<'EOF'
-          import os, re, sys
-          path = os.environ["OWNED_PATH"]
-          assert "/" not in path, "OWNED_PATH must be a file at the top of the tree"
-          owners = []
-          with open(sys.argv[1], encoding="utf-8") as f:
-              for line in f:
-                  words = re.sub(r"(^|\s)#.*", "", line).split()
-                  if not words:
-                      continue
-                  pattern = words[0].lstrip("/")
-                  while pattern.startswith("**/"):
-                      pattern = pattern[3:]
-                  rx = "".join("[^/]*" if c == "*" else "[^/]" if c == "?" else re.escape(c) for c in pattern)
-                  if pattern and re.fullmatch(rx, path):
-                      owners = words[1:]
-          print("".join(o[1:] + "\n" for o in owners if o.startswith("@") and "/" not in o), end="")
-          EOF
-            while IFS=$'\t' read -r pr id login; do
-              if grep -qixF -- "$login" "$RUNNER_TEMP/owners.txt"; then
-                echo "pull request #$pr was merged into main with $GITHUB_SHA as its head, and $login, a code owner of $OWNED_PATH on main, approved it at that commit (review $id): the approval is the evidence, and no check run is read"
-                exit 0
-              fi
-              echo "$login approved pull request #$pr at $GITHUB_SHA (review $id), but is no code owner of $OWNED_PATH on main (its owners: $(paste -sd ' ' "$RUNNER_TEMP/owners.txt"))"
-            done < "$RUNNER_TEMP/approvals.tsv"
-          fi
-          echo "no code owner of $OWNED_PATH approved a pull request merged into main at $GITHUB_SHA, its head: a check run must pass $GITHUB_SHA"
-          # An empty PUBLISH_APP_ID trusts no publishing App, and one that is no App id is refused: either fails closed.
-          unset_note=
-          if [ -z "$PUBLISH_APP_ID" ]; then
-            unset_note="; PUBLISH_APP_ID is not set, so only $GATE_CHECK (App $GATE_APP_ID) counts"
-            echo "::warning::PUBLISH_APP_ID is not set: only the gate's $GATE_CHECK check run (App $GATE_APP_ID) counts"
-          elif ! [[ "$PUBLISH_APP_ID" =~ ^[0-9]+$ ]]; then
-            echo "::error::PUBLISH_APP_ID is '$PUBLISH_APP_ID', not an App id"; exit 1
-          fi
-          # every check run of one name and App on exactly this commit: "<id> <name> <App> <status> <conclusion>
-          # <title>", tab-separated
-          runs() {
-            NAME="$1" APP="$2" gh api --paginate \
-              "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?check_name=$1&app_id=$2&filter=all&per_page=100" \
-              --jq '.check_runs[] | select(.name == env.NAME and (.app.id | tostring) == env.APP
-                                         and .head_sha == env.GITHUB_SHA)
-                    | [.id, .name, (.app.id | tostring), .status, .conclusion // "none", .output.title // ""] | @tsv'
-          }
-          # Both pairs into one list, each call a command of its own: a failed call fails the step, since no answer is no
-          # pass (one pair's older pass must not decide while the other's newer run is unread).  Then the newest (the
-          # highest id) decides.
-          : > "$RUNNER_TEMP/check-runs.tsv"
-          if [ -n "$PUBLISH_APP_ID" ]; then
-            runs "$PUBLISH_CHECK" "$PUBLISH_APP_ID" >> "$RUNNER_TEMP/check-runs.tsv" || {
-              echo "::error::could not list the $PUBLISH_CHECK check runs (App $PUBLISH_APP_ID) on $GITHUB_SHA: no answer is no pass; re-run this workflow"; exit 1; }
-          fi
-          runs "$GATE_CHECK" "$GATE_APP_ID" >> "$RUNNER_TEMP/check-runs.tsv" || {
-            echo "::error::could not list the $GATE_CHECK check runs (App $GATE_APP_ID) on $GITHUB_SHA: no answer is no pass; re-run this workflow"; exit 1; }
-          newest="$(LC_ALL=C sort -t $'\t' -k1,1nr "$RUNNER_TEMP/check-runs.tsv" | awk 'NR == 1')"
-          IFS=$'\t' read -r id name app status conclusion title <<< "$newest"
-          if [ "${status:-}" != completed ] || [ "${conclusion:-}" != success ]; then
-            echo "::error::no check run passed $GITHUB_SHA: the newest $PUBLISH_CHECK (App ${PUBLISH_APP_ID:-unset}) or $GATE_CHECK (App $GATE_APP_ID) check run on it is ${id:+$name $id, }${status:-missing}${conclusion:+ $conclusion}${title:+ ($title)}$unset_note; publish this commit again, then re-run this workflow"
-            exit 1
-          fi
-          echo "the publishing check passed $GITHUB_SHA: $name check run $id (App $app): $title"
+          echo "$GITHUB_REF_NAME is on $GITHUB_SHA, a commit of main"
       - name: the facts are well formed and their rendering is current
         run: |
           set -euo pipefail
           ./oft lint --release
           ./oft generate --check
-      - name: the draft holds exactly the pinned archives
+      - name: the draft holds exactly the pinned archives, and no source archive
         id: draft
         env:
           GH_TOKEN: ${{ github.token }}
@@ -222,6 +168,13 @@ jobs:
             gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --paginate \
               | jq -r --arg t "$GITHUB_REF_NAME" '.[] | select(.tag_name == $t) | .assets[] | "\(.name) \(.digest)"' \
               | LC_ALL=C sort > "$RUNNER_TEMP/have.txt"
+            # The source archive of a platform release goes on no release (above): the job attest attests it by its
+            # SHA-256.  So a draft of either tag that holds a file of its name is not published.
+            release="${GITHUB_REF_NAME#v}"
+            archive="oss-verify-proofs-${release%-src}.tar.gz"
+            if awk -v n="$archive" '$1 == n {f = 1} END {exit !f}' "$RUNNER_TEMP/have.txt"; then
+              echo "::error::the draft $GITHUB_REF_NAME holds $archive, the source archive, which goes on no release: the draft is not published"; exit 1
+            fi
             diff "$RUNNER_TEMP/want.txt" "$RUNNER_TEMP/have.txt" || {
               echo "::error::the draft's assets differ from the archives the facts pin (< pinned, > attached)"; exit 1; }
           fi
@@ -233,9 +186,11 @@ jobs:
             echo "the facts attach no file to $GITHUB_REF_NAME: it publishes proofs and documents only"
             exit 0
           fi
-          mkdir -p "$RUNNER_TEMP/assets"
-          gh release download "$GITHUB_REF_NAME" --dir "$RUNNER_TEMP/assets"
-          ./oft fetch --release "$GITHUB_REF_NAME" --assets-only --source "$RUNNER_TEMP/assets"
+          # oft fetch downloads each asset of the draft through GitHub's API (a draft has no download URL, and this
+          # job's token, which can push, reads the draft), checks its size and SHA-256 against the facts, and deletes
+          # it before it downloads the next one.  The release's assets together can pass the runner's free disk
+          # (about 12 GB).
+          OFT_RELEASES_REPO="$GITHUB_REPOSITORY" ./oft fetch --release "$GITHUB_REF_NAME" --assets-only
       - name: release notes from CHANGELOG.md, and publish
         env:
           GH_TOKEN: ${{ github.token }}
@@ -279,7 +234,7 @@ jobs:
             gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --paginate \
               | jq -r --arg t "$GITHUB_REF_NAME" '.[] | select(.tag_name == $t) | .assets[] | "\(.name) \(.digest)"' \
               | LC_ALL=C sort | diff "$RUNNER_TEMP/want.txt" - || {
-                echo "::error::the draft's assets changed after they were checked (< pinned, > attached)"; exit 1; }
+                echo "::error::the draft's assets changed after they were checked (< checked, > attached)"; exit 1; }
             gh release edit "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md" --draft=false "$latest"
           else
             # a release candidate is a pre-release, as its draft would have been marked
@@ -302,7 +257,24 @@ jobs:
       all: ${{ steps.published.outputs.all }}
       units: ${{ steps.units.outputs.units }}
     steps:
+      # The sparse set of the job publish, which says why: the facts that `oft fetch --all --list` and facts.load read
+      # are there, and no proof library.
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/proofs/*/*/lib/*
+            /proofs/*/*/lib/dune
+            /proofs/*/*/lib/Instances/
+            /proofs/*/*/lib/top-lemmas.txt
+            /proofs/*/*/lib/dependencies.yaml
+            !/projects/*/*/proofs/lib/*
+            /projects/*/*/proofs/lib/dune
+            /projects/*/*/proofs/lib/Instances/
+            /projects/*/*/proofs/lib/top-lemmas.txt
+            /projects/*/*/proofs/lib/dependencies.yaml
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
@@ -360,3 +332,160 @@ jobs:
     with:
       release: ${{ github.ref_name }}
       units: ${{ needs.ready.outputs.units }}
+
+  # The build job of the attestations (above): the source archive of the tagged commit, built from the tag by the tag's
+  # own recipe, in a job that can get no identity token.
+  # Its if: has no term on who pushed the tag or on its name: a tag's push runs the tagged commit's release.yml, so the
+  # tag's creator chooses this check anyway, and the recipe refuses a name that is no release number.  Its first step
+  # is a filter, so that a lightweight tag makes no attestation and no red run: the job then says so and ends with
+  # success.  Each refusal makes no attestation.
+  archive:
+    if: >-
+      github.repository == 'theorem-labs/oss-verify-proofs' && github.event_name == 'push'
+      && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    # 45 minutes, over release 2026.12.3's fetch and build of its archive, 17 min 3 s (run 50572878212): a
+    # limit that the job meets cannot be fixed for that release, since no one can move its tag and a re-run takes the
+    # tag's own release.yml, and a limit left unused costs nothing
+    timeout-minutes: 45
+    permissions:
+      contents: read   # the tag's ref and its commit, one commit deep
+    outputs:
+      annotated: ${{ steps.kind.outputs.annotated }}
+      sha256: ${{ steps.build.outputs.sha256 }}
+      name: ${{ steps.build.outputs.name }}
+    steps:
+      # The tag's ref alone, read as data.  The job reads no tag object and no message: the job attest reads them, in a
+      # job that runs no file of the tag, while this job runs the tag's recipe.  The answer must be the tag's own ref: a
+      # `#` or `?` in a tag's name cuts the request's path, and GitHub then answers for another ref.
+      - name: the tag's kind, annotated or lightweight
+        id: kind
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" > "$RUNNER_TEMP/ref.json" || {
+            echo "::error::the ref of the tag $TAG cannot be read: no attestation is made"; exit 1; }
+          jq -e --arg ref "refs/tags/$TAG" '.ref == $ref' "$RUNNER_TEMP/ref.json" > /dev/null || {
+            echo "::error::GitHub answered the ref $(jq -r .ref "$RUNNER_TEMP/ref.json") for the tag $TAG, not refs/tags/$TAG: no attestation is made"; exit 1; }
+          kind="$(jq -r .object.type "$RUNNER_TEMP/ref.json")"
+          case "$kind" in
+            tag)
+              echo "$TAG is an annotated tag: its archive is built for its attestations"
+              echo "annotated=true" >> "$GITHUB_OUTPUT" ;;
+            commit)
+              echo "$TAG is a lightweight tag, so it names no kept SHA-256 and gets no attestation"
+              echo "annotated=false" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::the ref of the tag $TAG names a ${kind:-nothing}: no attestation is made"; exit 1 ;;
+          esac
+      # The tag one commit deep, with every blob, in a repository with no work tree: the job reads one file of the tag
+      # and git archive of it, and the tag's whole tree does not fit on this runner's disk (the job publish says so).
+      # The job's token gets to git in its environment, never as an argument.
+      - name: the tag, fetched one commit deep into a repository with no work tree
+        if: steps.kind.outputs.annotated == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          git init -q --bare "$RUNNER_TEMP/tag.git"
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" GIT_CONFIG_VALUE_0="$auth" \
+            GIT_TERMINAL_PROMPT=0 git -C "$RUNNER_TEMP/tag.git" fetch -q --depth 1 --no-tags \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "+refs/tags/$TAG:refs/tags/$TAG" || {
+            echo "::error::the tag $TAG cannot be fetched from $GITHUB_REPOSITORY: no attestation is made"; exit 1; }
+      # The archive as the tag's own tools/oft/templates/source-archive.sh builds it, the one recipe of its bytes, which
+      # the internal workflow runs too.  Its bytes depend on the tag's commit and the release number alone.  The archive
+      # goes to a fixed file, so that no part of the tag's name becomes a path.
+      - name: git archive of the tag's commit, built with the tag's recipe
+        id: build
+        if: steps.kind.outputs.annotated == 'true'
+        env:
+          TAG: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          commit="$(git -C "$RUNNER_TEMP/tag.git" rev-parse --verify "refs/tags/$TAG^{commit}")"
+          [ "$commit" = "$SHA" ] || {
+            echo "::error::the tag $TAG names the commit $commit, not $SHA, the commit of this run: no attestation is made"; exit 1; }
+          git -C "$RUNNER_TEMP/tag.git" cat-file blob "$commit:tools/oft/templates/source-archive.sh" \
+            > "$RUNNER_TEMP/source-archive.sh"
+          release="${TAG#v}"
+          bash "$RUNNER_TEMP/source-archive.sh" "$RUNNER_TEMP/tag.git" "$commit" "$release" "$RUNNER_TEMP/archive.tar.gz" || {
+            echo "::error::the tag's recipe built no archive of $TAG: no attestation is made"; exit 1; }
+          name="oss-verify-proofs-$release.tar.gz"
+          got="$(sha256sum "$RUNNER_TEMP/archive.tar.gz" | cut -d ' ' -f 1)"
+          echo "$name, git archive of $commit, the commit of $TAG, has the SHA-256 $got"
+          { echo "sha256=$got"; echo "name=$name"; } >> "$GITHUB_OUTPUT"
+
+  # The attestations (above), of the archive that the build job named by its SHA-256 and its name.  The job checks out
+  # nothing and runs no file of the tag's tree, so no code of the tag runs where a signing token can be had.  Each value
+  # from the tag reaches a step through env: or a step's output.
+  attest:
+    needs: archive
+    if: >-
+      github.repository == 'theorem-labs/oss-verify-proofs' && github.event_name == 'push'
+      && startsWith(github.ref, 'refs/tags/v')
+      && needs.archive.outputs.annotated == 'true'
+    runs-on: ubuntu-24.04
+    # 1.5 times the time of its three steps, rounded up: OSSV-1404's probe measured the two attest steps at 5 s, and
+    # the rehearsal measures the three
+    timeout-minutes: 10
+    permissions:
+      contents: read       # the tag's ref and its tag object
+      id-token: write      # the workflow's identity, which the signing certificate of each attestation names
+      attestations: write  # to store the attestations in this repository's attestations
+    steps:
+      # The ref must be the tag's own (the job archive says why), and the tag object must name this run's commit as a
+      # commit, under the tag's own name.  TWO_LINES is the one pattern of the message that names a kept SHA-256:
+      # exactly `record_sha256: <64 lower-case hex>` and `archive_sha256: <64 lower-case hex>`, each with its line end,
+      # and nothing else; the internal workflow tests the same pattern.  Only such a message gets the test-result
+      # attestation, and its archive_sha256 must be the archive's.
+      - name: the tag's message, the two lines or another, and the archive's SHA-256 that it names
+        id: message
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+          ARCHIVE: ${{ needs.archive.outputs.sha256 }}
+          NAME: ${{ needs.archive.outputs.name }}
+          TWO_LINES: '\Arecord_sha256: [0-9a-f]{64}\narchive_sha256: [0-9a-f]{64}\n\z'
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" > "$RUNNER_TEMP/ref.json" || {
+            echo "::error::the ref of the tag $TAG cannot be read: no attestation is made"; exit 1; }
+          jq -e --arg ref "refs/tags/$TAG" '.ref == $ref' "$RUNNER_TEMP/ref.json" > /dev/null || {
+            echo "::error::GitHub answered the ref $(jq -r .ref "$RUNNER_TEMP/ref.json") for the tag $TAG, not refs/tags/$TAG: no attestation is made"; exit 1; }
+          jq -e '.object.type == "tag"' "$RUNNER_TEMP/ref.json" > /dev/null || {
+            echo "::error::the tag $TAG is no annotated tag: no attestation is made"; exit 1; }
+          gh api "repos/$GITHUB_REPOSITORY/git/tags/$(jq -r .object.sha "$RUNNER_TEMP/ref.json")" \
+            > "$RUNNER_TEMP/tag.json" || {
+            echo "::error::the tag object of $TAG cannot be read: no attestation is made"; exit 1; }
+          jq -e --arg sha "$SHA" --arg tag "$TAG" '.object.sha == $sha and .object.type == "commit" and .tag == $tag' \
+            "$RUNNER_TEMP/tag.json" > /dev/null || {
+            echo "::error::the tag object of $TAG names $(jq -r '"the \(.object.type) \(.object.sha) as the tag \(.tag)"' "$RUNNER_TEMP/tag.json"), not the commit $SHA as $TAG: no attestation is made"; exit 1; }
+          if ! jq -e --arg p "$TWO_LINES" '.message | test($p)' "$RUNNER_TEMP/tag.json" > /dev/null; then
+            echo "two_lines=false" >> "$GITHUB_OUTPUT"
+            echo "the message of $TAG is not the two lines record_sha256 and archive_sha256: $NAME gets its provenance alone"
+            exit 0
+          fi
+          record="$(jq -r '.message | split("\n")[0] | ltrimstr("record_sha256: ")' "$RUNNER_TEMP/tag.json")"
+          archive="$(jq -r '.message | split("\n")[1] | ltrimstr("archive_sha256: ")' "$RUNNER_TEMP/tag.json")"
+          [ "$archive" = "$ARCHIVE" ] || {
+            echo "::error::the message of $TAG gives archive_sha256 $archive, but $NAME, which the job archive built from the tag, has the SHA-256 $ARCHIVE: no attestation is made"; exit 1; }
+          { echo "two_lines=true"; echo "record=$record"; } >> "$GITHUB_OUTPUT"
+          echo "$TAG names the record's SHA-256 $record and the archive's SHA-256 $archive, which the job archive built: $NAME gets both attestations"
+      - name: the SLSA build provenance of the archive
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6  # v4.2.2
+        with:
+          subject-digest: sha256:${{ needs.archive.outputs.sha256 }}
+          subject-name: ${{ needs.archive.outputs.name }}
+      - name: the in-toto test-result attestation of the archive, PASSED, with the record's SHA-256
+        if: steps.message.outputs.two_lines == 'true'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6  # v4.2.2
+        with:
+          subject-digest: sha256:${{ needs.archive.outputs.sha256 }}
+          subject-name: ${{ needs.archive.outputs.name }}
+          predicate-type: https://in-toto.io/attestation/test-result/v0.1
+          predicate: '{"result":"PASSED","configuration":[{"digest":{"sha256":"${{ steps.message.outputs.record }}"}}]}'

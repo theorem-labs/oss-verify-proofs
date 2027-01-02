@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/AllocG.v
-    (c-asan's milestone M1, the revision whose leaf gives
+    (a Theorem Labs lane's milestone M1, the revision whose leaf gives
    apath + gflag instead of ireturns), with its module paths changed and the cgif_file instantiation at the end
    dropped: libreac/fuzz_decode instantiates the Section at its own image in lib/A/DecodeCalloc.v, and the cgif
    image files (YB1v, YB1q, YF0l, YF0m) that only the dropped instantiation needed are not imported. Statement

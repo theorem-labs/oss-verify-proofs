@@ -1,4 +1,4 @@
-# per-file table of headamp image A's relocated A core (source: reac-pw/fuzz_role lib/A at 9f8c843f0e03; donor route per file = fuzz_role's donor-table.tsv at that commit, checked file by file, 0 differ)
+# per-file table of headamp image A's relocated A core (source: reac-pw/fuzz_role lib/A at a commit; donor route per file = fuzz_role's donor-table.tsv at that commit, checked file by file, 0 differ)
 # numerals on lines written by a line patch or from headamp's asan_globals are counted under "patched" only
 file	donor route of the role file	how written	code numerals	patched	moved by alreloc	hand rows	port_core 1e42da8952ec: same / differ / no line
 A/AB13.v	scene	relocated (alreloc a5c53bb2bed4 + decisions)	152	0	21	27	152 / 0 / 0

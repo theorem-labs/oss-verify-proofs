@@ -1,40 +1,56 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/I7S/S_ZBA.v, SHA-256
+   2e11235ef9dc72463e624f0dac18075e1d88e5d33361a5bbda3a95fe822675fe; names of files that are joined now; comments added
+   or reworded. *)
+(* Modified by Theorem Labs, 2026-12: one tactic that nothing uses left out; loads and names of other files brought up
+   to date. *)
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK Require IConj.
 From Stdlib Require ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require ZIface InflateState InflateInv.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require PropExec CatExec CatSim SeqExec StoreOk ShapeAlg.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.I7S Require SBase S_U2C SMemsetOk. (* 1.4: S_ZAw Requires SMemsetOk (inflateInit_'s memset) *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require ZIface
+  InflateState InflateInvTabAndInflateInv.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require PropExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require WalkBasicsAndTraceLemmas_SeqExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AsanTraceLemmas_Writes.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require WalkBasicsAndTraceLemmas_SeqExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require StoreOkAnd2More.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require TraceLemmas_Files.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.I7S Require BaseAndClDefs S_U2C
+  SMemsetOk. (* 1.4: S_ZAw Requires SMemsetOk (inflateInit_'s memset) *)
 
 Module S_U2A.
 Import Stdlib.ZArith.ZArith Stdlib.NArith.NArith Stdlib.Lists.List Stdlib.micromega.Lia Stdlib.Bool.Bool.
 Import LinuxProcessSemantics.EquivalenceDefinition.Equivalence.
 Import LinuxProcessSemantics.LinuxProcessSem.BvBase LinuxProcessSemantics.LinuxProcessSem.RiscvSemantics LinuxProcessSemantics.LinuxProcessSem.MemImageType LinuxProcessSemantics.LinuxProcessSem.StackLayout LinuxProcessSemantics.LinuxProcessSem.Fs LinuxProcessSemantics.LinuxProcessSem.State LinuxProcessSemantics.LinuxProcessSem.Monad LinuxProcessSemantics.LinuxProcessSem.Specs LinuxProcessSemantics.LinuxProcessSem.Run.
 Import LinuxProcessSemantics.Riscv.Prelude LinuxProcessSemantics.Riscv.Instr LinuxProcessSemantics.Riscv.Decode LinuxProcessSemantics.Riscv.DecodeC LinuxProcessSemantics.Riscv.Sem.
-Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.ZIface OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.InflateState OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.InflateInv.
-Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.CatExec OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.CatSim OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.SeqExec OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.StoreOk OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.ShapeAlg.
-Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.I7S.SBase.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.ZIface
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.InflateState
+  InflateInvTabAndInflateInv.InflateInv.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasicsAndTraceLemmas_SeqExec.CatExec
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS.AsanTraceLemmas_Writes.CatSim
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasicsAndTraceLemmas_SeqExec.SeqExec
+  StoreOkAnd2More.StoreOk
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.TraceLemmas_Files.ShapeAlg.
+Import BaseAndClDefs.SBase.
 Import ListNotations.
 Open Scope bv_scope.
 Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Unset Lia Cache. Unset Nia Cache.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
-Definition L_ZA : Z := 86380.              (* 0x150f0: inflateInit_ after jalr zalloc *)
-Definition L_CALL2 : Z := 85652.           (* 0x14e30: uncompress2_z, mv a0,sp before the first jal inflate *)
-Definition RA_II : Z := 85540.             (* 0x14dc0: uncompress2_z after jal inflateInit_ *)
+Definition L_ZA : Z := 86380.              (* 0x1516c: inflateInit_ after jalr zalloc *)
+Definition L_CALL2 : Z := 85652.           (* 0x14e94: uncompress2_z, mv a0,sp before the first jal inflate *)
+Definition RA_II : Z := 85540.             (* 0x14e24: uncompress2_z after jal inflateInit_ *)
 
 End FXG.
-Ltac zgen :=
-  lazymatch goal with
-  | |- realizes _ (zcfg _ _ (zupd _ ((_, ?e) :: _)) _ _) _ => let x' := fresh "gv" in set (x' := e); clearbody x'
-  end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 Lemma mem_u32_relit : forall M a e e', mem_u32 R_segs M a e -> e mod 4294967296 = e' mod 4294967296 -> mem_u32 R_segs M a e'.
 Proof.
@@ -65,7 +81,7 @@ Ltac split64 a ahi nlo nhi :=
       replace (a + 4) with ahi in nhi by lia
     end
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 Theorem za_prefix_s : forall Rb l M MD T (u p q n zc : Z) (gp tp s5 s6 s7 s8 s9 s10 s11 : Z) (fin : Z -> Z),
   m_halted MD = None ->
@@ -116,13 +132,13 @@ Proof.
   pose proof (mpostL_stable R_segs M [(u + -80, 48); (u, 112); (p, 7176)] ltac:(ranges_ok_tac)) as HST.
   assert (HAG : framed (fun X => mpostL R_segs M X [(u + -80, 48); (u, 112); (p, 7176)]) M) by (apply mpostL_refl).
   (* inflateInit_ after zalloc: the state pointer is not NULL; memset(p + 8, 0, 7168) *)
-  zbr Rfd false.                      (* 150f0 beqz a0 *)
-  zstep Rfd.                          (* 150f4 mv s0,a0 *)
-  zstep Rfd.                          (* 150f8 addi a0,a0,8 *)
-  zstep Rfd.                          (* 150fc li a2,7 *)
-  tstep1 Rfd.                         (* 15100 slli a2,a2,10 *)
-  zstep Rfd.                          (* 15104 li a1,0 *)
-  zstep Rfd.                          (* 15108 jal memset *)
+  zbr Rfd false.                      (* beqz a0 *)
+  zstep Rfd.                          (* mv s0,a0 *)
+  zstep Rfd.                          (* addi a0,a0,8 *)
+  zstep Rfd.                          (* li a2,7 *)
+  tstep1 Rfd.                         (* slli a2,a2,10 *)
+  zstep Rfd.                          (* li a1,0 *)
+  zstep Rfd.                          (* jal memset *)
   lazymatch goal with |- realizes _ (zcfg _ _ (zupd ?R ?lc) ?Mx _) _ =>
     eapply (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.I7S.SMemsetOk.memset7168_ok R lc Mx MD T (p + 8) 86408 Hh) end.
   - zreg. - zreg. - zreg. - zreg. - reflexivity.
@@ -150,115 +166,115 @@ Proof.
     replace (p + 8 + 148) with (p + 156) in Z156 by lia.
     clear HZ.
     (* back in inflateInit_: state->strm, mode = HEAD, strm->state; wrap 5, wbits 15; inflateReset *)
-    tstep1 Rfd.                       (* 1510c lui a0,0x4 *)
-    zstep Rfd.                        (* 15110 mv a1,s1 *)
-    zstep Rfd.                        (* 15114 ld a2,64(s1) *)
-    zstep Rfd.                        (* 15118 addi a0,a0,-204 *)
-    zstep Rfd.                        (* 1511c sd s1,0(s0) *)
-    zstep Rfd.                        (* 15120 sw a0,8(s0) *)
-    zstep Rfd.                        (* 15124 sd s0,56(s1) *)
-    zbr Rfd false.                    (* 15128 beqz a2 *)
-    zstep Rfd.                        (* 1512c li a0,5 *)
-    zstep Rfd.                        (* 15130 li a2,15 *)
-    tstep1 Rfd.                       (* 15134 slli a0,a0,32 *)
-    tstep1 Rfd.                       (* 15138 slli a2,a2,32 *)
-    zstep Rfd.                        (* 1513c addi a0,a0,5 *)
-    zstep Rfd.                        (* 15140 addi a2,a2,15 *)
-    zstep Rfd.                        (* 15144 sd a0,16(s0) *)
-    zstep Rfd.                        (* 15148 sd a2,64(s0) *)
+    tstep1 Rfd.                       (* lui a0,0x4 *)
+    zstep Rfd.                        (* mv a1,s1 *)
+    zstep Rfd.                        (* ld a2,64(s1) *)
+    zstep Rfd.                        (* addi a0,a0,-204 *)
+    zstep Rfd.                        (* sd s1,0(s0) *)
+    zstep Rfd.                        (* sw a0,8(s0) *)
+    zstep Rfd.                        (* sd s0,56(s1) *)
+    zbr Rfd false.                    (* beqz a2 *)
+    zstep Rfd.                        (* li a0,5 *)
+    zstep Rfd.                        (* li a2,15 *)
+    tstep1 Rfd.                       (* slli a0,a0,32 *)
+    tstep1 Rfd.                       (* slli a2,a2,32 *)
+    zstep Rfd.                        (* addi a0,a0,5 *)
+    zstep Rfd.                        (* addi a2,a2,15 *)
+    zstep Rfd.                        (* sd a0,16(s0) *)
+    zstep Rfd.                        (* sd a2,64(s0) *)
     split64 (p + 16) (p + 20) W16 W20. split64 (p + 64) (p + 68) W64 W68.
-    zstep Rfd.                        (* 1514c mv a0,a1 *)
-    zstep Rfd.                        (* 15150 jal inflateReset *)
-    (* inflateReset (0x14f0c): frame 32; the state checks *)
-    zstep Rfd.                        (* 14f0c addi sp,sp,-32 *)
+    zstep Rfd.                        (* mv a0,a1 *)
+    zstep Rfd.                        (* jal inflateReset *)
+    (* inflateReset: frame 32; the state checks *)
+    zstep Rfd.                        (* addi sp,sp,-32 *)
     zstep Rfd. zstep Rfd. zstep Rfd. zstep Rfd.   (* sd ra, s0, s1, s2 *)
-    zstep Rfd.                        (* 14f20 mv s0,a0 *)
-    zstep Rfd.                        (* 14f24 li a0,-2 *)
-    zbr Rfd false.                    (* 14f28 beqz s0 *)
+    zstep Rfd.                        (* mv s0,a0 *)
+    zstep Rfd.                        (* li a0,-2 *)
+    zbr Rfd false.                    (* beqz s0 *)
     zstep Rfd. zbr Rfd false.         (* ld a1,64(s0); beqz a1 *)
     zstep Rfd. zbr Rfd false.         (* ld a2,72(s0); beqz a2 *)
     zstep Rfd. zbr Rfd false.         (* ld s2,56(s0); beqz s2 *)
     zstep Rfd. zbr Rfd true.          (* ld a1,0(s2); beq a1,s0 *)
-    zstep Rfd.                        (* 14f64 lw a1,8(s2) *)
-    tstep1 Rfd.                       (* 14f68 lui a3,0xffffc *)
-    zstep Rfd.                        (* 14f6c addi s1,a3,204 *)
-    zstep Rfd.                        (* 14f70 addw a1,a1,s1 *)
-    zstep Rfd.                        (* 14f74 li a3,31 *)
-    zbr Rfd false.                    (* 14f78 bltu a3,a1 *)
-    zstep Rfd.                        (* 14f7c lw a3,64(s2) *)
-    zstep Rfd.                        (* 14f80 lw a1,68(s2) *)
-    zbr Rfd true.                     (* 14f84 beq a1,a3: the window size is unchanged *)
-    zstep Rfd.                        (* 14fc8 lw a1,20(s2) *)
-    zstep Rfd.                        (* 14fcc sw a1,16(s2) *)
-    zstep Rfd.                        (* 14fd0 sd zero,72(s2) *)
-    zstep Rfd.                        (* 14fd4 sw zero,80(s2) *)
+    zstep Rfd.                        (* lw a1,8(s2) *)
+    tstep1 Rfd.                       (* lui a3,0xffffc *)
+    zstep Rfd.                        (* addi s1,a3,204 *)
+    zstep Rfd.                        (* addw a1,a1,s1 *)
+    zstep Rfd.                        (* li a3,31 *)
+    zbr Rfd false.                    (* bltu a3,a1 *)
+    zstep Rfd.                        (* lw a3,64(s2) *)
+    zstep Rfd.                        (* lw a1,68(s2) *)
+    zbr Rfd true.                     (* beq a1,a3: the window size is unchanged *)
+    zstep Rfd.                        (* lw a1,20(s2) *)
+    zstep Rfd.                        (* sw a1,16(s2) *)
+    zstep Rfd.                        (* sd zero,72(s2) *)
+    zstep Rfd.                        (* sw zero,80(s2) *)
     (* the keep-reset part, inline *)
     zstep Rfd. zbr Rfd false.         (* ld a1,72(s0); beqz a1 *)
     zstep Rfd. zbr Rfd false.         (* ld a1,56(s0); beqz a1 *)
     zstep Rfd. zbr Rfd false.         (* ld a2,0(a1); bne a2,s0 *)
-    zstep Rfd.                        (* 14ff0 lw a2,8(a1) *)
-    zstep Rfd.                        (* 14ff4 addw a2,a2,s1 *)
-    zstep Rfd.                        (* 14ff8 li a3,31 *)
-    zbr Rfd false.                    (* 14ffc bltu a3,a2 *)
-    zstep Rfd.                        (* 15000 sd zero,48(a1) *)
-    zstep Rfd.                        (* 15004 sd zero,16(s0) *)
-    zstep Rfd.                        (* 15008 sd zero,40(s0) *)
-    zstep Rfd.                        (* 1500c sd zero,48(s0) *)
-    zstep Rfd.                        (* 15010 lwu a0,16(a1) *)
-    tstep1 Rfd.                       (* 15014 lui a2,0x2 *)
-    zstep Rfd.                        (* 15018 addiw a2,a2,-1032 *)
-    zstep Rfd.                        (* 1501c add a2,a1,a2 *)
-    zstep Rfd.                        (* 15020 sw zero,88(s0) *)
-    zbr Rfd false.                    (* 15024 beqz a0 *)
-    zstep Rfd.                        (* 15028 andi a0,a0,1 *)
-    zstep Rfd.                        (* 1502c sd a0,96(s0) *)
-    zstep Rfd.                        (* 15030 li a0,0 *)
-    tstep1 Rfd.                       (* 15034 lui a3,0x4 *)
-    zstep Rfd.                        (* 15038 li a4,-1 *)
-    zstep Rfd.                        (* 1503c addi a5,a1,1384 *)
-    zstep Rfd.                        (* 15040 sd a5,160(a1) *)
-    zstep Rfd.                        (* 15044 sd zero,96(a1) *)
-    zstep Rfd.                        (* 15048 sw zero,104(a1) *)
-    zstep Rfd.                        (* 1504c sd a5,120(a1) *)
-    zstep Rfd.                        (* 15050 sd a5,128(a1) *)
-    tstep1 Rfd.                       (* 15054 lui a5,0x8 *)
-    zstep Rfd.                        (* 15058 addiw a3,a3,-204 *)
-    tstep1 Rfd.                       (* 1505c slli a4,a4,32 *)
-    zstep Rfd.                        (* 15060 sd a3,8(a1) *)
-    zstep Rfd.                        (* 15064 sd a4,24(a1) *)
-    zstep Rfd.                        (* 15068 sw a5,32(a1) *)
-    zstep Rfd.                        (* 1506c sd zero,56(a1) *)
-    zstep Rfd.                        (* 15070 addi a4,a4,1 *)
-    zstep Rfd.                        (* 15074 sd a4,0(a2) *)
+    zstep Rfd.                        (* lw a2,8(a1) *)
+    zstep Rfd.                        (* addw a2,a2,s1 *)
+    zstep Rfd.                        (* li a3,31 *)
+    zbr Rfd false.                    (* bltu a3,a2 *)
+    zstep Rfd.                        (* sd zero,48(a1) *)
+    zstep Rfd.                        (* sd zero,16(s0) *)
+    zstep Rfd.                        (* sd zero,40(s0) *)
+    zstep Rfd.                        (* sd zero,48(s0) *)
+    zstep Rfd.                        (* lwu a0,16(a1) *)
+    tstep1 Rfd.                       (* lui a2,0x2 *)
+    zstep Rfd.                        (* addiw a2,a2,-1032 *)
+    zstep Rfd.                        (* add a2,a1,a2 *)
+    zstep Rfd.                        (* sw zero,88(s0) *)
+    zbr Rfd false.                    (* beqz a0 *)
+    zstep Rfd.                        (* andi a0,a0,1 *)
+    zstep Rfd.                        (* sd a0,96(s0) *)
+    zstep Rfd.                        (* li a0,0 *)
+    tstep1 Rfd.                       (* lui a3,0x4 *)
+    zstep Rfd.                        (* li a4,-1 *)
+    zstep Rfd.                        (* addi a5,a1,1384 *)
+    zstep Rfd.                        (* sd a5,160(a1) *)
+    zstep Rfd.                        (* sd zero,96(a1) *)
+    zstep Rfd.                        (* sw zero,104(a1) *)
+    zstep Rfd.                        (* sd a5,120(a1) *)
+    zstep Rfd.                        (* sd a5,128(a1) *)
+    tstep1 Rfd.                       (* lui a5,0x8 *)
+    zstep Rfd.                        (* addiw a3,a3,-204 *)
+    tstep1 Rfd.                       (* slli a4,a4,32 *)
+    zstep Rfd.                        (* sd a3,8(a1) *)
+    zstep Rfd.                        (* sd a4,24(a1) *)
+    zstep Rfd.                        (* sw a5,32(a1) *)
+    zstep Rfd.                        (* sd zero,56(a1) *)
+    zstep Rfd.                        (* addi a4,a4,1 *)
+    zstep Rfd.                        (* sd a4,0(a2) *)
     zstep Rfd. zstep Rfd. zstep Rfd. zstep Rfd.   (* ld ra, s0, s1, s2 *)
-    zstep Rfd.                        (* 15088 addi sp,sp,32 *)
-    zret Rfd.                         (* 1508c ret *)
+    zstep Rfd.                        (* addi sp,sp,32 *)
+    zret Rfd.                         (* ret *)
     (* inflateInit_ returns Z_OK *)
-    zbr Rfd true.                     (* 15154 beqz a0 *)
-    zstep Rfd.                        (* 151c8 li a3,0 *)
+    zbr Rfd true.                     (* beqz a0 *)
+    zstep Rfd.                        (* li a3,0 *)
     zstep Rfd. zstep Rfd. zstep Rfd. zstep Rfd.   (* ld ra, s0, s1, s2 *)
-    zstep Rfd.                        (* 151dc addi sp,sp,32 *)
-    zstep Rfd.                        (* 151e0 mv a0,a3 *)
-    zret Rfd.                         (* 151e4 ret *)
+    zstep Rfd.                        (* addi sp,sp,32 *)
+    zstep Rfd.                        (* mv a0,a3 *)
+    zret Rfd.                         (* ret *)
     (* uncompress2_z: next_out = BUF, avail_out = 0, max = 2^32 - 1; the first refills *)
-    zbr Rfd false.                    (* 14dc0 bnez a0 *)
-    zstep Rfd.                        (* 14dc4 or a0,s2,s4 *)
-    zbr Rfd true.                     (* 14dc8 bnez a0 *)
-    zstep Rfd.                        (* 14dd0 sd s2,24(sp) *)
-    zstep Rfd.                        (* 14dd4 sw zero,32(sp) *)
-    zstep Rfd.                        (* 14dd8 li a1,-1 *)
-    tstep1 Rfd.                       (* 14ddc srli s2,a1,32 *)
-    zbr Rfd true.                     (* 14de0 beqz zero *)
-    zstep Rfd.                        (* 14e00 mv a0,s4 *)
-    zbr Rfd true.                     (* 14e04 bltu s4,s2 *)
-    zstep Rfd.                        (* 14e0c sw a0,32(sp) *)
-    zstep Rfd.                        (* 14e10 sub s4,s4,a0 *)
-    zstep Rfd.                        (* 14e14 lw a0,8(sp) *)
-    zbr Rfd false.                    (* 14e18 bnez a0 *)
-    zstep Rfd.                        (* 14e1c mv a0,s3 *)
-    zbr Rfd true.                     (* 14e20 bltu s3,s2 *)
-    zstep Rfd.                        (* 14e28 sw a0,8(sp) *)
-    zstep Rfd.                        (* 14e2c sub s3,s3,a0 *)
+    zbr Rfd false.                    (* bnez a0 *)
+    zstep Rfd.                        (* or a0,s2,s4 *)
+    zbr Rfd true.                     (* bnez a0 *)
+    zstep Rfd.                        (* sd s2,24(sp) *)
+    zstep Rfd.                        (* sw zero,32(sp) *)
+    zstep Rfd.                        (* li a1,-1 *)
+    tstep1 Rfd.                       (* srli s2,a1,32 *)
+    zbr Rfd true.                     (* beqz zero *)
+    zstep Rfd.                        (* mv a0,s4 *)
+    zbr Rfd true.                     (* bltu s4,s2 *)
+    zstep Rfd.                        (* sw a0,32(sp) *)
+    zstep Rfd.                        (* sub s4,s4,a0 *)
+    zstep Rfd.                        (* lw a0,8(sp) *)
+    zbr Rfd false.                    (* bnez a0 *)
+    zstep Rfd.                        (* mv a0,s3 *)
+    zbr Rfd true.                     (* bltu s3,s2 *)
+    zstep Rfd.                        (* sw a0,8(sp) *)
+    zstep Rfd.                        (* sub s3,s3,a0 *)
     (* at L_CALL2: the K facts *)
     split64 (p + 8) (p + 12) C8 C12. split64 (p + 24) (p + 28) C24 C28. split64 (p + 72) (p + 76) C72 C76.
     split64 (p + 7160) (p + 7164) C7160 C7164.

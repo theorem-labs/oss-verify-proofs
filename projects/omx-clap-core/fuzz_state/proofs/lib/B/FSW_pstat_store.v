@@ -8,7 +8,7 @@
    seg_size 0x55c000, read from the generated module; the ELF PT_LOAD is p_vaddr 0xa1920 + p_memsz 0x55b3f0 = 0x5fcd10,
    page-rounded), so they are in_img, never hidden by a world's H (H_off_segments), and far below SHADOW_OFF, so no
    user-poisoned shadow byte of U is one of them. AR's frame law (Reusable/YG0d.v:438-445) keeps AR across a memory
-   change that leaves every OWNED byte alone and keeps every visible byte visible; AR_owned_image_law (YG0d.v:473-474)
+   change that leaves every OWNED byte alone and keeps every visible byte visible; AR_owned_image_law (YG0d.v:482-483)
    says an in-image byte is owned exactly when it is in as_owned_static B, and fs_img_facts' first conjunct
    (FSH_Gen.v fs_img_facts_at, projection fs_pstat_not_owned; lib/B/FSH_Rt.v instantiates it at B's FS_PSTAT_FP) says
    no static byte is. This file proves only the AR side of a store; the journal side is the core's awr_byte static arm.

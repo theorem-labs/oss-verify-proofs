@@ -27,7 +27,7 @@
    (`poison_shadow_realizes`, `mem_to_shadow_realizes`), which this file Requires and re-exports, so a segment
    lane needs no second Require for them.
    A relocated file that disagrees with any of these values is a FINDING, not something to patch quietly
-   (REF-12.md, "the 460-byte trap": a Theorem Labs lane's dry run wrote 0x3f5d8 where 0x3f40c was meant).
+   (a working note, not in this delivery, "the 460-byte trap": a Theorem Labs lane's dry run wrote 0x3f5d8 where 0x3f40c was meant).
 
    No symbolic table here (no `tbl_fs`, no `fs_phase`, no `ssX`): the cuts are concrete-state predicates, so the
    symbolic machinery belongs to each segment lane's own file, over A/AF0r.v's `tbl_icpt` base, the way

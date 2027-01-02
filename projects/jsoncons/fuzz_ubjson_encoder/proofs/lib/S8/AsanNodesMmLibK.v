@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the place_declined_b premise of the mmap decline; the CONFIG_RSEQ flag; the vDSO; the read-only-backing form of the system-call steps; the channel-reader premise of writev; the Linux placement of mmap grants; the reserved-range ledger; imports; new lemmas; taken in part from projects/jsoncons/fuzz_bigint/proofs/lib/AsanNodesMmLibK.v, 341 lines within its lines 617-4131. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require BvWfKernel.
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -748,7 +749,7 @@ Proof.
   (* KEYED ON RefNodes.grant_ok_na, NOT grant_ok_na_pin.  The donor script was written against the
      donor's OLD mmap_rw_check, whose modelled gate is grant_ok_na_pin; MY mmap_rw_check is
      restated to the revision's gate, Placement.linux_place_is, so the old subterm is no
-     longer in the goal -- which is what the farm reported at :676, "Found no subterm
+     longer in the goal -- which is what the build cluster reported at :676, "Found no subterm
      matching grant_ok_na_pin model a nZ".  The index set carries the STRONGER predicate,
      matching this lemma's strengthened existential, and each half is projected where the
      script needs it. *)
@@ -763,7 +764,7 @@ Proof.
     pose proof (linux_place_is_of_grant_ok_na _ _ _ _ Hna) as Hpl.
     (* [Hpl]'s hint is [getr regs 10]; the goal's, coming from my restated [mmap_rw_check],
        is [ms_gpr ms 0].  Convertible but not syntactically equal, and [rewrite] needs the
-       latter -- which is exactly what the farm reported: "Found no subterm matching
+       latter -- which is exactly what the build cluster reported: "Found no subterm matching
        Placement.linux_place_is … (getr regs 10) nZ a". *)
     rewrite Hchk, Hm0. rewrite (grant_na_pin_not_errno model a nZ HnZpos HnZal Ha), Hpl. cbn [andb].
     rewrite (proj2 (listNN_eqb_eq _ _) eq_refl). reflexivity. }
@@ -989,7 +990,7 @@ Proof.
   (* KEYED ON RefNodes.grant_ok_na, NOT grant_ok_na_pin.  The donor script was written against the
      donor's OLD mmap_rw_check, whose modelled gate is grant_ok_na_pin; MY mmap_rw_check is
      restated to the revision's gate, Placement.linux_place_is, so the old subterm is no
-     longer in the goal -- which is what the farm reported at :676, "Found no subterm
+     longer in the goal -- which is what the build cluster reported at :676, "Found no subterm
      matching grant_ok_na_pin model a nZ".  The index set carries the STRONGER predicate,
      matching this lemma's strengthened existential, and each half is projected where the
      script needs it. *)
@@ -1004,7 +1005,7 @@ Proof.
     pose proof (linux_place_is_of_grant_ok_na _ _ _ _ Hna) as Hpl.
     (* [Hpl]'s hint is [getr regs 10]; the goal's, coming from my restated [mmap_rw_check],
        is [ms_gpr ms 0].  Convertible but not syntactically equal, and [rewrite] needs the
-       latter -- which is exactly what the farm reported: "Found no subterm matching
+       latter -- which is exactly what the build cluster reported: "Found no subterm matching
        Placement.linux_place_is … (getr regs 10) nZ a". *)
     rewrite Hchk, Hm0. rewrite (grant_na_pin_not_errno model a nZ HnZpos HnZal Ha), Hpl. cbn [andb].
     rewrite (proj2 (listNN_eqb_eq _ _) eq_refl). reflexivity. }

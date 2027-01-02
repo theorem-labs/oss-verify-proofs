@@ -19,7 +19,7 @@
    - Section hypotheses beyond cut_x's Section w header: W1_check_bounded (check_bounded's contract,
      W_contract_x.cb_spec_x; its post aleafx_post_x carries the kept clause the AR file added as cbk_spec) and
      ERRNO_LOW (the AR file's, verbatim).
-   - Route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0, a Theorem Labs lane's brief-lfR): Section wR's lf_seg_latch_xR is cut_x Section wR's
+   - Route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0, a Theorem Labs lane's brief-lfR): Section wR's lf_seg_latch_xR is cut_x Section wR's
      SEG_LATCH_R (lib/A/W_LLVMFuzzerTestOneInput_cut_x.v:467) at a world relation R containing wle.  check_bounded is a leaf that calls no allocator,
      so it keeps the STRICT W1_check_bounded; the segment is the strict walk over the cut's R journal, lifted to R at
      its head (cut_x's lf_seg_jt_xR form).  Section chkR checks it in SEG_LATCH_R's text and argument position. *)
@@ -704,7 +704,7 @@ Proof.
       split; [reflexivity|]. split; [exact (lt_fin_regs regs regs2 _ KR2 RR)|]. exact HJ2.
 Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): SEG_LATCH at a world relation R containing wle, cut_x Section wR's SEG_LATCH_R
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): SEG_LATCH at a world relation R containing wle, cut_x Section wR's SEG_LATCH_R
    (W_LLVMFuzzerTestOneInput_cut_x.v:467).  The segment's one call, check_bounded, is a leaf that calls no allocator,
    so it frees nothing and re-hides no shadow: its STRICT contract W1_check_bounded is kept (top_x passes the strict
    pb_check_bounded_x), its wle step stays a wle step, and its strict journal lifts to R (ajournal_gx_xR_mono, WLE_R).

@@ -8,6 +8,8 @@ From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require SM09. Import SM09. Import SM09.STree. From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import Malloc. From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require SM08. Import SM08. Import SM08.MallocCtrl.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Malloc Require MM07. Import MM07. Import MM07.F_am_A. Import MM07.F_am_K. From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Malloc Require MM10. Import MM10. Import MM10.F_am_C. From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Malloc Require MM09. Import MM09. Import MM09.F_am_D. Import MM10.F_am_E. Import MM09.F_am_G.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_F_am_P () := KReplay.lz_vm "##2dI99OSSVerify6Proofs4zlibFzlib_uncompress_fuzzer3libNubsan_agrees_alloc_forced_only4Spec6M!s>$6mstate00C!t5~oc4aptr!t1~loc4o!t1~!t1%1MK47Corelib4Init5Logic2eq01C;!tHtUnpW!uS'MM076F_am_A7am_took!t@~!t@1K8carve_st!y;~!y;$add!t1~loc8AREA_HDR!x7,7Numbers7BinNums1Z02!sD=8positive!sKI1!sKG3!yl29Datatypes6option01".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -451,7 +453,8 @@ End PURE.
 (* [comment removed for export] *)
 Lemma am_carve_took {R} stZ p (k : mstate -> optr -> M R) bail :
   am_carve stZ p k bail = k (am_took (carve_st stZ p) (aadd p AREA_HDR) 100) (Some (aadd p AREA_HDR)).
-Proof. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_F_am_P ()) [] "##%kp%1p'2p200g0000S10g001WS11Q!s1$3:g004]S12f4O1pB1000!s+%Q12f3O1g006=Q!sE%f!s4$Wg008If3f2O2g00:<f2g00;_O2S13g00=Fg00=dS14Q14g00>IS15Q!s4$Q15g00>nO1!s$03g00?SQ11Q13O2O2O2i204bailpB0120i211k!s1$1i221p!s1$2i233stZ!s3$3i241R!s1$4o").
+Qed.
 
 Lemma am_after_brk_false_eq {R} stB f p (k : mstate -> optr -> M R) bail :
   c_avail_meta_area_count (f (s_ctx stB)) <> 0 -> c_avail_meta_areas (f (s_ctx stB)) = Some p -> snd p mod PGSZ = 0 ->

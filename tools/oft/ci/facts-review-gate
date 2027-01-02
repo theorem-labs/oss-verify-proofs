@@ -10,8 +10,7 @@
 #
 # It reads the pull request, its list of files and its comments from GitHub's API, and nothing else: no checkout and no
 # clone, so a pull request that changes no facts file costs a run of seconds. The facts files are those
-# facts-review-gather counts (its FACTS), as regular expressions; tools/oft/tests/test_facts_review_gate.py checks
-# that the two agree. A file the pull request renames counts by its old path and by its new one, as gather's
+# facts-review-gather counts (its FACTS), as regular expressions. A file the pull request renames counts by its old path and by its new one, as gather's
 # --no-renames diff counts it. It exits non-zero when it cannot read what it needs; the workflow then runs the review.
 set -euo pipefail
 

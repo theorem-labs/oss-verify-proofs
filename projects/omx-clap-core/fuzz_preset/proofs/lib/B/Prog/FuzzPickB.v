@@ -2,12 +2,16 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YC1fP.v, with its module paths and module names changed; 710 of its 767 lines of code are new or changed and 456 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one command that only wrote text is taken out; other line numbers in 3
+   comments. *)
+(* Modified by Theorem Labs, 2026-12: 5 line numbers in comments corrected. *)
 (* fuzz_preset, IMAGE B' (asan-ubsan, #102 pin d663f82d7f488d30; listing of record lib/B/Listing_prog.v, slots as at
    blob 8bcc2c9e7809, a working branch; the cut's blob c97cc46b3e13 changes only its header
    line): the walk of fuzz.h's fuzz_pick (omx-clap-core fuzz/fuzz.h
    :64-72 at 246923f0, blob 0269c7f7; out of line on B' only, 0x84da4, 42 instructions from slot 3510) against the kit's
    text tfuzz_pick_specX (lib/A/PRH_FnCheck.v:923, blob c40cf3fdcd2a at the batch kit's cut), proved VERBATIM.
-   proves function fuzz_pick (reuse search: the internal file REWALK-102-PLAN.md section F3)
+   proves function fuzz_pick (reuse search: the internal working note, not in this delivery, section F3)
    the batch kit's REBIND (rule 24: the rebind proves no function): the walk is a Theorem Labs lane's working branch
    (this path, blob d6f8c0dfa621), proved there against the kit's earlier text (PRH_FnCheck.v blob
    6f6bc83d7420). The two texts, comments stripped, differ ONLY in the ledger's two #102 fields: the binders
@@ -74,6 +78,8 @@ Local Set Warnings "-abstract-large-number".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- image B': fuzz_pick's entry and its loop head, as offsets from the listing base (4 * the slot) ---- *)
 Definition FP_SLOT : nat := 3510.
 Definition FP_K : Z := 4 * Z.of_nat FP_SLOT.
@@ -186,7 +192,7 @@ intros E H m m' a Hf Ha. unfold aview, mbyte. rewrite (Hf (Z_to_bv 64 a)); [refl
 rewrite unsigned_lit_small by lia. intros (r & Hr & Hb). cbn [fp_lregions In] in Hr.
 destruct Hr as [<-|[<-|[]]]; cbn [YP09.r_base YP09.r_wlo YP09.r_whi] in Hb; lia.
 Qed.
-(* skip_ws_x.v skw_garr8_kept / skw_val_kept / skw_ra_kept (lib/B/Prog/skip_ws_x.v :136-154), restated *)
+(* skip_ws_x.v skw_garr8_kept / skw_val_kept / skw_ra_kept (lib/B/Prog/skip_ws_x.v :140-158), restated *)
 Lemma fp_garr8_kept : forall H (m m' : word -> option byte) p L,
   (forall a, p <= a < p + Z.of_nat (length L) -> aview segs H m' a = aview segs H m a) ->
   garr8 segs (mrestrict H m) p L -> garr8 segs (mrestrict H m') p L.
@@ -226,7 +232,7 @@ Ltac fp_wr Usp WS :=
   repeat (destruct Hr as [<-|Hr];
     [cbn [stack_region got_regionP bcell_regionP YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Ha; rewrite ?Usp in Ha; first [lia | left; rewrite WS; lia]|]);
   destruct Hr.
-(* skip_ws_x.v skw_aregs (:294-302) at FP_KEPT *)
+(* skip_ws_x.v skw_aregs (:298-306) at FP_KEPT *)
 Lemma fp_aregs : forall regs regs' : bvmap 5 word,
   (forall r, In r FP_KEPT -> getr regs' r = getr regs r) -> getr regs' 2 = getr regs 2 -> aregs_preserved regs regs'.
 Proof.
@@ -275,7 +281,7 @@ Proof.
 intros E ss ms i r HS Hi. destruct (st_ok_mem_ok SEGS E _ ms HS) as (_ & Hrs & _).
 exact (proj1 (Forall_forall _ _) Hrs r (nth_error_In _ _ Hi)).
 Qed.
-(* skip_ws_x.v skw_field (:118-127) *)
+(* skip_ws_x.v skw_field (:125-134) *)
 Lemma fp_field : forall E m n b cs lo hi wlo whi od (w : N) e v,
   region_ok SEGS E m (YP09.mkRegion (Some n) lo hi wlo whi cs) ->
   bv_unsigned (ew E n) = b -> In (YP09.mkChunk od (CVal w e)) cs -> sv_denot E e = Z_to_bv 64 v ->
@@ -821,9 +827,9 @@ End w.
 
 (* ---------------------------------------------------------------------- *)
 (* THE TOP: the kit's text at the B' halts top's instance. Its type is HaltsClosedB.v's H_text_fuzz_pick_B
-   (a working branch :257-259) in the same frame: the two local instances (the start-up
-   float state YK11.fx0 and the image's CfImg_B, HaltsClosedB.v :125 / :127), the abbreviations PAB / ARi / RLX / SEGS_B
-   (:132-135) and the same named arguments. The names are qualified because this file Imports none of the halts top's
+   (a working branch :258-260) in the same frame: the two local instances (the start-up
+   float state YK11.fx0 and the image's CfImg_B, HaltsClosedB.v :126 / :128), the abbreviations PAB / ARi / RLX / SEGS_B
+   (:133-136) and the same named arguments. The names are qualified because this file Imports none of the halts top's
    modules. Required here, after the walk: PAImg_prog's PI_prog_B is a global instance. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require CfParamsPreset.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.B Require PAImg_prog PALibB.
@@ -874,4 +880,3 @@ End top.
 Set Printing Implicit.
 Check fuzz_pick_holds_B.
 Unset Printing Implicit.
-Print Assumptions fuzz_pick_holds_B.

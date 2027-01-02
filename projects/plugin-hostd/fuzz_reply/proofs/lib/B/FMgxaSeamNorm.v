@@ -55,8 +55,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.GXA Require
 AsanFacts G_printf_core_common G_printf_snfsink G_vfprintf_snf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.Reloc Require Import RStep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1v RT_IImgA FMgxa_bridge FMgxaSeamBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require FMsnprintfShared FMgxaSeamCall FMgxaSeamGuard.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require FMsnprintfPf FMgxaSeamPf FMgxaSeamNormG FMupoison.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require A.FMsnprintfShared B.FMgxaSeamCall B.FMgxaSeamGuard.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require A.FMsnprintfPf A.FMgxaSeamPf A.FMgxaSeamNormG A.FMupoison.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
@@ -85,10 +85,10 @@ Module AF := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.GXA.AsanFacts.
 Module GC := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.GXA.G_printf_core_common.G_printf_iface.
 Module GS := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.GXA.G_printf_snfsink.
 Module GV := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.GXA.G_vfprintf_snf.
-Module NG := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.FMgxaSeamNormG.
-Module SPF := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.FMsnprintfPf.
-Module SSH := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.FMsnprintfShared.
-Module GPF := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.FMgxaSeamPf.
+Module NG := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A.FMgxaSeamNormG.
+Module SPF := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A.FMsnprintfPf.
+Module SSH := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A.FMsnprintfShared.
+Module GPF := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A.FMgxaSeamPf.
 
 #[local] Existing Instance A_img.
 

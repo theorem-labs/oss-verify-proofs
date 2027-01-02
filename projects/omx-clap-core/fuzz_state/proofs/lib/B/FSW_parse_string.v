@@ -11,7 +11,7 @@
    a Theorem Labs lane): "CONFIRM: reuse search for parse_string (B) holds").
 
    TEMPLATES. (1) image A's walk over the same S0 statement form, PROVED: a working branch
-   lib/A/FSW_parse_string.v (Section W :108-1047 stage 1, pstr_scan_loop :464, pstr_stage1 :731; Section W3
+   lib/A/FSW_parse_string.v (Section W :110-1049 stage 1, pstr_scan_loop :464, pstr_stage1 :731; Section W3
    :2006-2251 the call step pstr_call_step :2091, split here at its step 3 into pstr_call_pre / pstr_call_post).
    Its structure, definitions and lemma names are ported; the addresses, the register allocation and the cut points
    are B's. (2) the bespoke B proof,

@@ -3,7 +3,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/ExvB_Loop_kitQ.v, with its module paths and module names changed; 1533 of its 1572 lines of code are new or changed and 157 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* On the Step-1 contract texts (the re-hiding move): this slice runs at the world-relation contract (note
-   the internal file WLE-CONTRACT.md). Its journals sit at R := YA0nH.wle' SEGS
+   the internal working note, not in this delivery). Its journals sit at R := YA0nH.wle' SEGS
    YGcfRehidePost.RZ_cf (AJ / AJW below), every stretch statement concludes `YA0nH.SRr' SEGS YGcfRehidePost.RZ_cf ..`,
    round_trip_text's post (fpostFbm, at wle') is crossed by YCbqGwild.aj_call_xbFR at R, and the length bound
    round_trip_text's text now asks after ck_frm0 is the Section hypothesis HOS4 (check_round_trip's own premise). *)
@@ -60,7 +60,7 @@
      PAU pau-preset-102.
    - rule 24: no function proved, by the unit owner's INDEX lookup only (proof-index check_round_trip, exit 0,
      an internal record of that lookup; the index snapshot dates from 04:58Z): the released proofs are
-     plain (lib/Prog) and ubsan (lib/U/Prog) only, concluding in SR, not consumable here. [UNMEASURED as a cold/*
+     plain (lib/Prog) and ubsan (lib/U/Prog) only, concluding in SR, not consumable here. [UNMEASURED as a working-branch
      sweep: the unit owner's r24-crt102.py (sha256 1c6d15a8084f; internal record) is that sweep; an old-framework donor
     (commit 8fdc81e94c63) is reported by the walk's owner and not read here.] Written new.
    - VACUITY (the walk's owner, 22:32Z): this statement goes through `prh_univ_closure`, whose clause 4 is false on B' for

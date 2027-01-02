@@ -2,6 +2,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; two register numbers are told apart by computation before lia is
+   tried; other line numbers in 6 comments. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* PILOT (task MEMNORM): the hit-g arm of AGikE.v with memnorm kept.  [ARM_HITG_em] is AGikE.ARM_HITG_e with
    MemnormT.alloc_leaf_em (ErrnoG.alloc_leaf_e plus `memnorm mem -> memnorm mem'`) in place of ErrnoG.alloc_leaf_e.
    rule 24: no function proved (kind: arm twin, frame corollary).
@@ -17,9 +21,9 @@
    - the thread object's cells (WINT) and the depot's node and store blocks are owned extents, off the layout's image
      window (lo_disj) and in_app (lo_app), so off every segment ([tfib_seg_range]: a segment byte lies in
      [TFIB_IMG_LO, TFIB_IMG_END), inside the window by img_cover, YF0x.v:57);
-   - the depot zone's static part [0x17d5c8, 0x5cdd50) (AGis.v:232) lies in the read-write segment
+   - the depot zone's static part [0x17d5c8, 0x5cdd50) (AGis.v:237) lies in the read-write segment
       [0xa4000, 0x601000) ([tfib_seg_rw]).
-   The proof of ARM_HITG_em is AGikE.v:97-290 (the block marked as a copy) plus the memnorm conjunct from the same
+   The proof of ARM_HITG_em is AGikE.v:102-295 (the block marked as a copy) plus the memnorm conjunct from the same
    MEQF; no runner is swapped and no walk is touched.  AGikE.v is unchanged. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -55,6 +59,8 @@ Local Open Scope am_scope.
 (* ---------------------------------------------------------------------------------------------------------------- *)
 (* tfibsegs: where a segment byte can be, and which segments are writable.                                         *)
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* a segment byte lies in the image [TFIB_IMG_LO, TFIB_IMG_END) (YF0x.v:253, :261) *)
 Lemma tfib_seg_range : forall x seg, find_segment tfibsegs x 1 = Some seg -> TFIB_IMG_LO <= x < TFIB_IMG_END.
 Proof.
@@ -161,7 +167,7 @@ apply (MemnormT.memnorm_frame4 tfibsegs (ImgBaseAG.WIN ly regs0 n cl v kz odd) (
 - exact MEQ.
 Qed.
 
-(* copy of AGikE.v:68-90 (the section header), unchanged *)
+(* copy of AGikE.v:73-95 (the section header), unchanged *)
 Section b.
 Variable B : asyms.
 (* The trace premise (C5): a predicate on the trace and the state (cgif: In tr (as_universe B)). *)
@@ -176,8 +182,8 @@ Variable dpost : Z -> alayout -> astate -> world tfibsegs -> list Z -> Z -> (wor
 Variables (mtag stag : Z).
 Hypothesis IF : AIface B U mt ARX AOX rpre nmax lmax lpost dpost mtag stag.
 Hypothesis TS : TfibSyms B.
-(* copy of AGik.v:54 *)
-Local Ltac bvne := first [cbn; lia | vm_compute; congruence | intros X; vm_compute in X; discriminate X].
+(* copy of AGik.v:57 *)
+Local Ltac bvne := first [intros X; vm_compute in X; discriminate X | cbn; lia | vm_compute; congruence].
 (* can_fill of the caller's call site: 1 (malloc, realloc) or 0 (calloc). *)
 Variable cf : Z.
 Hypothesis Hcf01 : cf = 0 \/ cf = 1.
@@ -192,7 +198,7 @@ amreal tfibsegs (mt n tr S) W (cfg_at tfibsegs 0x326a4 regs mem md)
 (MemnormT.alloc_leaf_em tfibsegs B mt ARX AOX lpost TFIB_OOM inst ly S W regs mem md n tr).
 Proof.
 (* copy of AGikE.v:97-252, unchanged *)
-(* copy of AGik.v:91-276, + errno *)
+(* copy of AGik.v:96-281, + errno *)
 intros inst so bp ly S W regs mem md n tr l off PRE Nrange0 Hinited Hcache.
 destruct IF as [Finst Fview Fshape Fdepot Fdaok Fpost Fowned Funinit].
 destruct PRE as (HARX & HRP & Hra & Hra4096 & Hal & Hlo & Hbot & Hhi & Hpres0 & Hgp & Htp & Hr10 & Hr11 & Hr12 & Hr13 & Hr14 & Hr15 &
@@ -354,7 +360,7 @@ assert (MNK : MemnormT.memnorm_keep tfibsegs mem mem').
     (proj1 Hv) (proj2 Hv) _ Hkz MEQF).
   - clear - Hcl. unfold kNumClasses. lia.
   - clear - Nrange0. lia. }
-(* copy of AGikE.v:253-285, unchanged *)
+(* copy of AGikE.v:258-290, unchanged *)
 assert (NEu : forall a, ~ (fst (ck_user (new_chunk cl off n), st_final S1 cl l off n tr z) <> PNull /\
   sptr_addr B ly (fst (ck_user (new_chunk cl off n), st_final S1 cl l off n tr z)) <= a <
   sptr_addr B ly (fst (ck_user (new_chunk cl off n), st_final S1 cl l off n tr z)) + req_size n) ->
@@ -389,7 +395,7 @@ split.
 intros a Ha. unfold spZ, AFSTACK_G in Ha. rewrite <- R2 in Ha. unfold ImgBaseAG.AFSTACK in PRS. exact (PRS a Ha). }
 split. { intros _. exact ERRNO. }
 split; [exact MNK|].
-(* copy of AGikE.v:286-292, unchanged *)
+(* copy of AGikE.v:291-297, unchanged *)
 split. { cbn [fst]. rewrite R10, KU. reflexivity. }
 split; [exact HLP|].
 split; [exact HPATH|].

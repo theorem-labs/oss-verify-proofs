@@ -304,10 +304,10 @@ Print Assumptions tree_lens_valid_from_zarr.
     **Why it was safe to drop, measured rather than assumed.** I had believed ld-seams cited
     this file by digest and held it frozen on that basis.  **They corrected me: [KraftLens]
     appears NOWHERE in their lane** -- they consume [Kraft], [KraftExports] and [KraftFold].
-    Census over every farm and the graded tree, with a positive control so a zero means
-    something ([KraftExports] found in 1 farm, [KraftFold] in 3, [Kraft15] in 1):
+    Census over every cluster and the graded tree, with a positive control so a zero means
+    something ([KraftExports] found in 1 cluster, [KraftFold] in 3, [Kraft15] in 1):
 
-      consumers of [KraftLens] / [item6_at_*_site] outside this farm:  NONE
+      consumers of [KraftLens] / [item6_at_*_site] outside this cluster:  NONE
       the only outside hits are filter-id's census TSVs -- instruments, not consumers
 
     **So the freeze was a constraint with no beneficiary**, which is ld-seams' point and the

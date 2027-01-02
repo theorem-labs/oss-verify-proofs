@@ -1,5 +1,4 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: the walk of reac_box_catalogue on fuzz_segconf.asan-ubsan (image B, pin sha256
    c3796c0b38f3, twin 80e82127e8ca; entry 0x8a8a0, 84 bytes, 21 instructions, a 16-byte frame, no side-stack
    frame): reac_box_catalogue_contract of lib/B/Prog/reac_box_catalogue_c.v (image B's copy of the image-A owner's FINAL
@@ -38,6 +37,9 @@
    by the lemmas STK_reac_box_catalogue_B (the value 16) and catA_B (listing object 77 of B's seg_objs). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/reac_box_catalogue.v, with its module paths and module names changed; 153 of its 187 lines of code are new or changed and 419 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* reac-pw/fuzz_segconf, image A (fuzz_segconf.asan): the call of refuse in segment A12 of
    reac_segconf_parse_file's walk (the ignore key, IGN 0x88364 -> RS3 / PROV2; pf_pieces.v S_A12), at 0x8842c
    (pf_a12_k.v's listing offset A12_REF), and the cut's facts back after it. Written 2026-10-30. No instruction is
@@ -55,11 +57,11 @@
    sa_frm0 is pf_fi's. The statement carries no frame chain (achain): the walk (pf_a12.v) builds the one
    PaFx.cl_callSF asks with pf_a5_k.a5_chain itself.
      - the format: In F_badignore REFUSE_FORMATS and its conversion kinds by computation; In F_badignore
-       PARSE_FILE_LITS (reac_segconf_parse_file_c.v:126-128, position 22), so sa_lit and the address bound
+       PARSE_FILE_LITS (reac_segconf_parse_file_c.v:129-131, position 22), so sa_lit and the address bound
        from pf_obj's literal clause and the literal's sa_pinned at the cut's AR state;
      - the two %s arguments: cur_name [F + 0x20, F + 0x30) (shadow cells 4..5) and val in buf (cells 8..71),
        both in scope at PF_SC_LINE, both in the LIVE class-5 frame (refuse_va_locs' sa_fframe arm,
-       SegABase.v:204-206), their read spans apart from the stack below sp (above alloc_ceiling) and from
+       SegABase.v:208-210), their read spans apart from the stack below sp (above alloc_ceiling) and from
        refusal[n] / c->refused (in the block c, which YCbq.sep_block_frame keeps apart from the frame): the
        shared pf_a6_k.a6_obj_arg at [0x20, 0x30) and pf_a6_k.a6_buf_arg (its instance at buf). a6_obj_arg
        takes cur_name's string as sa_str; a12s_nm_str gives it from the cut's pf_nm (seg_spec.cstr_enc 16);

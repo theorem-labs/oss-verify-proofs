@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: recorded proofs written out as text, statements written out as text, lemmas added for the revision, the launch input as a ProcInput. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -39,8 +40,8 @@ Section MainEntryN.
   Context {fx : OSSVerify.Proofs.boost_json.fuzz_parse.lib.PropExec.FPState}.
   Context {AMB : Amb}.
   (* LPS-revision port, MIRROR of the ported Section MainEntryN in this unit's own
-     plain RefMainEntryN.v and of the ported Section MainEntry in the farm-GREEN
-     U/RefMainEntry.v (:80-103).  main_entry gained the ProcInput, the mmap base and the
+     plain RefMainEntryN.v and of the ported Section MainEntry in the build-cluster-GREEN
+     U/RefMainEntry.v (:81-104).  main_entry gained the ProcInput, the mmap base and the
      entry point (U/RefStartup.v:101), and av/envv are now read OFF the input, so this
      section gains `inp`, `mbase`, `entry` and the two bridges Hargv/Hve'.  Both bridges
      are reflexivity where MainOpen and MainTop build inp with mkProcInputC. *)
@@ -64,7 +65,7 @@ Section MainEntryN.
   Hypothesis ME : main_entry inp mbase entry sp0 rdraw tid regs mem.
   (* LPS-revision port, MIRROR of the plain twin's ported Section MainEntryN and of the
      landed U/RefMainEntry.v's Section KnowProofs, whose comment records the About probe
-     a farm round these argument lists are read off:
+     a build-cluster round these argument lists are read off:
        lay_bsb_nw          v inp mbase ph entry sp brk rdraw Hvl Hlau Hsp_hi
        argv_ptr_bounds_at  v inp mbase sp brk draw Hlau k Hk
        u_cat_argv_ptr      v inp mbase ph entry sp brk rdraw Hvl Hlau Hlo Hhi k Hk
@@ -325,7 +326,7 @@ Proof.
   (* LPS-revision port, written out rather than re-encoded (rule 11); the STATEMENT,
      0x12ee90 -- the UBSAN image's own address -- included, is untouched.  The replay
      applied `envp_w sp0 av` and the pre-revision 6-argument D_main.  Same lemma and same
-     address as the landed U/RefMainEntry.v's D_main_auxvp (:643-658), closing the same
+     address as the landed U/RefMainEntry.v's D_main_auxvp (:644-659), closing the same
      way; D_cxx is THIS TREE'S name (RefStartupDefs.v:181, :191), not beast's D_cx. *)
 Proof.
     intros segs. pose proof (u64_range tid). pose proof Hlo. pose proof Hhi.
@@ -380,8 +381,8 @@ Proof.
   (* LPS-revision port, written out rather than re-encoded (rule 11); the STATEMENT is
      untouched -- the same kn_image this unit's U plain twin claims.  The replay applied
      the pre-revision 6-argument D_main.  The bullets are the UBSAN image's OWN, taken
-     from the landed U/RefMainEntry.v:710-750 (whose nine goals were read off rule
-     3o-FINAL's all-goals probe a farm round), with E/ke* replaced by
+     from the landed U/RefMainEntry.v:711-751 (whose nine goals were read off rule
+     3o-FINAL's all-goals probe a build-cluster round), with E/ke* replaced by
      EN/keN* and kimg by kimgN: 0xfc000 + 0x35000 window, hi 0x131000 -- the plain twin's
      0xf9000/0x34000/0x12d000 are a different image and are NOT used (rule 22).  The
      hwcap cell holds `in_hwcap inp` where kn_image claims the ambient a_hwcap, so Hhw

@@ -87,12 +87,44 @@ def statements_v(namespace, project, harness, data, project_data, ordered, heade
     live = [st for st in data["statements"].values() if rendered(st)]
     bound = any(shapes.takes_bound(st["kind"], distribution) for st in live)
     classifier = any(st["kind"] in shapes.CLASSIFIER_KINDS for st in live)
+    scripted = any(shapes.scripted(st) for st in live)
     return render.fill(T, "file", project=project, harness=harness, header=comment(header, False),
                        namespace=namespace, rocq=rocq(namespace, project, harness),
                        distribution_require=" Distribution" if bound else "",
                        classifier_shapes=" ClassifierShapes" if classifier else "",
+                       scripted_shapes=("\n" + render.fill(T, "scripted_require", rocq=rocq(namespace, project, harness),
+                                                           module=shapes.SCRIPTED_SHAPES) if scripted else ""),
+                       unit_requires="".join("\n" + r for r in unit_requires(namespace, project, harness, live)),
                        sections="\n" + "\n\n".join(sections) + "\n",
                        proving=comment(proving, False)) + "\n"
+
+
+def unit_requires(namespace, project, harness, live):
+    """The Require lines Statements.v takes for its until-stopped statements among live (shapes.UNTIL_STOPPED; the
+    kind doc, section 3(i) item 6): the unit's shape modules they name, Shape, and TrustBase when one assumes a part of
+    the trust base; then, for each theory a property names, the modules of it the properties name.  [] without such a
+    statement."""
+    T = "Statements.v.tmpl"
+    until = [st for st in live if st["kind"] == shapes.UNTIL_STOPPED]
+    if not until:
+        return []
+    modules = ["Shape"] + (["TrustBase"] if any(st.get("assumes") for st in until) else [])
+    out = [render.fill(T, "shape_require", rocq=rocq(namespace, project, harness), modules=" ".join(modules))]
+    theories = {}
+    for st in until:
+        theory, *module, _definition = st["property"].split(".")
+        if module:
+            theories.setdefault(theory, set()).add(".".join(module))
+    return out + [render.fill(T, "model_require", theory=t, modules=" ".join(sorted(m)))
+                  for t, m in sorted(theories.items())]
+
+
+def scripted_shapes_v(namespace, project, harness):
+    """ScriptedShapes.v of a fuzz target with a halts statement split at the counting bit (shapes.SPLIT_SHAPES): the
+    two split shapes and the two exit sets, which no theories/ file holds.  Every byte of it is the template's; the
+    values are only names."""
+    return render.fill("ScriptedShapes.v.tmpl", "file", project=project, harness=harness,
+                       namespace=plain("namespace", namespace), rocq=rocq(namespace, project, harness)) + "\n"
 
 
 def images_v(namespace, project, harness, data):
@@ -219,14 +251,25 @@ ALPHABETS = {"printable": bytes(range(32, 127)), "digits": b"0123456789", "hex":
              "alnum": b"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"}
 
 
-def distribution_form(alpha, envp, chunks):
+def distribution_form(alpha, envp, chunks, record=False):
+    """The sentences of a body that distribution_body_error reads: byte lists as <B>, rationals as <Q>, and hdr made
+    of chunks as <CAT>.  record=True gives the record form, for a model whose Fs.Fs is a record
+    (linux-process-semantics #2049), and only for the plain bytes payload with no envp component: fs0, the image of
+    no files, is the standard root; input_key, the input file's key, is its absolute path while argv[1] stays the
+    relative path; and the missing-file core holds that image."""
+    if record and (alpha or envp is not None):
+        raise ValueError("the record form has no alphabet and no envp component")
+    key = "input_key" if record else "path"
     s = ["From Stdlib Require Import ZArith NArith List QArith",
          "From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase Fs State",
          "From LinuxProcessSemantics.EquivalenceDefinition Require Import FinInput Measure MeasureLib",
          "Import ListNotations", "Open Scope bv_scope",
          "Definition prog : list byte := <B>", "Definition path : Fs.path := <B>",
-         "Definition envp0 : list (list byte) := []", "Definition fs0 : Fs.Fs := [(path, [])]",
-         "Definition stdin0 : list byte := []"]
+         "Definition envp0 : list (list byte) := []"]
+    s += (["Definition fs0 := fst (Fs.migrate_image Fs.default_cwd [])",
+           "Definition input_key := Fs.legacy_abs Fs.default_cwd path"] if record
+          else ["Definition fs0 : Fs.Fs := [(path, [])]"])
+    s += ["Definition stdin0 : list byte := []"]
     s += ["Definition hdr_%03d : list byte := <B>" % i for i in range(chunks)]
     s += [HDR + ("<CAT>" if chunks else "<B>")]
     if alpha:
@@ -236,17 +279,18 @@ def distribution_form(alpha, envp, chunks):
     s += ["Definition p : Q := <Q>", "Lemma p_nonneg : (0 <= p)%Q"] + POSITIVE
     s += ["Lemma p_le_1 : (p <= 1)%Q"] + POSITIVE
     s += ["Definition payload : CoreDistribution := " + (
-        "file_geometric_prefix_over_argv1 alpha alpha_nodup alpha_ne " if alpha else "file_geometric_prefix_argv1 ")
-        + "hdr p prog envp0 fs0 path stdin0 p_nonneg p_le_1",
+        "file_geometric_prefix hdr p (path_argv prog path) envp0 fs0 input_key stdin0 p_nonneg p_le_1" if record else
+        ("file_geometric_prefix_over_argv1 alpha alpha_nodup alpha_ne " if alpha else "file_geometric_prefix_argv1 ")
+        + "hdr p prog envp0 fs0 path stdin0 p_nonneg p_le_1"),
           "Definition m_payload : Q := <Q>", "Lemma m_payload_nonneg : (0 <= m_payload)%Q"] + POSITIVE
     s += ["Definition m_argv_arity_each : Q := <Q>",
-          "Definition argv_arity_entries : list (FinCore * Q) := [ (file_core [prog] envp0 fs0 path stdin0 [], "
-          "m_argv_arity_each); (file_core [prog; path; <B>] envp0 fs0 path stdin0 [], m_argv_arity_each) ]",
+          "Definition argv_arity_entries : list (FinCore * Q) := [ (file_core [prog] envp0 fs0 %s stdin0 [], "
+          "m_argv_arity_each); (file_core [prog; path; <B>] envp0 fs0 %s stdin0 [], m_argv_arity_each) ]" % (key, key),
           "Lemma argv_arity_nonneg : forall e, List.In e argv_arity_entries -> (0 <= snd e)%Q"] + ENTRIES_NONNEG
     s += ["Definition argv_arity : CoreDistribution := finite_support argv_arity_entries argv_arity_nonneg",
           "Definition m_missing_file : Q := <Q>",
-          "Definition missing_file_entries : list (FinCore * Q) := [ (mkFinCore (path_argv prog path) envp0 [] "
-          "stdin0, m_missing_file) ]",
+          "Definition missing_file_entries : list (FinCore * Q) := [ (mkFinCore (path_argv prog path) envp0 %s "
+          "stdin0, m_missing_file) ]" % ("fs0" if record else "[]"),
           "Lemma missing_file_nonneg : forall e, List.In e missing_file_entries -> (0 <= snd e)%Q"] + ENTRIES_NONNEG
     s += ["Definition missing_file : CoreDistribution := finite_support missing_file_entries missing_file_nonneg"]
     if envp is not None:
@@ -305,9 +349,14 @@ def distribution_body_error(body, data):
                 and not re.sub(r"hdr_\d{3}|[()+ ]|%list", "", cat):
             x = HDR + "<CAT>"
         got.append(RAT.sub(rational, BYTES.sub(byte_list, x)))
-    want = distribution_form(alpha, envp, chunks)
-    if got != want:
-        i = next((i for i, (x, y) in enumerate(zip(got, want)) if x != y), min(len(got), len(want)))
+    # a body follows one form whole: distribution_form's, or, for the plain bytes payload with no envp component, its
+    # record form; one that follows neither is named by the sentence where it departs from the form it follows longest
+    wants = [distribution_form(alpha, envp, chunks)]
+    if not alpha and envp is None:
+        wants.append(distribution_form(alpha, envp, chunks, record=True))
+    if got not in wants:
+        i = max(next((i for i, (x, y) in enumerate(zip(got, want)) if x != y), min(len(got), len(want)))
+                for want in wants)
         return "it is not the form tools/oft/claims.py reads, from its sentence %d: %r" % (
             i + 1, (got[i:] or [""])[0][:200])
     it = iter(values)

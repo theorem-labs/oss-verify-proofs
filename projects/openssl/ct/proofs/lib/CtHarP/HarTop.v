@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.openssl.ct.lib.CtLib Require Import ImageCt.
 From OSSVerify.Proofs.openssl.ct.lib.Spec Require Import Prelim Malloc Prog LibProg LibOps CtSizes CtWire CtModel CtBridge ApBase ApState ApInv ApErr ApBridge.
@@ -13,7 +14,7 @@ From OSSVerify.Proofs.openssl.ct.lib.CtMallocP Require Import RMallocRep RMalloc
 From OSSVerify.Proofs.openssl.ct.lib.Spec Require Import STree Monad ProgG.
 From OSSVerify.Proofs.openssl.ct.lib.CtP Require Import Layout Lib_iface Lib_kit.
 From OSSVerify.Proofs.openssl.ct.lib.CtHXP Require Import HxpInit HxpFacts HxpLaws HxpInstAp HxpFinal HxpLinv.
-From OSSVerify.Proofs.openssl.ct.lib.CtRepP Require Import ApCells ApRepDefs ApRep ApIface W_err_clear_error.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtRepU.ApCells CtRepP.ApRepDefs CtRepP.ApRep CtRepP.ApIface CtRepP.W_err_clear_error.
 From OSSVerify.Proofs.openssl.ct.lib.CtSctP Require Import SctStmt W_d2i_sct_list.
 From OSSVerify.Proofs.openssl.ct.lib.CtTimeP Require Import TimeIfaceP.
 From OSSVerify.Proofs.openssl.ct.lib.CtPrnP Require Import PrnTimeIface W_sct_print W_sct_list_print.

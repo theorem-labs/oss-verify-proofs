@@ -7,6 +7,7 @@
 (* Modified by Theorem Labs, 2026-10: onto a working branch (lib/B/Prog/CmdRecFacts.v): the three carried record facts are now the kit lemmas cmd_aread_ok_chk, cmd_tail_vis_at and cmd_rec_cells. The read-only view comes from cmd_rom_view_on, which replaces the local src_rom_view. The kit's extra premises are the ruling's HB and IMG. *)
 (* Modified by Theorem Labs, 2026-10: onto a working branch (B statements re-aligned to a working branch): ASTRNCMP and AATOI are the statement's new fx-generic hypotheses, word for word, and the walk applies each at its own fx. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -22,10 +23,10 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d YCbq.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YC5d YM05.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-PaTable PaSym PaStep PaRun PaShadow PaJournal CmdSyms CmdList CmdPa CmdPaLib PaCall PaDenot.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdPaLib B.Prog.PaCall A.Prog.PaDenot.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtString RtNumber RtAPI.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdBase CmdRep CmdObj CmdRo CmdAddr PaArt CmdChk.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdAddr B.Prog.PaArt B.Prog.CmdChk.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdRecFacts.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require PaLibH.
@@ -55,7 +56,7 @@ Variable MT : ameter_ops.
 (* the runtime entries the call reaches: the statement's own hypotheses, word for word (fx-generic; applied at fx) *)
 Hypothesis ASTRNCMP : forall fx0 : YK11.FPState, @astrncmp_realizes fx0 rc SEGS B (SIG CS___interceptor_trampoline_strncmp).
 Hypothesis AATOI : forall fx0 : YK11.FPState, @aatoi_realizes fx0 rc SEGS B (SIG CS___interceptor_trampoline_atoi) A_FLAG_REPLACE_STR A_SSP_GOT A_SSP_GUARD.
-(* the per-binary record, as cgif's walks take it (A/AChd.v:75-76; a Theorem Labs lane's ruling a Theorem Labs lane's RULING-STMT.md §1).
+(* the per-binary record, as cgif's walks take it (A/AChd.v:75-76; a Theorem Labs lane's ruling a Theorem Labs lane's working note, not in this delivery, §1).
    HB and IMG are the premises that lib/B/Prog/CmdRecFacts.v's lemmas take besides LAWS:
    - cmd_aread_ok_chk (CmdRecBase.v; LAWS HB): the shadow of the literal "resp " at 0x21d60, 5 bytes, which the
      strncmp wrapper reads, from cmd_addr_b 0x21d60 5 = true and cmd_hull_b 0x21d60 5 = true by computation;
@@ -300,7 +301,7 @@ psrr_branch_tok RUN BR HS SHOK3 src_Bspan.
   + unfold astr_len. rewrite length_skipn. replace (x + 5 + Z.of_nat (length s - 5)) with (x + Z.of_nat (length s)) by lia.
     exact (atail_vis_kept SEGS W mem _ _ _ _ KEEP3 HTAIL ltac:(lia) HTB ltac:(lia)).
   + exact (rd32_kept _ _ _ _ (as_errno B) ev KEEP3 HERR ltac:(lia) ltac:(lia) ltac:(lia)).
-  + (* the string apart from the errno cell (RtNumber.v aatoi_realizes; a Theorem Labs lane's PASS4-REFIT.md E.0.2): s + 5 lies
+  + (* the string apart from the errno cell (RtNumber.v aatoi_realizes; a Theorem Labs lane's working note, not in this delivery, E.0.2): s + 5 lies
        in the heap block (p, k), whose bytes are not image bytes (RecBLemmas.recb_heap_noimg_m), and the errno cell
        (0x5e4074 by YF0m.ts_errno of HB) is image bytes (IMG's cif_errno: read-only image bytes) *)
     pose proof (YF0m.ts_errno B HB) as Eerr. unfold YF0m.TFIB_ERRNO in Eerr.

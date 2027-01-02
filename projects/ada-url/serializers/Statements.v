@@ -1,8 +1,8 @@
 (** * ada-url / serializers: theorem statements
 
     SUBJECT.  Four builds of ada-url's own fuzz target [serializers], as
-    OSS-Fuzz builds it, for ada (ada-url/ada at e6754478), static riscv64 Linux
-    programs run as [<file> FILE]:
+    OSS-Fuzz builds it, for ada-url (ada-url/ada at e6754478), static riscv64
+    Linux programs run as [<file> FILE]:
       plain       no sanitizer
       ubsan       UndefinedBehaviorSanitizer; a failed check executes a trap
       asan        AddressSanitizer; a report aborts
@@ -53,7 +53,7 @@ From OSSVerify.ada_url.serializers Require Images Distribution.
     it for the code in this binary on every input it covers.
 
     Not claimed: anything about what the program writes; anything about other
-    compilers, architectures or ada commits. *)
+    compilers, architectures or ada-url commits. *)
 Definition plain_halts : Prop :=
   halts_within_budget Budgets.Standard.lim_source Exits.ok_or_refused Images.plain.
 
@@ -87,10 +87,9 @@ Definition asan_ubsan_halts : Prop :=
     the two write the same bytes and exit with the same status.  An ASan report
     aborts, so a proof shows that ASan reports nothing on any such input: no
     memory error that this build's ASan detects happens in the code it
-    instruments (the harness, ada and the driver, less the code the harness
-    README lists as uninstrumented).  Stated with abort() read as death by
-    SIGABRT rather than as a step the model does not cover; the statement still
-    forbids it.
+    instruments (the harness and ada-url, less the code the harness README lists
+    as uninstrumented).  Stated with abort() read as death by SIGABRT rather
+    than as a step the model does not cover; the statement still forbids it.
 
     Not claimed: anything about inputs on which the plain build needs more than
     2 GiB; memory errors ASan does not detect (for example an access that lands
@@ -109,7 +108,7 @@ Definition ubsan_agrees : Prop :=
 (** As [asan_agrees], for the ASan+UBSan build, with 2 GiB for the plain build.
     An ASan report aborts and a failed UBSan check traps, so a proof shows that
     neither sanitizer fires on any such input in the code they instrument (the
-    harness, ada and the driver, less the code the harness README lists as
+    harness and ada-url, less the code the harness README lists as
     uninstrumented).  Stated with abort() read as death by SIGABRT rather than
     as a step the model does not cover; the statement still forbids it. *)
 Definition asan_ubsan_agrees : Prop :=

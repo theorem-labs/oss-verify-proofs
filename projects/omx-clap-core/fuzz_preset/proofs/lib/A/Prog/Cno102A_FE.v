@@ -3,6 +3,10 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_decode/lib/B/Prog/LLVMFuzzerTestOneInput_segX_exit_td.v, with its module paths, module names and numbers changed; 619 of its 648 lines of code are new or changed and 323 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one command that only wrote text is taken out. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fuzz_preset, image A' (#102 pins: asan sha256 1be0f53d96cb9d6c, unstripped twin bff8519bbe3ea0e4): the PROOF of
    CA11 End of the re-walk of check_no_overread (cno) against the kit's text tcheck_no_overread_specX: from CN_END
    (offset 1108, A' 0x81d58) to the `ret` at 1464 (0x81ebc). Lane CnoA102f's sub-lane CnoA102fE (a Theorem Labs lane, #102
@@ -68,9 +72,9 @@
    SECTION HYPOTHESES (owners): SS5M (the frozen __asan_set_shadow_f5 contract with the memnorm keep, the engine's
    YGcallMxmn.aset_shadow_realizes_xm, fx-generic because the run is at the cut's float state fxk; owner a Theorem Labs lane);
    ENV (api_env SEGS B, aj_set_shadow_at_xmR's errno_low; no cf fact of this walk gives it; owner the unit's image
-   binding of B, as FuzzFree.v's PAL); HW (PRH_Base.v:241 prh_head_wide, the ONE spelling: the ledger's head
+   binding of B, as FuzzFree.v's PAL); HW (PRH_Base.v:249 prh_head_wide, the ONE spelling: the ledger's head
    words are kept only if the head is a granule wide; owner a Theorem Labs lane, discharged at the preset instance by
-   preset_head_wide, CfParamsPreset.v:103); IMG (the base's cn_img B). No other; no Admitted, no axiom, no stand-in.
+   preset_head_wide, CfParamsPreset.v:204); IMG (the base's cn_img B). No other; no Admitted, no axiom, no stand-in.
    INPUTS (by path; blobs at the kit cut unless named): the base and the statement above; kit
    lib/A/Prog/Cno102_FKit.v 16b038eac014 and lib/A/Prog/S1Ledger.v 8cf15eeb6311
    (prh_ledger_kept_aview, prh_ledger_hblock; `most own` their last binders); lib/A/PRH_Base.v (prh_ledger,
@@ -129,6 +133,8 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the realigned body sp: `addi sp, sp, -192 ; andi sp, sp, -32` ---- *)
 Lemma cn_land32 : forall x, Z.land x (-32) = x - x mod 32.
 Proof.
@@ -796,5 +802,3 @@ eapply (FLAG W FUEL E3 cn_K3 (SLit 0) (2 ^ 63, 2 ^ 63) [] cn_ss3 cn_st3 cn_r3 _ 
 Qed.
 
 End cfe.
-
-Print Assumptions cn_seg_end.

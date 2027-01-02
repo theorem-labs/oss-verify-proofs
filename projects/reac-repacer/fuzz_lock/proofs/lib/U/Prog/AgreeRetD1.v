@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_lock/lib/Prog/FrameRetD1.v, with its module paths changed; 76 of its 245 lines of code are new or changed and 365 lines of the source are left out. *)
 (* Modified by Theorem Labs: the twin of lib/U/Reusable/YL0i_cfw.v (lib_contract_x_Rc), lib/U/Reusable/YL06_cfw.v (lib_site_x_R_cf) and lib/U/AgreeZlib.v (lib_contract_x_Rc_of_cg) (no licence line) for a return value of the fuzz target of 0 or -1 *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
 (* Donor: reac-repacer/fuzz_lock, proofs/reac-repacer/fuzz_lock/lib/U/Reusable/YL0i_cfw.v, U/Reusable/YL06_cfw.v and
    U/AgreeZlib.v.
    Module: OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Prog.AgreeRetD1. *)
@@ -12,15 +13,13 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Sys.Fs Require Import Namei Open.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Sem.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import
-YK11 YK0i YK0o YK0s YK15 YM06 YM02 YP0m YP0e YP09 YP0l YP0k YP06 YP03 YP08 YN3v.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YN03 YL07 YL01 YL0d YL00 YL0g YL05 YI06 YI16 YI14 YL0i.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YL06 YL0i_cfw.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import AllocSlots Contract FrameSlotG SlotAgree.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Prog Require Import FrameRet FrameRetD1 FrameRetD6 AgreeRet.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YK11 YK0i YK0o YK0s YK15 YM06 YM02 YP0m YP0e YP09 YP0l YP0k YP06 YP03 YP08 YN3v.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YN03 YL07 YL01 YL0d YL00 YL0g YL05 YI06 YI16 YI14 YL0i.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YM05.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YL06 YL0i_cfw.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib Require Import AllocSlots Contract. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import FrameSlotG. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib Require Import SlotAgree.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Prog Require Import FrameRet. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Prog Require Import FrameRetD1. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Prog Require Import FrameRetD6 AgreeRet.
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Lib Require Mem.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
@@ -33,7 +32,6 @@ Variable API : AllocAPI B.
 Context {SH : sink_head} {SK : sink_syms}.
 Let segs := ms_segs B.
 
-(* YL0i_cfw.v lib_contract_x_Rc, the call on pl with the post for ret pl (U/Prog/FrameRetD1.v lib_post_x_R_r) *)
 Definition lib_contract_x_Rc_r (ret : list byte -> Z) (RI : list byte -> nat -> list (Z * Z) -> astate -> Prop)
 (G R : list (Z * Z)) (GI : nat -> list (Z * Z) -> (word -> option byte) -> Prop)
 (f : list byte -> list byte) (j : nat) (pc ra empty stk : Z) : Prop :=

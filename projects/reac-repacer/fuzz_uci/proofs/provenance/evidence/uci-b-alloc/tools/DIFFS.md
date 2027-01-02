@@ -4,17 +4,17 @@ Written by mkdiffs.py. Each copy below is the script these records ran. A change
 
 | tool | copy sha256 | original sha256 | source | changed lines |
 |---|---|---|---|---|
-| `bytecmp-1480ca2faea0.py` | `0ac2ec8db277b17e34a4a0e35804270157525dbacbc6b0283f95134dbfe129de` | `1480ca2faea075e866800faab4e18aea5fb4a96dcea17ef1fe8981f1bdd0f98f` | tool registry, tools/bytecmp/1480ca2faea0/bytecmp.py (its lines 39-151 are insnflow a36c2b82eb44, tools/insnflow/a36c2b82eb44/insnflow.py at the same commit) | 11 removed, 11 added (195 lines in, 195 lines out) |
+| `bytecmp-1480ca2faea0.py` | `4e698c7b06e0c9a0d86ba8dcd6379f87dae5c49401eef64033ab7c7367b9057a` | `1480ca2faea075e866800faab4e18aea5fb4a96dcea17ef1fe8981f1bdd0f98f` | tool registry, tools/bytecmp/1480ca2faea0/bytecmp.py (its lines 39-151 are insnflow a36c2b82eb44, tools/insnflow/a36c2b82eb44/insnflow.py at the same commit) | 11 removed, 11 added (195 lines in, 195 lines out) |
 | `closure_strict2.py` | `21028c256d69b6802aaa3f86f5d4e170dc836a37e8389bf84926aa212372634a` | `387ac56b542550b4f0b3ead93eeceee2ed7c75248926caaa925301012c6bc999` | cmpkit 4bbd3a74be89, closure_strict2.py: by-name closure, one compare per X address, loads strictcmp2 | 1 removed, 1 added (98 lines in, 98 lines out) |
-| `drvcmp.py` | `89ca4b797ed737e4cfef64016d74febd46965baf758b175b446928f0f212e5c4` | `4d70e90bc1fa4d70fe1ea53e0208593ee5e87ff53c3b80c8b767ffdff4eaa3a6` | cmpkit 4bbd3a74be89, drvcmp.py: loader (bytecmp + repin_check Img / sx / targets / w_off), twins; no target pass | 7 removed, 7 added (60 lines in, 60 lines out) |
+| `drvcmp.py` | `195a7d785115490cbcac9789c58704770022c5c8a77a347c1d2cad2e206bb700` | `4d70e90bc1fa4d70fe1ea53e0208593ee5e87ff53c3b80c8b767ffdff4eaa3a6` | cmpkit 4bbd3a74be89, drvcmp.py: loader (bytecmp + repin_check Img / sx / targets / w_off), twins; no target pass | 7 removed, 7 added (60 lines in, 60 lines out) |
 | `dupcheck.py` | `4c08955c12af4db3d5ca86440ed62e603e9d3a71aecf0a1c1b09f03828fe66fd` | - | written for these records: duplicate-name check for every function compared by name (strictcmp2 cmp and closure_strict2) | - |
 | `escape.py` | `9effe4edc51f0815cb6231c52503f39d0f840dc471b4b8966e2bad7201d96ccd` | - | written for these records: second settlement pass for an escaping empty-string pointer: measures the equal window at the target and records the named reader | - |
-| `jtcheck.py` | `3e1e6b8fe5ed8983f0d3f36a645124436ace925baa7ec764ae83c543d1bab3b8` | `824905e2621161bc7e85cd99db6e724f496e493ee3dae0868d10854b6d8be4c2` | cmpkit 4bbd3a74be89, jtcheck.py: jump / pointer / initializer tables, calls strictcmp2.tsame on every target pair | 4 removed, 4 added (274 lines in, 274 lines out) |
+| `jtcheck.py` | `d68518d4390a3c2afa7e8d73f4b63fedbc9c3f2c80e3d5cd10f894b4fece018c` | `824905e2621161bc7e85cd99db6e724f496e493ee3dae0868d10854b6d8be4c2` | cmpkit 4bbd3a74be89, jtcheck.py: jump / pointer / initializer tables, calls strictcmp2.tsame on every target pair | 4 removed, 4 added (274 lines in, 274 lines out) |
 | `mkaccept.py` | `577f8b2aa016bbd95add275c8bc8efd963ef701f07d989a265b4ad5b46e3418e` | - | written for these records: writes ACCEPTANCES.tsv: the kit verdict (unchanged) + settle rows | - |
-| `mkdiffs.py` | `2f73f92e043a236ee80aee26e9135e130ad51124172c7feba4a48fb0cc2c0abc` | - | written for these records: the writer of this DIFFS.md | - |
+| `mkdiffs.py` | `ebabd7806a083bb95b016b4602459a50f34c316a9c0982203b844201728992ea` | - | written for these records: the writer of this DIFFS.md | - |
 | `otherrows.py` | `cffff72c9ebef3f91cd39266f1a52715422fc146bd1354a465678b5ae5bcd7ef` | - | written for these records: the function names the kit reports as other (closure_strict2 + paircl) | - |
 | `paircl.py` | `e6df5ed4dd8b1a2b934b36b05b345442e5552935e65912c16b221f8e36305d4a` | `e6df5ed4dd8b1a2b934b36b05b345442e5552935e65912c16b221f8e36305d4a` | cmpkit 4bbd3a74be89, paircl.py: target-paired closure vs a stripped pin; every pair judged by strictcmp2.tcmp | unchanged |
-| `repin_check-4c05cadaeba3.py` | `b66e5b0528db47c8eabe7a43b5e0ba8cc4ef428b48669eba335532036c8963c8` | `4c05cadaeba3b2ca013e56c056a39afe0f840d6662c6150ed1394e869d3b4353` | cmpkit 4bbd3a74be89, repin_check-4c05cadaeba3.py: shared class Img and sx / targets / w_off (drvcmp execs the blocks) | 8 removed, 8 added (334 lines in, 334 lines out) |
+| `repin_check-4c05cadaeba3.py` | `6fe95faa7543c115a5f1a3e2ee4e9daf13642218695734484ab3bcaf5defba8b` | `4c05cadaeba3b2ca013e56c056a39afe0f840d6662c6150ed1394e869d3b4353` | cmpkit 4bbd3a74be89, repin_check-4c05cadaeba3.py: shared class Img and sx / targets / w_off (drvcmp execs the blocks) | 8 removed, 8 added (334 lines in, 334 lines out) |
 | `scrub_out.py` | `4e4f54a60d9fd41143a4d6c4700b987919afe72a863cd4c658210f350066eb44` | - | written for these records: the one writer of the committed slice | - |
 | `settle.py` | `fbc54a9bdbc129380067f100315db55c87d4d951d9f079693c6c08e8f0f06b41` | - | written for these records: per-target settlement: TABLE / INDEXED / CSTR / RELSTR / INITIALIZER / NOT-PCREL (loads the kit's strictcmp2 and jtcheck) | - |
 | `strictcmp2.py` | `5f6c05791a3ffcf6d4cd35ddbda03675a3ed9b274a07169e2292a7c36b0d8bbc` | `16982e3ef42b8773ae979f587eebc32ad365a4012e874047f194779412d1a57c` | cmpkit 4bbd3a74be89, strictcmp2.py: THE ONE compare (tcmp and tsame), the kit's target rule | 2 removed, 2 added (285 lines in, 285 lines out) |
@@ -22,7 +22,7 @@ Written by mkdiffs.py. Each copy below is the script these records ran. A change
 
 ## bytecmp-1480ca2faea0.py
 
-- copy sha256 `0ac2ec8db277b17e34a4a0e35804270157525dbacbc6b0283f95134dbfe129de`
+- copy sha256 `4e698c7b06e0c9a0d86ba8dcd6379f87dae5c49401eef64033ab7c7367b9057a`
 - original sha256 `1480ca2faea075e866800faab4e18aea5fb4a96dcea17ef1fe8981f1bdd0f98f`: tool registry, tools/bytecmp/1480ca2faea0/bytecmp.py (its lines 39-151 are insnflow a36c2b82eb44, tools/insnflow/a36c2b82eb44/insnflow.py at the same commit)
 - sha256 of the unredacted diff: `f1e81d36c95e547346054f743cb1455b09bfa5c6ec8a2404cdfff1affc99b0ed`
 
@@ -75,7 +75,7 @@ Written by mkdiffs.py. Each copy below is the script these records ran. A change
 
 ## drvcmp.py
 
-- copy sha256 `89ca4b797ed737e4cfef64016d74febd46965baf758b175b446928f0f212e5c4`
+- copy sha256 `195a7d785115490cbcac9789c58704770022c5c8a77a347c1d2cad2e206bb700`
 - original sha256 `4d70e90bc1fa4d70fe1ea53e0208593ee5e87ff53c3b80c8b767ffdff4eaa3a6`: cmpkit 4bbd3a74be89, drvcmp.py: loader (bytecmp + repin_check Img / sx / targets / w_off), twins; no target pass
 - sha256 of the unredacted diff: `a1df6662e2c25edff7e908ff0b80664ad6b5d8bcd74eba08cf51c62dfdefba64`
 
@@ -99,12 +99,12 @@ Written by mkdiffs.py. Each copy below is the script these records ran. A change
 +    with its comments scrubbed, code above `base = {` identical; file sha256 checked below), everything above that line.
 @@ -21 +21 @@
 -BC_SHA = '1480ca2faea075e866800faab4e18aea5fb4a96dcea17ef1fe8981f1bdd0f98f'
-+BC_SHA = '0ac2ec8db277b17e34a4a0e35804270157525dbacbc6b0283f95134dbfe129de'
++BC_SHA = '4e698c7b06e0c9a0d86ba8dcd6379f87dae5c49401eef64033ab7c7367b9057a'
 ```
 
 ## jtcheck.py
 
-- copy sha256 `3e1e6b8fe5ed8983f0d3f36a645124436ace925baa7ec764ae83c543d1bab3b8`
+- copy sha256 `d68518d4390a3c2afa7e8d73f4b63fedbc9c3f2c80e3d5cd10f894b4fece018c`
 - original sha256 `824905e2621161bc7e85cd99db6e724f496e493ee3dae0868d10854b6d8be4c2`: cmpkit 4bbd3a74be89, jtcheck.py: jump / pointer / initializer tables, calls strictcmp2.tsame on every target pair
 - sha256 of the unredacted diff: `cc0c158c6f75693350335e3fca4c4f756e1442afcf6f5559512a62e13490b41c`
 
@@ -115,17 +115,17 @@ Written by mkdiffs.py. Each copy below is the script these records ran. A change
 -  strictcmp2.py 16982e3ef42b  -> `tsame`, the target rule of record (and qres / region / frd / cstr_rows), which loads
 -  drvcmp.py     4d70e90bc1fa  -> class Img = repin_check 4c05cadaeba3 lines 31-80, targets / sx / w_off lines 209-231,
 +  strictcmp2.py 5f6c05791a3f  -> `tsame`, the target rule of record (and qres / region / frd / cstr_rows), which loads
-+  drvcmp.py     89ca4b797ed7  -> class Img = repin_check 4c05cadaeba3 lines 31-80, targets / sx / w_off lines 209-231,
++  drvcmp.py     195a7d785115  -> class Img = repin_check 4c05cadaeba3 lines 31-80, targets / sx / w_off lines 209-231,
 @@ -40,2 +40,2 @@
 -for _f, _want in (('strictcmp2.py', '16982e3ef42b8773ae979f587eebc32ad365a4012e874047f194779412d1a57c'),
 -                  ('drvcmp.py', '4d70e90bc1fa4d70fe1ea53e0208593ee5e87ff53c3b80c8b767ffdff4eaa3a6')):
 +for _f, _want in (('strictcmp2.py', '5f6c05791a3ffcf6d4cd35ddbda03675a3ed9b274a07169e2292a7c36b0d8bbc'),
-+                  ('drvcmp.py', '89ca4b797ed737e4cfef64016d74febd46965baf758b175b446928f0f212e5c4')):
++                  ('drvcmp.py', '195a7d785115490cbcac9789c58704770022c5c8a77a347c1d2cad2e206bb700')):
 ```
 
 ## repin_check-4c05cadaeba3.py
 
-- copy sha256 `b66e5b0528db47c8eabe7a43b5e0ba8cc4ef428b48669eba335532036c8963c8`
+- copy sha256 `6fe95faa7543c115a5f1a3e2ee4e9daf13642218695734484ab3bcaf5defba8b`
 - original sha256 `4c05cadaeba3b2ca013e56c056a39afe0f840d6662c6150ed1394e869d3b4353`: cmpkit 4bbd3a74be89, repin_check-4c05cadaeba3.py: shared class Img and sx / targets / w_off (drvcmp execs the blocks)
 - sha256 of the unredacted diff: `217fc0b2704c691cc2641e3331211aaee158ed53b47972b800905fed4097e73b`
 

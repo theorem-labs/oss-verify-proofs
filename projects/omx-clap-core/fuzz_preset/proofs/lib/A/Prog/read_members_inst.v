@@ -141,7 +141,7 @@ split; [apply rmA_ro_b_ok; exact Hr|]. split; [|split; [|exact (rmA_rsh_b_ok a H
   congruence.
 Qed.
 
-(* ======== RM_IMG at the A' record (h-verbs-1's ruling: discharged at the instance by vm_compute) ======== *)
+(* ======== RM_IMG at the A' record (a Theorem Labs lane's ruling: discharged at the instance by vm_compute) ======== *)
 Definition rmA_keys_b : bool :=
   forallb (fun kn => rmA_kept_b (fst kn) (snd kn + 1) &&
     forallb rmA_pres_b (rmA_rng (fst kn / 64 * 64) ((fst kn + snd kn) / 64 * 64 + 64 - fst kn / 64 * 64)))

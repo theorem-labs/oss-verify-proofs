@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 5 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: pj_free's image-B walk (fuzz_preset asan-ubsan, B 0x86a24, 136 slots of lib/B/Listing_prog.v
    v4 f843fdf7fe2f; lib/B/Prog/pj_free_defs.v), THE TOP: the segments composed, by induction on the depth n (the
    recursive call at B 0x86b10 cites the text at n - 1, pj_free_seg_loop.v), the free order, and the kit's text.
@@ -15,7 +16,7 @@
    THE CALLEE TEXT is the kit's OWN fuzz_free text tfuzz_free_specX (lib/A/PRH_FnAlloc.v, blob 5f50b300eb2c),
    post-implication too: its bulk arm moves a bulk sub-position iface_room_pos_bulk .. L k to .. L (S k), when p <> 0 and L's k-th entry is n + cf_head (PRH_FnAlloc.v:399-404), for every
    run whose event at i is HBulk L, which is what pj_free's second and later frees need (they are at the bulk
-   sub-position, lib/Spec/PresetRoomPosKeep.v:287-297). Its trace premise is the engine's `admits (as_universe B)
+   sub-position, lib/Spec/PresetRoomPosKeep.v:288-298). Its trace premise is the engine's `admits (as_universe B)
    (call_trace ..) S` and its post is BUDGETED at that trace (fpostbm ..
    (YCbqGwild.wbudget [call_trace ..] 0) ..); pj_free's four fuzz_free traces are FIXED traces (prh_univ_closure's
    clauses 1-2, prh_univ_closure_lit in pj_free_seg_lk.v / pj_free_seg_tail.v), so pf_ff_of_kit supplies `admits` by
@@ -40,7 +41,7 @@
    tpj_free_specX is false - v may start a live harness block (a, k) not in D with v = a (v mod 8 = 0, a mod 16 = 0),
    and the memset at B 0x86bc8 zeroes that block's ledger head word val_mem (a - cf_head) 8 k while the post's ledger
    keeps (a, k). The walk takes the prh_head_wide (PRH_Base.v, 8 <= cf_head; 16 at CfParams_preset). The same hole
-   and the same hypothesis are in pj_string: lib/B/Prog/pj_string_top.v (blob 25dd88e64c66) :13 / :86-87 HWIDE.
+   and the same hypothesis are in pj_string: lib/B/Prog/pj_string_top.v (blob 25dd88e64c66) :14 / :87-88 HWIDE.
    Pins (vm_compute of B_prog_sigma / B_prog_base / PJF_* / pi_ret_sites against lib/B/Listing_prog.v v4 f843fdf7fe2f
    in this workspace, and the objdump of the unstripped twin): 19 addresses, 0 mismatches - entry 0x86a24; cuts
    0x86acc (+0xa8), 0x86b14 (+0xf0), 0x86b54 (+0x130), 0x86b70 (+0x14c), 0x86bcc (+0x1a8); jal pj_free 0x86b10; jal
@@ -55,7 +56,7 @@
    prh_head_wide premise holds at CfParams_preset, and the texts' image premise prh_univ_closure has its witness
    pf_wit_univ at the driver context. No ADDRESS numeral in the proofs (the addresses above are comment pins) except
    0x815c8 in pf_wit_univ's statement: the driver context CTX0 = [[0x815c8]], target_run's
-   `jal LLVMFuzzerTestOneInput` + 4 (lib/AU/PresetCfnB.v:199 RA_LLVMF, blob 316b293c8f23; the context
+   `jal LLVMFuzzerTestOneInput` + 4 (lib/AU/PresetCfnB.v:200 RA_LLVMF, blob 316b293c8f23; the context
    lib/Reusable/YCej.v's universe was generated at, its header). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
@@ -112,7 +113,7 @@ Hypothesis LAWS : AR_laws_x SEGS B ARx cf_head.
 Hypothesis VISF : ARx_frame_hull_vis SEGS B ARx.
 (* STAND-IN for the unit's image binding of B (TfibSyms analogue; owner a Theorem Labs lane), proved once by the final instance *)
 Hypothesis PAL : PALib (L := B_prog_listing) (PI := PI_prog_B) B.
-(* the harness head is at least a word (PRH_Base.v:186 prh_head_wide; the preset instance has cf_head = 16) *)
+(* the harness head is at least a word (PRH_Base.v:249 prh_head_wide; the preset instance has cf_head = 16) *)
 Hypothesis HEAD8 : prh_head_wide.
 #[local] Abbreviation rdW W mem := (mrestrict (w_H W) mem).
 #[local] Abbreviation RZ_cf := (@YGcfRehidePost.RZ_cf rc).

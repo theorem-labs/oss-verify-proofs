@@ -26,9 +26,9 @@ A failed check marked as ending the process contradicts every halts statement be
 | statement | in one line | status |
 |---|---|---|
 | `plain_halts` | on every input on which the plain build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0 or 2; so the checks above hold | [proved](proofs/plain_halts/) |
-| `ubsan_halts` | on every input on which the UBSan build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0 or 2; so the checks above hold | open |
-| `asan_halts` | on every input on which the ASan build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0 or 2; so the checks above hold | open |
-| `asan_ubsan_halts` | on every input on which the ASan+UBSan build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0 or 2; so the checks above hold | open |
+| `ubsan_halts` | on every input on which the UBSan build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0 or 2; so the checks above hold | [proved](proofs/ubsan_halts/) |
+| `asan_halts` | on every input on which the ASan build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0 or 2; so the checks above hold | [proved](proofs/asan_halts/) |
+| `asan_ubsan_halts` | on every input on which the ASan+UBSan build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0 or 2; so the checks above hold | [proved](proofs/asan_ubsan_halts/) |
 | `plain_halts_any_exit` | on every input on which the plain build is never refused memory for exceeding 16 GiB (a premise), it exits with any status; so the checks above hold | [proved](proofs/plain_halts_any_exit/) |
 | `ubsan_halts_any_exit` | on every input on which the UBSan build is never refused memory for exceeding 16 GiB (a premise), it exits with any status; so the checks above hold | [proved](proofs/ubsan_halts_any_exit/) |
 | `asan_halts_any_exit` | on every input on which the ASan build is never refused memory for exceeding 16 GiB (a premise), it exits with any status; so the checks above hold | [proved](proofs/asan_halts_any_exit/) |

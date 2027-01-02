@@ -1,6 +1,11 @@
-(* reloc-zl14c *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
+(* Modified by Theorem Labs, 2026-12. Use the shared stream postcondition. *)
+(* Modified by Theorem Labs, 2027-01: a file that nothing here uses is no longer loaded; comments that say nothing
+   about the proof are taken out. *)
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Stream Require Private.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Framework Require Spatial.
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Run.
@@ -11,7 +16,18 @@ From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_on
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import Prelim STree Malloc Monad Stdio ZApi ZHarness. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Spec Require Import ZInst. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import ZTarget ZApiL ZHarnessL. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Spec Require Import ZInstL. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import ZTargetL. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Spec Require Import Target. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import Driver. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Spec Require Import Prog.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.P Require Import Startup_glue Z_kit.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.U Require Import Layout Exit Printf_lib Printf_stdio_iface Zlib_iface Zl_iface Driver_iface Drv_kit Zh_kit Z_dview Z_drep Z_dkit. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.U Require Import Printf_pieces. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.U Require Import Z_zrd Z_trees_iface Z_dend Z_dinit_kit Zl_dinit9_model Zl_dreset9 Z_dendk Zl_dinit9_pieces Zg_defl_pathi Zl_dparams_pathi Zl_zrd Z_ukit.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import ZProg ZIface DeflateState Deflate. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Z Require Import RefDeflateInitLib RefDeflSafeI5b. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import HarnessSmall HarnessLarge ZApiInst ZApiInstL. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Z Require Import ZApiOk. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import DeflateTaintRel. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Z Require Import ZTaint ZTaintL BoundPat ZPat. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import FillWinModel DeflateSafe.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import ZProg ZIface
+  DeflateState Deflate.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Z Require Import
+  RefDeflateInitLib RefDeflSafeI5b.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import HarnessSmall
+  HarnessLarge ZApiInst ZApiInstL.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Z Require Import ZApiOk.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import DeflateTaintRel.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Z Require Import ZTaint ZTaintL
+  BoundPat.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import FillWinModel
+  DeflateSafe.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import Ceiling.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.P Require Import Rnd.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Lib Require Import StoreFast.
@@ -49,14 +65,11 @@ Section DINIT_TAIL.
   Local Notation "x ;;- k" := (bind lops x (fun _ => k)) (at level 62, right associativity).
   Local Transparent the_zapiL.
 
-  (* [comment removed for export] *)
   Definition sx5 (jks : list byte) : deflate_state := s_lbs (s_setup (orc jks) 0%N dinit_cs 1 15 8) 8.
 
-  (* [comment removed for export] *)
   Definition G5 (jks jkw jkp jkh jkb : list byte) (k : N) : Z -> Z :=
     match k with 0%N => orc jks | 1%N => orc jkw | 2%N => orc jkp | 3%N => orc jkh | _ => orc jkb end.
 
-  (* [comment removed for export] *)
   Lemma dinit9_tail : forall (R : zrepsL), zrd R = zr_dL ->
     forall (ra sp gp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word) (fc : bv 32)
          (m : mem) (s : PState) (LB : list block) (S ni ai ti no ao to : Z) (p1 p2 : list byte) (lo B : Z) (canary : word)
@@ -130,34 +143,28 @@ Section DINIT_TAIL.
     { intros. eapply (dinit_failH R ra sp gp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc m s LB S As ps lo B canary ni ai ti no ao to p1 p2
                         rb rh rp rw Ab Ah Ap Aw st5 mF errv5 (wz 0) dt0 p30 adl0 resv0 (jw jks 32) (wz 0) (set_pending_buf_size (sx5 jks) 65536));
         [ exact SIF | exact LOSP | exact FRM | exact ENVF | exact PRF | exact ESO5 | exact EFA5 | exact ZS | exact GA | exact FR ]. }
-    (* [comment removed for export] *)
     zs. destruct rw as [pw|]; cbn [oadr].
     2:{ if_true. apply evt_done. apply FAILK. }
     destruct (BUFw pw eq_refl) as ((BRw1 & BRw2 & _ & BRw3 & BRw4) & CBw). clear BUFw.
     assert (EUw : bv_unsigned (wz Aw) = Aw) by (apply unsigned_lit; lia).
     if_false.
-    (* [comment removed for export] *)
     zs. zs. destruct rp as [pp|]; cbn [oadr].
     2:{ if_true. apply evt_done. apply FAILK. }
     destruct (BUFp pp eq_refl) as ((BRp1 & BRp2 & _ & BRp3 & BRp4) & CBp). clear BUFp.
     assert (EUp : bv_unsigned (wz Ap) = Ap) by (apply unsigned_lit; lia).
     if_false.
-    (* [comment removed for export] *)
     zs. zs. destruct rh as [ph|]; cbn [oadr].
     2:{ if_true. apply evt_done. apply FAILK. }
     destruct (BUFh ph eq_refl) as ((BRh1 & BRh2 & _ & BRh3 & BRh4) & CBh). clear BUFh.
     assert (EUh : bv_unsigned (wz Ah) = Ah) by (apply unsigned_lit; lia).
     if_false.
-    (* [comment removed for export] *)
     zs. destruct rb as [pb|]; cbn [oadr].
     2:{ if_true. apply evt_done. apply FAILK. }
     destruct (BUFb pb eq_refl) as ((BRb1 & BRb2 & _ & BRb3 & BRb4) & CBb). clear BUFb.
     assert (EUb : bv_unsigned (wz Ab) = Ab) by (apply unsigned_lit; lia).
     if_false.
     clear FAILK.
-    (* [comment removed for export] *)
     zs. ustep 0x16754.
-    (* [comment removed for export] *)
     do 9 zs.
     zstep. replace (le1 (wz 8)) with [Z_to_bv 8 8] by (vm_compute; reflexivity). mem_after_store.
     zs.
@@ -165,7 +172,6 @@ Section DINIT_TAIL.
     release_frame FR STK (bv_unsigned sp).
     cbn [oadr] in GA.
     cbn [oblk app] in HP5.
-    (* [comment removed for export] *)
     assert (SEP : apart As 5968 Aw 65536 /\ apart As 5968 Ap 65536 /\ apart As 5968 Ah 65536 /\ apart As 5968 Ab 65536
                   /\ apart Aw 65536 Ap 65536 /\ apart Aw 65536 Ah 65536 /\ apart Aw 65536 Ab 65536
                   /\ apart Ap 65536 Ah 65536 /\ apart Ap 65536 Ab 65536 /\ apart Ah 65536 Ab 65536).
@@ -188,7 +194,6 @@ Section DINIT_TAIL.
       pose proof (X4 (pw, Aw, 65536) (ps, As, 5968) (or_intror (or_intror (or_intror (or_introl eq_refl)))) (or_introl eq_refl)) as Y10.
       cbn [blk_addr blk_size fst snd] in Y1, Y2, Y3, Y4, Y5, Y6, Y7, Y8, Y9, Y10. clear - Y1 Y2 Y3 Y4 Y5 Y6 Y7 Y8 Y9 Y10. lia. }
     destruct SEP as (Qsw & Qsp & Qsh & Qsb & Qwp & Qwh & Qwb & Qph & Qpb & Qhb).
-    (* [comment removed for export] *)
     assert (LAY : dlay_ok (U.Z_drep.mkDL S As Aw Ap Ah Ab 0 0)).
     { constructor; cbn [dl_S dl_As dl_Aw dl_Ap dl_Ah dl_Ab].
       - unfold blk_ok. clear - BRs1 BRs2 BRs3 BRs4. lia.
@@ -204,7 +209,6 @@ Section DINIT_TAIL.
       - unfold apart. clear - SIF' LOSP' CEIL BRh3. lia.
       - unfold apart. clear - SIF' LOSP' CEIL BRb3. lia. }
     remember (U.Z_drep.mkDL S As Aw Ap Ah Ab 0 0) as L eqn:EL.
-    (* [comment removed for export] *)
     assert (ENVJ : lx_env m0 st5 [(pb, Ab, 65536); (ph, Ah, 65536); (pp, Ap, 65536); (pw, Aw, 65536); (ps, As, 5968)] LB
                           (wz (bv_unsigned sp + -80)) (wz RATP) B lo errv5 canary).
     { eapply (dinit_env_munchH mP5 m0); [exact ENV5| unfold WI; exact MU5| exact WM5| exact MIF| exact INs| rewrite E80; lia| lia| lia| lia]. }
@@ -212,7 +216,6 @@ Section DINIT_TAIL.
     { eapply (dinit_pres_munchH LB _ m mP5 m0 st5 [(pb, Ab, 65536); (ph, Ah, 65536); (pp, Ap, 65536); (pw, Aw, 65536); (ps, As, 5968)]);
         [exact PR5| unfold WI; exact MU5| exact WM5| exact HP5| right; right; right; right; left; reflexivity| lia]. }
     pose proof ENVJ as (_ & _ & ZLSJ & _). pose proof (relro_clean_of_zl _ ZLSJ) as RCJ.
-    (* [comment removed for export] *)
     assert (AGJ : agree_on (As + 212) (As + 5881) m1 m0)
       by (eapply (dinit_ags_munch m1 mP5 m0 S As); [exact AGs5| unfold WI; exact MU5| exact WM5| lia| lia| lia]).
     assert (AGw : agree_on Aw (Aw + 65536) mP2 m0).
@@ -223,7 +226,6 @@ Section DINIT_TAIL.
     { eapply agree_on_trans; [exact (BKh ph eq_refl)|]. apply (agree_on_of_munch _ _ _ _ _ MU5 WM5); [lia| lia|]. cbn [disjoint_from]. clear - Qsh SIF' LOSP' CEIL BRh3 RSP. unfold apart in Qsh. lia. }
     assert (AGb : agree_on Ab (Ab + 65536) mP5 m0).
     { apply (agree_on_of_munch _ _ _ _ _ MU5 WM5); [lia| lia|]. cbn [disjoint_from]. clear - Qsb SIF' LOSP' CEIL BRb3 RSP. unfold apart in Qsb. lia. }
-    (* [comment removed for export] *)
     remember (init_u64 (orc jks) 32 0 - Ab) as po eqn:Epo.
     assert (ST : DSTi m0 L (spre9 (G5 jks jkw jkp jkh jkb) po)).
     { pose proof (recast_Bi m1 As jks 0%N dinit_cs CBs) as GB. pose proof (recast_C m1 As jks 0%N dinit_cs CBs) as GC.
@@ -274,7 +276,6 @@ Section DINIT_TAIL.
     split; [reflexivity|]. cbv beta iota.
     exists As, Aw, Ap, Ah, Ab.
     subst L. cbn [dl_S dl_As dl_Ah] in MU'. cbn [dl_S dl_As] in ZS'.
-    (* [comment removed for export] *)
     assert (LBR : forall bx, In bx LB -> blk_addr bx + blk_size bx <= lo
                                     /\ (blk_addr bx + blk_size bx <= As \/ As + 5968 <= blk_addr bx) /\ (blk_addr bx + blk_size bx <= Ah \/ Ah + 65536 <= blk_addr bx)).
     { intros bx Hb. pose proof (HBR _ _ _ bx HP5 ltac:(do 5 right; exact Hb)) as (_ & _ & _ & X1 & _).
@@ -283,7 +284,6 @@ Section DINIT_TAIL.
       pose proof (heap_sep st5 [(pb, Ab, 65536); (ph, Ah, 65536); (pp, Ap, 65536); (pw, Aw, 65536); (ps, As, 5968)] LB mP5 (ph, Ah, 65536) bx HND HBD HP5
                     ltac:(right; left; reflexivity) Hb) as X3.
       cbn [blk_addr blk_size fst snd] in X2, X3. clear - X1 X2 X3 CEIL. lia. }
-    (* [comment removed for export] *)
     assert (ENVE : lx_env m' st5 [(pb, Ab, 65536); (ph, Ah, 65536); (pp, Ap, 65536); (pw, Aw, 65536); (ps, As, 5968)] LB sp (wz RATP) B lo errv5 canary).
     { eapply (lx_env_munch _ m0 m'); [exact HFRAME| exact ENVJ| exact MU'| exact WM'| exact MI'| exact STK'| clear - SIF'; lia| |].
       - constructor; [left; cbn [fst]; clear - CEIL; lia|].
@@ -304,6 +304,7 @@ Section DINIT_TAIL.
     destruct dz9_init_scalars as (Em & Edt & Ead & Et1 & Et2).
     unfold dsl_tin, dsl_tout. cbn [dl_init9 the_zapiL ZApiInstL.zinstL]. rewrite Et1, Et2.
     split; [exact ZP|]. split; [reflexivity|]. split; [reflexivity|].
+    cbv beta iota delta [Spatial.holds Private.direct Private.shadow].
     rewrite RD.
     change (zr_dL m' (dl_S (U.Z_drep.mkDL S As Aw Ap Ah Ab 0 0)) (zd_blocks (ps, pw, pp, ph, pb) (U.Z_drep.mkDL S As Aw Ap Ah Ab 0 0)) zdl_init9).
     apply (zr_dL_intro m' _ (dinit9_of (G5 jks jkw jkp jkh jkb)) _ zdl_init9).

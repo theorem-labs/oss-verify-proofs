@@ -768,7 +768,7 @@ End g.
 (* The request bound MMAX of the live-state rules is a parameter: the instance's cf_malloc_max (its
    CfParams; 2 ^ 30 - 2 ^ 20 as agreed with the instance's author), never a literal here.  The donor's
    MALLOC_MAX (2 ^ 28, YG00.v:39) refuses the harness's largest request, the expected list's vector at
-   2 ^ 25 entries of 16 bytes = 2 ^ 29 bytes (maps/EvBound/REPLY-INSTANCE-REQUIREMENTS.md item 6). *)
+   2 ^ 25 entries of 16 bytes = 2 ^ 29 bytes (a working note, not in this delivery, item 6). *)
 Section h.
 Variable segs : list Segment.
 Variable B : asyms.

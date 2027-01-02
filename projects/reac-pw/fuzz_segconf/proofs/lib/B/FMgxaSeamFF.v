@@ -1,7 +1,8 @@
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamFF.v; relocated to plugin-hostd/fuzz_command.asan by the GXA address relocator (target fuzz_command.asan): module paths changed; 0 address numerals moved (address checker 0767e70e074a, predict mode, fm.asan -> fuzz_command.asan, symbol + offset; the relocator's table for this file). *)
 (* Modified by Theorem Labs, 2026-10: relocated from lib/A/<same path> to fuzz_command.asan-ubsan by the image-B address relocator (the A-to-B address map, keyed by the image maps' symbol names and by code; GXA symbol keys kept), whose check table lists every changed numeral *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* What the format-generic chain asks of the seam's families: pf_family (FMsnprintfShared.v:92) and pf_family_ro
-   (FMgxaSeamDef.v:61) keep under a memory change inside the regions rs outside the shadow, asked at 64-bit addresses
+   (FMgxaSeamDef.v:77) keep under a memory change inside the regions rs outside the shadow, asked at 64-bit addresses
    only, and they keep when the regions shrink (ff_mono, FMsnprintfShared.v:107).
    The stable64 statements are the body of omx-clap-core/fuzz_manifest's ff_stable64 (FMsnprintfSx.v:21)
    with FF substituted; this tree does not carry that file, and a consumer
@@ -25,7 +26,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0n YG0d.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtPFupoison.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtPFPf RtPFShared.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Rt.RtPFPf B.Rt.RtPFShared.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import FMgxaSeamDef.
 Import ListNotations.
 Local Open Scope Z_scope.

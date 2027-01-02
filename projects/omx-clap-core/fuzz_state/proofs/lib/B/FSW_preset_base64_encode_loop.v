@@ -30,7 +30,7 @@
    rule 24: proves no function (kind: segment lemma of preset_base64_encode's walk - image-B loop-register layer + loop
    induction; the function's reuse search and CONFIRM: (internal path),
    a Theorem Labs lane 04:05:58Z)
-   Ported from: lib/A/FSW_preset_base64_encode.v at a working branch lines 61-78 (enc_rin, enc_rout,
+   Ported from: lib/A/FSW_preset_base64_encode.v at a working branch lines 65-82 (enc_rin, enc_rout,
    enc_gf, enc_round_ss, enc_SH .. enc_SH4), 356-443 (enc_round_state), 462-494 (enc_sh_ok, enc_sh_seat), 1237 / 1241-1246
    (encR_extra3, encR_loop_regs), 1299-1366 (encR_round_state, encR_seat_dj), 1378-1437 (encR_wr_bound, encR_seat_ok,
    encR_round_env), 1463-1475 / 1491-1500 (encR_sh0, enc_shbase), 1510-1513 (encR_exit_regs); a working branch

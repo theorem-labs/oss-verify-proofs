@@ -2,19 +2,17 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: copied from lib/Reusable/YL0d.v. *)
 (* Modified by Theorem Labs, 2026-11: copied from proofs/libreac/fuzz_scene/lib/Reusable/YL0d_cfwi.v, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: module names: MemNorm and 4 other modules in place of removed files with the same code; Reusable.YK0h and 17 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YO0m.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import
-YK11 YK0h YK14 YK1b YK1a YK0s YK15 YM06 YM02.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import
-YP0m YP0e YP09 YP0l YP06 YP03 YP04 YP01 YN3v.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YO0i YO0f YO0x YO0d.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YN03 YL07 YL01.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YL0d YL05 YL0g YK15_cfw.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U Require Import Contract SlotAgree SlotAgreeI MemNorm.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YO0m YK11 YK0h YK14 YK1b YK1a YK0s YK15 YM06
+  YM02 YP0m YP0e YP09 YP0l YP01 YO0i YO0f YO0x YO0d YN03 YM05 YL0g.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YP06 YP03 YP04 YN3v YL07 YL01 YL0d YL05
+  YK15_cfw.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U Require Import Contract SlotAgree SlotAgreeI.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require Import MemNorm.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib Require Mem.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

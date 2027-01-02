@@ -13,7 +13,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B Require Import YCbq YC5d.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B Require Import YB1v.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog Require check_copy_cg check_copy_cgW_segs
   check_copy_cgW_walk.
-Module YK11 := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module CC := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog.check_copy_cg.
 Module CCS := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog.check_copy_cgW_segs.
 Module CCW := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog.check_copy_cgW_walk.

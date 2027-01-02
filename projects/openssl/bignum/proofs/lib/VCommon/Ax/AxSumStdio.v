@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the reserved ledger, the m_channel_reader premise and the CONFIG_RSEQ flag). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 
 From Stdlib Require Import ZArith NArith Lia Bool List.
 From Stdlib Require Import Uint63.
@@ -282,11 +283,11 @@ Proof.
      `sp_val ρ + AUX_OFF r <= str_addr r ρ k` and lets the atom cancel.  Here it does
      not cancel, so the goal is `0 <= AUX_OFF r + 8*argc + 8*envc + g` and needs BOTH
      signs, not just v_g's: "Tactic failure: Cannot find witness" at :323 chars 66-69,
-     the k = 0 bracket, this round's sole error here (measured on the farm,
+     the k = 0 bracket, this round's sole error here (measured on the build cluster,
      with the ct and bndiv twins at the same line and column).  AUX_OFF is a
      Definition and therefore an atom (AsanWEbLoad.v:33).  Atom sign rather than
      unfold: Hlk, Hsa and Hba all speak in the folded AUX_OFF and are rewritten with
-     below.  Shape as AxSumLibc.v:366-369. *)
+     below.  Shape as AxSumLibc.v:368-371. *)
   assert (HA0 : 0 <= AUX_OFF r) by (unfold AUX_OFF; lia).
   assert (Hg0 : 0 <= ρ v_g).
   { pose proof (facts_g r ph ρ HF). pose proof (facts_par r ph ρ HF).
@@ -523,7 +524,7 @@ Proof.
   destruct (eb_of_R segs ρ A m r ph HM Efe) as [nR Heb]. pose proof (eb_rel_facts r ph ρ _ _ _ Heb) as HF.
   pose proof (eb_layout r ρ HF) as (Hs1 & Hargc & Henvc & Hl0 & Hq0 & _ & Hs2). unfold sp_window_lo, sp_window_hi in *.
   (* Hiov below bounds `iovp = sp_val ρ + wS o` above, and Hs2 is the only upper
-     bound on sp_val there, so it needs the same two summand signs as :279 -- the
+     bound on sp_val there, so it needs the same two summand signs as :291-294 -- the
      sibling of the measured :323, found by sweeping this file's three eb_layout
      sites rather than waiting for a round to name it. *)
   assert (HA0 : 0 <= AUX_OFF r) by (unfold AUX_OFF; lia).
@@ -578,7 +579,7 @@ Variable LIM : Z.
 Variable fs0 : Fs.Fs.
 Variable KT : valuation -> list byte -> TSet.
 Hypothesis Hlow : segs_low segs.
-(* NEW: both for no_lazy_imgn at :694 below and for ents_of_sound, which Section
+(* NEW: both for no_lazy_imgn at :764 below and for ents_of_sound, which Section
    EntS discharges with Hnk after Hlow. *)
 Hypothesis Hnk : forallb (fun s => negb (seg_kernel_map s)) segs = true.
 Hypothesis KT_emit : forall ρ o bs, KT ρ (o ++ bs) [] -> t_eq (KT ρ o) (t_emit (W 2 bs) (KT ρ (o ++ bs))).
@@ -696,12 +697,12 @@ Proof.
   { destruct HSW as [_ _ _ _ _ _ _ _ _ _ X]. lia. }
   destruct (in_segn_low segs (f + 120) 4 Hlow Efs) as [Hf1 Hf2]. unfold ls_beg in Hf2.
   assert (G : forall (r : reg) (k : int) (z : Z), ri r = k -> xlit (aget (a_regs A) k) = Some z -> rg ms r = Z_to_bv 64 z).
-  (* `intros r k z` WAS here: the rseq flag `r` from Efe (:646) is in context, so Coq
+  (* `intros r k z` WAS here: the rseq flag `r` from Efe (:648) is in context, so Coq
      refuses -- "r is already used", :698 chars 11-12
-     (measured on the farm).  The forall binder on the line above may keep
+     (measured on the build cluster).  The forall binder on the line above may keep
      its own `r`, since a binder in a TYPE may shadow; only the intro clashes.  `r0`
      is the spelling the other register intros in these files already use.  Swept
-     from here to the end of the file: :718's `intros r _` is the one sibling. *)
+     from here to the end of the file: :726's `intros r _` is the one sibling. *)
   { intros r0 k z Hk E. apply word_lit_w. exact (reg_lit ρ _ ms r0 k z Hregs Hk E). }
   assert (H11 : rg ms 11%bv = Z_to_bv 64 iovp).
   { apply word_lit_w. change 11%uint63 with (ri 11%bv) in E11. rewrite <- Hu. pose proof (Hregs 11%bv) as X. rewrite E11 in X. cbn [xv_val] in *. lia. }

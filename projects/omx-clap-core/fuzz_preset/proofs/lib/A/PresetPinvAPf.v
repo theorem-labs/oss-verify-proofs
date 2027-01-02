@@ -14,6 +14,7 @@
    unit's owned statics, errno and the driver's write windows, and the start-up certificate knows each of them at its
    image value. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack; the start-up certificate per CONFIG_RSEQ flag with states computed in the build). *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -208,7 +209,7 @@ Qed.
 
 (* ---------------------------------------------------------------------- *)
 (* 3. The start-up handoff (donor AD2k.v:58-70, 113-174). The start-up certificate knows each PINV cell at its start
-      value: kn_read (lib/Reusable/YA0j.v:23) reads it as the literal of PINV_CELLS, whatever form the certificate
+      value: kn_read (lib/Reusable/YA0j.v:26) reads it as the literal of PINV_CELLS, whatever form the certificate
       gives it (KImg for the image bytes, KZero for .bss, KWord). ho_read_byte turns that into the bytes of the
       start-up reader, and AD2i.v's MR -> m1 transfer into the bytes of the start-up world.
       The cells are the interface's ONE list PINV_IVS (lib/A/PresetCfnA.v), each with its width; the start value is

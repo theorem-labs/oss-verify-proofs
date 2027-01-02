@@ -2,6 +2,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 6 comments. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Errno-kept twins of the frame-generic Allocate / Deallocate contracts, and the callee add-ons their proofs read.
 
    Every frame clause of AllocG.alloc_post and DeallocG.dealloc_post / dealloc_post_raw excludes [ascratch B stk regs],
@@ -235,7 +237,7 @@ End a.
 (* Callee posts with a frame that does not conclude errno, each with its add-on:                                   *)
 (* - StackDepotPut (DIface.di_depot, DGif0.v:279-297): the post frames the raw memory only (DGif0.v:294-295), outside *)
 (*   the depot's stack window and [dg_dzone], which DImg does not keep apart from errno; one form, [de_depot_t];    *)
-(* - Enqueue / Drain / Recycle / CacheDealloc: acall_post_x's view frame excludes ascratch (DMspec.v:109), and so    *)
+(* - Enqueue / Drain / Recycle / CacheDealloc: acall_post_x's view frame excludes ascratch (DMspec.v:110), and so    *)
 (*   does DIfaceR's raw frame (DIfaceR.v:55); two forms each: the view form (DIface's contract, DGif0.v:302-325 /    *)
 (*   326 and DMiface.v:216-239, plus errno_kept_v) and the raw form (DIfaceR's contract, DIfaceR.v:140-175, plus      *)
 (*   errno_kept).  amreal has no conjunction rule (an IAsk node is an existential over the kernel's answers,         *)
@@ -380,17 +382,17 @@ End d.
 (* ---------------------------------------------------------------------------------------------------------------- *)
 (* The Allocate callees, primary path (AGif0n.AIface / AIfaceK / AIfaceM's parameters).                             *)
 (* Fields of AIface / AIfaceK / AIfaceM with a memory frame that does not conclude errno, each with its add-on:     *)
-(* - if_depot (AGif0n.v:177-195) and if_depot_miss (AGif0n.v:333-352): the post frames the raw memory only           *)
-(*   (AGif0n.v:192-193, 348-349), outside the depot's stack window and [ag_dzone], which AGImg does not keep apart  *)
+(* - if_depot (AGif0n.v:179-197) and if_depot_miss (AGif0n.v:335-354): the post frames the raw memory only           *)
+(*   (AGif0n.v:194-195, 350-351), outside the depot's stack window and [ag_dzone], which AGImg does not keep apart  *)
 (*   from errno; one form each;                                                                                      *)
-(* - if_refill (AGif0n.v:284-299): its PREMISE's raw frame (AGif0n.v:291-292) excludes only Allocate's stack window *)
+(* - if_refill (AGif0n.v:286-301): its PREMISE's raw frame (AGif0n.v:293-294) excludes only Allocate's stack window *)
 (*   and the unwinding byte, but its POST [rleaf] frames the view and the raw memory outside the owned sets           *)
-(*   AOX ly S0 and AOX ly' (snd r) and the refill's stack window (AGif0n.v:263-267), and no AIface / AIfaceM field   *)
-(*   says that errno is unowned (if_stack, AGif0n.v:368, covers the stack only); so errno is not concluded either;  *)
+(*   AOX ly S0 and AOX ly' (snd r) and the refill's stack window (AGif0n.v:265-269), and no AIface / AIfaceM field   *)
+(*   says that errno is unowned (if_stack, AGif0n.v:370, covers the stack only); so errno is not concluded either;  *)
 (*   two forms (rleaf has both frames).  cgif's instance has errno unowned (AGif1m.v:105-107), from which both      *)
 (*   follow by amreal_mono.                                                                                          *)
 (* No add-on: if_post / if_post_k / if_post_miss / if_post_miss_k conclude ARX and lpost only (their memory facts   *)
-(* at_RETw / at_RETkw are premises); if_oom (AGif0n.v:354-365) is the refusal arm (a0 = PNull), where alloc_leaf_e  *)
+(* at_RETw / at_RETkw are premises); if_oom (AGif0n.v:356-367) is the refusal arm (a0 = PNull), where alloc_leaf_e  *)
 (* asks nothing of errno; the other fields state no memory frame.                                                  *)
 Section g. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {IM : AImg} {AG : AGImg}.
 Local Open Scope am_scope.

@@ -4,15 +4,20 @@
 (* Modified by Theorem Labs, 2026-10: the contract and walk of reac_ctrl_identity_poll_block on fuzz_grant.asan, written for libreac/fuzz_grant with proof steps adapted from proofs/cgif/cgif_file_fuzzer/lib/A/AC8a.v, proofs/cgif/cgif_file_fuzzer/lib/A/AChd.v. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_grant/lib/A/Prog/CtrlIdentityPollBlock.v, with its module paths and module names changed; 2273 of its 2322 lines of code are new or changed and 374 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia get only the facts that they need; lia and tauto get
+   no hypothesis where they need none; a member of a short list is found by steps along the list, not by intuition or
+   tauto. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 (* fuzz_preset, slice S8a EX-VALUE, image A' (asan #102, pin 1be0f53d, unstripped twin bff8519b): PIECE 6 of the walk
    of ex_value, `ev_items_open` (the internal file PIECES.md:94), CLOSED: ev_items_open_holds (the last lemma of this file) proves
-   S8aIface.v:345's ev_items_open_spec verbatim, at L := A_prog_listing, PA := PI_prog_A, PI := prh_img_A,
+   S8aIface.v:354's ev_items_open_spec verbatim, at L := A_prog_listing, PA := PI_prog_A, PI := prh_img_A,
    cp := CfParams_preset (the instances of pieces 9 / 10 in S8aClose.v and of WalkS8a's composition), under LAWS
    only. The walk itself (ev_items_open_holds_zb) takes the per-byte stack zero-shadow law as its one premise
    (Section f's EV_ZSH_BYTE; S8aClose.v's s8c_ZB, verbatim):
      forall ly S Hp (W : world SEGS) mem md z, ARx ly S Hp W mem md -> ly_stk_lo ly <= z < ly_stk_hi ly ->
        aview SEGS (w_H W) mem (SHADOW_OFF + z / 8) = Some 0.
-   That premise is AR_laws_x's field `alx_zshadow_byte` (YCbqG.v 219748197d6b, :317), so ev_items_open_holds cites
+   That premise is AR_laws_x's field `alx_zshadow_byte` (YCbqG.v 219748197d6b, :318), so ev_items_open_holds cites
    `alx_zshadow_byte SEGS B ARx LAWS` for it. The journal cannot give it: shadow_addr q is about 0x1000_7fef_0000,
    below alloc_ceiling, outside YCbqG.v's clause. No Admitted, Axiom, Parameter, admit or timeout tactic.
    From P_KIND with '{' / '[' (ev_at_kind) to P_STEP 0x837ec (item 0: n = 0, cap = 0, acc = []), to P_END 0x83cec
@@ -53,7 +58,7 @@
    BUILD: the targeted route, the internal file zfb-targets.e5b8f1f4ec31aa52.sh (the internal file zfactsbuild.sh passing env
    TARGETS to the internal file ows.sh start) with TARGETS = this file's and S8aClose.v's .vo, PAU=pau-preset-102 (the 4 #102 pins;
    asan 1be0f53d), FACTS, at a pushed commit: the two files and their Require closure only. *)
-(* The engine is the one of preset's lib/A/Prog/FuzzStrdup.v (c-omx-alloc-preset-s1): YC80x / YC1fPx over YCbqG's
+(* The engine is the one of preset's lib/A/Prog/FuzzStrdup.v (a Theorem Labs lane): YC80x / YC1fPx over YCbqG's
    ajournal_x, with the float state fxc of the cut (the internal file PIECES.md house rule 4).
    Numerals here, classified (brief rule 4): ADDRESS - none is typed: every pc is `ev_pc <offset>` of S8aIface.v or
    `EVO_PC <offset>`, whose offsets are LENGTHs of the bff8519b listing, equal to the f0d2e8d4 listing's (EVO_J
@@ -106,6 +111,8 @@ Open Scope Z_scope.
    :111-116 and :270-292, restated over S8aIface's prhex_V / ev_L (that is, over ReaderRes.jr_strtod instead of the
    plain file's ex_sm). No plain file is Required and no plain lemma is cited. *)
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition evm_sm : list Z -> Z * Z := ReaderRes.jr_strtod.
 
 Lemma ev_run0_bind : forall A B (m : PjGrammar.M A) (k : A -> PjGrammar.M B), PjGrammar.agrees m ->
@@ -231,7 +238,7 @@ Definition EVO_PC (off : Z) : Z := A_prog_sigma AS_ex_value + off - A_prog_base.
 (* the shadow band the token machinery works in (FuzzStrdup.v:85) *)
 Definition EVO_Bx : sv := SOff 24 0.
 Definition EVO_Bspan : Z * Z := (SHADOW_OFF, SHADOW_OFF + 2 ^ 44 - 1).
-(* the lower bound of ASAN_CEIL (YG0f.v:16): every stack byte is at or above it *)
+(* the lower bound of ASAN_CEIL (YG0f.v:15): every stack byte is at or above it *)
 Definition EVO_CEIL : Z := 0x7fff7f800000.
 (* the model's address-space bound less the struct (astk_ok: ly_stk_hi <= 2 ^ 47, and q + 40 <= ly_stk_hi) *)
 Definition EVO_TOP : Z := 2 ^ 47 - 40.
@@ -312,7 +319,7 @@ Context {hl : Z}.  (* AR_laws_x's head length (YCbqG.v), implicit: inferred from
 Hypothesis LAWS : AR_laws_x SEGS B ARx hl.
 (* The per-byte law `alx_zshadow_byte` of AR_laws_x, stated as a hypothesis of this Section: it says that every byte
    of the REAL STACK reads shadow 0. The journal cannot give it: shadow_addr q is about 0x1000_7fef_0000, below
-   alloc_ceiling 0x7fff_7f80_0000, so ajournal_x's "at or above alloc_ceiling" clause (YCbqG.v:358, ajournal_xb) does
+   alloc_ceiling 0x7fff_7f80_0000, so ajournal_x's "at or above alloc_ceiling" clause (YCbqG.v:359, ajournal_xb) does
    not cover it. Section z's ev_items_open_holds discharges it by the citation `alx_zshadow_byte SEGS B ARx LAWS`. *)
 Hypothesis EV_ZSH_BYTE : forall ly S Hp (W : world SEGS) mem md z,
   ARx ly S Hp W mem md -> ly_stk_lo ly <= z < ly_stk_hi ly ->
@@ -1363,7 +1370,7 @@ assert (HPD : pairwise_disjoint E (evo_Tin ++ [evo_Tf; evo_Ttext])).
   unfold extent_disjoint.
   cbn [YP09.r_base YP09.r_lo YP09.r_hi base_val].
   rewrite EQ19, EQ9, EQ36. unfold w64. rewrite !unsigned_lit_small by lia.
-  repeat split; try exact I; first [left; lia | right; lia]. }
+  repeat split; try exact I; first [left; lia | right; (clear - Hsq HSsp Hiw Hx0hi HSPLO HS287; lia)]. }
 assert (HPD2 : pairwise_disjoint E (evo_Tin ++ [evo_Tf])).
 { unfold evo_Tin, evo_Tp, evo_Re, evo_Td, evo_Rs, evo_Tl, evo_Tf. cbn [app pairwise_disjoint all_disjoint].
   unfold extent_disjoint.
@@ -1595,7 +1602,7 @@ Proof.
 intros r H10 H13 H15 H16. pose proof (all_regs_in r) as Hin. cbv [all_regs In] in Hin.
 repeat (destruct Hin as [<-|Hin]; [first [contradiction | left; reflexivity | right; left; reflexivity
   | right; right; left; reflexivity | right; right; right; left; reflexivity
-  | right; right; right; right; cbv; tauto] |]).
+  | right; right; right; right; cbv; (clear; tauto)] |]).
 destruct Hin.
 Qed.
 
@@ -2208,7 +2215,7 @@ split.
   unfold evo_Rin, evo_Rp, evo_Re, evo_Rd, evo_Rs, evo_Rl, evo_Rf, evo_Rv. cbn [app pairwise_disjoint all_disjoint].
   unfold extent_disjoint. cbn [YP09.r_base YP09.r_lo YP09.r_hi base_val].
   rewrite EQ19, EQ9, EQ23. unfold w64. rewrite !unsigned_lit_small by lia.
-  repeat split; try exact I; first [left; lia | right; lia | lia].
+  repeat split; try exact I; first [left; lia | right; lia | (clear - G1 F1 HSsp HS287 HSTKa G2; lia)].
 Qed.
 (* the head's write windows *)
 Lemma evo_H_W4 : forall a (E : env) z,
@@ -2396,12 +2403,13 @@ destruct (Z_lt_ge_dec 31 (ea_dep a)) as [Href|Hgo].
         eapply (evo_refuse_post a fxc W regs mem md ly St Hp k i1);
         [ exact HPRE | exact HFX | exact HKIND | exact Href | exact HJ
         | exact (fun x Hx => HFr x (fun Hw => Hx (evo_H_W4 a E (bv_unsigned x) U19 U9 (or_introl Hw)))) | exact HG
-        | replace (ea_q a) with (ea_q a + 0) by lia; evo_chunk HS 0%nat 0 U19
+        | replace (ea_q a) with (ea_q a + 0) by (clear; lia); evo_chunk HS 0%nat 0 U19
         | evo_chunk HS 2%nat 16 U19
         | evo_chunk HS 4%nat 32 U19
-        | unfold ev_regs; repeat split; first [exact Q26 | rewrite HK by (cbv; tauto); assumption]
-        | rewrite HK by (cbv; tauto); reflexivity
-        | rewrite HK by (cbv; tauto); reflexivity
+        | unfold ev_regs; repeat split; first [exact Q26 | rewrite HK by
+        (cbn; repeat (first [left; reflexivity | right])); assumption]
+        | rewrite HK by (cbn; repeat (first [left; reflexivity | right])); reflexivity
+        | rewrite HK by (cbn; repeat (first [left; reflexivity | right])); reflexivity
         | exact HMN ]
     end.
 - destruct (Z.eq_dec (ea_v a) 0) as [Hv0|Hv0].
@@ -2427,19 +2435,22 @@ destruct (Z_lt_ge_dec 31 (ea_dep a)) as [Href|Hgo].
           lazymatch goal with |- SRr _ _ (mkCfg (YK11.mkst ?r (Z_to_bv 64 ?pc) ?m ?rom) ?d) _ =>
             replace pc with (BASE + EVO_PC EVO_J) by (vm_compute; reflexivity) end;
           eapply (evo_head_post a fxc W regs mem md ly St Hp k i1 _ _ _ _ (ea_dl a));
-          [ exact HPRE | exact HFX | exact HKIND | lia | exact HJ
+          [ exact HPRE | exact HFX | exact HKIND | (clear - Hgo; lia) | exact HJ
           | exact (fun x Hx => HFr x (fun Hw => Hx (evo_H_W4 a E (bv_unsigned x) U19 U9 (or_introl Hw)))) | exact HG
-          | replace (ea_q a) with (ea_q a + 0) by lia; evo_chunk HS 0%nat 0 U19
+          | replace (ea_q a) with (ea_q a + 0) by (clear; lia); evo_chunk HS 0%nat 0 U19
           | evo_chunk HS 2%nat 16 U19
           | evo_chunk HS 4%nat 32 U19
           | evo_chunk HS 5%nat 48 U9
           | let Hc := fresh "Hc" in evo_cv HS 5%nat 56 Hc;
             cbn [base_val ms_mem restrict ew ewset Nat.eqb] in Hc; rewrite U9 in Hc; apply Hc; clear Hc;
-            [ apply (evo_shx_den _ 19 16 (ea_q a)); [cbn [ew ewset Nat.eqb]; exact EQ19 | lia | lia | cbn [ew ewset Nat.eqb]; exact EQ24]
-            | evo_rng | cbv [Z.of_N]; lia ]
+            [ apply (evo_shx_den _ 19 16 (ea_q a)); [cbn [ew ewset Nat.eqb]; exact EQ19 | (clear - Hqlo Hqhi; lia) |
+            (clear - Hqlo Hqhi; lia) | cbn [ew ewset Nat.eqb]; exact EQ24]
+            | evo_rng | cbv [Z.of_N]; (clear; lia) ]
           | cbn [PjGrammar.closer]; evo_chunk HS 5%nat 64 U9
-          | unfold ev_regs; repeat split; first [exact Q26 | rewrite HK by (cbv; tauto); assumption]
-          | intros r Hr; destruct Hr as [<-|[<-|[<-|[<-|[<-|[]]]]]]; first [rewrite Q21, H21; reflexivity | apply HK; cbv; tauto]
+          | unfold ev_regs; repeat split; first [exact Q26 | rewrite HK by
+          (cbn; repeat (first [left; reflexivity | right])); assumption]
+          | intros r Hr; destruct Hr as [<-|[<-|[<-|[<-|[<-|[]]]]]]; first
+          [rewrite Q21, H21; reflexivity | apply HK; cbv; (clear; tauto)]
           | rewrite Q23; unfold ev_v', ev_tv; rewrite Hv0; reflexivity
           | exact Hdl0
           | split; [exact Hdl0 | split; [intros H; left; exact H | intros [H|(Hv & _)]; [exact H | contradiction]]]
@@ -2467,8 +2478,8 @@ destruct (Z_lt_ge_dec 31 (ea_dep a)) as [Href|Hgo].
       destruct o; paj_run_to_tok_x_inv RUNTOI HS HJ HSOK HMN EVO_Bspan (EVO_PC EVO_J).
       all: lazymatch goal with
         | |- range_addressable _ _ _ _ =>
-            cbn [ms_mem YK11.mkst]; rewrite <- aview_rd_of, UBx, (U_atom E 23 (ea_v a) EQ23) by lia;
-            apply (range_addressable_sub _ _ (ea_v a) 56); [exact Hra56 | lia | lia]
+            cbn [ms_mem YK11.mkst]; rewrite <- aview_rd_of, UBx, (U_atom E 23 (ea_v a) EQ23) by (clear - Hvb; lia);
+            apply (range_addressable_sub _ _ (ea_v a) 56); [exact Hra56 | (clear; lia) | (clear; lia)]
         | |- awr_ok _ _ _ _ _ _ _ _ _ =>
             intros z Hz; left; apply (evo_W4_stk a ly St Hp W mem md k _ _ _ z HPRE HMID);
             apply (evo_H_W4 a E z U19 U9); right; exact Hz
@@ -2481,22 +2492,27 @@ destruct (Z_lt_ge_dec 31 (ea_dep a)) as [Href|Hgo].
             lazymatch goal with |- SRr _ _ (mkCfg (YK11.mkst ?r (Z_to_bv 64 ?pc) ?m ?rom) ?d) _ =>
               replace pc with (BASE + EVO_PC EVO_J) by (vm_compute; reflexivity) end;
             eapply (evo_head_post a fxc W regs mem md ly St Hp k i1 _ _ _ _ (ea_dl a));
-            [ exact HPRE | exact HFX | exact HKIND | lia | exact HJ
+            [ exact HPRE | exact HFX | exact HKIND | (clear - Hgo; lia) | exact HJ
             | exact (fun x Hx => HFr x (fun Hw => Hx (evo_H_W4 a E (bv_unsigned x) U19 U9 (or_intror Hw)))) | exact HG
-            | replace (ea_q a) with (ea_q a + 0) by lia; evo_chunk HS 0%nat 0 U19
+            | replace (ea_q a) with (ea_q a + 0) by (clear; lia); evo_chunk HS 0%nat 0 U19
             | evo_chunk HS 2%nat 16 U19
             | evo_chunk HS 4%nat 32 U19
             | evo_chunk HS 5%nat 48 U9
             | let Hc := fresh "Hc" in evo_cv HS 5%nat 56 Hc;
               cbn [base_val ms_mem restrict ew ewset Nat.eqb] in Hc; rewrite U9 in Hc; apply Hc; clear Hc;
-              [ apply (evo_shx_den _ 19 16 (ea_q a)); [cbn [ew ewset Nat.eqb]; exact EQ19 | lia | lia | cbn [ew ewset Nat.eqb]; exact EQ24]
-              | evo_rng | cbv [Z.of_N]; lia ]
+              [ apply (evo_shx_den _ 19 16 (ea_q a)); [cbn [ew ewset Nat.eqb]; exact EQ19 | (clear - Hqlo Hqhi; lia) |
+              (clear - Hqlo Hqhi; lia) | cbn [ew ewset Nat.eqb]; exact EQ24]
+              | evo_rng | cbv [Z.of_N]; (clear; lia) ]
             | cbn [PjGrammar.closer]; evo_chunk HS 5%nat 64 U9
-            | unfold ev_regs; repeat split; first [exact Q26 | rewrite HK by (cbv; tauto); assumption]
-            | intros r Hr; destruct Hr as [<-|[<-|[<-|[<-|[<-|[]]]]]]; first [rewrite Q21, H21; reflexivity | apply HK; cbv; tauto]
-            | rewrite HK by (cbv; tauto); rewrite H23; unfold ev_v', ev_tv; rewrite Htag, Z.eqb_refl, orb_true_r; reflexivity
+            | unfold ev_regs; repeat split; first [exact Q26 | rewrite HK by
+            (cbn; repeat (first [left; reflexivity | right])); assumption]
+            | intros r Hr; destruct Hr as [<-|[<-|[<-|[<-|[<-|[]]]]]]; first
+            [rewrite Q21, H21; reflexivity | apply HK; cbv; (clear; tauto)]
+            | rewrite HK by (cbn; repeat (first [left; reflexivity | right])); rewrite H23; unfold ev_v', ev_tv; rewrite
+            Htag, Z.eqb_refl, orb_true_r; reflexivity
             | exact Hdl0
-            | split; [exact Hdl0 | split; [intros H; left; exact H | intros [H|(_ & [Hf|(j & Hj & _)])]; [exact H | | cbn [length] in Hj; lia]]];
+            | split; [exact Hdl0 | split; [intros H; left; exact H | intros [H|(_ & [Hf|(j & Hj & _)])];
+            [exact H | | cbn [length] in Hj; (clear - Hj; lia)]]];
               unfold ev_tv in Hf; rewrite Htag, Z.eqb_refl, orb_true_r in Hf; discriminate Hf
             | exact HMN ]
         end.
@@ -2508,8 +2524,8 @@ destruct (Z_lt_ge_dec 31 (ea_dep a)) as [Href|Hgo].
       destruct o; paj_run_to_tok_x_inv RUNTOI HS HJ HSOK HMN EVO_Bspan (EVO_PC EVO_J).
       all: lazymatch goal with
         | |- range_addressable _ _ _ _ =>
-            cbn [ms_mem YK11.mkst]; rewrite <- aview_rd_of, UBx, (U_atom E 23 (ea_v a) EQ23) by lia;
-            apply (range_addressable_sub _ _ (ea_v a) 56); [exact Hra56 | lia | lia]
+            cbn [ms_mem YK11.mkst]; rewrite <- aview_rd_of, UBx, (U_atom E 23 (ea_v a) EQ23) by (clear - Hvb; lia);
+            apply (range_addressable_sub _ _ (ea_v a) 56); [exact Hra56 | (clear; lia) | (clear; lia)]
         | |- awr_ok _ _ _ _ _ _ _ _ _ =>
             intros z Hz; left; apply (evo_W4_stk a ly St Hp W mem md k _ _ _ z HPRE HMID);
             apply (evo_H_W4 a E z U19 U9); right; exact Hz
@@ -2523,19 +2539,22 @@ destruct (Z_lt_ge_dec 31 (ea_dep a)) as [Href|Hgo].
             lazymatch goal with |- SRr _ _ (mkCfg (YK11.mkst ?r (Z_to_bv 64 ?pc) ?m ?rom) ?d) _ =>
               replace pc with (BASE + EVO_PC EVO_J) by (vm_compute; reflexivity) end;
             eapply (evo_head_post a fxc W regs mem md ly St Hp k i1 _ _ _ _ 1);
-            [ exact HPRE | exact HFX | exact HKIND | lia | exact HJ
+            [ exact HPRE | exact HFX | exact HKIND | (clear - Hgo; lia) | exact HJ
             | exact (fun x Hx => HFr x (fun Hw => Hx (evo_H_W4 a E (bv_unsigned x) U19 U9 (or_intror Hw)))) | exact HG
-            | replace (ea_q a) with (ea_q a + 0) by lia; evo_chunk HS 0%nat 0 U19
+            | replace (ea_q a) with (ea_q a + 0) by (clear; lia); evo_chunk HS 0%nat 0 U19
             | evo_chunk HS 2%nat 16 U19
             | evo_chunk HS 4%nat 32 U19
             | evo_chunk HS 5%nat 48 U9
             | let Hc := fresh "Hc" in evo_cv HS 5%nat 56 Hc;
               cbn [base_val ms_mem restrict ew ewset Nat.eqb] in Hc; rewrite U9 in Hc; apply Hc; clear Hc;
-              [ apply (evo_shx_den _ 19 16 (ea_q a)); [cbn [ew ewset Nat.eqb]; exact EQ19 | lia | lia | cbn [ew ewset Nat.eqb]; exact EQ24]
-              | evo_rng | cbv [Z.of_N]; lia ]
+              [ apply (evo_shx_den _ 19 16 (ea_q a)); [cbn [ew ewset Nat.eqb]; exact EQ19 | (clear - Hqlo Hqhi; lia) |
+              (clear - Hqlo Hqhi; lia) | cbn [ew ewset Nat.eqb]; exact EQ24]
+              | evo_rng | cbv [Z.of_N]; (clear; lia) ]
             | cbn [PjGrammar.closer]; evo_chunk HS 5%nat 64 U9
-            | unfold ev_regs; repeat split; first [exact Q26 | rewrite HK by (cbv; tauto); assumption]
-            | intros r Hr; destruct Hr as [<-|[<-|[<-|[<-|[<-|[]]]]]]; first [rewrite Q21, H21; reflexivity | apply HK; cbv; tauto]
+            | unfold ev_regs; repeat split; first [exact Q26 | rewrite HK by
+            (cbn; repeat (first [left; reflexivity | right])); assumption]
+            | intros r Hr; destruct Hr as [<-|[<-|[<-|[<-|[<-|[]]]]]]; first
+            [rewrite Q21, H21; reflexivity | apply HK; cbv; (clear; tauto)]
             | rewrite Q23; unfold ev_v', ev_tv; rewrite (proj2 (Z.eqb_neq _ _) Hv0), (proj2 (Z.eqb_neq _ _) Htag); reflexivity
             | right; reflexivity
             | split; [right; reflexivity | split; [intros _; right; split; [exact Hv0 | left] | intros _; reflexivity]];

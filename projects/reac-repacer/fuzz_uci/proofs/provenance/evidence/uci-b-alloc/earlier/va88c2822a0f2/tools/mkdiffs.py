@@ -14,17 +14,17 @@ usage: mkdiffs.py TOOLS_DIR [--orig NAME ORIG_FILE]..."""
 import argparse, difflib, hashlib, os, re, sys
 
 SURVEY = 'image-B donor survey scripts (repacer/B-DONORS.md)'
-MEMCPY = 'commit 7af39d3f61c, proofs/reac-repacer/fuzz_uci/provenance/evidence/uci-b-memcpy/'
+MEMCPY = 'commit internal, proofs/reac-repacer/fuzz_uci/provenance/evidence/uci-b-memcpy/'
 REG = 'tool registry commit '
 SOURCES = {   # original sha256 -> source
     '1480ca2faea075e866800faab4e18aea5fb4a96dcea17ef1fe8981f1bdd0f98f':
-        REG + '797e8971d27d, tools/bytecmp/1480ca2faea0/bytecmp.py (its lines 39-151 are insnflow a36c2b82eb44, '
+        REG + 'internal, tools/bytecmp/1480ca2faea0/bytecmp.py (its lines 39-151 are insnflow a36c2b82eb44, '
         'tools/insnflow/a36c2b82eb44/insnflow.py at the same commit)',
-    '7daa0e2a03d904b973bab1bbb68e57e0e32113d3620950132e296b7a6cc06e24': REG + '797e8971d27d, tools/bytecmp/7daa0e2a03d9/bytecmp.py',
+    '7daa0e2a03d904b973bab1bbb68e57e0e32113d3620950132e296b7a6cc06e24': REG + 'internal, tools/bytecmp/7daa0e2a03d9/bytecmp.py',
     '9cbc3553c09e71a3687353b0b6995081f8b42660b6b12ecd279757449c6d6e1a':
-        REG + '797e8971d27d, tools/repin_check/9cbc3553c09e/repin_check.py (superseded by e5487165abb8)',
+        REG + 'internal, tools/repin_check/9cbc3553c09e/repin_check.py (superseded by e5487165abb8)',
     'e5487165abb8dfb7a39518a418fc24a0e815cea74918943bafbf35667c70ed11':
-        REG + 'f69e6d74ebe, tools/repin_check/e5487165abb8/repin_check.py (supersedes 9cbc3553c09e: two different '
+        REG + 'internal, tools/repin_check/e5487165abb8/repin_check.py (supersedes 9cbc3553c09e: two different '
         'named targets are a difference)',
     '27f7a0e92bb9fdd59033bcdc5e7fcb349a20e97f7c02c43f3f5ffbb55347f89e':
         MEMCPY + 'drvcmp.py (the drvcmp.py of the ' + SURVEY + ' with bytecmp switched to 1480ca2faea0)',
@@ -34,7 +34,7 @@ SOURCES = {   # original sha256 -> source
     '16e1466be22de053d502d781cae2454b6dd862138a92c0a8c8eaa3b7638de9e4': SURVEY + ': paircl.py (superseded by a88c2822a0f2)',
     '2e2f9c2126b21aa300f44228af1af74298db3c6e196da97b0038c12a3acfebce': SURVEY + ': jtcheck.py',
     'a88c2822a0f2b5fd223a96a5e8dc3bb476a776a2162bf0920786d0e78e3608de':
-        REG + 'b73d10eb732, tools/paircl/a88c2822a0f2/paircl.py (supersedes 16e1466be22d: target names are compared '
+        REG + 'internal, tools/paircl/a88c2822a0f2/paircl.py (supersedes 16e1466be22d: target names are compared '
         'first; Y\'s unstripped twin is its 5th argument)',
 }
 OURS = {'pairtable.py': 'runs paircl.py via runpy; one TSV row per pair',

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: statements written out as text, lemmas added for the revision. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 
@@ -1310,7 +1311,7 @@ ltac2:(KReplay.run1 (kr_t_AsanPlanCore ()) ["WithSegs"] "h01kh12msp;1p;3p;5g00EV
    vdso_reserved kb (vdso_top ...)] ([State.vm_reserved_init_model]), so the number
    of entries the gap scan must step over is TWO more than [n_res A + length
    (a_maps cs)] -- [vdso_reserved] emits either [] or exactly the vvar/vdso pair
-   (State.v, printed at a farm round).  [AsanNodesMmLib.gap_ok_sound]
+   (State.v, printed at a build-cluster round).  [AsanNodesMmLib.gap_ok_sound]
    needs [length (vm_reserved ++ vm_maps) <= cnt] and cannot close without the +2;
    the band it guards is [CEIL - FLOOR = 0x5554d4d55000], so two extra entries cost
    [2 * (nhi + 4095)] out of ~93 TB and flip no plan branch. *)
@@ -2882,7 +2883,7 @@ Definition vrows : list kentry := [KRange (EVar V_G) 0 1; KRange (EVar V_R) 0 1]
     4096*s1 + 512*s2 + ((Xsh + 2) & -8) + 56 with [e_Xsh] the part of [e_atr8] below
     [4096*s1 + 512*s2]; the launch's two new summands (8*V_G, 32*V_R) leave that rounding
     undecided, so the run stops at the load unless the start state ranges the word.  The
-    farm round a farm round printed that load's base register.  Same fact as
+    build-cluster round a build-cluster round printed that load's base register.  Same fact as
     openssl/hashtable's Common/AsanPlanCore.v [e_atr8m2], over this file's variables.
     Appended after [vrows], so no position of an earlier fact moves. *)
 Definition e_Xsh : expr :=
@@ -2911,11 +2912,11 @@ Definition K_RND : nat := 25.
    ARCH_DLINFO now occupies pairs 0..9 (AT_SYSINFO_EHDR, then the eight cache words and
    AT_MINSIGSTKSZ), so the ten-pair vector this plan sat on -- which began at AT_PHDR --
    names the wrong slots from pair 0 on.  Confirmed five ways (the model print
-   a farm round, glaze's tables, json_cursor's plan, cgif's derivation from
+   a build-cluster round, glaze's tables, json_cursor's plan, cgif's derivation from
    75d69e00:StackLayout.v:229-266, G1's idtac) and a sixth here: an UNCLOSED-GOAL probe on
-   the farm printed boost-json's own [auxv_entries] row for row, and its pair 0 is
+   the build cluster printed boost-json's own [auxv_entries] row for row, and its pair 0 is
    AT_SYSINFO_EHDR against this plan's claimed [Z_to_bv 64 3] (AT_PHDR)
-   (a farm round).
+   (a build-cluster round).
    The rows keep their OWN literals and move only their indices:
      AT_HWCAP 3 -> 10, AT_PAGESZ 4 -> 11, AT_PHDR 0 -> 13, AT_PHENT 1 -> 14,
      AT_PHNUM 2 -> 15, AT_UID 5 -> 19, AT_EUID 6 -> 20, AT_SECURE 7 -> 23,
@@ -2926,7 +2927,7 @@ Definition K_RND : nat := 25.
    rseq-free.
    This Definition was an encoded zQ term; it is written out because an encoded table is
    exactly where a stale vector hides from every text sweep.  The row list below is the
-   unfolded goal the farm printed (a farm round), unchanged apart from the
+   unfolded goal the build cluster printed (a build-cluster round), unchanged apart from the
    nine indices and the terminator; the two stack-window rows were already at
    6144513 ([StoreOk.stack_window_depth]) -- see the note above. *)
 Definition init_kn_with (r : Z) (atr : kentry) (A : atable) : list kentry :=
@@ -2985,15 +2986,15 @@ Definition init_vis : ltac2:(zQ "40!hta!hg1!kj1!hnhd>1A$3@1$1@2$2$0$0") := ltac2
    [co_totsz] -- `sum_sizes (vm_reserved ++ vm_maps) <= a_totsz` -- became FALSE at init by
    exactly the vDSO pair's bytes.  Measured as the goal
    `sum_sizes (segments_reserved segs ++ RESX) <= img_hi A - img_lo A`
-   (a farm round).
+   (a build-cluster round).
    The budget below is the INSTANCE of [State.vdso_len_bounds]: it permits two intervals of
    at most twenty pages, so the pair is at most `2 * 20 * 4096 = 163840` bytes.  That is an
    UPPER BOUND true of every kernel build, so it pins no kernel field -- unlike coturn's
    route, which adds [n_resx]/[p_resx] to the tree's own [atable] and touches every concrete
    table (coturn's AsanInit.v:39-45).  Raising a budget is not a narrowing: [entails] only
    ever asks `a_totsz cs <= a_totsz ch`.
-   Written out from the farm's own print of the initial state
-   (a farm round); every other field is unchanged. *)
+   Written out from the build cluster's own print of the initial state
+   (a build-cluster round); every other field is unchanged. *)
 Definition init_acs_of_with (kn0 : list kentry) (A : atable) : acs :=
   ACS (mk_ss (a_entry A) init_regs kn0 NX0) []
       (img_hi A - img_lo A + 163840) MBASE_MIN 0 (init_vis A) []

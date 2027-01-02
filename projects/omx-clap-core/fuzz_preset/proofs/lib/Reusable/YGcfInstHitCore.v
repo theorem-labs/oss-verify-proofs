@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YGcfInstHitCore.v (a working branch, file sha256 ed0642a20598), the generic cf instance layer (cf miss tops, pre-P''); module paths changed only: 59 modules to this unit's lib/Reusable. No other edit; no image numeral is stated here. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10 (lane M of the generic cf instance layer, a working branch; integrator ReallocPrimary).
+(* Theorem Labs, 2026-10 (lane M of the generic cf instance layer, a working branch; a Theorem Labs lane).
    The model and memory facts behind the cf hit interfaces (YGcfInstHit.v), over the cf relation YG0ncf.ARcf at the
    unit's segments ImgBase.im_segs, generic over CfImg / CfParams / AImg / AGImg.  The cf twin of
    cgif/cgif_file_fuzzer lib/AGiy.v (file sha256 ef93dce7a612; donor not released) (the hit view over ARm), the owned set (hit_owned) of cgif/cgif_file_fuzzer lib/AGix.v (file sha256 759e0b2b69bc; donor not released), cgif/cgif_file_fuzzer lib/AGjb.v (file sha256 1b72804d331a; donor not released) (hit_owned_k) and, of cgif/cgif_file_fuzzer lib/AGif1.v (file sha256 8fca682385b3; donor not released), the shape and uninit

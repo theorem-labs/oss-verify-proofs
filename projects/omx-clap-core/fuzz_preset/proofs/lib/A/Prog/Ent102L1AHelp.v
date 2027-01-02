@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/Ent102L1AHelp.v, with its module paths and module names changed; 604 of its 669 lines of code are new or changed and 106 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* omx-clap-core/fuzz_preset, image A' (asan, harness fix #102, pin sha256
    1be0f53d96cb9d6c2d5c92820c254e9db28e4830054a02631390e27c9547dc44, unstripped twin bff8519bbe3ea0e4): the SUPPORT
    LEMMAS of segment L1 of LLVMFuzzerTestOneInput (entry 0x815e0), listing +0x124 .. +0x148 (A' 0x81704 .. 0x8172c),
@@ -26,7 +27,7 @@
    address 0x815e0 exit 4; check CONFIRM 14:51Z: NEW walk on the #102 pins). This file: support lemmas
    of that segment.
    RESTATED HERE from other files (each under an l1_ name):
-   - l1_step_gen: lib/A/Prog/Ent102L6AfLem.v l6f_step_addi (:214-234), the step
+   - l1_step_gen: lib/A/Prog/Ent102L6AfLem.v l6f_step_addi (:241-261), the step
      equation an argument;
    - l1_call / l1_callF: lib/Reusable/YCbqGcall.v aj_call_x_sp / aj_call_xF_sp, at a concrete call state (no symbolic
      state);

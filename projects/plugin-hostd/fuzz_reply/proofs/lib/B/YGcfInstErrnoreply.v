@@ -1,18 +1,18 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10-30 (a Theorem Labs lane W, ReallocPrimary.CfW.ReplyEnqReloc): field round 3 adds
+(* Modified by Theorem Labs, 2026-10-30 (a Theorem Labs lane W, a Theorem Labs lane): field round 3 adds
    [pf_cells_img_reply], the twin of cgif's YGcfInstErrnocgif.pf_cells_img_cgif (cf-f1): Printf's two
    writable image cells (cf_toolname_cell / cf_pfcb_cell, B/CfImgB.v:73 / :77) lie in reply's image B when the static
    part of the unit row (YG0ncf.pf_cells_static_t, proj1 of its per-address conjunction) holds, by the same reading of
    Tfib_owned_static as errb_obj_img_reply. YFf1cf / YFf2cf (round 3) read it. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/YGcfInstErrnoreply.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), and its fuzz_reply.asan-ubsan addresses relocated from fuzz_reply.asan (1 numerals; per-numeral report). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (a Theorem Labs lane W, ReallocPrimary.CfW.ReplyEnqReloc): reply's own twin, at image B
-   (fuzz_reply.asan-ubsan), of CfF1's cgif instance file proofs/cgif/cgif_file_fuzzer/lib/YGcfInstErrnocgif.v (
+(* Theorem Labs, 2026-10-30 (a Theorem Labs lane W, a Theorem Labs lane): reply's own twin, at image B
+   (fuzz_reply.asan-ubsan), of a Theorem Labs lane's cgif instance file proofs/cgif/cgif_file_fuzzer/lib/YGcfInstErrnocgif.v (
    sha256 fd20dacf89b2; internal record), CUT to the one fact the relocated Enqueue room arm (B/YFg4cf.v) reads:
    [errb_obj_img_reply], the errbuf object lies in reply's image B when the unit's image row
    YG0ncf.errb_obj_owned_t holds (round 2: cf-f1).  The cgif file's errno_seg / errno_nstatic witnesses are not taken: no file here
-   uses them, and reply's rows img-errnoseg-A / img-errnonst-A are other hands' (REPLY-IMG-ROWS.md sha256 a33a582e3ffd; internal record).
+   uses them, and reply's rows img-errnoseg-A / img-errnonst-A are other hands' (a working note, not in this delivery, sha256 a33a582e3ffd; internal record).
    The proof is the cgif lemma's own script (YGcfInstErrnocgif.v:56-63) over reply's table:
    every range of B/YF0m.v:827 Tfib_owned_static (through the TfibSyms field ts_owned, B/YF0m.v:884) lies in
    [TFIB_IMG_LO, TFIB_IMG_END) = [0x10000, 0x5fc000) (B/YF0x.v:37 / :25); lia decides each range of the computed list.

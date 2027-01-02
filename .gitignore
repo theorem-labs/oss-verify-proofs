@@ -1,4 +1,7 @@
 _build/
+/buck-out
+/dev/stream/lean-proofs/buck-out
+/public-held/
 projects/*/bin/
 projects/*/unpatched-bin/
 findings/*/bin/
@@ -10,3 +13,8 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .venv/
+# watchman's settings, which CI writes into the tree before a build, and the cookie files that watchman makes
+/.watchman*
+# The dune file oft check writes in a dependency's folder for a unit that names it (tools/oft/dependencies.py): never
+# tracked, as keys.check_hand_dune refuses a tracked one that declares the dependency's theory.
+/dev/gateway-model/theories/dune

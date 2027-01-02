@@ -12,27 +12,27 @@ Checks 2 properties (listed below); the first, a round trip: deflateInit2 (level
 - A small driver reads the input file, calls the harness one to four times and prints each return value.
 
 ## What the harness checks
-- deflate(Z_FINISH) must report Z_STREAM_END; the dictionary id inflate asks for must equal the Adler-32 recorded after deflateSetDictionary; every other call Z_OK (CHECK_ERR). All print + return 0 ([lines 79-123](source/example_dict_fuzzer.c#L79-L123)): prints only; confirmed in the binary.
+- deflate(Z_FINISH) must report Z_STREAM_END; the dictionary id inflate asks for must equal the Adler-32 recorded after deflateSetDictionary; every other call Z_OK (CHECK_ERR). All print + return 0 ([lines 79-123](source/example_dict_fuzzer.c#L79-L123)): prints only; not confirmed in the binary.
 - deflateInit2 (level/windowBits/memLevel/strategy from data[0]) with a preset dictionary = first data[0] bytes of the input, then inflate supplying the dictionary on Z_NEED_DICT; output memcmp-compared with the input. A mismatch only prints and returns 0 ([lines 129-132](source/example_dict_fuzzer.c#L129-L132)): prints only; not confirmed in the binary.
 
 ## Statements ([Statements.v](Statements.v), [Characterise.v](Characterise.v), [Distribution.v](Distribution.v))
 
 | statement | in one line | status |
 |---|---|---|
-| `plain_halts` | on every input on which the plain build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0 or 2 | open |
-| `ubsan_halts` | on every input on which the UBSan build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0 or 2 | open |
-| `asan_halts` | on every input on which the ASan build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0 or 2 | open |
-| `asan_ubsan_halts` | on every input on which the ASan+UBSan build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0 or 2 | open |
-| `plain_halts_any_exit` | on every input on which the plain build is never refused memory for exceeding 16 GiB (a premise), it exits with any status | open |
-| `ubsan_halts_any_exit` | on every input on which the UBSan build is never refused memory for exceeding 16 GiB (a premise), it exits with any status | open |
-| `asan_halts_any_exit` | on every input on which the ASan build is never refused memory for exceeding 16 GiB (a premise), it exits with any status | open |
-| `asan_ubsan_halts_any_exit` | on every input on which the ASan+UBSan build is never refused memory for exceeding 16 GiB (a premise), it exits with any status | open |
+| `plain_halts` | on every input on which the plain build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0 or 2 | [proved](proofs/plain_halts/) |
+| `ubsan_halts` | on every input on which the UBSan build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0 or 2 | [proved](proofs/ubsan_halts/) |
+| `asan_halts` | on every input on which the ASan build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0 or 2 | [proved](proofs/asan_halts/) |
+| `asan_ubsan_halts` | on every input on which the ASan+UBSan build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0 or 2 | [proved](proofs/asan_ubsan_halts/) |
+| `plain_halts_any_exit` | on every input on which the plain build is never refused memory for exceeding 16 GiB (a premise), it exits with any status | [proved](proofs/plain_halts_any_exit/) |
+| `ubsan_halts_any_exit` | on every input on which the UBSan build is never refused memory for exceeding 16 GiB (a premise), it exits with any status | [proved](proofs/ubsan_halts_any_exit/) |
+| `asan_halts_any_exit` | on every input on which the ASan build is never refused memory for exceeding 16 GiB (a premise), it exits with any status | [proved](proofs/asan_halts_any_exit/) |
+| `asan_ubsan_halts_any_exit` | on every input on which the ASan+UBSan build is never refused memory for exceeding 16 GiB (a premise), it exits with any status | [proved](proofs/asan_ubsan_halts_any_exit/) |
 | `asan_agrees` | on every input on which the plain build is never refused memory for exceeding 2 GiB (a premise): neither build reaches an error and both have the same set of observable behaviours; ASan never fires | open |
 | `ubsan_agrees` | on every input on which the plain build is never refused memory for exceeding 16 GiB (a premise): neither build reaches an error and both have the same set of observable behaviours; UBSan never fires | open |
 | `asan_ubsan_agrees` | on every input on which the plain build is never refused memory for exceeding 2 GiB (a premise): neither build reaches an error and both have the same set of observable behaviours; ASan+UBSan never fires | open |
-| `asan_agrees_alloc_forced_only` | on every input on which the plain build is never refused memory for exceeding 2 GiB (a premise): neither build reaches an error and both have the same set of observable behaviours; ASan never fires; memory refused only when forced | open |
-| `ubsan_agrees_alloc_forced_only` | on every input on which the plain build is never refused memory for exceeding 16 GiB (a premise): neither build reaches an error and both have the same set of observable behaviours; UBSan never fires; memory refused only when forced | open |
-| `asan_ubsan_agrees_alloc_forced_only` | on every input on which the plain build is never refused memory for exceeding 2 GiB (a premise): neither build reaches an error and both have the same set of observable behaviours; ASan+UBSan never fires; memory refused only when forced | open |
+| `asan_agrees_alloc_forced_only` | on every input on which the plain build is never refused memory for exceeding 2 GiB (a premise): neither build reaches an error and both have the same set of observable behaviours; ASan never fires; memory refused only when forced | [proved](proofs/asan_agrees_alloc_forced_only/) |
+| `ubsan_agrees_alloc_forced_only` | on every input on which the plain build is never refused memory for exceeding 16 GiB (a premise): neither build reaches an error and both have the same set of observable behaviours; UBSan never fires; memory refused only when forced | [proved](proofs/ubsan_agrees_alloc_forced_only/) |
+| `asan_ubsan_agrees_alloc_forced_only` | on every input on which the plain build is never refused memory for exceeding 2 GiB (a premise): neither build reaches an error and both have the same set of observable behaviours; ASan+UBSan never fires; memory refused only when forced | [proved](proofs/asan_ubsan_agrees_alloc_forced_only/) |
 | `asan_disagrees_at_most` | P[plain and ASan disagree] <= b under [Distribution.v](Distribution.v) | open (best proved b: none) |
 | `ubsan_disagrees_at_most` | P[plain and UBSan disagree] <= b under [Distribution.v](Distribution.v) | open (best proved b: none) |
 | `asan_ubsan_disagrees_at_most` | P[plain and ASan+UBSan disagree] <= b under [Distribution.v](Distribution.v) | open (best proved b: none) |

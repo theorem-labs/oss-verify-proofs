@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK0h.v at , lines 6-9, 11-12, 16-16, 32-110, 151-158, 179-182, 339-342, 408-411, comments removed. *)
+(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK0h.v at theorem-labs/oss-verify-proofs@c5665593c2d8, lines 6-9, 11-12, 16-16, 32-110, 151-158, 179-182, 339-342, 408-411, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma total_arg_bytes_cons, which no proof uses, is taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
@@ -119,30 +120,6 @@ Proof.
   destruct k as [|k']; [reflexivity|].
   cbn [skipn nth]. apply IH. cbn in Hk; lia.
 Qed.
-
-
-
-
-Lemma total_arg_bytes_cons : forall s l,
-  total_arg_bytes_nat (s :: l) = (length s + 1 + total_arg_bytes_nat l)%nat.
-Proof. reflexivity. Qed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 Definition byte_at (s : list byte) (k : nat) : byte :=
   nth k (s ++ [Z_to_bv 8 0]) (Z_to_bv 8 0).

@@ -1,14 +1,16 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by a Theorem Labs lane (ReallocPrimary.TkSecLink), 2026-10-30: the trace premise in the P'' form, `admits (as_universe B) tr S` (YG01.v), replacing the In-form. *)
-(* Modified by a Theorem Labs lane (ReallocPrimary.TkSecLink), 2026-10-30: batch_room_cf added to rpreD_free_cf and to its realloc old-block free twin (YGcfReallocCompose.v RDF2); nmax_cf_ok's comment updated (c5's walk covers n < SEC_NMAX). *)
+(* Modified by a Theorem Labs lane, 2026-10-30: the trace premise in the P'' form, `admits (as_universe B) tr S` (YG01.v), replacing the In-form. *)
+(* Modified by a Theorem Labs lane, 2026-10-30: batch_room_cf added to rpreD_free_cf and to its realloc old-block free twin (YGcfReallocCompose.v RDF2); nmax_cf_ok's comment updated (c5's walk covers n < SEC_NMAX). *)
 (* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YGcfMallocCompose.v (the cf layer of record, field rounds 1 + 2), module paths changed; the preset-side hunks kept on top are listed in the round6f report. *)
 (* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YGcfMallocCompose.v (the cf layer of record, field round 3 + the hull round + pf_ial_apart_t), module paths changed; the preset-side hunks kept on top are listed in the round6g report. *)
 (* Modified by Theorem Labs, 2026-10-30: field round 3 part 3 (MP) from proofs/cgif/cgif_file_fuzzer/lib/YGcfMallocCompose.v applied by 3-way (base, theirs; preset-side hunks kept), module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 9 comments. *)
+(* Modified by Theorem Labs, 2026-12: 16 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: fuzz_preset's event-free allocator instance (suffix cf): the IMAGE-FREE bridge from a Theorem Labs lane's
    frame-generic Allocate / Deallocate contracts (AllocG.v, DeallocG.v: c5's by-path copies) and an interceptor-walk
-   record to the API leaves amalloc_realizes_cf / afree_realizes_cf (YG0dcf.v:159-166 / :188-196).
+   record to the API leaves amalloc_realizes_cf / afree_realizes_cf (YG0dcf.v:338-345 / :450-458).
    Template: a Theorem Labs lane's RGtop.v (seg_npre :340-352, seg_npost :356-373, rg_realloc_null :513-560): the interceptor's
    instructions are two segments, the call segment (the wrapper's entry -> Allocate's / Deallocate's entry) and the
    return segment (Allocate's / Deallocate's return -> the wrapper's return), joined by a consumer-chosen invariant K;
@@ -16,10 +18,10 @@
    The instance values: U := admits (as_universe B) (the P'' trace premise, YG01.v:159; a Theorem Labs lane 22:05Z); mt := malloc_cf; ft := free_cf;
    lmax := LIVE_MAX; lpost := qtight; oomb := as_oom_byte B; pcA := cf_pc_allocate, pcD := cf_pc_deallocate (CfImg);
    Allocate: rpre := YGcfRmodel.rpre_cfr B, AOX := aowned \/ xs_cf (YGcfRmodel.v:98), nmax a parameter with the named
-   premise nmax_cf_ok (cf_malloc_max <= nmax: amalloc_realizes_cf's range, YG0dcf.v:162);
+   premise nmax_cf_ok (cf_malloc_max <= nmax: amalloc_realizes_cf's range, YG0dcf.v:164);
    Deallocate: rpre := rpre_dealloc_cf's body (YGcfDIface.v), AOX := aowned (free_leaf_cf's exception set has no
    errbuf extent), fpre := the freed base is not hidden (~ In (sptr_addr B ly p) Hp, afree_realizes_cf's premise).
-   ARX is a parameter indexed by the caller's ghost set Hp (the leaves keep Hp, YG0dcf.v:9), with the projection
+   ARX is a parameter indexed by the caller's ghost set Hp (the leaves keep Hp, YG0dcf.v:11), with the projection
    to ARcf at that Hp (ARX_ARcf) and, for malloc, to xs_placed_cf (ARX_xs); the call-site arguments (al, atp, acf;
    atpD) are parameters.
    The free interceptor initializes the internal allocator before Deallocate's entry, on every free (a Theorem Labs lane, 2026-10-29
@@ -66,11 +68,11 @@ Variable B : asyms.
 Definition ARXh_t : Type :=
 list Z -> Z -> alayout -> astate -> world segs -> (word -> option byte) -> Model -> Prop.
 
-(* ARX gives ARcf at the SAME ghost set (the leaves' first conjunct, YG0dcf.v:77). *)
+(* ARX gives ARcf at the SAME ghost set (the leaves' first conjunct, YG0dcf.v:79). *)
 Definition ARX_ARcf (ARX : ARXh_t) : Prop :=
 forall Hp inst ly S W mem md, ARX Hp inst ly S W mem md -> ARcf segs B ly S Hp W mem md.
 
-(* ARX gives the errbuf slot's placement (malloc_leaf_cf's xs_placed_cf conjunct, YG0dcf.v:116). *)
+(* ARX gives the errbuf slot's placement (malloc_leaf_cf's xs_placed_cf conjunct, YG0dcf.v:118). *)
 Definition ARX_xs (ARX : ARXh_t) : Prop :=
 forall Hp inst ly S W mem md, ARX Hp inst ly S W mem md -> xs_placed_cf ly S.
 
@@ -78,7 +80,7 @@ forall Hp inst ly S W mem md, ARX Hp inst ly S W mem md -> xs_placed_cf ly S.
 Definition ARX_xsm (ARX : ARXh_t) : Prop :=
 forall Hp inst ly S W mem md, ARX Hp inst ly S W mem md -> xs_mapped_cf ly S md.
 
-(* errno's four bytes, raw (the leaves' ERRNO text, YG0dcf.v:119 / :180). *)
+(* errno's four bytes, raw (the leaves' ERRNO text, YG0dcf.v:121 / :182). *)
 Definition errno_kept_cf (mem mem' : word -> option byte) : Prop :=
 forall i, 0 <= i < 4 -> mem' (w64 (as_errno B + i)) = mem (w64 (as_errno B + i)).
 
@@ -100,21 +102,21 @@ Section M.
 (* Allocate's size bound, and its call-site arguments a2 (alignment), a4 (alloc_type), a5 (can_fill). *)
 Variables (nmax al atp acf : Z).
 
-(* The named premise on Allocate's size bound: it covers amalloc_realizes_cf's range (YG0dcf.v:162). c5's walk covers
+(* The named premise on Allocate's size bound: it covers amalloc_realizes_cf's range (YG0dcf.v:164). c5's walk covers
    n < SEC_NMAX = 2 ^ 30 - 16384 (AGi9.SEC_NMAX), so a unit discharges this premise by arithmetic. *)
 Definition nmax_cf_ok : Prop := cf_malloc_max <= nmax.
 
 Definition mtr_cf (ly : alayout) (regs : bvmap 5 word) (ch : list (Z * Z * Z)) : list Z :=
 call_trace ly (pc_malloc_ra0 (as_code B)) regs ch.
 
-(* amalloc_realizes_cf's premises (YG0dcf.v:160-163). *)
+(* amalloc_realizes_cf's premises (YG0dcf.v:162-165). *)
 Definition mentry_cf (ly : alayout) (S : astate) (Hp : list Z) (W : world segs) (regs : bvmap 5 word)
 (mem : word -> option byte) (md : Model) (n : Z) (ch : list (Z * Z * Z)) : Prop :=
 acall_pre_cf segs B ly S Hp W regs mem md ch /\
 getr regs 10 = w64 n /\ 0 <= n < cf_malloc_max /\ blocks_bytes S + n <= LIVE_MAX /\
 admits (as_universe B) (mtr_cf ly regs ch) S.
 
-(* Allocate's owned set at the instance (rmodel_ok_cf_wf's, YGcfRmodel.v:98). *)
+(* Allocate's owned set at the instance (rmodel_ok_cf_wf's, YGcfRmodel.v:100). *)
 Definition AOXm_cf (ly : alayout) (S : astate) (a : Z) : Prop := aowned B ly S a \/ Exists (in_zr a) (xs_cf ly S).
 
 (* AllocG's pre / post / leaf at the cf instance, at the ghost set Hp. *)
@@ -202,7 +204,7 @@ wm_ret : forall ly S Hp W regs mem md n ch W1 inst so bp regsA memA mdA q ly2 S2
 }.
 
 (* Allocate's state premise from the call's: universe_ok and Wf_cf from ARcf, ROOM_cf from acall_pre_cf's three room
-   conjuncts (YG0dcf.v:60, :63, :71), and the hull admission from its cf_hull_ok conjunct (the same state). *)
+   conjuncts (YG0dcf.v:62, :65, :73), and the hull admission from its cf_hull_ok conjunct (the same state). *)
 Lemma rpre_cfr_of_pre : forall ly S Hp W regs mem md ch n,
 acall_pre_cf segs B ly S Hp W regs mem md ch -> YGcfRmodel.rpre_cfr B S n.
 Proof.
@@ -385,7 +387,7 @@ Variable atpD : Z.
 Definition ftr_cf (ly : alayout) (regs : bvmap 5 word) (ch : list (Z * Z * Z)) : list Z :=
 call_trace ly (pc_free_ra0 (as_code B)) regs ch.
 
-(* afree_realizes_cf's premises (YG0dcf.v:189-193). *)
+(* afree_realizes_cf's premises (YG0dcf.v:191-195). *)
 Definition fentry_cf (ly : alayout) (S : astate) (Hp : list Z) (W : world segs) (regs : bvmap 5 word)
 (mem : word -> option byte) (md : Model) (p : sptr) (n : Z) (ch : list (Z * Z * Z)) : Prop :=
 acall_pre_cf segs B ly S Hp W regs mem md ch /\
@@ -509,7 +511,7 @@ wf_ret : forall ly S Hp W regs mem md p n ch W1 inst so bp regsD memD mdD ly2 S2
 
 Theorem afree_realizes_cf_of_parts : forall (ARX : ARXh_t) (K : Kfree_t),
 ARX_ARcf ARX ->
-(* the unit's two image rows behind arodata_ok_cf's keep (YG0ncf.v:611 / :613; cgif: YGcfImgcgif.relro_seg_cgif /
+(* the unit's two image rows behind arodata_ok_cf's keep (YG0ncf.v:612 / :614; cgif: YGcfImgcgif.relro_seg_cgif /
    errno_relro_cgif) *)
 relro_seg_t segs -> errno_relro_t B ->
 adealloc_realizes_raw_cf_em ARX ->

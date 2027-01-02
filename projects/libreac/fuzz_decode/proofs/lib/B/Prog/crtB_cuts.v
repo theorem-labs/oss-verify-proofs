@@ -3,7 +3,7 @@
    (a working branch): the same names and the same backward-chain form, image
    B's registers, frame and offsets.
 
-   The walk runs backwards, in cgif's own style (origin/ossv/recipes proofs/cgif/cgif_file_fuzzer/lib/A/ACey.v:270
+   The walk runs backwards, in cgif's own style (a working branch proofs/cgif/cgif_file_fuzzer/lib/A/ACey.v:270
    RFC_I_stmt .. :317 RFC_C1_stmt, composed in ACet.v:36-43): the piece that starts at a cut point takes the next
    cut point's Prop as a hypothesis, and every piece ends in the SAME post, the statement's dec_crt_post.
 

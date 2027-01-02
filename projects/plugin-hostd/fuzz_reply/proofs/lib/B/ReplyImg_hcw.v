@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (a Theorem Labs lane, row img-hcw-B of a Theorem Labs lane's REPLY-IMG-ROWS.md (sha256 a33a582e3ffd; internal record), for the cf layer at
+(* Theorem Labs, 2026-10-30 (a Theorem Labs lane, row img-hcw-B of a Theorem Labs lane's working note, not in this delivery (sha256 a33a582e3ffd; internal record), for the cf layer at
    plugin-hostd/fuzz_reply). The B twin of a Theorem Labs lane's lib/A/ReplyImg_hcw.v hcw_A (row img-hcw-A, a working branch):
    same stem, same form.
    rule 24: no function proved (kind: image row; the constant cells against the hit walk's thread cells, at reply's

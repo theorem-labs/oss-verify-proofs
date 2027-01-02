@@ -17,7 +17,7 @@
      and lazy - dLow [0x7fff7000, 0x8fff7000) and dHigh [0x2008fff7000, 0x10007fff8000), which cover in_band_rw, read by gen_ad2 from
      proofs/libreac/fuzz_boxreg/lib/B/AD1g.v (sha256 f952aa59ebbf1dbe607fac2067ffbc8cef968965462d9b451d7140b403024645);
    - Hchk: avis8_chk AD1g.STK_P, every a_vis entry of every hand-off state page-aligned at both ends but the stack
-     entry STK_P, computed over HS_tfib_list (gen_ad2 ran the wh8 rules of tools/startup/wh8.py at 07581484c551 on the same states first);
+     entry STK_P, computed over HS_tfib_list (gen_ad2 ran the wh8 rules of tools/startup/wh8.py on the same states first);
    - Hstk_lo, Hstk_sum: AD1g.stk_val, whose window ends at 2 ^ 47. *)
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.

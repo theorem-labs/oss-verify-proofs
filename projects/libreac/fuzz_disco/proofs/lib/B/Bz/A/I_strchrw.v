@@ -3,21 +3,22 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/leptonica/pix_orient_fuzzer/lib/K5/A23/I_strchr.v, with its module paths changed; 396 of its 426 lines of code are new or changed and 83 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The asan strchr interceptor of fuzz_disco.asan-ubsan, walked instruction by instruction: the exported
    trampoline, the sanitizer's internal strlen, the shadow-byte scan and the region check the interceptor
    runs after REAL(strchr) returns, and the whole interceptor from entry to return.  The proofs take the
    region-is-poisoned contract (rip_stmt) and REAL(strchr)'s contract (chr_stmt) as section hypotheses. *)
 (* Statements relocated to libreac/fuzz_disco.asan-ubsan from proofs/omx-clap-core/fuzz_manifest/lib/A/Bz/A/I_strchrw.v (a working branch) by reloc.py (target disco-Y): module paths and 25 address numerals, symbol + offset; table: this file's rows in provenance/evidence/g9-gxa/g9tool/g9-table-disco-Y.tsv. That file is a Theorem Labs lane's unchanged port from a working branch proofs/omx-clap-core/fuzz_manifest/lib/A/Bz/A/I_strchrw.v. Proofs written anew from the statements. *)
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz Require BvWfKernel.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require A.Bz.BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib Require Import Tac ImageA SysStep.
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Spec Require Import StrFun.
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib Require Import StoreFast.
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.P Require Import Str_tac Startup_glue.
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A Require Import Shadow R_small R_m2s R_thread I_consts I_qck X_atexit.
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A Require Import IcptSpec.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require Import A.Bz.Lib.Tac B.Bz.Lib.ImageA A.Bz.Lib.SysStep.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require Import A.Bz.Spec.StrFun.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require Import A.Bz.Lib.StoreFast.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require Import A.Bz.P.Str_tac A.Bz.P.Startup_glue.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require Import A.Bz.A.Shadow B.Bz.A.R_small B.Bz.A.R_m2s B.Bz.A.R_thread B.Bz.A.I_consts B.Bz.A.I_qck B.Bz.A.X_atexit.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require Import A.Bz.A.IcptSpec.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A Require Import D_kit I_ikit I_tramp.
 Unset Lia Cache.
 Unset Nia Cache.

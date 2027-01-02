@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: fuzz_preset, image A (ASan build, #102 A' pin 1be0f53d96cb, unstripped twin bff8519bbe3e; donor pin d83eb25d; A/AB1v.v Asan tfibsegs): __asan_memcpy over the generic allocator relation ARx with the
-   ghost head list hps, plus the memnorm keep - c-libc-stdio's restatement (route (a), the snprintf chain's kind) of
+   ghost head list hps, plus the memnorm keep - a Theorem Labs lane's restatement (route (a), the snprintf chain's kind) of
    preset's cgif-relocated walk lib/A/AE2q.v (asan_memcpy_realizes, form AR), for the row texts YGcallMxmn.aintrin_realizes_xm
    (lib/A/PRowCpy.v states the row). rule 24: proves function __asan_memcpy (fuzz_preset, image A)
    (kind: restatement over ARx + memnorm keep of preset's AE2q walk, in the released file lib/A/AE2q.v, deleted in this series; CONFIRM the internal file bcmpcpy-CONFIRM.md).
@@ -21,7 +21,7 @@
    whose variables are theirs (their Local Notations named AE6k.v's lemmas at these variables; here the names are
    this Section's own lemmas). Image numerals: only those of the copied text (MC_SCR, the pc literal of the
    theorem), each as AE2q.v / AE6k.v state them.
-   #102 A' (c-libc-stdio rows102): this file is a commit's lib/A/PRowCpyA.v (blob cb30af7d4395),
+   #102 A' (a Theorem Labs lane rows102): this file is a commit's lib/A/PRowCpyA.v (blob cb30af7d4395),
    relocated to A' by the frozen alreloc c4338d099cfb8025 (old twin f0d2e8d4, new twin
    bff8519bbe3e): 33 numerals moved by symbol + offset (__asan_region_is_poisoned+0x174 -> 349212, 32 times;
    __asan_memcpy -> 0x523e4); the 36 instruction words (icpt_ld8 operands 505731 / 538627) kept by --resolve and the bound 0x200000 kept. The code part comes from the tree's A' lib/A/AE6k.v
@@ -36,6 +36,7 @@
    __asan_shadow_memory_dynamic_address, kHighMemEnd, kMidMemBeg, kMidMemEnd, real_memcpy, real_memset: on both twins the
    same symbol + offset, and the same pinned values in the old and the #102 AE2y / AF0m.
    The zify flag override below is Local (it was global in the donor). *)
+(* Modified by Theorem Labs, 2026-12: slow calls of lia get only the facts that they need. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -2909,7 +2910,8 @@ cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHig
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsS2L]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E32, E33, E34, E37, E38, E39, E40, !unsigned_lit_small by lia.
-change (2 ^ 4) with 16. change (2 ^ 0) with 1. change (2 ^ 3) with 8. repeat split; try lia; try apply Z.mod_1_r.
+change (2 ^ 4) with 16. change (2 ^ 0) with 1. change (2 ^ 3) with 8.
+repeat split; try (clear - Bsp Bal Hd Hn64 Bdn Hx0 Hrg Hn Hg0 Hg1 Hb8 Hgu Hge; lia); try apply Z.mod_1_r.
 all: first [rewrite (proj2 Hgu) | rewrite (proj2 Hge)]; rewrite Z.mul_comm; apply Z_mod_mult.
 + cbn [f_alias aliases2 alias_ok Nat.add]. split; [|split; [|split; [|split; [|split; [|split; [|exact I]]]]]].
 * apply U_inj. rewrite U_srl3, (U_atom EE 11 x E11), (U_atom EE 32 g0s E32) by lia. reflexivity.
@@ -2960,7 +2962,8 @@ cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHig
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsS2H]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E32, E33, E34, E37, E38, E39, E40, !unsigned_lit_small by lia.
-change (2 ^ 4) with 16. change (2 ^ 0) with 1. change (2 ^ 3) with 8. repeat split; try lia; try apply Z.mod_1_r.
+change (2 ^ 4) with 16. change (2 ^ 0) with 1. change (2 ^ 3) with 8.
+repeat split; try (clear - Bsp Bal Hd Hn64 Bdn Hrg Bxn Hn Hg0 Hg1 Hb8 Hgu Hge Hx0; lia); try apply Z.mod_1_r.
 all: first [rewrite (proj2 Hgu) | rewrite (proj2 Hge)]; rewrite Z.mul_comm; apply Z_mod_mult.
 + cbn [f_alias aliases2 alias_ok Nat.add]. split; [|split; [|split; [|split; [|split; [|split; [|exact I]]]]]].
 * apply U_inj. rewrite U_srl3, (U_atom EE 11 x E11), (U_atom EE 32 g0s E32) by lia. reflexivity.
@@ -5322,7 +5325,8 @@ cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHig
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsD2L]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E42, E43, E44, E47, E48, E49, E50, !unsigned_lit_small by lia.
-change (2 ^ 4) with 16. change (2 ^ 0) with 1. change (2 ^ 3) with 8. repeat split; try lia; try apply Z.mod_1_r.
+change (2 ^ 4) with 16. change (2 ^ 0) with 1. change (2 ^ 3) with 8.
+repeat split; try (clear - Bsp Hd Hn64 Hrg Hx0 Bxn Hn Hg0 Hg1 Hb8 Hgu Hge; lia); try apply Z.mod_1_r.
 all: first [ rewrite (proj2 Hgu); rewrite Z.mul_comm; apply Z_mod_mult | rewrite (proj2 Hge); rewrite Z.mul_comm; apply Z_mod_mult
 | match goal with |- (?a - 2144) mod 16 = 0 => replace (a - 2144) with (a + (-134) * 16) by lia end; rewrite Z_mod_plus_full; exact Bal ].
 + cbn [f_alias aliases2 alias_ok Nat.add]. split; [|split; [|split; [|split; [|split; [|split; [|exact I]]]]]].
@@ -5391,7 +5395,8 @@ cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHig
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsD2H]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E42, E43, E44, E47, E48, E49, E50, !unsigned_lit_small by lia.
-change (2 ^ 4) with 16. change (2 ^ 0) with 1. change (2 ^ 3) with 8. repeat split; try lia; try apply Z.mod_1_r.
+change (2 ^ 4) with 16. change (2 ^ 0) with 1. change (2 ^ 3) with 8.
+repeat split; try (clear - Bsp Hrg Hn64 Bdn Hx0 Bxn Hn Hg0 Hg1 Hb8 Hgu Hge Hd; lia); try apply Z.mod_1_r.
 all: first [ rewrite (proj2 Hgu); rewrite Z.mul_comm; apply Z_mod_mult | rewrite (proj2 Hge); rewrite Z.mul_comm; apply Z_mod_mult
 | match goal with |- (?a - 2144) mod 16 = 0 => replace (a - 2144) with (a + (-134) * 16) by lia end; rewrite Z_mod_plus_full; exact Bal ].
 + cbn [f_alias aliases2 alias_ok Nat.add]. split; [|split; [|split; [|split; [|split; [|split; [|exact I]]]]]].

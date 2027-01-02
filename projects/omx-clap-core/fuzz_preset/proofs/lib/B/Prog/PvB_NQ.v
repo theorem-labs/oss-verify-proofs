@@ -28,7 +28,7 @@
      pvf_ncap_leaf, for (d)). The node's bytes are writable after the arm because they lie off the image (LAWS: the
      allocator's client-image law for a block or a fake frame, the stack above the image), as PvB_D_Lit.v does for
      the literal arms.
-   Section hypotheses: hl (the harness-block head length AR_laws_x is stated at, YCbqG.v:37-40) and LAWS (the kit's
+   Section hypotheses: hl (the harness-block head length AR_laws_x is stated at, YCbqG.v:39-42) and LAWS (the kit's
    AR_laws_x at hl; PvB_D_Lit.v / PvB_A.v take it). The refusal case of arm (b) closes by the batch kit's re-keyed prh_oks
    (g_ran_out set only when the refused request is at most g_most) and the refused peak prh_refused_peak: no run
    condition is carried (the interim premises over PvB_NOks.v's pn_oks_ran / pn_oks_peak are gone).

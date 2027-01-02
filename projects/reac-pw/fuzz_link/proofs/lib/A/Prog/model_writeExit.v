@@ -5,6 +5,8 @@
    (lib/B). The same text also appears in projects/cgif/cgif_file_fuzzer/proofs/lib/YCbo.v:420-423, 430-444, 447-448,
    453-455, 470-475, 477-486, 489-491, 502-505, 511-514, 1255-1258. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/B/Prog/reac_box_name_seg_rel.v, with its module paths, module names and numbers changed; 419 of its 453 lines of code are new or changed and 1890 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* model_write (fuzz_link.asan 0x88100) on image A: the EXIT segment of its walk, from the EXIT cut (+0x210) to the
    return (cut interface lib/A/Prog/model_writeDefs.v; listing
    (internal path) (internal record, sha256 2152d78b142c)):
@@ -105,6 +107,8 @@ Lemma mw_ms_eta : forall ms : machine_state,
   ms = mkst (ms_regs ms) (ms_pc_val ms) (ms_mem ms) (ms_rom ms).
 Proof. intros [] H1 H2 H3 H4; cbn in *; subst; reflexivity. Qed.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem mw_exit : mw_exit_obl SK B.
 Proof.
 intros cx fpos ly3 S3 W3 ms3 md3 HPX (Hpc & HB & HPF).

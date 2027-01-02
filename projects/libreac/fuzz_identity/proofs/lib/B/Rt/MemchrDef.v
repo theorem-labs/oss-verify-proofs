@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Derived from fuzz_disco's lib/Rt/MemchrDef.v amemchr_realizesM: the amemchr_realizes below has its
    premises, with aro_unowned in place of consts_view. Neither it nor cgif_file_fuzzer's amemchr0_realizesM
    (projects/cgif/cgif_file_fuzzer/proofs/lib/YE39.v:46-63) implies the other. This file holds no proof: the
@@ -14,7 +15,7 @@ From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YK11 YK0
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YK04 YA0i YA0n.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0v YG0n YG0d.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YM05.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Rt Require Import WrapRo.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import A.Rt.WrapRo.
 Import ListNotations.
 Open Scope Z_scope.
 Definition MEMCHR_ENTRY : Z := 0x4220c.

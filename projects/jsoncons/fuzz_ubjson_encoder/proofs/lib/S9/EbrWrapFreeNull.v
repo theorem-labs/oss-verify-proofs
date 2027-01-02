@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require BvWfKernel.
 
@@ -7,9 +8,9 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
 From OSSVerify.jsoncons.fuzz_ubjson_encoder.images Require Import AsanUbsan.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import PropExec CatExec CatSim SeqExec StepTac StoreOk Hoare WalkTac ShapeAlg SpinAlg AsanAcct HeapIface HeapIfaceA HeapIfaceAEx HeapIfaceANull As0StepLib.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.PropExec S8.CatExec S8.CatSim S8.SeqExec S8.StepTac S8.StoreOk S8.Hoare S8.WalkTac S8.ShapeAlg S8.SpinAlg S8.AsanAcct S8.HeapIface S8.HeapIfaceA S8.HeapIfaceAEx S8.HeapIfaceANull S8.As0StepLib.
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import As0Tables.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import ArtMem ArtTac EbtInitCache EbtPopulate1 ArtRuns ArtRunsMem EbtCls EbtFp EbtClsRep EbtCellEx EbtByteCell EbtCARSpec EbtAlloc3Pure EbtDepot EbtUnwind ArtBridge EbrInv EbtInvMallocPure EbrInvMalloc EbtLift EbtWrapPure EbrWrapKit EbtWrapMallocH EbrWrapMallocX EbrWrapMallocC EbrWrapMalloc EbrIfaceLaws EbtFxImg EbtImgCell EbtFreeNull3 EbrInvFree EbrInvFrameX EbrWrapC EbrWrapFreeC EbrWrapFree.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.ArtMem S8.ArtTac S9.EbtInitCache S9.EbtPopulate1 S8.ArtRuns S8.ArtRunsMem S9.EbtCls S9.EbtFp S9.EbtClsRep S9.EbtCellEx S9.EbtByteCell S9.EbtCARSpec S9.EbtAlloc3Pure S9.EbtDepot S9.EbtUnwind S8.ArtBridge S9.EbrInv S9.EbtInvMallocPure S9.EbrInvMalloc S9.EbtLift S9.EbtWrapPure S9.EbrWrapKit S9.EbtWrapMallocH S9.EbrWrapMallocX S9.EbrWrapMallocC S9.EbrWrapMalloc S9.EbrIfaceLaws S9.EbtFxImg S9.EbtImgCell S9.EbtFreeNull3 S9.EbrInvFree S9.EbrInvFrameX S9.EbrWrapC S9.EbrWrapFreeC S9.EbrWrapFree.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Require OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.L5FastLia. Require OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.L5FastLiaT. Local Ltac lia := L5FastLiaT.plia1.

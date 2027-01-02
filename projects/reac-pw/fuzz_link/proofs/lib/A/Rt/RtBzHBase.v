@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments; its first line is now the comment for
+   machine-generated data. *)
 (* fm runtime layer, statement base: the runtime entries fm's target code calls, the stack each runtime call asks for,
    and the premises of a runtime call (ecall_pre with STK bytes of stack, C strings, the read-only image views).
    Definitions only; no program module. The program part (lib/A/FMH_Base.v) re-exports this file. *)
@@ -14,7 +17,7 @@ Import ListNotations.
 Local Open Scope Z_scope.
 
 (* runtime entries the target code calls: the strncmp trampoline of fuzz_command.asan (`j 0x43b40`, A/Bz/A/I_tramp.v
-   tramp_strncmp; RtString.v:28) *)
+   tramp_strncmp; RtString.v:29) *)
 Definition PC_strncmp : Z := 0x43050.
 
 (* runtime calls: what each runtime contract (RtBzHStr.v) asks below the call's sp *)
@@ -26,7 +29,7 @@ Variable B : asyms.
 #[local] Abbreviation rdW W mem := (mrestrict (w_H W) mem).
 
 (* ecall_pre (YG0d.v:277) with STK bytes of present stack, as abcmp_realizes asks (YG0d.v:355), and the stack above
-   alloc_ceiling (astk_ok, YCbq.v:333), so a string below alloc_ceiling (cstr_ok) is outside the callee's window *)
+   alloc_ceiling (astk_ok, YCbq.v:334), so a string below alloc_ceiling (cstr_ok) is outside the callee's window *)
 Definition ecall_pre_k (STK : Z) (ly : alayout) (S : astate) (W : world segs) (regs : bvmap 5 word)
   (mem : word -> option byte) (md : Model) : Prop :=
   ecall_pre segs B ly S W regs mem md /\ alloc_ceiling <= ly_stk_lo ly /\ ly_stk_lo ly + STK <= spZ regs /\

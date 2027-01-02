@@ -8,7 +8,7 @@
    vm_compute). READY, the readiness the seam takes, is discharged in FMgxaSeamFm.v, so this file takes no
    hypothesis for it. No function is proved here: this file instantiates the proved seam. New file. *)
 (* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/FMsnprintfSeamI.v, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/FMsnprintfSeamI.v was made and quote that file's image-A values; the code below carries image B's values; a numeral in a comment that quotes the donor's text (lib/A/FMsnprintfSeamI.v keeps its donor's comment text) is kept as lib/A/FMsnprintfSeamI.v writes it. *)
-(* Modified by RtPrintf.GxSeam on cold/port-fm-gxseam: uses fm_vfprintf_seam_closed; READY moved to the per-call store. *)
+(* Modified by RtPrintf.GxSeam on a working branch: uses fm_vfprintf_seam_closed; READY moved to the per-call store. *)
 (* Modified by RtPrintf (R-1 W0): fm_seam_instP, the same for any covered-piece predicate PK with its seam arms; fm_seam_inst is its instance. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -26,8 +26,8 @@ AsanFacts CopyCall SetCall StrnlenCall G_printf_core_common G_vfprintf_snf.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.I Require Import RecAsanVfBR.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Rt Require Import SnFF.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require Import FMgxaSeamGuard.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require
-FMgxaSeamNorm FMgxaSeamPf FMgxaSeam FMgxaSeamFm RT_gxa_strnlen FMH_Base FMsnprintfImg.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require
+AU.FMgxaSeamNorm A.FMgxaSeamPf AU.FMgxaSeam AU.FMgxaSeamFm AU.RT_gxa_strnlen AU.FMH_Base AU.FMsnprintfImg.
 Import ListNotations.
 Local Open Scope Z_scope.
 

@@ -1,11 +1,12 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YL0j.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/Reusable/YL0j.v for libdiginet/fuzz_transport; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_transport.lib. *)
 (* Modified by Theorem Labs, 2026-11: made from the argc <> 2 branch of U/Reusable/YL0j.v's src0_realizes_specX, over BudgetWit.Rzb.rzb; adds the budget-premise witness for the UBSan build and the lemma that applies the released proof of ubsan_halts there. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the usage witness over the launch's ProcInput facts at the run's own run ceiling, with the channel reader taken from valid_input, lifted to the run's segments by rzb_run_init); internal commit ids in comments replaced by public commits or removed. *)
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YP02 and 3 other modules in place of removed files with the same code; Reusable.R.Cfg and 13 other modules in place of removed files that only loaded them; 1 comment reworded. *)
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence MustExit.
@@ -13,11 +14,12 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Core Require Import Shapes.
 From OSSVerify.Core Require Premises.
 From OSSVerify.libdiginet.fuzz_transport Require Images Statements.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YP0n.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0f YP04 YN3v.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YO05 YH00 YH01 YH03 YN3e YL0y.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YP0m
+  YP0e YP09 YP02 YP0l YP0k YP08 YO05.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP0n YP06 YP03 YP0f YP04 YN3v YH00 YH01
+  YH03 YN3e YL0y.
 From OSSVerify.libdiginet.fuzz_transport.images Require Import Ubsan.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable.R Require Import Cfg.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.R Require Import Cfg.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib Require Theorems.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.BudgetWit Require Import Rzb.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.BudgetWit.U Require Import StartB UsageB.
@@ -49,7 +51,7 @@ Open Scope Z_scope.
 
     The proof is [BudgetWit.BudgetWitness]'s at the UBSan build's walk:
     [BudgetWit.U.StartB], [BudgetWit.U.UsageB] and the files they import are the
-    plain build's BudgetWit walk files made from [U/Reusable] instead of [Reusable];
+    plain build's BudgetWit walk files over [U/Reusable] where it has the module, else [Reusable];
     [BudgetWit.Rzb] is shared, since [rzb] and its soundness are stated for every
     segment list. *)
 

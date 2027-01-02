@@ -41,8 +41,8 @@
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* reac-pw/fuzz_segconf, ASan image A: segment A10b of reac_segconf_parse_file's walk, assembled.
 
-   proves function reac_segconf_parse_file (segment A10b; reuse search: origin/main, origin/ossv/recipes,
-   origin/ossv/candidates, origin/release/pau-projects-recipes, the unreleased proof delivery, cold/* heads,
+   proves function reac_segconf_parse_file (segment A10b; reuse search: origin/main,
+   working branches, the unreleased proof delivery, working-branch heads,
    image-A address 0x87a78 / the released-proof index on reac_segconf_parse_file; output and the G3 walk owner's
    CONFIRM of 2026-10-30T15:42:08Z in the unit's internal record, path records/segp/g3-lookup.md;
    reuse verdict none: written new).

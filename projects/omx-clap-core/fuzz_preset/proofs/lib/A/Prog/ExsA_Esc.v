@@ -26,6 +26,8 @@
    Numerals: 0x104, 0x138, 0x344, 0x3f8 (DERIVED: cut offsets); 34, 32, 92, 101, 91, 113, 114 (WORD: the literals ESB /
    ESK name); 47, 98, 102, 110, 116, 117, 8, 12, 10, 9, 13 (WORD: the escape letters and their bytes, A's code);
    atom 45 (DERIVED: the byte e); 255 (LENGTH: byte range). *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -61,6 +63,8 @@ Open Scope Z_scope.
 #[local] Notation VAL := (@pa_val _ A_prog_listing PI_prog_A).
 #[local] Notation BASE := (@pa_val _ A_prog_listing PI_prog_A A_TEXT).
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition ES_RE1 : YP09.region := YP09.mkRegion (Some 21%nat) 0 1 0 0 [YP09.mkChunk 0 (CVal 1 (SOff 45 0))].
 Definition ss_esc : sstate :=
   mkSS (ES_PC + 0x104) (es_pin_sr es_pins sr_atoms) [ES_RE1; ES_RO] None

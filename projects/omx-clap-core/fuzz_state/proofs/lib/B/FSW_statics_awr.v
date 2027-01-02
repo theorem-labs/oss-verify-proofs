@@ -7,7 +7,8 @@
    the GOT word 0x9fc10 and the shadow cell 0xa8438 are lib/B/YB1w.v's names through FSW_K's fs_got_region /
    fs_bcell_region. IMG is lib/B/FSH_Rt.v's fs_img_facts (B's FS_RLO / FS_RHI / canary / tables / FS_PSTAT_FP).
    rule 24: proves no function (kind: segment lemma). *)
-(* awr_ok over the entry regions of FSW_statics' fss0TS: kit rule R2 (FSW_K.v:36-38), once, for every fs walk that
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
+(* awr_ok over the entry regions of FSW_statics' fss0TS: kit rule R2 (FSW_K.v:37-39), once, for every fs walk that
    starts at fsw_entryTS and so carries the four writable static regions of alloc.c (g_count, g_fail_at, g_live,
    g_peak).
 

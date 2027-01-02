@@ -1,5 +1,5 @@
 (* m_file on fuzz_segconf.asan (image A): the inner cuts of segment S_MF_KMOD (KMODEL 0x867b8 -> KIGN 0x8693c or
-   KDONE 0x86cd0; the G2 walk owner's guide/MF-CUTS-A.md section 4, S_MF_KMOD), in the form of lib/A/Prog/m_file_m.v's
+   KDONE 0x86cd0; the G2 walk owner's working note, not in this delivery, section 4, S_MF_KMOD), in the form of lib/A/Prog/m_file_m.v's
    cut statements. Statement text only. The KMOD segment lane of the G2 walk owner's G2.
 
    What the piece does (listing m_file.fuzz_segconf.asan.s): ieq(k, kl, "model") 0x867c8; 0 goes to KIGN; else

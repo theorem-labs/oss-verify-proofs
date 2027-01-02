@@ -121,7 +121,7 @@ Hypothesis HP0 : forall ly S Hp (W : world segs) mem md, ARx ly S Hp W mem md ->
 Hypothesis HG : gx_ok segs B G_fr.
 Variable LSx : lfcx -> Z -> lmod -> alayout -> astate -> Prop.
 Variable RINV : lfcx -> Z -> lmod -> Prop.
-(* ---- the room round (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) 0.2): the allocator rules' room record RP, whose room invariant is the
+(* ---- the room round (a working note, not in this delivery (sha256 767baa12f13c; internal record) 0.2): the allocator rules' room record RP, whose room invariant is the
    cut's NP (the walk's RM := fun S _ => NP S; at top_x rp_RM RP := fun S _ => room_live_cf S = NP) ---- *)
 Variable RP : roomp.
 Hypothesis RP_NP : forall S k, rp_RM RP S k <-> NP S.
@@ -228,7 +228,7 @@ Hypothesis RI_rm_cnl_pre : forall cx t m si h j0 e1 h1 ev LB c2 O2 cap2,
   (lm_gn m = 0 -> exists rest, O2 = bstream (hs_expected h1) ++ rest).
 (* check_no_loss's allocator facts after relay_remove's charge: a Theorem Labs lane's TX_LS_rm_cnl_pre (image A's
    lib/A/ReplyLS3cTopxPost.v:178) in this Section's names: the start model's block sizes
-   (rm_mfacts) and the composed frame to the call's state (rm_fr).  KF-COUNT F9 (A): LS_rm_cnl_pre,
+   (rm_mfacts) and the composed frame to the call's state (rm_fr).  A Theorem Labs lane F9 (A): LS_rm_cnl_pre,
    LS_rm_cshe_pre and LS_rm_sr_pre take, after rm_rr_ok, the arm's t bound (lregs_rmc) and the removed entry's
    partial-line bound (rm_Q's rm3_pre); LS_rm_step takes the partial-line bound after LSx *)
 Hypothesis LS_rm_cnl_pre : forall cx t m ly0 S0 (S : astate) si h j0 e1 h1 ev LB c2 O2 cap2 (ly : alayout) out2,
@@ -3860,7 +3860,7 @@ Definition lf_arm_remove_x_slot :=
     ARM_event ARM_sendmax ARM_default SEG_LATCH SEG_EXIT.
 
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): lf_arm_remove_xR, the R twin of lf_arm_remove_x, concluding cut_x's
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): lf_arm_remove_xR, the R twin of lf_arm_remove_x, concluding cut_x's
    ARM_remove_R, with the R twins of RCUT_x, of every stage and of every lemma whose statement carries the journal
    (AJ0 / AJI0 -> AJ0R / AJI0R at R).  relay_reads, check_no_loss_read and check_shape_done keep their strict
    specs (they free nothing), lifted inside; the freeing callees take their R specs.  Strict text above

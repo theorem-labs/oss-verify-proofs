@@ -8,6 +8,7 @@
    libdiginet/fuzz_codec's ASan build (image A). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_codec/lib/A/Prog/codec_amain_exit_rt.v, with its module paths changed; 3 of its 198 lines of code are new or changed and 8 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* A call of the runtime's shadow fill (__asan_set_shadow_XX) over a range of one of the caller's own side-stack
    frames' shadow, in journal form, for the EXIT segment of the image-B walk of LLVMFuzzerTestOneInput
    (lib/AU/Prog/codec_bmain_exit.v). The fill's contract (lib/AU/Rt/SetShadowDef.v aset_shadow_realizes) keeps only
@@ -27,7 +28,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YK04 YA0
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d YCbq YC5d.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YG0p.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YI16 YM05.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.AU.Rt Require Import SetShadowDef.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib Require Import A.Rt.SetShadowDef.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".

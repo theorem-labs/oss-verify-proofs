@@ -27,13 +27,13 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YB1v YF0m Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtBzHBase RtBzHStr.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtBzLift RtBzPre RtBzClean RtBzAdapt.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtBzBridge.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Exec.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Exec.
 Import ListNotations.
 Local Unset Lia Cache. Local Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
-Module BzX := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Exec.
+Module BzX := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Exec.
 
 Section g. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 

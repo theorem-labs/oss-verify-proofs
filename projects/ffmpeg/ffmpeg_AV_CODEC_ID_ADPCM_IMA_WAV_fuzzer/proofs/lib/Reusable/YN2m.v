@@ -4,6 +4,7 @@
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN2m.v, with its module paths changed. *)
 (* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN2m.v for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (place_ok as Linux's placement, through linux_place_is_admissible; the kernel build kept). *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments taken out. *)
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -855,7 +856,7 @@ destruct BND as (_ & B2 & _). pose proof (proj1 alloc_ceiling_val) as AC.
 assert (Hlen : len = 2 ^ (st_meta_alloc_shift A + 1) * 4096).
 { unfold len. rewrite Z.shiftl_mul_pow2 by lia. change PGSZ with 4096. rewrite Z.pow_add_r by lia. change (2 ^ 1) with 2. lia. }
 assert (Hpos : 0 < 2 ^ (st_meta_alloc_shift A + 1)) by (apply Z.pow_pos_nonneg; lia).
-(* 08b1429: place_ok IS Placement.linux_place_is now (YP0n.v:1498),
+(* 08b1429: place_ok IS Placement.linux_place_is now (YP0n.v),
    a single boolean, so the andb_prop chain cannot apply.  The four old conjuncts come out
    of Placement.linux_place_is_admissible (Checks/Placement.v:1038-1041) in the old order.
    Its two side conditions are 0 < len and len mod page_size = 0, so Hlmod -- which this

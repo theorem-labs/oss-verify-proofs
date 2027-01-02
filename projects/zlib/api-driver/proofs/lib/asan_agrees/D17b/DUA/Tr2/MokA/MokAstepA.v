@@ -1,0 +1,35 @@
+(*            (          ;          's ITreeAU2s r1 ASTEP at MokA r6's allowed-set step,           item 1):
+   [astepA_ok] is ITreeAU2s's Section hypothesis ASTEP at node := Lib/Nodes.node, at_node := NodesA.at_nodeA segs,
+   nstep := NodesA.nstepA, astep := MokA.alw_stepA.
+   - Away from madvise, and at a madvise that is not a DONTNEED answered 0, alw_stepA is alw_le, so ITreeAU2.mrel_le.
+   - At a DONTNEED answered 0, every page the concrete step leaves materialized lies outside the advised range
+     (LibA/MadvStepA.madv_mat_outsideA, lps's page_outside_range), which is MokA.pg_outside; so the dropped allowed set
+     A' still holds every materialized page. *)
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Lib Require Import PropExec MState Mem Exec ITree Nodes.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.LibA Require Import AcctCore ExecF ITreeAU2 ModelX MmXfer NodesA MadvStepA.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.FO Require Import FOCore.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.MokA Require MokA.
+Import ListNotations.
+Open Scope Z_scope.
+
+Lemma astepA_ok : forall segs n RNG rsp A A' ms mo mo_ mo' mo_' evs,
+  at_nodeA segs n RNG ms ->
+  mrel A mo mo_ -> nstepA n mo rsp mo' evs ->
+  sstep_cfg segs alloc_forced_cfg (mkCfg ms mo_) evs (SNext (mkCfg (nret ms rsp) mo_')) ->
+  mpost A mo' mo_' -> MokA.alw_stepA n rsp A A' -> mpost A' mo' mo_'.
+Proof.
+  intros segs n RNG rsp A A' ms mo mo_ mo' mo_' evs Hat MR Hn Hss MP HAS.
+  destruct n; cbn [MokA.alw_stepA] in HAS; try (eapply mrel_le; [exact MP| exact HAS]).
+  lazymatch type of HAS with (if ?b then _ else _) => destruct b eqn:E end;
+    [| eapply mrel_le; [exact MP| exact HAS]].
+  apply andb_true_iff in E as [_ E]. apply Z.eqb_eq in E.
+  destruct MP as (SB & CAN & ND & AL).
+  split; [exact SB|]. split; [exact CAN|]. split; [exact ND|]. intros p Hp.
+  destruct (madv_mat_outsideA segs alloc_forced_cfg RNG _ _ _ ms mo mo_ mo' mo_' rsp evs Hat Hn E Hss p Hp)
+    as [Hout _].
+  apply HAS; [apply AL; exact Hp|]. unfold MokA.pg_outside. unfold page_outside_range in Hout.
+  apply negb_true_iff, andb_false_iff in Hout.
+  destruct Hout as [H|H]; [left; apply Z.leb_gt in H; exact H| right; apply Z.ltb_ge in H; exact H].
+Qed.

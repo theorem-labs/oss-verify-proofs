@@ -1,0 +1,3 @@
+schema: oss-fuzz-theorems/proof/1
+proves: zlib/compress_roundtrip_full_fuzzer/asan_agrees
+fingerprint: 4ee98d9ff812168c4135ba18eed1217ae6164279bce00deb24f31740afc7e8d8

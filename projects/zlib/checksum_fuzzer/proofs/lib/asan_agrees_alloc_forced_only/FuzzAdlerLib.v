@@ -1,18 +1,30 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 16 section lemmas; its top-level ::= of
+   Zify.zify_convert_to_euclidean_division_equations_flag is #[export]. *)
+(* Modified by Theorem Labs, 2026-12: its #[export] redefinition of
+   Zify.zify_convert_to_euclidean_division_equations_flag made Local. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only Require Import PropExec SeqExec FuzzZ FuzzMem.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only Require PropExec
+  WalkBasicsAndTraceLemmas_SeqExec FuzzZ FuzzMem.
+Import OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec
+  WalkBasicsAndTraceLemmas_SeqExec.SeqExec FuzzZ FuzzMem.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.cks Require Import CkTables CkModel CkMathCrc CkMathAdler CkWalk.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
-Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_noncert).
 Lemma lo16_machine : forall a, 0 <= a -> Z.shiftr ((a * 2 ^ 48) mod two64) 48 = lo16 a.
 Proof.
   intros a Ha. rewrite lo16_mod. rewrite Z.shiftr_div_pow2 by lia.
@@ -116,7 +128,7 @@ Section MEM.
   Lemma bytes_at_8 : forall m a,
     bytes_at segs m a 8 = [BA m a; BA m (a + 1); BA m (a + 2); BA m (a + 3);
                            BA m (a + 4); BA m (a + 5); BA m (a + 6); BA m (a + 7)].
-  Proof.
+  Proof using segs. ltac2:(PinC.pin_clear [@segs]).
     intros m a. cbn [bytes_at].
     replace (a + 1 + 1) with (a + 2) by lia. replace (a + 2 + 1) with (a + 3) by lia.
     replace (a + 3 + 1) with (a + 4) by lia. replace (a + 4 + 1) with (a + 5) by lia.
@@ -126,24 +138,24 @@ Section MEM.
 
   Lemma bytes_at_add : forall m a n1 n2,
     bytes_at segs m a (n1 + n2) = bytes_at segs m a n1 ++ bytes_at segs m (a + Z.of_nat n1) n2.
-  Proof. intros. apply bytes_at_app. Qed.
+  Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros. apply bytes_at_app. Qed.
 
   Lemma adler_fold_bytes_S : forall m ab a n,
     adler_fold ab (bytes_at segs m a (S n))
     = (fst (adler_fold ab (bytes_at segs m a n)) + BA m (a + Z.of_nat n),
        snd (adler_fold ab (bytes_at segs m a n)) + (fst (adler_fold ab (bytes_at segs m a n)) + BA m (a + Z.of_nat n))).
-  Proof. intros. rewrite bytes_at_snoc. apply adler_fold_snoc. Qed.
+  Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros. rewrite bytes_at_snoc. apply adler_fold_snoc. Qed.
 
   Lemma adler_fold_bytes_add : forall m ab a n k,
     adler_fold ab (bytes_at segs m a (n + k))
     = adler_fold (adler_fold ab (bytes_at segs m a n)) (bytes_at segs m (a + Z.of_nat n) k).
-  Proof. intros. rewrite bytes_at_app. apply adler_fold_app. Qed.
+  Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros. rewrite bytes_at_app. apply adler_fold_app. Qed.
 
   Lemma bytes_at_bytes : forall m a n, bytes (bytes_at segs m a n).
-  Proof. intros. apply bytes_at_range. Qed.
+  Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros. apply bytes_at_range. Qed.
 
   Lemma Zlen_bytes_at : forall m a n, Zlen (bytes_at segs m a n) = Z.of_nat n.
-  Proof. intros. unfold Zlen. rewrite bytes_at_length. reflexivity. Qed.
+  Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros. unfold Zlen. rewrite bytes_at_length. reflexivity. Qed.
 End MEM.
 
 
@@ -181,7 +193,7 @@ Section MEM16.
 
   Lemma bytes_at_4 : forall m a,
     bytes_at segs m a 4 = [byte_at segs m a; byte_at segs m (a + 1); byte_at segs m (a + 2); byte_at segs m (a + 3)].
-  Proof.
+  Proof using segs. ltac2:(PinC.pin_clear [@segs]).
     intros m a. cbn [bytes_at].
     replace (a + 1 + 1) with (a + 2) by lia. replace (a + 2 + 1) with (a + 3) by lia. reflexivity.
   Qed.
@@ -190,7 +202,7 @@ Section MEM16.
     adler_fold ab (bytes_at segs m a 16)
     = adler_fold (adler_fold (adler_fold (adler_fold ab
         (bytes_at segs m a 4)) (bytes_at segs m (a + 4) 4)) (bytes_at segs m (a + 8) 4)) (bytes_at segs m (a + 12) 4).
-  Proof.
+  Proof using segs. ltac2:(PinC.pin_clear [@segs]).
     intros m ab a.
     change 16%nat with (4 + (4 + (4 + 4)))%nat.
     rewrite !bytes_at_app, !adler_fold_app.
@@ -220,7 +232,7 @@ Section MEM16B.
        byte_at segs m (a + 4); byte_at segs m (a + 5); byte_at segs m (a + 6); byte_at segs m (a + 7);
        byte_at segs m (a + 8); byte_at segs m (a + 9); byte_at segs m (a + 10); byte_at segs m (a + 11);
        byte_at segs m (a + 12); byte_at segs m (a + 13); byte_at segs m (a + 14); byte_at segs m (a + 15)].
-  Proof.
+  Proof using segs. ltac2:(PinC.pin_clear [@segs]).
     intros m a. cbn [bytes_at].
     replace (a + 1 + 1) with (a + 2) by lia. replace (a + 2 + 1) with (a + 3) by lia.
     replace (a + 3 + 1) with (a + 4) by lia. replace (a + 4 + 1) with (a + 5) by lia.
@@ -239,21 +251,21 @@ Section SLICE.
   #[local] Notation "'BS' m" := (bytes_at segs m) (at level 10, m at level 9).
 
   Lemma bytes_at_nil : forall m a, bytes_at segs m a 0 = [].
-  Proof. reflexivity. Qed.
+  Proof using segs. ltac2:(PinC.pin_clear [@segs]). reflexivity. Qed.
 
   Lemma adler_fold_bytes_0 : forall m ab a, adler_fold ab (bytes_at segs m a 0) = ab.
-  Proof. intros m [x y] a. reflexivity. Qed.
+  Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m [x y] a. reflexivity. Qed.
 
   Lemma bytes_at_skipn : forall m a n j, (j <= n)%nat ->
     skipn j (BS m a n) = BS m (a + Z.of_nat j) (n - j).
-  Proof.
+  Proof using segs. ltac2:(PinC.pin_clear [@segs]).
     intros m a n j Hj. replace n with (j + (n - j))%nat at 1 by lia.
     rewrite bytes_at_app, skipn_app, bytes_at_length, Nat.sub_diag, skipn_all2 by (rewrite bytes_at_length; lia).
     reflexivity.
   Qed.
 
   Lemma bytes_at_firstn : forall m a n k, (k <= n)%nat -> firstn k (BS m a n) = BS m a k.
-  Proof.
+  Proof using segs. ltac2:(PinC.pin_clear [@segs]).
     intros m a n k Hk. replace n with (k + (n - k))%nat by lia.
     rewrite bytes_at_app, firstn_app, bytes_at_length, Nat.sub_diag, firstn_O, app_nil_r.
     rewrite firstn_all2 by (rewrite bytes_at_length; lia). reflexivity.
@@ -261,13 +273,14 @@ Section SLICE.
 
   Lemma bytes_at_slice : forall m a n j k, (j + k <= n)%nat ->
     firstn k (skipn j (BS m a n)) = BS m (a + Z.of_nat j) k.
-  Proof. intros. rewrite bytes_at_skipn by lia. apply bytes_at_firstn. lia. Qed.
+  Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros. rewrite bytes_at_skipn by lia. apply bytes_at_firstn. lia.
+    Qed.
 
   Lemma adler_blocks_bytes_S : forall m i ab a n, 5552 * Z.of_nat (S i) <= Z.of_nat n ->
     adler_blocks (S i) ab (BS m a n)
     = (fst (adler_fold (adler_blocks i ab (BS m a n)) (BS m (a + 5552 * Z.of_nat i) (Z.to_nat NMAX))) mod BASE,
        snd (adler_fold (adler_blocks i ab (BS m a n)) (BS m (a + 5552 * Z.of_nat i) (Z.to_nat NMAX))) mod BASE).
-  Proof.
+  Proof using segs. ltac2:(PinC.pin_clear [@segs]).
     intros m i ab a n Hn. rewrite adler_blocks_S. cbv zeta.
     rewrite bytes_at_slice by (unfold NMAX in *; lia).
     replace (a + Z.of_nat (i * Z.to_nat NMAX)) with (a + 5552 * Z.of_nat i) by (unfold NMAX; lia). reflexivity.
@@ -275,7 +288,7 @@ Section SLICE.
 
   Lemma adler_rest_bytes : forall m a n (nb : nat), 5552 * Z.of_nat nb <= Z.of_nat n ->
     skipn (Z.to_nat (NMAX * Z.of_nat nb)) (BS m a n) = BS m (a + 5552 * Z.of_nat nb) (n - nb * Z.to_nat NMAX).
-  Proof.
+  Proof using segs. ltac2:(PinC.pin_clear [@segs]).
     intros m a n nb H. replace (Z.to_nat (NMAX * Z.of_nat nb)) with (nb * Z.to_nat NMAX)%nat by (unfold NMAX; lia).
     rewrite bytes_at_skipn by (unfold NMAX in *; lia). f_equal. unfold NMAX; lia.
   Qed.

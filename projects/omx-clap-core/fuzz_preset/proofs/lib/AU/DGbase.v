@@ -4,7 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: REGENERATED (not relocated) from proofs/cgif/cgif_file_fuzzer/lib/AGhy.v
    (file sha256 378d6b206c74) for omx-clap-core/fuzz_preset's asan-ubsan
    image (unstripped fuzz_preset.asan-ubsan, sha256 3b5e1a099b53), method
-   h-mani-a8's agreloc-method.md section 3.  No numeral of the cgif seed is carried
+   a Theorem Labs lane's agreloc-method.md section 3.  No numeral of the cgif seed is carried
    over: A_Allocate and the two constant call-site arguments are the generated names of AU/FCimgB.v, and the
    start-up cells TAIL0G are derived from this unit's OWN seed (Reusable/YFhy.v REG0), so they follow that file's
    image.  B deviates from the note in one point: REGS_G's a5 is kept as the generic can_fill atom [SOff 15 0]

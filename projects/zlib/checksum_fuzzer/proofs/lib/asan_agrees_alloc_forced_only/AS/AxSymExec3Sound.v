@@ -1,6 +1,15 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: ranges_apart_p_eq is proved for the record without sp_Dx, and in_sides_x_eq is
+   removed; its Require sentence loads Common/PropExec.v in place of a deleted copy of the same code (the sentence is
+   split, its names in the same order); lia's entry points first run ZArithSel's hypothesis selection (Local
+   redefinitions after its Requires); Proof using lines that clear unused section variables on 153 section lemmas; 1
+   reference to a deleted copy re-pointed (v_jalr to jalr_tgt); the Require of SymStepR removed, as another of its
+   Requires already loads it (the Import of SymStepR kept). *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   a qualified name of a module of another merged file starts with that file's name; lines that got too long are
+   broken. *)
 
 
 
@@ -9,20 +18,28 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import PropExec CatExec CatSim SeqExec StoreOk SymExec.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import SymStepR AxSymExec3.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import PropExec.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require
+  AsanTraceLemmasAndSymbolicSteps_CatExec AsanTraceLemmas_Writes StoreOk AsanSymbolicSteps_TacticsAndSymStepR.
+Import AsanTraceLemmasAndSymbolicSteps_CatExec.CatExec AsanTraceLemmas_Writes.CatSim
+  AsanTraceLemmasAndSymbolicSteps_CatExec.SeqExec
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.StoreOk
+  AsanSymbolicSteps_TacticsAndSymStepR.SymExec.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AxSymExec3.
+Import AsanSymbolicSteps_TacticsAndSymStepR.SymStepR
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.AxSymExec3.
 From Stdlib Require FunctionalExtensionality.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require MemSplit.
 From Stdlib Require Import Zify.
 Unset Lia Cache.
-Local Ltac Stdlib.micromega.Lia.lia ::=
-  first [ intros; Zify.zify_pre_hook; zify_elim_let; zify_op; (Zify.zify_iter_specs); Zify.zify_saturate; Zify.zify_post_hook; xlia zchecker
-        | Zify.zify; xlia zchecker ].
 Unset Nia Cache.
 Local Instance asanreflect_fx : PropExec.FPState := PropExec.fx0.
 Import ListNotations.
 Open Scope bv_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Stdlib.micromega.Lia.lia ::= gdisp ltac:(first [ intros; Zify.zify_pre_hook; zify_elim_let; zify_op;
+  (Zify.zify_iter_specs); Zify.zify_saturate; Zify.zify_post_hook; xlia zchecker | Zify.zify; xlia zchecker ]).
 Module AX2S.
 Import AX2.
 Export AX2.
@@ -118,7 +135,7 @@ Fixpoint tden (ts : list (Z * expr)) : Z :=
 Definition lden (x : lin) : Z := (fst x + tden (snd x))%Z.
 
 Lemma lins_sound : forall k a ts, eqm (tden (lins k a ts)) (k * uE a + tden ts).
-Proof.
+Proof using E. ltac2:(PinC.pin_clear [@E; @segs]).
   intros k a ts. induction ts as [|[k' a'] rest IH]; cbn [lins tden].
   - pose proof (eqm_snorm k) as [q Hq].
     destruct (Z.eqb (snorm k) 0) eqn:Hz; cbn [tden].
@@ -139,7 +156,7 @@ Proof.
 Qed.
 
 Lemma ladd_sound : forall x y, eqm (lden (ladd x y)) (lden x + lden y).
-Proof.
+Proof using E. ltac2:(PinC.pin_clear [@E; @segs]).
   intros [c ts] [d us]. unfold ladd, lden. cbn [fst snd].
   assert (Hf : forall l acc, eqm (tden (fold_right (fun t acc => lins (fst t) (snd t) acc) acc l)) (tden l + tden acc)).
   { induction l as [|[k a] l IH]; intros acc; cbn [fold_right tden].
@@ -150,7 +167,7 @@ Proof.
 Qed.
 
 Lemma lscale_terms_sound : forall m ts, eqm (tden (lscale_terms m ts)) (m * tden ts).
-Proof.
+Proof using E. ltac2:(PinC.pin_clear [@E; @segs]).
   intros m ts. induction ts as [|[k a] rest IH]; cbn [lscale_terms tden].
   - exists 0%Z. lia.
   - pose proof (eqm_snorm (m * k)) as [q Hq]. destruct IH as [r Hr].
@@ -160,28 +177,28 @@ Proof.
 Qed.
 
 Lemma lscale_sound : forall m x, eqm (lden (lscale m x)) (m * lden x).
-Proof.
+Proof using E. ltac2:(PinC.pin_clear [@E; @segs]).
   intros m [c ts]. unfold lscale, lden. cbn [fst snd].
   pose proof (eqm_snorm (m * c)) as [q Hq]. destruct (lscale_terms_sound m ts) as [r Hr].
   exists (q + r)%Z. nia.
 Qed.
 
 Lemma u_add_eqm : forall x y : word, eqm (bv_unsigned (alu64 ALU_ADD x y)) (bv_unsigned x + bv_unsigned y).
-Proof. intros. rewrite alu_add. unfold v_add. apply eqm_u_lit. Qed.
+Proof using . ltac2:(PinC.pin_clear [@segs]). intros. rewrite alu_add. unfold v_add. apply eqm_u_lit. Qed.
 Lemma u_sub_eqm : forall x y : word, eqm (bv_unsigned (alu64 ALU_SUB x y)) (bv_unsigned x - bv_unsigned y).
-Proof. intros. rewrite alu_sub. unfold v_sub. apply eqm_u_lit. Qed.
+Proof using . ltac2:(PinC.pin_clear [@segs]). intros. rewrite alu_sub. unfold v_sub. apply eqm_u_lit. Qed.
 Lemma u_mul_eqm : forall x y : word, eqm (bv_unsigned (mul_div M_MUL x y)) (bv_unsigned x * bv_unsigned y).
-Proof. intros. rewrite m_mul. unfold v_mul. apply eqm_u_lit. Qed.
+Proof using . ltac2:(PinC.pin_clear [@segs]). intros. rewrite m_mul. unfold v_mul. apply eqm_u_lit. Qed.
 Lemma u_sll_eqm : forall (x : word) s,
   eqm (bv_unsigned (alu64 ALU_SLL x (Z_to_bv 64 s))) (2 ^ (s mod 64) * bv_unsigned x).
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@segs]).
   intros. rewrite alu_sll. unfold v_sll. rewrite (u_lit64a s).
   replace ((s mod 2 ^ 64) mod 64)%Z with (s mod 64)%Z by (symmetry; apply Z.mod_mod_divide; exists (2^58)%Z; reflexivity).
   rewrite Z.shiftl_mul_pow2 by (apply Z.mod_pos_bound; lia). rewrite Z.mul_comm. apply eqm_u_lit.
 Qed.
 
 Lemma lin_of_sound : forall e, eqm (lden (lin_of e)) (uE e).
-Proof.
+Proof using E. ltac2:(PinC.pin_clear [@E; @segs]).
   induction e; cbn [lin_of]; try (unfold lden; cbn [fst snd tden]; exists 0%Z; lia).
   - unfold lden; cbn [fst snd tden]. pose proof (eqm_snorm z) as [q Hq]. unfold uE. cbn [edenot].
     pose proof (eqm_u_lit z) as [r Hr]. exists (q - r)%Z. lia.
@@ -209,7 +226,7 @@ Proof.
 Qed.
 
 Lemma lterm_sound : forall t, eqm (uE (lterm t)) (fst t * uE (snd t)).
-Proof.
+Proof using E. ltac2:(PinC.pin_clear [@E; @segs]).
   intros [k a]. unfold lterm. cbn [fst snd]. destruct (Z.eqb k 1) eqn:Hk.
   - apply Z.eqb_eq in Hk. subst. exists 0%Z. lia.
   - unfold uE. cbn [edenot]. eapply eqm_trans; [apply u_mul_eqm|]. cbn [edenot].
@@ -217,7 +234,7 @@ Proof.
 Qed.
 
 Lemma lterms_sound : forall ts, eqm (uE (lterms ts)) (tden ts).
-Proof.
+Proof using E. ltac2:(PinC.pin_clear [@E; @segs]).
   induction ts as [|t rest IH]; cbn [lterms tden].
   - unfold uE. cbn [edenot]. rewrite u_lit64a. exists 0%Z. reflexivity.
   - destruct rest as [|t' rest'].
@@ -227,7 +244,7 @@ Proof.
 Qed.
 
 Lemma unlin_sound : forall x, eqm (uE (unlin x)) (lden x).
-Proof.
+Proof using E. ltac2:(PinC.pin_clear [@E; @segs]).
   intros [c ts]. unfold unlin, lden. cbn [fst snd].
   destruct ts as [|t rest].
   - cbn [tden]. unfold uE. cbn [edenot]. rewrite Z.add_0_r. apply eqm_u_lit.
@@ -239,7 +256,7 @@ Qed.
 
 Lemma unlin_ladd : forall a b,
   edenot E (unlin (ladd (lin_of a) (lin_of b))) = alu64 ALU_ADD (edenot E a) (edenot E b).
-Proof.
+Proof using E. ltac2:(PinC.pin_clear [@E; @segs]).
   intros a b. rewrite <- (Z_to_bv_bv_unsigned 64 (edenot E (unlin _))), <- (Z_to_bv_bv_unsigned 64 (alu64 _ _ _)).
   apply eqm_Z_to_bv. eapply eqm_trans; [apply unlin_sound|]. eapply eqm_trans; [apply ladd_sound|].
   eapply eqm_trans; [| apply eqm_sym; apply u_add_eqm]. apply eqm_add; apply lin_of_sound.
@@ -247,7 +264,7 @@ Qed.
 
 Lemma unlin_lsub : forall a b,
   edenot E (unlin (ladd (lin_of a) (lscale (-1) (lin_of b)))) = alu64 ALU_SUB (edenot E a) (edenot E b).
-Proof.
+Proof using E. ltac2:(PinC.pin_clear [@E; @segs]).
   intros a b. rewrite <- (Z_to_bv_bv_unsigned 64 (edenot E (unlin _))), <- (Z_to_bv_bv_unsigned 64 (alu64 _ _ _)).
   apply eqm_Z_to_bv. eapply eqm_trans; [apply unlin_sound|]. eapply eqm_trans; [apply ladd_sound|].
   eapply eqm_trans; [| apply eqm_sym; apply u_sub_eqm].
@@ -258,7 +275,7 @@ Qed.
 
 Lemma unlin_lsll : forall a s,
   edenot E (unlin (lscale (2 ^ (s mod 64)) (lin_of a))) = alu64 ALU_SLL (edenot E a) (Z_to_bv 64 s).
-Proof.
+Proof using E. ltac2:(PinC.pin_clear [@E; @segs]).
   intros a s. rewrite <- (Z_to_bv_bv_unsigned 64 (edenot E (unlin _))), <- (Z_to_bv_bv_unsigned 64 (alu64 _ _ _)).
   apply eqm_Z_to_bv. eapply eqm_trans; [apply unlin_sound|]. eapply eqm_trans; [apply lscale_sound|].
   eapply eqm_trans; [| apply eqm_sym; apply u_sll_eqm]. apply eqm_mul_l. apply lin_of_sound.
@@ -266,7 +283,7 @@ Qed.
 
 Lemma unlin_lmul_l : forall x b,
   edenot E (unlin (lscale x (lin_of b))) = mul_div M_MUL (Z_to_bv 64 x) (edenot E b).
-Proof.
+Proof using E. ltac2:(PinC.pin_clear [@E; @segs]).
   intros x b. rewrite <- (Z_to_bv_bv_unsigned 64 (edenot E (unlin _))), <- (Z_to_bv_bv_unsigned 64 (mul_div _ _ _)).
   apply eqm_Z_to_bv. eapply eqm_trans; [apply unlin_sound|]. eapply eqm_trans; [apply lscale_sound|].
   eapply eqm_trans; [| apply eqm_sym; apply u_mul_eqm]. rewrite u_lit64a.
@@ -275,7 +292,7 @@ Qed.
 
 Lemma unlin_lmul_r : forall a y,
   edenot E (unlin (lscale y (lin_of a))) = mul_div M_MUL (edenot E a) (Z_to_bv 64 y).
-Proof.
+Proof using E. ltac2:(PinC.pin_clear [@E; @segs]).
   intros a y. rewrite <- (Z_to_bv_bv_unsigned 64 (edenot E (unlin _))), <- (Z_to_bv_bv_unsigned 64 (mul_div _ _ _)).
   apply eqm_Z_to_bv. eapply eqm_trans; [apply unlin_sound|]. eapply eqm_trans; [apply lscale_sound|].
   eapply eqm_trans; [| apply eqm_sym; apply u_mul_eqm]. rewrite u_lit64a. rewrite (Z.mul_comm (bv_unsigned _)).
@@ -1458,7 +1475,7 @@ Section ZBits.
 Local Open Scope Z_scope.
 Lemma testbit_drop_low : forall q r j i, 0 <= j -> 0 <= r < 2 ^ j -> j <= i ->
   Z.testbit (q * 2 ^ j + r) i = Z.testbit (q * 2 ^ j) i.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@segs]).
   intros q r j i Hj Hr Hi.
   replace i with ((i - j) + j) by lia.
   rewrite <- !Z.div_pow2_bits by lia.
@@ -1468,7 +1485,7 @@ Qed.
 
 Lemma land_highmask : forall x j, 0 <= j < 64 -> 0 <= x < 2 ^ 64 ->
   Z.land x (2 ^ 64 - 2 ^ j) = x - x mod 2 ^ j.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@E; @segs]).
   intros x j Hj Hx.
   assert (Hp : 0 < 2 ^ j) by (apply Z.pow_pos_nonneg; lia).
   pose proof (Z.div_mod x (2 ^ j) ltac:(lia)) as Hdm.
@@ -2763,7 +2780,7 @@ Variable segs : list Segment.
 Lemma rdn_cons1 : forall mem (a : word) n b bs,
   rdn segs mem a 1 = Some [b] -> rdn segs mem (a + 1) n = Some bs ->
   rdn segs mem a (S n) = Some (b :: bs).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros mem a n b bs H1 Hn.
   change (rdn segs mem a (S n)) with
     (match (match mem a with Some b0 => Some b0 | None => seg_rom segs a end) with
@@ -2781,7 +2798,7 @@ Qed.
 Lemma word_byte_at : forall w d (V : word), (Z.to_nat d + 1 <= w)%nat -> (0 <= d)%Z ->
   firstn 1 (skipn (Z.to_nat d) (word_to_le_bytes w V))
   = [Z_to_bv 8 ((bv_unsigned V / 2 ^ (8 * d)) mod 256)%Z].
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@segs]).
   intros w d V Hw Hd. unfold word_to_le_bytes.
   rewrite skipn_Z_to_le_bytes by lia. rewrite firstn_Z_to_le_bytes by lia.
   cbn [Z_to_le_bytes]. f_equal. apply bv_eq. rewrite !Z_to_bv_unsigned.
@@ -2794,7 +2811,7 @@ Lemma log_byte_lit_sound : forall E base log rb rk b,
   log_byte_lit log rb rk = Some b ->
   flat E (SA rb rk) 1 ->
   rdn segs (mem_denot E base log) (adenot E (SA rb rk)) 1 = Some [Z_to_bv 8 b] /\ (0 <= b < 256)%Z.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E base log. induction log as [|[[kb kk] w v] rest IH]; intros rb rk b Hlf H Hfr; [discriminate|].
   cbn [log_flat] in Hlf. destruct Hlf as (Hw8 & Hfk & Hlf').
   cbn [log_byte_lit] in H. cbn [mem_denot].
@@ -2818,7 +2835,7 @@ Lemma log_bytes_lit_sound : forall E base log rb n rk zs,
   log_bytes_lit log rb rk n = Some zs ->
   flat E (SA rb rk) (Z.of_nat n) ->
   exists bs, rdn segs (mem_denot E base log) (adenot E (SA rb rk)) n = Some bs /\ map bv_unsigned bs = zs.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E base log rb n. induction n as [|n IH]; intros rk zs Hlf H Hfr.
   - cbn in H. injection H as <-. exists []. split; reflexivity.
   - cbn [log_bytes_lit] in H.
@@ -2855,7 +2872,7 @@ Lemma log_lookup_sound : forall E base kn log rb rk n sx hints acc,
       = rdn segs base (adenot E (SA rb rk)) n
   | LStuck => True
   end.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E base kn log. induction log as [|[[kb kk] w v] rest IH]; intros rb rk n sx hints acc Hkn Hlf Hn1 Hn8.
   { cbn. intros _ _. reflexivity. }
   cbn [log_flat] in Hlf. destruct Hlf as (Hw8 & Hfk & Hlf').
@@ -2957,15 +2974,15 @@ Section KLookup.
 Variable segs : list Segment.
 
 Lemma u8_lit : forall c, bv_unsigned (Z_to_bv 8 c) = (c mod 256)%Z.
-Proof. intros c. rewrite Z_to_bv_unsigned. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear [@segs]). intros c. rewrite Z_to_bv_unsigned. reflexivity. Qed.
 
 Lemma map_unsigned_repeat8 : forall c n,
   map bv_unsigned (repeat (Z_to_bv 8 c) n) = repeat (c mod 256)%Z n.
-Proof. intros c n. rewrite map_repeat, u8_lit. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear [@segs]). intros c n. rewrite map_repeat, u8_lit. reflexivity. Qed.
 
 Lemma fill_lit_denot : forall E sx n c,
   edenot E (fill_lit sx n c) = Z_to_bv 64 (extz sx n (bytes_le_to_Z (repeat (Z_to_bv 8 c) n))).
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@E; @segs]).
   intros E sx n c. unfold fill_lit, lit_of_bytes. cbn [edenot].
   rewrite <- map_unsigned_repeat8, zbytes_map. unfold extz. reflexivity.
 Qed.
@@ -2976,7 +2993,7 @@ Lemma fill_read : forall E base (ka ra : saddr) n sx c L,
   (estart E ka <= estart E ra)%Z -> (estart E ra + Z.of_nat n <= estart E ka + L)%Z ->
   exists bs, rdn segs base (adenot E ra) n = Some bs /\ length bs = n
              /\ Z_to_bv 64 (extz sx n (bytes_le_to_Z bs)) = edenot E (fill_lit sx n c).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E base ka ra n sx c L Hc Hfr Hlo Hhi. exists (repeat (Z_to_bv 8 c) n). split; [|split].
   - apply rdn_pointwise; [apply repeat_length | rewrite (flat_u E _ _ Hfr); destruct Hfr as (?&?&?&?); lia |].
     intros j Hj. rewrite (flat_u E _ _ Hfr).
@@ -2999,7 +3016,7 @@ Lemma know_lookupA0_sound : forall E M0 allkn base kn rb rk n sx hints acc,
                  /\ Z_to_bv 64 (extz sx n (bytes_le_to_Z bs)) = edenot E v
   | _ => True
   end.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E M0 allkn base kn. induction kn as [|K rest IH]; intros rb rk n sx hints acc Hall Hkn Hn1 Hn8.
   { cbn. exact I. }
   apply Forall_cons_iff in Hkn as [HK Hrest].
@@ -3161,7 +3178,7 @@ Qed.
 Lemma rdn_one : forall mem (a : word) b,
   match mem a with Some b0 => Some b0 | None => seg_rom segs a end = Some b ->
   rdn segs mem a 1 = Some [b].
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros mem a b H.
   change (rdn segs mem a 1) with
     (match (match mem a with Some b0 => Some b0 | None => seg_rom segs a end) with
@@ -3171,7 +3188,7 @@ Proof.
 Qed.
 
 Lemma Z_to_bv8_mod : forall c, Z_to_bv 8 (c mod 256) = Z_to_bv 8 c.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@segs]).
   intros c. apply bv_eq. rewrite !u8_lit. apply Z.mod_mod. lia.
 Qed.
 
@@ -3180,7 +3197,7 @@ Lemma know_byte_lit_sound : forall E base kn rb rk b,
   know_byte_lit segs kn rb rk = Some b ->
   flat E (SA rb rk) 1 ->
   rdn segs base (adenot E (SA rb rk)) 1 = Some [Z_to_bv 8 b] /\ (0 <= b < 256)%Z.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E base kn. induction kn as [|K rest IH]; intros rb rk b Hkn H Hfr; [discriminate|].
   apply Forall_cons_iff in Hkn as [HK Hrest].
   cbn [know_byte_lit] in H.
@@ -3231,7 +3248,7 @@ Lemma know_bytes_lit_sound : forall E base kn rb n rk zs,
   know_bytes_lit segs kn rb rk n = Some zs ->
   flat E (SA rb rk) (Z.of_nat n) ->
   exists bs, rdn segs base (adenot E (SA rb rk)) n = Some bs /\ map bv_unsigned bs = zs.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E base kn rb n. induction n as [|n IH]; intros rk zs Hkn H Hfr.
   - cbn in H. injection H as <-. exists []. split; reflexivity.
   - cbn [know_bytes_lit] in H.
@@ -3264,7 +3281,7 @@ Lemma know_lookupA_sound : forall E M0 allkn base kn rb rk n sx hints acc,
                  /\ Z_to_bv 64 (extz sx n (bytes_le_to_Z bs)) = edenot E v
   | _ => True
   end.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E M0 allkn base kn rb rk n sx hints acc Hall Hkn Hn1 Hn8. unfold know_lookupA.
   pose proof (know_lookupA0_sound E M0 allkn base kn rb rk n sx hints acc Hall Hkn Hn1 Hn8) as H0.
   destruct (know_lookupA0 allkn segs kn rb rk n sx hints acc) as [v scs h|scs h|]; [exact H0 | | exact I].
@@ -3286,7 +3303,7 @@ Lemma know_lookup_sound : forall E base kn rb rk n sx hints acc,
                  /\ Z_to_bv 64 (extz sx n (bytes_le_to_Z bs)) = edenot E v
   | _ => True
   end.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E base kn rb rk n sx hints acc Hkn Hn1 Hn8. unfold know_lookup.
   apply (know_lookupA_sound E base kn base kn); assumption.
 Qed.
@@ -4862,44 +4879,46 @@ Definition st_okR (E : env) (base rom : word -> option byte)
 
 Lemma st_ok_R : forall E base rom ss ms,
   st_ok E base rom ss ms -> st_okR E base rom (clr ss) ms.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E base rom ss ms (regs & -> & HR & HL & HK). exists regs.
   split; [reflexivity|]. split; [exact HR|]. split; [exact HL|exact HK].
 Qed.
 
 Lemma st_okR_ok : forall E base rom ss ms,
   st_okR E base rom ss ms -> s_resv ss = None -> st_ok E base rom ss ms.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E base rom ss ms (regs & -> & HR & HL & HK) Hr. exists regs. rewrite Hr.
   split; [reflexivity|]. split; [exact HR|]. split; [exact HL|exact HK].
 Qed.
 
 Lemma s_clean_None : forall ss, s_clean ss = true <-> s_resv ss = None.
-Proof. intros ss. unfold s_clean. destruct (s_resv ss); split; intros H; congruence. Qed.
+Proof using . ltac2:(PinC.pin_clear [@segs]). intros ss. unfold s_clean. destruct (s_resv ss); split; intros H;
+  congruence. Qed.
 
 Lemma s_resv_clr : forall ss, s_resv (clr ss) = None.
-Proof. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear [@segs]). reflexivity. Qed.
 
 Lemma msize_bytes_range : forall sz, (1 <= msize_bytes sz)%nat /\ (msize_bytes sz <= 8)%nat.
-Proof. destruct sz; cbn; lia. Qed.
+Proof using . ltac2:(PinC.pin_clear [@segs]). destruct sz; cbn; lia. Qed.
 
-Lemma msize_bytes_R : forall sz, SymStepR.msize_bytes sz = msize_bytes sz.
-Proof. destruct sz; reflexivity. Qed.
+Lemma msize_bytes_R : forall sz, AsanSymbolicSteps_TacticsAndSymStepR.SymStepR.msize_bytes sz = msize_bytes sz.
+Proof using . ltac2:(PinC.pin_clear [@segs]). destruct sz; reflexivity. Qed.
 
 Lemma amo_nbytes_sz : forall wd, amo_nbytes wd = msize_bytes (amo_sz wd).
-Proof. destruct wd; reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear [@segs]). destruct wd; reflexivity. Qed.
 
 Lemma amo_msize_sz : forall wd, amo_msize wd = amo_sz wd.
-Proof. destruct wd; reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear [@segs]). destruct wd; reflexivity. Qed.
 
 Lemma v_addi_0 : forall x : word, v_addi x 0 = x.
-Proof. intros x. unfold v_addi. apply Z_to_bv_u_plus0. Qed.
+Proof using . ltac2:(PinC.pin_clear [@segs]). intros x. unfold v_addi. apply Z_to_bv_u_plus0. Qed.
 
 Lemma wrap_swrap : forall n z, bv_wrap n (bv_swrap n z) = bv_wrap n z.
-Proof. intros n z. unfold bv_swrap, bv_wrap. rewrite Zminus_mod_idemp_l. f_equal. lia. Qed.
+Proof using . ltac2:(PinC.pin_clear [@segs]). intros n z. unfold bv_swrap, bv_wrap. rewrite Zminus_mod_idemp_l. f_equal.
+  lia. Qed.
 
 Lemma low32_sext64_32 : forall v : bv 32, low32 (sext 64 v) = v.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@segs]).
   intros v. apply bv_eq. rewrite low32_unsigned, sext32_unsigned.
   rewrite bv_wrap_bv_wrap by lia. rewrite wrap_swrap. apply bv_wrap_small. apply bv_unsigned_in_range.
 Qed.
@@ -4913,7 +4932,7 @@ Lemma sym_read_sound : forall E base ss scr a n sx' v scs scr' nx',
   exists bs, rdn segs (mem_denot E base (s_log ss)) (adenot E a) n = Some bs
              /\ length bs = n
              /\ Z_to_bv 64 (extz sx' n (bytes_le_to_Z bs)) = edenot E v.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E base ss scr a n sx' v scs scr' nx' Hs Hsc Hlf Hkn Hn1 Hn8.
   set (mem := mem_denot E base (s_log ss)) in *.
   pose proof (facts_of_ok segs E base _ Hkn) as Hfk. set (fk := facts_of (s_know ss)) in *.
@@ -4960,7 +4979,7 @@ Lemma storeok_sc_sound : forall E base fk a n,
   know_ok segs E base fk -> flat E a (Z.of_nat n) -> (1 <= n)%nat -> (n <= 8)%nat ->
   scs_denot segs base E (storeok_sc fk a n) ->
   RiscvSemantics.store_ok segs base (adenot E a) n = true.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E base fk a n Hfk Hfl Hn1 Hn8 Hsc.
   unfold storeok_sc in Hsc.
   destruct (wr_covered fk fk a n) eqn:Hw.
@@ -4993,7 +5012,7 @@ Qed.
 Lemma resv_inval_sound : forall E r a r',
   resv_inval r a = Some r' ->
   resv_inval_w (resv_denot E r) (adenot E a) = resv_denot E r'.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@E; @segs]).
   intros E r a r' H. unfold resv_inval in H. destruct r as [ra|].
   - destruct (saddr_eqb ra a) eqn:Heq.
     + injection H as <-. apply saddr_eqb_eq in Heq. subst ra. cbn. rewrite Z.eqb_refl. reflexivity.
@@ -5015,7 +5034,7 @@ Qed.
 Lemma amo_alignedb_sound : forall E M kn e wd,
   know_ok segs E M kn -> amo_alignedb kn e wd = true ->
   (bv_unsigned (edenot E e) mod amo_bytes wd = 0)%Z.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E M kn e wd Hkn H. unfold amo_alignedb in H.
   set (k := match wd with AW => 2%Z | AD => 3%Z end) in H.
   destruct (lin_lowbits_kn kn e k) as [r|] eqn:Hl; [|discriminate].
@@ -5028,15 +5047,18 @@ Qed.
 
 Lemma amo_val_alu32 : forall op o (a b : bv 32),
   amo_aluop op = Some (Some o) -> amo_val op a b = alu32 o a b.
-Proof. intros op o a b H; destruct op; cbn in H; try discriminate; injection H as <-; reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear [@segs]). intros op o a b H; destruct op; cbn in H; try discriminate; injection H as
+  <-; reflexivity. Qed.
 
 Lemma amo_val_alu64 : forall op o (a b : word),
   amo_aluop op = Some (Some o) -> amo_val op a b = alu64 o a b.
-Proof. intros op o a b H; destruct op; cbn in H; try discriminate; injection H as <-; reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear [@segs]). intros op o a b H; destruct op; cbn in H; try discriminate; injection H as
+  <-; reflexivity. Qed.
 
 Lemma amo_val_swap : forall op n (a b : bv n),
   amo_aluop op = Some None -> amo_val op a b = b.
-Proof. intros op n a b H; destruct op; cbn in H; try discriminate; reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear [@segs]). intros op n a b H; destruct op; cbn in H; try discriminate; reflexivity.
+  Qed.
 
 Lemma amo_store_bytes_newval : forall E M fk op aop wd bs vold src,
   know_ok segs E M fk ->
@@ -5045,7 +5067,7 @@ Lemma amo_store_bytes_newval : forall E M fk op aop wd bs vold src,
   edenot E vold = load_result (amo_sz wd) true bs ->
   amo_store_bytes op wd bs (edenot E src)
   = word_to_le_bytes (msize_bytes (amo_sz wd)) (edenot E (amo_newval fk wd aop vold src)).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E M fk op aop wd bs vold src Hfk Hop Hlen Hold.
   unfold amo_store_bytes, amo_newval.
   destruct wd; cbn [amo_sz msize_bytes] in *.
@@ -5074,7 +5096,7 @@ Lemma sym_step_sound_load : forall E base rom ss regs sz sx rd rs imm ss' scs sc
   exists ms', RiscvSemantics.step segs (mkstR regs (Z_to_bv 64 (s_pc ss)) (mem_denot E base (s_log ss)) rom
                                               (resv_denot E (s_resv ss))) = MachineOk ms'
               /\ st_okR E base rom ss' ms'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E base rom ss regs sz sx rd rs imm ss' scs scr scr' w Hf He Hd Hs Hsc Hregs Hlf Hkn.
   set (mem := mem_denot E base (s_log ss)) in *.
   cbn [sym_step] in Hs.
@@ -5110,7 +5132,7 @@ Lemma sym_step_sound_store : forall E base rom ss regs sz rs1 rs2 imm ss' scs sc
   exists ms', RiscvSemantics.step segs (mkstR regs (Z_to_bv 64 (s_pc ss)) (mem_denot E base (s_log ss)) rom
                                               (resv_denot E (s_resv ss))) = MachineOk ms'
               /\ st_okR E base rom ss' ms'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E base rom ss regs sz rs1 rs2 imm ss' scs scr scr' w Hf He Hd Hs Hsc Hregs Hlf Hkn.
   set (mem := mem_denot E base (s_log ss)) in *.
   cbn [sym_step] in Hs.
@@ -5145,7 +5167,7 @@ Lemma sym_step_sound_lr : forall E base rom ss regs wd aq rl rd rs ss' scs scr s
   exists ms', RiscvSemantics.step segs (mkstR regs (Z_to_bv 64 (s_pc ss)) (mem_denot E base (s_log ss)) rom
                                               (resv_denot E (s_resv ss))) = MachineOk ms'
               /\ st_okR E base rom ss' ms'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E base rom ss regs wd aq rl rd rs ss' scs scr scr' w Hf He Hd Hs Hsc Hregs Hlf Hkn.
   set (mem := mem_denot E base (s_log ss)) in *.
   cbn [sym_step] in Hs.
@@ -5183,7 +5205,7 @@ Lemma sym_step_sound_sc : forall E base rom ss regs wd aq rl rd rs1 rs2 ss' scs 
   exists ms', RiscvSemantics.step segs (mkstR regs (Z_to_bv 64 (s_pc ss)) (mem_denot E base (s_log ss)) rom
                                               (resv_denot E (s_resv ss))) = MachineOk ms'
               /\ st_okR E base rom ss' ms'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E base rom ss regs wd aq rl rd rs1 rs2 ss' scs scr scr' w Hf He Hd Hs Hsc Hregs Hlf Hkn.
   set (mem := mem_denot E base (s_log ss)) in *.
   cbn [sym_step] in Hs.
@@ -5223,7 +5245,7 @@ Lemma sym_step_sound_amo : forall E base rom ss regs op wd aq rl rd rs1 rs2 ss' 
   exists ms', RiscvSemantics.step segs (mkstR regs (Z_to_bv 64 (s_pc ss)) (mem_denot E base (s_log ss)) rom
                                               (resv_denot E (s_resv ss))) = MachineOk ms'
               /\ st_okR E base rom ss' ms'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E base rom ss regs op wd aq rl rd rs1 rs2 ss' scs scr scr' w Hf He Hd Hs Hsc Hregs Hlf Hkn.
   set (mem := mem_denot E base (s_log ss)) in *.
   cbn [sym_step] in Hs.
@@ -5285,7 +5307,7 @@ Lemma sym_step_soundR : forall E base rom ss ms i ss' scs scr scr' w,
   st_okR E base rom ss ms ->
   exists ms', RiscvSemantics.step segs ms = MachineOk ms'
               /\ st_okR E base rom ss' ms'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E base rom ss ms i ss' scs scr scr' w Hf He Hd Hs Hsc (regs & -> & Hregs & Hlf & Hkn).
   destruct i;
     try (eapply sym_step_sound_load; eassumption);
@@ -5315,7 +5337,7 @@ Proof.
     injection Hs as <- <- <-.
     eexists; split; [ exact (stepR_jalr segs regs _ mem rom rv w rd rs1 imm Hf He Hd) |].
     eexists; split.
-    + f_equal. cbn [s_pc sset]. unfold v_jalr.
+    + f_equal. cbn [s_pc sset]. unfold jalr_tgt.
       specialize (Hregs rs1) as Hg1. rewrite <- Hce in Hg1. cbn [edenot] in Hg1.
       rewrite Hg1. rewrite Z_to_bv64_mod. exact (jalr_tgt_lit z (bv_signed imm)).
     + cbn [s_regs s_log s_know sset]. split; [| split; [exact Hlf | exact Hkn]].
@@ -5398,7 +5420,7 @@ Lemma sym_step_sound : forall E base rom ss ms i ss' scs scr scr' w,
   st_ok E base rom ss ms ->
   exists ms', RiscvSemantics.step segs ms = MachineOk ms'
               /\ st_okR E base rom ss' ms'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E base rom ss ms i ss' scs scr scr' w Hf He Hd Hs Hsc Hst.
   exact (sym_step_soundR E base rom (clr ss) ms i ss' scs scr scr' w Hf He Hd Hs Hsc (st_ok_R E base rom ss ms Hst)).
 Qed.
@@ -5462,7 +5484,7 @@ Lemma sym_exec_go_sound : forall fuel first stops scr ss acc ck E base rom,
    (scs_denot segs base E accr -> scs_denot segs base E acc) /\
    (forall ms, scs_denot segs base E accr -> st_okR segs E base rom ss ms ->
       exists mr, msteps segs ms mr /\ st_okR segs E base rom r mr)).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   induction fuel as [|f IH]; intros first stops scr ss acc ck E base rom.
   - cbn [sym_exec_go]. destruct (s_clean ss) eqn:Hc; [right|left; reflexivity].
     split; [apply s_clean_None; exact Hc|]. split; [intros H; exact H|].
@@ -5511,7 +5533,7 @@ Lemma sym_exec_acc : forall fuel first stops scr ss acc E base,
   match sym_exec segs fuel first stops scr ss acc with
   | (ss', scs, scr') => scs_denot segs base E scs -> scs_denot segs base E acc
   end.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros fuel first stops scr ss acc E base. unfold sym_exec.
   destruct (sym_exec_go_sound fuel first stops scr (clr ss) acc (clr ss, acc, scr) E base (fun _ => None))
     as [Hck|H].
@@ -5525,7 +5547,7 @@ Theorem sym_exec_soundR : forall fuel first stops scr ss acc ss' scs scr' E base
   scs_denot segs base E scs ->
   st_ok segs E base rom ss ms ->
   s_resv ss' = None /\ exists ms', msteps segs ms ms' /\ st_okR segs E base rom ss' ms'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros fuel first stops scr ss acc ss' scs scr' E base rom ms Hex Hsc Hst. unfold sym_exec in Hex.
   destruct (sym_exec_go_sound fuel first stops scr (clr ss) acc (clr ss, acc, scr) E base rom) as [Hck|H].
   - rewrite Hex in Hck. injection Hck as -> -> ->. split; [reflexivity|].
@@ -5539,7 +5561,7 @@ Theorem sym_exec_sound : forall fuel first stops scr ss acc ss' scs scr' E base 
   scs_denot segs base E scs ->
   st_ok segs E base rom ss ms ->
   exists ms', msteps segs ms ms' /\ st_ok segs E base rom ss' ms'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros fuel first stops scr ss acc ss' scs scr' E base rom ms Hex Hsc Hst.
   destruct (sym_exec_soundR fuel first stops scr ss acc ss' scs scr' E base rom ms Hex Hsc Hst)
     as (Hr & ms' & Hms & Hst').
@@ -5553,7 +5575,7 @@ Theorem sym_exec_ex : forall fuel first stops scr ss acc ss' scs scr' E base rom
   exists R, regs_ok E (s_regs ss') R
          /\ log_flat E (s_log ss')
          /\ msteps segs ms (mkst R (Z_to_bv 64 (s_pc ss')) (mem_denot E base (s_log ss')) rom).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros fuel first stops scr ss acc ss' scs scr' E base rom ms Hex Hsc Hst.
   destruct (sym_exec_sound fuel first stops scr ss acc ss' scs scr' E base rom ms Hex Hsc Hst)
     as (ms' & Hms & (R & Heq & Hregs & Hlf & _)).
@@ -5562,7 +5584,7 @@ Qed.
 
 Theorem sym_exec_resv : forall fuel first stops scr ss acc,
   s_resv (fst (fst (sym_exec segs fuel first stops scr ss acc))) = None.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros fuel first stops scr ss acc. unfold sym_exec.
   destruct (sym_exec_go_sound fuel first stops scr (clr ss) acc (clr ss, acc, scr)
               (Env (fun _ => Z_to_bv 64 0) (fun _ => [])) (fun _ => None) (fun _ => None)) as [Hck|H].
@@ -5576,7 +5598,7 @@ Lemma sym_execS_go_sound : forall fuel first stops ss ck E base rom,
   (let r := sym_execS_go segs fuel first stops ss ck in
    s_resv r = None /\
    (forall ms, st_okR segs E base rom ss ms -> exists mr, msteps segs ms mr /\ st_okR segs E base rom r mr)).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   induction fuel as [|f IH]; intros first stops ss ck E base rom.
   - cbn [sym_execS_go]. destruct (s_clean ss) eqn:Hc; [right|left; reflexivity].
     split; [apply s_clean_None; exact Hc|].
@@ -5617,7 +5639,7 @@ Theorem sym_execS_soundR : forall fuel first stops ss E base rom ms,
   st_ok segs E base rom ss ms ->
   s_resv (sym_execS segs fuel first stops ss) = None /\
   exists ms', msteps segs ms ms' /\ st_okR segs E base rom (sym_execS segs fuel first stops ss) ms'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros fuel first stops ss E base rom ms Hst. unfold sym_execS.
   destruct (sym_execS_go_sound fuel first stops (clr ss) (clr ss) E base rom) as [Hck|(Hr & Hrun)].
   - rewrite Hck. split; [reflexivity|]. exists ms. split; [apply mst_refl | apply st_ok_R; exact Hst].
@@ -5627,7 +5649,7 @@ Qed.
 Theorem sym_execS_sound : forall fuel first stops ss E base rom ms,
   st_ok segs E base rom ss ms ->
   exists ms', msteps segs ms ms' /\ st_ok segs E base rom (sym_execS segs fuel first stops ss) ms'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros fuel first stops ss E base rom ms Hst.
   destruct (sym_execS_soundR fuel first stops ss E base rom ms Hst) as (Hr & ms' & Hms & Hst').
   exists ms'. split; [exact Hms | apply st_okR_ok; assumption].
@@ -5640,7 +5662,7 @@ Theorem sym_execS_ex : forall fuel first stops ss E base rom ms,
          /\ log_flat E (s_log ss')
          /\ know_ok segs E base (s_know ss')
          /\ msteps segs ms (mkst R (Z_to_bv 64 (s_pc ss')) (mem_denot E base (s_log ss')) rom).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros fuel first stops ss E base rom ms Hst.
   destruct (sym_execS_sound fuel first stops ss E base rom ms Hst) as (ms' & Hms & (R & Heq & Hregs & Hlf & Hkn)).
   exists R. split; [exact Hregs|]. split; [exact Hlf|]. split; [exact Hkn|]. rewrite <- Heq. exact Hms.
@@ -5648,7 +5670,7 @@ Qed.
 
 Theorem sym_execS_resv : forall fuel first stops ss,
   s_resv (sym_execS segs fuel first stops ss) = None.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros fuel first stops ss. unfold sym_execS.
   destruct (sym_execS_go_sound fuel first stops (clr ss) (clr ss)
               (Env (fun _ => Z_to_bv 64 0) (fun _ => [])) (fun _ => None) (fun _ => None)) as [Hck|(Hr & _)].
@@ -5662,7 +5684,7 @@ Lemma sym_execT_go_sound : forall t fuel first stops ss ck E base rom,
   (let r := sym_execT_go segs t fuel first stops ss ck in
    s_resv r = None /\
    (forall ms, st_okR segs E base rom ss ms -> exists mr, msteps segs ms mr /\ st_okR segs E base rom r mr)).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros t fuel. induction fuel as [|f IH]; intros first stops ss ck E base rom Ht.
   - cbn [sym_execT_go]. destruct (s_clean ss) eqn:Hc; [right|left; reflexivity].
     split; [apply s_clean_None; exact Hc|].
@@ -5710,7 +5732,7 @@ Theorem sym_execT_soundR : forall t fuel first stops ss E base rom ms,
   st_ok segs E base rom ss ms ->
   s_resv (sym_execT segs t fuel first stops ss) = None /\
   exists ms', msteps segs ms ms' /\ st_okR segs E base rom (sym_execT segs t fuel first stops ss) ms'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros t fuel first stops ss E base rom ms Ht Hst. unfold sym_execT.
   destruct (sym_execT_go_sound t fuel first stops (clr ss) (clr ss) E base rom Ht) as [Hck|(Hr & Hrun)].
   - rewrite Hck. split; [reflexivity|]. exists ms. split; [apply mst_refl | apply st_ok_R; exact Hst].
@@ -5721,7 +5743,7 @@ Theorem sym_execT_sound : forall t fuel first stops ss E base rom ms,
   itab_sound segs t ->
   st_ok segs E base rom ss ms ->
   exists ms', msteps segs ms ms' /\ st_ok segs E base rom (sym_execT segs t fuel first stops ss) ms'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros t fuel first stops ss E base rom ms Ht Hst.
   destruct (sym_execT_soundR t fuel first stops ss E base rom ms Ht Hst) as (Hr & ms' & Hms & Hst').
   exists ms'. split; [exact Hms | apply st_okR_ok; assumption].
@@ -5735,7 +5757,7 @@ Theorem sym_execT_ex : forall t fuel first stops ss E base rom ms,
          /\ log_flat E (s_log ss')
          /\ know_ok segs E base (s_know ss')
          /\ msteps segs ms (mkst R (Z_to_bv 64 (s_pc ss')) (mem_denot E base (s_log ss')) rom).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros t fuel first stops ss E base rom ms Ht Hst.
   destruct (sym_execT_sound t fuel first stops ss E base rom ms Ht Hst) as (ms' & Hms & (R & Heq & Hregs & Hlf & Hkn)).
   exists R. split; [exact Hregs|]. split; [exact Hlf|]. split; [exact Hkn|]. rewrite <- Heq. exact Hms.
@@ -5744,7 +5766,7 @@ Qed.
 Theorem sym_execT_resv : forall t fuel first stops ss,
   itab_sound segs t ->
   s_resv (sym_execT segs t fuel first stops ss) = None.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros t fuel first stops ss Ht. unfold sym_execT.
   destruct (sym_execT_go_sound t fuel first stops (clr ss) (clr ss)
               (Env (fun _ => Z_to_bv 64 0) (fun _ => [])) (fun _ => None) (fun _ => None) Ht) as [Hck|(Hr & _)].
@@ -5766,32 +5788,34 @@ Definition eupd (E : env) (i : nat) (v : word) : env :=
   Env (fun n => if Nat.eqb n i then v else ev E n) (eb E).
 
 Lemma eagree_refl : forall b E, eagree b E E.
-Proof. intros b E. split; [intros; reflexivity | reflexivity]. Qed.
+Proof using . ltac2:(PinC.pin_clear [@E; @segs]). intros b E. split; [intros; reflexivity | reflexivity]. Qed.
 
 Lemma eagree_sym : forall b E E', eagree b E E' -> eagree b E' E.
-Proof. intros b E E' [H1 H2]. split; [intros n Hn; symmetry; apply H1; exact Hn | symmetry; exact H2]. Qed.
+Proof using . ltac2:(PinC.pin_clear [@E; @segs]). intros b E E' [H1 H2]. split; [intros n Hn; symmetry; apply H1; exact
+  Hn | symmetry; exact H2]. Qed.
 
 Lemma eagree_trans : forall b E1 E2 E3, eagree b E1 E2 -> eagree b E2 E3 -> eagree b E1 E3.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@segs]).
   intros b E1 E2 E3 [A1 B1] [A2 B2]. split; [|congruence].
   intros n Hn. rewrite (A1 n Hn). apply A2. exact Hn.
 Qed.
 
 Lemma eagree_le : forall b b' E E', eagree b' E E' -> (b <= b')%nat -> eagree b E E'.
-Proof. intros b b' E E' [A B] Hle. split; [|exact B]. intros n Hn. apply A. lia. Qed.
+Proof using . ltac2:(PinC.pin_clear [@E; @segs]). intros b b' E E' [A B] Hle. split; [|exact B]. intros n Hn. apply A.
+  lia. Qed.
 
 Lemma eagree_upd : forall E i v, eagree i E (eupd E i v).
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@E; @segs]).
   intros E i v. split; [|reflexivity]. intros n Hn. cbn [ev eupd].
   destruct (Nat.eqb n i) eqn:Hni; [apply Nat.eqb_eq in Hni; lia | reflexivity].
 Qed.
 
 Lemma eupd_at : forall E i v, ev (eupd E i v) i = v.
-Proof. intros E i v. cbn [ev eupd]. rewrite Nat.eqb_refl. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear [@E; @segs]). intros E i v. cbn [ev eupd]. rewrite Nat.eqb_refl. reflexivity. Qed.
 
 Lemma edenot_evars_lt : forall b E E' e,
   eagree b E E' -> evars_lt b e = true -> edenot E e = edenot E' e.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@E; @segs]).
   intros b E E' e [HA HB]. induction e; cbn [evars_lt edenot]; intros H.
   - reflexivity.
   - apply HA. apply Nat.ltb_lt. exact H.
@@ -5808,24 +5832,25 @@ Definition st_okX (E : env) (base rom : word -> option byte) (ss : sym_state) (m
   forall E', eagree (s_next ss) E E' -> st_okR segs E' base rom ss ms.
 
 Lemma st_okX_R : forall E base rom ss ms, st_okX E base rom ss ms -> st_okR segs E base rom ss ms.
-Proof. intros E base rom ss ms H. apply H. apply eagree_refl. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]). intros E base rom ss ms H. apply H. apply eagree_refl. Qed.
 
 Lemma st_okX_agree : forall E E' base rom ss ms,
   st_okX E base rom ss ms -> eagree (s_next ss) E E' -> st_okX E' base rom ss ms.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E E' base rom ss ms H Ha E'' Ha''. apply H. eapply eagree_trans; [exact Ha | exact Ha''].
 Qed.
 
 Lemma st_okX_clr : forall E base rom ss ms,
   (forall E', eagree (s_next ss) E E' -> st_ok segs E' base rom ss ms) -> st_okX E base rom (clr ss) ms.
-Proof. intros E base rom ss ms H E' Ha. apply st_ok_R. apply H. exact Ha. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]). intros E base rom ss ms H E' Ha. apply st_ok_R. apply H. exact Ha.
+  Qed.
 
 Lemma st_okR_parts : forall E base rom ss ms,
   st_okR segs E base rom ss ms ->
   regs_ok E (s_regs ss) (ms_regs ms) /\ ms_mem ms = mem_denot E base (s_log ss)
   /\ log_flat E (s_log ss) /\ know_ok segs E base (s_know ss)
   /\ ms = mkstR (ms_regs ms) (Z_to_bv 64 (s_pc ss)) (mem_denot E base (s_log ss)) rom (resv_denot E (s_resv ss)).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E base rom ss ms (regs & -> & HR & HL & HK). cbn [ms_regs ms_mem]. repeat split; assumption.
 Qed.
 
@@ -5837,7 +5862,7 @@ Lemma rdn_defined : forall mem n (a : word),
   (bv_unsigned a + Z.of_nat n <= 2 ^ 64)%Z ->
   (forall j, (j < n)%nat -> rd1 mem (Z_to_bv 64 (bv_unsigned a + Z.of_nat j)) <> None) ->
   exists bs, rdn segs mem a n = Some bs /\ length bs = n.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros mem n. induction n as [|n IH]; intros a Hnw Hall.
   - exists []. split; reflexivity.
   - cbn [rdn].
@@ -5856,7 +5881,7 @@ Qed.
 Lemma rdn_rd1 : forall mem n (a : word) bs j,
   rdn segs mem a n = Some bs -> (j < n)%nat ->
   rd1 mem (a + nat_to_word j) <> None.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros mem n a bs j H Hj.
   pose proof (rdn_nth segs mem n a bs j H Hj) as H1.
   unfold rd1. cbn [rdn] in H1.
@@ -5868,7 +5893,7 @@ Lemma zf_covers_sound : forall E M0 allkn rb rk n kb kk len,
   zf_covers allkn rb rk n kb kk len = true ->
   (estart E (SA kb kk) <= estart E (SA rb rk))%Z
   /\ (estart E (SA rb rk) + Z.of_nat n <= estart E (SA kb kk) + elenZ E len)%Z.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E M0 allkn rb rk n kb kk len Hall Hn8 H. unfold zf_covers in H.
   apply orb_prop in H as [H|H].
   - destruct len as [l0| | | | | | |]; try discriminate.
@@ -5884,7 +5909,7 @@ Lemma kentry_overlay_sound : forall E M0 allkn base rb rk n K,
   kentry_overlay allkn rb rk n K = true ->
   flat E (SA rb rk) (Z.of_nat n)
   /\ forall j, (j < n)%nat -> base (Z_to_bv 64 (estart E (SA rb rk) + Z.of_nat j)) <> None.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E M0 allkn base rb rk n K Hall HK Hn1 Hn8 H.
   assert (GEN : forall kb kk len (P : option byte -> Prop),
     (forall x, P x -> x <> None) ->
@@ -5912,7 +5937,7 @@ Lemma kentry_readable_sound : forall E M0 allkn base rb rk n K,
   kentry_readable allkn rb rk n K = true ->
   flat E (SA rb rk) (Z.of_nat n)
   /\ forall j, (j < n)%nat -> rd1 base (Z_to_bv 64 (estart E (SA rb rk) + Z.of_nat j)) <> None.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E M0 allkn base rb rk n K Hall HK Hn1 Hn8 H.
   assert (OV : kentry_overlay allkn rb rk n K = true ->
     flat E (SA rb rk) (Z.of_nat n) /\ forall j, (j < n)%nat -> rd1 base (Z_to_bv 64 (estart E (SA rb rk) + Z.of_nat j)) <> None).
@@ -5937,7 +5962,7 @@ Lemma know_byte_cov_sound : forall img E base kn rb rk,
   flat E (SA rb rk) 1
   /\ (if img then rd1 base (Z_to_bv 64 (estart E (SA rb rk))) <> None
       else base (Z_to_bv 64 (estart E (SA rb rk))) <> None).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros img E base kn rb rk Hkn. induction kn as [|K rest IH]; intros H; [discriminate|].
   apply Forall_cons_iff in Hkn as [HK Hrest].
   cbn [know_byte_cov] in H. apply orb_prop in H as [H|H]; [|exact (IH Hrest H)]. clear IH.
@@ -5990,7 +6015,7 @@ Lemma know_bytes_cov_sound : forall img E base kn rb n rk,
   /\ forall j, (j < n)%nat ->
        if img then rd1 base (Z_to_bv 64 (estart E (SA rb rk) + Z.of_nat j)) <> None
        else base (Z_to_bv 64 (estart E (SA rb rk) + Z.of_nat j)) <> None.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros img E base kn rb n. induction n as [|n IH]; intros rk Hkn H Hn1; [lia|].
   cbn [know_bytes_cov] in H. apply andb_prop in H as [H1 H2].
   destruct (know_byte_cov_sound img E base kn rb rk Hkn H1) as [F1 B1].
@@ -6009,7 +6034,7 @@ Lemma kn_readable_sound : forall E M0 allkn base kn rb rk n,
   know_ok segs E M0 allkn -> know_ok segs E base kn -> (1 <= n)%nat -> (n <= 8)%nat ->
   kn_readable segs allkn kn rb rk n = true ->
   flat E (SA rb rk) (Z.of_nat n) /\ exists bs, rdn segs base (adenot E (SA rb rk)) n = Some bs /\ length bs = n.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E M0 allkn base kn rb rk n Hall Hkn Hn1 Hn8 H. unfold kn_readable in H.
   assert (PT : flat E (SA rb rk) (Z.of_nat n)
                /\ forall j, (j < n)%nat -> rd1 base (Z_to_bv 64 (estart E (SA rb rk) + Z.of_nat j)) <> None).
@@ -6025,7 +6050,7 @@ Lemma kn_overlay_sound : forall E M0 allkn base kn rb rk n,
   know_ok segs E M0 allkn -> know_ok segs E base kn -> (1 <= n)%nat -> (n <= 8)%nat ->
   kn_overlay segs allkn kn rb rk n = true ->
   flat E (SA rb rk) (Z.of_nat n) /\ RiscvSemantics.store_ok segs base (adenot E (SA rb rk)) n = true.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E M0 allkn base kn rb rk n Hall Hkn Hn1 Hn8 H. unfold kn_overlay in H.
   assert (PT : flat E (SA rb rk) (Z.of_nat n)
                /\ forall j, (j < n)%nat -> base (Z_to_bv 64 (estart E (SA rb rk) + Z.of_nat j)) <> None).
@@ -6045,7 +6070,7 @@ Qed.
 
 Lemma find_readbase_In : forall i scs a n sx,
   find_readbase i scs = Some (a, n, sx) -> In (SCReadBase a n sx (EVar i)) scs.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@segs]).
   intros i scs a n sx. induction scs as [|sc rest IH]; cbn [find_readbase]; intros H; [discriminate|].
   destruct sc as [| | | | |ra rn rsx rv|]; try (right; exact (IH H)).
   destruct rv as [|j| | | | | |]; try (right; exact (IH H)).
@@ -6056,7 +6081,7 @@ Qed.
 Lemma x_filter_nil : forall ss ss' scs sc,
   x_filter segs ss ss' scs = [] -> In sc scs ->
   x_dischargeable segs ss ss' (find_readbase (s_next ss) scs) sc = true.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ss ss' scs sc H Hin. unfold x_filter in H.
   destruct scs as [|sc0 rest] eqn:Hscs; [destruct Hin|]. rewrite <- Hscs in H, Hin |- *. clear Hscs.
   assert (Hf : forall l f (x : sidecond), List.filter f l = [] -> In x l -> f x = false).
@@ -6073,7 +6098,7 @@ Lemma x_discharge_sound : forall E0 E base ss ss' rb sc,
       exists bs, rdn segs base (adenot E0 a) n = Some bs
                  /\ ev E (s_next ss) = Z_to_bv 64 (extz sx n (bytes_le_to_Z bs))) ->
   sc_denot segs base E sc.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E0 E base ss ss' rb sc Hkn Hag Hd Hrb.
   pose proof (facts_of_ok segs E base _ Hkn) as Hfk.
   unfold x_dischargeable in Hd.
@@ -6109,7 +6134,7 @@ Lemma cap_rd_sound : forall K i E1 base rom ss' ms',
   exists E', eagree (s_next ss') E1 E'
     /\ (s_next ss' <= s_next (cap_rd K i ss'))%nat
     /\ st_okX E' base rom (cap_rd K i ss') ms'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros K i E1 base rom ss' ms' ALL.
   assert (SAME : exists E', eagree (s_next ss') E1 E' /\ (s_next ss' <= s_next ss')%nat /\ st_okX E' base rom ss' ms').
   { exists E1. split; [apply eagree_refl|]. split; [lia|]. intros E'' Ha. exact (ALL E'' Ha). }
@@ -6143,7 +6168,7 @@ Lemma sym_stepX_sound : forall K E base rom ss ms i ssx scr' w,
     /\ (s_next ss <= s_next ssx)%nat
     /\ RiscvSemantics.step segs ms = MachineOk ms'
     /\ st_okX E' base rom ssx ms'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros K E base rom ss ms i ssx scr' w Hf He Hd H HX. unfold sym_stepX in H.
   destruct (sym_step segs i ss scr_nil) as [ss' scs scr2|] eqn:Hst; [|discriminate].
   destruct (Nat.leb (s_next ss) (s_next ss')) eqn:Hle; [|discriminate]. apply Nat.leb_le in Hle.
@@ -6200,7 +6225,7 @@ Lemma sym_execTX_go_sound : forall t K fuel first stops ss ck base rom,
    s_resv r = None /\ (s_next ss <= s_next r)%nat /\
    (forall E ms, st_okX E base rom ss ms ->
       exists E' mr, eagree (s_next ss) E E' /\ msteps segs ms mr /\ st_okX E' base rom r mr)).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros t K fuel. induction fuel as [|f IH]; intros first stops ss ck base rom Ht.
   - cbn [sym_execTX_go]. destruct (s_clean ss) eqn:Hc; [right|left; reflexivity].
     split; [apply s_clean_None; exact Hc|]. split; [lia|].
@@ -6268,7 +6293,7 @@ Theorem sym_execTX_sound : forall t K fuel first stops ss E base rom ms,
     /\ (s_next ss <= s_next ss')%nat
     /\ msteps segs ms ms'
     /\ (forall E'', eagree (s_next ss') E' E'' -> st_ok segs E'' base rom ss' ms').
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros t K fuel first stops ss E base rom ms Ht Hst. unfold sym_execTX.
   assert (HX : st_okX E base rom (clr ss) ms) by (apply st_okX_clr; exact Hst).
   destruct (sym_execTX_go_sound t K fuel first stops (clr ss) (clr ss) base rom Ht) as [Hck|(Hr & Hle & Hrun)].
@@ -6290,7 +6315,7 @@ Theorem sym_execTX_ex : forall t K fuel first stops ss E base rom ms,
     /\ know_ok segs E' base (s_know ss')
     /\ msteps segs ms (mkst R (Z_to_bv 64 (s_pc ss')) (mem_denot E' base (s_log ss')) rom)
     /\ (forall E'', eagree (s_next ss') E' E'' -> st_ok segs E'' base rom ss' (mkst R (Z_to_bv 64 (s_pc ss')) (mem_denot E' base (s_log ss')) rom)).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros t K fuel first stops ss E base rom ms Ht Hst.
   destruct (sym_execTX_sound t K fuel first stops ss E base rom ms Ht Hst) as (E' & ms' & Ha & Hle & Hms & HALL).
   destruct (HALL E' (eagree_refl _ _)) as (R & Heq & Hregs & Hlf & Hkn).
@@ -6300,7 +6325,7 @@ Qed.
 
 Theorem sym_execTX_resv : forall t K fuel first stops ss,
   itab_sound segs t -> s_resv (sym_execTX segs t K fuel first stops ss) = None.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros t K fuel first stops ss Ht. unfold sym_execTX.
   destruct (sym_execTX_go_sound t K fuel first stops (clr ss) (clr ss) (fun _ => None) (fun _ => None) Ht) as [Hck|(Hr & _)].
   - rewrite Hck. reflexivity.
@@ -6314,7 +6339,7 @@ Lemma sym_execSX_go_sound : forall K fuel first stops ss ck base rom,
    s_resv r = None /\ (s_next ss <= s_next r)%nat /\
    (forall E ms, st_okX E base rom ss ms ->
       exists E' mr, eagree (s_next ss) E E' /\ msteps segs ms mr /\ st_okX E' base rom r mr)).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros K fuel. induction fuel as [|f IH]; intros first stops ss ck base rom.
   - cbn [sym_execSX_go]. destruct (s_clean ss) eqn:Hc; [right|left; reflexivity].
     split; [apply s_clean_None; exact Hc|]. split; [lia|].
@@ -6371,7 +6396,7 @@ Theorem sym_execSX_sound : forall K fuel first stops ss E base rom ms,
     /\ (s_next ss <= s_next ss')%nat
     /\ msteps segs ms ms'
     /\ (forall E'', eagree (s_next ss') E' E'' -> st_ok segs E'' base rom ss' ms').
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros K fuel first stops ss E base rom ms Hst. unfold sym_execSX.
   assert (HX : st_okX E base rom (clr ss) ms) by (apply st_okX_clr; exact Hst).
   destruct (sym_execSX_go_sound K fuel first stops (clr ss) (clr ss) base rom) as [Hck|(Hr & Hle & Hrun)].
@@ -6384,7 +6409,7 @@ Qed.
 
 Theorem sym_execSX_resv : forall K fuel first stops ss,
   s_resv (sym_execSX segs K fuel first stops ss) = None.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros K fuel first stops ss. unfold sym_execSX.
   destruct (sym_execSX_go_sound K fuel first stops (clr ss) (clr ss) (fun _ => None) (fun _ => None)) as [Hck|(Hr & _)].
   - rewrite Hck. reflexivity.
@@ -6426,7 +6451,7 @@ Lemma kentry_ok_frame : forall E M (wa : saddr) w (V : word) K (ka : saddr) (kl 
   end ->
   ((estart E wa + Z.of_nat w <= estart E ka)%Z \/ (estart E ka + elenZ E kl <= estart E wa)%Z) ->
   kentry_ok segs E (wbytes M (adenot E wa) (word_to_le_bytes w V)) K.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E M wa w V K ka kl Hfw HK Hshape Hdis.
   pose proof (flat_u E _ _ Hfw) as Huw. destruct Hfw as (Hw1 & Hw2 & Hw3 & Hw4).
   destruct K as [[kb kk] w' v|[kb kk] n|[kb kk] n bk|lo hi|ae am|re rlo rhi|wa0 wn0|da1 dn1 da2 dn2|[kb kk] n fc|[kb kk] n]; cbn [kentry_ok] in *;
@@ -6461,7 +6486,7 @@ Qed.
 
 Lemma Forall_app_intro : forall {A} (P : A -> Prop) l1 l2,
   Forall P l1 -> Forall P l2 -> Forall P (l1 ++ l2).
-Proof. intros. apply Forall_app. auto. Qed.
+Proof using . ltac2:(PinC.pin_clear [@segs]). intros. apply Forall_app. auto. Qed.
 
 
 Lemma kzero_piece : forall E M (wb : expr) (wk : Z) w (V : word) (kk l0 i0 len : Z),
@@ -6471,7 +6496,7 @@ Lemma kzero_piece : forall E M (wb : expr) (wk : Z) w (V : word) (kk l0 i0 len :
   ((kk + i0 + len <= wk)%Z \/ (wk + Z.of_nat w <= kk + i0)%Z) ->
   kentry_ok segs E (wbytes M (adenot E (SA wb wk)) (word_to_le_bytes w V))
             (KZero (SA wb (kk + i0)) (ELit len)).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E M wb wk w V kk l0 i0 len Hfw [Hfk Hz] Hi0 Hlen Hil Hdis.
   pose proof (flat_u E _ _ Hfw) as Huw. destruct Hfw as (Hw1 & Hw2 & Hw3 & Hw4).
   rewrite elenZ_lit in Hfk, Hz. cbn [kentry_ok]. rewrite elenZ_lit.
@@ -6495,7 +6520,7 @@ Lemma kimg_piece : forall E M (wa : saddr) w (V : word) (lo hi lo' hi' : Z),
   (lo <= lo')%Z -> (hi' <= hi)%Z ->
   ((hi' <= estart E wa)%Z \/ (estart E wa + Z.of_nat w <= lo')%Z) ->
   kentry_ok segs E (wbytes M (adenot E wa) (word_to_le_bytes w V)) (KImg lo' hi').
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E M wa w V lo hi lo' hi' Hfw (Hlo & Hhi & Hnone) H1 H2 Hdis.
   pose proof (flat_u E _ _ Hfw) as Huw. destruct Hfw as (Hw1 & Hw2 & Hw3 & Hw4).
   cbn [kentry_ok]. split; [lia|]. split; [lia|].
@@ -6506,7 +6531,7 @@ Proof.
 Qed.
 
 Lemma Forall_one : forall {A} (P : A -> Prop) x, P x -> Forall P [x].
-Proof. intros. constructor; [assumption | constructor]. Qed.
+Proof using . ltac2:(PinC.pin_clear [@segs]). intros. constructor; [assumption | constructor]. Qed.
 
 Definition zf_kind (mk : saddr -> expr -> kentry) (byteof : option byte -> Prop) : Prop :=
   forall E M a n,
@@ -6515,13 +6540,13 @@ Definition zf_kind (mk : saddr -> expr -> kentry) (byteof : option byte -> Prop)
          /\ forall i, (0 <= i < elenZ E n)%Z -> byteof (M (Z_to_bv 64 (estart E a + i)))).
 
 Lemma zf_kind_zero : zf_kind KZero (fun x => x = Some (Z_to_bv 8 0)).
-Proof. intros E M a n. cbn [kentry_ok]. tauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]). intros E M a n. cbn [kentry_ok]. tauto. Qed.
 
 Lemma zf_kind_fill : forall c, zf_kind (fun a n => KFill a n c) (fun x => x = Some (Z_to_bv 8 c)).
-Proof. intros c E M a n. cbn [kentry_ok]. tauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]). intros c E M a n. cbn [kentry_ok]. tauto. Qed.
 
 Lemma zf_kind_unk : zf_kind KUnk (fun x => x <> None).
-Proof. intros E M a n. cbn [kentry_ok]. tauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]). intros E M a n. cbn [kentry_ok]. tauto. Qed.
 
 Lemma kcut_sound : forall mk byteof E M0 M M' allkn wb wk wn kb kk len,
   zf_kind mk byteof ->
@@ -6531,7 +6556,7 @@ Lemma kcut_sound : forall mk byteof E M0 M M' allkn wb wk wn kb kk len,
      (bv_unsigned x < estart E (SA wb wk) \/ estart E (SA wb wk) + elenZ E wn <= bv_unsigned x)%Z ->
      M' x = M x) ->
   Forall (kentry_ok segs E M') (kcut mk allkn wb wk wn kb kk len).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros mk byteof E M0 M M' allkn wb wk wn kb kk len Hkind Hall HK Hout.
   apply (proj1 (Hkind E M _ _)) in HK. destruct HK as [Hfl Hz].
   unfold kcut.
@@ -6618,7 +6643,7 @@ Lemma kzero_cut_sound : forall E M0 M M' allkn wb wk wn kb kk len,
      (bv_unsigned x < estart E (SA wb wk) \/ estart E (SA wb wk) + elenZ E wn <= bv_unsigned x)%Z ->
      M' x = M x) ->
   Forall (kentry_ok segs E M') (kzero_cut allkn wb wk wn kb kk len).
-Proof. intros. eapply (kcut_sound KZero); eauto using zf_kind_zero. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros. eapply (kcut_sound KZero); eauto using zf_kind_zero. Qed.
 
 Lemma kfill_cut_sound : forall c E M0 M M' allkn wb wk wn kb kk len,
   know_ok segs E M0 allkn ->
@@ -6627,7 +6652,8 @@ Lemma kfill_cut_sound : forall c E M0 M M' allkn wb wk wn kb kk len,
      (bv_unsigned x < estart E (SA wb wk) \/ estart E (SA wb wk) + elenZ E wn <= bv_unsigned x)%Z ->
      M' x = M x) ->
   Forall (kentry_ok segs E M') (kfill_cut c allkn wb wk wn kb kk len).
-Proof. intros. eapply (kcut_sound (fun a n => KFill a n c)); eauto using zf_kind_fill. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros. eapply (kcut_sound (fun a n => KFill a n c)); eauto using
+  zf_kind_fill. Qed.
 
 Lemma kunk_cut_sound : forall E M0 M M' allkn wb wk wn kb kk len,
   know_ok segs E M0 allkn ->
@@ -6636,7 +6662,7 @@ Lemma kunk_cut_sound : forall E M0 M M' allkn wb wk wn kb kk len,
      (bv_unsigned x < estart E (SA wb wk) \/ estart E (SA wb wk) + elenZ E wn <= bv_unsigned x)%Z ->
      M' x = M x) ->
   Forall (kentry_ok segs E M') (kunk_cut allkn wb wk wn kb kk len).
-Proof. intros. eapply (kcut_sound KUnk); eauto using zf_kind_unk. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros. eapply (kcut_sound KUnk); eauto using zf_kind_unk. Qed.
 
 Lemma kcut_store : forall mk byteof E M0 M allkn (wa : saddr) w (V : word) kb kk len,
   zf_kind mk byteof ->
@@ -6644,7 +6670,7 @@ Lemma kcut_store : forall mk byteof E M0 M allkn (wa : saddr) w (V : word) kb kk
   kentry_ok segs E M (mk (SA kb kk) len) ->
   Forall (kentry_ok segs E (wbytes M (adenot E wa) (word_to_le_bytes w V)))
          (kcut mk allkn (a_base wa) (a_off wa) (elen w) kb kk len).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros mk byteof E M0 M allkn [wb wk] w V kb kk len Hkind Hall Hw8 Hfw HK. cbn [a_base a_off].
   pose proof (flat_u E _ _ Hfw) as Huw. destruct Hfw as (Hw1 & Hw2 & Hw3 & Hw4).
   eapply kcut_sound; [exact Hkind | exact Hall | exact HK |].
@@ -6657,7 +6683,7 @@ Lemma kzero_cut_store : forall E M0 M allkn (wa : saddr) w (V : word) kb kk len,
   kentry_ok segs E M (KZero (SA kb kk) len) ->
   Forall (kentry_ok segs E (wbytes M (adenot E wa) (word_to_le_bytes w V)))
          (kzero_cut allkn (a_base wa) (a_off wa) (elen w) kb kk len).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E M0 M allkn [wb wk] w V kb kk len Hall Hw8 Hfw HK. cbn [a_base a_off].
   pose proof (flat_u E _ _ Hfw) as Huw. destruct Hfw as (Hw1 & Hw2 & Hw3 & Hw4).
   eapply kzero_cut_sound; [exact Hall | exact HK |].
@@ -6667,7 +6693,7 @@ Qed.
 
 Lemma in_sides_eq : forall allkn kn b1 k1 n1 b2 k2 n2,
   in_sides allkn (disj_sides allkn kn b1 k1 n1) b2 k2 n2 = kdisj_apart allkn kn b1 k1 n1 b2 k2 n2.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@segs]).
   intros allkn kn b1 k1 n1 b2 k2 n2. induction kn as [|K rest IH]; [reflexivity|].
   destruct K as [| | | | | | |c1 m1 c2 m2| |]; cbn [disj_sides kdisj_apart]; try exact IH.
   destruct (sub_itv allkn b1 k1 n1 c1 m1), (sub_itv allkn b1 k1 n1 c2 m2); cbn [in_sides];
@@ -6675,28 +6701,18 @@ Proof.
     rewrite ?E1, ?E2, ?IH; reflexivity.
 Qed.
 
-Lemma in_sides_x_eq : forall allkn kn b1 k1 n1 b2 k2 n2,
-  in_sides_x allkn (disj_sides_x allkn kn b1 k1 n1) b2 k2 n2 = kdisj_apart_x allkn kn b1 k1 n1 b2 k2 n2.
-Proof.
-  intros allkn kn b1 k1 n1 b2 k2 n2. induction kn as [|K rest IH]; [reflexivity|].
-  destruct K as [| | | | | | |c1 m1 c2 m2| |]; cbn [disj_sides_x kdisj_apart_x]; try exact IH.
-  destruct (sub_itv_x allkn b1 k1 n1 c1 m1), (sub_itv_x allkn b1 k1 n1 c2 m2); cbn [in_sides_x];
-    destruct (sub_itv_x allkn b2 k2 n2 c2 m2) eqn:E2, (sub_itv_x allkn b2 k2 n2 c1 m1) eqn:E1;
-    rewrite ?E1, ?E2, ?IH; reflexivity.
-Qed.
-
 Lemma ranges_apart_p_eq : forall kn b1 k1 n1 b2 k2 n2,
   ranges_apart_p kn (mk_sprep kn b1 k1 n1) b1 k1 n1 b2 k2 n2 = ranges_apart_x kn b1 k1 n1 b2 k2 n2.
-Proof.
-  intros kn b1 k1 n1 b2 k2 n2. unfold ranges_apart_p, ranges_apart_x, mk_sprep. cbn [sp_rng sp_h1 sp_D sp_Dx].
-  destruct n1; try (rewrite in_sides_x_eq; reflexivity).
-  destruct n2; try (rewrite in_sides_x_eq; reflexivity).
+Proof using . ltac2:(PinC.pin_clear [@segs]).
+  intros kn b1 k1 n1 b2 k2 n2. unfold ranges_apart_p, ranges_apart_x, mk_sprep. cbn [sp_rng sp_h1 sp_D].
+  destruct n1; try reflexivity.
+  destruct n2; try reflexivity.
   unfold ranges_apart. rewrite in_sides_eq. reflexivity.
 Qed.
 
 Lemma prune1p_eq : forall allkn wa w wv K hints,
   prune1p allkn (mk_sprep allkn (a_base wa) (a_off wa) (elen w)) wa w wv K hints = prune1 allkn wa w wv K hints.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@segs]).
   intros allkn wa w wv K hints. unfold prune1p, prune1, prune_zf.
   destruct K as [[kb kk] w' v|[kb kk] len|[kb kk] len bk|lo hi|e' m'|e' lo' hi'|[eb ek] en|c1 m1 c2 m2|[kb kk] len fc|[kb kk] len];
     rewrite ?ranges_apart_p_eq; reflexivity.
@@ -6704,7 +6720,7 @@ Qed.
 
 Lemma prunep_eq : forall allkn wa w wv kn hints,
   prunep allkn (mk_sprep allkn (a_base wa) (a_off wa) (elen w)) wa w wv kn hints = prune allkn wa w wv kn hints.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@segs]).
   intros allkn wa w wv kn. induction kn as [|K rest IH]; intros hints; [reflexivity|].
   cbn [prunep prune]. rewrite prune1p_eq. destruct (prune1 allkn wa w wv K hints) as [[kept scs1] hs1].
   rewrite IH. reflexivity.
@@ -6712,12 +6728,12 @@ Qed.
 
 Lemma ranges_apart_pc_eq : forall kn sp b1 k1 n1 b2 k2 n2,
   ranges_apart_pc kn sp b1 k1 n1 (base_range kn b2) b2 k2 n2 = ranges_apart_p kn sp b1 k1 n1 b2 k2 n2.
-Proof. intros. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear [@segs]). intros. reflexivity. Qed.
 
 Lemma prune1pc_eq : forall allkn sp wa w wv K hints br2,
   match kbase K with Some kb => br2 = base_range allkn kb | None => True end ->
   prune1pc allkn sp wa w wv K hints br2 = prune1p allkn sp wa w wv K hints.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@segs]).
   intros allkn sp wa w wv K hints br2 Hb.
   destruct K as [[kb kk] w' v|[kb kk] len|[kb kk] len bk|lo hi|e' m'|e' lo' hi'|[eb ek] en|c1 m1 c2 m2|[kb kk] len fc|[kb kk] len];
     cbn [kbase] in Hb; try reflexivity; subst br2; unfold prune1pc, prune1p, prune_zf, kzero_cut, kfill_cut, kunk_cut;
@@ -6728,7 +6744,7 @@ Definition br_cache_ok (allkn : list kentry) (c : list (expr * option (Z * Z))) 
   Forall (fun p => snd p = base_range allkn (fst p)) c.
 
 Lemma br_lookup_ok : forall allkn c b r, br_cache_ok allkn c -> br_lookup c b = Some r -> r = base_range allkn b.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@E; @segs]).
   intros allkn c b r Hc. induction c as [|[b' r'] rest IH]; cbn; [discriminate|].
   apply Forall_cons_iff in Hc as [H1 Hc]. cbn in H1.
   destruct (expr_eqb b b') eqn:E.
@@ -6739,7 +6755,7 @@ Qed.
 Lemma prunepc_eq : forall allkn sp wa w wv kn hints cache,
   br_cache_ok allkn cache ->
   prunepc allkn sp wa w wv kn hints cache = prunep allkn sp wa w wv kn hints.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@segs]).
   intros allkn sp wa w wv kn. induction kn as [|K rest IH]; intros hints cache Hc; [reflexivity|].
   cbn [prunepc prunep].
   destruct (kbase K) as [kb|] eqn:HK.
@@ -6761,7 +6777,7 @@ Lemma zf_piece : forall mk byteof E M (wb : expr) (wk : Z) w (V : word) (kk l0 i
   ((kk + i0 + len <= wk)%Z \/ (wk + Z.of_nat w <= kk + i0)%Z) ->
   kentry_ok segs E (wbytes M (adenot E (SA wb wk)) (word_to_le_bytes w V))
             (mk (SA wb (kk + i0)) (ELit len)).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros mk byteof E M wb wk w V kk l0 i0 len Hkind Hfw HK Hi0 Hlen Hil Hdis.
   apply (proj1 (Hkind E M _ _)) in HK. destruct HK as [Hfk Hz].
   apply (proj2 (Hkind E _ _ _)).
@@ -6786,7 +6802,7 @@ Lemma ktrim_sound : forall mk byteof E M (wb : expr) (wk : Z) w (V : word) kk l0
   flat E (SA wb wk) (Z.of_nat w) ->
   kentry_ok segs E M (mk (SA wb kk) (ELit l0)) ->
   Forall (kentry_ok segs E (wbytes M (adenot E (SA wb wk)) (word_to_le_bytes w V))) (ktrim mk wb kk l0 wk w).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros mk byteof E M wb wk w V kk l0 Hkind Hfw HK. unfold ktrim.
   pose proof HK as HK'. apply (proj1 (Hkind E M _ _)) in HK'. destruct HK' as [Hfk _]. rewrite elenZ_lit in Hfk.
   destruct Hfk as (Hk1 & Hk2 & Hk3 & Hk4). unfold estart in Hk1, Hk2, Hk4; cbn [a_base a_off] in Hk1, Hk2, Hk4.
@@ -6806,7 +6822,7 @@ Lemma zf_frame : forall mk byteof E M (wa : saddr) w (V : word) kb kk len,
   kentry_ok segs E M (mk (SA kb kk) len) ->
   ((estart E wa + Z.of_nat w <= estart E (SA kb kk)) \/ (estart E (SA kb kk) + elenZ E len <= estart E wa))%Z ->
   kentry_ok segs E (wbytes M (adenot E wa) (word_to_le_bytes w V)) (mk (SA kb kk) len).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros mk byteof E M wa w V kb kk len Hkind Hfw HK Hdis.
   apply (proj1 (Hkind E M _ _)) in HK. destruct HK as [Hfk Hz]. apply (proj2 (Hkind E _ _ _)).
   pose proof (flat_u E _ _ Hfw) as Huw. destruct Hfw as (Hw1 & Hw2 & Hw3 & Hw4).
@@ -6827,7 +6843,7 @@ Lemma prune_zf_sound : forall mk byteof E (anybase : word -> option byte) M0 all
    Forall (kentry_ok segs E (wbytes M (adenot E (SA wb wk)) (word_to_le_bytes w V))) kept) ->
   scs_denot segs anybase E scs ->
   Forall (kentry_ok segs E (wbytes M (adenot E (SA wb wk)) (word_to_le_bytes w V))) kept.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros mk byteof E anyb M0 allkn M wb wk w V kb kk len apart hints diffbase kept scs hs'
          Hkind Hp Hall Hw8 Hfw HK Hapart Hdb Hscs.
   unfold prune_zf in Hp.
@@ -6851,7 +6867,7 @@ Qed.
 
 Lemma word_slice_bytes : forall w' d n (V : word), (d + n <= w')%nat -> (w' <= 8)%nat ->
   word_to_le_bytes n (ext_val false d n V) = firstn n (skipn d (word_to_le_bytes w' V)).
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@segs]).
   intros w' d n V Hdn Hw8.
   unfold word_to_le_bytes at 2. rewrite skipn_Z_to_le_bytes by lia. rewrite firstn_Z_to_le_bytes by lia.
   unfold word_to_le_bytes, ext_val, ext_Z.
@@ -6866,7 +6882,7 @@ Lemma kword_cut_sound : forall E M (wb : expr) (wk : Z) w (V : word) kk w' v,
   kentry_ok segs E M (KWord (SA wb kk) w' v) ->
   (Z.leb (kk + Z.of_nat w') wk || Z.leb (wk + Z.of_nat w) kk)%bool = false ->
   Forall (kentry_ok segs E (wbytes M (adenot E (SA wb wk)) (word_to_le_bytes w V))) (kword_cut wb kk w' v wk w).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E M wb wk w V kk w' v Hfw HK Hov. unfold kword_cut.
   destruct v as [z| | | | | | |]; try constructor.
   apply orb_false_elim in Hov as [Hov1 Hov2]. apply Z.leb_gt in Hov1. apply Z.leb_gt in Hov2.
@@ -6907,7 +6923,7 @@ Lemma prune1_sound : forall E (anybase : word -> option byte) M0 allkn M wa w wv
   match K with KWord _ w' _ => (w' <= 8)%nat | _ => True end ->
   scs_denot segs anybase E scs ->
   Forall (kentry_ok segs E (wbytes M (adenot E wa) (word_to_le_bytes w V))) kept.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E anyb M0 allkn M wa w wv K hints kept scs hs' V Hp Hall Hw8 Hfw HK Hkw Hscs.
   pose proof (flat_u E _ _ Hfw) as Huw.
   assert (Hfw' := Hfw). destruct Hfw' as (Hw1 & Hw2 & Hw3 & Hw4).
@@ -7077,7 +7093,7 @@ Fixpoint kn_words_le8 (kn : list kentry) : Prop :=
   end.
 
 Lemma know_ok_words_le8 : forall E M kn, know_ok segs E M kn -> kn_words_le8 kn.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E M kn H. induction kn as [|K r IH]; [exact I|].
   apply Forall_cons_iff in H as [HK Hr].
   destruct K as [a w' v| | | | | | | | |]; cbn [kn_words_le8]; auto.
@@ -7091,7 +7107,7 @@ Lemma prune_sound : forall E (anybase : word -> option byte) M0 allkn M wa w wv 
   know_ok segs E M kn ->
   scs_denot segs anybase E scs ->
   know_ok segs E (wbytes M (adenot E wa) (word_to_le_bytes w (edenot E wv))) kn'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E anyb M0 allkn M wa w wv kn. induction kn as [|K rest IH]; intros hints kn' scs hs' Hp Hall Hw8 Hfw Hkn Hscs.
   - cbn in Hp. injection Hp as <- <- <-. constructor.
   - cbn [prune] in Hp.
@@ -7110,7 +7126,7 @@ Lemma carry_sound : forall E (anybase : word -> option byte) base log kn hints k
   carry log kn hints = (kn', scs, hs') ->
   log_flat E log -> know_ok segs E base kn -> scs_denot segs anybase E scs ->
   know_ok segs E (mem_denot E base log) kn'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E anyb base log. induction log as [|[a w v] older IH]; intros kn hints kn' scs hs' Hc Hlf Hkn Hscs.
   - cbn in Hc. injection Hc as <- <- <-. exact Hkn.
   - cbn [carry] in Hc. cbn [log_flat] in Hlf. destruct Hlf as (Hw8 & Hfa & Hlf').
@@ -7132,7 +7148,7 @@ Qed.
 Lemma wbytes_nth : forall bs m (a : word) j,
   (bv_unsigned a + Z.of_nat (length bs) <= 2 ^ 64)%Z -> (j < length bs)%nat ->
   wbytes m a bs (Z_to_bv 64 (bv_unsigned a + Z.of_nat j)) = Some (nth j bs (Z_to_bv 8 0)).
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@segs]).
   induction bs as [|b rest IH]; intros m a j Hnw Hj; [cbn in Hj; lia|].
   cbn [length] in Hnw, Hj. cbn [wbytes].
   destruct j as [|j'].
@@ -7151,12 +7167,12 @@ Lemma know_ok_fill_intro_pt : forall E M (a : saddr) (n : expr) c,
   flat E a (elenZ E n) ->
   (forall i, (0 <= i < elenZ E n)%Z -> M (Z_to_bv 64 (estart E a + i)) = Some (Z_to_bv 8 c)) ->
   kentry_ok segs E M (KFill a n c).
-Proof. intros E M a n c Hfl Hc. cbn [kentry_ok]. auto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]). intros E M a n c Hfl Hc. cbn [kentry_ok]. auto. Qed.
 
 Lemma know_ok_fill_intro : forall E M (a : saddr) (n : nat) (ne : expr) c,
   flat E a (Z.of_nat n) -> elenZ E ne = Z.of_nat n ->
   kentry_ok segs E (wbytes M (adenot E a) (repeat (Z_to_bv 8 c) n)) (KFill a ne c).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E M a n ne c Hfl Hne. apply know_ok_fill_intro_pt; rewrite Hne; [exact Hfl|].
   intros i Hi. pose proof (flat_u E _ _ Hfl) as Hu.
   rewrite <- Hu. replace i with (Z.of_nat (Z.to_nat i)) by lia.
@@ -7181,7 +7197,7 @@ Lemma kentry_ok_frame_bytes : forall E M (wa : saddr) (bs : list byte) K (ka : s
   end ->
   ((estart E wa + Z.of_nat (length bs) <= estart E ka)%Z \/ (estart E ka + elenZ E kl <= estart E wa)%Z) ->
   kentry_ok segs E (wbytes M (adenot E wa) bs) K.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E M wa bs K ka kl Hfw HK Hshape Hdis.
   pose proof (flat_u E _ _ Hfw) as Huw. destruct Hfw as (Hw1 & Hw2 & Hw3 & Hw4).
   assert (OUT : forall x : word,
@@ -7218,12 +7234,12 @@ Lemma know_ok_unk_intro_pt : forall E M (a : saddr) (n : expr),
   flat E a (elenZ E n) ->
   (forall i, (0 <= i < elenZ E n)%Z -> M (Z_to_bv 64 (estart E a + i)) <> None) ->
   kentry_ok segs E M (KUnk a n).
-Proof. intros E M a n Hfl H. cbn [kentry_ok]. auto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]). intros E M a n Hfl H. cbn [kentry_ok]. auto. Qed.
 
 Lemma know_ok_unk_intro : forall E M (a : saddr) (bs : list byte) (ne : expr),
   flat E a (Z.of_nat (length bs)) -> elenZ E ne = Z.of_nat (length bs) ->
   kentry_ok segs E (wbytes M (adenot E a) bs) (KUnk a ne).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E M a bs ne Hfl Hne. apply know_ok_unk_intro_pt; rewrite Hne; [exact Hfl|].
   intros i Hi. pose proof (flat_u E _ _ Hfl) as Hu.
   rewrite <- Hu. replace i with (Z.of_nat (Z.to_nat i)) by lia.
@@ -7231,26 +7247,31 @@ Proof.
 Qed.
 
 Lemma kunk_of_zero : forall E M a n, kentry_ok segs E M (KZero a n) -> kentry_ok segs E M (KUnk a n).
-Proof. intros E M a n [Hfl Hz]. split; [exact Hfl|]. intros i Hi. rewrite (Hz i Hi). discriminate. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]). intros E M a n [Hfl Hz]. split; [exact Hfl|]. intros i Hi. rewrite
+  (Hz i Hi). discriminate. Qed.
 
 Lemma kunk_of_fill : forall E M a n c, kentry_ok segs E M (KFill a n c) -> kentry_ok segs E M (KUnk a n).
-Proof. intros E M a n c [Hfl Hz]. split; [exact Hfl|]. intros i Hi. rewrite (Hz i Hi). discriminate. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]). intros E M a n c [Hfl Hz]. split; [exact Hfl|]. intros i Hi.
+  rewrite (Hz i Hi). discriminate. Qed.
 
 Lemma kunk_of_blob : forall E M a n k, kentry_ok segs E M (KBlob a n k) -> kentry_ok segs E M (KUnk a n).
-Proof. intros E M a n k (Hfl & Hlen & Hz). split; [exact Hfl|]. intros i Hi. rewrite (Hz i Hi). discriminate. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]). intros E M a n k (Hfl & Hlen & Hz). split; [exact Hfl|]. intros i
+  Hi. rewrite (Hz i Hi). discriminate. Qed.
 
 Lemma kentry_ok_unk_grows : forall E M M' a n,
   mem_grows M M' -> kentry_ok segs E M (KUnk a n) -> kentry_ok segs E M' (KUnk a n).
-Proof. intros E M M' a n Hg [Hfl Hz]. split; [exact Hfl|]. intros i Hi. apply Hg. apply Hz. exact Hi. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]). intros E M M' a n Hg [Hfl Hz]. split; [exact Hfl|]. intros i Hi.
+  apply Hg. apply Hz. exact Hi. Qed.
 
 Lemma kentry_ok_unk_frame : forall E M (wa : word) (bs : list byte) a n,
   kentry_ok segs E M (KUnk a n) -> kentry_ok segs E (wbytes M wa bs) (KUnk a n).
-Proof. intros E M wa bs a n. apply kentry_ok_unk_grows. apply wbytes_grows. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]). intros E M wa bs a n. apply kentry_ok_unk_grows. apply
+  wbytes_grows. Qed.
 
 Lemma kunk_store_ok : forall E M (a : saddr) (n : expr) d m,
   kentry_ok segs E M (KUnk a n) -> (0 <= d)%Z -> (d + Z.of_nat m <= elenZ E n)%Z ->
   RiscvSemantics.store_ok segs M (Z_to_bv 64 (estart E a + d)) m = true.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @E]).
   intros E M a n d m [Hfl Hz] Hd Hm. destruct Hfl as (F1 & F2 & F3 & F4).
   destruct m as [|m']; [reflexivity|].
   apply store_ok_of_all; rewrite u_small by lia; [lia|].

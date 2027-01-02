@@ -1,9 +1,12 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: AllocPack and 5 other modules in place of removed files with the same code; Reusable.YO0d and 5 other modules in place of removed files that only loaded them. *)
 From Stdlib Require Import ZArith List Bool Lia.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0i YO0f YO0g YO0s YO0d YO0j.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import AllocPack AllocPackRoom SlotAgree
-  AllocPackGSF AllocPackFit.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YO0i YO0f YO0g YO0s YO0d YO0j.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import AllocPack AllocPackRoom SlotAgree AllocPackGSF
+  AllocPackFit.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import AgreeLim.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import PackFit PackOwn.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PackFit.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import PackOwn.
 Import ListNotations.
 Local Open Scope Z_scope.
 

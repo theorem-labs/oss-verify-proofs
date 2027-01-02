@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the allocator's AT_RANDOM auxv scan is proved for both launch auxv layouts, split on the CONFIG_RSEQ flag; taken in part from projects/simdjson/fuzz_parser/proofs/lib/Ubsan/RF_am_E.v, 30 lines within its lines 123-310. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -15,7 +16,7 @@ From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.Ubsan Require Import F_memcpy
 From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.Malloc Require Import F_malloc_free MallocTree MallocModel_B F_ntf_A F_ntf_B MallocKit_B MallocKit_B3 F_am_A F_am_K F_am_E.
 From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.Spec Require Import STree Malloc MallocCtrl.
 From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.Ubsan Require Import RMallocRep RMallocTree RMallocKit_B RMallocKit_B3 RF_ntf_A RF_am_A.
-From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.Ubsan Require Import RunDraw.
+From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib Require Import Plain.RunDraw.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.Lib Require Import LiaTier0U.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

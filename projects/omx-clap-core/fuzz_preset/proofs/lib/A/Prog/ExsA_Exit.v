@@ -1,5 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10: fuzz_preset, image A' (#102 pin asan 1be0f53d96cb), ex_string's two EXIT cuts (ExsA_Stmt.v):
      CUT_FAIL   A 0x8442c `li a0,-1`, `j 0x8445c`, the epilogue (A 0x8445c-0x84490), `ret` (A 0x84494)
      CUT_QUOTE  A 0x84434 the closing quote: o's shadow (A 0x84434-0x84440, report 0x844a4 via the slow block 0x84498),
@@ -14,7 +16,7 @@
    (B': 18 / 19 / 22); q's shadow address is not a register (B' s5) but the word A spilled at 8(sp), held by the region
    ES_QSH so that the `ld a0,8(sp); lbu a0,0(a0)` pair is read as q's shadow token.
    Numerals: atoms 32 .. 44 (DERIVED: the saved words); 0x3f8, 0x400 (DERIVED: cut offsets); region bounds 1, 8, 16
-   (LENGTH); 2 ^ 44, 2 ^ 46, 2 ^ 47 (LENGTH: address-space widths); 0x7fffff800000 (DERIVED: CEIL_MAX, YM05.v:12). *)
+   (LENGTH); 2 ^ 44, 2 ^ 46, 2 ^ 47 (LENGTH: address-space widths); 0x7fffff800000 (DERIVED: CEIL_MAX, YM05.v:15). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import

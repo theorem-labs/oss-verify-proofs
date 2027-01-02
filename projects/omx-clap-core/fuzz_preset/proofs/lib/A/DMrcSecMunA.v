@@ -7,9 +7,9 @@
    rule 24: proves function __asan::QuarantineCallback::Recycle (secondary arm), at omx-clap-core/fuzz_preset's asan
    image A' (relocated from the donor's proof at cgif_file_fuzzer's asan-ubsan image); reuse search at fuzz_preset
    (2026-10-31, by name and by word over the released corpus, both with and without the meaning ranking, and an exact
-   theorem-name grep over origin/ossv/recipes; a by-address search cannot see this unit, whose released builds carry no
+   theorem-name grep over a working branch; a by-address search cannot see this unit, whose released builds carry no
    symbol table): no released file is named for the function.  PRIOR ART: tfib_rchunk_sec (in the released file lib/A/AFg9.v, deleted in this series; of
-   origin/ossv/recipes) proves the secondary arm over the concrete amreal / rcc_pre form; this file restates the machine
+   a working branch) proves the secondary arm over the concrete amreal / rcc_pre form; this file restates the machine
    walk of that arm over the opaque cut relation ARXr of DMwalkIF head H4, and takes the map definitions of the released
    lib/A/AFg8.v, which this tree carries at the released blob.
    This file: the machine walk from 0x34810 to the munmap ecall (YFg9.WALK's composition over the twins), generic in the cut

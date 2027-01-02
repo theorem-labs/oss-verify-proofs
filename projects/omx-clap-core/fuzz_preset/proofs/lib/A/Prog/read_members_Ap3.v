@@ -1,6 +1,6 @@
 (* omx-clap-core/fuzz_preset, image A' (asan, harness fix #102): read_members at the A' instance with the strcmp row
    CLOSED, so it has no premise. read_members_holds_Ap_c (lib/A/Prog/read_members_Ap2.v) applied to
-   c-libc-stdio's A' strcmp row PSstrRo.ps_strcmp_xrom_A (lib/A/PSstrRo.v:67, blob 4de202368a14: astrcmp_realizes_xrom at
+   a Theorem Labs lane's A' strcmp row PSstrRo.ps_strcmp_xrom_A (lib/A/PSstrRo.v:67, blob 4de202368a14: astrcmp_realizes_xrom at
    AB1v.tfibsegs, ARcf, any rlo / rhi, pc CfImgA's cf_pc_strcmp), at B := AD2l.TfibB with TS := AD2l.TfibB_syms
    (lib/A/AD2l.v:73), rlo / rhi := PI_prog_A's relro bounds.
    THE TWO FACTS that carry the row to read_members_holds_Ap_c's premise ASC:

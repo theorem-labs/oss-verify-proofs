@@ -1,0 +1,427 @@
+(* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun DslLemmas.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require AddrPS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
+Import -(notations) DslBytes DslState DslRun.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface DeflateState InflateState.
+Import -(notations) ZIface DeflateState InflateState.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require DslZlib.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzStateS DslZlibS.
+Import -(notations) DslZlibS.
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From Stdlib Require Import Sorting.Permutation.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac Image ZBridge SysStep Walk ITree Nodes Decode Arr FP RunConst.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require InitMem.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Malloc Require Import MallocBlocks Malloc_iface ProgDeps.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require Import Prelim Monad Stdio PState KLink.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require Malloc.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common Require Import Startup_kit.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require Import DPSImg F_memcpy RMallocRep RMallocTree RMalloc_iface StdioFiles RDriver_iface RMallocE.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require RMalloc_ifaceP RDriver_ctx TrampSysStmtS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require Import F_printf_iface.    
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.ArmD Require Import A26D.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require Import SSpFrame. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp Require Import PSpPres.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp Require Import P_aflag P_u16_u64 PA_fr_lib PA_lib PA_minv PA_sites PA_model PA_mut PA_zsite.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp Require Import TakeModelS P_stage PA_stageS.    
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require Import ArmStmtS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require VmCells.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import KitFacts ByteFacts VmRep. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require Import ArmSpec ArmKitP SpinePure LibInvD. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import DslMonad DslPrimD. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require Import ZArmsD.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require P_take_S_proof.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require Import P_take_S cstr_raw_S.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites Require Import zalloc_siteAS dsl_zalloc_spec_r2 zinl_mallocO_r2 zinl_grantO_r2 LibRepGrant_r2.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require Import cstr_siteG_S.    
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require Import cstr_siteG_S_proof.    
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites Require Import cstr_siteO_S.    
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Import ITree.Exc.
+Open Scope Z_scope.
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
+ 
+#[local] Instance Op_S_TR_FRAME_cSO : ZifyClasses.CstOp S_TR_FRAME := { TCst := 1232 ; TCstInj := eq_refl }.
+Add Zify CstOp Op_S_TR_FRAME_cSO.
+#[local] Instance Op_S_V_OFF_cSO : ZifyClasses.CstOp S_V_OFF := { TCst := 480 ; TCstInj := eq_refl }.
+Add Zify CstOp Op_S_V_OFF_cSO.
+#[local] Instance Op_S_DS_FRAME_cSO : ZifyClasses.CstOp S_DS_FRAME := { TCst := 336 ; TCstInj := eq_refl }.
+Add Zify CstOp Op_S_DS_FRAME_cSO.
+#[local] Instance Op_S_DS_SAVES_OFF_cSO : ZifyClasses.CstOp S_DS_SAVES_OFF := { TCst := 232 ; TCstInj := eq_refl }.
+Add Zify CstOp Op_S_DS_SAVES_OFF_cSO.
+#[local] Instance Op_ARM_STACK_S_cSO : ZifyClasses.CstOp ARM_STACK_S := { TCst := 65536 ; TCstInj := eq_refl }.
+Add Zify CstOp Op_ARM_STACK_S_cSO.
+#[local] Instance Op_VSIZE_cSO : ZifyClasses.CstOp VSIZE := { TCst := 648 ; TCstInj := eq_refl }.
+Add Zify CstOp Op_VSIZE_cSO.
+
+#[local] Abbreviation DS := (dstate bptr DslZlibS.zt DslZlibS.zobj).
+#[local] Abbreviation mem := (word -> option byte).
+
+ 
+Local Ltac fr_side WA HP SI CE MU WM := try first [exact WA| exact HP| exact SI| exact CE| exact MU| exact WM].
+Local Ltac readdrG a' :=
+  lazymatch goal with
+  | |- rw_cells _ _ ?a _ => replace a with a' by first [ cbn [cells_size csize Nat.add]; clear; lia | cbn; clear; lia ]
+  end.
+Local Ltac readdrH H a' :=
+  lazymatch type of H with
+  | rw_cells _ _ ?a _ => replace a with a' in H by first [ cbn [cells_size csize Nat.add]; clear; lia | cbn; clear; lia ]
+  end.
+Local Ltac st4 := unfold RERRNO, RLIBC, RCTX, RSSP_GUARD, RGOT_SSP, PAEF_BLOCK, PAEF_EXT, PDSL_STATICS, PGOT_STDOUT, PSTDOUT_CONST; cbn; lia.
+
+Section CstrSiteSO.
+  Context {rc : runConstT}.
+  Variable librep : mem -> DS -> list Z -> list block -> list block -> Prop.
+  Variable hp : option DslZlibS.zobj -> Z -> Prop.
+  Hypothesis LR_FRAME : LR_FRAME_lawS librep.
+  Hypothesis LR_VM : LR_VM_lawS librep.
+  Hypothesis LR_ARENA : LR_ARENA_lawS librep.
+  Hypothesis MALLOC : rmalloc_stmt_e.
+  Hypothesis TW : towrite_stmt.
+
+  Theorem cstr_siteO_S_gen : cstr_siteO_S_stmt librep hp.
+  Proof using rc librep hp LR_FRAME LR_VM LR_ARENA MALLOC TW.
+    intros ZSITE F cap d st m c LA LBL sp frame FR fc x1 x3 x5 x6 x7 x8 x9 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31
+           CAPB AOK NLm LRm DI FRM FSZ SP16 SPS LOC RAE FRM0.
+    pose proof (ZSITE LR_FRAME LR_VM LR_ARENA MALLOC TW) as ZS. clear ZSITE.
+    pose proof NLm as (V & REL & WF & CH & SCR & HP & BRK & AEF & SO & PAY & CFG & IB1 & IB2 & IB3 & ERR & UP & UR
+                      & SYS & SBF & MEMI & STF & AUX & G23). pose proof LRm as LR.
+    pose proof AOK as (A16 & CE & ALO & AAB & AB47 & INB & PKC). pose proof ATOP_lo as AL. pose proof ATOP_hi as AH.
+    unfold CSTR_DEPTH_S, P_ZALLOC_STACK, RMALLOC_STACK in LOC.
+    pose proof (u8_pre_ofA hp F d st m c LA LBL AOK V REL WF CH HP IB1 IB2 IB3) as (WFC & PRE & PPOS & PTOP).
+    pose proof REL as (E1 & E2 & E3 & E4 & E5 & Erest).
+    pose proof PRE as (_ & _ & _ & _ & PL & PCFEc & FEPL & _ & _).
+    pose proof (wf_pc c WFC) as Rpc. unfold zu64 in Rpc.
+    assert (ZPL : zlength (d_prog d) = mv_prog_len c) by (rewrite <- PL, to_bytes_length; reflexivity).
+    assert (PLEN : mv_prog c + mv_prog_len c <= ATOP) by (rewrite E1, <- ZPL; exact PTOP).
+    assert (PCFE : d_pc d <= d_fe d) by (pose proof PCFEc as X; rewrite E3, E5 in X; exact X).
+    assert (CAPR : Z.of_N cap <= 65535) by lia.
+    unfold wz in *.
+    set (P := to_bytes (d_prog d)) in *.
+    set (capz := Z.of_N cap) in *.
+    assert (CAP0 : 0 <= capz) by (subst capz; lia).
+    assert (CAPV : 1 <= capz <= 4096) by (subst capz; lia).
+    destruct (stk_split _ _ _ sp _ STF ltac:(lia)) as [ST SThi].
+     
+    unfold DslPrimD.dsl_cstr.
+    eapply (implMD_run_bind (DslPrimD.dsl_take DslZlib.Lz cap) (takeD cap)); [intros st0; apply dsl_take_run|].
+    pose proof (take_sim hp (ac_pay F) (ac_cfg F) cap d c REL WF CAPR) as (SBY & SR & SW & SK).
+    fold capz in SBY, SR. fold P in SBY, SR. unfold take_src in SBY, SR. cbn [fst snd] in SBY, SR.
+    pose proof (takeD_prstep cap d) as PS.
+    pose proof (takeD_bytes cap d (vw_prog _ WF)) as FBI.
+    set (lit := fst (takeD cap d)) in *. set (dt := snd (takeD cap d)) in *.
+    assert (MF : mf 0 d dt) by (apply prstep_mf; [exact PS| exact PCFE]).
+    assert (DI' : dinv dt) by (eapply prstep_dinv; [exact PS| exact PCFE| exact DI]).
+    assert (EHS : d_h dt = d_h d /\ d_steps dt = d_steps d)
+      by (destruct PS as (pc0 & rng0 & E0 & _); rewrite E0; split; reflexivity).
+    pose proof G23 as G23t. destruct EHS as [EHh EHs]. rewrite <- EHh, <- EHs in G23t.
+    pose proof (take_w_range c P capz CAP0 PCFEc) as (TW0 & TW1 & TW2).
+    pose proof (u16_bounds (mv_frame_end c) P (mv_pc c) PCFEc) as [U16R PC1R].
+    change (snd (u16_fun (mv_frame_end c) P (mv_pc c))) with (u16_pc c P) in PC1R.
+    assert (LENn : zlength lit = take_w c P capz).
+    { pose proof (f_equal (@length _) SBY) as SL. rewrite to_bytes_length, length_firstn, length_skipn in SL.
+      unfold zlength. cbv delta [DslBytes.byte] in SL |- *. clear - SL TW0 TW1 FEPL PL PC1R Rpc. lia. }
+    pose proof SK as (KP & KC & KFE & KH & KT & KA & KB & KS & KN & KOB & KOW & KDG & KTE).
+    assert (LR0 : 0 <= Z.of_nat (length lit) <= capz)
+      by (unfold zlength in LENn; cbv delta [DslBytes.byte] in LENn |- *; clear - LENn TW0 TW2; lia).
+    cbv beta.
+     
+    apply implM_prefixC.
+    eapply (csS_enter x1 x3 (Z_to_bv 64 RATP) x5 x6 x7 x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 FR fc sp (ac_sp F + S_V_OFF) (ac_lo F)
+              ltac:(clear - LOC; lia)); [exact ST| exact MEMI|].
+    intros m1 j lw MU1 WM1 MI1 ST1 CF1. unfold cs_frameS in CF1.
+    change [CB 8 j; C8 lw; C8 x18; C8 x9; C8 x8; C8 x1] with ([CB 8 j] ++ ([C8 lw] ++ [C8 x18; C8 x9; C8 x8; C8 x1])) in CF1.
+    apply (proj1 (rw_cells_app psegsS m1 _ _ _)) in CF1. destruct CF1 as [CFa CF1].
+    apply (proj1 (rw_cells_app psegsS m1 _ _ _)) in CF1. destruct CF1 as [CFb CFc].
+    readdrH CFb (sp + -40). readdrH CFc (sp + -32).
+    assert (V1 : VAT psegsS m1 (ac_sp F + S_V_OFF) c).
+    { unfold VAT in V |- *. eapply rw_cells_transport; [exact V| exact MU1| exact WM1|].
+      rewrite VmCells.vcells_size. cbn [disjoint_from]. clear - SPS. split; [right; lia| exact I]. }
+    assert (PAY1 : bytes_at psegsS m1 (ac_pay F) P).
+    { eapply bytes_at_transport; [exact PAY| exact MU1|]. cbn [disjoint_from]. rewrite PL.
+      clear - PLEN E1 CE LOC. split; [left; lia| exact I]. }
+     
+    eapply evt_cut.
+    { eapply (P_take_S_proof.P_dsl_take_S (sp + -48) (ac_sp F + S_V_OFF) (sp + -40) c P capz (ac_lo F) lw m1 FR fc);
+        [ exact V1 | rewrite E1; unfold u8ro; exact PAY1 | exact MI1 | exact PRE | clear - CAP0 CAPR; lia
+        | exact CFb | clear - SP16; Z.div_mod_to_equations; lia | left; clear - SPS; lia | right; clear; lia
+        | right; clear - PLEN CE LOC; lia
+        | exact ST1 | clear - LOC; lia | clear - SP16; Z.div_mod_to_equations; lia | clear - SPS; lia | clear - PLEN CE; lia ]. }
+    cbv beta. intros ms' PO. unfold P_dsl_take_S_post in PO.
+    destruct PO as (y1 & y11 & y12 & y13 & y14 & m2 & -> & MU2 & WM2 & MI2 & V2 & PB2 & ST2 & OC2).
+    assert (SLICE2 : 0 < take_w c P capz ->
+              ac_pay F <= take_ptrS c P /\ take_ptrS c P + take_w c P capz <= ac_pay F + zlength (d_prog d)
+              /\ bytes_at psegsS m2 (take_ptrS c P) (to_bytes lit)).
+    { intros POS.
+      assert (TWE0 : mv_frame_end c <= u16_pc c P -> take_w c P capz = 0)
+        by (intros GE; unfold take_w; rewrite (proj2 (Z.ltb_ge _ _) GE); reflexivity).
+      destruct (Z_lt_ge_dec (u16_pc c P) (mv_frame_end c)) as [LT|GE];
+        [| rewrite (TWE0 ltac:(clear - GE; lia)) in POS; clear - POS; lia].
+      assert (TPE : take_ptrS c P = mv_prog c + u16_pc c P)
+        by (unfold take_ptrS; rewrite (proj2 (Z.ltb_lt _ _) LT); reflexivity).
+      rewrite TPE, E1.
+      split; [clear - PC1R Rpc; lia|]. split; [rewrite ZPL; clear - TW1 FEPL; lia|].
+      rewrite SBY.
+      unfold u8ro in PB2.
+      pose proof (bytes_at_skipnP m2 (mv_prog c) P (Z.to_nat (u16_pc c P)) PB2) as SK1.
+      replace (Z.of_nat (Nat.min (Z.to_nat (u16_pc c P)) (length P))) with (u16_pc c P) in SK1
+        by (clear - PC1R Rpc FEPL PL; lia).
+      rewrite E1 in SK1. apply bytes_at_firstnP. exact SK1. }
+    set (len := take_w c P capz) in *.
+    assert (CFa2 : rw_cells psegsS m2 (sp + -48) [CB 8 j]).
+    { eapply rw_cells_transport; [exact CFa| exact MU2| exact WM2|]. cbn [disjoint_from cells_size csize Nat.add].
+      clear - SPS. repeat split; try exact I; lia. }
+    assert (CFc2 : rw_cells psegsS m2 (sp + -32) [C8 x18; C8 x9; C8 x8; C8 x1]).
+    { eapply rw_cells_transport; [exact CFc| exact MU2| exact WM2|]. cbn [disjoint_from cells_size csize Nat.add].
+      clear - SPS. repeat split; try exact I; lia. }
+    assert (CF2 : cs_frameS x1 x8 x9 x18 sp m2 j (Z_to_bv 64 len)).
+    { unfold cs_frameS.
+      change [CB 8 j; C8 (Z_to_bv 64 len); C8 x18; C8 x9; C8 x8; C8 x1]
+        with ([CB 8 j] ++ ([C8 (Z_to_bv 64 len)] ++ [C8 x18; C8 x9; C8 x8; C8 x1])).
+      apply (proj2 (rw_cells_app psegsS m2 _ _ _)). split; [exact CFa2|].
+      apply (proj2 (rw_cells_app psegsS m2 _ _ _)). split.
+      - readdrG (sp + -40). exact OC2.
+      - readdrG (sp + -32). exact CFc2. }
+    pose proof (munch_catO _ _ _ _ _ MU1 MU2) as MU12. cbn [app] in MU12.
+    pose proof (wmono_trans psegsS _ _ _ WM1 WM2) as WM12.
+    set (W12 := [(sp - 48, sp); (ac_sp F + S_V_OFF + 16, ac_sp F + S_V_OFF + 24); (sp + -40, sp + -40 + 8); (sp + -48 - 32, sp + -48)]) in *.
+    assert (WA : warm W12 (ac_lo F) (ac_sp F + S_V_OFF + 648) []).
+    { subst W12. apply warm_cons_stk; [clear - LOC; lia| clear - SPS; lia|]. apply warm_cons_stk; [clear - ALO; lia| clear; lia|].
+      apply warm_cons_stk; [clear - LOC; lia| clear - SPS; lia|]. apply warm_cons_stk; [clear - LOC; lia| clear - SPS; lia|]. apply warm_nil. }
+    assert (SI : scr_ivs LA []) by (intros iv []).
+    pose proof (lb_not_tail st (ac_lb F) LA LBL m (ac_buf F) HP INB) as BNT.
+    assert (INBL : In (ac_buf F) (ac_lb F ++ LA ++ LBL)) by (apply in_or_app; left; exact INB).
+     
+    assert (FRM2 : rw_cells psegsS m2 sp frame).
+    { eapply rw_cells_transport; [exact FRM| exact MU12| exact WM12|]. subst W12. cbn [disjoint_from].
+      clear - FSZ SPS. repeat split; try exact I; lia. }
+    assert (SThi2 : stk psegsS m2 sp (ac_sp F)).
+    { eapply stk_transport_disjoint; [exact SThi| exact MU12| exact WM12|]. subst W12. cbn [disjoint_from].
+      clear - SPS. repeat split; try exact I; lia. }
+    assert (CH2 : arena_chain psegsS m2 (mv_arena (take_vmc c P capz)) (d_arena dt) LA).
+    { rewrite KA. change (mv_arena (take_vmc c P capz)) with (mv_arena c).
+      eapply arena_chain_frame_arm; fr_side WA HP SI CE MU12 WM12; [intros b Hb; exact Hb| exact CH]. }
+    assert (SCR2 : scratch_ok m2 dt LA).
+    { eapply (PA_fr_lib.scratch_ok_frame st (ac_lb F ++ LA ++ LBL)); [exact SCR| exact KT| exact HP| | exact MU12| exact WM12|].
+      - intros b Hb. apply in_or_app. right. apply in_or_app. left. exact Hb.
+      - subst W12. constructor; [left; cbn; clear - CE LOC; lia|]. constructor; [left; cbn; clear - CE ALO; lia|].
+        constructor; [left; cbn; clear - CE LOC; lia|]. constructor; [left; cbn; clear - CE LOC; lia| constructor]. }
+    assert (HP2 : RHEAP st (ac_lb F ++ LA ++ LBL) m2) by (eapply RHEAP_frame_arm; fr_side WA HP SI CE MU12 WM12).
+    assert (LR2 : librep m2 dt (pws (take_vmc c P capz)) LA LBL).
+    { change (pws (take_vmc c P capz)) with (pws c).
+      apply (LR_VM m2 d dt (pws c) LA LBL); [| exact KH| exact KT| exact KB| exact KA].
+      eapply librep_frame_arm; fr_side WA HP SI CE MU12 WM12; first [exact LR_FRAME| exact LR| (eapply arena_chain_blocks_of; exact CH)]. }
+    assert (AEF2 : aef_cells psegsS PAEF_BLOCK PAEF_EXT m2 dt).
+    { assert (AEF' : aef_cells psegsS PAEF_BLOCK PAEF_EXT m2 d) by (eapply aef_cells_frame_arm; fr_side WA HP SI CE MU12 WM12; exact AEF).
+      unfold aef_cells in AEF' |- *. rewrite KC, KS, KN. exact AEF'. }
+    assert (SO2 : stdout_file m2 (ps_so st)).
+    { eapply RDriver_ctx.stdout_file_munch; [exact MU12| exact WM12| | exact SO]. intros a Ha. unfold RDriver_ctx.stdout_addr in Ha. subst W12. cbn [outside].
+      clear - Ha CE AL AH ALO LOC SPS. repeat split; try exact I; lia. }
+    assert (PAY2 : bytes_at psegsS m2 (ac_pay F) (to_bytes (d_prog dt))).
+    { rewrite KP. eapply bytes_at_blk_frame_arm; fr_side WA HP SI CE MU12 WM12;
+        first [exact INBL| exact BNT| exact PAY| (unfold zlength in *; rewrite ?to_bytes_length; clear - IB1 IB2 IB3; lia)]. }
+    assert (CFG2 : bytes_at psegsS m2 (ac_cfg F) (to_bytes (d_cfg dt))).
+    { rewrite KC. eapply bytes_at_blk_frame_arm; fr_side WA HP SI CE MU12 WM12;
+        first [exact INBL| exact BNT| exact CFG| (unfold zlength in *; rewrite ?to_bytes_length; clear - IB1 IB2 IB3; lia)]. }
+    assert (ERR2 : rw_cells psegsS m2 RERRNO [C4 (Z_to_bv 64 (DslZlibS.zt_errno (d_t dt)))]).
+    { rewrite KT. eapply errno_frame_arm; fr_side WA HP SI CE MU12 WM12; exact ERR. }
+    assert (UP2 : stdout_ptr_cells m2) by (eapply stdout_ptr_cells_frame_arm; fr_side WA HP SI CE MU12 WM12; exact UP).
+    assert (UR2 : prelro_cells0 m2) by (eapply prelro_cells0_frame_arm; fr_side WA HP SI CE MU12 WM12; exact UR).
+    assert (SYS2 : TrampSysStmtS.sys_cells m2 (DslZlibS.zt_sys (d_t dt))).
+    { rewrite KT. eapply sys_cells_frame_arm; fr_side WA HP SI CE MU12 WM12; exact SYS. }
+    assert (SB2 : sbufs_cellsS m2) by (eapply sbufs_cellsS_frame_arm; fr_side WA HP SI CE MU12 WM12; exact SBF).
+    assert (AUX2 : rauxv_ok m2 (ac_ab F)) by (eapply rauxv_ok_frame_arm; fr_side WA HP SI CE MU12 WM12; [clear - AAB; lia| exact AUX]).
+    assert (PR12 : presS F (winVS F) m m2).
+    { intros a Ha HC. split; [| intros X; apply WM12; exact X]. apply MU12. rewrite wa_unsigned by (clear - Ha; lia).
+      unfold pclientS, winVS, plib_wS, GLOBALS_TOP, PRELRO_LO in HC. cbv beta in HC. subst W12. cbn [outside].
+      destruct HC as [[H1 H2]|[(b & Hb & Hr)|[HC NU]]].
+      - clear - H1 H2 SPS. repeat split; try exact I; lia.
+      - pose proof (RMalloc_ifaceP.RHEAP_block_range_proof _ _ _ _ HP (in_or_app _ _ _ (or_introl Hb))) as (B1 & _ & _ & B4 & _).
+        clear - Hr B1 B4 CE ALO LOC SPS. repeat split; try exact I; lia.
+      - clear - HC AL CE ALO LOC SPS. repeat split; try exact I; lia. }
+    assert (RP12 : rpres (ac_lb F ++ LA ++ LBL) sp (winVS F) m m2).
+    { eapply (rpres_of_munch st (ac_lb F ++ LA ++ LBL) sp (ac_lo F) (winVS F) W12 m m2 HP MU12 WM12); [| exact CE| clear - CE AL; lia].
+      subst W12. unfold winVS.
+      constructor; [right; cbn; clear - LOC; lia|]. constructor; [left; intros a Ha; cbn in Ha; lia|].
+      constructor; [right; cbn; clear - LOC; lia|]. constructor; [right; cbn; clear - LOC; lia| constructor]. }
+     
+    eapply (csS_mid x1 x3 (Z_to_bv 64 RATP) x5 x6 x7 x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 FR fc sp (ac_sp F + S_V_OFF)
+              _ m2 j len); [clear - TW0 TW2 CAPR; lia| exact CF2|].
+    apply evt_done.
+    unfold DslPrimD.dsl_dup. cbv beta zeta.
+    lazymatch goal with |- implM _ ((if ?g then _ else _) _) _ _ _ => replace g with false end.
+    2:{ symmetry. change (DslState.DSL_BUF_MAX DslZlib.Lz) with 65536%N. rewrite lengthN_length.
+        apply orb_false_iff; split; [apply orb_false_iff; split|]; apply N.ltb_ge; clear - LR0 CAPV; lia. }
+    cbv iota.
+    replace (lengthN lit + 1)%N with (Z.to_N (len + 1)).
+    2:{ rewrite lengthN_length. unfold zlength in LENn. cbv delta [DslBytes.byte] in LENn |- *. clear - LENn TW0. lia. }
+    eapply implMD_bind.
+    { eapply (ZS F dt st m2 (take_vmc c P capz) LA LBL (sp + -48) (len + 1) FR fc);
+        [ exact AOK | exact V2 | exact SR | exact SW | exact CH2 | exact SCR2 | exact HP2 | exact BRK | exact LR2 | exact AEF2 | exact SO2
+        | exact PAY2 | exact CFG2 | exact IB1 | rewrite KC; exact IB2 | rewrite KP; exact IB3 | exact ERR2 | exact UP2 | exact UR2
+        | exact SYS2 | exact SB2 | exact MI2 | exact AUX2 | exact ST2
+        | unfold P_ZALLOC_STACK, RMALLOC_STACK; clear - LOC; lia | clear - SPS; lia | clear - SP16; Z.div_mod_to_equations; lia
+        | clear - TW0 TW2 CAPV; lia | exact FRM0 ]. }
+    intros ok d9 st9 ms9 PO. cbv beta. apply implMD_ret.
+    unfold zallocA_postS in PO.
+    destruct PO as (u0 & u1 & u2 & z0 & z1 & z2 & z3 & z4 & z5 & z6 & z7 & u3 & u4 & u5 & u6 & m3 & -> & ZC & CB3 & SYS3 & SB3 & CASE).
+    unfold wz in *.
+    pose proof ZC as (MI3 & ST3 & ERR3 & AUX3 & SOE & AEF3 & SO3 & PAY3 & CFG3 & UP3 & UR3 & FRK & PR3 & RP3).
+    assert (CF3 : cs_frameS x1 x8 x9 x18 sp m3 j (Z_to_bv 64 len)).
+    { unfold cs_frameS in CF2 |- *. apply (FRK _ _ CF2); [clear; lia| cbn [cells_size csize Nat.add]; clear - SPS; lia]. }
+    assert (FRM3 : rw_cells psegsS m3 sp frame) by (apply (FRK _ _ FRM2); [clear; lia| clear - FSZ; lia]).
+    assert (SThi3 : stk psegsS m3 sp (ac_sp F)).
+    { eapply stk_of_rpres; [exact RP3| exact SThi2| clear; lia|]. intros a Ha. unfold vwin_al. clear - Ha. lia. }
+    pose proof (presS_trans F (winVS F) m m2 m3 PR12 PR3) as PR13.
+    assert (RP23 : rpres (ac_lb F ++ LA ++ LBL) sp (winVS F) m2 m3).
+    { eapply rpres_weaken; [exact RP3| clear; lia| intros b Hb; exact Hb|].
+      intros a Xa. unfold vwin_al in Xa. unfold winVS. clear - Xa. lia. }
+    pose proof (rpres_trans _ _ _ _ _ _ RP12 RP23) as RP13.
+    destruct ok.
+    -  
+      destruct CASE as (p & A & Ed9 & Ea0 & BR & LOK & V3 & REL3 & WF3 & CH3 & SCR3 & HP3 & LR3 & BP3). subst d9 z0.
+      pose proof BR as (RA1 & RA2 & RA3 & RA4 & RA5).
+      assert (APB : forall b, In b (ac_lb F ++ LA ++ LBL) -> blk_addr b + blk_size b <= A \/ A + (16 + (len + 1)) <= blk_addr b).
+      { intros b Hb.
+        assert (HbL : In b (ac_lb F ++ ((p, A, 16 + (len + 1)) :: LA) ++ LBL)).
+        { apply in_app_or in Hb. destruct Hb as [Hb|Hb]; [apply in_or_app; left; exact Hb|]. apply in_or_app; right.
+          apply in_app_or in Hb. destruct Hb as [Hb|Hb]; [apply in_or_app; left; right; exact Hb| apply in_or_app; right; exact Hb]. }
+        assert (NE : blk_id (p, A, 16 + (len + 1)) <> blk_id b).
+        { pose proof (RMalloc_ifaceP.RHEAP_blocks_nodup_proof _ _ _ HP3) as ND. intros E.
+          apply in_app_or in Hb. destruct Hb as [Hb|Hb].
+          - symmetry in E.
+            exact (nodup_map_split blk_id (ac_lb F) (((p, A, 16 + (len + 1)) :: LA) ++ LBL) b (p, A, 16 + (len + 1)) ND Hb
+                     ltac:(apply in_or_app; left; left; reflexivity) E).
+          - rewrite map_app in ND. cbn [map app] in ND. apply List.NoDup_app_remove_l in ND.
+            apply NoDup_cons_iff in ND. destruct ND as [NI _].
+            apply NI. rewrite E. apply in_map. exact Hb. }
+        pose proof (RMalloc_ifaceP.RHEAP_blocks_disjoint_proof _ _ _ _ _ HP3
+                      ltac:(apply in_or_app; right; apply in_or_app; left; left; reflexivity) HbL NE) as DJ.
+        cbn in DJ. clear - DJ. lia. }
+      pose proof (APB (ac_buf F) INBL) as DJB.
+      replace (Z.to_nat (len + 1)) with (Z.to_nat len + 1)%nat in BP3 by (clear - TW0; lia).
+      destruct (cb_zero_snocO _ _ _ BP3) as [Cq1 Cq2].
+      eapply (csS_copy x1 x3 (Z_to_bv 64 RATP) x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 FR fc sp (ac_sp F + S_V_OFF) (ac_lo F)
+                ltac:(clear - LOC; lia) _ m3 j len (take_ptrS c P) (A + 16) (to_bytes lit) (repeat (Z_to_bv 8 0) (Z.to_nat len)));
+        [ exact ST3 | exact CF3 | exact MI3 | clear - RA1; lia | clear - RA4 AH TW0; lia | clear - TW0 TW2 CAPR; lia
+        | rewrite to_bytes_length; unfold zlength in LENn; cbv delta [DslBytes.byte] in LENn |- *; clear - LENn; lia
+        | exact Cq1 | | left; clear - RA4 CE TW0; lia | ].
+      { intros LP. destruct (SLICE2 LP) as (P1 & P2 & P3).
+        unfold zlength in *. cbv delta [DslBytes.byte] in *.
+        split; [unfold zu64; clear - P1 P2 PPOS PTOP AH TW0; lia|]. split; [clear - P2 PTOP AH; lia|]. split.
+        - eapply rpres_bytes_at; [exact RP3| exact P3| |].
+          + right; right. exists (ac_buf F). split; [exact INBL|]. rewrite to_bytes_length.
+            clear - P1 P2 IB1 IB2 IB3 LENn. lia.
+          + intros a Ha. unfold vwin_al. rewrite to_bytes_length in Ha.
+            clear - Ha P2 PTOP CE ALO LENn. lia.
+        - clear - DJB P1 P2 IB1 IB2 IB3 TW0. lia. }
+      intros m4 w5 w6 w7 w11 w12 w13 w14 w15 w16 w17 w28 w29 w30 w31 MU4 WM4 MI4 ST4 DST4.
+      assert (T4 : forall A0 cs, rw_cells psegsS m3 A0 cs ->
+                 (A0 + Z.of_nat (cells_size cs) <= A + 16 \/ A + 16 + len <= A0) -> rw_cells psegsS m4 A0 cs).
+      { intros A0 cs H D. eapply rw_cells_transport; [exact H| exact MU4| exact WM4|]. cbn [disjoint_from]. split; [exact D| exact I]. }
+      assert (O4 : forall a, 0 <= a < 2^64 -> ~ (A + 16 <= a < A + 16 + len) -> m4 (wa a) = m3 (wa a)).
+      { intros a Ha N. apply MU4. rewrite wa_unsigned by exact Ha. cbn [outside]. split; [exact N| exact I]. }
+      assert (EL : map byte_of lit ++ repeatN 1 0 = lit ++ [0]) by (rewrite (DslPrimD.map_byte_of_id lit FBI); reflexivity).
+      assert (ZB : zlength (lit ++ [0]) = len + 1)
+        by (unfold zlength in *; cbv delta [DslBytes.byte] in *; rewrite length_app; cbn [length]; clear - LENn; lia).
+      assert (ST4F : stk psegsS m4 (ac_lo F) (ac_sp F)).
+      { assert (S2 : stk psegsS m4 sp (ac_sp F))
+          by (eapply stk_transport_disjoint; [exact SThi3| exact MU4| exact WM4| cbn; clear - RA4 CE ALO LOC TW0; lia]).
+        eapply stk_merge; [exact ST4| exact S2| clear - LOC SPS; lia]. }
+      assert (V4 : VAT psegsS m4 (ac_sp F + S_V_OFF) (zgrow_c (take_vmc c P capz) A (16 + (len + 1)))).
+      { unfold VAT in V3 |- *. apply (T4 _ _ V3). rewrite VmCells.vcells_size. right. clear - RA4 CE ALO. lia. }
+      assert (LR4 : librep m4 dt (pws (take_vmc c P capz)) LA LBL).
+      { apply (LR_FRAME m3 m4 dt (pws (take_vmc c P capz)) LA LBL LR3); [| eapply arena_chain_blocks_of; exact CH2].
+        intros a Ha.
+        assert (R : 0 <= a < 2^64 /\ ~ (A + 16 <= a < A + 16 + len)).
+        { unfold PLIB_W_LO, PLIB_W_HI in Ha. destruct Ha as [(b0 & Hb & Hr)|[(b0 & Hb & Hr)|Ha]].
+          - assert (HbL : In b0 (ac_lb F ++ LA ++ LBL)) by (apply in_or_app; right; apply in_or_app; right; exact Hb).
+            pose proof (RMalloc_ifaceP.RHEAP_block_range_proof _ _ _ _ HP2 HbL) as (Q1 & _ & _ & Q4 & _). pose proof (APB b0 HbL) as D.
+            clear - Hr Q1 Q4 D AH. lia.
+          - apply In_lib_arena in Hb.
+            assert (HbL : In b0 (ac_lb F ++ LA ++ LBL)) by (apply in_or_app; right; apply in_or_app; left; exact Hb).
+            pose proof (RMalloc_ifaceP.RHEAP_block_range_proof _ _ _ _ HP2 HbL) as (Q1 & _ & _ & Q4 & _). pose proof (APB b0 HbL) as D.
+            clear - Hr Q1 Q4 D AH. lia.
+          - clear - Ha RA5 TW0. lia. }
+        destruct R as [Ra Rn]. exact (O4 a Ra Rn). }
+       
+      pose proof (zgrant_fields dt p (16 + (len + 1))) as ZGF.
+      assert (NL4 : MemInvScNL hp F (zgrant dt p (16 + (len + 1))) st9 m4 (zgrow_c (take_vmc c P capz) A (16 + (len + 1)))
+                      ((p, A, 16 + (len + 1)) :: LA) LBL (Z_to_bv 64 (DslZlibS.zt_errno (d_t (zgrant dt p (16 + (len + 1))))))).
+      { eapply (minvc_close_growP_NL hp F dt (zgrant dt p (16 + (len + 1))) st st9 m2 m3 m4 [(A + 16, A + 16 + len)]
+                  (take_vmc c P capz) (zgrow_c (take_vmc c P capz) A (16 + (len + 1))) LA LBL p A (len + 1) (sp + -48));
+          first [exact AOK| exact IB1| (rewrite KC; exact IB2)| (rewrite KP; exact IB3)| exact ZC| exact CH3| exact SCR3| exact HP3
+                | exact CB3| exact BR| exact SYS3| exact SB3| exact MU4| exact WM4| exact MI4| exact ST4F| exact V4| exact REL3| exact WF3
+                | (clear - SPS; lia) | (clear - TW0; lia)
+                | (constructor; [right; right; cbn; clear - TW0; lia| constructor])
+                | (destruct ZGF as (X & _); exact X)
+                | (cbn; reflexivity) | reflexivity
+                | exact G23t
+                | (split; [ exact (proj1 G23t)
+                          | destruct (proj2 G23t) as (saR1 & CKR1 & AOR1); exists saR1; split; [| exact AOR1]; unfold S_SC_ASTR in CKR1 |- *;
+                            eapply rpres_rw_cells;
+                             [ exact RP13 | exact CKR1
+                             | match goal with |- context [Z.of_nat (cells_size ?L)] => replace (Z.of_nat (cells_size L)) with 40001 by (vm_compute; reflexivity) end; unfold rclient_range, RLIBC, RCTX, RERRNO, RSSP_GUARD, RGOT_SSP; right; left; cbn; lia
+                             | intros aR1 HaR1; match type of HaR1 with context [Z.of_nat (cells_size ?L)] => replace (Z.of_nat (cells_size L)) with 40001 in HaR1 by (vm_compute; reflexivity) end; unfold winVS, S_V_OFF, ARM_STACK_S, S_DS_FRAME in *; cbn in HaR1; lia ] ])
+                | (destruct ZGF as (_ & X); decompose [and] X; assumption) ]. }
+      unfold cstrSO_post. cbv beta zeta iota. rewrite EL.
+      exists w5, w6, w7, (Z_to_bv 64 (A + 16)), w11, w12, w13, w14, w15, w16, w17, w28, w29, w30, w31, m4.
+      rewrite !ZB.
+      split; [reflexivity|]. split; [exact SOE|].
+      split. { apply (T4 _ _ FRM3). right. clear - RA4 CE ALO LOC TW0. lia. }
+      split. { eapply presS_trans; [exact PR13|].
+               intros a Ha HC. split; [| intros X; apply WM4; exact X]. apply (O4 a Ha).
+               unfold pclientS, winVS, plib_wS, GLOBALS_TOP, PRELRO_LO in HC. cbv beta in HC.
+               destruct HC as [[H1 H2]|[(b & Hb & Hr)|[HC NU]]].
+               - clear - H1 RA4 CE ALO. lia.
+               - pose proof (APB b (in_or_app _ _ _ (or_introl Hb))) as D. clear - Hr D. lia.
+               - clear - HC RA5 TW0. lia. }
+      split. { eapply rpres_trans; [exact RP13|].
+               intros a Ha RC NX. split; [| intros X; apply WM4; exact X]. apply (O4 a Ha).
+               destruct RC as [RC|[[RC NS]|(b & Hb & Hr)]].
+               - clear - RC RA4 CE LOC SPS. lia.
+               - clear - RC RA5 TW0. lia.
+               - pose proof (APB b Hb) as D. clear - Hr D. lia. }
+      split; [exact SK|]. split; [exact MF|]. split; [exact DI'|].
+      exists p, A.
+      split; [reflexivity|]. split; [reflexivity|]. split; [exact BR|]. split; [exact LOK|]. split; [exact NL4|]. split; [exact LR4|].
+      split. { assert (Cq2' : rw_cells psegsS m4 (A + 16 + Z.of_nat (Z.to_nat len)) [CB 1 [Z_to_bv 8 0]]).
+               { apply (T4 _ _ Cq2). right. clear - TW0. lia. }
+               assert (LL : length (to_bytes lit) = Z.to_nat len)
+                 by (rewrite to_bytes_length; unfold zlength in LENn; cbv delta [DslBytes.byte] in LENn |- *; clear - LENn; lia).
+               pose proof (cb_snocO m4 (A + 16) (Z.to_nat len) (to_bytes lit) (Z_to_bv 8 0) LL DST4 Cq2') as CL.
+               lazymatch goal with
+               | |- rw_cells _ _ _ [CB ?n ?l] =>
+                   replace l with (to_bytes lit ++ [Z_to_bv 8 0]) by (unfold to_bytes; rewrite map_app; reflexivity);
+                   replace n with (length (to_bytes lit ++ [Z_to_bv 8 0])) by (rewrite !length_app, to_bytes_length; reflexivity)
+               end.
+               exact CL. }
+      split; [clear - TW0 TW2 CAPV; lia|].
+      split; [apply Forall_app; split; [exact FBI| constructor; [clear; lia| constructor]]|].
+      apply in_or_app. right. left. reflexivity.
+    -  
+      destruct CASE as (Ed9 & Ea0 & V3 & CH3 & SCR3 & HP3 & LR3). subst d9 z0.
+      eapply (csS_null x1 x3 (Z_to_bv 64 RATP) x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 FR fc sp (ac_sp F + S_V_OFF) (ac_lo F)
+                ltac:(clear - LOC; lia)); [exact ST3| exact CF3| exact MI3|].
+      intros m' -> STs.
+      assert (ST3F : stk psegsS m3 (ac_lo F) (ac_sp F)) by (eapply stk_merge; [exact STs| exact SThi3| clear - LOC SPS; lia]).
+      unfold cstrSO_post. cbv beta zeta iota.
+      exists u0, u1, u2, (Z_to_bv 64 0), z1, z2, z3, z4, z5, z6, z7, u3, u4, u5, u6, m3.
+      split; [reflexivity|]. split; [exact SOE|]. split; [exact FRM3|]. split; [exact PR13|].
+      split; [exact RP13|].
+      split; [exact SK|]. split; [exact MF|]. split; [exact DI'|].
+      split; [reflexivity|]. split; [reflexivity|].
+      split; [| exact LR3].
+      split; [exact V3|]. split; [exact SR|]. split; [exact SW|]. split; [exact CH3|]. split; [exact SCR3|]. split; [exact HP3|].
+      split; [exact CB3|]. split; [exact AEF3|]. split; [rewrite SOE in SO3; rewrite SOE; exact SO3|].
+      split; [exact PAY3|]. split; [exact CFG3|]. split; [exact IB1|]. split; [rewrite KC; exact IB2|]. split; [rewrite KP; exact IB3|].
+      split; [exact ERR3|]. split; [exact UP3|]. split; [exact UR3|]. split; [exact SYS3|]. split; [exact SB3|].
+      split; [exact MI3|]. split; [exact ST3F|]. split; [exact AUX3|].
+      first [ exact G23t
+            | split; [ exact (proj1 G23t)
+                     | destruct (proj2 G23t) as (saR1 & CKR1 & AOR1); exists saR1; split; [| exact AOR1]; unfold S_SC_ASTR in CKR1 |- *;
+                       eapply rpres_rw_cells;
+                             [ exact RP13 | exact CKR1
+                             | match goal with |- context [Z.of_nat (cells_size ?L)] => replace (Z.of_nat (cells_size L)) with 40001 by (vm_compute; reflexivity) end; unfold rclient_range, RLIBC, RCTX, RERRNO, RSSP_GUARD, RGOT_SSP; right; left; cbn; lia
+                             | intros aR1 HaR1; match type of HaR1 with context [Z.of_nat (cells_size ?L)] => replace (Z.of_nat (cells_size L)) with 40001 in HaR1 by (vm_compute; reflexivity) end; unfold winVS, S_V_OFF, ARM_STACK_S, S_DS_FRAME in *; cbn in HaR1; lia ] ] ].
+  Qed.
+End CstrSiteSO.

@@ -121,7 +121,7 @@
    TRAP SITES IN drain: 49 decision points, the most of any function of image B, all to the one `unimp` at
    0x84004 (0x839e0 traps on its NOT-TAKEN edge, through the `j 0x84004` at 0x839e4).  Checked branch by
    branch against fuzz_reply.objdump.txt (sha256 17f5c434bf57; internal record) and agreeing site for site and shape for shape with the published
-   census (TRAPS-ALL.md (sha256 c90982171c9b; internal record) rows 60-108: NONNULL 14, ALIGN8 7, PTR_BLTU 6, NULL_XOR 6,
+   census (a working note, not in this delivery (sha256 c90982171c9b; internal record) rows 60-108: NONNULL 14, ALIGN8 7, PTR_BLTU 6, NULL_XOR 6,
    ALIGN4 3, ADDW1 2, NULL_BEQ 2, PTR_SOVF 2, PTR_NOT 2, NONNULL_LIT 1, PTR_EQK_FT 1, PTR_CONST 1, PTR_EQK 1,
    DECW 1).  The lemma named is lib/B/W_traps.v's (a working branch, 48 lemmas
    Qed); "R1" .. "R5" are that file's seat recipe, and a site marked R is decided inside paj_run_tok once the
@@ -184,7 +184,7 @@
      END   0x83eb8  ALIGN4   andi 3; bnez errno          R1 (al2 2, HERRAL); trap_align4
    REST (0x83e34 .. 0x83e90) has no trap.  The three ALIGN4 sites are why HERRAL (errno mod 4 = 0) is a
    Section hypothesis: errno is tp - 164 (HERRNO) and the pin's thread pointer decides it.
-   (* The table lists the UBSan trap sites only (49, objdump-exact). ASan shadow side-exits (65 in drain; 39 sites with a decider in the four stages then open) are in the census D1-TRAP-CENSUS.md (sha256 f32bad2bbf4c; internal record). *)
+   (* The table lists the UBSan trap sites only (49, objdump-exact). ASan shadow side-exits (65 in drain; 39 sites with a decider in the four stages then open) are in the census working note, not in this delivery (sha256 f32bad2bbf4c; internal record). *)
 
    FINDING 1 (closed): B's prologue traps at 0x832b4-0x832b8 unless SA mod 8 = 0, and the kit's dr_spec
     did not state it (its table premises allow any address of the 896-byte block; the kit's own

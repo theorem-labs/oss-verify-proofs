@@ -3,10 +3,13 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/A/AE2y.v, with its module paths and module names changed; 366 of its 406 lines of code are new or changed and 664 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 7 comments; 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 10 line numbers in comments corrected. *)
 (* fuzz_preset, image B' (#102 pins: asan-ubsan sha256 d663f82d7f488d30, unstripped twin c90d4fa54d43160b): the walk of
    padded (new fuzz_preset.c:509-521, git blob fa3e8966; B' 0x830a8, 148 bytes, 37 instructions; slot B_prog_slot
    AS_padded = 1655 of the whole-program listing). B' only: image A' inlines padded into check_no_overread.
-   rule 24: proves function padded (reuse search: the internal file REWALK-102-PLAN.md section D3: none exists).
+   rule 24: proves function padded (reuse search: the internal working note, not in this delivery, section D3: none exists).
    INPUTS (by path; the commit that adds this file names its base):
      base: the fuzz_preset tree preset-tree-at-2026-10-29T13-46-39Z.tsv (sha256 73925d76b3d8; internal record) (the engine set of preset-tree-at-2026-10-29T12-55-44Z.tsv (sha256 7967f42d1cd6; internal record))
      + the kit by path (lib/A/PRH_Base.v (sha256 427856c3ea51; internal record),
@@ -17,10 +20,10 @@
      + lib/Reusable/YImgTop.v (sha256 66e2a85770a0; internal record) (IMG_TOP_B = 0x601000).
   THE TEXT: the kit's tpadded_specX (lib/A/PRH_FnCheck.v blob de94d3f3a7f1: the kit cut's text, blob c40cf3fdcd2a, plus
    the hull premise hull_budget S [HMal (size + 16)] and the post's hull_used conjunct, lib/Spec/PresetHullBudget.v;
-   before it, blob 9ecd8eb167c6, which adopted the internal file REWALK-102-PLAN.md D4's outcome list). It does NOT depend on the kit's
+   before it, blob 9ecd8eb167c6, which adopted the internal working note, not in this delivery D4's outcome list). It does NOT depend on the kit's
    Batch-2 fuzz_malloc arms:
    padded's allocation is `noted (malloc (size + FUZZ_PAD))` (new:512), and B' 0x830d0 `jal 0x53824` is
-   Listing_prog.v :1680 `PCall AS___wrap_malloc` (B_prog_sigma AS___wrap_malloc = 0x53824, PAImg_prog.v :79), the RAW
+   Listing_prog.v :1680 `PCall AS___wrap_malloc` (B_prog_sigma AS___wrap_malloc = 0x53824, PAImg_prog.v :83), the RAW
    allocator wrapper (the one fuzz_malloc itself calls, alloc.c:85), so alloc.c's statics (g_live, g_peak, g_count,
    g_fail_at, g_ran_out, g_most) are untouched on both arms; the only flag write is g_own_ran_out := 1 (0x83114).
    THE ARMS (D4): REFUSED, the wrapper's NULL: g_own_ran_out := 1, return 0, the blocks unchanged, errno 12; OK, the
@@ -28,7 +31,7 @@
    block (b, size + 16) appended to the allocator's blocks (a RUNTIME block: not in Lam, its base not in Hp), its bytes
    x ++ 16 copies of fill mod 256, writable, addressable, its hull visible. The UBSan check of b + size (0x830f0
    `not`, 0x830f4 `bltu` -> 0x83138 `unimp`) is refuted from b + size + 16 <= alloc_ceiling.
-   THE SEGMENTS (the internal file REWALK-102-PLAN.md D5): S1 prologue + the malloc wrapper (pd_s1); S2 the NULL test (pd_s2); S3 the
+   THE SEGMENTS (the internal working note, not in this delivery D5): S1 prologue + the malloc wrapper (pd_s1); S2 the NULL test (pd_s2); S3 the
    size test + __asan_memcpy (pd_s3); S4 the UBSan check + __asan_memset (pd_s4); S5 the NULL arm's byte store
    (pd_s5); S6 the epilogue (pd_s6). Each is a lemma from a cut to the post; they compose by citation.
    Numerals: 48 (LENGTH: the frame, `addi sp, sp, -48`); 16 (LENGTH: FUZZ_PAD, fuzz.h); 8 / 1 (LENGTH: word, the
@@ -162,7 +165,7 @@ Qed.
    Each pd_sN_stmt is the segment's whole obligation: from its cut, the function's post. A segment's owner proves
    `Lemma pd_sN : pd_sN_stmt.` and nothing else of this file changes. The seats are NOT shared: a segment builds its
    own st_ok_pi at its cut from pd_base (the frame region pd_frame over the atoms 32..36, the facts pd_facts, and -
-   on the NULL arm only - pd_own_region), by YC1fP.v's pa_entry_st_ok_full, as FuzzStrdupB.v:289 sd_entry does. *)
+   on the NULL arm only - pd_own_region), by YC1fP.v's pa_entry_st_ok_full, as FuzzStrdupB.v:324 sd_entry does. *)
 Section d. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {RL : PrhRoomLive}.
 Context {SK : YI16.sink_head}.
 Context {PA : PAImg B_prog_listing}.
@@ -179,7 +182,7 @@ Variable B : asyms.
 #[local] Notation AJ := (ajournal_x (SK := SK) SEGS B PST ARc).
 (* ---- the two RUNTIME ROWS this walk crosses, as named Section hypotheses (the lead's rule, 15:2xZ, on
    the S3 row owner's finding; FuzzStrdupB.v:273-278 is the form): the rows have their own owner, the walk cites them. They are
-   the m-forms, so each carries its memnorm keep (YGcallMxmn.v:162 aintrin_realizes_xm) and S3 / S4 can thread
+   the m-forms, so each carries its memnorm keep (YGcallMxmn.v:251 aintrin_realizes_xm) and S3 / S4 can thread
    pd_mn across the call. ---- *)
 Hypothesis AI_cpy : aintrin_realizes_xm SEGS B ARc OCpy (SIGMA AS___asan_memcpy).
 Hypothesis AI_set : aintrin_realizes_xm SEGS B ARc OSet (SIGMA AS___asan_memset).
@@ -196,7 +199,7 @@ Record pd_img : Prop := {
   (* the program statics are writable data, not read-only bytes (Cno102B_Base.v cnbi_pst_rw) *)
   pdi_pst_rw : forall a, Exists (in_zr a) PST -> ~ in_roP SEGS (@pa_relro_lo _ _ PA) (@pa_relro_hi _ _ PA) a;
   (* a store to a program static is a store to an image byte the runtime does not own (S1ImgB.v pst_in_img_B); the
-     runner's PST_ok (YCbqG.v c3b5d0111037 :259) is exactly this pair *)
+     runner's PST_ok (YCbqG.v c3b5d0111037 :260) is exactly this pair *)
   pdi_pst_ok : forall a, Exists (in_zr a) PST -> in_img SEGS a;
   pdi_pst_owned : forall a, Exists (in_zr a) PST -> ~ Exists (in_zr a) (as_owned_static B);
   (* AND PST IS APART FROM errno (the row owner's finding on PDB-S5, with its counter-model as_errno B =
@@ -206,15 +209,15 @@ Record pd_img : Prop := {
   (* THE TWO FACTS OF THE UNIT'S BINDING OF B the walk reads (narrowed 16:5xZ from the whole PALib B, owner ruling
      16:45Z): PALib's other fields (as_got_shadow / as_shadow_cell / as_got_uar) are read by no padded segment, and the
      B' TfibSyms (YF0m f82202ebccdf) gives none of them, while it gives both of these by computation (ts_code; ts_errno
-     and ts_universe_drv). pdi_malloc is S1's wrapper entry (YC1fP.v:338 pal_malloc's statement); pdi_env is api_env
-     (YCbq.v:809, YC1fP.v:336 pal_env's statement): errno's four bytes do not wrap (the row owner's gap on PDB-S5), they
+     and ts_universe_drv). pdi_malloc is S1's wrapper entry (YC1fP.v:339 pal_malloc's statement); pdi_env is api_env
+     (YCbq.v:823, YC1fP.v:337 pal_env's statement): errno's four bytes do not wrap (the row owner's gap on PDB-S5), they
      are image bytes, and the wrapper's return traces are in the universe (aj_malloc_x_m's HENV). *)
   pdi_malloc : SIGMA AS___wrap_malloc = pc_wrap_malloc (as_code B);
   pdi_env : api_env SEGS B;
   (* the program statics are WRITABLE in any memory (a finding on pd_seat_null_stmt, 15:4xZ): the NULL
      seat's g_own_ran_out region has the write window [0, 1), and over the abstract PA nothing else says that byte is
      writable (pdi_pst_ok / pdi_pst_rw give the range and not-read-only, not the segment's bytes). Appended LAST;
-     discharged at the instance by S1ImgB.v:27 pst_writable_B. *)
+     discharged at the instance by S1ImgB.v:28 pst_writable_B. *)
   pdi_pst_wr : forall (m : word -> option byte) a, Exists (in_zr a) PST -> writable_at SEGS m a
 }.
 
@@ -257,12 +260,12 @@ Definition pd_mn (D : pd_in) (m : word -> option byte) : Prop :=
    arm's store passes din_own D; the epilogue's cut passes the arm's own'. *)
 Definition pd_base (D : pd_in) (ly : alayout) (S : astate) (Hp : list Z) (W : world SEGS)
   (regs : bvmap 5 word) (mem : word -> option byte) (md : Model) (k : Z) (b : Z) (ow : Z) : Prop :=
-  (* paj_ret_at jumps through the entry ra, so every cut carries its ret_ok (YK0s.v:193; afn_pre_x has it at the
-     entry and S1 hands it on) - the row owner's second finding on PDB-S6 *)
+  (* paj_ret_at jumps through the entry ra, so every cut carries its ret_ok (common/Reusable/YK0s.v; afn_pre_x has it at
+     the entry and S1 hands it on) - the row owner's second finding on PDB-S6 *)
   YK0s.ret_ok (getr (din_regs D) 1) /\
   pd_J D ly S Hp W mem md k /\ pd_saved D W mem /\ pd_regsat D regs b /\
-  (* the runtime registers every call rule asks of its call state (ecall_pre_x, FCiface.v:49; aj_intrin_at_xm's
-     premises, YGcallMxmn.v:274): pd_regsat keeps x3 / x4 from the entry, and THESE tie the entry's to the image's
+  (* the runtime registers every call rule asks of its call state (ecall_pre_x, FCiface.v:50; aj_intrin_at_xm's
+     premises, YGcallMxmn.v:276): pd_regsat keeps x3 / x4 from the entry, and THESE tie the entry's to the image's
      - the row owner's finding on PDB-S4, which blocks PDB-S3 too. S1 pays them from afn_pre_x. *)
   getr (din_regs D) 3 = w64 (as_gp B) /\ getr (din_regs D) 4 = w64 (as_tp B) /\
   arodata_okP SEGS (@pa_relro_lo _ _ PA) (@pa_relro_hi _ _ PA) B (aview SEGS (w_H W) mem) /\
@@ -386,12 +389,12 @@ Qed.
      PD_EPI  112 0x83118  S6 start: both arms, the outcome already established *)
 (* the SOURCE IS APART FROM THE WHOLE PADDED BLOCK, and below the ceiling (the S4 row owner's third point): what keeps
    bytes_at data x across __asan_memcpy (which writes [b, b + size)) and __asan_memset (which writes
-   [b + size, b + size + 16)), and what memcpy's own `d + n <= x \/ x + n <= d` (YGcallMxmn.v:280) needs. The
+   [b + size, b + size + 16)), and what memcpy's own `d + n <= x \/ x + n <= d` (YGcallMxmn.v:282) needs. The
    range form and the pointwise form are both here: the range form is the copy rule's premise word for word, the
    pointwise form is what the two keeps consume. S1 pays both once, from src_rd, the ENTRY prhReader_home and the
-   freshness of the wrapper's block (FuzzStrdupB.v:481 sd_src_disj is the model). *)
+   freshness of the wrapper's block (FuzzStrdupB.v:540 sd_src_disj is the model). *)
 Definition pd_src_apart (D : pd_in) (b : Z) : Prop :=
-  (* the range form is memcpy's own premise word for word (d := b, x := data, n := size; YGcallMxmn.v:280). It was
+  (* the range form is memcpy's own premise word for word (d := b, x := data, n := size; YGcallMxmn.v:282). It was
      `b + size + 16 <= data` on its right arm until 16:2xZ: that arm is not derivable at size = 0 (no home premise
      then), while this form is trivially true at size = 0 and follows from the pointwise form at size > 0 *)
   (din_data D + pd_size D <= b \/ b + pd_size D <= din_data D) /\
@@ -459,7 +462,7 @@ Definition pd_seat_stmt : Prop := pd_img -> forall D off ly S Hp W regs mem md k
   sh_ok SEGS PD_Bx [] (pd_E D regs) (mrestrict (w_H W) mem) /\
   img_env VAL A_LIM (pd_E D regs) /\
   env_agree 32 (Ereg regs (map (getr (din_regs D)) [1%bv; 8%bv; 9%bv; 18%bv; 19%bv])) (pd_E D regs).
-(* the NULL arm's seat: the same, with the one-byte g_own_ran_out cell beside the frame (YC1fP.v:117
+(* the NULL arm's seat: the same, with the one-byte g_own_ran_out cell beside the frame (YC1fP.v:118
    st_ok_pi_add_region over pd_own_region; its base atom A_OBJ 13 is bounded inside the image by pd_facts, so it is
    disjoint from the frame, which astk_ok puts above alloc_ceiling) *)
 Definition pd_seat_null_stmt : Prop := pd_img -> forall D off ly S Hp W regs mem md k ow,

@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas fuzz_one_sim, read_loop_body_sim and read_all_sim, which no proof
+   uses, are taken out, and so is what is left of the section More1; comments are brought up to date. *)
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Run.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Lib Require Import PropExec MState ITree Nodes Decode.
@@ -24,11 +26,6 @@ Local Notation fsimeq := (fsimeq debtG debtC stepG).
 
 End More.
 
-Section More1.
-Context {St : Type} (dG dC : St -> list event) (stepG : node -> Model -> resp -> Model -> list event -> Prop).
-End More1.
-
-
 Section TargetSim.
 Context {St ptr : Type}.
 Variables (debtG debtC : St -> list event).
@@ -47,14 +44,6 @@ Hypothesis Hf : forall X p, fsimeq (RX (p :: X)) (raw_free p) (raw_free p) (fun 
 Hypothesis Hemit : forall X v, fsimeq (RX X) (emit v) (emit v) (fun _ => RX X).
 
 Local Ltac ret_same := apply fsimeq_ret; intros ? ? ? ? HH; exact HH.
-
-
-Lemma fuzz_one_sim : forall X data,
-  fsimeq (RX X) (fuzz_one data) (fuzz_one data) (fun _ => RX X).
-Proof. intros X data. unfold fuzz_one. ret_same. Qed.
-
-
-
 
 End TargetSim.
 
@@ -100,71 +89,6 @@ Lemma zlength_u8s' : forall bs, zlength (u8s_of_bytes bs) = zlength bs.
 Proof. intros. unfold u8s_of_bytes, zlength. rewrite length_map. reflexivity. Qed.
 
 Local Ltac ret_same := apply fsimeq_ret; intros ? ? ? ? HH; exact HH.
-
-Lemma read_loop_body_sim : forall X fd path st, zlength path <= PIECE_MAX ->
-  fsimeq (rd_rel X st) (read_loop_body ioG drv_malloc drv_free rsG fd path st) (read_loop_body ioC drv_malloc drv_free rsC fd path st)
-         (fun r => match r with
-                   | inl st' => rd_rel X st'
-                   | inr RdExit => fun sG moG sC moC => exists X', R0 X' sG moG sC moC
-                   | inr (RdDone buf content) => R0 (buf :: X)
-                   end).
-Proof.
-  intros X fd path st Hpath. unfold read_loop_body.
-  eapply fsimeq_bind with
-    (Q1 := fun g => match g with
-                    | None => fun sG moG sC moC => exists X', R0 X' sG moG sC moC
-                    | Some st1 => fun sG moG sC moC => rd_rel X st1 sG moG sC moC /\ rd_content st1 = rd_content st /\ zlength (rd_content st) < rd_cap st1
-                    end).
-  { apply fsimeq_pointwise. intros sG0 moG0 sC0 moC0 (Ho0 & Hlen & Hcap).
-    destruct (Z.eqb_spec (zlength (rd_content st)) (rd_cap st)) as [Heq|Hne].
-    - destruct (Z.leb_spec MAX_INPUT (rd_cap st)) as [Hbig|Hsmall].
-      + eapply fsimeq_seq; [eapply fsimeq_pre; [apply Hdiag0; exact I| intros ? ? ? ? (-> & -> & -> & ->); exact Ho0]|].
-        intros _. apply fsimeq_ret. intros sG moG sC moC Ho. exists (rd_buf st :: X). exact Ho.
-      + eapply fsimeq_bind. { eapply fsimeq_pre; [apply Hdm0; lia| intros ? ? ? ? (-> & -> & -> & ->); exact Ho0]. }
-        intros [nb|]; cbn beta iota.
-        * eapply fsimeq_seq.
-          { eapply fsimeq_pre; [apply (Hdf0 (nb :: X) (rd_buf st))|]. intros sG moG sC moC [Ho _]. eapply Hperm0; [apply perm_swap| exact Ho]. }
-          intros _. apply fsimeq_ret. intros sG moG sC moC Ho. cbn. unfold rd_rel. cbn. unfold MAX_INPUT in *. splits; auto; lia.
-        * eapply fsimeq_seq; [apply Hdiag0; exact I|]. intros _. apply fsimeq_ret. intros sG moG sC moC Ho. exists (rd_buf st :: X). exact Ho.
-    - apply fsimeq_ret. intros sG moG sC moC (-> & -> & -> & ->). unfold rd_rel. splits; auto; lia. }
-  intros [st1|]; cbn beta iota.
-  2:{ ret_same. }
-  apply fsimeq_pointwise. intros sG1 moG1 sC1 moC1 ((Ho & Hlen & Hcap) & Hct & Hlt).
-  set (want0 := rd_cap st1 - zlength (rd_content st)).
-  set (want := if 65536 <? want0 then 65536 else want0).
-  assert (Hwant : 0 <= want <= want0 /\ want < 2^64). { subst want want0. destruct (Z.ltb_spec 65536 (rd_cap st1 - zlength (rd_content st))); unfold MAX_INPUT in *; lia. }
-  eapply fsimeq_bind.
-  { eapply fsimeq_pre; [apply (Hread (rd_buf st1 :: X) fd _ _ want); lia|].
-    intros ? ? ? ? (-> & -> & -> & ->). exact Ho. }
-  intros [e|bs]; cbn beta iota.
-  - eapply fsimeq_seq; [apply Hdiag0; exact Hpath|]. intros _. apply fsimeq_ret. intros sG moG sC moC Ho'. exists (rd_buf st1 :: X). exact Ho'.
-  - destruct (length bs =? 0)%nat eqn:C.
-    + apply fsimeq_ret. intros sG moG sC moC [Ho' _]. exact Ho'.
-    + apply fsimeq_ret. intros sG moG sC moC [Ho' Hbs]. unfold rd_rel. cbn. rewrite zlength_app', zlength_u8s', Hct. splits; auto; lia.
-Qed.
-
-Lemma read_all_sim : forall X path, zlength path <= PIECE_MAX ->
-  fsimeq (R0 X) (read_all ioG drv_malloc drv_free rsG path) (read_all ioC drv_malloc drv_free rsC path)
-         (fun r => match r with
-                   | RdExit => fun sG moG sC moC => exists X', R0 X' sG moG sC moC
-                   | RdDone buf content => R0 (buf :: X)
-                   end).
-Proof.
-  intros X path Hpath. unfold read_all.
-  eapply fsimeq_bind; [apply Hopen|]. intros [e|fd]; cbn beta iota.
-  - eapply fsimeq_seq; [apply Hdiag0; exact Hpath|]. intros _. apply fsimeq_ret. intros sG moG sC moC Ho. exists X. exact Ho.
-  - eapply fsimeq_bind; [apply Hdm0; lia|]. intros [buf|]; cbn beta iota.
-    2:{ eapply fsimeq_seq; [apply Hdiag0; exact I|]. intros _. apply fsimeq_ret. intros sG moG sC moC Ho. exists X. exact Ho. }
-    eapply fsimeq_bind.
-    + eapply fsimeq_pre.
-      * apply (fsimeq_loop debtG debtC stepG (rd_rel X)
-                 (fun r => match r with RdExit => fun sG moG sC moC => exists X', R0 X' sG moG sC moC
-                                        | RdDone buf content => R0 (buf :: X) end)).
-        intros st0. eapply fsimeq_post; [apply read_loop_body_sim; exact Hpath|]. intros [st'|[|b c]] sG moG sC moC H; exact H.
-      * intros sG moG sC moC [Ho _]. unfold rd_rel. cbn. split; [exact Ho|]. unfold zlength, MAX_INPUT; cbn. lia.
-    + intros [|buf' content]; cbn beta iota; [ret_same|].
-      eapply fsimeq_seq; [apply Hclose|]. intros _. ret_same.
-Qed.
 
 End DriverSim.
 
@@ -217,7 +141,7 @@ Proof.
   - destruct H.
   - destruct H.
   - destruct H.
-  (* 's four new fd kinds (FdStream / FdEventfd / FdDgram / FdAnon): the NRead
+  (* the fd kinds FdStream, FdEventfd, FdDgram and FdAnon: the NRead
      step has none on them (Lib/Nodes: Some _ => False) *)
   - destruct H.
   - destruct H.

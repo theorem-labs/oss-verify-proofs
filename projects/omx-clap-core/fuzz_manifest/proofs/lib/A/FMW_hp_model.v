@@ -1,5 +1,5 @@
 (* has_prefixed (G2): the pure steps of the loop invariant. INV a: no token starts at an index j whose location would
-   start before a (fm's plain proof lib/Prog/has_prefixed.v hp_loop :146). The runtime answers (FMH_Rt.v occ_at,
+   start before a (fm's plain proof lib/Prog/has_prefixed.v hp_loop :152). The runtime answers (FMH_Rt.v occ_at,
    first_occ, no_occ, strn_eq) meet has_prefixed_model.v's mt and ManifestModel.token_at here. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A Require Import FMH_Rt.

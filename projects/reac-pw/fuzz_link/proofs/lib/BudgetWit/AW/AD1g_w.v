@@ -5,6 +5,9 @@
 (* Modified by Theorem Labs, 2026-11: made from A/AD1g.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the CONFIG_RSEQ-sized auxiliary vector; the launch's ProcInput, mmap base and entry draw; the start-up hand-off states computed in the build; the launch input with its SIGPIPE default free; the driver's variable numbers read from the computed hand-off states; the launch's string area with the exec file name). *)
 (* Theorem Labs, 2026-11: cut to the declarations the usage path at 16 GiB uses. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; two checks by computation run once, as a VM cast in the kernel, not twice; other
+   line numbers in 1 comment. *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -163,6 +166,8 @@ Definition hole_chk (ch : acs) : bool :=
 && (a_abytes ch <=? 2461292544) && (a_eager ch <=? 16515072) && (23112583966720 <=? a_ylo ch)
 && forallb (avis_ok ch) (a_vis ch) && existsb (pair_eqb STK_P) (a_vis ch)
 && kn_mem (KDisj (SA (ELit 2147446784) 0) (ELit 17592186048512) (SA (epg 364) 0) (ELit 4096)) ch.
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma tfib_holes_chk : forallb hole_chk HS_tfib_list_all = true.
 Proof. vm_compute. reflexivity. Qed.
 Section g.
@@ -1293,9 +1298,9 @@ forallb (xzero ch0) IF_ZERO && forallb (xvis ch0) IF_VIS && forallb (xcell ch0) 
 && forallb (xcell ch0) TFIB_CONST
 && kn_mem (KZero STKZ_A STKZ_N) ch0.
 Lemma tfib_holes_if : forallb if_chk HS_tfib_list_all = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma xowned_all : forallb xowned TFIB_CONST = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma static_img_chk : forallb (fun r : Z * Z => (0x10000 <=? fst r) && (fst r + snd r <=? 0x10000 + 0x644000))%bool (Tfib_owned_static ++ Tfib_zero_shadow) = true.
 Proof. vm_compute. reflexivity. Qed.
 Lemma zcovered_sound : forall z w k, zcovered z w = true -> 0 <= k < w -> Exists (in_zr (z + k)) (as_owned_static B).
@@ -1434,7 +1439,7 @@ replace (u eNB + 16 + 8) with (u eNB + 24) by lia. exact X.
 apply Forall_forall. intros r Hr. destruct (ts_junk B HB ly0 r Hr) as (z & Hz & H1 & H2).
 apply rv_ext. intros i Hi. destruct r as [ra rl]. cbn [fst snd] in Hz, Hi, H2 |- *. subst ra. cbn [aeval].
 (* ts_junk bounds the junk range by YImgTop.IMG_TOP (AF0m.v:412) and tfib_rw_rom by pcap_img_end
-   (AB13.v:111); the two are the same number under two names, so lia needs both opened. The donor and
+   (AB13.v:112); the two are the same number under two names, so lia needs both opened. The donor and
    fuzz_grant's ported AD1g (libreac/fuzz_grant lib/A/AD1g.v:1413, file sha256 e81716dbc6cc; donor not released) have the numeral on both sides and need no
    unfold. *)
 unfold rd. apply hreader_rom. apply tfib_rw_rom. unfold pcap_img_end, YImgTop.IMG_TOP in *. lia.

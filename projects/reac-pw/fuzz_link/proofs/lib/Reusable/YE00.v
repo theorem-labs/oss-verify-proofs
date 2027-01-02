@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YE00.v, with its module paths changed; asink_syms has the field ak_owned (the sink's own static cells), aenv_addr is those cells and the 8-byte ofl head, aenv_core names the four cells astdio_env reads and the frame lemmas frame over aenv_core, and astdio_env no longer states the path, mode, "rwa" and trailer strings: asink_strs states them, only for a harness that writes a file (astdio_env_trailer becomes asink_strs_trailer). *)
 (* Modified by Theorem Labs, 2026-10: taken BY PATH from libreac/fuzz_grant's lib/Reusable/YE00.v at a working branch (a Theorem Labs lane's release text of the shared sink form; also in a working branch), module paths fuzz_grant -> fuzz_pcap only (porter a Theorem Labs lane): an internal statement change of fuzz_pcap's shared core. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's channel-reader fact for fdchan's third conjunct); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State.
@@ -63,7 +64,7 @@ m_proc md' = mkProcState (procst_halted (m_proc md)) (procst_tid (m_proc md)) (p
 (procst_sigmask (m_proc md)) (procst_children (m_proc md)) (procst_utsname (m_proc md)) (procst_sigaltstack_installed (m_proc md))
 (procst_killed (m_proc md)) (procst_sigabrt_pending (m_proc md)) (procst_abort_terminal (m_proc md)) (m_statpins md')
 (* 75d69e00: ProcState gained four trailing fields (State.v, 12 -> 16); this tree's own
-   YI16.v:27-28 already copies them this way in a file that compiles. *)
+   [os_upd] of common/Reusable/YI16.v already copies them this way in a file that compiles. *)
 (procst_sigpipe_pending (m_proc md)) (procst_channel_reader (m_proc md))
 (procst_sigpipe_action (m_proc md)) (procst_sigpipe_terminal (m_proc md)).
 Lemma os_kept_refl : forall md, os_kept md md.

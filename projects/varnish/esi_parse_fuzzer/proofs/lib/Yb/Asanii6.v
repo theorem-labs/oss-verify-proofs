@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the reservation-ledger fact is the image's reservations followed by at most two bounded launch reservations, the start-up invariant, its hidden ranges, the initial valuation and the argument-block facts take the new AsanInit arguments, the main-entry facts read argv's strings at the top of the launch's block (with the launch premise that bounds it) and the 6144512-byte mapped stack below sp, and the main-entry state checks are made at each value of the run's CONFIG_RSEQ flag on the hand-off state computed at it ([AsanRegen2]) in the place of the recorded ones. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -1031,7 +1033,7 @@ Section Main.
     Lemma chk_split :
       chk_img_none cs = true /\ chk_words cs true IMG_WORDS = true /\ chk_words cs false EXT_WORDS = true /\ chk_zero cs = true
       /\ chk_fill cs = true /\ chk_wr cs = true /\ chk_regs cs = true /\ chk_stack (rseq_z (kb_rseq kb)) cs = true /\ afd_eqb (a_fd cs) FdStd = true.
-    Proof. pose proof CHK as C. unfold chk_all in C. do 8 (apply andb_prop in C as [C ?]). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption. Qed.
+    Proof. pose proof CHK as C. unfold chk_all in C. do 8 (apply andb_prop in C as [C ?]). OSSVerify.Common.Lib.AndN.rsplit; assumption. Qed.
 
     Theorem main_pre_of_cs_ok : main_pre R FULL model.
     Proof.

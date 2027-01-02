@@ -11,6 +11,10 @@ From OSSVerify.Core Require Import Shapes.
 From OSSVerify.libdiginet.fuzz_transport Require Images.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK15 YO09 YO06.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib Require Import Agree AgreeShape FrameSlotK.
+(* The files above load the UBSan build's instance of sink_head (U/Reusable/YI5b.v). No ASan proof may get it:
+   the next sentence takes it away in every file that loads this one. *)
+#[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable.YI5b.src0_sink_head
+  : typeclass_instances.
 Import ListNotations.
 Open Scope Z_scope.
 

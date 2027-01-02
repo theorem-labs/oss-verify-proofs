@@ -1,6 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: the body of its lia tactic is a named tactic that other files call; its Unset Nra
+   Cache is Local. *)
+(* Modified by Theorem Labs, 2026-12: its redefinitions of Z.euclidean_division_equations_cleanup,
+   zify_internal_to_euclidean_division_equations, lia and zify_pre_hook made Local. *)
 
 From Stdlib Require Import ZArith Lia.
 From Stdlib Require Import Zify PreOmega.
@@ -12,7 +16,7 @@ From stdpp.bitvector Require Import tactics.
 
 #[global] Unset Lia Cache.
 #[global] Unset Nia Cache.
-#[global] Unset Nra Cache.
+Local Unset Nra Cache.
 
 
 Definition zify_done (x y : Z) : Prop := True.
@@ -95,14 +99,14 @@ Ltac2 zt_split_section_ranges () : unit :=
 Ltac zify_split_ranges := ltac2:(Control.enter zt_split_section_ranges).
 
 Ltac zify_cheap_cleanup := zify_split_ranges; zify_spec_trivial.
-Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 
 Ltac zify_fast_euclid :=
   Z.divide_to_equations';
   first [ progress (repeat zify_dm_step; repeat zify_qr_step); cbv beta | idtac ];
   Z.euclidean_division_equations_cleanup.
 
-Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
 
 
 Ltac2 rec zt_plain_arith (t : constr) : bool :=
@@ -495,11 +499,12 @@ Ltac zify_prune_relevant := ltac2:(Control.enter rv_prune0).
 Ltac zify_noeuclid_nosat :=
   intros; Zify.zify_pre_hook; zify_elim_let; zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 
-Ltac lia ::=
+Ltac lia_tuned :=
   first [ zify_prune_relevant; zify_noeuclid_nosat; Z.euclidean_division_equations_cleanup; xlia zchecker
         | zify_prune; zify_noeuclid; Z.euclidean_division_equations_cleanup; xlia zchecker
         | zify_prune; Zify.zify; xlia zchecker
         | Zify.zify; xlia zchecker ].
+Local Ltac lia ::= lia_tuned.
 
 Ltac2 rec zt_prune_keep_ids (k : int) (hs : (ident * constr option * constr) list) : ident list :=
   if Int.equal (Int.compare k 1) -1 then [] else
@@ -548,4 +553,4 @@ Ltac dlia :=
         | lia ].
 
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Export ZifyLit.
-Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.

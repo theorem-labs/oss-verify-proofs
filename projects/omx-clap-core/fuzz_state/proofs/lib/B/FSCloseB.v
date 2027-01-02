@@ -53,7 +53,7 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Local Open Scope Z_scope.
 (* SINK GUARD: no sink instance may resolve in this scope; every spec below names its head. *)
-Fail Definition probe_SK : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI16.sink_head := _.
+Fail Definition probe_SK : OSSVerify.Common.Reusable.YI16.sink_head := _.
 
 (* the library shape of TFIB_T_B (lib/B/FSTfibB.v:43) *)
 Local Abbreviation LSB := (ag_shape checksum_shape).
@@ -368,5 +368,3 @@ Theorem fs_asan_ubsan_halts_closed : Statements.asan_ubsan_halts.
 Proof. exact (FSTopB.fs_asan_ubsan_halts_of_tfib fsB_TFIB_T). Qed.
 
 End fs_close_B.
-
-(* About / Print Assumptions of the two tops: lib/B/FSCloseB_assumptions.v (committed probe, built by the gates). *)

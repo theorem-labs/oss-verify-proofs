@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
@@ -129,7 +131,7 @@ Lemma K_cf :
   /\ c_avail_meta_areas (s_ctx st') = c_avail_meta_areas (s_ctx st) /\ c_active (s_ctx st') = c_active (s_ctx st)
   /\ c_unmap_seq (s_ctx st') = c_unmap_seq (s_ctx st) /\ c_bounces (s_ctx st') = c_bounces (s_ctx st)
   /\ c_seq (s_ctx st') = c_seq (s_ctx st) /\ c_brk (s_ctx st') = c_brk (s_ctx st) /\ c_usage (s_ctx st') = c_usage (s_ctx st1).
-Proof. destruct S1 as [U E]. rewrite K_ctx, E. cbn. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity. Qed.
+Proof. destruct S1 as [U E]. rewrite K_ctx, E. cbn. OSSVerify.Common.Lib.AndN.rsplit; reflexivity. Qed.
 Lemma K_usage sc' : usage st' sc' = usage st1 sc'.
 Proof. reflexivity. Qed.
 
@@ -384,7 +386,7 @@ Proof.
     + intros k m j Hk Hs. destruct (K_slots_some _ _ Hs) as [Hs0 _]. rewrite !K_MR. pose proof (D6 k m j Hk Hs0) as B. cbn zeta in B |- *.
       (first [ dand8 B as A1 A2 A3 A4 A5 A6 A7 A8 | destruct B as (A1 & A2 & A3 & A4 & A5 & A6 & A7 & A8) ]).
       split; [auto|]. split; [auto|]. split; [auto|]. split; [auto|]. split; [exact A5|]. split.
-      * intros Hres. (first [ pose proof ((A6 Hres)) as dR_27; dand6 dR_27 as B1 B2 B3 B4 B5 B6 | destruct (A6 Hres) as (B1 & B2 & B3 & B4 & B5 & B6) ]). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto.
+      * intros Hres. (first [ pose proof ((A6 Hres)) as dR_27; dand6 dR_27 as B1 B2 B3 B4 B5 B6 | destruct (A6 Hres) as (B1 & B2 & B3 & B4 & B5 & B6) ]). OSSVerify.Common.Lib.AndN.rsplit; auto.
       * split; [intros Hres; apply KN; apply A7; exact Hres|]. intros a Ha. apply UN. apply A8. exact Ha.
 Qed.
 
@@ -393,7 +395,7 @@ Lemma kill_top : m_maplen (MR st g) <> 0 ->
     /\ m_maplen (MR st g) * 4096 = round_up_pg (r_len r) /\ 0 < m_maplen (MR st g) * 4096.
 Proof.
   intros Hml. (first [ pose proof ((g_top _ _ _ _ _ _ GO Hml)) as dR_28; dand6 dR_28 as H0 r Hr Hk E _ | destruct (g_top _ _ _ _ _ _ GO Hml) as (H0 & r & Hr & Hk & E & _) ]). exists r. rewrite K_regions.
-  (first [ pose proof ((ir_shape _ _ _ IR _ _ Hr)) as dR_29; dand4 dR_29 as _ _ L0 _ | pose proof (ir_shape _ _ _ IR _ _ Hr) as (_ & _ & L0 & _) ]). pose proof (round_up_ge_k (r_len r)). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto. lia.
+  (first [ pose proof ((ir_shape _ _ _ IR _ _ Hr)) as dR_29; dand4 dR_29 as _ _ L0 _ | pose proof (ir_shape _ _ _ IR _ _ Hr) as (_ & _ & L0 & _) ]). pose proof (round_up_ge_k (r_len r)). OSSVerify.Common.Lib.AndN.rsplit; auto. lia.
 Qed.
 
 Lemma kill_nested : m_maplen (MR st g) = 0 ->
@@ -410,7 +412,7 @@ Proof.
   split; [rewrite K_slots_other; [exact Hs| exact p_not_gslot]|].
   split; [apply hosts_K; split; [exact Hpm|]; intros ->; exact (NE (hosts_fun _ _ _ _ Hpm g_hosts))|].
   rewrite (slot_start'_eq _ _ _ IM _ _ _ Hpm) in Ep.
-  split; [rewrite Ep; reflexivity|]. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto; lia.
+  split; [rewrite Ep; reflexivity|]. OSSVerify.Common.Lib.AndN.rsplit; auto; lia.
 Qed.
 
 (* [comment removed for export] *)
@@ -422,7 +424,7 @@ Lemma dec_hdr_eq {T} (k : aptr -> Z -> M T) bail :
     /\ m_sizeclass (MR st g) < m_sizeclass (MR st pm) < 48.
 Proof.
   intros Hml. (first [ pose proof ((kill_nested Hml)) as dR_32; dex3 dR_32 as pm ip bpm; dand8 dR_32 as Hs' Hpm' Hf Hip Ep Hsc Hstr Hend | pose proof ((kill_nested Hml)) as dR_32; dand11 dR_32 as pm ip bpm Hs' Hpm' Hf Hip Ep Hsc Hstr Hend | destruct (kill_nested Hml) as (pm & ip & bpm & Hs' & Hpm' & Hf & Hip & Ep & Hsc & Hstr & Hend) ]).
-  exists pm, ip, bpm. split; [| OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto; lia].
+  exists pm, ip, bpm. split; [| OSSVerify.Common.Lib.AndN.rsplit; auto; lia].
   pose proof Hpm' as Hpm. apply hosts_K in Hpm as [Hpm NEb].
   (first [ pose proof ((hosts_ok _ _ _ IG _ _ Hpm)) as dR_33; dex1 dR_33 as aipm; destruct dR_33 as [Hgpm GOpm] | pose proof ((hosts_ok _ _ _ IG _ _ Hpm)) as dR_33; dand3 dR_33 as aipm Hgpm GOpm | destruct (hosts_ok _ _ _ IG _ _ Hpm) as (aipm & Hgpm & GOpm) ]).
   assert (Hs : s_slots st !! p = Some (pm, ip)) by (destruct (K_slots_some _ _ Hs') as [H _]; exact H).

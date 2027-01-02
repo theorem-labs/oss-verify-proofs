@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the channel-reader fact; the launch's input, mmap base and entry draw; the run's vDSO pair; the start-up walk lifted to the run's segment list through the section hypothesis SRZ_run). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -14,7 +15,7 @@ From OSSVerify.Proofs.pupnp.FuzzHttp.lib.Top Require AssembleP0.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.P0 Require H_parser_inst AllocInst H_fuzz_stmt RDriver_ctx.
 From OSSVerify.pupnp.FuzzHttp.images Require Plain.
 From OSSVerify.pupnp.FuzzHttp.images Require AsanUbsan.
-From OSSVerify.Proofs.pupnp.FuzzHttp.lib.B0.T7 Require Import TSimS A0Prog.
+From OSSVerify.Proofs.pupnp.FuzzHttp.lib Require Import A0.T7.TSimS B0.T7.A0Prog.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.

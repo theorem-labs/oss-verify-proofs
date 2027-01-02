@@ -17,8 +17,8 @@
      any-U contract lib/A/FSupoisonRealloc.v (astageU, arealloc_leafU, arealloc_realizesU), and the
      donor's granted-allocation rule (Reusable/YG0d.v: ml_malloc_ns of model_laws, amreal_SRr04 / gflag,
      atok_apath_flag, last_flag_true; the shape of YCbq.v aj_malloc_at04's `HNS eq_refl` step).
-   - cgif_rgb_fuzzer's realloc call site (origin/ossv/recipes; rule-24 method 2, git grep of origin/main,
-     origin/ossv/recipes, origin/ossv/candidates, origin/release/pau-projects-recipes):
+   - cgif_rgb_fuzzer's realloc call site (a working branch; rule-24 method 2, git grep of origin/main,
+     working branches):
      free_null_eq <- lib/YG0f.v:23 (same statement and proof idea); split_snoc <- lib/YC07.v (verbatim);
      atok_flag_free generalizes lib/YC07.v atok_T (it keeps a flag-free post P where atok_T has True);
      fsr_realloc_leaf is the any-U twin of lib/YC07.v:105-240, aj_realloc_atD's non-NULL branch (two
@@ -159,7 +159,7 @@ Qed.
 (* ---------------------------------------------------------------------------------------------------------------- *)
 
 (* an element found in m ++ [y] that is not y sits inside m. Port-from: cgif_rgb_fuzzer lib/YC07.v split_snoc
-   (origin/ossv/recipes), statement and proof verbatim. *)
+   (a working branch), statement and proof verbatim. *)
 Lemma split_snoc : forall {X} (l1 l2 m : list X) x y, l1 ++ x :: l2 = m ++ [y] -> x <> y ->
   exists l2', l2 = l2' ++ [y] /\ m = l1 ++ x :: l2'.
 Proof.

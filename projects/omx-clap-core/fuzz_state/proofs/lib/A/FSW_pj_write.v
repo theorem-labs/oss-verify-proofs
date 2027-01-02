@@ -17,7 +17,7 @@
 
    Rule 24 (proof-index v5 built 2026-10-28T21:58:24Z, exit 0, read from a file, not a pipe; re-checked by
    a Theorem Labs lane 2026-10-28T22:32Z): pj_write has RELEASED proofs for fs's PLAIN and UBSAN builds only
-   (lib/Prog, lib/U/Prog, ossv/recipes, release/pau-projects-recipes), none for an ASan
+   (lib/Prog, lib/U/Prog, working branches), none for an ASan
    build. Those plain contracts / proofs are templates here, not drop-ins. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
@@ -1426,7 +1426,7 @@ Qed.
    (proved by a part agent of a Theorem Labs lane in its scratch workspace, folded unchanged) *)
 
 (* the branch condition the engine adds is not part of the resume shape: only `conds_ok E [] = True` changes
-   (donor, same tree: lib/A/AE2y.v:604-609 st_ok_dropc / DROPC; YP0l.v:102-111 st_ok, YP0m.v:473-484 facts_ok) *)
+   (donor, same tree: lib/A/AE2y.v:604-609 st_ok_dropc / DROPC; YP0l.st_ok, YP0m.facts_ok) *)
 Lemma pjw_p_st_ok_nocond : forall E ss ms, st_ok tfibsegs E ss ms ->
   st_ok tfibsegs E (set_facts ss (mkFacts (f_atoms (ss_facts ss)) [] (f_alias (ss_facts ss)))) ms.
 Proof.

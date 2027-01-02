@@ -1,5 +1,5 @@
 (* check_no_overread 0x811c8 (fs.c), fs.asan: the fuzz_free call step of the tail, i.e. a Theorem Labs lane's
-   `cno_call_ffree_T B` (lib/A/FSW_check_no_overread.v:1071, the CTX-free Prop at a working branch),
+   `cno_call_ffree_T B` (lib/A/FSW_check_no_overread.v:1072, the CTX-free Prop at a working branch),
    proved here with the name cno_call_ffree. The sites are 0x81420 / 0x81428 / 0x81430 (return addresses 0x81424 /
    0x8142c / 0x81434), one lemma for the three: the call shapes agree and nothing in the step depends on which
    return address it is. Rule 24: this file proves PART of check_no_overread only (one call step).
@@ -14,7 +14,7 @@
      p = 0   : the callee returns at once, kc = 0, U' = U, ablocks and the ledger unchanged;
      p <> 0  : the block's head (p - HEAD, HEAD) leaves U, one event (kc = 1), the block leaves ablocks and
                g_live drops by n.
-   The journal composition is FSW_K3.v:216 fsw_ajournal_sub4. Its callee-footprint premise is why the p <> 0 arm
+   The journal composition is FSW_K3.v:221 fsw_ajournal_sub4. Its callee-footprint premise is why the p <> 0 arm
    needs `~ In (p - HEAD, n + HEAD) (ablocks B (c_ly cx) (c_S cx))` (a Theorem Labs lane added it at 04:42Z): the freed
    block's bytes are in the callee's FP, and the composition admits them only as in_tmp_block of the ENTRY blocks,
    i.e. as a block the walk itself made.
@@ -82,7 +82,7 @@ Let LAWS : AR_laws tfibsegs B := AR_laws_ok tfibsegs B.
 (* the callee's contract (S0 statement, lib/A/FSH_Fn_alloc.v fuzz_free_spec) *)
 Hypothesis FFREE : fuzz_free_spec tfibsegs B.
 
-(* ---- the read-only view at the call. FSW_rd.v:573 arodata_kept is this fact for a journal whose own list is
+(* ---- the read-only view at the call. FSW_rd.v:598 arodata_kept is this fact for a journal whose own list is
    EMPTY; the walk holds its fake frame at every call site, so its journal's own list is [(1, pos)] and that lemma
    does not apply by path. Only the journal's image clause is used, which does not look at own. (Kit request to the
    owner of FSW_rd.v: make `own` a parameter of arodata_kept; this lemma then goes away.) ---- *)
@@ -152,7 +152,7 @@ apply (cno_chain ly (aview tfibsegs (w_H (c_W cx)) (unpoison (c_U cx) (c_mem cx)
 - lia.
 Qed.
 
-(* ---- the callee's premise at the call (FSW_ret.v:185 fsw_fpreU_atFP) ---- *)
+(* ---- the callee's premise at the call (FSW_ret.v:193 fsw_fpreU_atFP) ---- *)
 Lemma cno_ff_pre : forall cx k ly S U (W : world tfibsegs) regs mem md,
   cno_base B cx -> cno_site B cx k ly S U W regs mem md ->
   fpreU tfibsegs B STK_fuzz_free ly S U W regs mem md
@@ -190,7 +190,7 @@ apply (fsw_fpreU_atFP B STK_check_no_overread (cno_sp0 cx) FS_PSTAT_FP (c_ly cx)
 - exact (cno_ff_chain cx k ly S U W mem md regs HBASE HJ HARU Hsp Hs0 Hw8 Hw16).
 Qed.
 
-(* ---- the step after the call, shared by the two arms: the journal composition (FSW_K3.v:216 fsw_ajournal_sub4),
+(* ---- the step after the call, shared by the two arms: the journal composition (FSW_K3.v:221 fsw_ajournal_sub4),
    ARU at the callee's U', and the bytes cno_ret asks the step to keep (the walk's saved words and slots, its fake
    frame and the frame's sixteen shadow bytes, and every block live before and after) ---- *)
 Lemma cno_ff_after : forall cx k ly S U (W : world tfibsegs) regs mem md FP1 kc ly' S' U'

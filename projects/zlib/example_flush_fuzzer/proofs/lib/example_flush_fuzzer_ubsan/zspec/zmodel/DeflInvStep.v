@@ -1,11 +1,13 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: dsr in place of dsf in two proofs; the faster lia of WalkLia.v is loaded. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import ZIface DeflateState Trees DeflateLz Deflate DeflateInvHash DeflateInvKeep OverlayFBS.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import TreesTab.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import DeflateInv.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import DeflInvTally DeflInvLm.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import WalkLia.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -144,7 +146,7 @@ Section TallyInv.
               ?(kp_high_water _ _ K), ?(kp_ins_h _ _ K), ?(kp_match_start _ _ K), ?(kp_prev_match _ _ K), ?(kp_match_length _ _ K),
               ?(kp_prev_length _ _ K), ?(kp_match_available _ _ K), ?(kp_matches _ _ K), ?(kp_strategy _ _ K), ?(kp_head _ _ K),
               ?(kp_prev _ _ K), ?(kp_hash_size _ _ K), ?(kp_lit_bufsize _ _ K), ?(kp_pending_out _ _ K), ?(kp_last_flush _ _ K),
-              ?(kp_status _ _ K), ?(kp_wrap _ _ K), ?SE, ?SN', ?P1, ?P2, ?P3; dsf; try assumption.
+              ?(kp_status _ _ K), ?(kp_wrap _ _ K), ?SE, ?SN', ?P1, ?P2, ?P3; dsr; try assumption.
     - exists (syms ++ [(0, c)]). split; [exact D'|]. intros L. rewrite zcov_app1, (Z.eqb_refl 0). specialize (COV L). clear -COV. lia.
     - pose proof (cf_symend _ C) as SE0. symmetry in Hb. destruct bflush.
       + apply Z.eqb_eq in Hb. clear -Hb. lia.
@@ -188,7 +190,7 @@ Section TallyInv.
               ?(kp_high_water _ _ K), ?(kp_ins_h _ _ K), ?(kp_match_start _ _ K), ?(kp_prev_match _ _ K), ?(kp_match_length _ _ K),
               ?(kp_prev_length _ _ K), ?(kp_match_available _ _ K), ?(kp_matches _ _ K), ?(kp_strategy _ _ K), ?(kp_head _ _ K),
               ?(kp_prev _ _ K), ?(kp_hash_size _ _ K), ?(kp_lit_bufsize _ _ K), ?(kp_pending_out _ _ K), ?(kp_last_flush _ _ K),
-              ?(kp_status _ _ K), ?(kp_wrap _ _ K), ?SE, ?SN', ?P1, ?P2, ?P3; dsf; try assumption.
+              ?(kp_status _ _ K), ?(kp_wrap _ _ K), ?SE, ?SN', ?P1, ?P2, ?P3; dsr; try assumption.
     - exists (syms ++ [(d, lc)]). split; [exact D'|]. intros L. rewrite zcov_app1. replace (d =? 0) with false by (symmetry; apply Z.eqb_neq; lia). specialize (COV L). unfold MIN_MATCH. clear -COV Hlc. lia.
     - pose proof (cf_symend _ C) as SE0. symmetry in Hb. destruct bflush.
       + apply Z.eqb_eq in Hb. clear -Hb. lia.

@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the hand-off checks are evaluated on the hand-off states the start-up certificate computes for each CONFIG_RSEQ value instead of the recorded ones. *)
+(* Modified by Theorem Labs, 2026-12: a comment names BothStartupStates.v, which now holds the hand-off states. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -22,7 +23,7 @@ Import ListNotations. Import AX2. Import AP.
 
 #[local] Existing Instance OSSVerify.Proofs.simdjson.fuzz_implementations.lib.A.Shadow.GWf.
 (* ONE EVALUATION PER CLOSED [rseq_z b], as in A/TopA_cert.v: the hand-off states
-   are the ones [AS/BothStartupCert.v] computes at that flag. *)
+   are the ones [AS/BothStartupStates.v] holds at that flag. *)
 Lemma HS_both_ok : forall (b : bool) h ch, HS_both (rseq_z b) h = Some ch -> hs_all_ok (rseq_z b) ch = true.
 Proof.
   intros b. apply (HS_both_forall (hs_all_ok (rseq_z b)) b).

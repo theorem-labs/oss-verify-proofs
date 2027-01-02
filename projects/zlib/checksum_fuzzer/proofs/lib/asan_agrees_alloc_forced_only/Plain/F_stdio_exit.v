@@ -1,7 +1,16 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* reloc14 *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 1 section lemma; stdio_exit_proof
+   proved by zshared/P5se2.v's stdio_exit_walk (the code of __stdio_exit, __ofl_lock and __lock read by code_okb checks)
+   in place of its own walk; its Require lines now
+   load Link/W_Plain_1a.v (module W_Plain_1a.F_fwritex_stdout) in the place of the file that held that text before; the
+   unused lemma bv_eqb_refl and Ltacs if_refl and if_lit removed. *)
+(* Modified by Theorem Labs, 2026-12: 2 Local redefinitions of tactics from Stdlib's Zify, so its
+   proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken; 1 comment is removed. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -11,26 +20,26 @@ From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim Monad Stdio Prog.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import F_syscalls StdioFiles Stdio_kit.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import F_fmt_fp_lib.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import F_stdio_write F_stdout_write F_fwritex_stdout.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import F_stdio_write
+  F_stdout_write.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.Link Require W_Plain_1a. Import W_Plain_1a.F_fwritex_stdout.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import PImg.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require MachineStepsAndNumberGoals
+  Mem.
+Import MachineStepsAndNumberGoals.Step Mem.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import ITreeA StepF ExecF.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.zshared Require Import CodeAt SymPlain P5lock P5se2.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Symbols.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
-Lemma bv_eqb_refl : forall {n} (x : bv n), bv_eqb x x = true.
-Proof. intros n x. unfold bv_eqb. apply Z.eqb_refl. Qed.
-
-Ltac if_refl :=
-  lazymatch goal with
-  | |- evt _ _ (MS _ _ (if bv_eqb ?x ?x then _ else _) _ _ _ _) => rewrite (bv_eqb_refl x); cbv iota
-  end.
-
-Ltac if_lit :=
-  lazymatch goal with
-  | |- evt _ _ (MS _ _ (if ?c then _ else _) _ _ _ _) => let v := eval vm_compute in c in change c with v; cbv iota
-  end.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 
 Lemma impl_post_evt' : forall {R} (t : itree node R) (Q Q' : R -> machine_state -> Prop) ms,
   impl psegs (at_node psegs) t Q ms -> (forall r ms', Q r ms' -> evt psegs (Q' r) ms') ->
@@ -55,119 +64,91 @@ Section StdioExit.
   Hypothesis set_get : forall s, set_so (get_so s) s = s.
 
   Theorem stdio_exit_proof : stdio_exit_spec_stmt get_so set_so.
-  Proof.
-    unfold stdio_exit_spec_stmt. intros until tm1. intros ST LIBC OFL SIN SOUT SERR SOF SEF GOT GUARD MI -> LO GLO SP47.
-    unfold GLOBALS_TOP, got_ssp, ssp_guard in *.
-    destruct SOF as (flags & mode & tail & bufbytes & FC & FL72 & BUF & BUFP & BUFL & INACT).
-    destruct SEF as (eflags & emode & ee & ewend & etail & EFC).
-    change psegs with psegs in *.
-    pose proof (bv_unsigned_in_range 64 sp) as RSP. unfold bv_modulus in RSP. cbn in RSP.
-    remember (get_so s) as so eqn:ESO.
-    pose proof (munch_refl [(bv_unsigned sp - 160, bv_unsigned sp); (RSTDOUT, 0x1f998); (RSTDOUT_BUF, 0x505d8)]%Z m) as MU.
-    pose proof (wmono_refl psegs m) as WM.
-    assert (FL64 : Z.land (bv_unsigned flags) 64 = 0).
-    { apply Z.bits_inj'. intros i Hi. rewrite Z.land_spec, Z.bits_0.
-      destruct (Z.eq_dec i 6) as [->|NE].
-      - pose proof (f_equal (fun z => Z.testbit z 6) FL72) as T. cbn beta in T. rewrite Z.land_spec, Z.bits_0 in T.
-        change (Z.testbit 64 6) with true in T |- *. change (Z.testbit 72 6) with true in T. exact T.
-      - change 64 with (2^6). rewrite Z.pow2_bits_eqb by lia.
-        destruct (Z.eqb_spec 6 i); [lia|]. apply Bool.andb_false_r. }
-    assert (ESP : bv_unsigned (Z_to_bv 64 (bv_unsigned sp + -16)) = bv_unsigned sp + -16) by (apply unsigned_lit; clear - RSP LO GLO; lia).
-    assert (LTB : length (to_bytes (so_buf so)) = length (so_buf so)) by (unfold to_bytes; apply length_map).
-    unfold file_cells in FC, EFC.
-    unfold implM, stdout_exit_flush. apply (implM_rdso psegs get_so). rewrite <- ESO.
-    eapply (implM_evt psegs). 2:{ intros ms' H; exact H. } cbv beta.
-    carve_frame 16%nat ST.
-    do 4 step.
-    carve_frame 16%nat ST.
-    step. step. fix_lit_store. do 5 step.
-    do 3 step. change (sxb (Z_to_bv 8 0)) with (Z_to_bv 64 0 : word). if_true.
-    step.
-    do 5 step.
-    release_frame FR0 ST (bv_unsigned sp + -16).
-    step. step. if_false.
-    step. step. step. if_true.
-    step. step. step. if_false.
-    step. step. if_lit.
-    step. step.
-    destruct (0 <? zlength (so_buf so)) eqn:CF.
-    -
-      pose proof (proj1 (Z.ltb_lt _ _) CF) as CF'.
-      assert (ACT : so_active so = true).
-      { destruct (so_active so) eqn:E; [reflexivity|]. exfalso. rewrite (INACT eq_refl) in CF'. unfold zlength in CF'. cbn in CF'. clear - CF'. lia. }
-      rewrite ACT in FC |- *.
-      step. if_cases Hq; zify_cond Hq. 1:{ exfalso. unfold zlength in *. clear - Hq CF'. lia. }
-      do 4 step. step.
-      rewrite (ret_pc_even _) by (destruct (so_first so); cbn; lia).
-      replace (Z_to_bv 64 (if so_first so then 98980 else 98572) : word) with (Z_to_bv 64 (wfn_of (get_so s)) : word)
-        by (rewrite <- ESO; reflexivity).
-      apply evt_done.
-      eapply implM_post_evt'.
-      { eapply (stdout_writefn_spec get_so set_so get_set set_set) with (lo := lo) (S := 0) (s := []) (flags := flags) (mode := mode) (tail := tail) (canary := guard);
-          [ rewrite <- ESO; exact ACT
-          | unfold stdout_cells, wfn_of, lbf_of, file_cells; rewrite <- ESO; exact FC
-          | exact FL64
-          | rewrite <- ESO; eapply CB_prefix_bytes_at; [exact BUF| rewrite LTB; exact BUFP]
-          | rewrite <- ESO; exact BUFL
-          | apply bytes_at_nil; clear; lia
-          | reflexivity | reflexivity | reflexivity
-          | rewrite ESP; exact ST | rewrite ESP; unfold STDOUT_WRITE_DEPTH; clear - LO; lia | exact GLO
-          | split; [exact GOT | exact GUARD] | exact MI
-          | clear; lia | unfold zlength; cbn; clear; lia
-          | rewrite ESP; clear - SP47; lia | unfold zlength; cbn; clear; lia
-          | left; reflexivity ]. }
-      cbv beta. intros [] st2 ms2 PO2.
-      destruct PO2 as (t0' & t1' & t2' & a1' & a2' & a3' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & m2 & -> & MU2 & WM2 & MI2 & ST2 & FC2 & SSP2 & ->).
-      rewrite ESP in MU2, ST2. unfold STDOUT_WRITE_DEPTH in MU2. rewrite <- ESO in FC2 |- *.
-      rewrite (ret_pc_even 98220) by (cbn; lia).
-      transport_after_call psegs m1 m2 MU2 WM2.
-      unfold stdout_cells, file_cells in FC2.
-      step. step. step. if_lit.
-      step. step. step. if_lit.
-      step. step. if_lit.
-      step. step. step. if_refl.
-      step. step. step. if_lit.
-      step. step. step. step.
-      release_frame FR ST2 (bv_unsigned sp).
-      apply evt_done. unfold stdio_exit_post.
-      do 15 eexists. exists (so_after so). eexists.
-      split; [reflexivity|].
-      split; [exact MU|]. split; [exact WM|]. split; [exact MI2|]. split; [exact ST2|].
-      split; [reflexivity|].
-      split.
-      { unfold stdout_file. exists flags, mode, tail, bufbytes.
-        unfold stdout_cells, wfn_of, lbf_of in FC2 |- *. cbn [so_active so_buf so_first so_lbf_nl so_after] in FC2 |- *.
-        split; [exact FC2|]. split; [exact FL72|]. split; [exact BUF|]. split; [reflexivity|].
-        split; [unfold zlength; cbn; clear; lia|]. intros X; discriminate X. }
-      split; [reflexivity|].
-      split; [exists eflags, emode, ee, ewend, etail; exact EFC|].
-      destruct SSP2 as [GOT2 GUARD2]. change psegs with psegs in GOT2, GUARD2. split; [exact GOT2 | exact GUARD2].
-    -
-      pose proof (proj1 (Z.ltb_ge _ _) CF) as CF'.
-      assert (E0 : so_buf so = []).
-      { destruct (so_buf so); [reflexivity|]. exfalso. unfold zlength in CF'. cbn [length] in CF'. clear - CF'. lia. }
-      rewrite E0 in *. unfold zlength. cbn [length Z.of_nat]. rewrite Z.add_0_r.
-      unfold zlength in FC. cbn [length Z.of_nat] in FC. rewrite Z.add_0_r in FC.
-      step. if_refl.
-      step. step. step. if_lit.
-      step. step. step. if_lit.
-      step. step. if_lit.
-      step. step. step. if_refl.
-      step. step. step. if_lit.
-      step. step. step. step.
-      release_frame FR ST (bv_unsigned sp).
-      apply evt_done. apply evt_done. unfold stdio_exit_post.
-      do 15 eexists. exists so. eexists.
-      split; [reflexivity|].
-      split; [exact MU|]. split; [exact WM|]. split; [exact MI|]. split; [exact ST|].
-      split; [rewrite ESO, set_get; reflexivity|].
-      split.
-      { unfold stdout_file. exists flags, mode, tail, bufbytes. rewrite E0. unfold zlength. cbn [length Z.of_nat]. rewrite Z.add_0_r.
-        split; [exact FC|]. split; [exact FL72|]. split; [exact BUF|]. split; [reflexivity|].
-        split; [clear; lia|]. intros _; reflexivity. }
-      split; [exact E0|].
-      split; [exists eflags, emode, ee, ewend, etail; exact EFC|].
-      split; [exact GOT | exact GUARD].
+  Proof using St get_so set_so get_set set_set set_get. ltac2:(PinC.pin_clear [@St; @get_so; @set_so; @get_set;
+    @set_set; @set_get]).
+    assert (C0 : code_ok psegs Symbols.Plain.s___stdio_exit (__stdio_exit_items Symbols.Plain.s___ofl_lock
+      Symbols.Plain.s___stdin_used Symbols.Plain.s___lockfile Symbols.Plain.s___stdout_used
+      Symbols.Plain.s___stderr_used))
+      by (apply code_okb_sound; vm_compute; reflexivity).
+    assert (C1 : code_ok psegs Symbols.Plain.s___ofl_lock (__ofl_lock_items Symbols.Plain.s_ofl_lock
+      Symbols.Plain.s___lock))
+      by (apply code_okb_sound; vm_compute; reflexivity).
+    assert (C2 : code_ok psegs Symbols.Plain.s___lock (__lock_items Symbols.Plain.s___libc_p3))
+      by (apply code_okb_sound; vm_compute; reflexivity).
+    assert (C3 : code_ok psegs (Symbols.Plain.s___lock + 504) __lock_ret_items)
+      by (apply code_okb_sound; vm_compute; reflexivity).
+  unfold stdio_exit_spec_stmt. intros until tm1. intros ST LIBC OFL SIN SOU SEU SOF SEF GOT GUARD MI -> LO GLO SP47.
+  destruct SOF as (flags & mode & tail & bufbytes & FC & FL72 & BUF & BUFP & BUFL & INACT).
+  destruct SEF as (eflags & emode & ee & ewend & etail & EFC).
+  pose proof (stdio_exit_walk get_so set_so psegs (atnP (at_node psegs)) fstP allF 0x10000 Symbols.Plain.Seg.top
+    Symbols.Plain.s___stdio_exit Symbols.Plain.s___ofl_lock Symbols.Plain.s___lock Symbols.Plain.s___lockfile
+    Symbols.Plain.s___stdin_used Symbols.Plain.s___stdout_used Symbols.Plain.s___stderr_used Symbols.Plain.s_ofl_lock
+    Symbols.Plain.s___libc_p3 wfn_of lbf_of so_after RSTDOUT RSTDOUT_BUF RSTDERR Symbols.Plain.s___stdio_close
+    Symbols.Plain.s___stdio_seek got_ssp ssp_guard GLOBALS_TOP Symbols.Plain.Sec.e_bss
+    (proj1 C0) (proj2 C0) (proj1 C1) (proj2 C1) (proj1 C2) (proj2 C2)
+    (proj1 C3) (proj2 C3) ltac:(vm_compute; reflexivity)) as W.
+  match type of W with ?H -> _ => assert (ZHW : H) end.
+  { clear W. intros ra' sp' gp' tp' t0' t1' t2' s0' s1' a0' a1' a2' a3' a4' a5' a6' a7' s2' s3' s4' s5' s6' s7' s8' s9'
+      s10' s11' t3' t4' t5' t6' F' fc' m' st flags' mode' tail' lo' canary Kw ACT FC' FL64 BUFB' BUFL' E0 E1 E2 ST' LO'
+      GLO' GOT' GRD' MI' RS R0 SP' KW.
+    rewrite (ret_pc_even (wfn_of (get_so st))) by (unfold wfn_of; destruct (so_first (get_so st)); cbn; lia).
+    eapply implF_epost_mono.
+    { apply (impl_implF_eq_e psegs (at_node psegs) _
+               (fun p => stdout_writefn_post get_so set_so ra' sp' gp' tp' s0' s1' s2' s3' s4' s5' s6' s7' s8' s9'
+                           s10' s11' F' fc' flags' mode' tail' (zlength (@nil Z)) lo' canary m' st (fst p) (snd p))).
+      exact (stdout_writefn_spec get_so set_so get_set set_set ra' sp' gp' tp' t0' t1' t2' s0' s1' a0' a1' a2' a3' a4'
+               a5' a6' a7' s2' s3' s4' s5' s6' s7' s8' s9' s10' s11' t3' t4' t5' t6' F' fc' m' st flags' mode' tail' []
+               0 lo' canary ACT FC' FL64 BUFB' BUFL' (bytes_at_nil psegs m' 0 ltac:(lia)) E0 E1 E2 ST' LO' GLO'
+               (conj GOT' GRD') MI' ltac:(lia) ltac:(unfold zlength; simpl; lia) SP' ltac:(unfold zlength; simpl; lia)
+               (or_introl eq_refl)). }
+    intros [u st'] R' ms' [ER PO]. split; [exact ER|]. cbn [fst snd] in PO |- *.
+    destruct PO as (t0'' & t1'' & t2'' & a1'' & a2'' & a3'' & a4'' & a5'' & a6'' & a7'' & t3'' & t4'' & t5'' & t6''
+                    & m'' & -> & MU & WM & MI'' & ST'' & FC'' & [GOT'' GRD''] & ->).
+    destruct u. apply KW; assumption. }
+  specialize (W ZHW). clear ZHW.
+  unfold implM. apply (implF_impl_e psegs (at_node psegs) _
+    (fun p ms' => stdio_exit_post set_so ra sp gp (Z_to_bv 64 RTP) s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc lo
+                    guard m s (fst p) (snd p) ms')).
+  eapply (@implF_epost_mono _ _ _ _ _ _ _ (fun p R' ms' => R' = allF /\ stdio_exit_post set_so ra sp gp
+                                  (Z_to_bv 64 RTP) s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc lo guard m s (fst p)
+                                  (snd p) ms') _ _).
+  2:{ intros a R' ms' [_ H]. exact H. }
+  apply (W ra sp gp (Z_to_bv 64 RTP) t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
+           F fc m lo s guard 0 flags mode tail bufbytes _ _ _ _ _ _ ST
+           LIBC OFL SIN (or_introl eq_refl) SOU SEU FC FL72 BUF BUFP BUFL INACT EFC).
+  - exists eflags, emode, (Z_to_bv 64 0xffffffff), 0, Symbols.Plain.s___stdio_close, ewend, ee, 0,
+      Symbols.Plain.s___stdio_write, Symbols.Plain.s___stdio_seek, RSTDERR_BUF, 0, 2, etail.
+    reflexivity.
+  - exact GOT.
+  - exact GUARD.
+  - exact MI.
+  - exact LO.
+  - exact GLO.
+  - apply rng_allF; unfold GLOBALS_TOP in GLO; lia.
+  - apply rng_allF; lia.
+  - apply rng_allF; lia.
+  - exact SP47.
+  - intros E0 t0' t1' t2' a0' a1' a2' a3' a4' a5' a6' a7' t3' t4' t5' t6' m' MU WM MI' ST' FC' BUF' EFC' GOT' GUARD'.
+    unfold stdio_exit_post.
+    exists t0', t1', t2', a0', a1', a2', a3', a4', a5', a6', a7', t3', t4', t5', t6', (get_so s), m'.
+    split; [reflexivity|]. split; [exact MU|]. split; [exact WM|]. split; [exact MI'|]. split; [exact ST'|].
+    split; [rewrite set_get; reflexivity|].
+    split; [exists flags, mode, tail, bufbytes; split; [exact FC'|]; split; [exact FL72|]; split; [exact BUF'|];
+            split; [exact BUFP|]; split; [exact BUFL|exact INACT]|].
+    split; [exact E0|].
+    split; [exists eflags, emode, ee, ewend, etail; exact EFC'|].
+    split; [exact GOT' | exact GUARD'].
+  - intros NE t0' t1' t2' a0' a1' a2' a3' a4' a5' a6' a7' t3' t4' t5' t6' m' MU WM MI' ST' FC' BUF' EFC' GOT' GUARD'.
+    unfold stdio_exit_post.
+    exists t0', t1', t2', a0', a1', a2', a3', a4', a5', a6', a7', t3', t4', t5', t6', (so_after (get_so s)), m'.
+    split; [reflexivity|]. split; [exact MU|]. split; [exact WM|]. split; [exact MI'|]. split; [exact ST'|].
+    split; [reflexivity|].
+    split.
+    { exists flags, mode, tail, bufbytes. split; [exact FC'|]. split; [exact FL72|]. split; [exact BUF'|].
+      split; [reflexivity|]. split; [unfold zlength; cbn; lia|]. intros X; discriminate X. }
+    split; [reflexivity|].
+    split; [exists eflags, emode, ee, ewend, etail; exact EFC'|].
+    split; [exact GOT' | exact GUARD'].
   Qed.
 End StdioExit.
 

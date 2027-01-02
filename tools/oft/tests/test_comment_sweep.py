@@ -17,6 +17,20 @@ import unittest
 from oft import keys, lint
 from oft.tests import comment_sweep as cs
 
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "/tools/oft/phrasebook.yaml",
+    "/tools/oft/schemas/third-party-proofs.yaml",
+)
+TEST_NAMED = (
+    "/oft",
+    "/tests",
+    "/tools",
+    "/tools/oft/lint-exceptions.yaml",
+    ".",
+    "comment_sweep.py",
+)
+
 GIT = ["git", "-c", "user.name=oft-tests", "-c", "user.email=oft-tests" + "@" + "example.invalid",
        "-c", "commit.gpgsign=false"]
 GIT_ENV = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
@@ -386,7 +400,7 @@ class CommentSweep(unittest.TestCase):
             self.assertEqual(cs.main(["check", "--repo", self.repo.root, "--unit", "nounit", "--head", "main"]), 2)
 
     def test_the_citation_rows_go_to_the_approval(self):
-        """The CI/CD lead's ruling on pull request 639: each approval carries the edit and citation-left rows, each
+        """The ruling on pull request 639: each approval carries the edit and citation-left rows, each
         marked checked or deleted by the owner; --citations writes them with an empty owner column."""
         path = os.path.join(self.repo._tmp.name, "citations.tsv")
         with contextlib.redirect_stdout(io.StringIO()):

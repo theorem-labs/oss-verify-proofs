@@ -4,6 +4,8 @@
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN3f.v, with its module paths, addresses and numbers changed. *)
 (* Modified by Theorem Labs, 2026-11: made from Reusable/YN3f.v: its realizes lemmas restated over BudgetWit.Rzb.rzb. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (writev's node obligation sys_rob, proved from the pending call). *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -220,6 +222,8 @@ Let rom := seg_rom src0segs.
 Ltac access_ok_tac :=
 unfold access_okb, TASK_SIZE; rewrite ?u_Z2bv by lia;
 apply andb_true_intro; split; apply Z.leb_le; lia.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma wl_node_b : forall ri pc regs mem c b0 l0 b1 l1 bs0 bs1 (TT : nat -> TSet),
 wl_inv fd SP F mem0 regsK ri regs mem c b0 l0 b1 l1 bs0 bs1 ->
 (forall n, (1 <= n)%nat -> (n <= length (bs0 ++ bs1))%nat ->

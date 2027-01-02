@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the rseq-dependent auxv): changed JS_as0_root, cert_root, shape_root; planK_root moved to Pm8PlanK.v. *)
+(* Modified by Theorem Labs, 2026-12: the bodies of shape_root come from lib/Pm8TabK_0.v and lib/Pm8TabK_1.v. *)
 From Stdlib Require Import ZArith NArith List Bool.
 From LinuxProcessSemantics.Riscv Require Import Instr.
 From OSSVerify.jsoncons.fuzz_json_cursor.images Require Import Asan.
@@ -14,12 +15,12 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
      OLD  cert_root : check ... LIMIT XN0 ... asan0_init planK_root = COk shape_root
      NEW  cert_root : forall b, check ... LIMIT (rseq_z b) XN0 ... (asan0_init (rseq_z b)) planK_root = COk (shape_root b)
    The plan text moved to Pm8PlanK (fresh indices +4); [shape_root b] is the shape
-   the checker returns, computed per flag.  The proof destructs [b] ABOVE the
+   the checker returns, computed per flag in Pm8TabK_0.v and Pm8TabK_1.v.  The proof destructs [b] ABOVE the
    computation, so nothing is computed under an open binder. *)
 Definition JS_as0_root (b : bool) (h : nat) : option acs := if Nat.eqb h 201 then Some (HS_201 b) else None.
 Definition shape_root (b : bool) : shape :=
-  if b then ltac:(let s := eval vm_compute in (shape_of (chkK 1 (JS_as0_root true) (asan0_init 1) planK_root)) in exact s)
-  else ltac:(let s := eval vm_compute in (shape_of (chkK 0 (JS_as0_root false) (asan0_init 0) planK_root)) in exact s).
+  if b then ltac:(let s := eval cbv delta [Sroot_t] in Sroot_t in exact s)
+  else ltac:(let s := eval cbv delta [Sroot_f] in Sroot_f in exact s).
 Lemma cert_root : forall b,
   check ASEGS0 IT0 ASAN0 NX0 AsanInitK.LIMIT (rseq_z b) XN0 XE0 XB0 (JS_as0_root b) KC0 BFUEL FUEL None (asan0_init (rseq_z b)) planK_root = COk (shape_root b).
 Proof.

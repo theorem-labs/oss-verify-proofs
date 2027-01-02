@@ -2,15 +2,16 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core fuzz_manifest's lib/A/FMworldH8.v (a working branch, whose only change over is the #[local] euclidean-division Zify flag) to fuzz_disco's asan-ubsan image: module paths changed, the image end 0x5f7000 -> 0x5fe000 (YImgTop.IMG_TOP), the A-core names replaced by the Y core's (AB01, AB12, AB13, AB1h, AD1g, AD2i -> YB01, YB12, YB13, YB1h, YD1g, YD2i), the companion fact vis0_word / vis0_word_gen dropped (no fuzz_disco user). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the hand-off states of Reusable/YB01r.v per CONFIG_RSEQ flag, the stack invariant abstract and the input's own fields, as libreac/fuzz_boxreg's B/AWH8.v was ported. *)
-(* w_H8 (YA0n.v:26) for fuzz_disco's entry world W1 (YD2i.v:771): on the two shadow bands, H1 is constant on
+(* Modified by Theorem Labs, 2026-11: the comment on w_H8 below gives the lines of Reusable/YD2i.v, Reusable/YD1g.v and YA0e.v that hold W1, STK_P and vis, and the heading above band_in_maps gives the lines of Reusable/YD1d.v that hold band_in_maps and band_facts, where they gave other lines of them; it names in_allow of YA0e.v, through in_vis and in_sh, where it gave YA0e.v:124-134, and HS_tfib_list_all of Reusable/YB01r.v, the list avis8_all runs over, where it named YB01.v:596 HS_tfib_list. *)
+(* w_H8 (YA0n.v:26) for fuzz_disco's entry world W1 (Reusable/YD2i.v:1039): on the two shadow bands, H1 is constant on
    each 8-byte-aligned word.  YD2i states it as its section hypothesis H1_8 and this file proves it;
    YD1d, YD1f and YD1p pass the proof in.
 
-   Why it holds.  On a band byte every disjunct of vis (YA0e.v:137-143) but in_allow is decided:
+   Why it holds.  On a band byte every disjunct of vis (YA0e.v:140-146) but in_allow is decided:
    band_facts below says the byte is mapped, is not noaccess and is lazy, the image hull ends at
    0x5fe000, and TOP = usp - 8388608 lies above both bands.  So there H1 = negb (in_allow || sliverb).
-   in_allow runs over a_vis ch (YA0e.v:124-134).  Every entry of every a_vis of HS_tfib_list
-   (YB01.v:596) has a base and a length that are multiples of 4096, except STK_P (YD1g.v:99); a
+   in_allow runs over a_vis ch (YA0e.v in_allow, through in_vis and in_sh).  Every entry of every a_vis of HS_tfib_list_all
+   (YB01r.v:32) has a base and a length that are multiples of 4096, except STK_P (Reusable/YD1g.v:109); a
    multiple of 4096 is a multiple of 8 in app space and, after the division by 8, in shadow space, so
    every window of every other entry has ends that are multiples of 8.  STK_P's app window starts at
    usp - 8388608, above both bands, and its shadow window is [SL, SHE) with
@@ -171,7 +172,7 @@ Ltac get L := let H := fresh "L" in pose proof L as H; inst H; exact H.
 #[local] Definition usp_range := ltac:(get @YD1g.usp_range).
 #[local] Ltac vin := apply vm_In'; cbn; tauto.
 
-(* ---- the bands are mapped, not noaccess, and lazy (YD1d.v:112-134) ---- *)
+(* ---- the bands are mapped, not noaccess, and lazy (Reusable/YD1d.v:120-142) ---- *)
 Lemma band_in_maps : forall a, in_band_rw a ->
 (bv_unsigned (fst (YD1g.dLow E)) <= a < bv_unsigned (fst (YD1g.dLow E)) + bv_unsigned (snd (YD1g.dLow E)))
 \/ (bv_unsigned (fst (YD1g.dHigh E)) <= a < bv_unsigned (fst (YD1g.dHigh E)) + bv_unsigned (snd (YD1g.dHigh E))).

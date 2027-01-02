@@ -218,6 +218,10 @@ proofs:
   - LICENSES/anthropic-proofs-NOTICE
   texts_location: the repository's top directory
   modified: each changed file carries one line under its licence header saying so
+  sources:
+  - 'files of lib/ whose licence lines name a file of each of these fuzz targets in some other way than that:
+    libreac/fuzz_boxreg (projects/libreac/fuzz_boxreg/proofs/) and zstd/zstd_frame_info
+    (projects/zstd/zstd_frame_info/proofs/)'
 flags:
   note: as written in the recipe; a library's own build system adds its flags after these (e.g. CMake Release appends
     -O3 -DNDEBUG), see the pin and recipes.sh

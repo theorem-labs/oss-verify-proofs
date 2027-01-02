@@ -13,7 +13,7 @@ changes. `./run.sh` repeats every measurement, for either version. The committed
 
 ## Method
 
-This is the method of the image-B donor survey (repacer/B-DONORS.md): its "Method" section (lines 5-18) and its
+This is the method of the image-B donor survey (a working note, not in this delivery): its "Method" section (lines 5-18) and its
 fuzz_wire `__asan_memmove` section (lines 254-280). bytecmp is switched to 1480ca2faea0 as in the UCI-B-MEMCPY record
 (`proofs/reac-repacer/fuzz_uci/provenance/evidence/uci-b-memcpy/RECORD.md`).
 
@@ -76,7 +76,7 @@ The raw outputs name each image by a token. `images.sha256` defines each token b
 | token | file | sha256 | pin / twin check |
 |---|---|---|---|
 | `WIRE_B_PIN` | `fuzz_wire.asan-ubsan` | `af4534831a4528320c7dc74ca3f64bb96e8232ed2e313f01126d10879f3417d6` | index/binaries.tsv:7525 and `projects/reac-repacer/fuzz_wire/harness.yaml:64` and @ recipes |
-| `WIRE_B_TWIN` | `fuzz_wire.asan-ubsan`, unstripped | `51eb4bef24252e4df6e11baa89f653d20d74e38ae684f61bc94f4fb339ac97c3` | PT_LOAD equal to the pin: 25 bytes differ, all in the ELF header / `.note.gnu.build-id`. Measured here; B-DONORS.md:7 had not checked it. |
+| `WIRE_B_TWIN` | `fuzz_wire.asan-ubsan`, unstripped | `51eb4bef24252e4df6e11baa89f653d20d74e38ae684f61bc94f4fb339ac97c3` | PT_LOAD equal to the pin: 25 bytes differ, all in the ELF header / `.note.gnu.build-id`. Measured here; a working note, not in this delivery had not checked it. |
 | `GRANT_B_PIN` | `fuzz_grant.asan-ubsan` | `fde52226dc48de254681156061de9263409c123ca0a0d6c5010ded4e17f602df` | index/binaries.tsv:5591 (released) and |
 | `GRANT_B_TWIN` | `fuzz_grant.asan-ubsan`, unstripped | `5a5ee7c02b4e2a1d1653dc0c256182c9b65c33dde3a7ddc98b9de2afffe7a417` | PT_LOAD equal to the pin |
 | `IDENT_B_PIN` (control) | `fuzz_identity.asan-ubsan` | `baf1a4d065e02f55521d39f05d8c8d9ed763a0ef798c70cc3eabe5816ffb3f66` | index/binaries.tsv:5595 and |
@@ -85,7 +85,7 @@ The raw outputs name each image by a token. `images.sha256` defines each token b
 
 ## Roots (`roots-syms.out`, `roots.tsv`)
 
-The wire addresses of B-DONORS.md:157-162 are confirmed by wire's own symbol table. Grant's addresses are those
+The wire addresses of a working note, not in this delivery are confirmed by wire's own symbol table. Grant's addresses are those
 of the UCI-B-ALLOC record (grant `lib/B/YF0l.v:11-12`).
 
 | root | wire B | grant B | size | verdict | pcrel | real | unmeasured | target-differ |
@@ -111,7 +111,7 @@ of the UCI-B-ALLOC record (grant `lib/B/YF0l.v:11-12`).
   **real 0** and unmeasured 0.
 - The 14 "other" rows are all EQUAL-mod-pcrel with real 0: functions whose pc-relative target is a jump table or a
   constant pool longer than 8 bytes. They are the same 14 names as for uci B, as the identity control below and as
-  B-DONORS.md's known-equal pcap control (line 265).
+  a working note's known-equal pcap control, not in this delivery (line 265).
 - The symbolic `tcmp` flags 3 functions: GetHandleSignalMode, SignalContext::Describe and `__synccall`. All 3 are in
   the jtcheck set.
 - `__asan_memcpy` (0x50c14) and `__asan_memmove` (0x510b0) are not in this closure; `__asan_memset` is not in wire
@@ -142,7 +142,7 @@ The members checked are the same 16 functions as for uci B: the union of both pa
 
 **(a) Known-equal, identity B** (`roots.tsv` U:I rows, `closure-identity.out`, `ctl-pairtable-*-identity.out`, `ctl-pairs-*-identity.tsv`, `ctl-jtcheck-identity.out`):
 
-- **Roots:** the wire-vs-identity-B rows reproduce B-DONORS.md exactly:
+- **Roots:** the wire-vs-identity-B rows reproduce a working note, not in this delivery exactly:
   - `__interceptor_trampoline_free` EQUAL 0 (line 157);
   - `___interceptor_free` EQUAL-mod-pcrel 3 (line 158);
   - `__interceptor_trampoline_malloc` EQUAL 0 (line 161);
@@ -152,7 +152,7 @@ The members checked are the same 16 functions as for uci B: the union of both pa
   - 825 paired, 212 EQUAL, 599 EQUAL-mod-pcrel, other 14 (the same names), 0 conflicts;
   - real 0, unmeasured 0;
   - 825 / 825 name matches.
-- **jtcheck:** the 11 wire rows of the donor survey's jtcheck run (repacer/B-DONORS.md line 14) come back
+- **jtcheck:** the 11 wire rows of the donor survey's jtcheck run (a working note, not in this delivery, line 14) come back
   0 / 0. parseCIE shows the same `bound()` row as against grant.
 
 **(b) Planted changes** (`planted/planted.sha256`, `planted/planted.cmp`). Each pair of copies of grant B (stripped
@@ -245,9 +245,9 @@ jtcheck.
 ## Limits
 
 - **Code only.** The 97 register-indirect call sites in the closure, and the `.got` / `.data` / `.data.rel.ro` cells,
-  are not covered by a code comparison (B-DONORS.md line 251).
+  are not covered by a code comparison (a working note, not in this delivery, line 251).
 - **Not a proof of context.** "Same code" does not say that grant's released walks prove the chain in wire B's call
-  contexts (B-DONORS.md line 18).
+  contexts (a working note, not in this delivery, line 18).
 
 ## Files (all in `commit/`)
 

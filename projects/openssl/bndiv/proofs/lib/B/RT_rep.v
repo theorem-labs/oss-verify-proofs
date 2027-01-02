@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (ARTM_A's reserved clause now admits a tail of at most two regions kept apart from every tracked mapping; new lemmas artm_rf_apart, artm_res_free_in_maps, artm_res_cons and artm_res_incl for it); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import Permutation.
@@ -220,7 +221,7 @@ Definition artm_sys (Σ : rtsA) (mo : Model) : Prop :=
   /\ NodesA_madv.noaccess_pos mo.
 
 (* The reserved clause ADMITS A TAIL.  Measured on the A twin:
-   a farm round reports AxA/BridgeA.v:146 "The term M1
+   a build-cluster round reports AxA/BridgeA.v:146 "The term M1
    has type [exists rx, vm_reserved (m_vmmaps model) = segments_reserved asegs ++ rx
    /\ ...] while it is expected to have type [... = segments_reserved asegs]", and
    AxB/BridgeA.v:144 is the same error in this image.  [ex_misc] already returns the
@@ -289,7 +290,7 @@ Proof.
   pose proof (artm_rf_apart _ _ _ (b, sz) Hfp Hin) as X.
   unfold apart in X. cbn [fst snd] in X. unfold iv_apart.
   (* THE SAME DEFECT I ALREADY FIXED IN bignum, shipped here by my own, which
-     copied bignum's then-current helper text.  A farm round reports the
+     copied bignum's then-current helper text.  A build-cluster round reports the
      A twin at :298: [andb_false_iff] aimed at a hypothesis the preceding [unfold apart]
      had already made a disjunction, over primitive-projection atoms.  Both halves of
      bignum's cure land together. *)

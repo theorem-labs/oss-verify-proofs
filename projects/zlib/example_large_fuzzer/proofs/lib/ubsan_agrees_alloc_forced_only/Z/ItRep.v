@@ -19,6 +19,8 @@ From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_on
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import ItShape.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import ItTable.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import ItProof.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_ItRep () := KReplay.lz_vm "##CzI47Corelib4Init9Datatypes4prod00!sF,7Numbers7BinNums1Z00C46Stdlib5Lists4List2InC99OSSVerify6Proofs4zlibDexample_large_fuzzer3libNubsan_agrees_alloc_forced_only1Z6ItDefs<trips_writes!t4|2NZ!v525Logic3an!v00!sA-2ex00C5!v+&6ZArith6BinInt1Z2leK!vf?1!s`>t!u]|;trip!vj|7ItCover?In_!w|0!yI'9micromega;ZifyClasses7rew_iff!w+:q!wF4!zp,3nat00C!sE;6lengthK!se@2!sEA!wo=6of_nat!xU@2!sD=8positive!sKI3!vdB5mkrelC!vb77iff_sym!u@34Znat5Nat2Z7inj_iffK!wJ;1!sc>9is_nonneg!vJ<>pow_po!sN+!{G{4MAXL!tT<3pow!y|84True!~+>:pow!u1&!yD<4list01I!wm5:ZM!wx,!t#$!ui$!{>>!sr%0K!sr56VarMap1t02I!sD?!sb75Tauto8GFormula08!sh6=Ring!t}+7!sQ'0C!su;5eKind!u@=uni!t\?4kind01!t|F4K!t|L!su77EnvRing5PExpr!sI8!st13Op203!spE!#3F<!ur%1!sF<6option02!v{<8B!uI&C!yl@CZ!sT$Checker_sou!wX?bool00K!sFA1!t@A=!t@0C!zH<4f!y35!#3[%or00!#;/|fill!#>s~!t3$link!t3&!#679x!xm4!#?>,1!#<q|>!#<q%!tl&".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -304,9 +306,8 @@ Variable table : Z.
   Lemma In_trips_cases : forall p, In p (trips_writes NZ) ->
     exists k, 0 <= k < NZ /\ (In p (fill_writes k) \/ In p (link_writes k)).
   Proof.
-    intros p Hin. apply (In_trips_writes wl ll root ty table HW HL Hroot HM1 HK NZ p ltac:(lia)) in Hin as [k [Hk Hin]].
-    exists k. split; [exact Hk|]. apply (In_trip_writes wl ll root ty table HW HL Hroot HM1 HK). exact Hin.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_ItRep ()) [] "##GIp%1p'2g0000g000PS10Q10O2S11g000nS12Q11f0g001Ep,2wlp,2llp,4rootp,2typ,5tableg002kS13!sL$O1O6S14O3g004GS15Q!so%1Q!s;'bS16Q!t<$Q15Q15g005<S17g005XS18f0O2g0066S19f0Q!s~,2O2S1:!sv&3g006RS1;!tjAf0O6S1<O3O2i201kpB012!u]$=pB1000S1>Q!t^0!t/'2Q!s]%!sX'!s=,4O3S1?!se%Q1?!se94!se0S1@O2!sX%g0087!u'Ap,2HWp,2HLp,5H!sE%3HM1p,2HK!v/,f1g009ag00:HS1Ag00:bS1Bg00;AQ10!sL%2S1Cg00;aS1DQ!s%Og00<@O1!s$AS1EO3Q1AQ10g00<_S1FQ1CO1S1Gg00=?S1Hg00=]S1IQ!s%'g00>BS1J!sl/KO3S1Lg00>gQ1B!vj$AQ1BO1Q1F!t,%O1!s?$Bg00?L!s9%Q1Ff1!sI$f0O1!tV&Bf1f0!z#$?i!s1$2O3i211y!wO$1i221x!s1$2Q1CQ!tu$@LS1M!sv$GO2Q1EQ1KQ!s7&KO2O<!wP$O4Q!to$@f!uW$Q17Q18!sX$g00AKQ1H!uT$!uL$S1Ng00B3S1O!zz+Q19!sW$NO2!sb'!sC3g00CQQ1N!s@/S1P!yO'!z/'7!sn'S1Qg00CnS1Rg00DJ!sa0f1O3pB0000i232Ha!uj$3Q1QQ1R!sj'!t%/!sC$0g00Dng00ENS1SO1g00F:Q!s0'ZQ10f1!ug$G8!wY$g00GVg00H:S1T!s8'HeS1Ug00IDS1VQ1Vg00IdS1Wg00JDS1XQ!sQ&Q1UQ!sG$Q!sB%hS1Y!tQ%KSS1Z!wF$H!vp%2g00L6S1[g00L]!s@$JO2S1\O4g00M@S1]O7g00M`Q1VO1Q!t39Q!t-$Q!t%&8O2Q1[Q1\O4Q1]O7O8g00NB!s_,W!tE$Ndf0f2Q1Mg00OVS1^g00P6S1_O2!z-$!s6$Vf0f2O2Q1_O3dg00Q!{%%8f1O3O4i244__ffpB2124i258__varmap!s8$5i265__wit!s5$6i274__x1!wx$7!so$7!v$'f0!yU'f!y3$`!x--7!#6'-p,2NPO2i287__arith!t'$8i296__sat2!s6$9i2:!s6%3!s6$:i2;4cstr!s4$;i2<3HL0!s3$<O=f1n20010!s#$12!s-%0Q1>f0!}?%=!#5b&@!#5k1g00QaS1a!#5s%5g00R;S1b!#7cFcO3!s]-S`S1d!s]&!sX85S1eO3O2!#7`+f!#7C36!#7C%!#9w$Q1`Q19f1!#9a0!sQ&7Q!#9YC1O6S1fO3!#8W3!ue'9Q!u;-9Q!tn75!xD&!tc$9f3!tZ8:!tZE4O6O3g00UE!tY9<!tY/<!tY2!w#$U_!t\,5!t\%5!t\3!st';Q!x1D5O6!t>+;Q!x%?5O5O3O2f1!u,$1Q!#>y'0Q!v|%!tD'1!tDE2!tD-1!tD@2!tD%!#>K&g!t5,0!t5E1!t5-0!t5@1!t5%!ta,;!u8GS1h!#8D&h!tg,2!tgE3!tg-2!tg@3!uv/g00V:!t%A!#@&?f1f0O<!#3,8i2=1p!y~$=!z+%!xU'gpB1!s;$1120f0f6f<f1O3i2>1HpB212>O4O4i2?3Hin!sa$?i2@2H!#CR$@!#={$!t@0!s/&!sF$>!{A&!sL6122!sL$212?!t7%!t+%!ts%o").
+Qed.
 
   Lemma here_bits : forall k, 0 <= k < NZ -> code_bits (here k) = len_at k - drop k.
   Proof.

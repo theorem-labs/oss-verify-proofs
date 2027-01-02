@@ -19,6 +19,8 @@
    0, 1, 2, 3, >= 4 bytes), with image B's UBSan tests decided by the atoms' range facts, the pod block reached from
    one atom (pp) whose 19744 bytes are one shadow entry, and pp->len's shadow address reloaded from R+0x150. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac-pw/fuzz_headamp image B (fuzz_headamp.asan-ubsan, pinned sha256
    53edda9bdeeba1803865babfecb1af6732babe47ab83c64d38cc59a90d717a94; addresses measured on the unstripped twin
    1674e30a0698f381704e66d2398d7906c881f4ba8fc619cb41b89fb97ad112ff): the arms |r| = 0, 1, 2, 3 of the builder's end P1
@@ -64,6 +66,8 @@ Variable B : asyms.
 Variable MT : ameter_ops.
 
 (* ---- |r| = 0: no corruption; 0x82c78 beqz -> 0x82ee0, then HPgW10Req.hw10_tail ---- *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma hw10p_P1_0 : forall cx POST rest ly2 S2 W2 regs2 mem2 md2 sh np ps,
   hsu_pre rsegs B headamp_himg_B cx (hi_shA headamp_himg_B) ->
   hsu_from_C2 rsegs B MT headamp_himg_B cx POST rest ->

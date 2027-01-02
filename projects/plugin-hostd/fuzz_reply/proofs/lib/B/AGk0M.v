@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGk0M.v (c5 + memnorm; file sha256 9a42c176f551) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 2 image addresses moved by code-verified function pairs (4 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/AGk0M.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), and its fuzz_reply.asan-ubsan addresses relocated from fuzz_reply.asan (2 numerals; per-numeral report). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the grant hypothesis GOK uses grant_ok_na_pin_b; grantS_eq_em meets the reserved-list goal from the witness and two parts of ifs_ledger's reserved fact; sec_arms_w_em reads the grant's alignment by AGk0.grant_parts_sec_b, as AGk0E does. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10 (task MEMNORM, full Allocate): the memnorm-kept twin of AGk0E.sec_arms_e (the SECONDARY
    arms of the frame-generic Allocate walk, n >= 64513).
    rule 24: no function proved (kind: arm twins, frame corollaries).
@@ -44,12 +45,12 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YF05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YFi3.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YA00.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require AGjy.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AllocG AGif0reply AGif2 AGif4.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.AllocG B.AGif0reply A.AGif2 B.AGif4.
 (* The image-free interface layer (C5 / image split) is used qualified: importing ImgBaseAGS would hide AGjm's
    geometry names behind its copies. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require AGif0n.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require ImgBaseAGS.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require A.ImgBaseAGS.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AGif2reply AGif4reply.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05.
 Import ListNotations.

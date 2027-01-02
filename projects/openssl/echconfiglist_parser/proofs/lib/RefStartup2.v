@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (Section P3 is stated over the run's ProcInput with the valid_launch and entry_launch_ok_va premises and the new stack-image bound; rd_auxv and p3_run's auxv walk are re-proved over the launch_auxv table, AT_SYSINFO_EHDR first, split on kb_rseq into 29 or 27 pairs); and launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -109,8 +110,8 @@ Section P3.
     replace (Z_to_bv 64 (E + 8 * Z.of_nat (length ev)))
       with (sp0 + nat_to_word (envp_off av + 8 * length ev))
       by (rewrite word_add_nat; f_equal; unfold envp_off; lia).
-    (* second site of the same cause as :97 - ArgvEnv.v's v and brk occur only in Hlau.
-       A farm round named it only after :97 cleared: a run reports the
+    (* second site of the same cause as :99-101 - ArgvEnv.v's v and brk occur only in Hlau.
+       A build-cluster round named it only after :97 cleared: a run reports the
        FIRST error per file, so a cleared first error is not a cleared file. *)
     apply read_envp_null with (v := v) (brk := brk); assumption.
   Qed.
@@ -128,14 +129,14 @@ Section P3.
        on a kernel field ([StackLayout.auxv_count] at 75d69e00:276 is
        [if rseq then 29 else 27]).  [lia] cannot see through it, which is the
        `Cannot find witness` here.  Discharged the way this tree already does it at
-       AsanInit.v:812-813 and P/Drv_main_A.v:324 - by cases on the free field, never by
+       AsanInit.v:879-880 and P/Drv_main_A.v:324 - by cases on the free field, never by
        pinning it. *)
     assert (Hj58 : (j < 58)%nat).
     { revert Hj. unfold auxv_count. destruct (kb_rseq (in_kernel inp)); cbn; lia. }
     apply rd_above; [lia | lia |].
     replace (Z_to_bv 64 (A + 8 * Z.of_nat j)) with (sp0 + nat_to_word (auxv_off av ev + 8 * j))
       by (rewrite word_add_nat; f_equal; unfold auxv_off; lia).
-    (* Third site of the cause this file already records at :97-99 and :111-114:
+    (* Third site of the cause this file already records at :98-100 and :112-115:
        ArgvEnv's Section carries `v : VaSize` and `brk : word`, which occur ONLY in `Hlau`,
        so the goal does not determine them and Rocq reports "Unable to find an instance for
        the variables v, brk".  Named the way the two siblings above already name them. *)

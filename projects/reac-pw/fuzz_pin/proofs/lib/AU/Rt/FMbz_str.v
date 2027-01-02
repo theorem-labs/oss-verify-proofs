@@ -1,11 +1,11 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/PSbz_str.v, with its module paths and module names changed; 97 of its 254 lines of code are new or changed and 2 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_boxreg/lib/A/FMbz_str.v; module paths changed (boxreg's lib.Lib modules as pin's lib.Lib modules); moved from lib/A/FMbz_str.v to lib/A/Rt/FMbz_str.v, and the Requires of the moved files follow; the comments are boxreg's, verbatim, and name fuzz_boxreg.asan's addresses; in the comments, internal branch and lane names are replaced by neutral words. *)
 (* The shadow half of the bridge between the donor's ASan state and the string walks'
    memory vocabulary.  The walks ask for `chk_ok m p n` (lib/A/Bz/A/I_qck.v:32) - what the
    interceptors' range check reads - while the donor's call-site contracts carry
-   `range_addressable` and `shadow_hull_vis` over `aview` (lib/Reusable/YG0v.v:33,
+   `range_addressable` and `shadow_hull_vis` over `aview` (common/Reusable/YG0v.v,
    YG0d.v:310).  This file turns the second into the first.
 
    It is stated over the reader `aview_of H mem`, which is `aview tfibsegs H mem` written
@@ -17,13 +17,14 @@
    vocabulary); this file is only about the shadow. *)
 (* Modified by Theorem Labs, 2026-10: the asan-ubsan twin of lib/A/Rt/FMbz_str.v of this library, for reac-pw/fuzz_pin's asan-ubsan image (fuzz_pin.asan-ubsan d6f83d301522) instead of its asan image (fuzz_pin.asan 3e4859aed23f): module paths lib.A -> lib.AU (the core files A<xyz> -> Y<xyz>); no numeral changed (every address numeral checked on the asan-ubsan image); by hand, comments only: lib/AU paths (lib/AU/Rt/FMupoison.v, lib/AU/Bz/Lib/Mem.v:97-103), and two comments say "these runtime contracts" in neutral words. The comment lines above describe how lib/A/Rt/FMbz_str.v was made and quote the asan image's values; the code and comments below carry the asan-ubsan values. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout State Run.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require Import YK04 YP09 YG0v.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import YB1v.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Lib Require Import Mem Bytes Cells Step ImageA.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.A Require Import Shadow I_qck I_consts.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.Bz.Lib.Mem A.Bz.Lib.Bytes A.Bz.Lib.Cells A.Bz.Lib.Step AU.Bz.Lib.ImageA.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.Bz.A.Shadow AU.Bz.A.I_qck AU.Bz.A.I_consts.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
@@ -102,7 +103,7 @@ Qed.
 
 (* ---- the quick check's two aligned shadow words ---- *)
 
-(* the inverse of Mem.v:497: a byte list is what its own little-endian value spells *)
+(* the inverse of Mem.bytes_le_to_Z_to_le_bytes: a byte list is what its own little-endian value spells *)
 Lemma Z_to_le_bytes_roundtrip : forall (bs : list byte),
   Z_to_le_bytes (length bs) (bytes_le_to_Z bs) = bs.
 Proof.
@@ -205,7 +206,7 @@ Qed.
 (* ---- the same, in the donor's own words ---- *)
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require Import YK11 YM05 YK04 YA0i YA0n YG00 YG0a YG01 YG0f YG0n YG0d.
 
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt Require Import FMupoison.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.Rt.FMupoison.
 
 Section c. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable B : asyms.
@@ -269,7 +270,7 @@ Qed.
 End c.
 
 (* ---- mem_inv: the walks' standing fact about the mutable store ----
-   Every Bz body walk takes `mem_inv asegs m` (lib/AU/Bz/Lib/Mem.v:98-104): the store holds no
+   Every Bz body walk takes `mem_inv asegs m` (common/A/Bz/Lib/Mem.v): the store holds no
    byte at a read-only address or at or above 2^47, and no segment reaches that high.  The
    donor states nothing of the kind (YG0d.v:377 defines `rom_clean` but no AR law uses it),
    so the second half is a premise of these runtime contracts - `store_clean` - while

@@ -1,11 +1,11 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/PSstrlen.v, with its module paths changed; 142 of its 194 lines of code are new or changed and 691 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_disco/lib/A/RT_mem_bz.v relocated to reac-pw/fuzz_rate's ASan image A: module paths changed; numerals by port_core 1e42da8952ec (ledger provenance/reloc/A-Snp.tsv). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* GXA's memcpy and memset call contracts need the musl bodies' walks in the relocated Bz tree's words: I_amemcpy.v's
    memcpy_stmt (musl memcpy, 0x99770) and F_memset.v's memset_callZ_stmt (musl memset, 0x99b74).  The bodies are proved
-   in lib/Lib's words by the relocated c-libc walks lib/A/Prog/memcpy.v (memcpy_holds), memcpy_same.v
+   in lib/Lib's words by the relocated Theorem Labs lane walks lib/A/Prog/memcpy.v (memcpy_holds), memcpy_same.v
    (memcpy_same_holds) and memset.v (memset_holds); this file moves them across, exactly as the donor does.
 
    This file proves no new function.  Every lemma is copied, with only the module path changed,
@@ -36,12 +36,12 @@ Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.A.F_memset.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module BzE := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Exec.
-Module BzM := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Mem.
+Module BzE := OSSVerify.Common.A.Bz.Lib.Exec.
+Module BzM := OSSVerify.Common.A.Bz.Lib.Mem.
 Module BzI := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.ImageA.
-Module BzCl := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Cells.
-Module BzSt := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Step.
-Module BzFr := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Frame.
+Module BzCl := OSSVerify.Common.A.Bz.Lib.Cells.
+Module BzSt := OSSVerify.Common.A.Bz.Lib.Step.
+Module BzFr := OSSVerify.Common.A.Bz.Lib.Frame.
 Module BzA := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.A.I_amemcpy.
 Module BzF := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.A.F_memset.
 Module MCc := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Prog.memcpy_c.

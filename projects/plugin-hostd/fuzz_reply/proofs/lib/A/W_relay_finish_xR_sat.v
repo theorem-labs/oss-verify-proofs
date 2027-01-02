@@ -11,7 +11,7 @@
    HP0 and the frame twins' hypotheses of W_frame_x.v); pb_relay_finish_h keeps its statement, byte-identical,
    re-derived from pb_relay_finish_h_x at ARx := ARi0, PST := [] (W_contract_x.v rf_spec_x_AR0; Section cAR, which
    takes LX0 in place of LAWS). *)
-(* Modified by Theorem Labs, 2026-10: the room round (ROOM-TEXTS.md v3 (sha256 767baa12f13c; internal record)): the walk
+(* Modified by Theorem Labs, 2026-10: the room round (a working note, not in this delivery, v3 (sha256 767baa12f13c; internal record)): the walk
    takes RP and threads rf_spec_x's rp_RM budget (each round: the free's 1, then gestures_end's charge) and its
    cnt_ok_pk count premise to the free and to gestures_end; the fake frame's seat and release keep the room by roomp's
    law rp_RPF; the seat is W_frame_x.v's aj_stack_malloc_pres_at_raw_x, whose post states S2 = set_fs f Sc. *)

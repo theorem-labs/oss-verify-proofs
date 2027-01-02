@@ -2,6 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: new contract of musl sn_write as vfprintf's flush f->write (f, 0, 0) on musl
    vsnprintf's FILE at fm.asan addresses, by FMsnprintfFw.v's sink-call kit (A/AE3h.v's VI_run / vf_phase adapted). *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
+(* Modified by Theorem Labs, 2026-12: settings of lia that change no proof removed. *)
 (* vfprintf's flush f->write (f, 0, 0) = sn_write on the snprintf FILE: the buffered bytes (when any) and a NUL reach
    the destination behind the cookie, wpos = wbase = buf, a0 = 0. Stated over the sink invariant SNK (FMsnprintfI.v). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
@@ -65,6 +68,8 @@ Definition fN4_s : sstate := Eval vm_compute in (set_regs_pc fN3_e [] 0x92080).
 Definition fN4_e : sstate := Eval vm_compute in fst (RUN fN4_s).
 Lemma r_fN4 : RUN fN4_s = (fN4_e, RS_stopped (SR_jalr (SOff 1 0))). Proof. vm_compute. reflexivity. Qed.
 End r.
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma T_PC : OSP_FW <= OSP_PC <= OSP_PC.
 Proof. unfold OSP_FW, OSP_PC. lia. Qed.
 Section q. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.

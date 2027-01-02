@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: the malloc/free journal lemmas (aj_free_at, aj_free_at_io, aj_free_null_at, aj_free_null_at_io, aj_malloc_at, aj_malloc_at_io, aj_malloc_at04, aj_malloc_at04_io, aj_malloc, aj_free) no longer take In (call_trace0 ...) (as_universe B); the model laws get the trace length (call_trace_len) and the contracts the event bound. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/Reusable/YCbq.v, with its module paths and module names changed; 1154 of its 1305 lines of code are new or changed and 3194 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/LinkWalkSide.v, with its module names changed; 623 of its 666 lines of code are new or changed and 1262 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: a rewrite is tried only in goals that are equations. *)
 (* reac_link_alias_write on image A: the three refusal arms of the stretch +0x1a8 .. +0x1f0 that need no call
    (name NULL, alias NULL, empty name), for the piece `aw_mid_obl` of lib/A/Prog/reac_link_alias_writeDefs.v.
    The two calls (wrapper_strlen, fuzz_if_nametoindex), ARM 6, ARM 8, the SEND cut and the piece itself,
@@ -475,7 +476,8 @@ Proof.
   { rewrite Q21. exact Hs5. }
   split.
   { apply (aw_base_step_nomem cx fpos ly3 S3 W3 ms3 md3 ms _ HB Hmem);
-      try (rewrite Hms4 at 1; cbn [ms_resv ms_svc_pending ms_rom ms_fregs ms_fcsr mkst]; reflexivity).
+      try (lazymatch goal with |- _ = _ => rewrite Hms4 at 1; cbn [ms_resv ms_svc_pending ms_rom ms_fregs ms_fcsr mkst];
+      reflexivity end).
     - exact (proj1 (wvb_fds_fs (m_vm_lazy md3) mat md3)).
     - exact (proj2 (wvb_fds_fs (m_vm_lazy md3) mat md3)).
     - exact HJ3.
@@ -603,7 +605,8 @@ Proof.
   { rewrite Q21. exact Hs5. }
   split.
   { apply (aw_base_step_nomem cx fpos ly3 S3 W3 ms3 md3 ms _ HB Hmem);
-      try (rewrite Hms4 at 1; cbn [ms_resv ms_svc_pending ms_rom ms_fregs ms_fcsr mkst]; reflexivity).
+      try (lazymatch goal with |- _ = _ => rewrite Hms4 at 1; cbn [ms_resv ms_svc_pending ms_rom ms_fregs ms_fcsr mkst];
+      reflexivity end).
     - exact (proj1 (wvb_fds_fs (m_vm_lazy md3) mat md3)).
     - exact (proj2 (wvb_fds_fs (m_vm_lazy md3) mat md3)).
     - exact HJ3.
@@ -758,7 +761,8 @@ Proof.
   { rewrite Q21. exact Hs5. }
   split.
   { apply (aw_base_step_nomem cx fpos ly3 S3 W3 ms3 md3 ms _ HB Hmem);
-      try (rewrite Hms4 at 1; cbn [ms_resv ms_svc_pending ms_rom ms_fregs ms_fcsr mkst]; reflexivity).
+      try (lazymatch goal with |- _ = _ => rewrite Hms4 at 1; cbn [ms_resv ms_svc_pending ms_rom ms_fregs ms_fcsr mkst];
+      reflexivity end).
     - exact (proj1 (wvb_fds_fs (m_vm_lazy md3) mat md3)).
     - exact (proj2 (wvb_fds_fs (m_vm_lazy md3) mat md3)).
     - exact HJ3.

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the main entry's recorded facts read as the main entry keeps them: BMKNW, BMKN, BPKN). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -12,7 +13,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Lib Require Import PropExec MState Mem Cells Step Frame Arr.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.LibA Require Import ExecF.
-From OSSVerify.Proofs.zstd.simple_decompress.lib.BothW Require Import BImg ABase ADepot_iface ADepot ADepotKit ADepot_tabscan ARepInit_kit.   (* [comment removed for export] *)
+From OSSVerify.Proofs.zstd.simple_decompress.lib Require Import BothW.BImg BothW.ABase BothW.ADepot_iface BothW.ADepot AsanT.ADepotKit BothW.ADepot_tabscan BothW.ARepInit_kit.   (* [comment removed for export] *)
 From OSSVerify.Proofs.zstd.simple_decompress.lib.AS Require Import MainExport MainFactsBoth MainEntryBoth.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Common Require Import RunDraw.
 Import ListNotations.

@@ -6,7 +6,7 @@
    proofs/libreac/fuzz_knock/lib/A/APgCSpec.v (the Section form of its lines 32-164) and
    proofs/libreac/fuzz_knock/lib/A/ACfn.v (lines 27-73, the harness contract),
    with their module paths changed, in the shape reac-pw/fuzz_qdisc's lib/A/QPgCSpec.v uses
-   (origin/cold/h-small-a3-qdisca-a4 752182a65173). rule 24 (reuse): no function is proved here; this file
+   (a working branch). rule 24 (reuse): no function is proved here; this file
    states the ASan-level contracts only.
 
    IMAGE-INDEPENDENT: this file Requires no image module. segs, the symbol record B, the meter MT, the sink K,
@@ -42,7 +42,7 @@
      caller (LLVMFuzzerTestOneInput, 128-byte frame rounded down to 32) stays inside LLVMF_STK 32768.
    - the results: fuzz_catalogue_row returns pin_spec.row_ptr cat sb (the FIRST row whose token is the probe,
      else 0) and reac_box_pin_parse returns 0 or -1 and, when it returns 0, stores the row address and the
-     label address. Both are pin_spec's own functions (lib/Prog/pin_spec.v), the text h-small-q1's plain and
+     label address. Both are pin_spec's own functions (lib/Prog/pin_spec.v), the text a Theorem Labs lane's plain and
      UBSan contracts use, so the two builds state one result.
    - check_row and check_label are the same code (`bne a0,a1` to an abort that the premise makes dead), so
      one definition tpin_eq_leaf_specX carries both; check_known differs (`seqz` of both arguments).

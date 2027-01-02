@@ -4,6 +4,7 @@
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN02.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/Reusable/YN02.v for libdiginet/fuzz_transport; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_transport.lib. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the run_segments lift (RomStableK, sys_rob in node_ok); the hint-taking mmap refusability and linux_place_is placement; node_munmap without an allocation-mode premise; the mprotect vDSO gate through both layers; the place_declined_b premise of the mmap decline threaded to its callers); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia Classical_Prop.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -335,7 +336,7 @@ mkCfg (advance_past_svc (apply_effect (pend_at regs pc mem rom) (munmap_eff (pen
    one.  So this repair adds no premise and no consumer anywhere changes.
    Its next function is the inlined cfg where this statement's is [munmap_nx], and
    [E] above is precisely their equality at [tt], so the three [node_ok] conjuncts
-   ([YK15.v:190-195]) are transported pointwise rather than through functional extensionality --
+   ([YK15.v]) are transported pointwise rather than through functional extensionality --
    the same shape [node_mprotect_rw] below uses. *)
 destruct (node_munmap_cfg segs (pend_at regs pc mem rom) model (getr regs 17) _
 Hh eq_refl Hno Hargs

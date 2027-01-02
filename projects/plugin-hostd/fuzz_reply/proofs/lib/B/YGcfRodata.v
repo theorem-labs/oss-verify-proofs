@@ -1,4 +1,4 @@
-(* Theorem Labs, 2026-10-30 (a Theorem Labs lane, cf layer field round 3; integrator ReallocPrimary).
+(* Theorem Labs, 2026-10-30 (a Theorem Labs lane, cf layer field round 3; a Theorem Labs lane).
    rule 24: no function proved (kind: frame corollaries of the leaf posts' raw frames).
    The keep of arodata_ok_cf (YG0dcf.v, value form: an overlay byte at a non-owned address of aro_addr_cf, the
    relocation-read-only range [cf_relro_lo, cf_relro_hi) and the report's read-only reads cf_ro_reads (part 3c), is the

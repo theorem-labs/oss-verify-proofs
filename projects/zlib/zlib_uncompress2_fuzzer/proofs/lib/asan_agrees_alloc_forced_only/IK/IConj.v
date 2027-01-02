@@ -1,6 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/IK/IConj.v, SHA-256
+   9e699747dc18f10c6632b82a4bc68a195febd7685f1ea664e035970dbbf0775b; only the library's path. *)
 From Stdlib Require Import List.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Set Default Proof Using "Type".

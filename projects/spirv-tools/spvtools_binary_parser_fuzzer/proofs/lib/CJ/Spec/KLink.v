@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the vDSO pair in the reserved ledger, and munmap's cut, through the kernel ledger link). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 From OSSVerify.Proofs.spirv_tools.spvtools_binary_parser_fuzzer.lib Require BvWfKernel.
 
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
@@ -538,7 +539,7 @@ Qed.
      = ld_resv L ++ map wwZ (vdso_reserved (m_kernel mo) (vdso_top (m_vmmaps mo)))
    and therefore constrains [m_kernel mo] as well as [m_vmmaps mo].
    [ev_brk_grow1_ok] and [ev_brk_grow2_ok] were ported for this at 08b1429
-   (:381-390, :465-474); this lemma was not, and as stated it is FALSE at the
+   (:382-391, :466-475); this lemma was not, and as stated it is FALSE at the
    revision: nothing below relates [m_kernel mo'] to [m_kernel mo], so the
    [kresv] field of the [KL] it concludes is unprovable.  One premise is added.
 
@@ -554,7 +555,7 @@ Qed.
    [m_vmmaps] equation.  It pins no kernel field - [kb_rseq], [thp], [aslr],
    [guard] and [rnd_bits] stay free on both sides - it only says the mm step
    did not rebuild the kernel, which is [Lib/Nodes.nstep_mm_kernel:310-311].
-   Both call sites discharge it: KLink.v:670 has the step hypothesis [Hst] in
+   Both call sites discharge it: KLink.v:721-722 has the step hypothesis [Hst] in
    scope, and Path.v:357's [mo1] is built by [with_vmmaps]. *)
 Lemma KL_mmap_new : forall L pbrk mo mo' a len (isnone : bool),
   KL L pbrk mo -> brk_quiet L -> 0 < len < LEN_MAX ->
@@ -624,8 +625,8 @@ Proof.
      at the revision its right-hand side carries the vDSO reserved ranges.  It
      survived into the bullets, which is why the first bullet of the
      [isnone = false] branch (:614 before this change) met the [set_metas]
-     branch's [kresv] goal.  Build the last two fields first, as :383-390 and
-     :467-474 do, and hand them to the constructor by position. *)
+     branch's [kresv] goal.  Build the last two fields first, as :385-392 and
+     :469-476 do, and hand them to the constructor by position. *)
   assert (NR : forall L', ld_resv L' = ld_resv L -> kresv L' mo').
   { intros L' E. apply (kresv_keep L L' mo mo' Kresv E Hker); rewrite Evm; reflexivity. }
   assert (NA : kapart (m_vmmaps mo')).
@@ -635,7 +636,7 @@ Proof.
     - left. exists e. split; [exact He | lia]. }
   (* The positional form [..| apply NR | exact NA] left the [kapart] field to
      the catch-all, which rewrote it with Evm and could not close it - the
-     verdict of an earlier farm round reports it at :652 as the first
+     verdict of an earlier build-cluster round reports it at :652 as the first
      bullet meeting "forall e r, In e (vm_maps {| ... |}) -> ...".  [NR] and
      [NA] are now the FIRST arms of the [first], so each lands on the field
      whose head it matches and nothing depends on a goal position:
@@ -847,7 +848,7 @@ Proof.
         intros e He. rewrite Evm in He. cbn [vm_maps] in He. left.
         destruct (Hback e He) as [H|H]; [exists e; split; [exact H| lia]|].
         (* [ez], not [e0]: an [e0] is already bound in this proof's outer scope
-           (used at :815 and :877), so destructing into [e0] here is "e0 is
+           (used at :817 and :889), so destructing into [e0] here is "e0 is
            already used".  Local binder rename only - no statement changes. *)
         destruct (maps_subtract_In _ _ _ _ H) as (ez & H0 & H0').
         exists ez. split; [exact H0|].
@@ -856,7 +857,7 @@ Proof.
            in scope bounded [ez] - it is drawn from [vm_maps h] by
            [maps_subtract_In], so its size fact is the map's own
            well-formedness.  [kl_wf] is this file's established route for that
-           (same `proj1 (kl_wf _ _ _ HK) e He` idiom as :967-970 and :1029). *)
+           (same `proj1 (kl_wf _ _ _ HK) e He` idiom as :976-979 and :1038). *)
         pose proof (proj1 (kl_wf _ _ _ HK) ez H0) as Wz. unfold elo, ehi in Wz.
         pose proof (iv_subtract_sub (fst ez) (snd ez) a (a + PGSZ) e ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(destruct ez; exact H0')) as S.
         unfold elo, ehi in *. lia. }
@@ -1113,7 +1114,7 @@ Proof.
          `unfold elo, ehi in B5, B6` first, which turns them into stdpp's `.1`/`.2`
          projection while the goal still carries [elo]/[ehi] - whence
          "Found no subterm matching bv_unsigned (went b nb).1".  Unfolding was never
-         needed: every other site in this file (:1001, :1002, :1133, :1134) rewrites
+         needed: every other site in this file (:1004, :1003, :1141, :1142) rewrites
          these same two facts without it. *)
       eapply (KL_vdso_free_core L mo (went b nb)); [exact (kl_resv _ _ _ HK) | exact (kl_apart _ _ _ HK) | exact A5 | |];
         rewrite ?Ua, ?Un, ?B5, ?B6; destruct Hab as [Hab1 Hab2]; unfold PGSZ in *; lia. }

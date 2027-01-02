@@ -7,7 +7,7 @@
    in MnRecycle.de_rchunk_m_t's post.
    rule 24: proves function __asan::QuarantineCallback::Recycle (secondary arm), at cgif_file_fuzzer's asan-ubsan image;
    reuse search the internal file LOOKUP-B1-drain.txt (2026-10-29T23:07:48Z exit 0), rule-24 check B1LookupCheck CONFIRM.
-   FIELDS (CfF2b's obligations at ARXr_cf; at cgif YFfc / YFf4 / YFg8.MAP_facts / YFg8.FIN_core):
+   FIELDS (a Theorem Labs lane's obligations at ARXr_cf; at cgif YFfc / YFf4 / YFg8.MAP_facts / YFg8.FIN_core):
    rc_sec_cut_t   the CUT READ: DMrcSecFc.sec_cut at the call, inst = as_inst B, the TSD and the image's constant cells;
    rc_sec_mapr_t  the MAP READ: the map's index in the array, its interval in the world's account, its vm map, the
                   model's well-formedness and the madvise gate over its shadow;

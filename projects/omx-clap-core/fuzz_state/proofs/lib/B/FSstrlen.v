@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/PSstrlen.v, with its module paths, module names and addresses changed; 289 of its 700 lines of code are new or changed and 332 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; other line numbers in 1 comment. *)
 (* fs.asan-ubsan's (image B) strlen interceptor (PC_strlen 0x426c4), its runtime contract in S0's ARU form:
    astrlen_realizesU, the FsRt field lib/B/FSH_Rt.v:113 fr_strlen.
    rule 24: no function proved. A PORT of image A's closed proof lib/A/FSstrlen.v (a working branch,
@@ -72,10 +74,10 @@ Fail Definition probe_SK : Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : Reusable.YI14.sink_syms := _.
 
 Module NM := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.MemNorm.
-Module LE := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Exec.
-Module LM := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Mem.
-Module L6 := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Regs6ss.
-Module LR := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.RegisterBridge.
+Module LE := OSSVerify.Common.Lib.Exec.
+Module LM := OSSVerify.Common.Lib.Mem.
+Module L6 := OSSVerify.Common.Lib.Regs6ss.
+Module LR := OSSVerify.Common.Lib.RegisterBridge.
 Module I0 := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Img0.
 Module SL := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.FSsl.
 Module BE := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.Lib.Exec.
@@ -834,7 +836,7 @@ Qed.
 
 End core.
 
-(* the image end the B Bz walk takes (lib/B/Bz/A/I_ikit.v:23 try_init_spec, 0x5fd000; fuzz_manifest's 0x5f7000 before
+(* the image end the B Bz walk takes (lib/B/Bz/A/I_ikit.v:24 try_init_spec, 0x5fd000; fuzz_manifest's 0x5f7000 before
    the port fix) is fs.asan-ubsan's FS_IMG_END (lib/B/FSH_Base.v:129) *)
 Lemma ikit_img_end : (0x5fd000 = FS_IMG_END)%Z.
 Proof. reflexivity. Qed.

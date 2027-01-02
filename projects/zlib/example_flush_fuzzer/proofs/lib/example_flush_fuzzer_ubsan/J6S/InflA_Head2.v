@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the faster lia of WalkLia.v is loaded; comments are brought up to date. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -10,6 +11,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.z
      InflateInv InflateInvKit InflateInvRun.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.D6S Require Import Segs6.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.J6S Require Import ISLayout IS6 InflMem InflRod6 InflCtx6 InflArmLib6 InflArmLib6b InflNeed6 InflA_Head1.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import WalkLia.
 Import ListNotations.
 Local Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
@@ -181,7 +183,7 @@ Section HeadBody.
     assert (XflagsB : forall rr, is_flags s = 0 \/ is_flags s = -1 /\ (BAD = HEAD \/ BAD = BAD) /\ ir_out rr = ir_left rr -> True) by (intros; exact I).
     assert (BW' : ~ 7 < (ir_hold r1 / 2 ^ 4) mod 2 ^ 4) by (clear - BW; lia).
     pose proof (wrap15_range _ Hw) as Hwr. pose proof (wrap15_and2 _ Hw) as Hw2. pose proof (wrap15_and1 _ Hw) as Hw1.
-    (* 1.4 order (smodel14-r1's HEAD row): len > 15, then wbits == 0, then wbits >= len, then the wbits store test *)
+    (* 1.4 order: len > 15, then wbits == 0, then wbits >= len, then the wbits store test *)
     arm_symexP j1011_pins ilS 60%nat [true; true; false; true; false; false; false; true; true]
       [RVal (ELit 0); RVal (ELit 595056260442243601); RVal (ELit 15)]
       [(12, EVar 45%nat)] [(45%nat, 8)] v r1 [is_wrap s] NoVals (famA c s)

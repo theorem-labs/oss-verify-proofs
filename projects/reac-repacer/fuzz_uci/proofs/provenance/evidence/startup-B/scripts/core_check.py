@@ -24,7 +24,7 @@ EV = 'proofs/reac-repacer/fuzz_uci/provenance/evidence'
 # against the file that wrote it. No slice ships a copy of any of them.
 WRITERS = {
     'a0ba0eb66d6693325368f3dae7dec2e19ca4c3566de3cc51deec41d92227ba0a':
-        ('4f2904dd062', 'tools/mk_top_manifest/a0ba0eb66d66/mk_top_manifest.py'),
+        ('internal', 'tools/mk_top_manifest/a0ba0eb66d66/mk_top_manifest.py'),
 }
 MKTOP_SHA = 'a0ba0eb66d6693325368f3dae7dec2e19ca4c3566de3cc51deec41d92227ba0a'
 

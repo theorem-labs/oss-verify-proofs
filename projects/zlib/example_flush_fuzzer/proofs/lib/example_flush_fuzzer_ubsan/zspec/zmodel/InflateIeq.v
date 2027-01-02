@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas TV_read1, root_follow_link and TV_read2, which no proof uses, are
+   taken out. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import
   Prog ZIface InflateState Inftrees InflateFast InflateArms Inflate InflateGarbBase InflateInv InflateInvTab.
@@ -156,58 +158,7 @@ Definition TV (ty : codetype) (codes : arr) (nx : Z) (p : codeptr) (rb : Z) : Pr
   | _ => 1 <= rb
   end.
 
-Lemma TV_read1 : forall ty codes1 codes2 nx p rb, TV ty codes1 nx p rb ->
-  (forall i, 0 <= i < nx -> arr_get codes2 i = arr_get codes1 i) ->
-  forall h, cat codes2 p (BITSv h rb) = cat codes1 p (BITSv h rb).
-Proof.
-  intros ty codes1 codes2 nx [off| |] rb T CO h; cbn [cat]; [| reflexivity | reflexivity].
-  destruct T as (ext & Ho & He & T). destruct (tab_ok_root _ _ _ _ T) as (R1 & R2 & _).
-  pose proof (BITSv_root h rb ltac:(lia)). apply CO. lia.
-Qed.
-
-Lemma root_follow_link : forall ty rd root ext x, tab_ok ty rd root ext = true -> 0 <= x < 2 ^ root ->
-  Z.land (code_op (rd x)) 240 = 0 -> (ty = DISTS \/ code_op (rd x) <> 0) ->
-  1 <= code_op (rd x) <= 15 - root /\ 0 <= code_val (rd x) /\ code_val (rd x) + 2 ^ code_op (rd x) <= ext.
-Proof.
-  intros ty rd root ext x T Hx L NZ.
-  destruct (tab_root_entry ty rd root ext x T Hx) as (B & R & RE & [[NL TM] | (O1 & O2 & O3 & O4 & _)]).
-  - exfalso. pose proof (link_op_lt16 _ L) as L16. apply is_linkop_false in NL.
-    pose proof (InflateGarbBase.code_op_bound (rd x)) as OB.
-    destruct ty.
-    + apply term_ok_CODES in TM. destruct NZ as [X | X]; [discriminate X | lia].
-    + apply term_ok_LENS in TM. destruct TM as (_ & [[O _] | [(O & _) | [O _]]]).
-      * destruct NZ as [X | X]; [discriminate X | lia].
-      * destruct (op_base_tests (code_op (rd x)) ltac:(lia)) as (_ & _ & _ & O240 & _). lia.
-      * exact (land64_240 _ O L).
-    + apply term_ok_DISTS in TM. destruct TM as (_ & [(O & _) | [O _]]).
-      * destruct (op_base_tests (code_op (rd x)) ltac:(lia)) as (_ & _ & _ & O240 & _). lia.
-      * exact (land64_240 _ O L).
-  - pose proof (Z.pow_pos_nonneg 2 root). lia.
-Qed.
-
-Lemma TV_read2 : forall ty codes1 codes2 nx p rb, TV ty codes1 nx p rb ->
-  (forall i, 0 <= i < nx -> arr_get codes2 i = arr_get codes1 i) ->
-  forall hq, let last := cat codes1 p (BITSv hq rb) in
-  Z.land (code_op last) 240 = 0 -> (ty = DISTS \/ code_op last <> 0) ->
-  forall h, cat codes2 p (code_val last + Z.shiftr (BITSv h (code_bits last + code_op last)) (code_bits last))
-          = cat codes1 p (code_val last + Z.shiftr (BITSv h (code_bits last + code_op last)) (code_bits last)).
-Proof.
-  intros ty codes1 codes2 nx p rb T CO hq last L NZ h.
-  assert (Hrb : 0 <= rb).
-  { destruct p as [off| |]; cbn [TV] in T; [| lia | lia]. destruct T as (ext & _ & _ & T). destruct (tab_ok_root _ _ _ _ T) as (R1 & _). lia. }
-  pose proof (BITSv_root hq rb Hrb) as Hx.
-  destruct p as [off| |]; cbn [cat]; [| reflexivity | reflexivity].
-  destruct T as (ext & Ho & He & T).
-  destruct (root_follow_link ty _ rb ext (BITSv hq rb) T Hx L NZ) as (Q1 & Q2 & Q3).
-  subst last. cbn [cat] in *.
-  pose proof (InflateGarbBase.code_bits_bound (arr_get codes1 (off + BITSv hq rb))).
-  pose proof (shiftr_BITSv_sub h (code_bits (arr_get codes1 (off + BITSv hq rb))) (code_op (arr_get codes1 (off + BITSv hq rb))) ltac:(lia) ltac:(lia)).
-  apply CO. lia.
-Qed.
-
 Definition WD (s : inflate_state) : Prop :=
   0 <= is_whave s <= is_wsize s /\ 0 <= is_wnext s <= is_wsize s
   /\ (is_wsize s <> 0 -> is_whave s < is_wsize s -> is_wnext s = is_whave s)
   /\ is_sane s = 1.
-
-

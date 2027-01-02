@@ -3,8 +3,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 7 comments reworded. *)
 (* Theorem Labs, 2026-10: fuzz_preset's second allocator instance (suffix cf), the MODEL.
-   cgif's map_more_user (YG00.v:279-295) closes the class-full case with a VACUOUS mcheck at :285, so a full
+   cgif's map_more_user (common/Reusable/YG00.v) closes the class-full case with a VACUOUS mcheck, so a full
    class is "impossible". On preset a class DOES fill on accepted input (class 17 maps 3,584 MiB = kFreeArrayOffset,
    measured). This file replaces that one check by the arm the binary runs, in cgif's vocabulary, ported from
    msgpack-c's released refusal (proofs/msgpack-c/unpack_pack_fuzzer/lib/Spec/AsanCtrl.v:284, exh_report :363-371,
@@ -31,7 +32,7 @@ Local Open Scope am_scope.
 (*     asks in_zr a (base + off, 0), always false; cut_ok (YG0n.v:291-295) does   *)
 (*     not read holes; areq_ok's hole conditions (YG01.v:19, :23-24) hold because *)
 (*     fst h + snd h = -1 <= off for every real offset off >= 0. cgif's own       *)
-(*     del_hole / add_hole (YG00.v:257-260) do the toggling, and no cgif call     *)
+(*     del_hole / add_hole (common/Reusable/YG00.v) do the toggling, and no cgif call *)
 (*     site can touch the sentinel: map_more_user deletes at rg_mapped_user >= 0  *)
 (*     and ensure_free_array at kFreeArrayOffset + rg_mapped_fa >= 0.             *)
 Definition EXH_HOLE : Z := -1.
@@ -152,12 +153,12 @@ if exh_mem_cf s c then ret tt
 else errb_append_cf exh_len1 ;; errb_append_cf (exh_len2 c).
 
 (* ---------------------------------------------------------------------------- *)
-(* 2. The arm. cgif's map_more_user (YG00.v:279-295) with line 285's vacuous       *)
+(* 2. The arm. cgif's map_more_user (YG00.v) with the vacuous                      *)
 (*    `mcheck (rg_mapped_user r + map_size <=? kFreeArrayOffset) 222820` replaced  *)
 (*    by the real refusal. Class 24 keeps cgif's text, by calling cgif's function: *)
 (*    preset cannot fill class 24 (capacity kFreeArrayOffset / kBatchBytes =       *)
 (*    458,752 against a worst case of 118,869), and a class-24 refusal is fatal on *)
-(*    the free side whatever the malloc side says (cgif spins at YG00.v:448).      *)
+(*    the free side whatever the malloc side says (cgif spins in enqueue).         *)
 Definition map_more_user_cf (c need : Z) : M bool :=
 if c =? kBatchClass then map_more_user c need
 else
@@ -199,8 +200,8 @@ set_region c (mkRegion (rg_mapped_user r2) (rg_alloc_user r2 + new_cnt * size) (
 clear_exh_cf c ;;
 ret true.
 
-(* The rest of the chain is cgif's text with populate_cf threaded through
-   (YG00.v:311-323, :330-349, :411-429). *)
+(* The rest of the chain is cgif's text with populate_cf threaded through (get_from_allocator, refill_if_empty,
+   cache_alloc and malloc of common/Reusable/YG00.v). *)
 Definition get_from_allocator_cf (c : Z) (n : Z) : M (option (list Z)) :=
 r <- get_region c ;;
 ok <- (if fa_len (rg_free r) <? n then populate_cf c (n - fa_len (rg_free r)) else ret true) ;;
@@ -256,7 +257,7 @@ end.
 
 (* ---------------------------------------------------------------------------- *)
 (* 3. The quarantine drain, with the REAL MergeBatches.                           *)
-(* cgif's maybe_drain (YG00.v:528-539) checks `2 * (kBatchBytes * L) <=? qc_bytes` *)
+(* cgif's maybe_drain (common/Reusable/YG00.v) checks `2 * (kBatchBytes * L) <=? qc_bytes` *)
 (* with an mcheck (:536): it asserts the MERGE condition is false and makes the    *)
 (* merge case an IFail. That case is reachable: any quarantine of small chunks     *)
 (* (one full batch of 1,021 one-byte items weighs 8,192 + 1,021 B, below 2 * 8,192),*)
@@ -320,8 +321,8 @@ let '(g', popped) := pop_batches (S (length (qc_list gm))) gm [] in
 modify (set_qglobal g') ;;
 do_recycle (length (ex ++ popped)) (ex ++ popped).
 
-(* free_cf: cgif's free (YG00.v:540-558) with maybe_drain_cf. Its two "not a live block"
-   checks are tagged FModel, not with cgif's image pcs (YG00.v:549, :551), so the shared
+(* free_cf: cgif's free (common/Reusable/YG00.v) with maybe_drain_cf. Its two "not a live block"
+   checks are tagged FModel, not with cgif's image pcs, so the shared
    text holds no address: both are IFail in either form, vacuous in amreal and refuted
    by ml_free_cf's premise (p = PNull \/ In (p, n) (blocks s)). enqueue and depot_put
    are cgif's, unchanged (enqueue keeps class kBatchClass's vacuous arm). *)

@@ -1,13 +1,13 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: top_x group RT (port-reply's TOPX-OWNERS.md, owner g-ph-verbs): three runtime
+(* Modified by Theorem Labs, 2026-10: top_x group RT (a Theorem Labs lane's working note, not in this delivery, owner a Theorem Labs lane): three runtime
    hypotheses of A's top_x (W_LLVMFuzzerTestOneInput_top_x.v at integ) PROVED at the instance
      ALOCK     (top_x.v:166) : alock_realizes_x   TfibB ARX (SIGMA WS_pthread_mutex_lock)
      AUNLOCK   (top_x.v:167) : aunlock_realizes_x TfibB ARX (SIGMA WS_pthread_mutex_unlock)
      ASTRLEN_x (top_x.v:268) : astrlen_realizes_x TfibB ARX (SIGMA WS_strlen)
    with ARX := fun ly S Hp W mem md => ARcf (cp := CfParams_reply) segs TfibB ly S Hp W mem md /\ Hp = []
    (top_x.v:125-126; restated here VERBATIM as ARX_rt, so the plug is `exact` up to unfolding ARX).
-   Each is the generic runtime twin over any ARx with RTx.rt_laws (cold/g-ph-verbs-reply-rtwins:
+   Each is the generic runtime twin over any ARx with RTx.rt_laws (a working branch:
    RT_pthread_mutex_lock_x / _unlock_x / RT_strlen_x) applied at ARX_rt. rt_laws at ARX_rt: frame / stack / const /
    const cells from top_x's own law proof (W_journal_x.AR_laws_x_and_hp over YGcallcf.AR_laws_x_cf
    (YG0lawscf.AR_laws_ok_cf), hl := cf_head, exactly top_x.v:127-131's ARX_laws) and layout_ok from ARcf's amc_layout.
@@ -16,7 +16,7 @@
    closed.  The other two rows of the group (ASTRNLEN_x, SNP_x) have no twin yet and are not in this file. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/TopX_RT.v, with its module paths changed; 52 of its 107 lines of code are new or changed and 14 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* top_x group RT (TOPX-OWNERS.md (sha256 bb821fae800d; internal record)): three runtime
+(* top_x group RT (a working note, not in this delivery (sha256 bb821fae800d; internal record)): three runtime
    hypotheses of A's top_x (W_LLVMFuzzerTestOneInput_top_x.v at integ) PROVED at the instance
      ALOCK     (top_x.v:166) : alock_realizes_x   TfibB ARX (SIGMA WS_pthread_mutex_lock)
      AUNLOCK   (top_x.v:167) : aunlock_realizes_x TfibB ARX (SIGMA WS_pthread_mutex_unlock)

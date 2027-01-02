@@ -1,4 +1,4 @@
-(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/RT_pf_sh.v (a working branch 7e395de08f5) to libreac/fuzz_boxreg.asan: module paths changed; 0 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset); re-pointed Requires: FMsnprintfPf -> lib.A.Rt, FMsnprintfShared -> lib.A.Rt. *)
+(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/RT_pf_sh.v to libreac/fuzz_boxreg.asan: module paths changed; 0 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset); re-pointed Requires: FMsnprintfPf -> lib.A.Rt, FMsnprintfShared -> lib.A.Rt. *)
 (* ASan's printf_common at fuzz_manifest.asan (RT_pf_Tbl.v PF_PRINTF_COMMON) in the shared contracts' form:
    sh_apcommon_realizesUz (FMsnprintfSx.v) for fm's format family FF_fm, from the relocated Bz walk (RT_pf_bz.v
    pcom_call, lib/A/Bz/A/I_pcxlist.v pcom_genx_spec).

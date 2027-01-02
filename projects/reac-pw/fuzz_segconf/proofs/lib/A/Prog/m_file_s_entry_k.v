@@ -1,9 +1,12 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
 (* reac-pw/fuzz_segconf, image A (fuzz_segconf.asan, m_file at 0x85ebc): the premise bundle of m_file's snprintf call
    at 0x86014, snprintf(c->reading, 96, "%s", label ? label : "reac-pw.conf"), for the segment
    S_MF_ENTRY (lib/A/Prog/m_file_s_entry.v). Proves no function: invariant lemmas over any state whose AR holds.
 
    The callee contract is lib/A/Rt/RtPFCmd.v `asnprintf_sh pc gotw guard` = cmd_asnprintf_realizes FR_cmd CMD_SNP_K
-   ... (:310-343, :355-356), its family FR_cmd (:90-95), over the vocabulary of lib/A/Rt/RtPFShared.v:39-102. These
+   ... (:319-352, :364-365), its family FR_cmd (:99-104), over the vocabulary of lib/A/Rt/RtPFShared.v:45-108. These
    lemmas turn the reader-level facts of lib/A/Prog/SegABase.v (sa_str, sa_addr, sa_heap, sa_fframe, sa_img, sa_lit,
    sa_disj) into that contract's premises, so the walk supplies only reader-level facts:
    - mf_str_end_span: RtPFShared.str_end's slack is seg_spec.cstr_span (the read span SegABase keeps apart);

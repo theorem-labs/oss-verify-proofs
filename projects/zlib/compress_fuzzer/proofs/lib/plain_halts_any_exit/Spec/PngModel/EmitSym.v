@@ -94,6 +94,8 @@
 From Stdlib Require Import ZArith List Lia Bool Arith.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Spec.PngModel Require Import Bits Huff DeflateSpec.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit Require KReplay.
+Ltac2 kr_t_EmitSym () := KReplay.lz_vm "##8]K47Corelib4Init5Logic2eq01I!s@19Datatypes6option00!sH<4prod00I:9OSSVerify6Proofs4zlib?compress_fuzzer3libDplain_halts_any_exit4Spec8PngModel4Huff6lz_sym!tK?list!sF?bool00K!uUC1K!uUA1K!uU~!tK-7Numbers7BinNums1Z02!sD=8positive!si?!sK,3K!veA2K!veA1!sFB2!t-B1C!vcq7EmitSym8emit_sym!t-z3ll0!t%{dl!z[=3nat!}Q4!}k,!tbs;DeflateSpec>decode_lit_lenC!tq<app!to85False00!|F~03!t'~!{3>!w]$2!#6J73and!wx:!sA$0C!sA76eq_ind!s]84True!#4o3!sB/1!sz89!wF$_ind!sE83not".
 Unset Lia Cache.
 Unset Nia Cache.
 Unset Nra Cache.
@@ -359,14 +361,16 @@ Example emit_lit_255_roundtrip :
                = Some (LzLit 255, [true; false])
   | None => False
   end.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_EmitSym ()) [] "##&fp%1p'2g0000g000JS1!s-$lg001LS11g002iS12g003IS13O1O2S14O1S15g003iQ14g004KQ11Q12Q13O1g004kg006Hg006fS16Q!s%4g007KO1!s$3S17g0080S18Q13g008PQ!s1'90g009P!t1$O3O3S19O4O2S1:O2Q10!tL'p-0g00:0g00;PS1;g00<kS1<g00>FS1=Q1=Q17O5g00>eQ!u<$??Q1;Q!sI$@iQ13f0Q19O3O3Q1:O3g00AFi201xi212bsn10112000021112100do").
+Qed.
 
 Example emit_end_roundtrip :
   match emit_sym ll0 dl0 0%nat 0%nat LzEnd with
   | Some bs => decode_lit_len ll0 dl0 (bs ++ [true]) = Some (LzEnd, [true])
   | None => False
   end.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_EmitSym ()) [] "##%xp%1p'2g0000g000JS1!s-$lg001LS11g002iS12g003IS13O1O2S14O1S15g003iQ14g004KQ11Q12Q13O1g00AcS16g0080Q13g008Pg009P!sE$O3S17O4O2S18O2Q10!s^'p-0g00:0g00;PS19g00<kS1:g00>FS1;Q1;Q16O5g00>eQ!tN$??Q19Q!sI$@iQ13f0Q17O3O3Q18O3g00AFi201xi212bsn10112000021012100do").
+Qed.
 
 (** A literal byte outside 0..255 is REFUSED, not silently truncated.  This
     is the pin for [emit_sym]'s literal guard: dropping it would emit
@@ -408,7 +412,8 @@ Example emit_ref_roundtrip :
                = Some (LzRef 140 1000, [false; true])
   | None => False
   end.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_EmitSym ()) [] "##c3p%1p'2g0000g000JS1!s-$lg001LS11g002iS12g003IS13O1O2S14O1S15g003iQ14g004KQ11Q12Q13O1g00C@g00D]S16Q!s%~!s%~!s%~!s%~!s%Wg00>FO1!s$GS17!s3/8O1!s$~!s$~!s$SS19!vwV!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%m9!#DjD!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$T2S1:g0080S1;Q13g0090Q!s1'8Pg009PQ13O1O3O3S1<O4O2S1=O2Q10!#`v&p-0g00:0g00;PS1>g00<kS1?Q18Q17Q1:O5g00>eQ15g00??Q1>Q1?g00@iQ13f0Q1<O3O3Q1=O3g00AFi201xi212bsn10112000021112100do").
+Qed.
 
 (** Out of the named code's range: REFUSED.  200 is not in code 281's
     131..162, and the refusal is what makes [emit_decode_id] unconditional
@@ -449,9 +454,7 @@ Example emit_258_two_ways :
   | _, _ => False
   end.
 Proof.
-  vm_compute.
-  split; [intro H; discriminate H|].
-  split; reflexivity.
+  ltac2:(KReplay.run1z (kr_t_EmitSym ()) [] "##C3p%1p'2g00E<S10g00>eS11g002iS12g003IS13O1g0080S14Q13g008PS15Q!s4$Q!s/'g0090S16!s='!s/55!sAF!s/G6!s/Gg009PS17Q13O1O3!s$,S18!s5/!sA19!tDX!sJ/!t'2S1:O3S1;g00AFS1<i201xpB1120g00EWS1=Q!w6$0JS1>g000lg001LS1?Q12!u3%2S1@O1S1Ag003iQ1@g004KQ!sH,g00C@g00D]S1BQ!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%Mg00>FS1CO1!s$WS1DO1S1E!sPE!s$~!s$~!s$~!s$~!s$a!y-$C!#6J$FQ!#8d&4O2S1GQ1GO3S1HQ1HO2Q1;g00F2!#6Y&Q19!s1,2Q13p-0f0Q1<!s4~!s4+!s1$1Q1<g00FNi211bn0112100020000i221ln101122!s:%20121122!s;~!s;[i231epB0123g00FjQ1:f0O6!uU%GFQ1<f0O2i242H0pB2124i251H!sX$5Q10Q!wi$g0000Q1AQ1GO2S1IQ1IO4O4Q1>!wn'p-0g00:0S1Jg00;PS1Kg00<kS1LQ1DQ1CQ1FO5!sW1Q1JQ1KQ1LQ1E!sH,=g00GeQ1!xi&O1f1f0O!xy$=!s<$Ag00??S1M!sc%f1O3!yd$!sC%Q!s>+0!s>&O2O2Q1<i263b28!vD%000021112600!sB$73b27!sB2700do").
 Qed.
 
 (** *** 6.5 THE NECESSITY WITNESS for "no interior end-of-block"

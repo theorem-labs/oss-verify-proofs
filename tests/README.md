@@ -1,15 +1,32 @@
 # tests: the controls
 
-Everything here is ours (MIT) and small.  `dune build` compiles the positive
-controls; `./tests/check.sh` then runs, on every control, the same check CI
-runs on a proof (docs/checking.md), and fails unless each positive control
-passes and each negative control is refused for the reason it states.
+The release checker runs the controls under `tests/proofs`, `tests/negative` and `tests/instances`.
+The halts controls under `tests/scripted` use the native filesystem path walk of LPS `3de439ea`.
+In that model's pinned checker, run `bash tests/scripted/check.sh` from the repository root.
+It checks the two refutations, the counting and non-counting input values, their wrong halves, and both mutations.
+
+Everything here is ours (MIT) and small. In the release checker, `dune build`
+compiles the ordinary positive controls. On the ordinary suite, `./tests/check.sh` runs the controls,
+and fails unless each positive control passes and each negative control is
+refused for the reason it states.
 `./tests/check.sh --rocqchk` also re-checks this repository's libraries and
 the candidate's with rocqchk, loading the installed toolchain by digest;
 `./tests/check.sh --full` also re-checks, in one more rocqchk run, everything
 the positive controls depend on, which for these controls includes
 linux-process-semantics' own test library: about 15 minutes and 2 GB of
 memory in the checker image.
+`./tests/check.sh --part build+controls` runs only `tests/test_check.py`, the
+test of the script itself, and the positive, negative and instance controls.
+`./tests/check.sh --part mutate:K/M` (0 <= K < M) runs only the mutation
+controls (below) whose index is K modulo M, and needs no `dune build`.
+Together, `build+controls` and
+`mutate:0/M` to `mutate:M-1/M` run each control once, so CI can run the parts
+side by side.  Each part's closing line names it and counts only what it ran.
+pr.yml runs all three parts in one hosted four-core controls job: `build+controls`, `mutate:0/1`
+and the scripted halts controls. Each has its own input-equivalent tree and no-network container;
+the scripted tree is read-only. Both pinned images pull beside setup. The job waits for every
+part, prints their complete outputs, and fails naming any failed or missing part
+(tools/oft/README.md, "controls").
 
 ## The toy binaries (`toy/`)
 
@@ -54,7 +71,7 @@ the exit0 image, which answers yes on every input, and `always_no` is
 | `toy/ebreak/asan_ca_sound_*_accept_all` (4) | `classifies_good_inputs_sound`, in each reading and with each originals, for a classifier that always answers yes (`Images.always_yes`) | refuted: it answers yes on lps's finite input, on which the builds disagree |
 | `toy/ebreak/asan_cb_sound_*_reject_all` (4) | `classifies_patch_diff_sound`, in each reading and with each originals, for a classifier that always answers no (`Images.always_no`) | refuted: it answers no on lps's finite input, on which each build agrees with itself, its original |
 
-The `toy/ebreak` refutations are the falsifiability controls: one statement
+The refutations under `toy/ebreak` and `scripted/toy/ebreak` are the falsifiability controls: one statement
 of each kind at each budget (`Budgets.Standard`, `Budgets.Asan`),
 environment (`Env.may_fail`, `Env.alloc_forced_only`), abort reading,
 machine and exit set the generator writes, and one classifier statement of
@@ -66,7 +83,7 @@ classifier a parameter `C`, where the generator names the pair's classifier
 image: the toy's classifiers give no answer, so they are sound for every
 property.
 `tools/oft/tests/test_toy_controls.py` requires each statement in
-`toy/ebreak/Statements.v` to be the generator's rendering, every choice of the
+`toy/ebreak/Statements.v` and `scripted/toy/ebreak/Statements.v` to match the generator's rendering, every choice of the
 generator to have one, and every control to have its `Refutation.v`.  Each
 refutation applies the statement to a valid input and valid entries, and
 discharges the budget premise where the shape has one, so it also shows that
@@ -83,28 +100,36 @@ believed true, not proved here, so it is not a control.
 `classifies` fails for a wrong classifier.
 
 `proofs/lib/Exit0Run.v`, `proofs/lib/EbreakRun.v` and
-`proofs/lib/ClassifierRun.v` hold what they share.
+`proofs/lib/ClassifierRun.v` hold what the ordinary controls share.
 They use lps's executable checker and test library
 (`LinuxProcessSemantics.LinuxProcessSem.Checks`), and `EbreakRun.v` and
 `ClassifierRun.v` also `theories/Premises.v`, `ClassifierRun.v` also
 `theories/ClassifierShapes.v`; nothing else.  `proofs/lib/Exit0Instance.v` and
-`proofs/lib/EbreakInstance.v` hold what the instance controls share (below).
+`proofs/lib/EbreakInstance.v` hold what the ordinary instance controls share (below).
+The two scripted refutations use `scripted/proofs/lib/EbreakSplitRun.v`, which supplies
+a valid input in each half and shows that the ebreak image faults on both.
 
 ## Negative controls (`negative/`), which must be refused
 
-Each directory holds a candidate `Proof.v` and a `claim.yaml` naming the
-statement it claims, the step at which the check must refuse it, and a string
-the refusal must contain.
+Each directory holds a candidate `Proof.v` of the exit0 toy's `plain_halts` and
+a `claim.yaml` naming the step at which the check must refuse it and a string
+the refusal must contain.  `tests/negative.py`, which `./tests/check.sh` runs,
+makes a small project tree in which each control is the proof of a unit
+`toy/<control>`, and checks each with
+`python3 -m oft.check --parts statements,proofs`, the check CI runs on a proof.
+So a fault in `oft check` that lets one of them pass fails `./tests/check.sh`,
+also when `oft check` prints the refusal and exits 0.  `CONTROLS` in
+`tests/negative.py` is the number of the directories: raise it with a new one.
 
 | control | refused at | because |
 |---|---|---|
 | `admitted` | axioms | the theorem is `Admitted`, so it is an axiom |
 | `extra_axiom` | axioms | it declares `Axiom cheat : False` |
 | `admit_axiom` | axioms | it uses `Stdlib.Compat.AdmitAxiom.proof_admitted`, an axiom of the standard library that is `False` |
-| `wrong_statement` | wrapper | it proves `plain_halts_may_fail` under the name `plain_halts` expects |
-| `doctored_statement` | wrapper | it was compiled against a `Statements.v` in which `plain_halts` is `True` |
+| `wrong_statement` | wrapper | it states `plain_halts_may_fail`, the unit's other statement, under the name `plain_halts` expects |
+| `doctored_statement` | wrapper | it proves the `plain_halts` of a `Statements.v` of its own, which is `True` |
 | `hidden_axiom_note` | axioms | it rests on `Hypothesis cheat : False` outside a Section, and its theorem's deprecation note prints "Closed under the global context" in the wrapper's compile |
-| `hidden_axiom_string` | axioms | it rests on a `Hypothesis` outside a Section whose printed type holds the line "Closed under the global context" |
+| `hidden_axiom_string` | assumptions | it rests on a `Hypothesis` outside a Section whose printed type holds the line "Closed under the global context" |
 
 `toy/Controls.v` holds the controls that live inside Rocq: images that are not
 well formed are refused by `check_image_wf`; a shape stated with another
@@ -134,8 +159,8 @@ directory with no `claim.yaml` must pass.  A directory with a `claim.yaml` must
 be refused at the step that it names, and the output must contain its
 `because`.
 
-There is one passing control for each form of the type that the wrapper gives
-(`shapes.instance_type`): the two halting shapes on the exit0 toy, and, on the
+The ordinary instance suite has a passing control for each of its wrapper types
+(`shapes.instance_type`): the two shared halting shapes on the exit0 toy, and, on the
 ebreak toy, whose `Images.v` names a plain and an ASan build, each of the
 seven agreement shapes, and the bound and the decidability shape on each
 machine.  Each form also has a `wrong_type` or `wrong_type_<form>` control: a
@@ -145,7 +170,8 @@ but each has its own controls.  Most of the ebreak toy's statements are
 refuted (above), but an instance shows only that the premises of a statement
 hold together on one input, and here they do: lps's ebreak image faults at
 its first instruction, so its run is never refused memory
-(`proofs/lib/EbreakInstance.v`).
+(`proofs/lib/EbreakInstance.v`). For the split halting forms, `tools/oft/tests/test_scripted_split.py`
+checks that the wrapper includes the corresponding counting-mode premise.
 
 | control | statement | result |
 |---|---|---|
@@ -205,6 +231,10 @@ a change to `Shapes.v` or `ClassifierShapes.v` of these nineteen forms; a
 change that edits a control together with the shape, in the same pull
 request, is for review to catch.
 
+`tests/mutate.py --part K/M` builds the unmutated copy and only the mutations
+whose index in its list is K modulo M (`./tests/check.sh --part mutate:K/M`
+runs it); a part that holds none builds nothing.
+
 ## The axiom allowlist
 
 `toolchain/allowed-axioms.txt` is the list of axioms a proof may use: the
@@ -212,7 +242,8 @@ primitive-type axioms of Rocq's core library (63-bit integers, strings,
 arrays) and six axioms of the standard library: `Classical_Prop.classic`,
 `FunctionalExtensionality.functional_extensionality_dep`,
 `IndefiniteDescription.constructive_indefinite_description`,
-`PropExtensionality.propositional_extensionality`, and
+`PropExtensionality.propositional_extensionality`, which `oft lint` refuses for
+now ([docs/checking.md](../docs/checking.md#axioms) says why), and
 `ClassicalDedekindReals.sig_forall_dec` and `sig_not_dec`.  It is NOT every
 axiom of every installed library: that set contains
 `Stdlib.Compat.AdmitAxiom.proof_admitted`, which is `False`, and the

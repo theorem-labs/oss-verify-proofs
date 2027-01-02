@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: MemNorm in place of a removed file with the same code. *)
 (** m_file (UBSan build, image 1696d6c34ffd, 0x14268): the sub-piece S_MFU_KMOD of S_MF_LINE (the cuts are in
     U/Prog/mfu_cuts.v, the shared call lemmas in U/Prog/mfu_kit.v), the "model" arm of m_key's
     dispatch chain, from the cut KMODEL 0x146c0 to the cut KIGN 0x1477c or to the tail 0x146b4:
@@ -21,7 +23,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame FP Tac ZBridge.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require MemNorm.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import SegModel.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require Import pin_spec seg_spec seg_tok_bridge.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require Import mfu_facts mfp_facts mfp_mconf.

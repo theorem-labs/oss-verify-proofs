@@ -2,7 +2,7 @@
       either the caller's own previous candidate or a VALID match.
 
     OWNER: q5-emitter (zlib z-repro campaign, 2026-08-19).  G4/W3 of the Q5
-    plan; design notes §"lm-level findings" in WALK-DESIGN.md.
+    plan; design notes §"lm-level findings" in a working note, not in this delivery.
 
     TRUST BOUNDARY: pure Gallina, image-INDEPENDENT.
 

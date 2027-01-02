@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YK12.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the channel-reader conjunct of fdchan; the auxv layout over the CONFIG_RSEQ flag; the launch's ProcInput). *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import NArith ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -95,8 +96,8 @@ Section c.
 (* Every lemma of this section takes the whole declared prefix of its variables, in
    order, so callers can apply it positionally whatever its proof happens to use --
    the same convention, and for the same reason, as YP08.v:482-484.  Without this,
-   discharge keeps only the variables a given proof USES, and the six positional
-   call sites in YA02.v (:715, :813, :840, :849, :880, :918, :961) are written for
+   discharge keeps only the variables a given proof USES, and the positional
+   call sites in a target's Reusable/YA02.v are written for
    the full prefix and silently land arguments in the wrong slots. *)
 Local Set Default Proof Using "All".
 Variable segs : list Segment.

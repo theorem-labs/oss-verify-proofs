@@ -4,6 +4,7 @@
    YB1n.v:44-59 HS_ok / tfib_startup_T1, YB1n.v:73-81 HS_ok_open and YD1p.v:77-88 tfib_drv_main) for
    fuzz_scene's asan-ubsan image, module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed g_HS_ok, g_startup_stmt, g_hs_open, g_drv_mainX_stmt, g_srealizes); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* fuzz_scene's driver glue for the asan-ubsan image, in the form of cgif_file_fuzzer lib/YD1q.v (the asan-ubsan twin
    of A/AD1q.v); lib/A/G_Drv.v is the asan twin of this file. Nothing here walks a
    program function: the start-up, the hand-off and the driver walk are Section hypotheses, and so is every leaf
@@ -14,7 +15,7 @@
      (YD1q.v:56-58) and the entry constants of the program's contract A_LLVMF RA_LLVMF EV_LIB LIVE_LIB LLVMF_STK
      A_EMPTY (YCfn.v:18-23) are Section Variables. The asyms record B (YD2l.v:11 TfibB) is a Section Variable.
    - The program's contract: the donor's YCfn.v:57-67 tfib_lib_contract_x states cgif's sink record tfib_K
-     (YE2k.v:9-52) and cgif's A_EMPTY in its pre, which no scene state meets (a Theorem Labs lane's ENTRY-REVIEW.md items 7a, 9).
+     (YE2k.v:9-52) and cgif's A_EMPTY in its pre, which no scene state meets (a Theorem Labs lane's working note, not in this delivery, items 7a, 9).
      It is the Section Variable scene_tfib_lib_contract_x (rc, fx, the six entry constants, then B MT XM_LIB XN_LIB RLO
      RHI), whose instance is a Theorem Labs lane's scene contract; the driver walk takes it at fx0 (YD1p.v:48 LIBC) and the
      hand-over takes it at every fx (YD1q.v:46 LIBX, YCfn.v:69-70's _all form).
@@ -44,7 +45,7 @@ From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require SinkGuard.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YK11 YK15 YK18 YI16 YO05 YO09 YO06 YM05.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YK0c YK0e YG0f YG00 YG01 YG0n YG0d YK04 YA0i YA0n YO01.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YK09 YA0c YA0e YA01 YA02.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YCbq YC5d YCbp.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import Reusable.YCbq AU.YC5d AU.YCbp.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YB1v.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

@@ -15,6 +15,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/W_drain_pro.v, with its module paths, module names and numbers changed; 1682 of its 1766 lines of code are new or changed and 1187 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/PjGetB.v, with its module paths and module names changed; 221 of its 280 lines of code are new or changed and 1707 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* fuzz_preset, image B' (asan-ubsan, harness fix #102): segment WB0 of the walk of check_as_written, the Entry
    (B' 0x81f78 -> 0x81fbc, call-free): the prologue, the struct ex's first three words and the two UBSan
    pointer-overflow branches, up to the jal of __wrap_malloc (CAWB_MAL, WB1's entry), in the continuation form of
@@ -33,8 +34,8 @@
    name with an implicit float state in a statement of this file gets the entry's, `(fx := fx)`.
    WHAT CHANGED (the batch-prep base, the batch tip), and why: the batch text has no run-word list DW (the base
    dropped cawB's c_DW; this segment never read it) and takes the ROOM COUNTS `sec_cnt S <= LSEC + DRV`, `ccnt24 S
-   <= L24 + DRV` as entry premises after room_live_cf (:862-863); with the hull budget and HPOS after them caw_pre now has 27
-   conjuncts (Caw102B.v:140-166) and ck_frm0 moved by four places, 23rd to 27th: the old positional destruct of caw_pre would mis-bind. HOW here: caw_pre is read BY NAME, one base
+   <= L24 + DRV` as entry premises after room_live_cf (:863-864); with the hull budget and HPOS after them caw_pre now has 27
+   conjuncts (Caw102B.v:141-167) and ck_frm0 moved by four places, 23rd to 27th: the old positional destruct of caw_pre would mis-bind. HOW here: caw_pre is read BY NAME, one base
    projection per premise (caw_pre_fpre .. caw_pre_room, caw_pre_frm0), under the old hypothesis names; the two
    count premises are not read (this segment makes no malloc or free). caw_WB0's statement is unchanged.
    EARLIER (the re-keyed base): that base's tcheck_as_written_specX binds no run position at entry and
@@ -53,7 +54,7 @@
    paj_run_to_tok_x_inv), YC80x.v 14f84f225e8f (srr_inv_laws); lib/A/Prog/S1Ledger.v 8cf15eeb6311
    (prh_ledger_kept_aview :736); lib/B/PRH_ImgB.v 3216eca68342 (prh_img_B); lib/B/Listing_prog.v c97cc46b3e13.
    SECTION HYPOTHESES (owners): Hent, the image fact SIGMA AS_check_as_written = BASE + AF_cawB (discharged at
-   PI_prog_B by the instantiation, h-mani-a2's IMG_TOP_B; the same Hent as Caw102B_Top.v). No other, and no new one.
+   PI_prog_B by the instantiation, a Theorem Labs lane's IMG_TOP_B; the same Hent as Caw102B_Top.v). No other, and no new one.
    THE PROOF: the entry seat (cawB_entry, the pattern of PjGetB.v gs_entryB / the old CawB_Walk.v caw_entry_st_ok):
    the 80-byte frame below sp0 (atom 2) writable from fpre's window, the facts 2 ^ 46 <= sp0 <= 2 ^ 47 (16-aligned),
    1 <= data <= 2 ^ 62, 0 <= size <= 3 * 2 ^ 20; the journal ajournal_x_init; P at entry. Two runs of

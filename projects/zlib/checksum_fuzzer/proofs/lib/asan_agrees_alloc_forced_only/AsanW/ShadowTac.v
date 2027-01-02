@@ -1,6 +1,12 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); tlia likewise; Proof using lines that clear unused section variables on 1 section lemma; a
+   duplicate tactic deleted (one copy is kept in asan_agrees_alloc_forced_only/Lib/Step.v); its tactic is_closed_lits is
+   renamed is_closed_lits_ShadowTac, with a Local alias under its old name. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude.
@@ -8,11 +14,12 @@ From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Com
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import Shadow.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import StepF.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
-
-Ltac is_Zlit a := lazymatch a with Z0 => idtac | Zpos _ => idtac | Zneg _ => idtac end.
 
 Ltac fold_lits :=
   repeat match goal with
@@ -32,13 +39,14 @@ Ltac pr := match goal with |- evtF _ _ _ (MS ?r _ ?pc _ _ ?mm _) => idtac pc; id
 Ltac prr l := match goal with |- evtF _ _ _ (MS ?r _ ?pc _ _ ?mm _) => idtac "pc=" pc;
   let rec go l := lazymatch l with | nil => idtac | ?k :: ?l' => let v := reg_val k in idtac k "=" v; go l' end in go l end.
 
-Ltac is_closed_lits E :=
+Ltac is_closed_lits_ShadowTac E :=
   lazymatch E with
-  | Z.add ?a ?b => is_closed_lits a; is_closed_lits b
-  | Z.sub ?a ?b => is_closed_lits a; is_closed_lits b
+  | Z.add ?a ?b => is_closed_lits_ShadowTac a; is_closed_lits_ShadowTac b
+  | Z.sub ?a ?b => is_closed_lits_ShadowTac a; is_closed_lits_ShadowTac b
   | Z.of_nat ?k => idtac
   | _ => is_Zlit E
   end.
+Local Ltac is_closed_lits E := is_closed_lits_ShadowTac E.
 
 Ltac addr_eq_tac_fast :=
   lazymatch goal with
@@ -148,10 +156,14 @@ Ltac solve_store_guarded :=
     end
   end.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
+Local Ltac StoreFast.tlia ::= gdisp_t_core ltac:(idtac; StoreFast.sf_unhide) ltac:(tlia_body).
+Local Ltac StoreFast.lia3 ::= gdisp ltac:(lia3_body).
 Section CANSEC1. Context {rc : runConstT}.
 Lemma aip_zero : forall a s, 0 <= a < 8 -> (s = 0 \/ (0 < s <= 7 /\ a < s)) ->
   Z.land (Z.b2z (0 <? s)) (Z.lxor (Z.b2z (Z.lxor a 9223372036854775808 <? Z.lxor s 9223372036854775808)) 1) = 0.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros a s Ha [Hs|Hs].
   - subst s. reflexivity.
   - change 9223372036854775808 with (2^63). rewrite !zb_lxor_sign, !Z.mod_small by lia.

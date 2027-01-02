@@ -30,7 +30,7 @@
    The two premises this segment needs beyond the pre-c5 statement are c5's own (a Theorem Labs lane reported both; a Theorem Labs lane's c5
    added them):
    1. the RAW copy frame `forall x : word, ~ (q <= bv_unsigned x < q + min(req_size n_old, n)) -> mem3 x = memM x`,
-      c5's seg_mid_b premise (RGtop.v:291, from amemcpy_realizes, ReallocG.v:251).  The aview clause alone cannot
+      c5's seg_mid_b premise (RGtop.v:291, from amemcpy_realizes, ReallocG.v:255).  The aview clause alone cannot
       give it: ARU's [ahs] part (YG0n.v:441-449) reads RAW memory at HIDDEN in-band bytes, and aview hides exactly
       those, so AR_frame_law's last premise (YG0d.v:444) is unreachable from an aview frame;
    2. the stack margin `ly_bot ly + FS_RFRAME < spZ regs`, c5's realloc_pre (ReallocG.v:122, RSTACK := FS_RFRAME):
@@ -60,7 +60,7 @@ Local Set Warnings "-abstract-large-number".
 Open Scope bv_scope.
 Open Scope Z_scope.
 (* SINK GUARD (a Theorem Labs lane 02:29Z): a SUCCESS here (the build errors naming this line) means a WRONG sink instance resolved. *)
-Fail Definition probe_SK : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI16.sink_head := _.
+Fail Definition probe_SK : OSSVerify.Common.Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI14.sink_syms := _.
 
 Module FSU := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.FSupoison.

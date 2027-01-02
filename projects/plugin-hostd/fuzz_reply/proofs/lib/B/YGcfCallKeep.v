@@ -7,7 +7,7 @@
 *)
 (* The memory keep across a cf allocator call: arodata_ok_cf (YG0dcf.v) at a leaf's post (part 3c: memnorm is gone)
    memory, from the same two facts at its call memory (a Theorem Labs lane, cf layer field round 3; writer a Theorem Labs lane, 2026-10-30;
-   names and statements agreed with CfF1 and RealSegA through a Theorem Labs lane, NAMES.md (sha256 af9af045ca47; internal record)).
+   names and statements agreed with a Theorem Labs lane and a Theorem Labs lane through a Theorem Labs lane, NAMES.md (sha256 af9af045ca47; internal record)).
    rule 24: no function proved (kind: keep lemmas over contract leaves).
    - arodata: YG0dcf.arodata_keep_cf over the leaf's RAW frame, at X := the owned sets at both states, the stack
      window and the leaf's exception set. A non-owned RELRO byte misses each: arodata_keep_cf's relro_apart_cf gives

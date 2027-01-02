@@ -1,10 +1,15 @@
 (* This file states or restates instruction words of the task's compiled program (third-party object code: the upstream library at its pinned commit, the C library, the sanitizer runtime and the task authors' wrapper) for use in the proofs - see NOTICE. *)
-(* reloc14 *)
+(* Modified by Theorem Labs, 2026-12: its Require lines and full module paths that named this library's files that are
+   the ASan library's (asan_agrees_alloc_forced_only) word for word now name the ASan library's file of the same path; a
+   Require sentence that named both kinds is split in two. Addresses of this build written as names of its symbol
+   module, Symbols.AsanUbsan, with offsets. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment is removed. *)
 
 From Stdlib Require Import ZArith.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.World Require Import Tgt_checksum_fuzzer_both.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import Tgt_checksum_fuzzer_both.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Symbols.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Open Scope bv_scope.
 
@@ -14,379 +19,441 @@ Local Ltac vm_refl :=
   end.
 
 Definition W_92f68 : bv 32 := 0x0e060a63.
-Lemma F_92f68 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x9300c : word) = Some W_92f68.
+Lemma F_92f68 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset : word) = Some
+  W_92f68.
 Proof. vm_refl. Qed.
 Lemma D_92f68 : decode_any W_92f68 = Some (Branch BC_EQ 12 0 244, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92f6c : bv 32 := 0x00b50023.
-Lemma F_92f6c : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x93010 : word) = Some W_92f6c.
+Lemma F_92f6c : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p4 : word) =
+  Some W_92f6c.
 Proof. vm_refl. Qed.
 Lemma D_92f6c : decode_any W_92f6c = Some (Store SZ1 10 11 0, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92f70 : bv 32 := 0x00c506b3.
-Lemma F_92f70 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x93014 : word) = Some W_92f70.
+Lemma F_92f70 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p8 : word) =
+  Some W_92f70.
 Proof. vm_refl. Qed.
 Lemma D_92f70 : decode_any W_92f70 = Some (Op ALU_ADD 13 10 12, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92f74 : bv 32 := 0x00300713.
-Lemma F_92f74 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x93018 : word) = Some W_92f74.
+Lemma F_92f74 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_pc : word) =
+  Some W_92f74.
 Proof. vm_refl. Qed.
 Lemma D_92f74 : decode_any W_92f74 = Some (OpImm ALU_ADD 14 0 3, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92f78 : bv 32 := 0xfeb68fa3.
-Lemma F_92f78 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x9301c : word) = Some W_92f78.
+Lemma F_92f78 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p10 : word) =
+  Some W_92f78.
 Proof. vm_refl. Qed.
 Lemma D_92f78 : decode_any W_92f78 = Some (Store SZ1 13 11 4095, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92f7c : bv 32 := 0x0ee66063.
-Lemma F_92f7c : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x93020 : word) = Some W_92f7c.
+Lemma F_92f7c : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p14 : word) =
+  Some W_92f7c.
 Proof. vm_refl. Qed.
 Lemma D_92f7c : decode_any W_92f7c = Some (Branch BC_LTU 12 14 224, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92f80 : bv 32 := 0x00b500a3.
-Lemma F_92f80 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x93024 : word) = Some W_92f80.
+Lemma F_92f80 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p18 : word) =
+  Some W_92f80.
 Proof. vm_refl. Qed.
 Lemma D_92f80 : decode_any W_92f80 = Some (Store SZ1 10 11 1, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92f84 : bv 32 := 0x00b50123.
-Lemma F_92f84 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x93028 : word) = Some W_92f84.
+Lemma F_92f84 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p1c : word) =
+  Some W_92f84.
 Proof. vm_refl. Qed.
 Lemma D_92f84 : decode_any W_92f84 = Some (Store SZ1 10 11 2, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92f88 : bv 32 := 0x00700713.
-Lemma F_92f88 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x9302c : word) = Some W_92f88.
+Lemma F_92f88 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p20 : word) =
+  Some W_92f88.
 Proof. vm_refl. Qed.
 Lemma D_92f88 : decode_any W_92f88 = Some (OpImm ALU_ADD 14 0 7, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92f8c : bv 32 := 0xfeb68ea3.
-Lemma F_92f8c : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x93030 : word) = Some W_92f8c.
+Lemma F_92f8c : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p24 : word) =
+  Some W_92f8c.
 Proof. vm_refl. Qed.
 Lemma D_92f8c : decode_any W_92f8c = Some (Store SZ1 13 11 4093, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92f90 : bv 32 := 0xfeb68f23.
-Lemma F_92f90 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x93034 : word) = Some W_92f90.
+Lemma F_92f90 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p28 : word) =
+  Some W_92f90.
 Proof. vm_refl. Qed.
 Lemma D_92f90 : decode_any W_92f90 = Some (Store SZ1 13 11 4094, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92f94 : bv 32 := 0x0ce66463.
-Lemma F_92f94 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x93038 : word) = Some W_92f94.
+Lemma F_92f94 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p2c : word) =
+  Some W_92f94.
 Proof. vm_refl. Qed.
 Lemma D_92f94 : decode_any W_92f94 = Some (Branch BC_LTU 12 14 200, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92f98 : bv 32 := 0x00b501a3.
-Lemma F_92f98 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x9303c : word) = Some W_92f98.
+Lemma F_92f98 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p30 : word) =
+  Some W_92f98.
 Proof. vm_refl. Qed.
 Lemma D_92f98 : decode_any W_92f98 = Some (Store SZ1 10 11 3, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92f9c : bv 32 := 0x00900793.
-Lemma F_92f9c : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x93040 : word) = Some W_92f9c.
+Lemma F_92f9c : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p34 : word) =
+  Some W_92f9c.
 Proof. vm_refl. Qed.
 Lemma D_92f9c : decode_any W_92f9c = Some (OpImm ALU_ADD 15 0 9, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92fa0 : bv 32 := 0xfeb68e23.
-Lemma F_92fa0 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x93044 : word) = Some W_92fa0.
+Lemma F_92fa0 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p38 : word) =
+  Some W_92fa0.
 Proof. vm_refl. Qed.
 Lemma D_92fa0 : decode_any W_92fa0 = Some (Store SZ1 13 11 4092, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92fa4 : bv 32 := 0x0af66c63.
-Lemma F_92fa4 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x93048 : word) = Some W_92fa4.
+Lemma F_92fa4 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p3c : word) =
+  Some W_92fa4.
 Proof. vm_refl. Qed.
 Lemma D_92fa4 : decode_any W_92fa4 = Some (Branch BC_LTU 12 15 184, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92fa8 : bv 32 := 0x40a006bb.
-Lemma F_92fa8 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x9304c : word) = Some W_92fa8.
+Lemma F_92fa8 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p40 : word) =
+  Some W_92fa8.
 Proof. vm_refl. Qed.
 Lemma D_92fa8 : decode_any W_92fa8 = Some (Op32 ALU_SUB 13 0 10, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92fac : bv 32 := 0x03859813.
-Lemma F_92fac : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x93050 : word) = Some W_92fac.
+Lemma F_92fac : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p44 : word) =
+  Some W_92fac.
 Proof. vm_refl. Qed.
 Lemma D_92fac : decode_any W_92fac = Some (ShiftImm ALU_SLL 16 11 56, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92fb0 : bv 32 := 0x101015b7.
-Lemma F_92fb0 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x93054 : word) = Some W_92fb0.
+Lemma F_92fb0 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p48 : word) =
+  Some W_92fb0.
 Proof. vm_refl. Qed.
 Lemma D_92fb0 : decode_any W_92fb0 = Some (Lui 11 65793, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92fb4 : bv 32 := 0x0036f693.
-Lemma F_92fb4 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x93058 : word) = Some W_92fb4.
+Lemma F_92fb4 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p4c : word) =
+  Some W_92fb4.
 Proof. vm_refl. Qed.
 Lemma D_92fb4 : decode_any W_92fb4 = Some (OpImm ALU_AND 13 13 3, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92fb8 : bv 32 := 0x00459713.
-Lemma F_92fb8 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x9305c : word) = Some W_92fb8.
+Lemma F_92fb8 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p50 : word) =
+  Some W_92fb8.
 Proof. vm_refl. Qed.
 Lemma D_92fb8 : decode_any W_92fb8 = Some (ShiftImm ALU_SLL 14 11 4, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92fbc : bv 32 := 0x40d60633.
-Lemma F_92fbc : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x93060 : word) = Some W_92fbc.
+Lemma F_92fbc : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p54 : word) =
+  Some W_92fbc.
 Proof. vm_refl. Qed.
 Lemma D_92fbc : decode_any W_92fbc = Some (Op ALU_SUB 12 12 13, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92fc0 : bv 32 := 0x00d505b3.
-Lemma F_92fc0 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x93064 : word) = Some W_92fc0.
+Lemma F_92fc0 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p58 : word) =
+  Some W_92fc0.
 Proof. vm_refl. Qed.
 Lemma D_92fc0 : decode_any W_92fc0 = Some (Op ALU_ADD 11 10 13, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92fc4 : bv 32 := 0x10070693.
-Lemma F_92fc4 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x93068 : word) = Some W_92fc4.
+Lemma F_92fc4 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p5c : word) =
+  Some W_92fc4.
 Proof. vm_refl. Qed.
 Lemma D_92fc4 : decode_any W_92fc4 = Some (OpImm ALU_ADD 13 14 256, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92fc8 : bv 32 := 0xffc67713.
-Lemma F_92fc8 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x9306c : word) = Some W_92fc8.
+Lemma F_92fc8 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p60 : word) =
+  Some W_92fc8.
 Proof. vm_refl. Qed.
 Lemma D_92fc8 : decode_any W_92fc8 = Some (OpImm ALU_AND 14 12 4092, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92fcc : bv 32 := 0x02d83633.
-Lemma F_92fcc : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x93070 : word) = Some W_92fcc.
+Lemma F_92fcc : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p64 : word) =
+  Some W_92fcc.
 Proof. vm_refl. Qed.
 Lemma D_92fcc : decode_any W_92fcc = Some (Mul M_MULHU 12 16 13, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92fd0 : bv 32 := 0x00c5a023.
-Lemma F_92fd0 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x93074 : word) = Some W_92fd0.
+Lemma F_92fd0 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p68 : word) =
+  Some W_92fd0.
 Proof. vm_refl. Qed.
 Lemma D_92fd0 : decode_any W_92fd0 = Some (Store SZ4 11 12 0, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92fd4 : bv 32 := 0x00e586b3.
-Lemma F_92fd4 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x93078 : word) = Some W_92fd4.
+Lemma F_92fd4 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p6c : word) =
+  Some W_92fd4.
 Proof. vm_refl. Qed.
 Lemma D_92fd4 : decode_any W_92fd4 = Some (Op ALU_ADD 13 11 14, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92fd8 : bv 32 := 0xfec6ae23.
-Lemma F_92fd8 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x9307c : word) = Some W_92fd8.
+Lemma F_92fd8 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p70 : word) =
+  Some W_92fd8.
 Proof. vm_refl. Qed.
 Lemma D_92fd8 : decode_any W_92fd8 = Some (Store SZ4 13 12 4092, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92fdc : bv 32 := 0x08f76063.
-Lemma F_92fdc : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x93080 : word) = Some W_92fdc.
+Lemma F_92fdc : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p74 : word) =
+  Some W_92fdc.
 Proof. vm_refl. Qed.
 Lemma D_92fdc : decode_any W_92fdc = Some (Branch BC_LTU 14 15 128, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92fe0 : bv 32 := 0x00c5a223.
-Lemma F_92fe0 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x93084 : word) = Some W_92fe0.
+Lemma F_92fe0 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p78 : word) =
+  Some W_92fe0.
 Proof. vm_refl. Qed.
 Lemma D_92fe0 : decode_any W_92fe0 = Some (Store SZ4 11 12 4, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92fe4 : bv 32 := 0x00c5a423.
-Lemma F_92fe4 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x93088 : word) = Some W_92fe4.
+Lemma F_92fe4 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p7c : word) =
+  Some W_92fe4.
 Proof. vm_refl. Qed.
 Lemma D_92fe4 : decode_any W_92fe4 = Some (Store SZ4 11 12 8, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92fe8 : bv 32 := 0x01900793.
-Lemma F_92fe8 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x9308c : word) = Some W_92fe8.
+Lemma F_92fe8 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p80 : word) =
+  Some W_92fe8.
 Proof. vm_refl. Qed.
 Lemma D_92fe8 : decode_any W_92fe8 = Some (OpImm ALU_ADD 15 0 25, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92fec : bv 32 := 0xfec6aa23.
-Lemma F_92fec : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x93090 : word) = Some W_92fec.
+Lemma F_92fec : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p84 : word) =
+  Some W_92fec.
 Proof. vm_refl. Qed.
 Lemma D_92fec : decode_any W_92fec = Some (Store SZ4 13 12 4084, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92ff0 : bv 32 := 0xfec6ac23.
-Lemma F_92ff0 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x93094 : word) = Some W_92ff0.
+Lemma F_92ff0 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p88 : word) =
+  Some W_92ff0.
 Proof. vm_refl. Qed.
 Lemma D_92ff0 : decode_any W_92ff0 = Some (Store SZ4 13 12 4088, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92ff4 : bv 32 := 0x06f76463.
-Lemma F_92ff4 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x93098 : word) = Some W_92ff4.
+Lemma F_92ff4 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p8c : word) =
+  Some W_92ff4.
 Proof. vm_refl. Qed.
 Lemma D_92ff4 : decode_any W_92ff4 = Some (Branch BC_LTU 14 15 104, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92ff8 : bv 32 := 0x00c5a623.
-Lemma F_92ff8 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x9309c : word) = Some W_92ff8.
+Lemma F_92ff8 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p90 : word) =
+  Some W_92ff8.
 Proof. vm_refl. Qed.
 Lemma D_92ff8 : decode_any W_92ff8 = Some (Store SZ4 11 12 12, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_92ffc : bv 32 := 0x00c5a823.
-Lemma F_92ffc : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x930a0 : word) = Some W_92ffc.
+Lemma F_92ffc : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p94 : word) =
+  Some W_92ffc.
 Proof. vm_refl. Qed.
 Lemma D_92ffc : decode_any W_92ffc = Some (Store SZ4 11 12 16, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_93000 : bv 32 := 0x00c5aa23.
-Lemma F_93000 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x930a4 : word) = Some W_93000.
+Lemma F_93000 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p98 : word) =
+  Some W_93000.
 Proof. vm_refl. Qed.
 Lemma D_93000 : decode_any W_93000 = Some (Store SZ4 11 12 20, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_93004 : bv 32 := 0x00c5ac23.
-Lemma F_93004 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x930a8 : word) = Some W_93004.
+Lemma F_93004 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_p9c : word) =
+  Some W_93004.
 Proof. vm_refl. Qed.
 Lemma D_93004 : decode_any W_93004 = Some (Store SZ4 11 12 24, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_93008 : bv 32 := 0x0045f793.
-Lemma F_93008 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x930ac : word) = Some W_93008.
+Lemma F_93008 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_pa0 : word) =
+  Some W_93008.
 Proof. vm_refl. Qed.
 Lemma D_93008 : decode_any W_93008 = Some (OpImm ALU_AND 15 11 4, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_9300c : bv 32 := 0x02000813.
-Lemma F_9300c : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x930b0 : word) = Some W_9300c.
+Lemma F_9300c : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_pa4 : word) =
+  Some W_9300c.
 Proof. vm_refl. Qed.
 Lemma D_9300c : decode_any W_9300c = Some (OpImm ALU_ADD 16 0 32, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_93010 : bv 32 := 0x01878793.
-Lemma F_93010 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x930b4 : word) = Some W_93010.
+Lemma F_93010 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_pa8 : word) =
+  Some W_93010.
 Proof. vm_refl. Qed.
 Lemma D_93010 : decode_any W_93010 = Some (OpImm ALU_ADD 15 15 24, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_93014 : bv 32 := 0x40f70733.
-Lemma F_93014 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x930b8 : word) = Some W_93014.
+Lemma F_93014 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_pac : word) =
+  Some W_93014.
 Proof. vm_refl. Qed.
 Lemma D_93014 : decode_any W_93014 = Some (Op ALU_SUB 14 14 15, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_93018 : bv 32 := 0xfec6a223.
-Lemma F_93018 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x930bc : word) = Some W_93018.
+Lemma F_93018 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_pb0 : word) =
+  Some W_93018.
 Proof. vm_refl. Qed.
 Lemma D_93018 : decode_any W_93018 = Some (Store SZ4 13 12 4068, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_9301c : bv 32 := 0xfec6a423.
-Lemma F_9301c : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x930c0 : word) = Some W_9301c.
+Lemma F_9301c : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_pb4 : word) =
+  Some W_9301c.
 Proof. vm_refl. Qed.
 Lemma D_9301c : decode_any W_9301c = Some (Store SZ4 13 12 4072, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_93020 : bv 32 := 0xfec6a623.
-Lemma F_93020 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x930c4 : word) = Some W_93020.
+Lemma F_93020 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_pb8 : word) =
+  Some W_93020.
 Proof. vm_refl. Qed.
 Lemma D_93020 : decode_any W_93020 = Some (Store SZ4 13 12 4076, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_93024 : bv 32 := 0xfec6a823.
-Lemma F_93024 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x930c8 : word) = Some W_93024.
+Lemma F_93024 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_pbc : word) =
+  Some W_93024.
 Proof. vm_refl. Qed.
 Lemma D_93024 : decode_any W_93024 = Some (Store SZ4 13 12 4080, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_93028 : bv 32 := 0x03076a63.
-Lemma F_93028 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x930cc : word) = Some W_93028.
+Lemma F_93028 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_pc0 : word) =
+  Some W_93028.
 Proof. vm_refl. Qed.
 Lemma D_93028 : decode_any W_93028 = Some (Branch BC_LTU 14 16 52, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_9302c : bv 32 := 0x02061613.
-Lemma F_9302c : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x930d0 : word) = Some W_9302c.
+Lemma F_9302c : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_pc4 : word) =
+  Some W_9302c.
 Proof. vm_refl. Qed.
 Lemma D_9302c : decode_any W_9302c = Some (ShiftImm ALU_SLL 12 12 32, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_93030 : bv 32 := 0x00f585b3.
-Lemma F_93030 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x930d4 : word) = Some W_93030.
+Lemma F_93030 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_pc8 : word) =
+  Some W_93030.
 Proof. vm_refl. Qed.
 Lemma D_93030 : decode_any W_93030 = Some (Op ALU_ADD 11 11 15, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_93034 : bv 32 := 0x02065693.
-Lemma F_93034 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x930d8 : word) = Some W_93034.
+Lemma F_93034 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_pcc : word) =
+  Some W_93034.
 Proof. vm_refl. Qed.
 Lemma D_93034 : decode_any W_93034 = Some (ShiftImm ALU_SRL 13 12 32, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_93038 : bv 32 := 0x00d66633.
-Lemma F_93038 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x930dc : word) = Some W_93038.
+Lemma F_93038 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_pd0 : word) =
+  Some W_93038.
 Proof. vm_refl. Qed.
 Lemma D_93038 : decode_any W_93038 = Some (Op ALU_OR 12 12 13, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_9303c : bv 32 := 0x01f00693.
-Lemma F_9303c : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x930e0 : word) = Some W_9303c.
+Lemma F_9303c : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_pd4 : word) =
+  Some W_9303c.
 Proof. vm_refl. Qed.
 Lemma D_9303c : decode_any W_9303c = Some (OpImm ALU_ADD 13 0 31, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_93040 : bv 32 := 0x00c5b023.
-Lemma F_93040 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x930e4 : word) = Some W_93040.
+Lemma F_93040 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_pd8 : word) =
+  Some W_93040.
 Proof. vm_refl. Qed.
 Lemma D_93040 : decode_any W_93040 = Some (Store SZ8 11 12 0, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_93044 : bv 32 := 0x00c5b423.
-Lemma F_93044 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x930e8 : word) = Some W_93044.
+Lemma F_93044 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_pdc : word) =
+  Some W_93044.
 Proof. vm_refl. Qed.
 Lemma D_93044 : decode_any W_93044 = Some (Store SZ8 11 12 8, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_93048 : bv 32 := 0x00c5b823.
-Lemma F_93048 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x930ec : word) = Some W_93048.
+Lemma F_93048 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_pe0 : word) =
+  Some W_93048.
 Proof. vm_refl. Qed.
 Lemma D_93048 : decode_any W_93048 = Some (Store SZ8 11 12 16, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_9304c : bv 32 := 0x00c5bc23.
-Lemma F_9304c : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x930f0 : word) = Some W_9304c.
+Lemma F_9304c : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_pe4 : word) =
+  Some W_9304c.
 Proof. vm_refl. Qed.
 Lemma D_9304c : decode_any W_9304c = Some (Store SZ8 11 12 24, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_93050 : bv 32 := 0xfe070713.
-Lemma F_93050 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x930f4 : word) = Some W_93050.
+Lemma F_93050 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_pe8 : word) =
+  Some W_93050.
 Proof. vm_refl. Qed.
 Lemma D_93050 : decode_any W_93050 = Some (OpImm ALU_ADD 14 14 4064, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_93054 : bv 32 := 0x02058593.
-Lemma F_93054 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x930f8 : word) = Some W_93054.
+Lemma F_93054 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_pec : word) =
+  Some W_93054.
 Proof. vm_refl. Qed.
 Lemma D_93054 : decode_any W_93054 = Some (OpImm ALU_ADD 11 11 32, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_93058 : bv 32 := 0xfee6e4e3.
-Lemma F_93058 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x930fc : word) = Some W_93058.
+Lemma F_93058 : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_pf0 : word) =
+  Some W_93058.
 Proof. vm_refl. Qed.
 Lemma D_93058 : decode_any W_93058 = Some (Branch BC_LTU 13 14 8168, 4%Z).
 Proof. vm_refl. Qed.
 
 Definition W_9305c : bv 32 := 0x00008067.
-Lemma F_9305c : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (0x93100 : word) = Some W_9305c.
+Lemma F_9305c : fetch_word Tgt_checksum_fuzzer_both.M.loaded_segments (BV 64 Symbols.AsanUbsan.s_memset_pf4 : word) =
+  Some W_9305c.
 Proof. vm_refl. Qed.
 Lemma D_9305c : decode_any W_9305c = Some (Jalr 0 1 0, 4%Z).
 Proof. vm_refl. Qed.
 
 Abbreviation MSEGS := Tgt_checksum_fuzzer_both.M.loaded_segments.
-Definition ms_base : Z := 0x9300c%Z.
+Definition ms_base : Z := Symbols.AsanUbsan.s_memset.
 Definition Fo_000 := F_92f68.
 Definition Do_000 := D_92f68.
 Definition Fo_004 := F_92f6c.

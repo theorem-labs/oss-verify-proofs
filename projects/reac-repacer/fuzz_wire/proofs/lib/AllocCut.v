@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/YN03.v, with its module paths and module names changed; 425 of its 462 lines of code are new or changed and 499 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the kernel's own maps among the run's segments). *)
+(* Modified by Theorem Labs, 2026-12: one nia is a lemma on the product and lia. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -238,7 +239,7 @@ rewrite Z.mul_mod, Hs8, Z.mul_0_l, Z.mod_0_l by lia. reflexivity. }
 split; [exact Hrg|]. split; [exact Hkind|]. split; [exact Hlive|].
 split; [match goal with |- ?x mod 16 = 0 =>
 replace x with (o + 16 + stride_of am * idx + 16 * fr_off fr) by lia; exact M16 end|].
-split; [nia|]. split; [lia|].
+split; [pose proof (Z.mul_nonneg_nonneg (stride_of am) idx ltac:(lia) ltac:(lia)); lia|]. split; [lia|].
 match goal with |- 8 * ((?x + _ + 7) / 8) <= _ =>
 replace x with (o + 16 + stride_of am * idx + 16 * fr_off fr) by lia end.
 assert (VE : o + 16 + stride_of am * idx + 16 * fr_off fr + fr_n fr <= o + 16 + stride_of am * (idx + 1) - 4) by nia.

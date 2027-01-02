@@ -24,7 +24,7 @@ LINES = {
     'A/Rt/AF0r.v': (
         'copied from proofs/libreac/fuzz_grant/lib/A/Rt/AF0r.v',
         '(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/A/Rt/AF0r.v of the release at recipes commit '
-        f'4f87de75d67 (donor image {DONOR}) to reac-repacer/fuzz_uci image A ({TARGET}) by port_core 0e4e065eab9f: module '
+        f'internal (donor image {DONOR}) to reac-repacer/fuzz_uci image A ({TARGET}) by port_core 0e4e065eab9f: module '
         'paths changed and every image value read from image A: the probe points FS_ENTRY 0x3c1b8, FS_LOOP 0x3c24c, FS_FOUND '
         '0x3c2c4 (its bit-vector literal 246468), FS_SDFF 0x3c2f0, FS_SDSH 0x3c30c; TP 0x5d1f90 and TSD 0x5f3338; the code '
         "table's ranges at fuzz_uci's symbols, without fuzz_grant's __asan_stack_malloc_0 / _2 / _4 (fuzz_uci links class 1 "
@@ -36,7 +36,7 @@ LINES = {
     'A/Rt/AF0s.v': (
         'copied from proofs/libreac/fuzz_grant/lib/A/Rt/AF0s.v',
         '(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/A/Rt/AF0s.v of the release at recipes commit '
-        f'4f87de75d67 (donor image {DONOR}) to reac-repacer/fuzz_uci image A ({TARGET}) by port_core 0e4e065eab9f: module '
+        f'internal (donor image {DONOR}) to reac-repacer/fuzz_uci image A ({TARGET}) by port_core 0e4e065eab9f: module '
         'paths changed, GrantSyms renamed UciSyms, and the image values read from image A: the image end IMG_TOP 0x5f4000 = '
         '6242304 of lib/Reusable/YImgTop.v and its eighth 780288; the low-shadow bound 2148213760 is the donor\'s, at most '
         'kLowShadowBeg + 780288 = 2148227072; the thread-object cells T + 48 / T + 56 holding 0x5d26c8 / 0x5d27a4 of '
@@ -44,7 +44,7 @@ LINES = {
     'Reusable/YF0v.v': (
         'copied from proofs/libreac/fuzz_grant/lib/YF0v.v',
         '(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/Reusable/YF0v.v of the release at recipes '
-        f'commit 4f87de75d67 (donor image {DONOR}) to reac-repacer/fuzz_uci, for image A ({TARGET}) by port_core '
+        f'commit internal (donor image {DONOR}) to reac-repacer/fuzz_uci, for image A ({TARGET}) by port_core '
         '0e4e065eab9f: module paths changed, and shadow_apart\'s last step nia replaced by lia (the goal is linear once the '
         'divisions by 8 are rewritten); the file states no image value, so it is shared (lib/Reusable). *)'),
 }

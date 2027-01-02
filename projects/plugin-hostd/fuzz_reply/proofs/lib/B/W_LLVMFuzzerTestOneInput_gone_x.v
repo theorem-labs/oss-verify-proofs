@@ -137,7 +137,7 @@ Hypothesis GN_LIT_GES : ashp_x (PI := PB_fr) ARx (VAL A_lit_gesture) 14.
 Hypothesis GN_LIT_FMT : ashp_x (PI := PB_fr) ARx (VAL (A_OBJ 17)) 7.
 (* ---- relay_instance_gone (phase 3): the kit's rig_spec_x at image B's K0 table YCk0.CTX_AFREE / rg_place ---- *)
 Variable MMAX : Z.
-(* the room round (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (c) / (d)): the room record the callees are taken at.  At the instance
+(* the room round (a working note, not in this delivery (sha256 767baa12f13c; internal record) (c) / (d)): the room record the callees are taken at.  At the instance
    RM := fun S _ => NP S, so RPNP below holds by conversion *)
 Variable RP : roomp.
 Hypothesis RIG : rig_spec_x (PI := PB_fr) B PST ARx MT RP MMAX fr_RG YCk0.CTX_AFREE (BASE + AF_fr_relay_instance_gone).
@@ -226,7 +226,7 @@ Lemma lf_arm_gone_x_check : forall cx Hp t W c,
   INV_A_x B NP G_fr fr_FP PST ARx LSx RINV 5 cx Hp t W c -> SRr segs W c (INV_K_x B NP G_fr fr_FP PST ARx LSx RINV cx Hp t).
 Proof. exact lf_arm_gone_x. Qed.
 (* @@ END gxx *)
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): lf_arm_gone_xR, the R twin of lf_arm_gone_x, concluding cut_x's
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): lf_arm_gone_xR, the R twin of lf_arm_gone_x, concluding cut_x's
    ARM_gone_R, from the seven phase twins (lib/B/W_LLVMFuzzerTestOneInput_gone_p<n>_x.v Sections gp<n>R) over
    gone_base_x's R cut points.  relay_instance_gone, check_no_loss and check_shape_ends take their R specs; snprintf,
    relay_reads, check_no_loss_read and check_shape_done keep their strict specs, lifted inside the phases.  Strict text

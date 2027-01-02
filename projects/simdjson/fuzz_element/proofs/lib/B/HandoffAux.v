@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the auxv hand-off check reads the revision's auxv layout (pair k's key and value at words 2k and 2k+1) and also checks, for one of the two CONFIG_RSEQ values, the key of every pair up to and including AT_NULL and a readable span over the vector, for the unwinder's auxv walk; its section takes the run's whole launch input, with its launch hypotheses, in place of argv, envp, uid and hw; taken in part from projects/simdjson/fuzz_dump/proofs/lib/B/HandoffAux.v, lines 37-41, 46-57, 66-69, 75-88, 93-95. *)
+(* Modified by Theorem Labs, 2026-12: a comment names AsanStartupStates.v and BothStartupStates.v, which now hold the hand-off states. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Monad Specs Run Fs StackLayout.
@@ -47,7 +48,7 @@ Definition AUXV_TABLE : list (nat * (Z + nat)) :=
 (* LPS 727298f3: the keys [D_auxv.el_auxv_keys] names, as word indices (word j at byte
    8 j), for each CONFIG_RSEQ value [b], and the length of the [KUnk] the start state
    lays over the whole vector ([AUXSZ]: 432 bytes, or 464 with the two AT_RSEQ pairs).
-   Every hand-off state AS/AsanStartupCert.v and AS/BothStartupCert.v compute holds
+   Every hand-off state in AS/AsanStartupStates.v and AS/BothStartupStates.v holds
    exactly these, at the flag it was computed for. *)
 Definition AUXV_KEYS (b : bool) : list (nat * (Z + nat)) :=
   [(0%nat, inl 33); (2%nat, inl 40); (4%nat, inl 41); (6%nat, inl 42); (8%nat, inl 43); (10%nat, inl 44);

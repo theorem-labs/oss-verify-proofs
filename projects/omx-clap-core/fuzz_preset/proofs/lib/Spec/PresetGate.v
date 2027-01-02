@@ -1,5 +1,5 @@
-(* omx-clap-core/fuzz_preset, Spec: P8 part (a) close (h-hpreset-7's port of asan_halts / agrees, piece P8;
-   c-frame-alloc): no consumer allocation of a primary class other than 17 returns NULL in the new harness.
+(* omx-clap-core/fuzz_preset, Spec: P8 part (a) close (a Theorem Labs lane's port of asan_halts / agrees, piece P8;
+   a Theorem Labs lane): no consumer allocation of a primary class other than 17 returns NULL in the new harness.
 
    WHAT IT SAYS. gate_not17: at every position of target_run's calls (PresetRun.hruns, any number of calls, any
    grants of the three check_no_overread readings), for every primary class c in 1 .. 30 but 17, the class-c live

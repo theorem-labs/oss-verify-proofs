@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas zb_firstn and zb_skipn, which no proof uses, are taken out. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import Prelim Stdio.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -63,10 +64,6 @@ Lemma zb_length : forall a, length (zb a) = length a.
 Proof. intros. unfold zb. apply length_map. Qed.
 Lemma zb_to_bytes : forall l, zb l = to_bytes l.
 Proof. reflexivity. Qed.
-Lemma zb_firstn : forall n l, zb (firstn n l) = firstn n (zb l).
-Proof. intros. unfold zb. rewrite firstn_map. reflexivity. Qed.
-Lemma zb_skipn : forall n l, zb (skipn n l) = skipn n (zb l).
-Proof. intros. unfold zb. rewrite skipn_map. reflexivity. Qed.
 
 Lemma split_at_znth : forall (cs : list Z) i, 0 <= i < zlength cs ->
   cs = firstn (Z.to_nat i) cs ++ znth cs i :: skipn (Z.to_nat (i + 1)) cs.

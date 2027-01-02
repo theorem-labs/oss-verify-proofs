@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
 (* Theorem Labs, 2026-10: ex_word (fuzz_preset.c :295-305) of fuzz_preset's asan-ubsan image B' (the #102 pin d663f82d,
    unstripped twin c90d4fa5), B_prog_sigma AS_ex_word = 0x848d4, 96 slots of B_prog_listing (neutral listing
    the internal file ex_word.fuzz_preset.asan-ubsan.s, read for the instruction stream
@@ -23,7 +24,7 @@
    B 0x84920 (`__wrap_strlen (word)`, the strlen text with the read-only premise arodata_okP: rom_view cannot be met
    at image B) and B 0x84974 (`__wrap_bcmp (in->p, word, len)`), each through the rule shape ew_strlen_rule /
    ew_bcmp_rule (the engine rule with the keep read through P). Journal-free helpers: ex_ws_x.v's exw_* lemmas (the
-   B' ex_ws walk int102 carries, h-rw-pre-7 bp-ex_ws, blob 1da1e4be3773).
+   B' ex_ws walk int102 carries, a Theorem Labs lane bp-ex_ws, blob 1da1e4be3773).
    THE SIX REPORT SITES (B' pcs from the neutral listing above; prh_img_B's pi_err_sites F_ex_word lists the five calls,
    the sixth is the UBSan `unimp`) are refuted, each by a named lemma:
    - B 0x84a18 `unimp` (UBSan): entry 0x84928 `bnez (q & 7)` and entry 0x84984 `bnez (v & 7)` are decided not taken
@@ -41,12 +42,16 @@
    reused), so YCbn.v's slow_block does not match it.
    Numerals: 80 (LENGTH: frame, `addi sp,sp,-80`); 8272 (DERIVED: STK_ex_word at prh_img_B, checked by vm_compute);
    12808 (DERIVED: B_prog_sigma AS_ex_word - B_prog_base, slot 3202 of PAImg_prog's B_entry_ex_word); 0x7fff8000
-   (DERIVED: SHADOW_OFF); 0x7fff7f800000 (DERIVED: CEIL_MIN, YM05.v:11, the lower bound of the RunCeil field
+   (DERIVED: SHADOW_OFF); 0x7fff7f800000 (DERIVED: CEIL_MIN, YM05.v:14, the lower bound of the RunCeil field
    YM05.alloc_ceiling by alloc_ceiling_value; not YK06's constant); 3, 7, 8, 32, 36, 40 (LENGTH / WORD: shift, mask,
    struct ex offsets); 2 ^ 32, 2 ^ 44, 2 ^ 46, 2 ^ 47, 2 ^ 63, 2 ^ 64 (LENGTH: widths and address-space bounds); atom
    numbers 32-41, 42, 46, 58, 62 (DERIVED: the engine's numbering; a0 is CLOB's 5th entry). Two ADDRESS literals, each
    checked by vm_compute against the listing: 0xa2850 = VAL (A_OBJ 0) (the GOT word) and 0xab6f8 = VAL (A_OBJ 12) (the
    shadow-offset cell); the pcs in comments are B' pcs. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one command that only wrote text is taken out; other line numbers in 4
+   comments. *)
+(* Modified by Theorem Labs, 2026-12: 5 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -82,6 +87,8 @@ Open Scope Z_scope.
 #[local] Notation SIGMA := (@pa_sigma _ B_prog_listing PI_prog_B).
 #[local] Notation BASE := (@pa_val _ B_prog_listing PI_prog_B A_TEXT).
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the symbolic states (listing form: pcs are offsets from the listing base) ---- *)
 Definition EW_PC : Z := B_prog_sigma AS_ex_word - B_prog_base.
 Definition EW_BX : sv := SOff 32 0.
@@ -97,7 +104,7 @@ Definition EW_DW : YP09.region :=
     [YP09.mkChunk 32 (CVal 1 (SOff 38 0)); YP09.mkChunk 33 (CVal 1 (SOff 39 0));
      YP09.mkChunk 34 (CVal 1 (SOff 40 0)); YP09.mkChunk 35 (CVal 1 (SOff 41 0))].
 Definition ew_regions : smem := [stack_region 80; got_regionP; bcell_regionP 32; EW_QR].
-Definition EW_CEIL : Z := 0x7fffff800000.  (* CEIL_MAX (YM05.v:12): alloc_ceiling's upper bound *)
+Definition EW_CEIL : Z := 0x7fffff800000.  (* CEIL_MAX (YM05.v:15): alloc_ceiling's upper bound *)
 Definition ew_facts : facts :=
   mkFacts [(2%nat, mkAF (2 ^ 46) (2 ^ 47) 4); (10%nat, mkAF (2 ^ 46) (2 ^ 47 - 40) 3);
            (11%nat, mkAF 4096 EW_CEIL 0); (12%nat, mkAF 0 2 0); (13%nat, mkAF 0 (2 ^ 47 - 8) 3);
@@ -450,7 +457,7 @@ Definition EW_E (regs : bvmap 5 word) (p e t s v d0 d1 d2 d3 : Z) : env :=
   @Eimg _ B_prog_listing PI_prog_B (Ereg regs (map (Z_to_bv 64) [SHADOW_OFF; p; e; t; s; SHADOW_OFF + v / 8; d0; d1; d2; d3])).
 (* the inputs: three fields of ExvB_Stmt.v's EXV_HYP (the allocator laws eh_laws, the image binding eh_palib, the
    bcmp text eh_bcmp) and the strlen text, which EXV_HYP does not carry, in its read-only form (YGcallMxmn.v
-   astrlen_realizes_xro, MARKED TEXT, owner c-libc-stdio; its strcmp twin is EXV_HYP's eh_strcmp) *)
+   astrlen_realizes_xro, MARKED TEXT, owner a Theorem Labs lane; its strcmp twin is EXV_HYP's eh_strcmp) *)
 Hypothesis LAWS : AR_laws_x rsegs B ARx cf_head.
 Hypothesis PAL : PALib (PI := PI_prog_B) B.
 Hypothesis STRLEN :
@@ -458,7 +465,7 @@ Hypothesis STRLEN :
 Hypothesis BCMP : abcmp_realizes_x rsegs B ARx (B_prog_sigma AS___wrap_bcmp).
 (* ex_word_holds_B (kit's m-form post) takes the same two texts WITH the memnorm keep as the last post
    conjunct: YGcallMxmn.v's astrlen_realizes_xrom (the strlen text above plus the keep; MARKED TEXT, owner
-   c-libc-stdio) and abcmp_realizes_xm (YGcallMx.v's abcmp_realizes_x plus the keep) *)
+   a Theorem Labs lane) and abcmp_realizes_xm (YGcallMx.v's abcmp_realizes_x plus the keep) *)
 Hypothesis STRLENm :
   YGcallMxmn.astrlen_realizes_xrom rsegs B ARx B_prog_relro_lo B_prog_relro_hi (B_prog_sigma AS___wrap_strlen).
 Hypothesis BCMPm : YGcallMxmn.abcmp_realizes_xm rsegs B ARx (B_prog_sigma AS___wrap_bcmp).
@@ -620,7 +627,7 @@ Qed.
    (P across the call), the branches and the return keep the state. ex_word_holds_B takes P := (memnorm mem ->
    memnorm _) (YSRrMemnorm.v srr_inv_laws_imp), the bounded theorem P := True. ---- *)
 #[local] Abbreviation AJw := (ajournal_x (SK := SK) SEGS B (@prh_pst prh_img_B) ARx).
-(* the strlen call rule with P across the call: YGcallMxmn.v aj_strlen_at_xro / aj_strlen_at_xrom (:1209 / :1329)
+(* the strlen call rule with P across the call: YGcallMxmn.v aj_strlen_at_xro / aj_strlen_at_xrom (:1420 / :1605)
    at segs := SEGS, rlo / rhi := B's relro bounds, pc := __wrap_strlen, the keep conjunct read through P *)
 Definition ew_strlen_rule (P : (word -> option byte) -> Prop) : Prop :=
 forall W regsT memT STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc mdc k x len (o : Z) raw,
@@ -644,7 +651,7 @@ aregs_preserved regsT regs2 /\ getr regs2 10 = w64 len /\
 (forall a, 0 <= a < 2 ^ 64 -> ~ (sp0 + o - 2 * ESTACK <= a < sp0 + o) -> aview SEGS (w_H W) mem2 a = aview SEGS (w_H W) memT a) /\
 (forall a, apresent (w_H W) memT a -> apresent (w_H W) mem2 a) /\
 (P memT -> P mem2)).
-(* the bcmp call rule with P across the call: YGcallMx.v aj_bcmp_at_x / YGcallMxmn.v aj_bcmp_at_xm (:550) at
+(* the bcmp call rule with P across the call: YGcallMx.v aj_bcmp_at_x / YGcallMxmn.v aj_bcmp_at_xm (:680) at
    pc := __wrap_bcmp, the keep conjunct read through P *)
 Definition ew_bcmp_rule (P : (word -> option byte) -> Prop) : Prop :=
 forall W regsT memT STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc mdc k x y n (o : Z) raw,
@@ -1444,5 +1451,3 @@ exact (conj Hc (conj HJ (conj HK (conj HP (conj Hr (conj Hhp (conj Hab (conj Hle
 Qed.
 End w.
 End e.
-
-Print Assumptions ex_word_holds_B.

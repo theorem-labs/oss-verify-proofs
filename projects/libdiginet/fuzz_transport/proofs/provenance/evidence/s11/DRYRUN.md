@@ -1,7 +1,7 @@
 # S11 dry run: the 19 src/ walks of libdiginet/fuzz_frame and libdiginet/fuzz_decode relocated onto fuzz_transport's ASan images
 
 proves no function (kind: measurement). A dry run: no proof is written, patched or built here, and no relocated file
-enters lib/. Design: the integration owner's design ASAN-WALKS.md (sha256 22663f22d53c, internal record) sections 1.2-1.4, 2 and 3; the walker brief's "Relocated rows"
+enters lib/. Design: the integration owner's design working note, not in this delivery (sha256 22663f22d53c, internal record) sections 1.2-1.4, 2 and 3; the walker brief's "Relocated rows"
 paragraph says how a walker uses this output. Step 2 (the integration owner's decisions of 2026-10-31 04:08Z) re-ran the relocation
 on the base with the image-A kit (S06 + S10 A) and added the trans_src_ok mapping and frame_build's G lift.
 
@@ -157,7 +157,7 @@ its bound 18 / 19 -> 95 / 97) are moved by symbol.
 
 ## Where transport's callers put the input bytes (read from the base's listing files, both images)
 
-The design asked S11 to confirm frame_build's dmac / smac from the listing (ASAN-WALKS.md section 3). Decoded from
+The design asked S11 to confirm frame_build's dmac / smac from the listing (a working note, not in this delivery, section 3). Decoded from
 lib/A/Prog/DgnTransportList.v and lib/B/Prog/DgnTransportBList.v (instruction words; offsets from AF_<caller>):
 
 | call | image A | image B | a0 out | a2 dst (dmac) | a3 src (smac) | a4 hp | a5 body, a6 len |
@@ -203,7 +203,7 @@ Block facts (kit): `frame_in_block` frame A DgnFrameCg.v:261-262, B :265-266; `d
 DgnDecodeCg.v:259-260, B DgnDecodeBCg.v:262-263. Read facts: `frame_rd_ok` A :251-254, B :255-258; `decode_rd_ok` A
 :249-252, B :252-255.
 
-Target premise (ASAN-WALKS.md:265-266): `trans_src_ok STK sp0 B lyc Sc W memc q n := decode_in_block B lyc Sc q n \/
+Target premise (a working note, not in this delivery): `trans_src_ok STK sp0 B lyc Sc W memc q n := decode_in_block B lyc Sc q n \/
 ((decode_in_fake lyc Sc q n \/ inG G_T q n \/ (sp0 - STK <= q /\ q + n <= sp0)) /\ decode_rd_ok W memc q n)`.
 Its non-heap branch = a location L (frame / G / window) and `decode_rd_ok`, whose six conjuncts are named here:
 
@@ -220,7 +220,7 @@ Codes for a use that decode_rd_ok does not replace:
 
 | code | what the use needs that the non-heap branch does not state |
 |---|---|
-| OFF | the range is outside this call's stack window (or a callee's window below it). The block gave it by q + n <= alloc_ceiling < sp - FSTK (journal: alloc_ceiling + FSTK <= sp). Needs `decode_off_win regs FSTK q n`, which the design's table puts beside trans_src_ok (ASAN-WALKS.md:258, :268) but which no relocated statement has for these ranges today. |
+| OFF | the range is outside this call's stack window (or a callee's window below it). The block gave it by q + n <= alloc_ceiling < sp - FSTK (journal: alloc_ceiling + FSTK <= sp). Needs `decode_off_win regs FSTK q n`, which the design's table puts beside trans_src_ok (a working note, not in this delivery) but which no relocated statement has for these ranges today. |
 | POS | 0 < q. R5 gives 0 <= q; the statement's `q <> 0` premise gives the rest, where the statement has one. |
 | LO | 4096 <= q. Not in decode_rd_ok; per location: frames_bounds (frame), the G range's own bounds (G) [INFERENCE: S02/S03 ranges], alloc_ceiling <= q (window). |
 | HI | q + n <= alloc_ceiling, or a constant at the ceiling's top (bcs_PTRHI = 0x7fffff800000). Not in decode_rd_ok; FALSE for the window branch (the journal window lies above alloc_ceiling). |
@@ -853,7 +853,7 @@ Target: the statement premises become `ajournal_gx tfibsegs B G_HARNESS 0 [] STK
 
 ### Image B (frame B: _cg _cgW _cuts _iface _seg_a _seg_b _seg_h1 _seg_h2a _seg_h2b _w_bc _w_entry _w_epi _w_h2 _w_hdr _w_tail)
 
-Image-A S08 lemmas cited (TransportGCg.v is image-free and B Requires it, ASAN-WALKS.md:293); the B kit twins of the decode_leafb_* / TransportFevt lemmas are pending S07.
+Image-A S08 lemmas cited (TransportGCg.v is image-free and B Requires it, a working note, not in this delivery); the B kit twins of the decode_leafb_* / TransportFevt lemmas are pending S07.
 
 | file | line | lemma / proof | out fact used | replacement (S08 / W_journalG file:line) or MISSING |
 |---|---|---|---|---|
@@ -973,8 +973,8 @@ decode_cg_post (DgnTransportCg.v:360-372) and dcg_post (TransportGCg.v:213-226) 
 ## Open items of step 1 (for the record; step 2 answers 2-5 above)
 
 
-1. **decode_off_win is missing from the relocated statements.** Every input range's `OFF` use needs `decode_off_win regs FSTK q n`. The sibling statements carry it for the out-struct side-stack ranges (c, m, f, hp + 4, ap) but NOT for the block inputs (buf, body, dst, src) — the block gave `q + n <= alloc_ceiling < sp - FSTK` for free. The design's translation table pairs trans_src_ok with decode_off_win (ASAN-WALKS.md:258, :268), so each `*_in_block q n` premise must become `trans_src_ok ... q n` AND `decode_off_win regs FSTK q n`.
-2. **diginet_frame_build's `out` is a written heap block, not covered by "out structs stay".** In the siblings out is `frame_in_block` (a heap block the function writes); the design's rule (ASAN-WALKS.md:364-366) only keeps out-struct *side-stack frames* (frame_in_fake + twr_ok). In transport send_control / send_data pass a local of their own frame (send_control.md:43; ASAN text takes a stack_malloc frame, ASAN-WALKS.md:551-552) [INFERENCE: out is that side-stack frame]. If so, out's premise becomes frame_in_fake + twr_ok, the inner journal's footprint and awr_byte branch change from the block case to the frame case, and `fbwp_fp_ok` (B w_epi.v:68-101) — which needs each out byte to be a caller-block byte in the footprint for `ajournal_sub` — must be reproved for a frame range. This is a structural change, not a trans_src_ok substitution. A writer must confirm from the transport listing what out is.
+1. **decode_off_win is missing from the relocated statements.** Every input range's `OFF` use needs `decode_off_win regs FSTK q n`. The sibling statements carry it for the out-struct side-stack ranges (c, m, f, hp + 4, ap) but NOT for the block inputs (buf, body, dst, src) — the block gave `q + n <= alloc_ceiling < sp - FSTK` for free. The design's translation table pairs trans_src_ok with decode_off_win (a working note, not in this delivery), so each `*_in_block q n` premise must become `trans_src_ok ... q n` AND `decode_off_win regs FSTK q n`.
+2. **diginet_frame_build's `out` is a written heap block, not covered by "out structs stay".** In the siblings out is `frame_in_block` (a heap block the function writes); the design's rule (a working note, not in this delivery) only keeps out-struct *side-stack frames* (frame_in_fake + twr_ok). In transport send_control / send_data pass a local of their own frame (send_control.md:43; ASAN text takes a stack_malloc frame, a working note, not in this delivery) [INFERENCE: out is that side-stack frame]. If so, out's premise becomes frame_in_fake + twr_ok, the inner journal's footprint and awr_byte branch change from the block case to the frame case, and `fbwp_fp_ok` (B w_epi.v:68-101) — which needs each out byte to be a caller-block byte in the footprint for `ajournal_sub` — must be reproved for a frame range. This is a structural change, not a trans_src_ok substitution. A writer must confirm from the transport listing what out is.
 3. **KEEPSH for the window and G branches.** The block re-derives range_addressable / shadow_hull at any state from AR_shadow_law. For the non-heap branch, decode_rd_ok holds only at memc; a frame's shadow is kept by the journal/acall_kept frame clause, but NO ajournal or acall_kept clause keeps the shadow bytes of a harness-global (inG) range or a caller-machine-frame (window) range (they lie below alloc_ceiling, outside the image, in no block or frame). G may be covered by AR_zshadow_law if its range is a zero_shadow_range [INFERENCE, design S09/S10]; the window branch has no such fact. Affects fp_at_ret2 / fp_memcpy_call (buf at a later m), body_check scan/loop-test (body at mem2/mem3 after the msg_next call), frame_build fb_rfacts/fbwh_sum/fbwt_write_step (dst/src/body source shadow at m1).
 4. **HI is false for the window branch.** body_check's scan and loop-test need `body + len <= bcs_PTRHI = 0x7fffff800000` (DgnBcScan.v:390, DgnBcLoopTest.v:prem), and frame_build w_hdr needs `app_addr` (`< ASAN_CEIL`). The block gave these from `q + n <= alloc_ceiling`. A window range lies ABOVE alloc_ceiling (`alloc_ceiling + FSTK <= sp`), so these bounds fail for it: the window disjunct of trans_src_ok is only sound for a callee that does not do the pointer-arithmetic the scan/hdr does. For these walks the input must land in the heap, frame (in_fake), or G branch, not the window branch. [INFERENCE] Needs a writer to confirm the body / buf of transport's body_check / frame_parse is never a caller machine frame.
 5. **CALLEE: the window disjunct does not carry to an inner journal.** body_check (bl_call) and frame_build (fb_bc_call) re-establish `*_in_block body` for the diginet_msg_next / diginet_body_check callee at an INNER journal (STK = FRAME_BC_STK / FRAME_FB_STK, sp = spZ regs). trans_src_ok's window disjunct `sp0 - STK <= q /\ q + n <= sp0` is relative to the OUTER (STK, sp0); a range in the outer window need not sit in the inner window. So a window-branch input cannot be relayed as a window-branch premise to the callee; it must be re-derived as decode_rd_ok at the inner state (R1-R6 carry, since memc is shared) plus an inner location.

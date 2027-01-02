@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -18,7 +20,7 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib Require Import PropExec Shape
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Import Tac Bytes Arr.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib Require Import V_Stgw7.
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Ym Require Import Asanljo.
@@ -423,7 +425,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
   Proof.
     (intros v SB N lo hi lo' hi'; (first [ intro dR_48; dand6 dR_48 as B N0 Lq Hh SL T | intros (B & N0 & Lq & Hh & SL & T) ]); intros H1 H2 H0). split; [exact B|]. split; [exact N0|].
     unfold sh in *. assert (lo / 8 <= lo' / 8) by (apply Z.div_le_mono; lia). assert (hi' / 8 <= hi / 8) by (apply Z.div_le_mono; lia).
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+    OSSVerify.Common.Lib.AndN.rsplit; lia.
   Qed.
 
   Lemma crange_stack_shadow : forall A m md SB N lo hi,
@@ -469,7 +471,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
               rewrite Z.mod_mul by lia; exact M8 |].
       pose proof (app_facts L _ _ G2) as (GB & _). lia. }   (* [comment removed for export] *)
     (first [ dand10 HS as S1 S2 S3 S4 S5 S6 S7 S8 S9 S10 | destruct HS as (S1 & S2 & S3 & S4 & S5 & S6 & S7 & S8 & S9 & S10) ]).
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits;
+    OSSVerify.Common.Lib.AndN.and_splits;
       first [ replace (h_ff H + 1536) with (h_ff H + 1536) by lia ]; (apply T; [assumption| reflexivity| lia| lia]).
   Qed.
 End World.
@@ -527,7 +529,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
       rewrite Z.div_mul in Hx |- * by lia.
       pose proof (Z.div_mod (n + 7) 8 ltac:(lia)). pose proof (Z.mod_pos_bound (n + 7) 8 ltac:(lia)). lia. }
     (first [ dand10 HS as S1 S2 S3 S4 S5 S6 S7 S8 S9 S10 | destruct HS as (S1 & S2 & S3 & S4 & S5 & S6 & S7 & S8 & S9 & S10) ]).
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; (apply T; [assumption| reflexivity| lia| lia| lia]).
+    OSSVerify.Common.Lib.AndN.and_splits; (apply T; [assumption| reflexivity| lia| lia| lia]).
   Qed.
 
   Lemma glob_ok_munch : forall V H W m m',
@@ -699,7 +701,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
           (first [ pose proof ((sh_bound (Clg:=Clg) (h_ff H + off) n ltac:(lia) ltac:(lia) ltac:(lia))) as dR_35; dand3 dR_35 as SB1 SB2 SB3 | pose proof (sh_bound (Clg:=Clg) (h_ff H + off) n ltac:(lia) ltac:(lia) ltac:(lia)) as (SB1 & SB2 & SB3) ]). lia.
         + intros i Hi. apply NV. rewrite shpat_length in Hi by lia. rewrite SH. lia. }
     (first [ dand10 HS as S1 S2 S3 S4 S5 S6 S7 S8 S9 S10 | destruct HS as (S1 & S2 & S3 & S4 & S5 & S6 & S7 & S8 & S9 & S10) ]).
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; (apply T; [assumption| reflexivity| lia| lia| lia]).
+    OSSVerify.Common.Lib.AndN.and_splits; (apply T; [assumption| reflexivity| lia| lia| lia]).
   Qed.
 
   Lemma hobj_ok_ccall : forall V H A A' m md v' sp win Vc N,

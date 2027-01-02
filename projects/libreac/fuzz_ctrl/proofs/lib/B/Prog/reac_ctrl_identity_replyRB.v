@@ -190,7 +190,7 @@ Lemma rrF_fs_flag1 : forall FS i, fs_flag FS 1 i = FS + 20480 + i.
 Proof. intros FS i. unfold fs_flag. cbn [Z.of_nat Pos.of_succ_nat]. lia. Qed.
 
 (* The narrow __asan_stack_malloc_1 form's premises on the five runtime pointer cells and the two thread-pointer
-   cells, from one rng fact per cell of fp_tls (lib/B/Prog/reac_ctrl_parseF.v's rcpF_tls_rng). *)
+   cells, from one rng fact per cell of fp_tls (rcpF_tls_rng of lib/B/Prog/reac_ctrl_parseF.v as theorem-labs/oss-verify-proofs commit 1993f7b908b36a9ac1fcb4577d6ea3fa7fd1e147 holds it). *)
 Lemma rrF_tls_rng : forall RG TP DT TS C T DB k,
   Forall (fun iv => rng RG (fst iv) (snd iv - fst iv)) (fp_tls TP DT TS C T DB k) ->
   rng RG (bv_unsigned DT + 8) 8 /\ rng RG (bv_unsigned TS + 8 * k) 8 /\ rng RG (bv_unsigned C + 152) 8 /\
@@ -5954,3 +5954,4 @@ Section Rep.
 End Rep.
 
 End Callees.
+(* Modified by Theorem Labs, 2026-12: a comment names the public commit that holds the lemma of reac_ctrl_parseF.v it cites. *)

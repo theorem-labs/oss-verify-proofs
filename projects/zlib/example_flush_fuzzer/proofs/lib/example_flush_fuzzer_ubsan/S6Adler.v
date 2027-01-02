@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: tauto runs without the hypotheses. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
@@ -237,8 +238,8 @@ Section RUN.
       destruct (pro_run regs R2 R10 R11 R12 H1) as (r1 & M1' & S2 & S11 & S12 & S14 & S13 & K1).
       destruct (body_run MM rom adr len HimgM HrdM Hnw ltac:(lia) Hlen r1 a S11 S12 S14 S13 H1)
         as (r2 & pc' & M2 & Hpc & V2 & K2).
-      assert (T1 : getr r2 1 = retw) by (rewrite (K2 (1%bv : reg)), (K1 (1%bv : reg)) by (cbv; tauto); exact R1).
-      assert (T2 : getr r2 2 = Z_to_bv 64 (usp - 32)) by (rewrite (K2 (2%bv : reg)) by (cbv; tauto); exact S2).
+      assert (T1 : getr r2 1 = retw) by (rewrite (K2 (1%bv : reg)), (K1 (1%bv : reg)) by (clear; cbv; tauto); exact R1).
+      assert (T2 : getr r2 2 = Z_to_bv 64 (usp - 32)) by (rewrite (K2 (2%bv : reg)) by (clear; cbv; tauto); exact S2).
       assert (EPI : exists r3, msteps RSEGS (mkst r2 pc' MM rom) (mkst r3 retw MM rom)
                  /\ getr r3 2 = Z_to_bv 64 usp /\ getr r3 8 = getr regs 8 /\ getr r3 9 = getr regs 9
                  /\ getr r3 18 = getr regs 18 /\ lkeeps LEPI r2 r3).
@@ -248,12 +249,12 @@ Section RUN.
       destruct EPI as (r3 & M3 & U2 & U8 & U9 & U18 & K3).
       exists r3, MM. split; [|split; [|split]].
       + eapply msteps_trans; [exact M1'|]. eapply msteps_trans; [exact M2 | exact M3].
-      + rewrite (K3 (10%bv : reg)) by (cbv; tauto). rewrite V2, EB. reflexivity.
+      + rewrite (K3 (10%bv : reg)) by (clear; cbv; tauto). rewrite V2, EB. reflexivity.
       + intros x Hx. cbv [callee_saved In] in Hx.
         repeat (destruct Hx as [<- | Hx];
           [ first [ rewrite U2, R2; reflexivity
                   | exact U8 | exact U9 | exact U18
-                  | rewrite (K3 _), (K2 _), (K1 _) by (cbv; tauto); reflexivity ] |]).
+                  | rewrite (K3 _), (K2 _), (K1 _) by (clear; cbv; tauto); reflexivity ] |]).
         destruct Hx.
       + apply M1_frame; assumption.
   Qed.

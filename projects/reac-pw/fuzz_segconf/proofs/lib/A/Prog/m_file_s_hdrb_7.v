@@ -38,7 +38,7 @@
    by the lemmas STK_reac_box_catalogue_B (the value 16) and catA_B (listing object 77 of B's seg_objs). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/reac_box_catalogue.v, with its module paths and module names changed; 316 of its 359 lines of code are new or changed and 410 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* m_file on fuzz_segconf.asan (image A, 0x85ebc), the segment S_MF_HDRB (MF-CUTS-A.md section 4): the new entry's
+(* m_file on fuzz_segconf.asan (image A, 0x85ebc), the segment S_MF_HDRB (a working note, not in this delivery, section 4): the new entry's
    own code, from the inner cut MFH_NEWE 0x86bfc to the inner cut MFH_RMSET 0x86c30 (m_file_s_hdrb_2.v). Lane
    the HDRB segment lane of the G2 walk owner's G2, piece the HDRB new-entry sub-lane. `hb7_newe : forall n, MFH_RMSET_F B n -> MFH_NEWE_F B n`.
 

@@ -14,8 +14,8 @@
    pa_sigma (only the listing's own slots are computed).
    THE KIT TEXTS: lib/A/PRH_Base.v 966b522cc722 (names only), lib/A/PRH_FnPj.v 838c63d8cd16 (the class-24 premise of
    tpj_free_specX this file's l6f_ccnt24 supplies; the assignment's 43642538e741 moved to the kit's text).
-   rule 24: proves function LLVMFuzzerTestOneInput, segment L6f (reuse search: main / ossv/recipes / ossv/candidates /
-   release/pau-projects-recipes + cold/* lemma index / proof-index LLVMFuzzerTestOneInput exit=0, checker CONFIRM;
+   rule 24: proves function LLVMFuzzerTestOneInput, segment L6f (reuse search: main / working branches
+   + working-branch lemma index / proof-index LLVMFuzzerTestOneInput exit=0, checker CONFIRM;
    NEW walk on the #102 pins). This file: support lemmas of that segment only.
    TAKEN BY PATH (image-free; each restated under an l6f_ name):
    - l6f_land_neg32: lib/A/Prog/Ent102L0A.v l0_land_neg32 (a Theorem Labs lane; from

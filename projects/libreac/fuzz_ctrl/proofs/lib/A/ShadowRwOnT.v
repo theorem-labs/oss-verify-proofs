@@ -13,7 +13,7 @@
 From Stdlib Require Import ZArith Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.AsanRT A.Img0 A.ShadowRwOn A.AsanRTFacts A.MemNorm A.MemNormTr.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.ImgBounds A.Prog.MemMono.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.ImgBounds A.Prog.MemMono.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Mem Frame.
 Local Open Scope Z_scope.
 
@@ -32,7 +32,7 @@ Proof.
   { apply A.MemNormTr.ro_addr_above_img.
     unfold A.AsanRT.in_shadow, A.AsanRT.LOWMEM_END, A.AsanRT.LOWSHADOW_END, A.AsanRT.HIGHSHADOW_BEG,
       A.AsanRT.HIGHMEM_BEG in Ha.
-    unfold A.Prog.ImgBounds.IMG_HI. lia. }
+    unfold B.Prog.ImgBounds.IMG_HI. lia. }
   split; [rewrite (A.MemNorm.wview_rel_rw A.Img0.rsegs m m0 _ REL E); exact Hv|].
   exists b. rewrite <- (A.MemNorm.mrd_rel A.Img0.rsegs m m0 _ REL). exact Hb.
 Qed.

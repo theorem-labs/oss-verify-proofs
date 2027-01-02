@@ -4,8 +4,9 @@
 (* Modified by Theorem Labs, 2026-10: cgif_file_fuzzer lib/A/AE6x.v's proof of the memchr interceptor (entry walk, musl body, shadow check) with AE7d.v's 2144-byte frame and eight saved registers, restated for the strlen interceptor of libreac/fuzz_disco over lib/Rt/StrlenDef.v's contract; module paths. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_disco/lib/A/Rt/Strlen.v, with its module paths, module names and addresses changed; 181 of its 493 lines of code are new or changed and 131 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: relocated from a Theorem Labs lane's cgif_file_fuzzer-coordinate copy (a working branch, proofs/cgif/cgif_file_fuzzer/lib/A/FMstrlen.v) to fuzz_identity.asan by an address map recorded by the porting lane; module paths, the record class TfibSyms (unchanged), YA0m import dropped. *)
-(* Modified by Theorem Labs, 2026-10-29: for a Theorem Labs lane's acceptance (a working branch), the record class is TfibSyms, not IdentTfibSyms (DECISIONS-LIVE: TfibSyms in both A and B, no --rename), and the core modules are Required by full path at the applied A core's names (lib/A/A*.v, lib/Reusable/YA0m, YE08, YE21). *)
+(* Modified by Theorem Labs, 2026-10-29: for a Theorem Labs lane's acceptance (a working branch), the record class is TfibSyms, not IdentTfibSyms (a working note, not in this delivery: TfibSyms in both A and B, no --rename), and the core modules are Required by full path at the applied A core's names (lib/A/A*.v, lib/Reusable/YA0m, YE08, YE21). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -183,7 +184,7 @@ split; [exact Hsbm|]. split; [exact A10|]. split; [exact Hfr | exact Hpres'].
 Qed.
 Lemma sl_musl : MUSL_SL.
 Proof. exact FMstrlen_musl.tfib_musl_strlen. Qed.
-(* from the call of musl strlen onwards (A/AE7d.v:95 snl_tail, with the musl call of A/AE6x.v:111 mchr_tail) *)
+(* from the call of musl strlen onwards (A/AE7d.v:98 snl_tail, with the musl call of A/AE6x.v:114 mchr_tail) *)
 Lemma sl_tail : forall ly S (W : world tfibsegs) regs mem md (regs1 : bvmap 5 word) (mem1 : word -> option byte) mat1 x k,
 ecall_pre tfibsegs B ly S W regs mem md ->
 ly_stk_lo ly + 2 * ESTACK <= spZ regs -> (forall a, spZ regs - 2 * ESTACK <= a < spZ regs -> apresent (w_H W) mem a) ->
@@ -410,7 +411,7 @@ destruct (Z_lt_le_dec a' (sp0 - 2160)) as [L1|L1]; [apply (apresent_same H mem m
 destruct (Z_lt_le_dec a' sp0) as [L3|L3]; [apply PRS1; lia|].
 apply (apresent_same H mem mem1 a'); [apply MEQ1; rewrite unsigned_lit_small by lia; lia | exact Hp].
 Qed.
-(* the wrapper from its trampoline (A/AE7d.v:361 strnlen_icpt_srr) *)
+(* the wrapper from its trampoline (A/AE7d.v:364 strnlen_icpt_srr) *)
 Theorem strlen_icpt_srr : forall ly S (W : world tfibsegs) regs mem md x k,
 ecall_pre tfibsegs B ly S W regs mem md ->
 ly_stk_lo ly + 2 * ESTACK <= spZ regs ->

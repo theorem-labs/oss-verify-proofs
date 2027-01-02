@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YA0j.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/Reusable/YA0j.v (fuzz_knock's released ASan tree); module paths changed to reac-pw/fuzz_qdisc. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the vvar/vDSO pair in the reserved ledger; the cs_ok bounds on the vvar/vDSO pair (every map free of the ledger; the pair above KHI)); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -206,7 +207,7 @@ in_ivs (bv_unsigned a) (vm_noaccess (m_vmmaps model)) = false
 Proof. exact (co_kinds _ _ _ _ _ _ _ _ _ _ _ _ HC). Qed.
 (* 75d69e00: tracks [cs_ok.co_totsz], whose subject is narrowed to the IMAGE's own
    [segments_reserved SEGS] so the vvar/vDSO pair never enters the sum against the
-   tight [a_totsz = img_hi A - img_lo A] budget.  Measured by farm/...-d425f2: the
+   tight [a_totsz = img_hi A - img_lo A] budget.  Measured by the build-cluster run ...-d425f2: the
    projection follows the field, exactly as the stream predicted. *)
 Lemma ho_totsz : sum_sizes (segments_reserved SEGS ++ vm_maps (m_vmmaps model)) <= a_totsz ch.
 Proof. exact (co_totsz _ _ _ _ _ _ _ _ _ _ _ _ HC). Qed.

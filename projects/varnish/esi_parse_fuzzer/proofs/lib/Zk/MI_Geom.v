@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Bool Lia Wf_nat.
 From stdpp Require Import gmap.
@@ -111,7 +113,7 @@ Proof.
   (first [ pose proof ((g_nest _ _ _ _ _ _ GO Hml)) as dR_7; dex2 dR_7 as p' i'; dand5 dR_7 as Hsl' Hfst Hend Hsc Hstr | pose proof ((g_nest _ _ _ _ _ _ GO Hml)) as dR_7; dand7 dR_7 as p' i' Hsl' Hfst Hend Hsc Hstr | destruct (g_nest _ _ _ _ _ _ GO Hml) as (p' & i' & Hsl' & Hfst & Hend & Hsc & Hstr) ]).
   rewrite Hsl in Hsl'. inversion Hsl'; subst p' i'.
   exists bc, bp. rewrite (slot_start'_eq _ _ _ Hp) in Hs.
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto; try lia.
+  OSSVerify.Common.Lib.AndN.rsplit; auto; try lia.
   - rewrite Hs. reflexivity.
   - rewrite Hs. reflexivity.
   - rewrite sstart_succ. exact Hend.
@@ -125,7 +127,7 @@ Lemma anc_facts m p i c : anc m p i c ->
 Proof.
   induction 1 as [c p i Hch|m c j c' p i Ha IH Hch].
   - (first [ pose proof ((child_facts _ _ _ Hch)) as dR_8; dex2 dR_8 as bc bp; dand8 dR_8 as Hc Hp Hfst Hi Hbc Hs Hend Hsc | pose proof ((child_facts _ _ _ Hch)) as dR_8; dand10 dR_8 as bc bp Hc Hp Hfst Hi Hbc Hs Hend Hsc | destruct (child_facts _ _ _ Hch) as (bc & bp & Hc & Hp & Hfst & Hi & Hbc & Hs & Hend & Hsc) ]).
-    exists bc, bp. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto; lia.
+    exists bc, bp. OSSVerify.Common.Lib.AndN.rsplit; auto; lia.
   - (first [ dex2 IH as bm bc; dand9 IH as Hm Hc Hfst Hj Hch' _ Hs Hend Hsc | dand11 IH as bm bc Hm Hc Hfst Hj Hch' _ Hs Hend Hsc | destruct IH as (bm & bc & Hm & Hc & Hfst & Hj & Hch' & _ & Hs & Hend & Hsc) ]).
     (first [ pose proof ((child_facts _ _ _ Hch)) as dR_10; dex2 dR_10 as bc' bp; dand8 dR_10 as Hc' Hp Hfst' Hi Hbc Hs' Hend' Hsc' | pose proof ((child_facts _ _ _ Hch)) as dR_10; dand10 dR_10 as bc' bp Hc' Hp Hfst' Hi Hbc Hs' Hend' Hsc' | destruct (child_facts _ _ _ Hch) as (bc' & bp & Hc' & Hp & Hfst' & Hi & Hbc & Hs' & Hend' & Hsc') ]).
     pose proof (hosts_inj _ _ _ Hc Hc') as E.
@@ -134,7 +136,7 @@ Proof.
     subst bc bc'. cbn [fst snd] in *.
     exists bm, bp. split; [exact Hm|]. split; [exact Hp|]. split; [congruence|]. split; [exact Hi|].
     split; [exact Hch|]. split; [right; eauto|].
-    unfold UNIT in *. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+    unfold UNIT in *. OSSVerify.Common.Lib.AndN.rsplit; lia.
 Qed.
 
 (* [comment removed for export] *)
@@ -169,8 +171,8 @@ Proof.
   pose proof (hosts_inj _ _ _ Hm Hc). subst bc bm. cbn [fst snd] in *.
   destruct (Z.eq_dec (m_maplen (R p)) 0) as [Hml'|Hml'].
   - (first [ pose proof ((IH (Z.to_nat (48 - m_sizeclass (R p))) ltac:(lia) p bp Hp Hml' eq_refl)) as dR_17; dex4 dR_17 as t j c bt; dand4 dR_17 as Ha Ht Htop Hfst' | pose proof ((IH (Z.to_nat (48 - m_sizeclass (R p))) ltac:(lia) p bp Hp Hml' eq_refl)) as dR_17; dand8 dR_17 as t j c bt Ha Ht Htop Hfst' | destruct (IH (Z.to_nat (48 - m_sizeclass (R p))) ltac:(lia) p bp Hp Hml' eq_refl) as (t & j & c & bt & Ha & Ht & Htop & Hfst') ]).
-    exists t, j, c, bt. split; [| OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto; congruence]. eapply anc_trans; [apply anc_child; exact Hch| exact Ha].
-  - exists p, i, m, bp. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto. apply anc_child. exact Hch.
+    exists t, j, c, bt. split; [| OSSVerify.Common.Lib.AndN.rsplit; auto; congruence]. eapply anc_trans; [apply anc_child; exact Hch| exact Ha].
+  - exists p, i, m, bp. OSSVerify.Common.Lib.AndN.rsplit; auto. apply anc_child. exact Hch.
 Qed.
 
 (* [comment removed for export] *)

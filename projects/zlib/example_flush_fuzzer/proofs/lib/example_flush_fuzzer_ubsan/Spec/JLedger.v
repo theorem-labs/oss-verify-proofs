@@ -1,9 +1,12 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: 8 lemmas that no proof uses are taken out. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import Prelim STree Malloc KInv.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import Prelim.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import Malloc KInv.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -146,97 +149,7 @@ Inductive jcreach : mstate -> mstate -> jled -> Prop :=
     jcreach csG csC J -> In c (j_live J) -> jcpath J (cfree csG (Some c)) (cfree csC (Some c)) J' csG' csC' ->
     jcreach csG' csC' (jset_live (ap_remove c (j_live J')) J').
 
-
-
-
-
-Lemma brk_quiet_proj : forall J, brk_quiet (projG J) <-> brk_quiet (projC J).
-Proof. intros J. unfold brk_quiet, projG, projC. cbn. destruct (j_brk J); cbn; tauto. Qed.
-
-Lemma jev_rel_pre : forall J eG eC, jev_rel J eG eC -> event_pre (projG J) eG /\ event_pre (projC J) eC.
-Proof.
-  intros J eG eC H. destruct eG, eC; cbn in H; try contradiction.
-  - destruct H as [(-> & -> & Hph)|[(cG & cC & Hph & -> & -> & _)|(bG & bC & l & Hph & Hreg & -> & -> & _)]]; cbn; rewrite ?Hph, ?Hreg; cbn.
-    + split; left; auto.
-    + split; right; left; eexists; eauto.
-    + split; right; right; do 2 eexists; eauto.
-  - destruct H as (-> & -> & -> & [(Hq & -> & -> & -> & Hp & Hl)|(cG & cC & Hph & -> & -> & -> & -> & ->)]); cbn.
-    + split; left; repeat split; auto; try lia. apply brk_quiet_proj. exact Hq.
-    + rewrite Hph. split; right; eexists; eauto.
-  - destruct H as (-> & Hq & l & Hin & Hl). cbn. split.
-    + split; [exact Hq|]. exists l. split; [|exact Hl]. apply in_map_iff. eexists; split; [|exact Hin]; reflexivity.
-    + split; [apply brk_quiet_proj; exact Hq|]. exists l. split; [|exact Hl]. apply in_map_iff. eexists; split; [|exact Hin]; reflexivity.
-  - destruct H as (-> & -> & Hq & -> & -> & bG & bC & l & k & Hin & -> & -> & Hk). cbn. split.
-    + split; [exact Hq|]. repeat split; auto. exists bG, l, k. split; [|auto]. apply in_map_iff. exists (bG, bC, l, k). auto.
-    + split; [apply brk_quiet_proj; exact Hq|]. repeat split; auto. exists bC, l, k. split; [|auto]. apply in_map_iff. exists (bG, bC, l, k). auto.
-Qed.
-
-
-
-Lemma map_gG_remove : forall aG l, map gG (jg_remove aG l) = g_remove aG (map gG l).
-Proof.
-  induction l as [|[[bG bC] n] l IH]; intros; [reflexivity|]. cbn. destruct (bG =? aG); [reflexivity|]. cbn. rewrite IH. reflexivity.
-Qed.
-
-Lemma map_mG_bump : forall aG l, map mG (map (jbump aG) l) = map (bump_meta aG) (map mG l).
-Proof.
-  induction l as [|[[[bG bC] n] k] l IH]; intros; [reflexivity|]. cbn. rewrite IH. unfold bump_meta. destruct (bG + (1 + k) * PGSZ =? aG); reflexivity.
-Qed.
-
-Lemma projG_post : forall J eG eC zG zC,
-  jev_rel J eG eC -> same_class eG eC zG zC = true ->
-  projG (jevent_post J eG eC zG zC) = event_post (projG J) eG zG.
-Proof.
-  intros [rvG rvC gs ms br ph lv] eG eC zG zC Hr Hc. destruct eG as [req|ag len prot flags|ag len|ag len prot|? ? ?|?], eC as [req'|ac len' prot' flags'|ac len'|ac len' prot'|? ? ?|?]; cbn in Hr; try contradiction; unfold projG, event_post; cbn.
-  - destruct (req =? 0); [reflexivity|]. destruct (zG =? req); [|reflexivity].
-    destruct ph; destruct br as [[[bG bC] l]|]; cbn; reflexivity.
-  - destruct Hr as (-> & -> & -> & _). destruct (Z.land flags MAP_FIXED =? 0); [|reflexivity].
-    destruct (is_err zG); [reflexivity|]. destruct (prot =? PROT_NONE); reflexivity.
-  - cbn. rewrite map_gG_remove. reflexivity.
-  - unfold mprot_okb. destruct ((zG =? 0) || (zG =? TWO64 - ENOSYS)); cbn; [|reflexivity]. rewrite map_mG_bump. reflexivity.
-Qed.
-
 Definition jg_coherent (aG aC : Z) (l : list (Z * Z * Z)) : Prop :=
   forall g, In g l -> (fst (fst g) = aG <-> snd (fst g) = aC).
 Definition jm_coherent (aG aC : Z) (l : list (Z * Z * Z * Z)) : Prop :=
   forall bG bC n k, In (bG, bC, n, k) l -> (bG + (1 + k) * PGSZ = aG <-> bC + (1 + k) * PGSZ = aC).
-
-Lemma map_gC_remove : forall aG aC l, jg_coherent aG aC l -> map gC (jg_remove aG l) = g_remove aC (map gC l).
-Proof.
-  induction l as [|[[bG bC] n] l IH]; intros Hc; [reflexivity|]. cbn.
-  pose proof (Hc (bG, bC, n) (or_introl eq_refl)) as E. cbn in E.
-  destruct (Z.eqb_spec bG aG) as [E1|N1]; destruct (Z.eqb_spec bC aC) as [E2|N2]; try reflexivity.
-  - exfalso. apply N2. apply E. exact E1.
-  - exfalso. apply N1. apply E. exact E2.
-  - cbn. rewrite IH; [reflexivity|]. intros g Hg. apply Hc. right. exact Hg.
-Qed.
-
-Lemma map_mC_bump : forall aG aC l, jm_coherent aG aC l -> map mC (map (jbump aG) l) = map (bump_meta aC) (map mC l).
-Proof.
-  induction l as [|[[[bG bC] n] k] l IH]; intros Hc; [reflexivity|]. cbn.
-  pose proof (Hc bG bC n k (or_introl eq_refl)) as E.
-  rewrite IH by (intros ? ? ? ? Hin; apply (Hc _ _ _ _ (or_intror Hin))). unfold bump_meta.
-  destruct (Z.eqb_spec (bG + (1 + k) * PGSZ) aG) as [E1|N1]; destruct (Z.eqb_spec (bC + (1 + k) * PGSZ) aC) as [E2|N2]; try reflexivity.
-  - exfalso. apply N2. apply E. exact E1.
-  - exfalso. apply N1. apply E. exact E2.
-Qed.
-
-Lemma projC_post : forall J eG eC zG zC,
-  jev_rel J eG eC -> same_class eG eC zG zC = true ->
-  (forall aG aC len len', eG = EMunmap aG len -> eC = EMunmap aC len' -> jg_coherent aG aC (j_groups J)) ->
-  (forall aG aC len len' p p', eG = EMprotect aG len p -> eC = EMprotect aC len' p' -> jm_coherent aG aC (j_metas J)) ->
-  projC (jevent_post J eG eC zG zC) = event_post (projC J) eC zC.
-Proof.
-  intros [rvG rvC gs ms br ph lv] eG eC zG zC Hr Hc Hg Hm. cbn in Hg, Hm. destruct eG as [req|ag len prot flags|ag len|ag len prot|? ? ?|?], eC as [req'|ac len' prot' flags'|ac len'|ac len' prot'|? ? ?|?]; cbn in Hr; try contradiction; unfold projC, event_post; cbn; cbn in Hc.
-  - assert (E0 : (req =? 0) = (req' =? 0)).
-    { destruct Hr as [(-> & -> & _)|[(cG & cC & _ & -> & -> & P1 & P2)|(bG & bC & l & _ & _ & -> & -> & P1 & P2)]]; [reflexivity| |];
-      rewrite !(proj2 (Z.eqb_neq _ 0)) by lia; reflexivity. }
-    rewrite <- E0. destruct (req =? 0); [reflexivity|].
-    apply Bool.eqb_prop in Hc. rewrite <- Hc. destruct (zG =? req); [|reflexivity].
-    destruct ph; destruct br as [[[bG bC] l]|]; cbn; reflexivity.
-  - destruct Hr as (-> & -> & -> & _). unfold is_fixed in Hc. destruct (Z.land flags MAP_FIXED =? 0); cbn in Hc; [|reflexivity].
-    apply Bool.eqb_prop in Hc. rewrite <- Hc. destruct (is_err zG); [reflexivity|]. destruct (prot =? PROT_NONE); reflexivity.
-  - cbn. rewrite (map_gC_remove ag ac) by (eapply Hg; reflexivity). reflexivity.
-  - apply Bool.eqb_prop in Hc. unfold mprot_okb in Hc |- *. rewrite <- Hc. destruct ((zG =? 0) || (zG =? TWO64 - ENOSYS)); cbn; [|reflexivity].
-    rewrite (map_mC_bump ag ac) by (eapply Hm; reflexivity). reflexivity.
-Qed.

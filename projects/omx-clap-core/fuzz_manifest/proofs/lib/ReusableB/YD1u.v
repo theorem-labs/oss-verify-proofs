@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YD1u.v (donor image sha256 1c29845fe605), with its module paths changed and its addresses moved to omx-clap-core/fuzz_manifest's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: a Theorem Labs lane's changes to lib/A/AD1u.v (..) carried onto the image-B file by merge3.py. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in_list finds a member of Tfib_const_abs by its place in the list, not by one
+   proof step for each place. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -34,7 +36,13 @@ Lemma owned_off : forall lo hi a, forallb (ext_avoids lo hi) Tfib_owned_static =
 Proof. intros lo hi a Hc Ha. rewrite (ts_owned B HB). exact (ext_avoids_sound lo hi _ a Hc Ha). Qed.
 Lemma const_abs_in : forall ly c, In c Tfib_const_abs -> In c (as_const B ly).
 Proof. intros ly c Hc. rewrite (ts_const B HB). unfold Tfib_const. apply in_app_iff. right. apply in_app_iff. left. exact Hc. Qed.
-Ltac in_list := cbn; repeat (first [left; reflexivity | right]).
+(* membership in Tfib_const_abs by the place in the list: the proof then holds one number, not a rest of the list for
+   each step *)
+Ltac in_list := lazymatch goal with
+| |- In _ Tfib_const_abs =>
+  let rec from k m := lazymatch m with S ?m' => first [ apply (nth_error_In _ k); reflexivity | from (S k) m' ] end in
+  let n := eval lazy in (length Tfib_const_abs) in from O n
+| |- _ => cbn; repeat (first [left; reflexivity | right]) end.
 Ltac kcst := unfold A_threaded, A_need_locks, A_ofl_lock, A_ofl_head, FF_canary, FF_got_canary,
 FF_meta_ptr, FF_meta_mem, A_stdio_read, A_stdio_write, A_stdio_seek, A_stdio_close in *.
 Lemma tfib_owned_iff : forall a, Exists (in_zr a) (ak_owned tfib_K) <->

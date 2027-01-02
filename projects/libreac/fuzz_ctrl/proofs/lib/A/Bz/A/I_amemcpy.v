@@ -2,16 +2,17 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/bzip2/bzip2_compress_target/lib/K/A/I_amemcpy.v, with its module paths and addresses changed; 66 of its 187 lines of code are new or changed and 18 lines of the source are left out. *)
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz Require BvWfKernel.
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Bz.BvWfKernel.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.Lib Require Import Tac ImageA SysStep.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.Lib Require Import StoreFast.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.P Require Import Str_tac Startup_glue.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.A Require Import Shadow R_small R_m2s R_thread I_consts I_qck D_kit I_memcpyw I_amemcpyw I_amemcpyw2.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Bz.Lib.Tac A.Bz.Lib.ImageA B.Bz.Lib.SysStep.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Bz.Lib.StoreFast.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Bz.P.Str_tac B.Bz.P.Startup_glue.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Bz.A.Shadow A.Bz.A.R_small A.Bz.A.R_m2s A.Bz.A.R_thread A.Bz.A.I_consts A.Bz.A.I_qck A.Bz.A.D_kit A.Bz.A.I_memcpyw A.Bz.A.I_amemcpyw A.Bz.A.I_amemcpyw2.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.

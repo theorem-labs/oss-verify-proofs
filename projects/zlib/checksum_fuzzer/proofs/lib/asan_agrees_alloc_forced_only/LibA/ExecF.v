@@ -1,18 +1,27 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 32 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Exec.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import AcctCore.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
 Open Scope Z_scope.
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(LiaTuning.lia_tuned).
 Definition footprint := Z -> nat -> Prop.
 
 Definition acc_in (RNG : footprint) (acc : word * nat) : Prop :=
@@ -89,82 +98,88 @@ Definition evtF (RNG : footprint) (Q : machine_state -> Prop) (ms : machine_stat
   exists ms', mstepsF RNG ms ms' /\ Q ms'.
 
 Lemma mstepsF_one : forall RNG ms ms', mstepF RNG ms ms' -> mstepsF RNG ms ms'.
-Proof. intros. econstructor; [eassumption| constructor]. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros. econstructor; [eassumption| constructor]. Qed.
 
 Lemma mstepsF_trans : forall RNG a b c, mstepsF RNG a b -> mstepsF RNG b c -> mstepsF RNG a c.
-Proof. intros RNG a b c H; induction H; intros; [assumption|]. econstructor; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros RNG a b c H; induction H; intros; [assumption|]. econstructor;
+  eauto. Qed.
 
 Lemma evtF_done : forall RNG (Q : machine_state -> Prop) ms, Q ms -> evtF RNG Q ms.
-Proof. intros RNG Q ms H. exists ms. split; [constructor|exact H]. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros RNG Q ms H. exists ms. split; [constructor|exact H]. Qed.
 
 Lemma evtF_step : forall RNG Q ms ms1, mstepF RNG ms ms1 -> evtF RNG Q ms1 -> evtF RNG Q ms.
-Proof. intros RNG Q ms ms1 H (ms' & Hs & HQ). exists ms'. split; [econstructor; eauto|exact HQ]. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros RNG Q ms ms1 H (ms' & Hs & HQ). exists ms'. split;
+  [econstructor; eauto|exact HQ]. Qed.
 
 Lemma evtF_step_acc : forall RNG Q ms ms1 accs,
   ms_svc_pending ms = None ->
   RiscvSemantics.step_accesses segs ms = MachineOk (@mkAccessReport machine_state ms1 accs) ->
   Forall (acc_in RNG) accs ->
   evtF RNG Q ms1 -> evtF RNG Q ms.
-Proof. intros RNG Q ms ms1 accs Hs E F K. eapply evtF_step; [|exact K]. split; [exact Hs|]. eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros RNG Q ms ms1 accs Hs E F K. eapply evtF_step; [|exact K].
+  split; [exact Hs|]. eauto. Qed.
 
 Lemma evtF_cut : forall RNG (P Q : machine_state -> Prop) ms,
   evtF RNG P ms -> (forall ms', P ms' -> evtF RNG Q ms') -> evtF RNG Q ms.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros RNG P Q ms (ms1 & H1 & HP) K. destruct (K ms1 HP) as (ms2 & H2 & HQ).
   exists ms2. split; [eapply mstepsF_trans; eauto|exact HQ].
 Qed.
 
 Lemma evtF_mono : forall RNG (P Q : machine_state -> Prop) ms,
   evtF RNG P ms -> (forall ms', P ms' -> Q ms') -> evtF RNG Q ms.
-Proof. intros RNG P Q ms H K. eapply evtF_cut; [exact H|]. intros ms' HP. apply evtF_done, K, HP. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros RNG P Q ms H K. eapply evtF_cut; [exact H|]. intros ms' HP.
+  apply evtF_done, K, HP. Qed.
 
 Lemma evtF_eq : forall RNG Q ms ms', ms = ms' -> evtF RNG Q ms' -> evtF RNG Q ms.
-Proof. intros; subst; assumption. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros; subst; assumption. Qed.
 
 Lemma mstepF_weaken : forall (R R' : footprint) ms ms',
   (forall b j, R b j -> R' b j) -> mstepF R ms ms' -> mstepF R' ms ms'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros R R' ms ms' W [Hs (accs & E & F)]. split; [exact Hs|]. exists accs. split; [exact E|].
   eapply Forall_impl; [|exact F]. intros [b j]; unfold acc_in; cbn; auto.
 Qed.
 
 Lemma mstepsF_weaken : forall (R R' : footprint) ms ms',
   (forall b j, R b j -> R' b j) -> mstepsF R ms ms' -> mstepsF R' ms ms'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros R R' ms ms' W Hs. induction Hs; [constructor|]. econstructor; [eapply mstepF_weaken; eauto| exact IHHs].
 Qed.
 
 Lemma evtF_weaken : forall (R R' : footprint) Q ms,
   (forall b j, R b j -> R' b j) -> evtF R Q ms -> evtF R' Q ms.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros R R' Q ms W (ms' & Hs & HQ). exists ms'. split; [|exact HQ]. eapply mstepsF_weaken; eauto.
 Qed.
 
 
 Lemma mstepF_step : forall RNG ms ms', mstepF RNG ms ms' -> RiscvSemantics.step segs ms = MachineOk ms'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros RNG ms ms' [_ (accs & E & _)].
   rewrite <- RiscvSemantics.drop_step_accesses. rewrite E. reflexivity.
 Qed.
 
 Lemma mstepF_mstep : forall RNG ms ms', mstepF RNG ms ms' -> mstep segs ms ms'.
-Proof. intros RNG ms ms' H. split; [exact (proj1 H)| eapply mstepF_step; exact H]. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros RNG ms ms' H. split; [exact (proj1 H)| eapply mstepF_step;
+  exact H]. Qed.
 
 Lemma mstepsF_msteps : forall RNG ms ms', mstepsF RNG ms ms' -> msteps segs ms ms'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros RNG ms ms' H. induction H; [apply msteps_refl|]. eapply msteps_cons; [eapply mstepF_mstep; eauto| assumption].
 Qed.
 
 Lemma evtF_evt : forall RNG Q ms, evtF RNG Q ms -> evt segs Q ms.
-Proof. intros RNG Q ms (ms' & H & HQ). exists ms'. split; [eapply mstepsF_msteps; eauto| exact HQ]. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros RNG Q ms (ms' & H & HQ). exists ms'. split; [eapply
+  mstepsF_msteps; eauto| exact HQ]. Qed.
 
 Lemma mstepF_det : forall R R' ms a b, mstepF R ms a -> mstepF R' ms b -> a = b.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros R R' ms a b Ha Hb. apply (mstepF_step R) in Ha. apply (mstepF_step R') in Hb. congruence.
 Qed.
 
 Lemma mstepF_not_svc : forall R ms ms', mstepF R ms ms' -> ms_svc_pending ms = None.
-Proof. intros R ms ms' [H _]; exact H. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros R ms ms' [H _]; exact H. Qed.
 
 
 Definition cstep (c c' : machine_state * Model) : Prop :=
@@ -176,21 +191,23 @@ Inductive csteps : machine_state * Model -> machine_state * Model -> Prop :=
 | csteps_cons : forall c c1 c2, cstep c c1 -> csteps c1 c2 -> csteps c c2.
 
 Lemma csteps_one : forall c c', cstep c c' -> csteps c c'.
-Proof. intros. econstructor; [eassumption|constructor]. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros. econstructor; [eassumption|constructor]. Qed.
 
 Lemma csteps_trans : forall a b c, csteps a b -> csteps b c -> csteps a c.
-Proof. intros a b c H; induction H; intros; [assumption|]. econstructor; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros a b c H; induction H; intros; [assumption|]. econstructor;
+  eauto. Qed.
 
 Lemma cstep_det : forall c a b, cstep c a -> cstep c b -> a = b.
-Proof. intros c a b (_ & _ & Ha) (_ & _ & Hb). congruence. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros c a b (_ & _ & Ha) (_ & _ & Hb). congruence. Qed.
 
 Lemma cstep_sstep : forall ms mo ms' mo',
   cstep (ms, mo) (ms', mo') -> sstep segs (mkCfg ms mo) [] (SNext (mkCfg ms' mo')).
-Proof. intros ms mo ms' mo' (Hh & Hs & Ha). cbn in *. eapply sstep_instr; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros ms mo ms' mo' (Hh & Hs & Ha). cbn in *. eapply sstep_instr;
+  eauto. Qed.
 
 Lemma cstep_step : forall ms mo ms' mo',
   cstep (ms, mo) (ms', mo') -> RiscvSemantics.step segs ms = MachineOk ms'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms mo ms' mo' (_ & _ & Ha). cbn in Ha. eapply mi_account_step_projects. exact Ha.
 Qed.
 
@@ -198,28 +215,29 @@ Definition evtC (Q : machine_state * Model -> Prop) (c : machine_state * Model) 
   exists c', csteps c c' /\ Q c'.
 
 Lemma evtC_done : forall (Q : _ -> Prop) c, Q c -> evtC Q c.
-Proof. intros Q c H. exists c. split; [constructor| exact H]. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros Q c H. exists c. split; [constructor| exact H]. Qed.
 
 Lemma evtC_cut : forall (P Q : _ -> Prop) c,
   evtC P c -> (forall c', P c' -> evtC Q c') -> evtC Q c.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros P Q c (c1 & H1 & HP) K. destruct (K c1 HP) as (c2 & H2 & HQ).
   exists c2. split; [eapply csteps_trans; eauto| exact HQ].
 Qed.
 
 Lemma evtC_mono : forall (P Q : _ -> Prop) c, evtC P c -> (forall c', P c' -> Q c') -> evtC Q c.
-Proof. intros P Q c H K. eapply evtC_cut; [exact H|]. intros c' HP. apply evtC_done, K, HP. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros P Q c H K. eapply evtC_cut; [exact H|]. intros c' HP. apply
+  evtC_done, K, HP. Qed.
 
 Definition footprint_ok (lz : list (word * word)) (AL : word -> Prop) (RNG : footprint) : Prop :=
   forall b (j k : nat), RNG b j -> (k < j)%nat -> 0 <= b < 2^64 -> page_ok lz AL (page_base_of (b + Z.of_nat k)).
 
 Lemma footprint_ok_weaken : forall lz AL (R R' : footprint),
   footprint_ok lz AL R' -> (forall b j, R b j -> R' b j) -> footprint_ok lz AL R.
-Proof. intros lz AL R R' H W b j k Hb Hk Hr. eapply H; eauto. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros lz AL R R' H W b j k Hb Hk Hr. eapply H; eauto. Qed.
 
 Lemma accesses_ok_of_footprint : forall lz AL RNG accs,
   footprint_ok lz AL RNG -> Forall (acc_in RNG) accs -> accesses_ok lz AL accs.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros lz AL RNG accs FOK F p Hp.
   apply accesses_pages_in in Hp as [[]|(a & n & k & Hin & Hk & ->)].
   apply (FOK (bv_unsigned a) n k).
@@ -232,7 +250,7 @@ Lemma mstepF_lift : forall lz AL N RNG ms ms' mo,
   footprint_ok lz AL RNG -> ainv lz AL N mo -> m_halted mo = None ->
   mstepF RNG ms ms' ->
   exists mo', cstep (ms, mo) (ms', mo') /\ ainv lz AL N mo' /\ same_but_mat mo mo'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros lz AL N RNG ms ms' mo FOK INV Hh [Hs (accs & E & F)].
   destruct (mi_account_step_ok segs lz AL N ms mo ms' accs E INV (accesses_ok_of_footprint _ _ _ _ FOK F))
     as (mo' & Ha & INV' & SB).
@@ -243,7 +261,7 @@ Theorem evtF_lift : forall lz AL N RNG Q ms mo,
   footprint_ok lz AL RNG -> ainv lz AL N mo -> m_halted mo = None ->
   evtF RNG Q ms ->
   exists ms' mo', csteps (ms, mo) (ms', mo') /\ Q ms' /\ ainv lz AL N mo' /\ same_but_mat mo mo'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros lz AL N RNG Q ms mo FOK INV Hh (msf & RUN & HQ).
   revert mo INV Hh. induction RUN as [ms0|ms0 ms1 ms2 ST RUN IH]; intros mo INV Hh.
   - exists ms0, mo. split; [constructor|]. split; [exact HQ|]. split; [exact INV| apply same_but_mat_refl].
@@ -258,19 +276,19 @@ Corollary evtF_lift_evtC : forall lz AL N RNG Q ms mo,
   footprint_ok lz AL RNG -> ainv lz AL N mo -> m_halted mo = None ->
   evtF RNG Q ms ->
   evtC (fun c' => Q (fst c') /\ ainv lz AL N (snd c') /\ same_but_mat mo (snd c')) (ms, mo).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros lz AL N RNG Q ms mo FOK INV Hh EV.
   destruct (evtF_lift lz AL N RNG Q ms mo FOK INV Hh EV) as (ms' & mo' & CS & HQ & INV' & SB).
   exists (ms', mo'). split; [exact CS|]. cbn. auto.
 Qed.
 
 Lemma footprint_ok_nolazy : forall AL RNG, footprint_ok [] AL RNG.
-Proof. intros AL RNG b j k _ _ _. left. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros AL RNG b j k _ _ _. left. reflexivity. Qed.
 
 Lemma evt_lift_nolazy : forall Q ms mo,
   m_vm_lazy mo = [] -> m_halted mo = None -> evt segs Q ms ->
   exists ms', csteps (ms, mo) (ms', mo) /\ Q ms'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros Q ms mo Hl Hh (ms' & RUN & HQ). exists ms'. split; [|exact HQ].
   induction RUN as [ms0|ms0 ms1 ms2 [Hs ST] RUN IH]; [constructor|].
   econstructor; [|exact (IH HQ)]. split; [exact Hh|]. split; [exact Hs|]. cbn.

@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas mod64_nz and mod64_z, which no proof uses, are taken out. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import ZIface DeflateState Trees DeflateLz DeflateBlk Deflate
   TreeModel FillWinModel SendModel BitsModel RefFlushPend1 RefDeflateEnd1.
@@ -44,16 +45,6 @@ Proof. intros a k Ha Hk. rewrite Z.shiftr_div_pow2 by lia. rewrite land255_mod. 
 Lemma byte_land : forall a, (Z.land a 255) mod 2 ^ 8 = a mod 2 ^ 8.
 Proof. intros a. rewrite land255_mod. apply Z.mod_mod. lia. Qed.
 
-Lemma mod64_nz : forall x, - 2 ^ 64 < x < 2 ^ 64 -> x <> 0 -> x mod 2 ^ 64 <> 0.
-Proof.
-  intros x Hx Hnz. destruct (Z_lt_le_dec x 0).
-  - rewrite <- (Z.mod_add _ 1) by lia. rewrite Z.mod_small by lia. lia.
-  - rewrite Z.mod_small by lia. lia.
-Qed.
-
-Lemma mod64_z : forall x, x = 0 -> x mod 2 ^ 64 = 0.
-Proof. intros x ->. reflexivity. Qed.
-
 Lemma put_byte_congr : forall s c c', c mod 2 ^ 8 = c' mod 2 ^ 8 -> put_byte s c = put_byte s c'.
 Proof. intros s c c' H. rewrite !put_byte_eq, !wrap8_mod, H. reflexivity. Qed.
 
@@ -62,5 +53,3 @@ Proof. intros s c. destruct s; reflexivity. Qed.
 
 
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
-
-

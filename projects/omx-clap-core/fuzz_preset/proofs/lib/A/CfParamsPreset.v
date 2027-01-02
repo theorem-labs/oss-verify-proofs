@@ -1,22 +1,24 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3; internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10: fuzz_preset's CfParams for the shared event-free allocator instance (YGcfNames.v).
    PER-UNIT file, not in the shared set. A Definition, NOT an exported Instance, for the same reason as
    CfImg_A (lib/A/CfImgA.v): a consumer names it, so inference can never pick another unit's parameters.
    Values and where each comes from:
    - cf_malloc_max = 2 ^ 28 + 2 ^ 27 = 402,653,184, an ADMISSION bound (the call premise 0 <= n < cf_malloc_max,
-     YG0dcf.v:162; no model arm refuses above it). Preset's largest request is tx_put's realloc, at most 112 * n - 106,
+     YG0dcf.v:164; no model arm refuses above it). Preset's largest request is tx_put's realloc, at most 112 * n - 106,
      352,321,430 at a 3 MiB input (released PackFit.v pf_NMAX; SlotSizes.v), above cgif's MALLOC_MAX = 2 ^ 28.
-     It is at or below 505,274,410, the largest size c-asan's widened Allocate walk runs at the model's room 2 ^ 30
-     (VM_HEAD, YG0n.v:542; c-asan 14:47Z, c-omx-hpreset 15:06Z). It was 2 ^ 29 - 2 ^ 20 before 2026-10-29 15:1xZ.
+     It is at or below 505,274,410, the largest size a Theorem Labs lane's widened Allocate walk runs at the model's room 2 ^ 30
+     (VM_HEAD, YG0n.v:563; a Theorem Labs lane 14:47Z, a Theorem Labs lane 15:06Z). It was 2 ^ 29 - 2 ^ 20 before 2026-10-29 15:1xZ.
      WHY A SMALLER VALUE IS SAFE: each calling walk must PROVE its site's 0 <= n < cf_malloc_max; a too-small value
      can only make a walk fail to build, never make a statement false, and no top-level statement mentions it.
-     Census of every allocation site (a Theorem Labs lane, the internal file ALLOC-SITE-CENSUS-102.md):
+     Census of every allocation site (a Theorem Labs lane, the internal working note, not in this delivery):
      largest request 352,321,524; findings F1-F4 there are obligations of the walks at those sites.
    - cf_nob = 2 ^ 29: cgif's NOB (YF06.v:133, :171); cf_sizes_ok shows every admissible request maps under it.
-   - cf_place_limit = 80,951: c-asan's LPS placement counting limit at NOB = 2 ^ 29
-     (a Theorem Labs lane frame note, the internal file LPS-PLACEMENT-REUSE.md section 5), 80,953 before 727298f3,
+   - cf_place_limit = 80,951: a Theorem Labs lane's LPS placement counting limit at NOB = 2 ^ 29
+     (a Theorem Labs lane frame note, the internal working note, not in this delivery, section 5), 80,953 before 727298f3,
      less the two entries of the reservation tail; preset_place_ok shows the counting condition, and 80,952 fails it.
    - cf_sec_live_max = 16,000: PresetOomRoom's walk-dischargeable bound is
      3 * floor(N / 1026) + 9 + floor(Q / 64513) = 13,367 at N = 3 MiB, Q = 256 MiB
@@ -36,10 +38,10 @@
      the hull laws are YGcfAbudget.v section 6's preset_hull_* at K := preset_kmax, T := preset_T_max.
    Preset provenance moved here from the shared files' comments:
    - preset's images call __wrap_strcmp 19 times (12 program + 7 musl) and __wrap_strlen 14 times
-     (8 + 6), measured by c-libc-stdio (the pcs are CfImg_A's cf_pc_strcmp / cf_pc_strlen);
+     (8 + 6), measured by a Theorem Labs lane (the pcs are CfImg_A's cf_pc_strcmp / cf_pc_strlen);
    - the harness's realloc sites abort() on a refusal (alloc.c), which is why
      malloc_cf_success_of_room is load-bearing for preset;
-   - placement: 80,951 is c-asan's counting limit at NOB = 2 ^ 29 with the reservation tail (80,952 fails). *)
+   - placement: 80,951 is a Theorem Labs lane's counting limit at NOB = 2 ^ 29 with the reservation tail (80,952 fails). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Lia.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YG00 YG01 YG08 YGcfNames.
@@ -94,7 +96,7 @@ Proof. apply Z.leb_le. reflexivity. Qed.
 Lemma preset_nob_al : 2 ^ 29 mod 4096 = 0.
 Proof. reflexivity. Qed.
 
-(* c-asan's counting condition at NOB = 2 ^ 29 (SecGrantP.v), with the two entries of the
+(* A Theorem Labs lane's counting condition at NOB = 2 ^ 29 (SecGrantP.v), with the two entries of the
    reservation tail that 727298f3 adds, at limit 80,951: the left side is 140,734,446,088,192 against
    0x7fff7f800000 = 140,735,332,483,072, a margin of 886,394,880 < 2 ^ 30, so 80,952 fails. *)
 Lemma preset_place_ok : 0x2aaaaaaab000 + (257 * 25 + 80951 + 2) * (2 * 2 ^ 29) + 2 ^ 29 <= 0x7fff7f800000.

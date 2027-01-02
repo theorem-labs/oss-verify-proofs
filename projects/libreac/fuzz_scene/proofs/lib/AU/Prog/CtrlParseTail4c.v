@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: adapted from cgif's lib/A/ACgq.v and lib/A/ACk8.v (file header, walk tactic forms) for reac_ctrl_parse of libreac's fuzz_grant. *)
 (* Modified by Theorem Labs, 2026-10: copied by path from a Theorem Labs lane's proofs/libreac/fuzz_grant/lib/A/Prog/CtrlParseTail4c.v (a working branch) for libreac/fuzz_scene's asan-ubsan walk; the module paths and the listing's names changed (Grant* -> Scene*, grant_listing -> scene_listing, KindOfLink1 -> P_kind_of_link1; MERGE-GATES 6o: YCbq from lib.AU), the contract taken from lib/AU/Prog/P_reac_ctrl_parse.v, and every pc is fuzz_scene.asan-ubsan's (sha256 e98b1ed286c1aa5c3d558cb2069011d2413d58b2122f741531364382a528833f). The UBSan guards of this segment (G06-G13, G15-G17, and G18 where f[32] = 0x12; each a branch to the unimp @0x84824) are decided not taken by the walk engine itself (decide_cond2 on the interval of atom 10, f, which cut B states as mkAF 4096 0x7fffff800000 3), so the walk stops at the donor's ten branches only. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* reac_ctrl_parse, the walk from cut B (0x84224) to cut J for the class-4 frames of the other records (seg = 3, not cp_amp): GRANT (5)
    (pz_P4c; a second attack on CtrlParseTail4.v). *)
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require YZ00.
@@ -15,18 +16,18 @@ From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import
 YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0s.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import
 YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01 YP0i YCbn.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YN3v YI04 YI09 YI08.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YCbq.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import Reusable.YCbq.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YG0s YM05.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import PaRun PaShadow PaJournal SceneSyms SceneList ScenePa ScenePaLib.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import A.Prog.PaRun A.Prog.PaShadow AU.Prog.PaJournal AU.Prog.SceneSyms AU.Prog.SceneList AU.Prog.ScenePa AU.Prog.ScenePaLib.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import SceneBase YC81 YC4b YC1g YC1h YC45 YC85 SceneFrame YC88.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Prog Require Import RcKind RcParse.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import P_reac_ctrl_parse CtrlParseLib P_kind_of_link1 SceneRo ACj1 SceneACja.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import AU.Prog.P_reac_ctrl_parse AU.Prog.CtrlParseLib AU.Prog.P_kind_of_link1 A.Prog.SceneRo AU.Prog.ACj1 AU.Prog.SceneACja.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import CtrlParseCut.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the run is read over the binary's segments plus the vDSO segments, the initial model carries the vDSO draw, and the input's channel-reader fact feeds the node invariant minvR. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -429,8 +430,8 @@ Proof.
   intros segs inp sp mbase. unfold segments_reserved, run_segments.
   (* LPS 75d69e00: [Run.segments_reserved] filters with STDPP's [filter] (a [Decision]-indexed
      predicate), not [List.filter], so Stdlib's [filter_app] does not match the subterm.
-     Sibling of fuzz_utf8/proofs/lib/TopLevel.v:508, fix confirmed by
-     a farm round; this lemma is byte-identical across the seven trees
+     Sibling of fuzz_utf8/proofs/lib/TopLevel.v:515-517, fix confirmed by
+     a build-cluster round; this lemma is byte-identical across the seven trees
      (sha256 4a8c908a0656232d of its text). *)
   rewrite list_basics.list.filter_app.
   assert (E : filter (fun s => negb (seg_kernel_map s)) (vdso_segments (in_kernel inp) sp mbase) = []).

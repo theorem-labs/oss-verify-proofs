@@ -8,8 +8,8 @@
    (pin 1c29845fe605) as the model's KMmapSec node: realloc_node, the amreal-IAsk contract RepF4Append consumes.
    rule 24: proves function __sanitizer::InternalMmapVectorNoCtor::Realloc
    (_ZN11__sanitizer24InternalMmapVectorNoCtorIcLb1EE7ReallocEm, 0x59de4) (reuse search: ossv proof index v5 built
-   2026-10-30T02:28:20Z over main / ossv/recipes / ossv/candidates / release/pau-projects-recipes plus the delivered package and the
-   live cold/* working heads, `proof-index UnmapOrDie internal_memset internal_memcpy internal_strlen
+   2026-10-30T02:28:20Z over main / working branches plus the delivered package and the
+   live working-branch heads, `proof-index UnmapOrDie internal_memset internal_memcpy internal_strlen
    GetNamedMappingFd IncreaseTotalMmap` 2026-10-30T02:55Z exit 3 and `proof-index VSNPrintf Printf
    SharedPrintfCode AppendNumber AppendToErrorMessageBuffer MmapOrDie` 2026-10-30T02:25:54Z exit 0: 0 released
    lemma(s) for every name; rule-24 check RepLookupCheck CONFIRM, nothing reusable: every cgif_file_fuzzer hit is a

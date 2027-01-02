@@ -20,7 +20,7 @@ decide whether the value is the TARGET image's (decode's class "DECODE"), the DO
   P     fuzz_uci's ORIGINAL images (the reac-repacer build's result/: bin/ and unstripped/), pin 6ea017c24525
   PG    fuzz_grant's ORIGINAL images (bin/ and unstripped/), pin c2c7559b29bd
   CORE  the unit dir of the tree read: <checkout>/proofs/reac-repacer/fuzz_uci (or --core)
-  DON   fuzz_grant's released lib at 25e3d17bdb50, normalised as run.sh's DON
+  DON   fuzz_grant's released lib, normalised as run.sh's DON
 
 Evidence used, per occurrence (as the decode script):
   * donor-file alignment  - the donor file the core file was relocated from, aligned line by line after

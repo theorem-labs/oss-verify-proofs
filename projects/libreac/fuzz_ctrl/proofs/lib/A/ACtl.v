@@ -6,7 +6,7 @@
    PROVENANCE
    - brief: top-compose.md (a working note, not in this delivery).
    - RULE 24 (released proofs first): proof-index LLVMFuzzerTestOneInput (index v5, built 2026-10-28
-     20:16:23Z, ossv/recipes), second-agent check a Theorem Labs lane 21:10Z CONFIRM:
+     20:16:23Z, a working branch), second-agent check a Theorem Labs lane 21:10Z CONFIRM:
      cgif/cgif_file_fuzzer is the only released ASan donor on this branch, LPS and framework.  This file follows
      that donor's own composition, proofs/cgif/cgif_file_fuzzer/lib/A/ACfj.v at theorem-labs/oss-verify-proofs@6b32741d849a:
      the loop lemma rt_G_allX (:157-163), the leaf lx_leaf_fail (:180-207), tfib_lib_x_body (:230-257) and

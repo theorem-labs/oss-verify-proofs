@@ -1,13 +1,23 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentence loads Common/PropExec.v in place of a deleted copy
+   of the same code (the sentence is split, its names in the same order); lia's entry points first run ZArithSel's
+   hypothesis selection (Local redefinitions after its Requires); 3 references to a deleted copy re-pointed (v_jalr to
+   jalr_tgt); its tactics stepld and stepsd are Local. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import
-  PropExec CatExec CatSim SeqExec StepTac Hoare.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import PropExec.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require
+  AsanTraceLemmasAndSymbolicSteps_CatExec AsanTraceLemmas_Writes AsanTraceLemmasAndSymbolicSteps_DrainSim Hoare.
+Import AsanTraceLemmasAndSymbolicSteps_CatExec.CatExec AsanTraceLemmas_Writes.CatSim
+  AsanTraceLemmasAndSymbolicSteps_CatExec.SeqExec AsanTraceLemmasAndSymbolicSteps_DrainSim.StepTac
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.Hoare.
 Unset Lia Cache.
 Import ListNotations.
 Open Scope bv_scope.
@@ -17,6 +27,8 @@ Ltac gres :=
                | rewrite getr_other by reg_neq_tac ];
   rewrite ?getr_zero.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Lemma v_add_0_r : forall x : word, v_add x (Z_to_bv 64 0) = x.
 Proof.
   intro x. unfold v_add. change (bv_unsigned (Z_to_bv 64 0)) with 0%Z.
@@ -108,12 +120,12 @@ Ltac stepret F D k tac :=
   stepjr F D k ltac:(gres; tac);
   imm_norm;
   try lazymatch goal with
-      | Hk : ret_ok k |- _ => rewrite (Hk : v_jalr k 0 = k)
-      | Hk : v_jalr k 0 = k |- _ => rewrite Hk
+      | Hk : ret_ok k |- _ => rewrite (Hk : jalr_tgt k 0 = k)
+      | Hk : jalr_tgt k 0 = k |- _ => rewrite Hk
       end;
-  try (wlit (v_jalr k 0)).
+  try (wlit (jalr_tgt k 0)).
 
-Ltac stepsd F D aa vv oktac :=
+Local Ltac stepsd F D aa vv oktac :=
   chain_step;
   [ reflexivity
   | eapply step_sd_at with (a := aa) (v := vv);
@@ -123,7 +135,7 @@ Ltac stepsd F D aa vv oktac :=
     | oktac ]
   | step_simpl ].
 
-Ltac stepld F D vv rtac :=
+Local Ltac stepld F D vv rtac :=
   chain_step;
   [ reflexivity
   | eapply step_ld with (v := vv);

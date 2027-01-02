@@ -279,7 +279,7 @@ split; [exact HPATH|].
 cbn [fst]. unfold new_chunk, ck_user, padd. cbn. intros X; discriminate X.
 Qed.
 (* ERRNO-KEPT: errno's 4 bytes lie outside at_RETkw's raw frame (the WIN windows, the depot zone, the new block and
-   its shadow) at any layout and stack pointer in that layout's stack.  From h-decbox-a9's ErrnoApart
+   its shadow) at any layout and stack pointer in that layout's stack.  From a Theorem Labs lane's ErrnoApart
    image Props (discharged once per image in ErrnoApartcgif). *)
 Hypothesis EAI : ErrnoApart.errno_in_img.
 Hypothesis EAS : ErrnoApart.errno_apart_shadow_ag.

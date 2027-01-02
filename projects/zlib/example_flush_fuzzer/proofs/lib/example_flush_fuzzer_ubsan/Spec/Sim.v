@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas fsim_conseq and fsim_pointwise, which no proof uses, are taken out.
+   *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Lib Require Import ITree Nodes.
@@ -27,19 +29,6 @@ Definition fsim {A B} (R : rel) (mG : M StG A) (mC : M StC B) (Q : A -> B -> rel
          /\ Q a b sG' moG' sC' moC')
     /\ (forall trG, texit stepG nexit (mG sG) moG trG ->
        exists trC v, texit nstep nexit (mC sC) moC trC /\ trG = debtG sG ++ v /\ trC = debtC sC ++ v).
-
-Lemma fsim_conseq {A B} (R R' : rel) (mG : M StG A) (mC : M StC B) (Q Q' : A -> B -> rel) :
-  fsim R mG mC Q ->
-  (forall sG moG sC moC, R' sG moG sC moC -> R sG moG sC moC) ->
-  (forall a b sG moG sC moC, Q a b sG moG sC moC -> Q' a b sG moG sC moC) ->
-  fsim R' mG mC Q'.
-Proof.
-  intros H HR HQ sG moG sC moC HR'. destruct (H sG moG sC moC (HR _ _ _ _ HR')) as [HP HE]. split; [|exact HE].
-  intros trG a sG' moG' Hp. destruct (HP trG a sG' moG' Hp) as (trC & b & sC' & moC' & v & HpC & E1 & E2 & HQ1).
-  exists trC, b, sC', moC', v. repeat split; auto.
-Qed.
-
-
 
 Lemma fsim_ret {A B} (R : rel) (a : A) (b : B) (Q : A -> B -> rel) :
   (forall sG moG sC moC, R sG moG sC moC -> Q a b sG moG sC moC) -> fsim R (mret a) (mret b) Q.
@@ -108,18 +97,6 @@ Proof.
   intros trG a sG' moG' Hp. cbn in Hp. destruct Hp as (E & -> & ->). injection E as <- <-.
   exists [], tt, (fC sC), moC, []. split; [cbn; repeat split; reflexivity|]. rewrite !app_nil_r, E1, E2. repeat split; auto.
 Qed.
-
-
-
-
-
-Lemma fsim_pointwise {A B} (R : rel) (mG : M StG A) (mC : M StC B) Q :
-  (forall sG moG sC moC, R sG moG sC moC ->
-     fsim (fun sG' moG' sC' moC' => sG' = sG /\ moG' = moG /\ sC' = sC /\ moC' = moC) mG mC Q) ->
-  fsim R mG mC Q.
-Proof. intros H sG moG sC moC HR. apply (H sG moG sC moC HR). repeat split; reflexivity. Qed.
-
-
 
 Lemma fsim_sys {A B} (nG nC : node) (decG : resp -> option A) (decC : resp -> option B) (R : rel) (Q : A -> B -> rel) :
   (forall sG moG sC moC, R sG moG sC moC ->

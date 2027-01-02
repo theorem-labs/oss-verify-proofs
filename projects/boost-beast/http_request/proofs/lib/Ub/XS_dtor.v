@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 From OSSVerify.Proofs.boost_beast.http_request.lib.Common Require KReplay.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.boost_beast.http_request.lib Require Ref0Gc. (* [comment removed for export] *)
@@ -252,7 +253,7 @@ Proof.
   (* ld a1, 0(a1); sd a1, 0(a0); ret *)
   st1. st1. st1.
   finish.
-  (* Measured on the farm: the walk reaches here and `finish` closes every goal (its `try assumption`
+  (* Measured on the build cluster: the walk reaches here and `finish` closes every goal (its `try assumption`
      already finds the SpcHdrCells cells), so a `-` bullet fails with "Wrong bullet -: No more goals". `all:` is
      correct with zero goals and with one. *)
   all: unfold SpcHdrCells; cbn [spc_vptr spc_use spc_weak spc_init]; assumption.

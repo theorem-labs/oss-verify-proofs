@@ -1090,7 +1090,7 @@ Proof.
   exact (g2_loop_x (4 - q)%nat q cx t m W c ltac:(lia) HB HL1).
 Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): GP2 over the cut journal at a world relation R (the base's GL1_xR / GRG_xR).
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): GP2 over the cut journal at a world relation R (the base's GL1_xR / GRG_xR).
    The reads[] loop is straight-line code with branches and no call, so it stays strict SRr over the R journal: its
    token runs are W_journal_x's paj_run_x_xR / paj_run_to_x_xR, its journal reads the _xR twins (ajournal_gx_AR_xR,
    gn_nums_xR); every lemma below is the strict one above with those names.  At R := wle each text is the strict one. *)

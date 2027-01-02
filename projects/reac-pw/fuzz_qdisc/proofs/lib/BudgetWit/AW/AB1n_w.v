@@ -5,7 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from A/AB1n.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput and its entry-launch facts; the CONFIG_RSEQ-symbolic auxiliary vector; the launch variables of the start-up plan (V_G, V_HW and the CONFIG_RSEQ flag); the stack strings at the top of the stack VMA (with the exec file name); the launch's free SIGPIPE disposition; the start-up hand-off states made in the build per CONFIG_RSEQ flag); internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-11: cut to the declarations the usage path at 16 GiB uses. *)
-(* Ported to libreac/fuzz_knock by c-libc-fmt (lane KnockA) from proofs/cgif/cgif_file_fuzzer/lib/A/AB1n.v at theorem-labs/oss-verify-proofs@6b32741d849a: module paths renamed; the donor states no image literal, so none is relocated (its start-up facts come from A/AB1m, AB1l, AB1p, AB05, AB01). *)
+(* Ported to libreac/fuzz_knock by a Theorem Labs lane (lane KnockA) from proofs/cgif/cgif_file_fuzzer/lib/A/AB1n.v at theorem-labs/oss-verify-proofs@6b32741d849a: module paths renamed; the donor states no image literal, so none is relocated (its start-up facts come from A/AB1m, AB1l, AB1p, AB05, AB01). *)
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.

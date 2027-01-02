@@ -3,7 +3,7 @@
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
 (* Theorem Labs, 2026-10 (lane F2a, a working branch; plan row (c)): the PRIMED raw Deallocate contracts of the cf
    layer under the re-hide, beside YGcfMallocComposeE's released ones, for the realloc composition (lane CfR, R-1),
-   the free composition (lane RealSegA, row (b)) and the primed free top (YGcfInstFreeTopRh).  rule 24: no function
+   the free composition (a Theorem Labs lane, row (b)) and the primed free top (YGcfInstFreeTopRh).  rule 24: no function
    proved (kind: contract definitions and their weakening from the released contracts).
 
    A secondary free re-hides the dead map's shadow, so the released post (plain wle, a frame with no exception)

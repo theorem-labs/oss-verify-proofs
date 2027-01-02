@@ -577,7 +577,7 @@ repeat (destruct Hin as [<- | Hin];
   rewrite ?Usp, ?U9, ?U8 in Hr; lia | ]);
 destruct Hin.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the tail at a world relation R.  The journal ajournal_gx_x becomes
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the tail at a world relation R.  The journal ajournal_gx_x becomes
    ajournal_gx_xR R, SRr SEGS becomes SRrG SEGS R, the runs are their SRrG forms (W_journal_x.v paj_run_x_xG), the
    return is the strict step lifted by SRr_SRrG (WLE_R), and the free rules are their R forms (W_journal_x.v Section
    hc: afree_cf_rule_c_xR / afree_null_cf_rule_c_xR .. RO CTX_AFREE R), which also take the call-boundary premise RO

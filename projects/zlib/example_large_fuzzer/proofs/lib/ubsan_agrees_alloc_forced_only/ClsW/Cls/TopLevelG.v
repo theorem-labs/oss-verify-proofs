@@ -1,5 +1,3 @@
-(* [comment removed for export] *)
-
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Vdso Run.
@@ -11,24 +9,11 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
 
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-
-(* [comment removed for export] *)
 Definition prog_tree (R : Type) : Type := ProcInput -> ExecEntry -> itree node R.
 
-(* [comment removed for export] *)
-(* [comment removed for export] *)
 Definition ms0 (segs : list Segment) (pc : N) (ph : PhdrInfo)
     (en : ExecEntry) (inp : ProcInput) : machine_state :=
   init_ms segs pc ph (en_sp en) (en_mmap_base en) (en_draw en) inp.
-
-Lemma ms0_eq : forall segs pc ph en inp,
-  ms0 segs pc ph en inp =
-  MS (mkR_init (en_sp en)) bvmap_empty (Z_to_bv 64 (Z.of_N pc)) (Z_to_bv 32 0) None
-     (wrap_mem inp (en_mmap_base en) ph (Z_to_bv 64 (Z.of_N pc)) (en_sp en) (en_draw en)) (seg_rom segs).
-Proof. reflexivity. Qed.
 
 (* The run's initial model, as [Run.init_config] builds it: the ledger and the
    launch, with the entry's vDSO draw installed. *)
@@ -36,12 +21,6 @@ Definition mo0 (segs : list Segment) (lim : Z) (en : ExecEntry) (inp : ProcInput
   with_vdso (vdso_run_init (ed_vdso (en_draw en)))
     (init_model (segments_reserved segs) (en_brk en) (en_mmap_base en) (en_sp en) lim inp).
 
-Lemma init_config_eq : forall segs pc ph lim en inp,
-  init_config segs pc ph (en_sp en) (en_brk en) (en_mmap_base en) (en_draw en) lim inp
-  = mkCfg (init_machine_state segs pc ph (en_sp en) (en_mmap_base en) (en_draw en) inp) (mo0 segs lim en inp).
-Proof. reflexivity. Qed.
-
-(* [comment removed for export] *)
 Lemma mo0_not_halted : forall segs lim en inp, m_halted (mo0 segs lim en inp) = None.
 Proof. reflexivity. Qed.
 
@@ -49,7 +28,6 @@ Proof. reflexivity. Qed.
 Lemma minv_with_vdso : forall v m, minv m -> minv (with_vdso v m).
 Proof. intros v m H. unfold minv in *. exact H. Qed.
 
-(* [comment removed for export] *)
 Lemma mo0_minv : forall segs pc ph lim en inp,
   valid_entry (mkImage segs pc ph) en inp -> in_va_size inp = Sv48 ->
   in_channel_reader inp = true -> minv (mo0 segs lim en inp).
@@ -59,7 +37,6 @@ Proof.
   destruct Vsp as (L & H & _). cbn [en_sp]. lia.
 Qed.
 
-(* [comment removed for export] *)
 Lemma valid_input_either_va_size : forall inp, valid_input_either inp -> in_va_size inp = Sv48.
 Proof.
   intros inp H. red in H.
@@ -80,27 +57,6 @@ Lemma valid_entry_either : forall segs pc ph sp brk mb dr inp, valid_input_eithe
    /\ entry_launch_ok_va Sv48 (mkEntry sp brk mb dr) inp).
 Proof. intros. apply valid_entry_sv48. apply valid_input_either_va_size. assumption. Qed.
 
-(* [comment removed for export] *)
-Lemma mo0_vm_init_sp : forall segs lim en inp, vm_init_sp (m_vmmaps (mo0 segs lim en inp)) = en_sp en.
-Proof. reflexivity. Qed.
-Lemma mo0_alloc_top : forall segs lim en inp, alloc_top (m_vmmaps (mo0 segs lim en inp)) = entry_atop en.
-Proof. reflexivity. Qed.
-
-Lemma ms0_svc : forall segs pc ph en inp, ms_svc_pending (ms0 segs pc ph en inp) = None.
-Proof. reflexivity. Qed.
-
-(* [comment removed for export] *)
-Remark frm0_init : frm0 (Z_to_bv 32 0).
-Proof. reflexivity. Qed.
-
-Lemma ms0_frm0 : forall segs pc ph en inp, frm0 (ms_fcsr (ms0 segs pc ph en inp)).
-Proof. intros. exact frm0_init. Qed.
-
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-
-(* [comment removed for export] *)
 Definition tree_ok {R : Type} (segs : list Segment) (pc : N) (ph : PhdrInfo) (lim : Z)
     (t : prog_tree R) (Q : R -> machine_state -> Prop) : Prop :=
   forall en inp, valid_entry (mkImage segs pc ph) en inp -> valid_input_either inp ->
@@ -108,11 +64,9 @@ Definition tree_ok {R : Type} (segs : list Segment) (pc : N) (ph : PhdrInfo) (li
     /\ leaves_unreachable_m nstep (t inp en) (mo0 segs lim en inp)
     /\ tsafe nstep nsafe (t inp en) (mo0 segs lim en inp).
 
-(* [comment removed for export] *)
 Definition tree_traces {R : Type} (t : itree node R) (mo : Model) : list event -> Prop :=
   fun tr => exists full, ttrace nstep nexit t mo full /\ is_prefix tr full.
 
-(* [comment removed for export] *)
 Definition trees_equiv {RS RT : Type} (segsS : list Segment) (pcS : N) (phS : PhdrInfo)
     (segsT : list Segment) (pcT : N) (phT : PhdrInfo) (tS : prog_tree RS) (tT : prog_tree RT) : Prop :=
   forall enS enT inp,
@@ -122,20 +76,6 @@ Definition trees_equiv {RS RT : Type} (segsS : list Segment) (pcS : N) (phS : Ph
     trace_equiv (tree_traces (tS inp enS) (mo0 segsS source_alloc_limit enS inp))
                 (tree_traces (tT inp enT) (mo0 segsT target_alloc_limit enT inp)).
 
-(* [comment removed for export] *)
-Lemma trees_equiv_of_ttrace : forall {RS RT : Type} (tS : itree node RS) (tT : itree node RT) moS moT,
-  (forall tr, ttrace nstep nexit tS moS tr <-> ttrace nstep nexit tT moT tr) ->
-  trace_equiv (tree_traces tS moS) (tree_traces tT moT).
-Proof.
-  intros RS RT tS tT moS moT H tr. unfold tree_traces.
-  split; intros (full & Hf & Hp); exists full; split; auto; apply H; exact Hf.
-Qed.
-
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-
-(* [comment removed for export] *)
 Lemma in_map_WriteEv_no_kill : forall fd l sig fs, ~ In (KillEv sig fs) (map (WriteEv fd) l).
 Proof.
   intros fd l sig fs Hin. apply in_map_iff in Hin as (x & Hx & _). discriminate Hx.
@@ -146,8 +86,8 @@ Lemma nstep_no_kill : forall n mo eff mo' evs,
 Proof.
   intros n mo eff mo' evs Hst sig fs.
   destruct n; cbn [nstep] in Hst.
-  - (* [comment removed for export] *) destruct Hst as (k & _ & _ & _ & ->). apply in_map_WriteEv_no_kill.
-  - (* [comment removed for export] *) destruct Hst as (_ & Hst).
+  - destruct Hst as (k & _ & _ & _ & ->). apply in_map_WriteEv_no_kill.
+  - destruct Hst as (_ & Hst).
     destruct (Z.of_nat (length (concat bufs)) =? 0).
     + destruct Hst as (_ & ->). intros [].
     + destruct Hst as (k & _ & _ & ->). apply in_map_WriteEv_no_kill.
@@ -181,10 +121,6 @@ Proof.
   intros R t mo tr (full & Hf & Hp) sig fs Hin.
   exact (ttrace_no_kill t mo full Hf sig fs (in_is_prefix _ _ _ Hp Hin)).
 Qed.
-
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
 
 (* ------------------------------------------------------------------------- *)
 (* The run's segment list.  [Run.run_scfg] reads every step against           *)
@@ -368,10 +304,7 @@ Proof.
     lazymatch goal with |- context [interp_eff_accesses sg ?t0 ?m0] =>
       destruct (interp_eff_accesses sg t0 m0) as [rep| |] end;
       [| cbn [drop_access_report]; intro H; discriminate H | cbn [drop_access_report]; intro H; discriminate H].
-    (* access_report's parameter is explicit on the projection: the model
-       declares Arguments only for mkAccessReport ( RiscvSemantics.v:945),
-       so a bare "access_value rep" reads rep as the Type argument.  The tree's
-       own spelling is "access_value _ rep" (AS/AsanAcct.v:545). *)
+    (* [access_value] takes the type as an explicit argument, so it is written [access_value _ rep]. *)
     destruct (access_value _ rep) as [c m']. cbn [drop_access_report access_value].
     intro H. injection H as <-. reflexivity.
 Qed.
@@ -406,7 +339,7 @@ Proof.
   - eapply msteps_cons; [exact (mstep_lift segs tail r _ _ NX H1)| exact IH].
 Qed.
 
-(* port727 (a worker): Lib/Mem is loaded (through Lib/Exec) but not imported here: its names are written qualified. *)
+(* Lib/Mem is loaded (through Lib/Exec) but not imported here: its names are written qualified. *)
 Lemma mrd_app : forall segs tail m a b, Mem.mrd segs m a = Some b -> Mem.mrd (segs ++ tail) m a = Some b.
 Proof.
   intros segs tail m a b. unfold Mem.mrd, seg_rom. destruct (m a); [auto|].
@@ -430,9 +363,8 @@ Proof.
   rewrite (wview_app segs tail _ _ _ E) in Hw. discriminate Hw.
 Qed.
 
-(* port727 (a worker): the donor's case patterns (this lineage's at_node, Lib/Nodes , has the donor's
-   conjuncts), with the eight list-free nodes closed by a goal selector: the donor's `- ... all: exact H` left them
-   open in our build. *)
+(* Only the first four kinds of node name memory ([bytes_at], [wr_at]); for the others the two conditions are the
+   same. *)
 Lemma at_node_lift : forall segs tail n ms,
   at_node segs n ms -> at_node (segs ++ tail) n (set_rom (seg_rom (segs ++ tail)) ms).
 Proof.
@@ -489,7 +421,7 @@ Qed.
 Lemma run_segments_reserved : forall segs inp (sp mbase : word),
   segments_reserved (run_segments segs inp sp mbase) = segments_reserved segs.
 Proof.
-  (* port727 (a worker): [Run.segments_reserved]'s filter is stdpp's (over [Is_true]), so the stdpp lemma is named *)
+  (* [Run.segments_reserved]'s filter is stdpp's (over [Is_true]), so the stdpp lemma is named *)
   intros segs inp sp mbase. unfold segments_reserved, run_segments.
   rewrite list_basics.list.filter_app.
   match goal with |- context [?F (vdso_segments ?kb ?s ?m)] =>
@@ -506,23 +438,7 @@ Lemma set_rom_ms0 : forall segs tail pc ph en inp,
   set_rom (seg_rom (segs ++ tail)) (ms0 segs pc ph en inp)
   = init_ms (segs ++ tail) pc ph (en_sp en) (en_mmap_base en) (en_draw en) inp.
 Proof. reflexivity. Qed.
-(* port727 (a worker, merge3 CONFLICT resolved): our lineage states run_eq for the plain run and run_scfg_eq for
-   every configuration; both over the run's list, as the donor's port states its run_eq. *)
-Lemma run_eq : forall segs pc ph lim en inp,
-  run (mkImage segs pc ph) lim en inp =
-  let vsegs := segs ++ vdso_segments (in_kernel inp) (en_sp en) (en_mmap_base en) in
-  let c0 := mkCfg (init_machine_state vsegs pc ph (en_sp en) (en_mmap_base en) (en_draw en) inp) (mo0 segs lim en inp) in
-  {| bh_traces := obs_trace vsegs c0;
-     bh_errors := reaches_error vsegs c0;
-     bh_all_errors := all_traces_error vsegs c0;
-     bh_unmodeled := reaches_unmodeled vsegs c0 |}.
-Proof.
-  intros segs pc ph lim [sp brk mb rnd] inp. cbn [run en_sp en_mmap_base en_draw en_brk].
-  unfold mo0. cbn [en_sp en_mmap_base en_draw en_brk].
-  rewrite <- (run_segments_reserved segs inp sp mb). reflexivity.
-Qed.
 
-(* [comment removed for export] *)
 Lemma run_scfg_eq : forall cfg segs pc ph lim en inp,
   run_scfg cfg (mkImage segs pc ph) lim en inp =
   let vsegs := segs ++ vdso_segments (in_kernel inp) (en_sp en) (en_mmap_base en) in
@@ -537,10 +453,8 @@ Proof.
   rewrite <- (run_segments_reserved segs inp sp mb). reflexivity.
 Qed.
 
-(** Since the forced-only port the node relation is sound for the FILTERED run at the zlib re-issue's
-    configuration ([Nodes.nodes_sound_fo]), so a tree describes [run_scfg alloc_forced_cfg]. *)
-(* port727 (a worker, merge3 CONFLICT resolved): the donor's port over our forced-only kit: run_scfg_eq,
-   init_behaviour_eqv_cfg, nodes_sound_fo and the impl_run_*2_cfg lemmas (no pending-call premise). *)
+(** The node relation is sound for the FILTERED run at [alloc_forced_cfg] ([Nodes.nodes_sound_fo]), so a tree
+    describes [run_scfg alloc_forced_cfg]. *)
 Lemma run_of_tree : forall {R : Type} segs pc ph lim (t : itree node R) (Q : R -> machine_state -> Prop) en inp,
   valid_entry (mkImage segs pc ph) en inp ->
   in_va_size inp = Sv48 ->
@@ -575,8 +489,6 @@ Proof.
   - rewrite Hunm.
     apply (impl_run_modeled2_cfg alloc_forced_cfg node (segs ++ V) (at_node (segs ++ V)) nstep nexit minv nsafe NS t _ _ _
              Himpl' Hleaves (mo0_not_halted _ _ _ _) Hminv Hsafe).
-  - (* [comment removed for export] *)
-    intros (tr & sig & fs & Hb & Hin). cbn [bh_traces] in Hb.
+  - intros (tr & sig & fs & Hb & Hin). cbn [bh_traces] in Hb.
     apply (proj1 (HTR tr)) in Hb. exact (tree_traces_no_kill t _ tr Hb sig fs Hin).
 Qed.
-

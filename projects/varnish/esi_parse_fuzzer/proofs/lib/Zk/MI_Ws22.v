@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
@@ -271,7 +273,7 @@ Proof.
       { (first [ pose proof ((is_valid _ _ _ IS _ _ _ Hs)) as dR_12; dand3 dR_12 as [b Hb] _ Ek | destruct (is_valid _ _ _ IS _ _ _ Hs) as ([b Hb] & _ & Ek) ]). rewrite Ek. rewrite (slot_start'_eq _ _ _ IM _ _ _ Hb). exact (HNE b m Hb). }
       split; [apply KN; [exact NE| exact A1]|]. split; [apply KN; [exact NE| exact A2]|]. split; [apply KN; [exact NE| exact A3]|]. split; [apply KN; [exact NE| exact A4]|].
       split; [exact A5|]. split.
-      * intros Hres. (first [ pose proof ((A6 Hres)) as dR_13; dand6 dR_13 as B1 B2 B3 B4 B5 B6 | destruct (A6 Hres) as (B1 & B2 & B3 & B4 & B5 & B6) ]). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try (apply KN; [exact NE| assumption]). exact B6.
+      * intros Hres. (first [ pose proof ((A6 Hres)) as dR_13; dand6 dR_13 as B1 B2 B3 B4 B5 B6 | destruct (A6 Hres) as (B1 & B2 & B3 & B4 & B5 & B6) ]). OSSVerify.Common.Lib.AndN.rsplit; try (apply KN; [exact NE| assumption]). exact B6.
       * split; [intros Hres; apply KN; [exact NE| apply A7; exact Hres]|]. intros a Ha. apply UN; [exact NE| apply A8; exact Ha].
 Qed.
 End DROP.

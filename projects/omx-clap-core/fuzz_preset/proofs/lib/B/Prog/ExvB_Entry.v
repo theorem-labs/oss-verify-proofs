@@ -89,7 +89,7 @@ Variable B : asyms.
 Variable ARx : alayout -> astate -> list Z -> world rsegs -> (word -> option byte) -> Model -> Prop.
 Variable SK : YI16.sink_head.
 Hypothesis HYP : EXV_HYP B ARx SK.
-(* every live fake frame has one of the fake stack's classes: EXV_HYP's eh_frames_cid (h-rw-pre-7 agreed the field
+(* every live fake frame has one of the fake stack's classes: EXV_HYP's eh_frames_cid (a Theorem Labs lane agreed the field
    on this lane's ask). The entry needs it where the expected tree's ROOT lies in a live fake frame (prhex_home's
    second arm): the root's shadow bytes are inside that frame's own 16, which is what the kept package keeps, and
    placing them there needs 8 | fs_frame_bytes cid, i.e. 0 <= cid. *)

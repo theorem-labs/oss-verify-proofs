@@ -1,4 +1,4 @@
-(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/RT_pf_sh.v (a working branch 7e395de08f5) to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 0 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset); re-pointed Requires: FMsnprintfShared, FMsnprintfPf -> lib.A.Rt. *)
+(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/RT_pf_sh.v to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 0 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset); re-pointed Requires: FMsnprintfShared, FMsnprintfPf -> lib.A.Rt. *)
 (* ASan's printf_common at fuzz_manifest.asan (RT_pf_Tbl.v PF_PRINTF_COMMON) in the shared contracts' form:
    sh_apcommon_realizesUz (FMsnprintfSx.v) for fm's format family FF_fm, from the relocated Bz walk (RT_pf_bz.v
    pcom_call, lib/A/Bz/A/I_pcxlist.v pcom_genx_spec).
@@ -8,9 +8,9 @@
    - the memory: the walk runs on the cleaned store (FMbz_clean.v), so every read-only byte must read as the image:
      the non-owned ones from the contract's consts_view over PCM_CR, the owned ones from AR (FMInst.fmi_rom_viewO);
    - the post: the walk changes only [sp - PCOM_DEPTH, sp), inside the contract's window [sp - K, sp). *)
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz Require BvWfKernel.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require A.Bz.BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A Require Import I_pcxgram.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import A.Bz.A.I_pcxgram.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require Import YG0d YG0f YG0n.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B Require Import AF0x.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Rt Require Import FMsnprintfPf FMsnprintfShared.

@@ -41,7 +41,7 @@
    strncmp call) or PAT_DOT = f1 f1 f1 f1 00 f3 f3 f3 (after A 0x849f8 / B 0x84dc8, at the strtol call and the three
    strcmp calls); PAT_ZERO before the open's stores land and after the close's.
 
-   THE INTERFACE (for the parse walks; HOLE-INTERFACE.md says the same):
+   THE INTERFACE (for the parse walks; a working note, not in this delivery says the same):
    - hj_enter (from a plain journal at the parse's own entry, hole bytes still 0) gives hjournal ... PAT_ZERO;
      the open's eight stores then run inside a chunk (aj_run_tokH / SRr_run_tok_AJH: the write set may hold the
      hole's shadow bytes, awr_okH), after which the walk re-reads hpat from its symbolic store (hj_repat_raw /

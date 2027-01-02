@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: copied from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YGcfInstFreeSig.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10 (lane F2a, a working branch): the Deallocate half of the SEAM between a unit's relocated
    walk and the generic cf instance layer.  rule 24: no function proved (kind: record of a unit's walk tops).
 
@@ -38,7 +39,7 @@
    - DRNm : MnDrain.de_drain_m_t at the layer's ARX, lane F2b's YGcfInstDrain.de_drain_m_cf (from its seam
      YGcfInstDrainSig.DrainSigC);
    - EAimg / EAz3 / EAdz / EAiz : ErrnoApart's image facts (lane F1's YGcfInstErrno record).
-   A/DGg1.v:572 FH_m is NOT a field: its conclusion is the unit's seed record DGgm.free_hyps over its own image
+   A/DGg1.v:597 FH_m is NOT a field: its conclusion is the unit's seed record DGgm.free_hyps over its own image
    ([world tfibsegs], the walk's symbolic state DGgm.SS0), so it has no image-free statement; it is used only inside
    the mid / drain arms (MemnormDmid.v:156, :213), which the unit proves at its image.
 
@@ -94,7 +95,7 @@ Local Notation LEAFrh := (YGcfMallocComposeERhBase.dealloc_leaf_raw_em_rh im_seg
 
 (* The post of QuarantineCallback::Recycle on one chunk without the cache flag: DMrcSecNf.rchunk_sec_m_nf's, the
    RELEASED form, kept for the unit's released walk [SEC_t]; the primed [rcs_post_rh] below is DGbigIF.dbg_rcs_t's post
-   (DGbigIF.v:132-145 at a working branch), compared by conversion in
+   (DGbigIF.v:133-146 at a working branch), compared by conversion in
    YGcfInstFreeBig.dbg_rcs_of_sec_rh_cf. *)
 Definition rcs_post (inst : Z) (ly : alayout) (X : astate) (k : chunk) (ks : list chunk) (zs : list Z)
   (W : world im_segs) (regs : bvmap 5 word) (mem : word -> option byte) (md : Model) :

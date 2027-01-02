@@ -1,4 +1,4 @@
-(* Satisfiability witness of reply's driver hypothesis NS_START (KF-COUNT #7), ONE copy for both images.
+(* Satisfiability witness of reply's driver hypothesis NS_START (a Theorem Labs lane #7), ONE copy for both images.
    The hypothesis is the driver's (a Theorem Labs lane for image A: lib/A/AD1pcf.v, AD1qcf.v, AD2dcf.v on
    a working branch; a Theorem Labs lane mirrors it for image B):
      Hypothesis NS_START : NS init_state + 12 + 4 * XNMAX <= NRUN.

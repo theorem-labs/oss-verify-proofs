@@ -1,5 +1,5 @@
 (* This file carries the kit's text of the re-hiding move for its three crossing texts
-   (`PRIMED-SHAPES.md (sha256 9e4880d18317; internal record)` sec. 2.9, 2.10, 2.H3): tpj_free_specX and tpj_set_specX conclude SRr' segs RZ_cf with the
+   (`a working note, not in this delivery (sha256 9e4880d18317; internal record)` sec. 2.9, 2.10, 2.H3): tpj_free_specX and tpj_set_specX conclude SRr' segs RZ_cf with the
    post fpostWmR .. (wle' segs RZ_cf) (fpostWm is SHARED); tpj_parse_specX concludes SRr' segs RZ_cf and keeps
    fpostWFbm, which is AFTER-FREE-ONLY and already at wle' (PRH_Base.v). tpjP_Q_check matches the primed conclusion.
    The unit owner's ruling C2 (2026-10-31 04:19Z) struck the scratch notice that stood here,
@@ -9,7 +9,7 @@
    pj_get, pj_get_str, pj_set, pj_string - in cgif's per-function form (cgif_file lib/YC21.v:33-66; the fm port's FMH_Fn.v:101-231),
    copied from lib/A/PRH_FnAlloc.v: fpre (YCbqG's afn_pre_x + the read-only view), argument registers, the allocation trace
    in the image's universe where the function allocates, the alloc.c ledger (PRH_Base.v prh_ledger), and SRr or SRr' to the
-   return address. Every conclusion is `srealizes`, in the continuation form SRr (lib/Reusable/YA0n.v:39-42) or SRr' (YA0nH.v:164).
+   return address. Every conclusion is `srealizes`, in the continuation form SRr (lib/Reusable/YA0n.v:39-42) or SRr' (YA0nH.v:168).
    IMAGE-PARAMETRIC: the entry is pa_sigma AS_<fn>, the frame STK_<fn> (PRH_Base.v, depth-indexed for pj_free / pj_set); no
    image constant and no numeral address. ALLOCATOR-PARAMETRIC: ARx is an explicit argument.
    FUNCTIONAL CONTENT: preset's released plain contracts lib/Prog/{pj_parse,pj_free,pj_get,pj_get_str,pj_set,pj_string}_c.v,
@@ -63,7 +63,7 @@
      Its cstr_ok is now PRH_Base.cstr_ok_ro's, the image premise decided by YGcallRoStr.ro_str_check (vm_compute).
      No harness call passes NULL (fuzz_preset.c:647).
    - G-Pj3 (pj_parse's text): the text is at parse_value's home, prhReader_home (kept_at, or a live allocator block whose
-     base is not a hidden head: the libFuzzer input, plain CrsRun.v:90 DBLK), so its bytes and shadow survive the read's
+     base is not a hidden head: the libFuzzer input, plain CrsRun.v:96 DBLK), so its bytes and shadow survive the read's
      allocator calls; the plain text_ok's caller-stack case is not admitted (no ASan caller uses it).
    - G-Pj4 (fake-stack room): pj_parse's subtree takes at most DOC_D class-0 frames (parse_value's __asan_stack_malloc_0, both
      images); the premise bounds frames S against YG00's fs_frames 0 (cgif YG0d.v:288's count_cid bound).
@@ -676,7 +676,7 @@ Definition tpj_parse_specX (CTX0 : list (list Z)) (CW : list (list Z)) : Prop :=
      PRH_FnAlloc.v's header): the meters leave room for the reading's ALL-GRANTED events, the list the room counts
      above name; parse_value 0 and pj_free (out) are paid from it *)
   PresetHullBudget.hull_budget S (PresetReqAt.parse_evs ReaderRes.jr_strtod tl []) ->
-  (* the re-hiding move (PRIMED-SHAPES.md (sha256 9e4880d18317; internal record) sec. 2.H3); fpostWFbm is already at wle' *)
+  (* the re-hiding move (a working note, not in this delivery (sha256 9e4880d18317; internal record) sec. 2.H3); fpostWFbm is already at wle' *)
   SRr' segs YGcfRehidePost.RZ_cf W (cfg_at segs (pa_sigma AS_pj_parse) regs mem md)
     (fpostWFbm B ARx SK (YCbqGwild.wbudget CW 0) STK_pj_parse d [(out, out + 56)] regs ly S Hp W mem md
       (fun ly' S' Hp' W' regs' mem' md' =>
@@ -1110,7 +1110,7 @@ Definition tpj_free_specX (CTX0 : list (list Z)) (n : nat) : Prop :=
   (* THE CLASS-24 BOUND AT ENTRY, a NAMED PREMISE, position-free (the kit owner's ruling and ORDER 1 + 2, 2026-10-29),
      needed only when v <> 0: pj_free (NULL) returns before any call, so that arm takes no room premise. Otherwise
      pj_free's first fuzz_free call of a non-NULL pointer asks it (tfuzz_free_specX's entry premise), and every
-     later one gets it back from the one before, because a free never raises ccnt24 (the S1 owner's internal file CCNT24-FREE.md:
+     later one gets it back from the one before, because a free never raises ccnt24 (the S1 owner's internal working note, not in this delivery:
      the count of live class-24 blocks, which a free lowers by its own block or leaves alone). The caller has the
      room facts and supplies it; it is NOT derived here from a position through counts_of_room_pos_rl, which would
      pull PresetLiveSec and the plain lib/Prog/*_c.v files into the kit's closure. *)
@@ -1133,7 +1133,7 @@ Definition tpj_free_specX (CTX0 : list (list Z)) (n : nat) : Prop :=
      prh_head_wide := 8 <= cf_head. *)
   prh_head_wide ->
   prh_ledger B ly S Hp W mem Lam peak cnt fail ran most own ->
-  (* the re-hiding move (PRIMED-SHAPES.md (sha256 9e4880d18317; internal record) sec. 2.9): fpostWm is SHARED, so the post is its R
+  (* the re-hiding move (a working note, not in this delivery (sha256 9e4880d18317; internal record) sec. 2.9): fpostWm is SHARED, so the post is its R
      form at wle' *)
   SRr' segs YGcfRehidePost.RZ_cf W (cfg_at segs (pa_sigma AS_pj_free) regs mem md)
     (fpostWmR B ARx SK (wle' segs YGcfRehidePost.RZ_cf) (STK_pj_free n) d
@@ -1496,7 +1496,7 @@ Definition tpj_set_specX (CTX0 : list (list Z)) (dd : nat) : Prop :=
      (none when n < cap) and the key's strdup. Supplied by prhPj_set_evs_supply, which carries F6 (the model's
      capacity is a parsed object's ncap |ms|, the text's is the header's cap). *)
   prh_run_at ReaderRes.jr_strtod rp_x rp_os rp_i (prhPj_set_evs ms kname n cap) ->
-  (* the re-hiding move (PRIMED-SHAPES.md (sha256 9e4880d18317; internal record) sec. 2.10): fpostWm is SHARED, so the post is its R
+  (* the re-hiding move (a working note, not in this delivery (sha256 9e4880d18317; internal record) sec. 2.10): fpostWm is SHARED, so the post is its R
      form at wle' *)
   SRr' segs YGcfRehidePost.RZ_cf W (cfg_at segs (pa_sigma AS_pj_set) regs mem md)
     (fpostWmR B ARx SK (wle' segs YGcfRehidePost.RZ_cf) (STK_pj_set dd) d

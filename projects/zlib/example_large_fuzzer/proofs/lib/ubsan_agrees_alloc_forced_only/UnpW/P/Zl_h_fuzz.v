@@ -1,7 +1,3 @@
-(* reloc-zl14c *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Run.
@@ -14,6 +10,7 @@ From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_on
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import Ceiling.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.P Require Import Rnd.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Lib Require Import StoreFast.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib Require Import WalkLia.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
@@ -44,7 +41,6 @@ Section FZ.
   Hypothesis HND : RHEAP_blocks_nodup_stmt.
   Hypothesis HBD : RHEAP_blocks_disjoint_stmt.
 
-  (* [comment removed for export] *)
   Lemma size_testL : forall n, 0 <= n < 2^30 ->
     (Z.land (n + -524289) 18446744073709551615 < 18446744073709027328 <-> n < 1 \/ 524288 < n).
   Proof.
@@ -54,7 +50,6 @@ Section FZ.
     - replace ((n + -524289) mod 2^64) with (n + -524289 + 2^64) by (apply (Z.mod_unique_pos _ _ (-1)); lia). lia.
   Qed.
 
-  (* [comment removed for export] *)
   Lemma fz_ret : forall (ra sp gp tp S0 S1 S2 S3 S4 S5 S6 S7 S8 S9 S10 S11 x1 t0 t1 t2 s0v s1v a0 a1 a2 a3 a4 a5 a6 a7 s2v t3 t4 t5 t6 : word)
       (F : bvmap 5 word) (fc : bv 32) (m : mem) (lo : Z) (Q : machine_state -> Prop),
     rw_cells psegs m (bv_unsigned sp + -32) [C8 S2; C8 S1; C8 S0; C8 ra] ->
@@ -70,7 +65,6 @@ Section FZ.
     apply evt_done. apply KK. exact ST.
   Qed.
 
-  (* [comment removed for export] *)
   Lemma fz_exit : forall (ra sp gp tp S0 S1 S2 S3 S4 S5 S6 S7 S8 S9 S10 S11 x1 t0 t1 t2 s0v s1v a0 a1 a2 a3 a4 a5 a6 a7 s2v t3 t4 t5 t6 : word)
       (F : bvmap 5 word) (fc : bv 32) (m0 m : mem) (s0 s : PState) (LB LK : list block) (D : Z) (d : list Z) (diff' : Z) (lo B : Z) (errv canary : word),
     lx_env m s LK LB (Z_to_bv 64 (bv_unsigned sp + -32)) tp B lo errv canary ->
@@ -104,7 +98,6 @@ Section FZ.
     assert (DL0 : 0 <= zlength d) by (unfold zlength; lia).
     assert (ENV0 : lx_env m s [] LB sp tp B lo errv canary).
     { unfold lx_env. cbn [app]. unfold GLOBALS_TOP. repeat (split; [eassumption|]). eassumption. }
-    (* [comment removed for export] *)
     assert (PAYR : forall a, D <= a < D + zlength d -> a < lo /\ (a < 0x10000 \/ 0x5c000 <= a) /\ in_block LB a).
     { intros a Ha. destruct PIN0 as [EP|(bd & Hbd & B1 & B2)]; [rewrite EP in Ha; unfold zlength in Ha; cbn in Ha; lia|].
       pose proof (HBR _ _ _ _ HP0 Hbd) as (_ & _ & _ & BC & BI). split; [lia|]. split; [lia|]. exists bd. split; [exact Hbd| lia]. }
@@ -116,8 +109,7 @@ Section FZ.
     assert (LD : Z.of_nat (length (to_bytes d)) = zlength d) by (rewrite to_bytes_len; reflexivity).
     unfold implM. iprefix.
     do 4 zstep. if_cases KSZ; zify_cond KSZ.
-    { (* [comment removed for export] *)
-      apply (size_testL (zlength d) ltac:(lia)) in KSZ.
+    { apply (size_testL (zlength d) ltac:(lia)) in KSZ.
       replace ((zlength d <? 1) || (ZL_MAX <? zlength d)) with true by (symmetry; apply orb_true_iff; unfold ZL_MAX; destruct KSZ; [left; apply Z.ltb_lt| right; apply Z.ltb_lt]; lia).
       zstep. zstep. apply evt_done. apply impl_ret_ok. apply evt_done.
       unfold rfuzz_oneL_post. do 15 eexists. exists F, fc, m, (@nil block). split; [reflexivity|].
@@ -130,13 +122,11 @@ Section FZ.
     replace ((zlength d <? 1) || (ZL_MAX <? zlength d)) with false by (symmetry; apply orb_false_iff; split; [apply Z.ltb_ge| apply Z.ltb_ge]; lia).
     cbv zeta. unfold ZL_MAX in SZ.
     set (N := NofL (zlength d)) in *. assert (EN : N = 3 * zlength d + 100) by (unfold N, NofL; lia).
-    (* [comment removed for export] *)
     carve_frame 32%nat ST0.
     apply (rw_cells_split_CB psegs _ _ [] 32 junk [] [8; 8; 8; 8]%nat) in FR; [| reflexivity]. cbn [mk_CB_cells app] in FR.
     do 5 zstep. do 4 zstep. zstep.
     replace (zlength d ≪ 1 + zlength d + 100) with N by (rewrite Z.shiftl_mul_pow2 by lia; lia).
     lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mx _) => rename mx into m1 end.
-    (* [comment removed for export] *)
     assert (OWN : lx_env m1 s [] LB (Z_to_bv 64 (bv_unsigned sp + -32)) tp B lo errv canary
                   /\ lx_pres LB (bv_unsigned sp) [LXW_ZH; LXW_STDERR] m m1 /\ payload_ok m1 LB D d).
     { split; [| split].
@@ -154,14 +144,12 @@ Section FZ.
     destruct OWN as (ENV1 & PRES1 & POK1).
     assert (E32 : bv_unsigned (Z_to_bv 64 (bv_unsigned sp + -32)) = bv_unsigned sp + -32) by (apply unsigned_lit; lia).
     assert (SPM : (bv_unsigned sp + -32) mod 16 = 0) by (clear - SP16 RSP; Z.div_mod_to_equations; lia).
-    (* [comment removed for export] *)
     set (WLD := fun (mm : mem) (ss : PState) =>
                   rw_cells psegs mm (bv_unsigned sp + -32) [C8 s2; C8 s1; C8 s0; C8 ra]
                   /\ lx_pres LB (bv_unsigned sp) [LXW_ZH; LXW_STDERR] m mm /\ ps_so ss = ps_so s /\ ps_fa ss = ps_fa s
                   /\ payload_ok mm LB D d /\ rw_cells psegs mm 0x5ae90 [C4 (Z_to_bv 64 0)]).
     assert (WLD1 : WLD m1 s).
     { unfold WLD. split; [exact FR|]. split; [exact PRES1|]. split; [reflexivity|]. split; [reflexivity|]. split; [exact POK1| exact MRP]. }
-    (* [comment removed for export] *)
     assert (WLD_heap : forall L mm mm' ss ss' dv, WLD mm ss -> rw_cells psegs mm 239376 [C4 (Z_to_bv 64 dv)] ->
                          rheap_pres L (bv_unsigned sp + -32) mm mm' -> (forall b, In b LB -> In b L) ->
                          ps_so ss' = ps_so ss -> ps_fa ss' = ps_fa ss -> WLD mm' ss' /\ rw_cells psegs mm' 239376 [C4 (Z_to_bv 64 dv)]).
@@ -177,7 +165,6 @@ Section FZ.
       unfold ralloc_static, RMallocRep.RLIBC, RMallocRep.RCTX, RMallocRep.RERRNO, RMallocRep.RSSP_GUARD, RMallocRep.RGOT_SSP. lia. }
     pose proof ENV1 as (HP1 & _ & _ & _ & _ & AUX1 & _ & _ & ST1 & _ & _ & ERR1 & _ & MI1). cbn [app] in HP1.
     set (RP := rfuzz_oneL_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 s LB D d lo B canary m).
-    (* [comment removed for export] *)
     assert (EXIT : forall mm ss LK errvx dv (x1 w0 w1 w2 s0v s1v e0 e1 e2 e3 e4 e5 e6 e7 s2v w3 w4 w5 w6 : word) Fx fcx,
                lx_env mm ss LK LB (Z_to_bv 64 (bv_unsigned sp + -32)) tp B lo errvx canary -> WLD mm ss ->
                rw_cells psegs mm 239376 [C4 (Z_to_bv 64 dv)] -> 0 <= dv < 2^32 -> frm0 fcx -> (length LK <= 7)%nat ->
@@ -188,7 +175,6 @@ Section FZ.
       eapply fz_exit; [exact ENVx| exact FRx| exact PRx| exact ESOx| exact EFAx| exact FRMx| exact LKL| exact POKx| | exact DVR| exact SPB| exact LOSP0].
       unfold zhl_diff, ZHL_DIFF, ZH_STATICS. cbv beta delta [MallocRep.wz]. exact DIFx. }
     assert (NR : 0 < N < 2^32) by lia.
-    (* [comment removed for export] *)
     do 3 zstep. apply evt_done.
     lazymatch goal with |- impl _ _ (?tm _) _ ?msx => change (implM psegs tm s RP msx) end.
     eapply implM_bind.
@@ -200,7 +186,7 @@ Section FZ.
     replace (ret_pc (Z_to_bv 64 0x161e8)) with (Z_to_bv 64 0x161e8) by (symmetry; rpc).
     destruct (WLD_heap LB _ _ _ ss2 diff WLD1 DIF0 ltac:(rewrite E32 in HPR2; exact HPR2) ltac:(auto) ESO2 EFA2) as [WLD2 DIF2].
     destruct r as [cp|].
-    2:{ (* S3b (#16543): the first calloc failed; the second calloc still runs; then both pointers are freed *)
+    2:{ (* the first calloc failed; the second calloc still runs; then both pointers are freed *)
       destruct RES as [-> HP2].
       assert (ENV2 : lx_env m2 ss2 [] LB (Z_to_bv 64 (bv_unsigned sp + -32)) tp B lo errv2 canary) by (eapply lx_env_heap; [exact ENV1| exact HPR2| exact HP2| exact MI2| exact ST2| exact ERR2| exact AUX2]).
       destruct WLD2 as (FR2 & WREST2). pose proof WREST2 as (_ & _ & _ & _ & MRP2).
@@ -258,7 +244,6 @@ Section FZ.
     assert (ENV2 : lx_env m2 ss2 [(cp, C, N)] LB (Z_to_bv 64 (bv_unsigned sp + -32)) tp B lo errv2 canary) by (eapply lx_env_heap; [exact ENV1| exact HPR2| exact HP2| exact MI2| exact ST2| exact ERR2| exact AUX2]).
     destruct WLD2 as (FR2 & WREST2). pose proof WREST2 as (_ & _ & _ & _ & MRP2).
     rewrite E32 in ST2.
-    (* [comment removed for export] *)
     unfold implM. iprefix.
     do 4 zstep.
     apply evt_done.
@@ -274,7 +259,7 @@ Section FZ.
     destruct (WLD_heap ((cp, C, N) :: LB) m2 m3 ss2 ss3 diff (conj FR2 WREST2) DIF2 HPR3 ltac:(intros b Hb; right; exact Hb) ESO3 EFA3) as [WLD3 DIF3].
     assert (HPR3' : rheap_pres LB (bv_unsigned (Z_to_bv 64 (bv_unsigned sp + -32))) m2 m3) by (rewrite E32; eapply rheap_pres_weaken; [exact HPR3| lia| intros b Hb; right; exact Hb]).
     destruct r as [up|].
-    2:{ (* S3b (#16543): the second calloc failed: beqz s1 falls through, beqz s2 is taken; free(cp), then free(NULL) *)
+    2:{ (* the second calloc failed: beqz s1 falls through, beqz s2 is taken; free(cp), then free(NULL) *)
       destruct RES as [-> HP3].
       assert (ENV3 : lx_env m3 ss3 [(cp, C, N)] LB (Z_to_bv 64 (bv_unsigned sp + -32)) tp B lo errv3 canary) by (eapply lx_env_heap; [exact ENV2| exact HPR3'| exact HP3| exact MI3| exact ST3| exact ERR3| exact AUX3]).
       rewrite E32 in ST3.
@@ -305,7 +290,6 @@ Section FZ.
     { eapply lx_env_blocks; [eapply (lx_env_heap m2 m3 ss2 ss3 _ [(up, U, N); (cp, C, N)] LB); [exact ENV2| exact HPR3'| exact HP3| exact MI3| exact ST3| exact ERR3| exact AUX3]| exact HP3]. }
     rewrite E32 in ST3.
     destruct WLD3 as (FR3 & PRES3 & ESOW3 & EFAW3 & POK3 & MRP3).
-    (* [comment removed for export] *)
     assert (NEQ : cp <> up).
     { pose proof (HND _ _ _ HP3) as ND. cbn [map blk_id fst] in ND. inversion ND as [|? ? NI _]; subst. intros E. apply NI. left. exact E. }
     assert (SEPC : forall b, In b LB -> blk_addr b + blk_size b <= C \/ C + N <= blk_addr b).
@@ -322,7 +306,6 @@ Section FZ.
       intros a Ha. cbn in Ha. right; right. exists (cp, C, N). split; [left; reflexivity| cbn [blk_addr blk_size fst snd]; lia]. }
     assert (UZ3' : u8arr psegs m3 U (to_bytes (zrepeat 0 N))) by (rewrite to_bytes_zrepeat0; apply (u8arr_of_rw_cells psegs _ _ (Z.to_nat N)); exact UZ3).
     assert (POK3' : payload_ok m3 LB' D d) by (eapply payload_ok_mono; [exact POK3| intros b Hb; right; right; exact Hb]).
-    (* [comment removed for export] *)
     unfold implM. iprefix.
     zstep. zstep. if_cases KC; zify_cond KC; [exfalso; lia|]. zstep. if_cases KU; zify_cond KU; [exfalso; lia|]. do 5 zstep.
     apply evt_done.
@@ -336,7 +319,6 @@ Section FZ.
     destruct PO as (z0 & z1 & z2 & g0 & g1 & g2 & g3 & g4 & g5 & g6 & g7 & z3 & z4 & z5 & z6 & F4 & fc4 & m4 & LK4 & -> & ((errv4 & ENV4) & FRM4 & LXP4 & ESO4 & EFA4) & LKL4 & CARR4 & CLEN4 & DIF4 & DIFR4).
     replace (ret_pc (Z_to_bv 64 0x16218)) with (Z_to_bv 64 0x16218) by (symmetry; rpc).
     rewrite E32 in LXP4.
-    (* [comment removed for export] *)
     assert (WLD_lx : forall (A n : Z) mm mm' ss ss', WLD mm ss -> lx_pres LB' (bv_unsigned sp + -32) [(A, A + n); LXW_ZH; LXW_STDERR] mm mm' ->
                        (forall b, In b LB -> blk_addr b + blk_size b <= A \/ A + n <= blk_addr b) -> (A + n <= 0x10000 \/ 0x5c000 <= A) -> A + n <= alloc_ceiling ->
                        (D + zlength d <= A \/ A + n <= D) -> ps_so ss' = ps_so ss -> ps_fa ss' = ps_fa ss -> WLD mm' ss').
@@ -368,7 +350,6 @@ Section FZ.
     pose proof ENV4 as (HP4 & _).
     assert (ENV4' : lx_env m4 ss4 [] (LK4 ++ LB') (Z_to_bv 64 (bv_unsigned sp + -32)) tp B lo errv4 canary) by (eapply lx_env_blocks; [exact ENV4| exact HP4]).
     assert (UL : zlength (zrepeat 0 N) = N) by (unfold zlength, zrepeat; rewrite repeat_length; lia).
-    (* [comment removed for export] *)
     unfold implM. iprefix. do 5 zstep.
     apply evt_done.
     lazymatch goal with |- impl _ _ (?tm _) _ ?msx => change (implM psegs tm ss4 RP msx) end.
@@ -394,7 +375,6 @@ Section FZ.
       eapply rw_cells_agree; [exact (agree_of_lx_pres _ _ _ _ _ LXP5)| exact DIF4|]. intros a Ha. cbn in Ha. apply zls_addr_client.
       - unfold zls_addr, ZH_STATICS. lia.
       - cbn [rin_ivs fst snd]. unfold LXW_STDERR, LX_STDERR_FILE. cbn [fst snd]. lia. }
-    (* [comment removed for export] *)
     pose proof ENV5 as (HP5 & _ & _ & _ & _ & AUX5 & _ & _ & ST5 & _ & _ & ERR5 & _ & MI5). rewrite E32 in ST5.
     assert (HP5' : RHEAP ss5 ((cp, C, N) :: (up, U, N) :: (LK5 ++ LK4) ++ LB) m5).
     { eapply RHEAP_perm; [exact HP5|]. unfold LB'. rewrite (app_assoc LK5 LK4). 

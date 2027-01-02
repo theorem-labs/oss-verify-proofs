@@ -1,6 +1,7 @@
 # expect.yaml of a counterexample directory, <statement>/ in a fuzz target's counterexamples folder
 # (projects/<project>/<harness>/counterexamples/, or counterexamples/<project>/<harness>/ in the old layout): a failing
 # run of the real binary, re-run by CI under the pinned runner image, next to a control input that must exit normally.
+# For a scripted halts statement split by counting mode, both input.bin and control.bin must select the statement's mode.
 tag: oss-fuzz-theorems/counterexample/1
 root: {type: ref, name: counterexample}
 defs:

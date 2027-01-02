@@ -20,13 +20,13 @@ Theorem ubsan_agrees_of_slots_o : forall (LS : lib_shape) (f : list byte -> list
   (forall a, in_globals G a -> in_globals frame_G a) ->
   G_local_c src0_msyms G GI ->
   (forall mem, G_img_c src0_msyms G mem -> GI 0%nat mem) ->
-  (forall j m, GI j m -> mf_heads src0_msyms link_mf m 0) ->
+  (forall j m, GI j m -> mf_heads (SH := src0_sink_head) src0_msyms link_mf m 0) ->
   (forall rc : RunCeil, mwrite_exit_contract_all src0_msyms (@zlib_API rc)) ->
   (forall (rc : RunCeil) (fx : FPState) (j : nat), (j < 4)%nat ->
      @lib_contract_o fx rc LS src0_msyms (@zlib_API rc) src0_sink_head src0_sink
        f G frame_RELRO GI j ENTRY RA_LIB EMPTY SLOT_STACK) ->
   (forall data, @room_calls LS (payload_len data) (calls data) U.AgreeZlib.SBD_AG) ->
-  (forall a, U.Reusable.YL0g.in_globals Gu a -> U.Reusable.YL0g.in_globals U.FrameAPI.frame_G a) ->
+  (forall a, Reusable.YL0g.in_globals Gu a -> Reusable.YL0g.in_globals U.FrameAPI.frame_G a) ->
   U.Contract.G_local_c U.Reusable.YH02.src0_msyms Gu GIu ->
   (forall mem, U.Contract.G_img_c U.Reusable.YH02.src0_msyms Gu mem -> GIu 0%nat mem) ->
   (forall (rc : RunCeil) (fx : FPState) (j : nat), (j < 4)%nat ->

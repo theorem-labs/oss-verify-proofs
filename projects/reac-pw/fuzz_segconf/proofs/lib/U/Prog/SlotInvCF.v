@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/Prog/LLVMFuzzerTestOneInput_c.v, with its module paths changed; 150 of its 167 lines of code are new or changed and 50 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_lock/lib/Prog/FrameRet.v, with its module paths and addresses changed; 232 of its 268 lines of code are new or changed and 131 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module names: AllocRoom and 3 other modules in place of removed files with the same code; Reusable.YK0i and 18 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 (* The cut-free (agreement) form of the slot of reac-pw/fuzz_segconf LLVMFuzzerTestOneInput (UBSan, [0x13888,
    0x14268)): U/Prog/SlotFR.v and U/Prog/SlotInv.v with SR := SRcf, in the form of reac-pw/fuzz_pin's
    U/Prog/SlotInvCF.v (itself libreac/fuzz_ctrl's released U/Prog/SlotInvCF.v).
@@ -30,13 +32,12 @@
 From Stdlib Require Import ZArith List Bool Lia Permutation Wf_nat Wellfounded.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YK11 YK0i YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK11 YK0i YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YL0g YI16 YM05.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YL01 YL00 YI06 YI14 YL0i.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import Mem Frame.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import Img0 Contract FrameAPI AllocRoom SlotAgree AgreeLift.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import Img0 Contract FrameAPI SlotAgree AgreeLift.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import AllocRoom.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Exec RegisterBridge Regs6ss MState.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require KindBGlue CallocBigC.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Prog Require Import SlotFR SlotInv.

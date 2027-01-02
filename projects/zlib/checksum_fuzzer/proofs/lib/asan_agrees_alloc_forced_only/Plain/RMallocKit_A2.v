@@ -1,11 +1,24 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 34 section lemmas. Addresses of this
+   build written as names of its symbol module, Symbols.Plain. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge SysStep Walk ITree Nodes Decode Arr.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac Image
+  MachineStepsAndNumberGoals SysStep Walk ITree Nodes Decode Arr.
+Import OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Tac Image
+  MachineStepsAndNumberGoals.ZBridge
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.SysStep Walk ITree
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Decode Arr.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import SFModel.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import PImg.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import F_malloc_free MallocTree MallocKit_A MallocKit_AB.
@@ -13,12 +26,25 @@ From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Mal
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl Monad.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import ProgDeps.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require KStep.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import RMallocRep RMallocTree RMallocKit_B RMallocKit_B2 RMallocKit_B3 RMallocKit_A RMalloc_fp.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require RMallocRep RMallocTree
+  RMallocKit_B RMallocKit_B2 RMallocKit_B3 PlainHeapStateAndMalloc.
+Import OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain.RMallocRep
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain.RMallocTree
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain.RMallocKit_B
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain.RMallocKit_B2
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain.RMallocKit_B3
+  PlainHeapStateAndMalloc.RMallocKit_A PlainHeapStateAndMalloc.RMalloc_fp.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import RunDraw.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Symbols.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Section CANSEC1. Context {rc : runConstT}.
 Section PEXT.
 Variables (st st' : mstate) (P : N -> Prop).
@@ -28,19 +54,21 @@ Hypothesis Hctx : ctx st' = ctx st.
 Hypothesis Hmetas : s_metas st' = s_metas st.
 
 Lemma rpw_extP p : optr_in P p -> pw st' p = pw st p.
-Proof. destruct p as [q|]; cbn; intros H; unfold pw, oconc; [rewrite Hconc by exact H|]; reflexivity. Qed.
+Proof using st st' P Hconc. ltac2:(PinC.pin_clear [@st; @st'; @P; @Hconc]). destruct p as [q|]; cbn; intros H; unfold
+  pw, oconc; [rewrite Hconc by exact H|]; reflexivity. Qed.
 
 Lemma rget_meta_rec_extP g : get_meta_rec st' g = get_meta_rec st g.
-Proof. unfold get_meta_rec. rewrite Hmetas. reflexivity. Qed.
+Proof using st st' Hmetas. ltac2:(PinC.pin_clear [@st; @st'; @Hmetas]). unfold get_meta_rec. rewrite Hmetas.
+  reflexivity. Qed.
 
 Lemma rmeta_cells_extP g : meta_cells st' (get_meta_rec st g) = meta_cells st (get_meta_rec st g).
-Proof.
+Proof using st st' P HP Hconc. ltac2:(PinC.pin_clear [@st; @st'; @P; @HP; @Hconc]).
   destruct HP as (_ & _ & _ & _ & _ & _ & _ & H8 & _). destruct (H8 g) as (X1 & X2 & X3).
   unfold meta_cells. rewrite !rpw_extP by assumption. reflexivity.
 Qed.
 
 Lemma rmrep_ctx_extP m : rmrep_ctx st m -> rmrep_ctx st' m.
-Proof.
+Proof using rc st st' P HP Hconc Hctx. ltac2:(PinC.pin_clear [@rc; @st; @st'; @P; @HP; @Hconc; @Hctx; @rid]).
   intros H. destruct HP as (H1 & H2 & H3 & H4 & H5 & H6 & H7 & _).
   assert (E1 : rctx_head_cells st' = rctx_head_cells st).
   { unfold rctx_head_cells, rsecw. rewrite Hctx. rewrite !rpw_extP by assumption. reflexivity. }
@@ -56,7 +84,7 @@ Proof.
 Qed.
 
 Lemma rarea_rep_extP m a ar : (s_areas st) !! a = Some ar -> rarea_rep st m a ar -> rarea_rep st' m a ar.
-Proof.
+Proof using rc st st' P HP Hconc Hmetas. ltac2:(PinC.pin_clear [@rc; @st; @st'; @P; @HP; @Hconc; @Hmetas; @k]).
   intros Ha (A1 & A2 & A3). destruct HP as (_ & _ & _ & _ & _ & _ & _ & H8 & H9 & _).
   destruct (H9 a ar Ha) as [Pa Pn].
   unfold rarea_rep. rewrite (Hconc a Pa). rewrite (rpw_extP _ Pn). split; [exact A1|]. split; [|exact A3].
@@ -64,40 +92,41 @@ Proof.
 Qed.
 
 Lemma rgroup_rep_extP m b gh : (s_groups st) !! b = Some gh -> rgroup_rep st m b gh -> rgroup_rep st' m b gh.
-Proof.
+Proof using st st' P HP Hconc. ltac2:(PinC.pin_clear [@st; @st'; @P; @HP; @Hconc]).
   intros Hb (w8 & R & Hw8). destruct HP as (_ & _ & _ & _ & _ & _ & _ & _ & _ & H10).
   destruct (H10 b gh Hb) as [Pb Pg]. exists w8. rewrite (Hconc b Pb), (rpw_extP _ Pg). auto.
 Qed.
 End PEXT.
 
 Lemma rbytes_at_agree m m' A bs : bytes_at psegs m A bs -> agree_on m m' A (Z.of_nat (length bs)) -> bytes_at psegs m' A bs.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@AG]).
   intros (H0 & H1 & HB) AG. split; [exact H0|]. split; [exact H1|]. intros i Hi.
   unfold mrd. rewrite (AG (A + Z.of_nat i)) by lia. apply HB. exact Hi.
 Qed.
 
 Lemma rwr_at_agree m m' A n : wr_at psegs m A n -> agree_on m m' A n -> wr_at psegs m' A n.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@AG]).
   intros (H0 & H1 & HW) AG. split; [exact H0|]. split; [exact H1|]. intros i Hi.
   unfold wview. rewrite (AG (A + i)) by lia. apply HW. exact Hi.
 Qed.
 
 Lemma rrw_cells_agree m m' A cs : rw_cells psegs m A cs -> agree_on m m' A (Z.of_nat (cells_size cs)) -> rw_cells psegs m' A cs.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@AG]).
   intros [[Hwf HB] HW] AG. split; [split; [exact Hwf|]|].
   - eapply rbytes_at_agree; [exact HB|]. rewrite cells_bytes_length by assumption. exact AG.
   - eapply rwr_at_agree; eauto.
 Qed.
 
 Lemma ru64arr_agree m m' A ws : u64arr psegs m A ws -> agree_on m m' A (8 * Z.of_nat (length ws)) -> u64arr psegs m' A ws.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@AG]).
   intros [HB HW] AG. split.
   - eapply rbytes_at_agree; [exact HB|]. rewrite u64s_length. replace (Z.of_nat (8 * length ws)) with (8 * Z.of_nat (length ws)) by lia. exact AG.
   - eapply rwr_at_agree; [exact HW|]. exact AG.
 Qed.
 
 Lemma ru8arr_agree m m' A bs : u8arr psegs m A bs -> agree_on m m' A (Z.of_nat (length bs)) -> u8arr psegs m' A bs.
-Proof. intros [HB HW] AG. split; [eapply rbytes_at_agree; eauto| eapply rwr_at_agree; eauto]. Qed.
+Proof using . ltac2:(PinC.pin_clear [@AG]). intros [HB HW] AG. split; [eapply rbytes_at_agree; eauto| eapply
+  rwr_at_agree; eauto]. Qed.
 
 Lemma rmrep_agree : forall st m m',
   rmrep st m ->
@@ -106,7 +135,7 @@ Lemma rmrep_agree : forall st m m',
   (forall b gh, (s_groups st) !! b = Some gh -> agree_on m m' (conc st b) 9) ->
   (forall rid r, (s_regions st) !! rid = Some r -> r_kind r = RKGroup -> agree_on m m' (r_base r) (round_up_pg (r_len r))) ->
   rmrep st m'.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m; @m'; @AG; @k; @rid; @r; @Hr]).
   intros st m m' (WF & CX & GL & AR & GR & SH) AGL AGC AGS1 AGS2 AGA AGG AGR.
   split; [exact WF|]. split; [|split; [|split; [|split]]].
   - destruct CX as (C1 & C2 & C3 & C4 & C5 & C6). unfold rmrep_ctx.
@@ -163,36 +192,41 @@ Hypothesis AG : forall a, 0 <= a < 2^64 -> (a < x \/ x + L <= a) -> m' (wa a) = 
 Hypothesis ZF : k = RKGroup -> forall a, x <= a < x + L -> m' (wa a) = Some (b8 0).
 
 Lemma rnr_regions : s_regions st' = <[rid := r0]> (s_regions st).
-Proof. reflexivity. Qed.
+Proof using st x len k. ltac2:(PinC.pin_clear [@st; @x; @len; @k]). reflexivity. Qed.
 Lemma rnr_lookup_new : (s_regions st') !! rid = Some r0.
-Proof. rewrite rnr_regions. apply lookup_insert_eq. Qed.
+Proof using st x len k. ltac2:(PinC.pin_clear [@st; @x; @len; @k]). rewrite rnr_regions. apply lookup_insert_eq. Qed.
 Lemma rnr_lookup_old q : q <> rid -> (s_regions st') !! q = (s_regions st) !! q.
-Proof. intros. rewrite rnr_regions. rewrite lookup_insert_ne by congruence. reflexivity. Qed.
+Proof using st x len k. ltac2:(PinC.pin_clear [@st; @x; @len; @k]). intros. rewrite rnr_regions. rewrite
+  lookup_insert_ne by congruence. reflexivity. Qed.
 Lemma rnr_lookup_inv q r : (s_regions st') !! q = Some r -> (q = rid /\ r = r0) \/ (q <> rid /\ (s_regions st) !! q = Some r).
-Proof.
+Proof using st x len k. ltac2:(PinC.pin_clear [@st; @x; @len; @k; @rid]).
   intros H. destruct (N.eq_dec q rid) as [->|NE].
   - left. rewrite rnr_lookup_new in H. inversion H. auto.
   - right. rewrite rnr_lookup_old in H by exact NE. auto.
 Qed.
 Lemma rnr_conc q : fst q <> rid -> conc st' q = conc st q.
-Proof. intros. unfold conc, get_region. rewrite rnr_lookup_old by assumption. reflexivity. Qed.
+Proof using st x len k. ltac2:(PinC.pin_clear [@st; @x; @len; @k]). intros. unfold conc, get_region. rewrite
+  rnr_lookup_old by assumption. reflexivity. Qed.
 Lemma rnr_conc_new off : conc st' (rid, off) = x + off.
-Proof. unfold conc, get_region. cbn [fst snd]. rewrite rnr_lookup_new. reflexivity. Qed.
+Proof using st x len k. ltac2:(PinC.pin_clear [@st; @x; @len; @k]). unfold conc, get_region. cbn [fst snd]. rewrite
+  rnr_lookup_new. reflexivity. Qed.
 Lemma rnr_shadow q : get_shadow st' q = get_shadow st q.
-Proof. reflexivity. Qed.
+Proof using st x len k. ltac2:(PinC.pin_clear [@st; @x; @len; @k]). reflexivity. Qed.
 Lemma rnr_lr_lo_new : x <= lr_lo r0.
-Proof. unfold lr_lo, r0. cbn. destruct k; lia. Qed.
+Proof using rc st m' x len k ZF. ltac2:(PinC.pin_clear [@rc; @st; @m'; @x; @len; @k; @ZF; @r0]). unfold lr_lo, r0. cbn.
+  destruct k; lia. Qed.
 
 Lemma rnr_old_disjoint q r : (s_regions st) !! q = Some r ->
   x + L <= lr_lo r \/ r_base r + round_up_pg (r_len r) <= x.
-Proof.
+Proof using rc st x len RF. ltac2:(PinC.pin_clear [@rc; @st; @x; @len; @RF; @Hr; @r]).
   intros Hr. pose proof (In_live_ranges st q r Hr) as HI.
   unfold region_live_range in HI. unfold lr_lo. unfold PGSZ in HI.
   destruct (r_kind r); (pose proof (ranges_free_In _ _ _ _ _ RF HI); lia).
 Qed.
 
 Lemma rnr_regions_wf : rregions_wf st'.
-Proof.
+Proof using rc st m m' x len k MR PT X0 XA LEN XC RF ZF. ltac2:(PinC.pin_clear [@rc; @st; @m; @m'; @x; @len; @k; @MR;
+  @PT; @X0; @XA; @LEN; @XC; @RF; @ZF; @L; @r; @r0; @Hr]).
   pose proof MR as (WF & _). pose proof WF as (RS & WR & DJ & WA & WG).
   assert (RFimg : ranges_free ref_reserved x L = true).
   { apply ranges_free_intro. intros b n HI. apply (ranges_free_In _ _ _ _ _ RF). unfold live_ranges. apply in_or_app. left. rewrite (rstatics_reserved _ RS). exact HI. }
@@ -215,7 +249,8 @@ Proof.
 Qed.
 
 Lemma rmrep_new_region : rmrep st' m'.
-Proof.
+Proof using rc st m m' x len k MR PT FRs X0 XA LEN XC RF AG ZF. ltac2:(PinC.pin_clear [@rc; @st; @m; @m'; @x; @len; @k;
+  @MR; @PT; @FRs; @X0; @XA; @LEN; @XC; @RF; @AG; @ZF; @L; @r; @Hconc; @rid; @st'; @r0]).
   pose proof MR as (WF & CX & GL & AR & GR & SH). pose proof WF as (RS & WR & DJ & WA & WG).
   assert (RI : forall b n, In (b, n) ref_reserved -> x + L <= b \/ b + n <= x).
   { intros b n HI. apply (ranges_free_In _ _ _ _ _ RF). unfold live_ranges. apply in_or_app. left. rewrite (rstatics_reserved _ RS). exact HI. }
@@ -256,10 +291,10 @@ Proof.
 Qed.
 
 Lemma rticks_ok_new_region : ticks_ok st -> ticks_ok st'.
-Proof. intros H. exact H. Qed.
+Proof using st x len k. ltac2:(PinC.pin_clear [@st; @x; @len; @k]). intros H. exact H. Qed.
 
 Lemma rptrs_in_new_region (P : N -> Prop) : ptrs_in P st -> ptrs_in P st'.
-Proof. intros H. exact H. Qed.
+Proof using st x len k. ltac2:(PinC.pin_clear [@st; @x; @len; @k]). intros H. exact H. Qed.
 End NEWREGION.
 
 Section DROPREGION.
@@ -274,22 +309,26 @@ Hypothesis AG : forall a, 0 <= a < 2^64 -> (a < lr_lo r \/ r_base r + round_up_p
   m' (wa a) = m (wa a).
 
 Lemma rdr_regions : s_regions st' = delete rid (s_regions st).
-Proof. reflexivity. Qed.
+Proof using st rid. ltac2:(PinC.pin_clear [@st; @rid]). reflexivity. Qed.
 Lemma rdr_lookup_inv q rq : (s_regions st') !! q = Some rq -> q <> rid /\ (s_regions st) !! q = Some rq.
-Proof.
+Proof using st rid. ltac2:(PinC.pin_clear [@st; @rid]).
   intros H. rewrite rdr_regions in H. destruct (N.eq_dec q rid) as [->|NE].
   - rewrite lookup_delete_eq in H. discriminate.
   - rewrite lookup_delete_ne in H by congruence. auto.
 Qed.
 Lemma rdr_lookup_old q : q <> rid -> (s_regions st') !! q = (s_regions st) !! q.
-Proof. intros. rewrite rdr_regions. rewrite lookup_delete_ne by congruence. reflexivity. Qed.
+Proof using st rid. ltac2:(PinC.pin_clear [@st; @rid]). intros. rewrite rdr_regions. rewrite lookup_delete_ne by
+  congruence. reflexivity. Qed.
 Lemma rdr_conc q : fst q <> rid -> conc st' q = conc st q.
-Proof. intros. unfold conc, get_region. rewrite rdr_lookup_old by assumption. reflexivity. Qed.
+Proof using st rid. ltac2:(PinC.pin_clear [@st; @rid]). intros. unfold conc, get_region. rewrite rdr_lookup_old by
+  assumption. reflexivity. Qed.
 Lemma rdr_shadow q : q <> rid -> get_shadow st' q = get_shadow st q.
-Proof. intros. unfold get_shadow. unfold st', drop_region. cbn [s_shadow set_shadow set_regions]. rewrite lookup_delete_ne by congruence. reflexivity. Qed.
+Proof using st rid. ltac2:(PinC.pin_clear [@st; @rid; @st']). intros. unfold get_shadow. unfold st', drop_region. cbn
+  [s_shadow set_shadow set_regions]. rewrite lookup_delete_ne by congruence. reflexivity. Qed.
 
 Lemma rmrep_drop_region : rmrep st' m'.
-Proof.
+Proof using rc st m m' rid r MR Hr PT AG. ltac2:(PinC.pin_clear [@rc; @st; @m; @m'; @rid; @r; @MR; @Hr; @PT; @AG;
+  @Hconc; @st']).
   pose proof MR as (WF & CX & GL & AR & GR & SH). pose proof WF as (RS & WR & DJ & WA & WG).
   assert (Hconc : forall q, (fun q => q <> rid) (fst q) -> conc st' q = conc st q) by (intros q Hq; apply rdr_conc; exact Hq).
   destruct (WR rid r Hr) as (B0 & _ & RL0 & BC & RFr). atop_facts.
@@ -315,7 +354,8 @@ Proof.
     assert (L3 : length (unmap_seqs st) = 32%nat) by (unfold unmap_seqs; rewrite map_length, seq_length; reflexivity).
     assert (L4 : length (bouncess st) = 32%nat) by (unfold bouncess; rewrite map_length, seq_length; reflexivity).
     pose proof (round_up_pg_ge (r_len r)). pose proof (lr_lo_ge r).
-    assert (DD : ((r_base r + round_up_pg (r_len r) <= 0x10000 \/ 0x1e000 <= r_base r) /\ (r_base r + round_up_pg (r_len r) <= 0x1e000 \/ 0x51000 <= r_base r)) \/ round_up_pg (r_len r) = 0).
+    assert (DD : ((r_base r + round_up_pg (r_len r) <= 0x10000 \/ 0x1e000 <= r_base r) /\ (r_base r + round_up_pg (r_len
+      r) <= 0x1e000 \/ Symbols.Plain.Seg.top <= r_base r)) \/ round_up_pg (r_len r) = 0).
     { destruct (Z.eq_dec (round_up_pg (r_len r)) 0); [right; lia| left; apply rreserved_disjoint2; [exact RFr| lia]]. }
     assert (AGC : agree_on m m' RLIBC 0x418).
     { intros a Ha. unfold RLIBC in Ha. apply AG; [lia| lia| right; left; unfold RLIBC; lia]. }
@@ -328,7 +368,8 @@ Proof.
     + eapply ru8arr_agree; [exact C5|]. rewrite L4. eapply agree_on_sub; [exact AGC| lia| cbn; lia].
     + eapply rrw_cells_agree; [exact C6|]. eapply agree_on_sub; [exact AGC| lia| cbn; lia].
   - destruct GL as (G1 & G2 & G3 & G4 & G5). pose proof (round_up_pg_ge (r_len r)). pose proof (lr_lo_ge r).
-    assert (DD : ((r_base r + round_up_pg (r_len r) <= 0x10000 \/ 0x1e000 <= r_base r) /\ (r_base r + round_up_pg (r_len r) <= 0x1e000 \/ 0x51000 <= r_base r)) \/ round_up_pg (r_len r) = 0).
+    assert (DD : ((r_base r + round_up_pg (r_len r) <= 0x10000 \/ 0x1e000 <= r_base r) /\ (r_base r + round_up_pg (r_len
+      r) <= 0x1e000 \/ Symbols.Plain.Seg.top <= r_base r)) \/ round_up_pg (r_len r) = 0).
     { destruct (Z.eq_dec (round_up_pg (r_len r)) 0); [right; lia| left; apply rreserved_disjoint2; [exact RFr| lia]]. }
     unfold rmrep_globals, RMLOCK, RNEED_LOCKS, RPAGE_SIZE, RLIBC, RGOT_SSP, RSSP_GUARD in *.
     split; [|split; [|split; [|split]]].
@@ -371,7 +412,7 @@ Proof.
 Qed.
 
 Lemma rticks_ok_drop_region : ticks_ok st -> ticks_ok st'.
-Proof.
+Proof using st rid. ltac2:(PinC.pin_clear [@st; @rid; @st']).
   intros [T1 T2]. split.
   - intros q sh u hl ch Hq Hu Hin. unfold st', drop_region in Hq. cbn [s_shadow set_shadow set_regions] in Hq.
     destruct (N.eq_dec q rid) as [->|NE]; [rewrite lookup_delete_eq in Hq; discriminate|].
@@ -387,7 +428,7 @@ Lemma rmrep_put_group_new : forall st m b g ai r (w8 : byte),
   (s_regions st) !! (fst b) = Some r -> r_kind r = RKGroup -> 0 <= snd b -> snd b + 16 <= round_up_pg (r_len r) -> snd b mod 16 = 0 ->
   rw_cells psegs m (conc st b) [C8 (pw st (Some g)); C1 w8] -> Z.land (bv_unsigned w8) 31 = Z.land ai 31 ->
   rmrep (put_group b (Some g) ai st) m.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m; @r; @Hr]).
   intros st m b g ai r w8 (WF & CX & GL & AR & GR & SH) Hb Hr Hk B0 B16 BA R Hw8.
   pose proof WF as (RS & WR & DJ & WA & WG).
   split; [|split; [exact CX|split; [exact GL|split; [exact AR|split; [|exact SH]]]]].
@@ -406,7 +447,7 @@ Qed.
 Lemma rmrep_set_mmap_counter : forall st m v,
   rmrep st m -> 0 <= v < 2^32 ->
   rmrep (upd_ctx (set_mmap_counter v) st) (write_to_mem m (wa (RCTX + 12)) (le4 (wz v))).
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m; @MR]).
   intros st m v MR Hv. pose proof MR as (_ & (X1 & X2 & X3 & X4 & X5 & X6) & _).
   pose proof (length_le4 (wz v)) as L4.
   pose proof (munch_write [(RCTX + 12, RCTX + 16)] m m (RCTX + 12) (le4 (wz v)) (munch_refl _ m)

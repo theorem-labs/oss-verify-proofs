@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: the event-free second allocator instance (suffix cf), the walk-side facts for
-   c-omx-alloc's generic kit:
+   a Theorem Labs lane's generic kit:
    - universe_ok_of_ARcf: ARcf's universe field, by name;
    - img_shadow_vis_cf: the image's shadow is present in the view. Like the donor (img_shadow_vis,
      proofs/libreac/fuzz_grant/lib/A/Prog/GrantRo.v) it is a DEFINITION, a fact of the runtime's
@@ -51,7 +51,7 @@ aview segs (w_H W) mem (shadow_addr a) <> None.
 
 (* ---------------------------------------------------------------------------- *)
 (* 3. realloc.                                                                    *)
-(* Equals c-omx-alloc's YGcallRx.realloc_post_x. *)
+(* Equals a Theorem Labs lane's YGcallRx.realloc_post_x. *)
 Definition realloc_post_cf (s : astate) (p : sptr) (n_old n : Z) (r : sptr * astate) : Prop :=
 st_nev s <= st_nev (snd r) /\ (length (st_secs s) <= length (st_secs (snd r)))%nat /\ frames (snd r) = frames s /\
 (fst r = PNull -> blocks (snd r) = blocks s) /\

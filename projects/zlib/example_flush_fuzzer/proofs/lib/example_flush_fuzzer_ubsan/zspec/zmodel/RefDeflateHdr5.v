@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas status_set_status, strm_set_status and wrap_set_status, which no
+   proof uses, are taken out. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import ZIface DeflateState Trees DeflateLz DeflateBlk Deflate
   TreeModel FillWinModel SendModel BitsModel RefFlushPend1 RefDeflateEnd1 RefDeflateHdrKit RefDeflateTrl1 RefDeflateHdr1 RefDeflateHdr2 RefDeflateHdr3 RefDeflateHdr4.
@@ -125,18 +127,6 @@ Proof.
       [unfold err_return; reflexivity|].
     set (s0 := set_last_flush s flush). clearbody s0. cont_tac flush s0.
 Qed.
-
-Lemma status_set_status : forall s v, ds_status (set_status s v) = v.
-Proof. intros s v. destruct s; reflexivity. Qed.
-
-Lemma strm_set_status : forall s v, ds_strm (set_status s v) = ds_strm s.
-Proof. intros s v. destruct s; reflexivity. Qed.
-
-Lemma wrap_set_status : forall s v, ds_wrap (set_status s v) = ds_wrap s.
-Proof. intros s v. destruct s; reflexivity. Qed.
-
-
-
 
 Section Hdr.
 Variables (ws hs PBL ILEN OCAP : Z).

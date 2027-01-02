@@ -1,23 +1,47 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentence loads Common/PropExec.v in place of a deleted copy
+   of the same code (the sentence is split, its names in the same order); lia's entry points first run ZArithSel's
+   hypothesis selection (Local redefinitions after its Requires); Proof using lines that clear unused section variables
+   on 1 section lemma. *)
+(* Modified by Theorem Labs, 2026-12: its 2 redefinitions of zify_convert_to_euclidean_division_equations_flag made
+   Local; 1 Local redefinition of a tactic from Stdlib's Zify, so its proofs run the same tactic body as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AS/AsanMaxVA.v, SHA-256
+   f5e1be8976c2074a918c4b5cf4ad51463c83d6821ad31f9de0da82b7381fed8e; only the target's name and the library's path;
+   names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: loads and names of other files brought up to date. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import PropExec CatExec CatSim SeqExec AgentLib AsanStartLoops.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import PropExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require
+  AsanTraceLemmasAndSymbolicSteps_CatExec AsanTraceLemmas_Writes BackingAlgebraAnd2More
+  AsanStartLoopsAndMemsetLib_data.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require AsanMemset_code_generalAndC8_2_general2
+  AsanStartLoops_generalAnd_ZL21format_get_value_sizecPKcb_c_general.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AxSymExec3And3More.
+Import AsanTraceLemmasAndSymbolicSteps_CatExec.CatExec AsanTraceLemmas_Writes.CatSim
+  AsanTraceLemmasAndSymbolicSteps_CatExec.SeqExec
+  BackingAlgebraAnd2More.AgentLib
+    AsanStartLoops_generalAnd_ZL21format_get_value_sizecPKcb_c_general.AsanStartLoops_general.AsanStartLoops
+  AsanStartLoopsAndMemsetLib_data.AsanStartLoops.
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(Corelib.Init.Datatypes.false).
 Unset Lia Cache.
 Unset Nia Cache.
-Local Instance asanreflect_fx : PropExec.FPState := PropExec.fx0.
+Local Existing Instance
+AsanStartLoops_generalAnd_ZL21format_get_value_sizecPKcb_c_general.AsanStartLoops_general.AsanStartLoops.asanreflect_fx.
 Import ListNotations.
 Open Scope bv_scope.
 Open Scope Z_scope.
 
-Local Ltac vm_refl :=
-  lazymatch goal with
-  | |- ?G => apply (@bool_decide_eq_true_1 G _); vm_cast_no_check (@eq_refl bool true)
-  end.
+Import AsanMemset_code_generalAndC8_2_general2.AsanMemset_code_general.AsanMemset_code.
 
-
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Definition W0 : bv 32 := 0x00155593.
 Lemma D0 : decode_any W0 = Some (ShiftImm ALU_SRL 11 10 1, 4%Z). Proof. vm_refl. Qed.
 Lemma E0 : is_ecall W0 = false. Proof. reflexivity. Qed.
@@ -180,39 +204,8 @@ Lemma step_subw_at : forall segs regs pc mem rom w rd rs1 rs2 v,
   RiscvSemantics.step segs (mkst regs pc mem rom) = MachineOk (mkst (regupd regs rd v) (v_addi pc 4) mem rom).
 Proof. intros * Hf He Hd Hrd Hv. rewrite (step_subw segs regs pc mem rom w rd rs1 rs2 Hf He Hd). rewrite Hrd, Hv. reflexivity. Qed.
 
-Definition topfull (k : Z) (v : Z) : Prop :=
-  0 <= v /\ (forall i, 47 - k <= i <= 46 -> Z.testbit v i = true) /\ (forall i, 47 <= i -> Z.testbit v i = false).
-
-Lemma topfull_init : forall x, 2 ^ 46 <= x < 2 ^ 47 -> topfull 1 x.
-Proof.
-  intros x Hx. split; [lia|]. split.
-  - intros i Hi. assert (i = 46) by lia. subst i. apply Z.testbit_true; [lia|].
-    Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
-    replace (x / 2 ^ 46) with 1 by nia. reflexivity.
-  - intros i Hi. apply Z.testbit_false; [lia|].
-    assert (Hp : 2 ^ 47 <= 2 ^ i) by (apply Z.pow_le_mono_r; lia).
-    rewrite Z.div_small by lia. reflexivity.
-Qed.
-Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
-
-Lemma topfull_step : forall k j v, 1 <= j <= k -> topfull k v -> topfull (Z.min (k + j) 47) (Z.lor v (Z.shiftr v j)).
-Proof.
-  intros k j v Hj (H0 & H1 & H2). split; [|split].
-  - apply Z.lor_nonneg. split; [exact H0 | apply Z.shiftr_nonneg; exact H0].
-  - intros i Hi. rewrite Z.lor_spec. destruct (Z_le_dec (47 - k) i) as [Hle|Hgt].
-    + rewrite (H1 i) by lia. reflexivity.
-    + rewrite Z.shiftr_spec by lia. rewrite (H1 (i + j)) by lia. apply orb_true_r.
-  - intros i Hi. rewrite Z.lor_spec, Z.shiftr_spec by lia. rewrite (H2 i), (H2 (i + j)) by lia. reflexivity.
-Qed.
-
-Lemma topfull_all : forall v, topfull 47 v -> v = 2 ^ 47 - 1.
-Proof.
-  intros v (H0 & H1 & H2). apply Z.bits_inj'. intros i Hi.
-  change (2 ^ 47 - 1) with (Z.ones 47).
-  destruct (Z_lt_dec i 47) as [Hlt|Hge].
-  - rewrite Z.ones_spec_low by lia. apply H1. lia.
-  - rewrite Z.ones_spec_high by lia. apply H2. lia.
-Qed.
+Import AxSymExec3And3More.AsanMaxVA_general.AsanMaxVA.
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 
 Lemma u_orsrl : forall (a : word) (j : Z), 0 <= j ->
   bv_unsigned (v_or a (v_srli a j)) = Z.lor (bv_unsigned a) (Z.shiftr (bv_unsigned a) j).
@@ -243,8 +236,6 @@ Proof.
   apply topfull_all in T6. apply bv_eq. rewrite T6. reflexivity.
 Qed.
 
-Local Ltac greg := repeat first [ rewrite getr_same by reg_neq_tac | rewrite getr_other by reg_neq_tac ]; rewrite ?getr_zero.
-Local Ltac wlit := greg; first [ reflexivity | apply bv_eq; vm_compute; reflexivity ].
 
 Section Block.
   Variable SEGS : list Segment.
@@ -262,7 +253,7 @@ Section Block.
     exists regs',
       msteps SEGS (mkst regs (Z_to_bv 64 x) M rom) (mkst regs' (Z_to_bv 64 (x + 180)) M rom)
       /\ maxva_post regs regs'.
-  Proof.
+  Proof using SEGS x Hx CODE. ltac2:(PinC.pin_clear [@SEGS; @x; @Hx; @CODE]).
     intros regs M rom Hx10.
     assert (C0 : fetch_word SEGS (Z_to_bv 64 x) = Some W0).
     { replace x with (x + 4 * Z.of_nat 0) at 1 by lia. exact (CODE 0%nat ltac:(lia)). }
@@ -270,43 +261,59 @@ Section Block.
     -
       eapply mst_step; [reflexivity | eapply (step_srli_at SEGS _ _ M rom W0 11 10 (1 : bv 6) (v_srli (getr regs 10%bv) 1) C0 E0 D0 eq_refl); greg; reflexivity |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 1).
-      eapply mst_step; [reflexivity | eapply (step_lui_at SEGS _ _ M rom W1 12 (349525 : bv 20) (Z_to_bv 64 0x55555000) (CODE 1%nat ltac:(lia)) E1 D1 eq_refl); wlit |].
+      eapply mst_step; [reflexivity | eapply (step_lui_at SEGS _ _ M rom W1 12 (349525 : bv 20) (Z_to_bv 64 0x55555000)
+        (CODE 1%nat ltac:(lia)) E1 D1 eq_refl); wlit_general |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 2).
-      eapply mst_step; [reflexivity | eapply (step_lui_at SEGS _ _ M rom W2 13 (209715 : bv 20) (Z_to_bv 64 0x33333000) (CODE 2%nat ltac:(lia)) E2 D2 eq_refl); wlit |].
+      eapply mst_step; [reflexivity | eapply (step_lui_at SEGS _ _ M rom W2 13 (209715 : bv 20) (Z_to_bv 64 0x33333000)
+        (CODE 2%nat ltac:(lia)) E2 D2 eq_refl); wlit_general |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 3).
-      eapply mst_step; [reflexivity | eapply (step_lui_at SEGS _ _ M rom W3 14 (61681 : bv 20) (Z_to_bv 64 0xf0f1000) (CODE 3%nat ltac:(lia)) E3 D3 eq_refl); wlit |].
+      eapply mst_step; [reflexivity | eapply (step_lui_at SEGS _ _ M rom W3 14 (61681 : bv 20) (Z_to_bv 64 0xf0f1000)
+        (CODE 3%nat ltac:(lia)) E3 D3 eq_refl); wlit_general |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 4).
-      eapply mst_step; [reflexivity | eapply (step_lui_at SEGS _ _ M rom W4 15 (4112 : bv 20) (Z_to_bv 64 0x1010000) (CODE 4%nat ltac:(lia)) E4 D4 eq_refl); wlit |].
+      eapply mst_step; [reflexivity | eapply (step_lui_at SEGS _ _ M rom W4 15 (4112 : bv 20) (Z_to_bv 64 0x1010000)
+        (CODE 4%nat ltac:(lia)) E4 D4 eq_refl); wlit_general |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 5).
       eapply mst_step; [reflexivity | eapply (step_or_at SEGS _ _ M rom W5 10 10 11 (v_or (getr regs 10%bv) (v_srli (getr regs 10%bv) 1)) (CODE 5%nat ltac:(lia)) E5 D5 eq_refl); greg; reflexivity |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 6).
-      eapply mst_step; [reflexivity | eapply (step_addiw_at SEGS _ _ M rom W6 11 12 (1365 : bv 12) (Z_to_bv 64 0x55555555) (CODE 6%nat ltac:(lia)) E6 D6 eq_refl); wlit |].
+      eapply mst_step; [reflexivity | eapply (step_addiw_at SEGS _ _ M rom W6 11 12 (1365 : bv 12) (Z_to_bv 64
+        0x55555555) (CODE 6%nat ltac:(lia)) E6 D6 eq_refl); wlit_general |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 7).
-      eapply mst_step; [reflexivity | eapply (step_addiw_at SEGS _ _ M rom W7 12 13 (819 : bv 12) (Z_to_bv 64 0x33333333) (CODE 7%nat ltac:(lia)) E7 D7 eq_refl); wlit |].
+      eapply mst_step; [reflexivity | eapply (step_addiw_at SEGS _ _ M rom W7 12 13 (819 : bv 12) (Z_to_bv 64
+        0x33333333) (CODE 7%nat ltac:(lia)) E7 D7 eq_refl); wlit_general |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 8).
-      eapply mst_step; [reflexivity | eapply (step_addiw_at SEGS _ _ M rom W8 13 14 (3855 : bv 12) (Z_to_bv 64 0xf0f0f0f) (CODE 8%nat ltac:(lia)) E8 D8 eq_refl); wlit |].
+      eapply mst_step; [reflexivity | eapply (step_addiw_at SEGS _ _ M rom W8 13 14 (3855 : bv 12) (Z_to_bv 64
+        0xf0f0f0f) (CODE 8%nat ltac:(lia)) E8 D8 eq_refl); wlit_general |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 9).
-      eapply mst_step; [reflexivity | eapply (step_addiw_at SEGS _ _ M rom W9 14 15 (257 : bv 12) (Z_to_bv 64 0x1010101) (CODE 9%nat ltac:(lia)) E9 D9 eq_refl); wlit |].
+      eapply mst_step; [reflexivity | eapply (step_addiw_at SEGS _ _ M rom W9 14 15 (257 : bv 12) (Z_to_bv 64 0x1010101)
+        (CODE 9%nat ltac:(lia)) E9 D9 eq_refl); wlit_general |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 10).
       eapply mst_step; [reflexivity | eapply (step_srli_at SEGS _ _ M rom W10 15 10 (2 : bv 6) (v_srli (v_or (getr regs 10%bv) (v_srli (getr regs 10%bv) 1)) 2) (CODE 10%nat ltac:(lia)) E10 D10 eq_refl); greg; reflexivity |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 11).
       eapply mst_step; [reflexivity | eapply (step_or_at SEGS _ _ M rom W11 10 10 15 (v_or (v_or (getr regs 10%bv) (v_srli (getr regs 10%bv) 1)) (v_srli (v_or (getr regs 10%bv) (v_srli (getr regs 10%bv) 1)) 2)) (CODE 11%nat ltac:(lia)) E11 D11 eq_refl); greg; reflexivity |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 12).
-      eapply mst_step; [reflexivity | eapply (step_slli_at SEGS _ _ M rom W12 15 11 (32 : bv 6) (Z_to_bv 64 0x5555555500000000) (CODE 12%nat ltac:(lia)) E12 D12 eq_refl); wlit |].
+      eapply mst_step; [reflexivity | eapply (step_slli_at SEGS _ _ M rom W12 15 11 (32 : bv 6) (Z_to_bv 64
+        0x5555555500000000) (CODE 12%nat ltac:(lia)) E12 D12 eq_refl); wlit_general |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 13).
-      eapply mst_step; [reflexivity | eapply (step_add_at SEGS _ _ M rom W13 11 11 15 (Z_to_bv 64 0x5555555555555555) (CODE 13%nat ltac:(lia)) E13 D13 eq_refl); wlit |].
+      eapply mst_step; [reflexivity | eapply (step_add_at SEGS _ _ M rom W13 11 11 15 (Z_to_bv 64 0x5555555555555555)
+        (CODE 13%nat ltac:(lia)) E13 D13 eq_refl); wlit_general |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 14).
-      eapply mst_step; [reflexivity | eapply (step_slli_at SEGS _ _ M rom W14 15 12 (32 : bv 6) (Z_to_bv 64 0x3333333300000000) (CODE 14%nat ltac:(lia)) E14 D14 eq_refl); wlit |].
+      eapply mst_step; [reflexivity | eapply (step_slli_at SEGS _ _ M rom W14 15 12 (32 : bv 6) (Z_to_bv 64
+        0x3333333300000000) (CODE 14%nat ltac:(lia)) E14 D14 eq_refl); wlit_general |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 15).
-      eapply mst_step; [reflexivity | eapply (step_add_at SEGS _ _ M rom W15 12 12 15 (Z_to_bv 64 0x3333333333333333) (CODE 15%nat ltac:(lia)) E15 D15 eq_refl); wlit |].
+      eapply mst_step; [reflexivity | eapply (step_add_at SEGS _ _ M rom W15 12 12 15 (Z_to_bv 64 0x3333333333333333)
+        (CODE 15%nat ltac:(lia)) E15 D15 eq_refl); wlit_general |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 16).
-      eapply mst_step; [reflexivity | eapply (step_slli_at SEGS _ _ M rom W16 15 13 (32 : bv 6) (Z_to_bv 64 0xf0f0f0f00000000) (CODE 16%nat ltac:(lia)) E16 D16 eq_refl); wlit |].
+      eapply mst_step; [reflexivity | eapply (step_slli_at SEGS _ _ M rom W16 15 13 (32 : bv 6) (Z_to_bv 64
+        0xf0f0f0f00000000) (CODE 16%nat ltac:(lia)) E16 D16 eq_refl); wlit_general |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 17).
-      eapply mst_step; [reflexivity | eapply (step_add_at SEGS _ _ M rom W17 13 13 15 (Z_to_bv 64 0xf0f0f0f0f0f0f0f) (CODE 17%nat ltac:(lia)) E17 D17 eq_refl); wlit |].
+      eapply mst_step; [reflexivity | eapply (step_add_at SEGS _ _ M rom W17 13 13 15 (Z_to_bv 64 0xf0f0f0f0f0f0f0f)
+        (CODE 17%nat ltac:(lia)) E17 D17 eq_refl); wlit_general |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 18).
-      eapply mst_step; [reflexivity | eapply (step_slli_at SEGS _ _ M rom W18 15 14 (32 : bv 6) (Z_to_bv 64 0x101010100000000) (CODE 18%nat ltac:(lia)) E18 D18 eq_refl); wlit |].
+      eapply mst_step; [reflexivity | eapply (step_slli_at SEGS _ _ M rom W18 15 14 (32 : bv 6) (Z_to_bv 64
+        0x101010100000000) (CODE 18%nat ltac:(lia)) E18 D18 eq_refl); wlit_general |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 19).
-      eapply mst_step; [reflexivity | eapply (step_add_at SEGS _ _ M rom W19 14 14 15 (Z_to_bv 64 0x101010101010101) (CODE 19%nat ltac:(lia)) E19 D19 eq_refl); wlit |].
+      eapply mst_step; [reflexivity | eapply (step_add_at SEGS _ _ M rom W19 14 14 15 (Z_to_bv 64 0x101010101010101)
+        (CODE 19%nat ltac:(lia)) E19 D19 eq_refl); wlit_general |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 20).
       eapply mst_step; [reflexivity | eapply (step_srli_at SEGS _ _ M rom W20 15 10 (4 : bv 6) (v_srli (v_or (v_or (getr regs 10%bv) (v_srli (getr regs 10%bv) 1)) (v_srli (v_or (getr regs 10%bv) (v_srli (getr regs 10%bv) 1)) 2)) 4) (CODE 20%nat ltac:(lia)) E20 D20 eq_refl); greg; reflexivity |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 21).
@@ -324,39 +331,56 @@ Section Block.
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 27).
       eapply mst_step; [reflexivity | eapply (step_or_at SEGS _ _ M rom W27 10 10 15 (Z_to_bv 64 0x7fffffffffff) (CODE 27%nat ltac:(lia)) E27 D27 eq_refl); greg; exact (smear47 _ Hx10) |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 28).
-      eapply mst_step; [reflexivity | eapply (step_xori_at SEGS _ _ M rom W28 10 10 (4095 : bv 12) (Z_to_bv 64 0xffff800000000000) (CODE 28%nat ltac:(lia)) E28 D28 eq_refl); wlit |].
+      eapply mst_step; [reflexivity | eapply (step_xori_at SEGS _ _ M rom W28 10 10 (4095 : bv 12) (Z_to_bv 64
+        0xffff800000000000) (CODE 28%nat ltac:(lia)) E28 D28 eq_refl); wlit_general |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 29).
-      eapply mst_step; [reflexivity | eapply (step_srli_at SEGS _ _ M rom W29 15 10 (1 : bv 6) (Z_to_bv 64 0x7fffc00000000000) (CODE 29%nat ltac:(lia)) E29 D29 eq_refl); wlit |].
+      eapply mst_step; [reflexivity | eapply (step_srli_at SEGS _ _ M rom W29 15 10 (1 : bv 6) (Z_to_bv 64
+        0x7fffc00000000000) (CODE 29%nat ltac:(lia)) E29 D29 eq_refl); wlit_general |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 30).
-      eapply mst_step; [reflexivity | eapply (step_and_at SEGS _ _ M rom W30 11 15 11 (Z_to_bv 64 0x5555400000000000) (CODE 30%nat ltac:(lia)) E30 D30 eq_refl); wlit |].
+      eapply mst_step; [reflexivity | eapply (step_and_at SEGS _ _ M rom W30 11 15 11 (Z_to_bv 64 0x5555400000000000)
+        (CODE 30%nat ltac:(lia)) E30 D30 eq_refl); wlit_general |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 31).
-      eapply mst_step; [reflexivity | eapply (step_sub_at SEGS _ _ M rom W31 10 10 11 (Z_to_bv 64 0xaaaa400000000000) (CODE 31%nat ltac:(lia)) E31 D31 eq_refl); wlit |].
+      eapply mst_step; [reflexivity | eapply (step_sub_at SEGS _ _ M rom W31 10 10 11 (Z_to_bv 64 0xaaaa400000000000)
+        (CODE 31%nat ltac:(lia)) E31 D31 eq_refl); wlit_general |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 32).
-      eapply mst_step; [reflexivity | eapply (step_and_at SEGS _ _ M rom W32 11 10 12 (Z_to_bv 64 0x2222000000000000) (CODE 32%nat ltac:(lia)) E32 D32 eq_refl); wlit |].
+      eapply mst_step; [reflexivity | eapply (step_and_at SEGS _ _ M rom W32 11 10 12 (Z_to_bv 64 0x2222000000000000)
+        (CODE 32%nat ltac:(lia)) E32 D32 eq_refl); wlit_general |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 33).
-      eapply mst_step; [reflexivity | eapply (step_srli_at SEGS _ _ M rom W33 10 10 (2 : bv 6) (Z_to_bv 64 0x2aaa900000000000) (CODE 33%nat ltac:(lia)) E33 D33 eq_refl); wlit |].
+      eapply mst_step; [reflexivity | eapply (step_srli_at SEGS _ _ M rom W33 10 10 (2 : bv 6) (Z_to_bv 64
+        0x2aaa900000000000) (CODE 33%nat ltac:(lia)) E33 D33 eq_refl); wlit_general |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 34).
-      eapply mst_step; [reflexivity | eapply (step_and_at SEGS _ _ M rom W34 10 10 12 (Z_to_bv 64 0x2222100000000000) (CODE 34%nat ltac:(lia)) E34 D34 eq_refl); wlit |].
+      eapply mst_step; [reflexivity | eapply (step_and_at SEGS _ _ M rom W34 10 10 12 (Z_to_bv 64 0x2222100000000000)
+        (CODE 34%nat ltac:(lia)) E34 D34 eq_refl); wlit_general |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 35).
-      eapply mst_step; [reflexivity | eapply (step_add_at SEGS _ _ M rom W35 10 11 10 (Z_to_bv 64 0x4444100000000000) (CODE 35%nat ltac:(lia)) E35 D35 eq_refl); wlit |].
+      eapply mst_step; [reflexivity | eapply (step_add_at SEGS _ _ M rom W35 10 11 10 (Z_to_bv 64 0x4444100000000000)
+        (CODE 35%nat ltac:(lia)) E35 D35 eq_refl); wlit_general |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 36).
-      eapply mst_step; [reflexivity | eapply (step_srli_at SEGS _ _ M rom W36 11 10 (4 : bv 6) (Z_to_bv 64 0x444410000000000) (CODE 36%nat ltac:(lia)) E36 D36 eq_refl); wlit |].
+      eapply mst_step; [reflexivity | eapply (step_srli_at SEGS _ _ M rom W36 11 10 (4 : bv 6) (Z_to_bv 64
+        0x444410000000000) (CODE 36%nat ltac:(lia)) E36 D36 eq_refl); wlit_general |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 37).
-      eapply mst_step; [reflexivity | eapply (step_add_at SEGS _ _ M rom W37 10 10 11 (Z_to_bv 64 0x4888510000000000) (CODE 37%nat ltac:(lia)) E37 D37 eq_refl); wlit |].
+      eapply mst_step; [reflexivity | eapply (step_add_at SEGS _ _ M rom W37 10 10 11 (Z_to_bv 64 0x4888510000000000)
+        (CODE 37%nat ltac:(lia)) E37 D37 eq_refl); wlit_general |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 38).
-      eapply mst_step; [reflexivity | eapply (step_and_at SEGS _ _ M rom W38 10 10 13 (Z_to_bv 64 0x808010000000000) (CODE 38%nat ltac:(lia)) E38 D38 eq_refl); wlit |].
+      eapply mst_step; [reflexivity | eapply (step_and_at SEGS _ _ M rom W38 10 10 13 (Z_to_bv 64 0x808010000000000)
+        (CODE 38%nat ltac:(lia)) E38 D38 eq_refl); wlit_general |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 39).
-      eapply mst_step; [reflexivity | eapply (step_mul_at SEGS _ _ M rom W39 10 10 14 (Z_to_bv 64 0x1109010000000000) (CODE 39%nat ltac:(lia)) E39 D39 eq_refl); wlit |].
+      eapply mst_step; [reflexivity | eapply (step_mul_at SEGS _ _ M rom W39 10 10 14 (Z_to_bv 64 0x1109010000000000)
+        (CODE 39%nat ltac:(lia)) E39 D39 eq_refl); wlit_general |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 40).
-      eapply mst_step; [reflexivity | eapply (step_srli_at SEGS _ _ M rom W40 10 10 (56 : bv 6) (Z_to_bv 64 0x11) (CODE 40%nat ltac:(lia)) E40 D40 eq_refl); wlit |].
+      eapply mst_step; [reflexivity | eapply (step_srli_at SEGS _ _ M rom W40 10 10 (56 : bv 6) (Z_to_bv 64 0x11) (CODE
+        40%nat ltac:(lia)) E40 D40 eq_refl); wlit_general |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 41).
-      eapply mst_step; [reflexivity | eapply (step_subw_at SEGS _ _ M rom W41 10 0 10 (Z_to_bv 64 0xffffffffffffffef) (CODE 41%nat ltac:(lia)) E41 D41 eq_refl); wlit |].
+      eapply mst_step; [reflexivity | eapply (step_subw_at SEGS _ _ M rom W41 10 0 10 (Z_to_bv 64 0xffffffffffffffef)
+        (CODE 41%nat ltac:(lia)) E41 D41 eq_refl); wlit_general |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 42).
-      eapply mst_step; [reflexivity | eapply (step_addi_at SEGS _ _ M rom W42 11 0 (4095 : bv 12) (Z_to_bv 64 0xffffffffffffffff) (CODE 42%nat ltac:(lia)) E42 D42 eq_refl); wlit |].
+      eapply mst_step; [reflexivity | eapply (step_addi_at SEGS _ _ M rom W42 11 0 (4095 : bv 12) (Z_to_bv 64
+        0xffffffffffffffff) (CODE 42%nat ltac:(lia)) E42 D42 eq_refl); wlit_general |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 43).
-      eapply mst_step; [reflexivity | eapply (step_sll_at SEGS _ _ M rom W43 10 11 10 (Z_to_bv 64 0xffff800000000000) (CODE 43%nat ltac:(lia)) E43 D43 eq_refl); wlit |].
+      eapply mst_step; [reflexivity | eapply (step_sll_at SEGS _ _ M rom W43 10 11 10 (Z_to_bv 64 0xffff800000000000)
+        (CODE 43%nat ltac:(lia)) E43 D43 eq_refl); wlit_general |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 44).
-      eapply mst_step; [reflexivity | eapply (step_xori_at SEGS _ _ M rom W44 10 10 (4095 : bv 12) (Z_to_bv 64 0x7fffffffffff) (CODE 44%nat ltac:(lia)) E44 D44 eq_refl); wlit |].
+      eapply mst_step; [reflexivity | eapply (step_xori_at SEGS _ _ M rom W44 10 10 (4095 : bv 12) (Z_to_bv 64
+        0x7fffffffffff) (CODE 44%nat ltac:(lia)) E44 D44 eq_refl); wlit_general |].
       rewrite v_addi_lit by lia. pc_is (x + 4 * Z.of_nat 45).
       pc_is (x + 180). apply mst_refl.
     - unfold maxva_post. repeat split; try (greg; reflexivity).

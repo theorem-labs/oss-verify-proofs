@@ -1,21 +1,19 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK1a.v at , lines 6-7, 9-10, 14-14, 30-30, 32-32, 34-34, 36-43, 45-45, 57-57, 59-61, 63-63, 65-67, 69-69, 71-73, 75-75, 77-81, 83-83, 85-91, 93-93, 95-100, 119-119, 121-135, 137-137, 141-141, 143-185, 187-187, 189-283, 285-285, 287-322, 324-324, 326-331, 333-333, 335-340, 342-342, 344-351, 353-382, 386-386, 388-402, 404-404, 406-420, 422-422, 424-435, 437-437, 461-489, 491-504, 506-506, 508-542, 544-544, 546-549, 551-551, 553-556, 558-558, 560-565, 567-567, 569-575, 577-577, 640-645, 715-919, comments removed. *)
+(* Modified by Theorem Labs, 2026-11: made from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK1a.v (theorem-labs/oss-verify-proofs@c5665593c2d8 holds it); adapted. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas v_add_comm and launch_sp_le_top, which no proof uses, are taken out,
+   and so are 29 sections in which nothing else is left; files that nothing here uses are no longer loaded; comments
+   are brought up to date. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan Require Import ExitSim PropExec CatExec CatSim SeqExec StreamExec MmapSim WallSim StreamSim DrainSim.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan Require Import ExitSim PropExec CatExec CatSim SeqExec MmapSim WallSim StreamSim DrainSim.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 Import ListNotations.
 Open Scope bv_scope.
 
-Section WithFP1.
-Context {fx : FPState}.
-
-
-End WithFP1.
 Ltac chain_step :=
   first [ eapply mst_step
         | eapply tw_step
@@ -29,17 +27,8 @@ Ltac chain_step :=
         | eapply DrainSim.trd_step
         | eapply te_step ].
 
-Section WithFP2.
-Context {fx : FPState}.
-
-End WithFP2.
 Ltac step_intro := chain_step.
 
-Section WithFP3.
-Context {fx : FPState}.
-
-
-End WithFP3.
 Ltac expand_ctx_defs p :=
   match goal with
   | H := _ |- _ =>
@@ -49,10 +38,6 @@ Ltac expand_ctx_defs p :=
   | _ => p
   end.
 
-Section WithFP4.
-Context {fx : FPState}.
-
-End WithFP4.
 Ltac check_closed_term p :=
   let p' := expand_ctx_defs p in
   tryif has_evar p' then
@@ -61,44 +46,24 @@ Ltac check_closed_term p :=
   then fail 0 "check_closed_term:" p "mentions a context variable"
   else idtac.
 
-Section WithFP5.
-Context {fx : FPState}.
-
-End WithFP5.
 Ltac vm_eval t :=
   let _ := match goal with _ => check_closed_term t end in
   eval vm_compute in t.
 
-Section WithFP6.
-Context {fx : FPState}.
-
-End WithFP6.
 Ltac word_lit p :=
   let u := vm_eval (bv_unsigned p) in
   constr:(@BV 64 u ltac:(vm_compute; exact I)).
 
-Section WithFP7.
-Context {fx : FPState}.
-
-End WithFP7.
 Ltac wlit_replace p :=
   let l := word_lit p in
   replace p with l by (apply bv_eq; vm_compute; reflexivity).
 
-Section WithFP8.
-Context {fx : FPState}.
-
-End WithFP8.
 Ltac wlit p :=
   try (lazymatch p with
        | @BV _ _ _ => idtac
        | _ => wlit_replace p
        end).
 
-Section WithFP9.
-Context {fx : FPState}.
-
-End WithFP9.
 Ltac wlits :=
   repeat match goal with
   | |- context [v_addi ?a ?b] => wlit_replace (v_addi a b)
@@ -107,10 +72,6 @@ Ltac wlits :=
   | |- context [v_auipc ?a ?b] => wlit_replace (v_auipc a b)
   end.
 
-Section WithFP10.
-Context {fx : FPState}.
-
-End WithFP10.
 Ltac norm_pc_state st :=
   tryif has_evar st then idtac
   else lazymatch st with
@@ -134,11 +95,6 @@ Ltac norm_pc :=
   | |- DrainSim.to_rd _ _ _ _ _ _ _ ?st => norm_pc_state st
   end.
 
-Section WithFP12.
-Context {fx : FPState}.
-
-
-End WithFP12.
 Ltac reduce_bv_eqb_ifs :=
   repeat match goal with
   | |- context [if bv_eqb ?a ?b then ?x else ?y] =>
@@ -155,19 +111,11 @@ Ltac reduce_bv_eqb_ifs :=
       end
   end.
 
-Section WithFP13.
-Context {fx : FPState}.
-
-End WithFP13.
 Ltac step_simpl :=
   reduce_bv_eqb_ifs;
   match goal with |- context [skipn O _] => rewrite ?skipn_O | _ => idtac end;
   norm_pc.
 
-Section WithFP14.
-Context {fx : FPState}.
-
-End WithFP14.
 Ltac stepi_search F D :=
   first
     [ exact (step_addi _ _ _ _ _ _ _ _ _ F eq_refl D)
@@ -212,10 +160,6 @@ Ltac stepi_search F D :=
     | exact (step_remw _ _ _ _ _ _ _ _ _ F eq_refl D)
     | exact (step_remuw _ _ _ _ _ _ _ _ _ F eq_refl D) ].
 
-Section WithFP15.
-Context {fx : FPState}.
-
-End WithFP15.
 Ltac stepi F D :=
   chain_step;
   [ reflexivity
@@ -312,10 +256,6 @@ Ltac stepi F D :=
     end
   | step_simpl ].
 
-Section WithFP16.
-Context {fx : FPState}.
-
-End WithFP16.
 Ltac stepiv F D vv tac :=
   chain_step;
   [ reflexivity
@@ -353,10 +293,6 @@ Ltac stepiv F D vv tac :=
     [ exact F | reflexivity | exact D | reflexivity | tac ]
   | step_simpl ].
 
-Section WithFP17.
-Context {fx : FPState}.
-
-End WithFP17.
 Ltac stepiwv F D vv tac :=
   chain_step;
   [ reflexivity
@@ -364,10 +300,6 @@ Ltac stepiwv F D vv tac :=
     [ exact F | reflexivity | exact D | reflexivity | tac ]
   | step_simpl ].
 
-Section WithFP18.
-Context {fx : FPState}.
-
-End WithFP18.
 Ltac stepj F D :=
   chain_step;
   [ reflexivity
@@ -375,10 +307,6 @@ Ltac stepj F D :=
           | exact (step_jal_link _ _ _ _ _ _ _ _ F eq_refl D) ]
   | step_simpl ].
 
-Section WithFP19.
-Context {fx : FPState}.
-
-End WithFP19.
 Ltac stepjr F D tv tac :=
   chain_step;
   [ reflexivity
@@ -434,10 +362,6 @@ Ltac u_norm :=
   repeat (match goal with |- context [bv_unsigned (Z_to_bv 64 _)] => idtac end;
           rewrite u_Z2bv by lia).
 
-Section WithFP21.
-Context {fx : FPState}.
-
-End WithFP21.
 Ltac imm_norm :=
   repeat match goal with
   | |- context [bv_signed ?b] =>
@@ -454,10 +378,6 @@ Ltac imm_norm :=
       end
   end.
 
-Section WithFP22.
-Context {fx : FPState}.
-
-End WithFP22.
 Ltac sp_norm :=
   imm_norm;
   repeat (match goal with
@@ -474,10 +394,6 @@ Ltac sp_norm :=
       end
   end; u_norm; cbn [Z.to_N]).
 
-Section WithFP23.
-Context {fx : FPState}.
-
-End WithFP23.
 Ltac stepi_at F D val :=
   chain_step;
   [ reflexivity
@@ -491,11 +407,6 @@ Ltac stepi_at F D val :=
               vm_compute; reflexivity ] ]
   | step_simpl ].
 
-Section WithFP24.
-Context {fx : FPState}.
-
-
-End WithFP24.
 Ltac bveq :=
   apply bv_eq;
   lazymatch goal with
@@ -518,13 +429,6 @@ Ltac bveq :=
                    "(getr_resolve, regupd_resolve) and try again." ]
   end.
 
-Section WithFP25.
-Context {fx : FPState}.
-
-
-
-
-End WithFP25.
 Ltac stepw_addr :=
   getr_resolve; regupd_resolve; sp_norm;
   first [ reflexivity | f_equal; lia | bveq ].
@@ -541,10 +445,6 @@ Ltac stepw_addr_hyps :=
   sp_norm;
   first [ reflexivity | f_equal; lia | bveq ].
 
-Section WithFP27.
-Context {fx : FPState}.
-
-End WithFP27.
 Ltac stepw F D aa vv oktac :=
   chain_step;
   [ reflexivity
@@ -583,28 +483,16 @@ Ltac stepld F D aexp vexp readtac :=
     | exact (bytes_le_to_Z_8 _) ]
   | step_simpl ].
 
-Section WithFP28.
-Context {fx : FPState}.
-
-End WithFP28.
 Ltac vm_refl_bv :=
   lazymatch goal with
   | |- ?G => apply (@bool_decide_eq_true_1 G _); vm_cast_no_check (@eq_refl bool true)
   end.
 
-Section WithFP29.
-Context {fx : FPState}.
-
-End WithFP29.
 Ltac wlit_closed p :=
   check_closed_term p;
   let u := vm_eval (bv_unsigned p) in
   replace p with (Z_to_bv 64 u) by bveq.
 
-Section WithFP30.
-Context {fx : FPState}.
-
-End WithFP30.
 Ltac wlits_closed :=
   repeat match goal with
   | |- context [v_addi ?a ?b] => wlit_closed (v_addi a b)
@@ -612,10 +500,6 @@ Ltac wlits_closed :=
   | |- context [v_sub ?a ?b] => wlit_closed (v_sub a b)
   end.
 
-Section WithFP32.
-Context {fx : FPState}.
-
-End WithFP32.
 Ltac rdn_ext_lit :=
   erewrite rdn_ext;
     [
@@ -627,35 +511,8 @@ Ltac rdn_ext_lit :=
 Section WithFP33.
 Context {fx : FPState}.
 
-
-
-
-
-
-
-
-
-
-
-
-Lemma v_add_comm : forall x y : word, v_add x y = y + x.
-Proof.
-  intros x y. apply bv_eq.
-  change (v_add x y) with (x + y).
-  rewrite !bv_add_unsigned. f_equal. lia.
-Qed.
-
-
-
-
-
-
-
-
-
-
 (** C, the distance [create_elf_tables] (fs/binfmt_elf.c, Linux
-    v6.18.46, commit ) puts between the entry stack pointer
+    v6.18.46) puts between the entry stack pointer
     and the top of AT_RANDOM, is the pointer vector plus at most 512
     fixed bytes: 29 auxv pairs at most (464), the three NULL/argc slots
     (24), [STACK_ALLOC]'s 16 and [STACK_ROUND]'s odd-item 8. *)
@@ -668,26 +525,6 @@ Proof.
   pose proof (Nat.mod_upper_bound
                 (length argv + length envp + 3) 2 ltac:(lia)).
   destruct rseq; lia.
-Qed.
-
-(** The entry stack pointer is below the stack VMA's end:
-    [create_elf_tables] only ever subtracts from [bprm->p], which
-    already sits [8 + L] below the end. *)
-Lemma launch_sp_le_top : forall inp (top sp : word),
-  valid_launch_sp top inp sp ->
-  (bv_unsigned sp <= bv_unsigned top)%Z.
-Proof.
-  intros inp top sp [_ [_ Hhi]].
-  unfold launch_sp_hi, align_down16 in Hhi.
-  pose proof (Nat2Z.is_nonneg
-    (launch_string_bytes (in_argv inp) (in_envp inp) (in_execfn inp))).
-  pose proof (Nat2Z.is_nonneg
-    (block_head_size (kb_rseq (in_kernel inp)) (in_argv inp) (in_envp inp))).
-  pose proof (Z.mod_pos_bound
-    (bv_unsigned top - 8
-     - Z.of_nat (launch_string_bytes (in_argv inp) (in_envp inp)
-                                     (in_execfn inp))) 16 ltac:(lia)).
-  lia.
 Qed.
 
 (** How far below the stack VMA's end the entry stack pointer can sit.
@@ -715,57 +552,4 @@ Proof.
   lia.
 Qed.
 
-Section DispatchSmoke.
-  Variable segs : list Segment.
-  Variable regs : bvmap 5 word.
-  Variable mem rom : word -> option byte.
-
-  Ltac smoke enc sh :=
-    let F := fresh "F" in
-    intro F;
-    let D := fresh "D" in
-    assert (D : decode_any enc = Some (sh, 4%Z)) by vm_refl_bv;
-    eexists; stepi F D; apply mst_refl.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-End DispatchSmoke.
 End WithFP33.

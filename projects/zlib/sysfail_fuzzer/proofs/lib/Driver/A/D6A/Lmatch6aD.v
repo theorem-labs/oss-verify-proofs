@@ -1,0 +1,383 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
+(* Modified by Theorem Labs, 2026-11: relocate Lmatch6aD to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6U/Lmatch6u_run.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require Import PropExec CatExec CatSim SeqExec StoreOk Hoare StepTac.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1 Require Import SymEx2Expr SymEx2 SymEx2Tac MemRel SymAux.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Import ZIface DeflateState DeflateLz LmatchModel.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA Require Import ExecF.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ShadowA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import LayoutA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import Segs6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import DS6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import RtCellsA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import LmatchApi6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import Lmatch6aA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import Lmatch6aB. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import Lmatch6aC.
+Import ListNotations.
+Local Open Scope Z_scope.
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Unset Lia Cache. Unset Nia Cache.
+
+Lemma reg_in_app_false : forall r l1 l2, reg_in r l1 = false -> reg_in r l2 = false -> reg_in r (l1 ++ l2) = false.
+Proof.
+  intros r l1 l2 H1 H2. induction l1 as [|x t IH]; cbn [reg_in app] in *; [exact H2|].
+  apply orb_false_elim in H1 as [H1a H1b]. rewrite H1a, (IH H1b). reflexivity.
+Qed.
+
+Lemma reg_in_true_In : forall r l, reg_in r l = true -> In r l.
+Proof.
+  intros r l. induction l as [|x t IH]; cbn [reg_in In]; intros H; [discriminate|].
+  apply orb_prop in H as [H|H]; [left | right; exact (IH H)].
+  unfold bv_eqb in H. apply Z.eqb_eq in H. symmetry. apply bv_eq. exact H.
+Qed.
+
+Lemma lm_visited_hdA : forall s cur, exists l, lm_visited s cur = cur :: l.
+Proof.
+  intros s cur. unfold lm_visited. cbv zeta.
+  match goal with |- exists l, lm_curs ?n _ _ _ _ _ _ _ _ = _ => destruct n; eexists; reflexivity end.
+Qed.
+
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.FPState}.
+
+Section Walk.
+Variables (RNG : footprint) (mem : word -> option byte) (S sp : Z) (p : ds_ptrs) (ds : deflate_state) (ra : word).
+Hypothesis HA : LMA RNG mem S sp p ds ra.
+Local Abbreviation W := (p_window p).
+Local Abbreviation PV := (p_prev p).
+Local Abbreviation w := (ds_window ds).
+Local Abbreviation pv := (ds_prev ds).
+Local Abbreviation WL := (arr_len (ds_window ds)).
+Local Abbreviation PL := (arr_len (ds_prev ds)).
+Local Abbreviation strstart := (ds_strstart ds).
+Local Abbreviation strend := (ds_strstart ds + 258).
+Local Abbreviation LINV := (LINVa mem S sp p ds).
+Local Abbreviation clampA := (Lmatch6aC.clampA ds).
+
+Let Hwb := lma_wb _ _ _ _ _ _ _ HA.
+Let Hpb := lma_pb _ _ _ _ _ _ _ HA.
+Let Hstr := lma_str _ _ _ _ _ _ _ HA.
+Let Hwm := lma_wm _ _ _ _ _ _ _ HA.
+
+Local Ltac via1 Ha H :=
+  lazymatch type of H with getr _ ?r = _ => rewrite (Ha r eq_refl); exact H end.
+Local Ltac via2 Hb Ha H :=
+  lazymatch type of H with getr _ ?r = _ => rewrite (Hb r eq_refl), (Ha r eq_refl); exact H end.
+
+Definition trip_clobA : list reg := [1; 8; 9; 10; 11; 15; 16; 18; 19; 20; 25; 26; 27; 29; 30]%bv.
+
+Lemma nicev_range : 0 <= nicev ds <= 258.
+Proof.
+  pose proof (lma_look _ _ _ _ _ _ _ HA). pose proof (lma_nice _ _ _ _ _ _ _ HA).
+  unfold nicev. destruct (Z.ltb_spec (ds_lookahead ds) (ds_nice_match ds)); lia.
+Qed.
+
+Lemma tripA : forall regs m ms sv cur best chain se se1 limit,
+  LINV m ms sv ->
+  getr regs 5 = zw W -> getr regs 11 = zw cur -> getr regs 30 = zw best -> getr regs 8 = zw se ->
+  getr regs 29 = zw se1 -> getr regs 12 = zw (W + strstart) -> getr regs 14 = zw (W + strstart + 1) ->
+  getr regs 17 = zw 2147450880 -> getr regs 21 = zw ((W + strstart) / 2 ^ 3 + 2147450880) ->
+  getr regs 23 = zw ((W + strstart + 1) / 2 ^ 3 + 2147450880) -> getr regs 2 = zw (sp - 144) ->
+  getr regs 24 = zw 250 -> getr regs 13 = zw (S + 176) -> getr regs 28 = zw (ds_w_mask ds) ->
+  getr regs 7 = zw PV -> getr regs 31 = zw limit -> getr regs 18 = zw (szwrap 32 chain) ->
+  getr regs 6 = zw (ds_lookahead ds) ->
+  1 <= cur < strstart -> 0 <= best <= 258 -> 0 <= chain < 2 ^ 32 -> 0 <= se < 256 -> 0 <= se1 < 256 ->
+  0 <= limit < 2 ^ 31 ->
+  let '(s', best', se1', se', cur', chain', cont) :=
+    longest_match_body (set_match_start ds ms) cur chain best (nicev ds) limit se1 se in
+  exists R m' ms',
+    mstepsF s6a_segs RNG (mkst regs ((waddr! (AddrAS.f_longest_match + 0x1dc)) : word) m s6a_rom)
+          (mkst R (if cont then ((waddr! (AddrAS.f_longest_match + 0x1dc)) : word)
+                   else ((waddr! (AddrAS.f_longest_match + 0x61c)) : word)) m' s6a_rom)
+    /\ LINV m' ms' sv /\ s' = set_match_start ds ms'
+    /\ getr R 11 = zw cur' /\ getr R 30 = zw (if cont then best' else clampA best')
+    /\ getr R 18 = zw (szwrap 32 chain')
+    /\ (cont = true -> getr R 8 = zw se' /\ getr R 29 = zw se1')
+    /\ 0 <= best' <= 258 /\ 0 <= se' < 256 /\ 0 <= se1' < 256 /\ 0 <= cur' < 2 ^ 31
+    /\ (cont = true -> 1 <= chain' < 2 ^ 32 /\ chain' = wrap32 (chain - 1) /\ 1 <= cur')
+    /\ (forall r : reg, reg_in r trip_clobA = false -> getr R r = getr regs r).
+Proof.
+  intros regs m ms sv cur best chain se se1 limit HI H5 H11 H30 H8 H29 H12 H14 H17 H21 H23 H2 H24 H13 H28 H7
+         H31 H18 H6 Hcur Hbest Hch Hse Hse1 Hlim.
+  pose proof nicev_range as Hnice0.
+  pose proof (body_stepA RNG mem S sp p ds ra HA regs m ms sv cur best se se1 HI H5 H11 H30 H8 H29 H12 H14 H17
+                H21 H23 H2 Hcur Hbest Hse Hse1) as HB.
+  cbn zeta in HB. destruct HB as (R1 & Hms1 & HC & Hfr1).
+  unfold longest_match_body, MAX_MATCH. cbv zeta. rewrite ?sms_window, ?sms_strstart.
+  pose proof (land_upper_both cur (ds_w_mask ds) ltac:(lia) ltac:(lia)) as Hl.
+  assert (Hwm' : 0 <= Z.land cur (ds_w_mask ds) < PL) by lia.
+  pose proof (Hpb _ Hwm') as Hcur'.
+  destruct (negb (arr_get w (cur + best) =? se) || negb (arr_get w (cur + best - 1) =? se1)
+            || negb (arr_get w cur =? arr_get w strstart)
+            || negb (arr_get w (cur + 1) =? arr_get w (strstart + 1))) eqn:Hrej.
+  -
+    cbv beta iota zeta. rewrite ?sms_prev, ?sms_w_mask.
+    destruct (next_stepA RNG mem S sp p ds ra HA R1 m ms sv cur chain limit best HI
+                ltac:(via1 Hfr1 H11) ltac:(via1 Hfr1 H28) ltac:(via1 Hfr1 H7) ltac:(via1 Hfr1 H17)
+                ltac:(via1 Hfr1 H31) ltac:(via1 Hfr1 H18) ltac:(via1 Hfr1 H30) ltac:(via1 Hfr1 H6)
+                ltac:(lia) Hch Hlim ltac:(lia))
+      as (R2 & Hms2 & A11 & A18 & A30 & Hfr2).
+    destruct (Z.ltb_spec limit (arr_get pv (Z.land cur (ds_w_mask ds)))) as [Cl|Cl];
+      [destruct (Z.eqb_spec (wrap32 (chain - 1)) 0) as [Cz|Cz]|]; cbn [andb negb] in Hms2, A30 |- *;
+      cbv beta iota zeta.
+    all: exists R2, m, ms.
+    all: split; [eapply mstepsF_trans; [exact Hms1 | exact Hms2] |].
+    all: split; [exact HI|]. all: split; [reflexivity|].
+    all: split; [exact A11|]. all: split; [exact A30|]. all: split; [exact A18|].
+    all: split; [first [discriminate | intros _; split; [via2 Hfr2 Hfr1 H8 | via2 Hfr2 Hfr1 H29]] |].
+    all: split; [lia|]. all: split; [lia|]. all: split; [lia|]. all: split; [lia|].
+    all: split; [first [discriminate | intros _; pose proof (wrap32_range (chain - 1)); lia] |].
+    all: intros r Hr; rewrite (Hfr2 r) by (eapply reg_in_sub; [| exact Hr]; reflexivity);
+         rewrite (Hfr1 r) by (eapply reg_in_sub; [| exact Hr]; reflexivity); reflexivity.
+  -
+    destruct (HC eq_refl) as (A26 & A19 & A10).
+    destruct (cmp_loopA RNG mem S sp p ds ra HA 33 R1 m ms sv 0 cur HI
+                ltac:(via1 Hfr1 H12) A26 A10 A19 ltac:(via1 Hfr1 H17) ltac:(via1 Hfr1 H24)
+                ltac:(lia) ltac:(reflexivity) ltac:(change (Z.of_nat 33) with 33; lia) ltac:(lia))
+      as (R2 & Hms2 & B1 & Hfr2).
+    pose proof (lm_cmp_loop_bound 33 w (strstart + 0 + 2) (cur + 0 + 2) (strstart + 258) ltac:(lia)
+                  ltac:(replace (strstart + 258 - (strstart + 0 + 2)) with 256 by lia; reflexivity)) as Hsc'.
+    replace (strstart + 2) with (strstart + 0 + 2) by lia. replace (cur + 2) with (cur + 0 + 2) by lia.
+    set (scan' := lm_cmp_loop 33 w (strstart + 0 + 2) (cur + 0 + 2) (strstart + 258)) in *.
+    replace (258 - (strstart + 258 - scan')) with (scan' - strstart) by lia.
+    cbn zeta in Hms2, B1.
+    assert (Hfr21 : forall r : reg, reg_in r [1; 9; 10; 15; 16; 19; 20; 25; 26; 27]%bv = false ->
+                    getr R2 r = getr regs r).
+    { intros r Hr. rewrite (Hfr2 r) by (eapply reg_in_sub; [| exact Hr]; reflexivity).
+      apply Hfr1. eapply reg_in_sub; [| exact Hr]; reflexivity. }
+    destruct (x1_stepA RNG mem S sp p ds ra HA R2 m ms sv best (scan' - strstart) HI
+                ltac:(rewrite B1; f_equal; lia) ltac:(via1 Hfr21 H30) ltac:(via1 Hfr21 H13)
+                ltac:(via1 Hfr21 H17) ltac:(via1 Hfr21 H2) ltac:(lia) ltac:(lia))
+      as (R3 & Hms3 & C & Hfr3).
+    assert (Hfr31 : forall r : reg, reg_in r [1; 9; 10; 15; 16; 19; 20; 25; 26; 27]%bv = false ->
+                    getr R3 r = getr regs r).
+    { intros r Hr. rewrite (Hfr3 r) by (eapply reg_in_sub; [| exact Hr]; reflexivity). apply Hfr21. exact Hr. }
+    destruct (Z.ltb_spec best (scan' - strstart)) as [Cb|Cb]; cbn [andb negb] in Hms3, C |- *.
+    +
+      rewrite ?set_ms_twice.
+      destruct (C eq_refl) as (C16 & C10).
+      destruct (x2_stepA RNG mem S sp p ds ra HA R3 m ms sv cur (scan' - strstart) HI
+                  ltac:(via1 Hfr31 H11) ltac:(via1 Hfr31 H13) C16 C10 ltac:(via1 Hfr31 H12)
+                  ltac:(via1 Hfr31 H17) ltac:(via1 Hfr31 H6) ltac:(via1 Hfr31 H2) ltac:(lia) ltac:(lia))
+        as (R4 & Hms4 & D30 & DE & Hfr4).
+      set (m2 := wbytes m (zw (S + 176)) (Z_to_le_bytes 4 cur)) in *.
+      pose proof (LINV_write_ms RNG mem S sp p ds ra HA m ms sv cur HI) as HI2. fold m2 in HI2.
+      assert (Hfr41 : forall r : reg, reg_in r [1; 8; 9; 10; 15; 16; 19; 20; 25; 26; 27; 29; 30]%bv = false ->
+                      getr R4 r = getr regs r).
+      { intros r Hr. rewrite (Hfr4 r) by (eapply reg_in_sub; [| exact Hr]; reflexivity).
+        apply Hfr31. eapply reg_in_sub; [| exact Hr]; reflexivity. }
+      pose proof (Hwb (strstart + (scan' - strstart)) ltac:(lia)) as Hr1.
+      pose proof (Hwb (strstart + (scan' - strstart) - 1) ltac:(lia)) as Hr2.
+      destruct (Z.leb_spec (nicev ds) (scan' - strstart)) as [Cn|Cn]; cbn [andb negb] in Hms4, D30, DE |- *.
+      *
+        cbv beta iota zeta.
+        exists R4, m2, cur.
+        split; [eapply mstepsF_trans; [exact Hms1 | eapply mstepsF_trans; [exact Hms2 |
+                eapply mstepsF_trans; [exact Hms3 | exact Hms4]]] |].
+        split; [exact HI2|]. split; [reflexivity|].
+        split; [via1 Hfr41 H11|]. split; [exact D30|]. split; [via1 Hfr41 H18|].
+        split; [discriminate|].
+        split; [lia|]. split; [lia|]. split; [lia|]. split; [lia|]. split; [discriminate|].
+        intros r Hr; apply Hfr41; eapply reg_in_sub; [| exact Hr]; reflexivity.
+      *
+        destruct (DE eq_refl) as [D29 D8].
+        cbv beta iota zeta. rewrite ?sms_prev, ?sms_w_mask.
+        destruct (next_stepA RNG mem S sp p ds ra HA R4 m2 cur sv cur chain limit (scan' - strstart) HI2
+                    ltac:(via1 Hfr41 H11) ltac:(via1 Hfr41 H28) ltac:(via1 Hfr41 H7) ltac:(via1 Hfr41 H17)
+                    ltac:(via1 Hfr41 H31) ltac:(via1 Hfr41 H18) D30 ltac:(via1 Hfr41 H6) ltac:(lia) Hch Hlim
+                    ltac:(lia))
+          as (R5 & Hms5 & E11 & E18 & E30 & Hfr5).
+        destruct (Z.ltb_spec limit (arr_get pv (Z.land cur (ds_w_mask ds)))) as [Cl|Cl];
+          [destruct (Z.eqb_spec (wrap32 (chain - 1)) 0) as [Cz|Cz]|]; cbn [andb negb] in Hms5, E30 |- *;
+          cbv beta iota zeta.
+        all: exists R5, m2, cur.
+        all: split; [eapply mstepsF_trans; [exact Hms1 | eapply mstepsF_trans; [exact Hms2 |
+                     eapply mstepsF_trans; [exact Hms3 | eapply mstepsF_trans; [exact Hms4 | exact Hms5]]]] |].
+        all: split; [exact HI2|]. all: split; [reflexivity|].
+        all: split; [exact E11|]. all: split; [exact E30|]. all: split; [exact E18|].
+        all: split; [first [discriminate | intros _; split; [via1 Hfr5 D8 | via1 Hfr5 D29]] |].
+        all: split; [lia|]. all: split; [lia|]. all: split; [lia|]. all: split; [lia|].
+        all: split; [first [discriminate | intros _; pose proof (wrap32_range (chain - 1)); lia] |].
+        all: intros r Hr; rewrite (Hfr5 r) by (eapply reg_in_sub; [| exact Hr]; reflexivity);
+             apply Hfr41; eapply reg_in_sub; [| exact Hr]; reflexivity.
+    +
+      cbv beta iota zeta. rewrite ?sms_prev, ?sms_w_mask.
+      destruct (next_stepA RNG mem S sp p ds ra HA R3 m ms sv cur chain limit best HI
+                  ltac:(via1 Hfr31 H11) ltac:(via1 Hfr31 H28) ltac:(via1 Hfr31 H7) ltac:(via1 Hfr31 H17)
+                  ltac:(via1 Hfr31 H31) ltac:(via1 Hfr31 H18) ltac:(via1 Hfr31 H30) ltac:(via1 Hfr31 H6)
+                  ltac:(lia) Hch Hlim ltac:(lia))
+        as (R5 & Hms5 & E11 & E18 & E30 & Hfr5).
+      destruct (Z.ltb_spec limit (arr_get pv (Z.land cur (ds_w_mask ds)))) as [Cl|Cl];
+        [destruct (Z.eqb_spec (wrap32 (chain - 1)) 0) as [Cz|Cz]|]; cbn [andb negb] in Hms5, E30 |- *;
+        cbv beta iota zeta.
+      all: exists R5, m, ms.
+      all: split; [eapply mstepsF_trans; [exact Hms1 | eapply mstepsF_trans; [exact Hms2 |
+                   eapply mstepsF_trans; [exact Hms3 | exact Hms5]]] |].
+      all: split; [exact HI|]. all: split; [reflexivity|].
+      all: split; [exact E11|]. all: split; [exact E30|]. all: split; [exact E18|].
+      all: split; [first [discriminate | intros _; split; [via2 Hfr5 Hfr31 H8 | via2 Hfr5 Hfr31 H29]] |].
+      all: split; [lia|]. all: split; [lia|]. all: split; [lia|]. all: split; [lia|].
+      all: split; [first [discriminate | intros _; pose proof (wrap32_range (chain - 1)); lia] |].
+      all: intros r Hr; rewrite (Hfr5 r) by (eapply reg_in_sub; [| exact Hr]; reflexivity);
+           apply Hfr31; eapply reg_in_sub; [| exact Hr]; reflexivity.
+Qed.
+
+Lemma chain_loopA : forall n regs m ms sv cur best chain se se1 limit,
+  LINV m ms sv ->
+  getr regs 5 = zw W -> getr regs 11 = zw cur -> getr regs 30 = zw best -> getr regs 8 = zw se ->
+  getr regs 29 = zw se1 -> getr regs 12 = zw (W + strstart) -> getr regs 14 = zw (W + strstart + 1) ->
+  getr regs 17 = zw 2147450880 -> getr regs 21 = zw ((W + strstart) / 2 ^ 3 + 2147450880) ->
+  getr regs 23 = zw ((W + strstart + 1) / 2 ^ 3 + 2147450880) -> getr regs 2 = zw (sp - 144) ->
+  getr regs 24 = zw 250 -> getr regs 13 = zw (S + 176) -> getr regs 28 = zw (ds_w_mask ds) ->
+  getr regs 7 = zw PV -> getr regs 31 = zw limit -> getr regs 18 = zw (szwrap 32 chain) ->
+  getr regs 6 = zw (ds_lookahead ds) ->
+  1 <= cur -> 0 <= best <= 258 -> 0 <= chain < 2 ^ 32 -> 0 <= se < 256 -> 0 <= se1 < 256 ->
+  0 <= limit < 2 ^ 31 -> (if chain =? 0 then 4294967296 else chain) <= Z.of_nat n ->
+  Forall (fun c => 0 <= c < strstart) (lm_curs n (set_match_start ds ms) cur chain best (nicev ds) limit se1 se) ->
+  let '(s', best') := longest_match_loop n (set_match_start ds ms) cur chain best (nicev ds) limit se1 se in
+  exists R m' ms',
+    mstepsF s6a_segs RNG (mkst regs ((waddr! (AddrAS.f_longest_match + 0x1dc)) : word) m s6a_rom)
+          (mkst R ((waddr! (AddrAS.f_longest_match + 0x61c)) : word) m' s6a_rom)
+    /\ LINV m' ms' sv /\ s' = set_match_start ds ms'
+    /\ getr R 30 = zw (clampA best') /\ 0 <= best' <= 258
+    /\ (forall r : reg, reg_in r trip_clobA = false -> getr R r = getr regs r).
+Proof.
+  induction n as [|n IH]; intros regs m ms sv cur best chain se se1 limit HI H5 H11 H30 H8 H29 H12 H14 H17 H21 H23
+    H2 H24 H13 H28 H7 H31 H18 H6 Hcur1 Hbest Hch Hse Hse1 Hlim Hfuel Hcurs;
+    [destruct (lm_fuel_posA chain ltac:(lia) Hfuel)|].
+  cbn [lm_curs] in Hcurs. pose proof (Forall_inv Hcurs) as Hcur. cbn beta in Hcur.
+  pose proof (Forall_inv_tail Hcurs) as Hcurs'. clear Hcurs.
+  pose proof (tripA regs m ms sv cur best chain se se1 limit HI H5 H11 H30 H8 H29 H12 H14 H17 H21 H23 H2 H24 H13
+                H28 H7 H31 H18 H6 ltac:(lia) Hbest Hch Hse Hse1 Hlim) as HT.
+  cbn [longest_match_loop]. revert HT Hcurs'.
+  destruct (longest_match_body (set_match_start ds ms) cur chain best (nicev ds) limit se1 se)
+    as [[[[[[s1 b1] se1'] se'] cur'] ch'] cont].
+  intros HT Hcurs'.
+  destruct HT as (R1 & m1 & ms1 & Hms1 & HI1 & -> & A11 & A30 & A18 & ASE & Hb1 & Hse' & Hse1' & Hcur'0 & Hch'
+                  & Hfr1).
+  destruct cont.
+  - specialize (Hch' eq_refl). destruct (ASE eq_refl) as [A8 A29].
+    specialize (IH R1 m1 ms1 sv cur' b1 ch' se' se1' limit HI1
+                  ltac:(via1 Hfr1 H5) A11 A30 A8 A29 ltac:(via1 Hfr1 H12) ltac:(via1 Hfr1 H14)
+                  ltac:(via1 Hfr1 H17) ltac:(via1 Hfr1 H21) ltac:(via1 Hfr1 H23) ltac:(via1 Hfr1 H2)
+                  ltac:(via1 Hfr1 H24) ltac:(via1 Hfr1 H13) ltac:(via1 Hfr1 H28) ltac:(via1 Hfr1 H7)
+                  ltac:(via1 Hfr1 H31) A18 ltac:(via1 Hfr1 H6)
+                  ltac:(lia) Hb1 ltac:(lia) Hse' Hse1' Hlim
+                  (lm_fuel_nextA chain ch' n Hch ltac:(lia) ltac:(lia) Hfuel) Hcurs').
+    destruct (longest_match_loop n (set_match_start ds ms1) cur' ch' b1 (nicev ds) limit se1' se') as [s' best'].
+    destruct IH as (R2 & m2 & ms2 & Hms2 & HI2 & -> & B30 & Hb2 & Hfr2).
+    exists R2, m2, ms2. split; [eapply mstepsF_trans; [exact Hms1 | exact Hms2] |].
+    split; [exact HI2|]. split; [reflexivity|]. split; [exact B30|]. split; [exact Hb2|].
+    intros r Hr. rewrite (Hfr2 r Hr). exact (Hfr1 r Hr).
+  - exists R1, m1, ms1. split; [exact Hms1|]. split; [exact HI1|]. split; [reflexivity|].
+    split; [exact A30|]. split; [exact Hb1|]. exact Hfr1.
+Qed.
+
+Lemma ds6a_finalA : forall m' ms', agree_out (LFa S sp) mem m' -> cell s6a_segs m' (S + 176) 4 ms' ->
+  ds6a_scalars m' S p (set_match_start ds ms').
+Proof.
+  intros m' ms' Hag Hc.
+  pose proof (lma_sc _ _ _ _ _ _ _ HA) as Hsc. pose proof (lma_S _ _ _ _ _ _ _ HA) as HS.
+  pose proof (lma_dspS _ _ _ _ _ _ _ HA) as DspS. unfold LM_FRAME6a, ds6a_SIZE in HS, DspS.
+  unfold ds6a_scalars in *.
+  refine (fields_agree_field s6a_segs (LFa S sp) mem m' S ds6a_layout (ds6a_vals ds p S) ds6a_SIZE 28 176 4%nat ms'
+           Hsc eq_refl ltac:(vm_compute; reflexivity) ds6a_layout_within Hag _ Hc ltac:(lia)
+           ltac:(unfold ds6a_SIZE; lia)).
+  unfold LFa, ds6a_SIZE. cbn [in_franges]. intros x Hx HxS. lia.
+Qed.
+
+Lemma lm_correctA : forall regs cur,
+  getr regs 1 = ra -> getr regs 2 = zw sp -> getr regs 10 = zw S -> getr regs 11 = zw cur ->
+  1 <= cur < 2 ^ 31 -> Forall (fun c => 0 <= c < strstart) (lm_visited ds cur) ->
+  exists R m',
+    mstepsF s6a_segs RNG (mkst regs (zw A6A_LONGEST_MATCH) mem s6a_rom) (mkst R ra m' s6a_rom)
+    /\ getr R 10 = zw (snd (longest_match ds cur))
+    /\ (forall r : reg, reg_in r LM_CLOB6a = false -> getr R r = getr regs r)
+    /\ ds6a_scalars m' S p (fst (longest_match ds cur))
+    /\ agree_out [(sp - LM_FRAME6a, LM_FRAME6a); (S + 176, 4)] mem m'
+    /\ (forall x, mem x <> None -> m' x <> None).
+Proof.
+  intros regs cur H1 H2 H10 H11 Hcur Hvis.
+  pose proof (lma_pl _ _ _ _ _ _ _ HA) as Hpl. pose proof (lma_look _ _ _ _ _ _ _ HA) as Hlook.
+  pose proof (lma_chain _ _ _ _ _ _ _ HA) as Hch0. pose proof (lma_wsz _ _ _ _ _ _ _ HA) as Hwsz.
+  assert (Hst1 : 1 <= strstart).
+  { destruct (lm_visited_hdA ds cur) as [lv Elv]. pose proof Hvis as Hv. rewrite Elv in Hv.
+    apply Forall_inv in Hv. cbn beta in Hv. lia. }
+  pose proof (prologue_stepA RNG mem S sp p ds ra HA regs cur H10 H11 H2 ltac:(lia) Hst1) as HP.
+  cbv zeta in HP.
+  destruct HP as (R1 & M1 & Hms1 & HI1 & A5 & A6 & A7 & A8 & A12 & A13 & A14 & A17 & A18 & A21 & A23 & A24 & A28
+                  & A29 & A30 & A31 & A2 & Hfr1).
+  unfold lm_visited, MIN_LOOKAHEAD, MAX_MATCH, MIN_MATCH, NIL in Hvis. cbv zeta in Hvis.
+  replace (ds_w_size ds - (258 + 3 + 1)) with (ds_w_size ds - 262) in Hvis by lia.
+  unfold longest_match, MIN_LOOKAHEAD, MAX_MATCH, MIN_MATCH, NIL. cbv zeta.
+  replace (ds_w_size ds - (258 + 3 + 1)) with (ds_w_size ds - 262) by lia.
+  set (chain := if ds_good_match ds <=? ds_prev_length ds
+                then Z.shiftr (ds_max_chain_length ds) 2 else ds_max_chain_length ds) in *.
+  set (limit := if ds_w_size ds - 262 <? strstart then strstart - (ds_w_size ds - 262) else 0) in *.
+  change (if ds_lookahead ds <? ds_nice_match ds then ds_lookahead ds else ds_nice_match ds) with (nicev ds)
+    in Hvis |- *.
+  assert (Hchain' : 0 <= chain < 2 ^ 31).
+  { subst chain. destruct (ds_good_match ds <=? ds_prev_length ds); [|lia].
+    rewrite Z.shiftr_div_pow2 by lia. split; [apply Z.div_pos; lia|]. apply Z.div_lt_upper_bound; lia. }
+  assert (Hlim' : 0 <= limit < 2 ^ 31) by (subst limit; destruct (Z.ltb_spec (ds_w_size ds - 262) strstart); lia).
+  pose proof (Hwb (strstart + ds_prev_length ds) ltac:(lia)) as Hse.
+  pose proof (Hwb (strstart + ds_prev_length ds - 1) ltac:(lia)) as Hse1.
+  pose proof (chain_loopA (lm_fuel chain) R1 M1 (ds_match_start ds) (svA_of regs) cur (ds_prev_length ds) chain
+                (arr_get w (strstart + ds_prev_length ds)) (arr_get w (strstart + ds_prev_length ds - 1)) limit HI1
+                A5 ltac:(via1 Hfr1 H11) A30 A8 A29 A12 A14 A17 A21 A23 A2 A24 A13 A28 A7 A31
+                ltac:(rewrite szwrap32_small by lia; exact A18) A6
+                ltac:(lia) Hpl ltac:(lia) Hse Hse1 Hlim' (lm_fuel_geA chain ltac:(lia))) as HL.
+  rewrite (set_ms_self ds) in HL. specialize (HL Hvis).
+  rewrite lm_trips_fuel.
+  destruct (longest_match_loop (lm_fuel chain) ds cur chain (ds_prev_length ds) (nicev ds) limit
+              (arr_get w (strstart + ds_prev_length ds - 1)) (arr_get w (strstart + ds_prev_length ds)))
+    as [s' best'].
+  destruct HL as (R2 & m2 & ms2 & Hms2 & HI2 & Es' & B30 & Hb2 & Hfr2).
+  assert (Hcl : 0 <= clampA best' < 2 ^ 31)
+    by (unfold Lmatch6aC.clampA; destruct (Z.ltb_spec best' (ds_lookahead ds)); lia).
+  destruct (exit_stepA RNG mem S sp p ds ra HA R2 m2 ms2 (svA_of regs) (clampA best') HI2 (svA_of_ok regs)
+              ltac:(unfold svA_of; cbn [a1]; rewrite H1; reflexivity) B30 ltac:(via1 Hfr2 A2) Hcl)
+    as (R3 & Hms3 & C10 & C1 & C8 & C9 & C18 & C19 & C20 & C21 & C22 & C23 & C24 & C25 & C26 & C27 & C2 & Hfr3).
+  exists R3, m2.
+  replace (zw A6A_LONGEST_MATCH) with ((waddr! AddrAS.f_longest_match) : word) by (apply bv_eq; reflexivity).
+  rewrite Es'. rewrite !sms_lookahead.
+  split; [eapply mstepsF_trans; [exact Hms1 | eapply mstepsF_trans; [exact Hms2 | exact Hms3]] |].
+  split.
+  { rewrite C10. unfold Lmatch6aC.clampA.
+    destruct (Z.leb_spec best' (ds_lookahead ds)), (Z.ltb_spec best' (ds_lookahead ds)); cbn [snd]; f_equal; lia. }
+  split.
+  {
+    intros r Hr. destruct (reg_in r [1; 2; 8; 9; 18; 19; 20; 21; 22; 23; 24; 25; 26; 27]%bv) eqn:E.
+    - apply reg_in_true_In in E. cbn [In] in E.
+      destruct E as [<-|[<-|[<-|[<-|[<-|[<-|[<-|[<-|[<-|[<-|[<-|[<-|[<-|[<-|[]]]]]]]]]]]]]]].
+      all: first [ rewrite C2, H2; reflexivity
+                 | match goal with Hc : getr ?R ?r = zw (_ (svA_of _)) |- getr ?R ?r = _ => rewrite Hc end;
+                   unfold svA_of; cbn [a1 a8 a9 a18 a19 a20 a21 a22 a23 a24 a25 a26 a27]; apply zw_u ].
+    - pose proof (reg_in_app_false r _ _ E Hr) as E2.
+      rewrite (Hfr3 r) by (eapply reg_in_sub; [| exact E2]; reflexivity).
+      rewrite (Hfr2 r) by (eapply reg_in_sub; [| exact E2]; reflexivity).
+      apply Hfr1. eapply reg_in_sub; [| exact E2]; reflexivity. }
+  destruct HI2 as (Hag2 & Hcms2 & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & Hgr2).
+  split.
+  { replace (fst (if best' <=? ds_lookahead ds then (set_match_start ds ms2, best')
+                  else (set_match_start ds ms2, ds_lookahead ds))) with (set_match_start ds ms2)
+      by (destruct (best' <=? ds_lookahead ds); reflexivity).
+    apply ds6a_finalA; assumption. }
+  split; [exact Hag2 | exact Hgr2].
+Qed.
+
+End Walk.
+
+Theorem longest_match_run6aF_proof : longest_match_run6aF.
+Proof.
+  unfold longest_match_run6aF.
+  intros RNG mem S sp p ds ra regs cur Hret Hsc Hwin Hprev Hwb Hpb HS HW HPV HS8 HPV2 DspS DspW DspP DSW DSP Hmsp
+         HmS Hstr Hwm Hpl Hnice Hlook Hgood Hchain Hwsz Hrt HzS HzW HzP HaS HaW HaP Hhi1 Hhi2 H1 H2 H10 H11 Hcur Hvis
+         Hri Hrf HrS HrSs HrW HrWs HrP HrPs.
+  exact (lm_correctA RNG mem S sp p ds ra
+           (Build_LMA RNG mem S sp p ds ra Hret Hsc Hwin Hprev Hwb Hpb HS HW HPV HS8 HPV2 DspS DspW DspP DSW DSP Hmsp
+              HmS Hstr Hwm Hpl Hnice Hlook Hgood Hchain Hwsz Hrt HzS HzW HzP HaS HaW HaP (conj Hhi1 Hhi2) Hri Hrf HrS
+              HrSs HrW HrWs HrP HrPs)
+           regs cur H1 H2 H10 H11 Hcur Hvis).
+Qed.
+
+End FXG.

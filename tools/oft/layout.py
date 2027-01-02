@@ -30,6 +30,22 @@ LAYOUTS = (OLD, NEW)
 OLD_TOPS = ("proofs", "counterexamples", "findings", "patches")
 # the entries of projects/<p>/<h>/ that a change brings (a pull request that is not a release changes only these)
 CHANGE_NAMES = ("proofs", "counterexamples", "findings")
+# The shared proof library, OSSVerify.Common (names.rocq_common): a top-level folder of no fuzz target, the same in both
+# layouts, that no statement depends on.  A fuzz target's proofs use it only when they opt in, with the marker
+# COMMON_MARKER at the top of its proofs folder (common_marker): then its proof theories and its proof library depend on
+# it (generate.theory_deps), its build key holds it and its view mounts it (keys.keys, unitpaths.view), and a change to
+# common/ checks again only the units that opted in.  It is proof-side input that a change brings, as a fuzz target's
+# proofs folder is (is_change): a pull request that is not a release checks its own common/ against the base's
+# statements.
+COMMON_DIR = "common"
+# The marker of a fuzz target whose proofs use the shared proof library: a file at the top of its proofs folder, whose
+# bytes no tool reads.  Its name alone decides, so that every tool reads the same answer from a path: keys.keys from a
+# commit's git listing, and `oft generate --check` from a checkout, where pr.yml leaves out every .v file of a proof
+# library but those of lib/Instances/.  oft check and oft lint hold it to the
+# proofs: each refuses a marker with no Rocq file of the proofs folder that requires a module of the library in a form
+# that can name nothing else (proofrule.requires_under), and such a file with no marker (check._common_use,
+# lint.check_common_marker); the release cut drops a marker that no file it keeps needs (release_tree._plan).
+COMMON_MARKER = "uses-common"
 # old-layout folders the new layout gives no place: no fuzz target's
 NO_PLACE = ("proofs/lib", "proofs/lib-lean")
 # The names under which dune reads build rules in a directory, whatever the layout.  keys.py holds every file with
@@ -49,6 +65,12 @@ def statement_dir(project, harness):
 def symbol_fact(project, harness, build):
     """The build's symbol fact (`oft symbols`), in the statement folder: the same in both layouts."""
     return "%s/symbols/%s.tsv" % (statement_dir(project, harness), build)
+
+
+def line_fact(project, harness, build):
+    """The line fact of a build without UBSan (`oft lines`, binary_code.py), in the statement folder: the same in both
+    layouts."""
+    return "%s/lines/%s.tsv" % (statement_dir(project, harness), build)
 
 
 def split_unit(unit):
@@ -73,6 +95,12 @@ def proof_dir(project, harness, statement, layout):
 def proof_lib_dir(project, harness, layout):
     """The fuzz target's proof library, shared by its proofs and compiled once."""
     return "%s/lib" % proofs_dir(project, harness, layout)
+
+
+def common_marker(project, harness, layout):
+    """The marker, COMMON_MARKER, at the top of the fuzz target's proofs folder, whose presence says that its proofs use
+    the shared proof library, common/ (COMMON_DIR)."""
+    return "%s/%s" % (proofs_dir(project, harness, layout), COMMON_MARKER)
 
 
 def provenance_dir(project, harness, layout):
@@ -172,12 +200,18 @@ def canonical(rel):
     return moved(rel) or rel
 
 
+def is_common(rel):
+    """Whether rel is the shared proof library's folder, common/ (COMMON_DIR), or a path under it."""
+    return rel.split("/")[0] == COMMON_DIR
+
+
 def is_change(rel):
     """Whether rel is a file a change brings in either layout: under proofs/, counterexamples/ or findings/, under
-    projects/<p>/<h>/proofs/, counterexamples/ or findings/, or a projects/<p>/unpatched.yaml.  Everything else is
-    the facts (or tools, or generated)."""
+    projects/<p>/<h>/proofs/, counterexamples/ or findings/, or a projects/<p>/unpatched.yaml; or under the shared
+    proof library, common/ (is_common), which is no fuzz target's.  Everything else is the facts (or tools, or
+    generated)."""
     parts = rel.split("/")
-    if parts[0] in CHANGE_NAMES:
+    if parts[0] in CHANGE_NAMES or parts[0] == COMMON_DIR:
         return True
     if parts[0] != "projects":
         return False

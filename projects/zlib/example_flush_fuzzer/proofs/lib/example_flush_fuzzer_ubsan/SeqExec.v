@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK14.v at , lines 6-9, 11-12, 16-279, 290-290, 296-306, 408-433, 435-436, 438-438, 440-444, 446-446, 448-450, 452-519, 539-565, 575-685, 691-691, 693-693, 695-696, 702-702, 715-715, 740-815, comments removed. *)
+(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK14.v at theorem-labs/oss-verify-proofs@c5665593c2d8, lines 6-9, 11-12, 16-279, 290-290, 296-306, 408-433, 435-436, 438-438, 440-444, 446-446, 448-450, 452-519, 539-565, 575-685, 691-691, 693-693, 695-696, 702-702, 715-715, 740-815, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma land_255_small, which no proof uses, is taken out, and so is what is
+   left of the sections WithFP2 and WithFP3. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
@@ -304,32 +306,6 @@ Proof.
   apply Z.mod_small. apply u64_range.
 Qed.
 
-
-
-
-
-
-Lemma land_255_small : forall c : word, (bv_unsigned c < 256)%Z ->
-  bv_and c (Z_to_bv 64 255) = c.
-Proof.
-  intros c Hc. apply bv_eq.
-  rewrite bv_and_unsigned, Z_to_bv_unsigned.
-  change (bv_wrap 64 255) with (Z.ones 8).
-  rewrite Z.land_ones by lia.
-  apply Z.mod_small.
-  pose proof (u64_range c). change (2^8)%Z with 256%Z. lia.
-Qed.
-
-
-
-
-
-
-
-
-
-
-
 Lemma step_jalr_x0 : forall segs regs pc mem rom w rs1 (imm : bv 12) tgt,
   fetch_word segs pc = Some w -> is_ecall w = false ->
   decode_any w = Some (Jalr 0 rs1 imm, 4%Z) ->
@@ -363,20 +339,12 @@ End WithFP1.
 Ltac reg_neq_tac :=
   let Hc := fresh "Hc" in intro Hc; apply bv_eq in Hc; cbv in Hc; discriminate Hc.
 
-Section WithFP2.
-Context {fx : FPState}.
-
-End WithFP2.
 Ltac getr_resolve :=
   repeat first [ rewrite getr_same by reg_neq_tac
                | rewrite getr_other by reg_neq_tac ];
   rewrite ?getr_zero;
   rewrite ?getr_nz by reg_neq_tac.
 
-Section WithFP3.
-Context {fx : FPState}.
-
-End WithFP3.
 Ltac regupd_resolve :=
   repeat first [ rewrite regupd_same
                | rewrite regupd_other by reg_neq_tac ].

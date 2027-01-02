@@ -4,6 +4,10 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/boost-beast/http_request/lib/Lib/Mem.v, with its module paths and module names changed; 1136 of its 1210 lines of code are new or changed and 413 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/TickRetx.v, with its numbers changed; 1131 of its 1294 lines of code are new or changed and 1047 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/TickWake.v, with its module paths and module names changed; 1607 of its 1714 lines of code are new or changed and 1187 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 (* send_data_seg_mid: Lemma sd_mid : sd_mid_stmt (lib/B/Prog/send_data_segs.v), the middle piece of image B's
    G-form walk of send_data (fuzz_transport.asan-ubsan 0x89d78 = transportb_sigma TB_send_data), offsets +0x188 ..
    +0x2a8 of the listing lib/B/Prog/DgnTransportBList.v (0x89f00 .. 0x8a020). Image B's twin of
@@ -78,6 +82,7 @@ Module FCells := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.AsanCells.
 Module TGx := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.TransportGB.
 Module TWL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorldLemmas.
 From Stdlib Require Znumtheory.
+From OSSVerify.Common.Reusable Require YM05_fast.
 (* ------------------------------------------------------------------ *)
 (* The model's worlds from a world X after the build (sd_B2), by n     *)
 (* ------------------------------------------------------------------ *)
@@ -171,9 +176,9 @@ Qed.
 Lemma sdm_put_cong32 : forall u v, u mod 2 ^ 32 = v mod 2 ^ 32 -> TW.put 4 u = TW.put 4 v.
 Proof.
   intros u v H. unfold TW.put.
-  rewrite <- (OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Mem.Z_to_le_bytes_mod 4 u 32) by (cbn; lia).
+  rewrite <- (OSSVerify.Common.Lib.Mem.Z_to_le_bytes_mod 4 u 32) by (cbn; lia).
   rewrite H.
-  apply OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Mem.Z_to_le_bytes_mod. cbn; lia.
+  apply OSSVerify.Common.Lib.Mem.Z_to_le_bytes_mod. cbn; lia.
 Qed.
 
 Lemma sdm_swrap32_mod : forall z, bv_swrap 32 z mod 2 ^ 32 = z mod 2 ^ 32.
@@ -292,6 +297,8 @@ Lemma sdm_txd_read : forall X n now, Z.of_nat (length X) = 65616 -> 0 <= n <= 15
   = TW.u_at X 19848 8.
 Proof. intros X n now HL Hn. sdm_out. reflexivity. Qed.
 
+(* from here on: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 (* the fields no store of sd_B8' touches *)
 Lemma sdm_keep_B8 : forall X n now, Z.of_nat (length X) = 65616 -> 0 <= n <= 1514 ->
   TW.S_io_send (sd_B8' X n now) = TW.S_io_send X /\
@@ -405,8 +412,8 @@ Qed.
 Lemma sdm_lts0 : forall v, -2^63 <= v < 2^63 -> bv_lts (Z_to_bv 64 v) (Z_to_bv 64 0) = (v <? 0).
 Proof.
   intros v Hv.
-  rewrite OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.ZBridge.bv_lts_zero_r,
-    OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.MState.unsigned_lit_wrap.
+  rewrite OSSVerify.Common.Lib.ZBridge.bv_lts_zero_r,
+    OSSVerify.Common.Lib.MState.unsigned_lit_wrap.
   destruct (Z.ltb_spec v 0) as [L|L].
   - apply Z.leb_le.
     replace (v mod 2 ^ 64) with (v + 2 ^ 64);
@@ -417,7 +424,7 @@ Qed.
 Lemma sdm_eqb0 : forall v, -2^63 <= v < 2^63 -> bv_eqb (Z_to_bv 64 v) (Z_to_bv 64 0) = (v =? 0).
 Proof.
   intros v Hv. unfold bv_eqb.
-  rewrite !OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.MState.unsigned_lit_wrap.
+  rewrite !OSSVerify.Common.Lib.MState.unsigned_lit_wrap.
   change (0 mod 2^64) with 0.
   destruct (Z.eqb_spec v 0) as [->|N]; [reflexivity|].
   apply Z.eqb_neq. intros E. apply Z.mod_divide in E; [|lia]. destruct E as [c Ec]. nia.

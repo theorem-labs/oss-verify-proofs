@@ -183,7 +183,7 @@ Section h.
 Variable B : asyms.
 Variable WK : swalk.
 (* -- framework laws and the glue's instances, as in lib/A/P_LLVMFuzzerTestOneInput.v (its Section h).
-   AR_laws is a theorem, not a hypothesis (AR_laws_ok, Reusable/YG0q.v:803; ENTRY-REVIEW.md R4). -- *)
+   AR_laws is a theorem, not a hypothesis (AR_laws_ok, Reusable/YG0q.v:803; a working note, not in this delivery, R4). -- *)
 Context {RO : ro_below_ofl (SK := SK) SEGS (@pa_relro_lo _ scene_listing PI_scene) (@pa_relro_hi _ scene_listing PI_scene)}.
 Hypothesis ML : model_laws (as_universe B).
 Let LAWS : AR_laws SEGS B := AR_laws_ok SEGS B.

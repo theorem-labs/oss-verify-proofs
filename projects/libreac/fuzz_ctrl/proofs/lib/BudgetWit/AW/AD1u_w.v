@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: tfib_AIL gives asink_img_laws image A's sink head explicitly (SK := AE2k.tfib_sink_head) instead of leaving it to instance search. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD1u.v (donor image sha256 7093581aab04), with its module paths changed, names TfibSyms -> CtrlTSyms and its addresses moved to libreac/fuzz_ctrl's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: made from A/AD1u.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
+(* Modified by Theorem Labs, 2026-11: the 2026-10 lines above are carried from A/AD1u.v and describe that file; this twin keeps no declaration of A/AD1u.v, tfib_AIL included: it holds only its imports and settings. *)
 (* Theorem Labs, 2026-11: cut to the declarations the usage path at 16 GiB uses. *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.

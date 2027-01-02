@@ -7,6 +7,9 @@ from unittest import mock
 
 from oft import check
 
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = ("/tools/oft/phrasebook.yaml",)
+
 
 class Jobs(unittest.TestCase):
     def setUp(self):

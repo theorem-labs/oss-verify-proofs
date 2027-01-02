@@ -13,7 +13,7 @@
    0 -> 0x42830); n <= 64 runs the QuickCheck (shadow word loads `ld a3,0(a3)` 0x42820 and `ld a4,0(a4)` 0x42824,
    `bnez a3` 0x4282c), whose slow path 0x42a50..0x42a80 rechecks the granules and returns to 0x42830.
    Atoms: 18 = s2 = p (the string), 41 = n; as in AE6z, 32.. are the shadow granules and words. *)
-(* Modified by Theorem Labs, 2026-10-29: for a Theorem Labs lane's acceptance (a working branch), the record class is TfibSyms, not IdentTfibSyms, and the core modules are Required by full path at the applied A core's names (lib/A/A*.v, lib/Reusable/YA0m, YE08, YE21). *)
+(* Modified by Theorem Labs, 2026-10-29: the record class is TfibSyms, not IdentTfibSyms, and the core modules are Required by full path at the applied A core's names (lib/A/A*.v, lib/Reusable/YA0m, YE08, YE21). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.

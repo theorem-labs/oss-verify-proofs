@@ -89,6 +89,12 @@ TABLE = [
     ("hand", "notes/*.md"),
     ("hand", "theories/*.v"),
     ("hand", "theories/dune"),
+    # the shared proof library, OSSVerify.Common, that the proofs of a fuzz target may use when they opt in
+    # (tools/oft/layout.py, COMMON_DIR and COMMON_MARKER): a change brings it as it brings a fuzz target's proofs
+    # (layout.is_change), but a maintainer writes it, so that no outside pull request re-checks every unit that opted
+    # in.  Its dune file is generated (gen, below), and oft check refuses any other build file and any symbolic link
+    # under it (check._guard_common).
+    ("hand", "common/**/*.v"),
     ("hand", "toolchain/checker.Dockerfile"),
     ("hand", "toolchain/lps-core.paths"),
     ("hand", "toolchain/runner.Dockerfile"),
@@ -161,26 +167,37 @@ TABLE = [
     # a build's symbol fact, which `oft symbols` reads from its unstripped twin: symbols/<build>.tsv, for a build
     # harness.yaml publishes (lint, paths), of the binary it pins (lint, schema)
     ("facts", "projects/{project}/{harness}/symbols/*.tsv"),
+    # a whole program's shape files, the Rocq definitions of its until-stopped statements' shape (OSSV-976's kind doc,
+    # section 3(c)): a fact, since they fix what its statements mean, so only a release pull request changes one, and
+    # only a whole program whose proof library names the model holds them (lint, paths)
+    ("facts", "projects/{project}/{harness}/shape/*.v"),
+    # a build's line fact, which `oft lines` writes from its unstripped twin and line table, in a release pull request:
+    # lines/<build>.tsv, for a build without UBSan harness.yaml publishes (lint, paths), of the binary it pins (lint,
+    # schema); the statements part of `oft check` reads it, in the tool check of live: code (binary_code)
+    ("facts", "projects/{project}/{harness}/lines/*.tsv"),
     # a project's public patch text, which its patches entries name (facts.Project.patch_path), in each layout
     ("facts", "patches/{project}/*.patch"),
     ("facts", "projects/{project}/patches/*.patch"),
     # gen
     ("gen", "README.md"),
     ("gen", "dune-project"),
+    # the shared proof library's theory, in a package of its own (templates/proof-dune.tmpl, common)
+    ("gen", "common/dune"),
     ("gen", "index/STATUS.md"),
     ("gen", "index/PROOFS.md"),
     ("gen", "index/*.tsv"),
     ("gen", "analyses/harness-checks/checks.tsv"),
     ("gen", "analyses/known-issues.md"),
     ("gen", "projects/{project}/README.md"),
-    # a project's opam file, rocq-<opam stem>-<project>.opam: lint holds its name to the release's stem (check_paths)
-    ("gen", "projects/{project}/rocq-*.opam"),
     ("gen", "projects/{project}/{harness}/README.md"),
     ("gen", "projects/{project}/{harness}/dune"),
     ("gen", "projects/{project}/{harness}/Images.v"),
-    # each build's functions by name, from its symbol fact, for a fuzz target with one (templates/Symbols.v.tmpl)
+    # each build's functions by name, from its symbol fact, for a unit with one (templates/Symbols.v.tmpl)
     ("gen", "projects/{project}/{harness}/Symbols.v"),
     ("gen", "projects/{project}/{harness}/Statements.v"),
+    # a scripted driver's halts shapes split at the counting bit, for a fuzz target with one (shapes.SPLIT_SHAPES,
+    # templates/ScriptedShapes.v.tmpl)
+    ("gen", "projects/{project}/{harness}/ScriptedShapes.v"),
     ("gen", "projects/{project}/{harness}/Characterise.v"),
     ("gen", "projects/{project}/{harness}/images/dune"),
     ("gen", "proofs/{project}/{harness}/{statement}/dune"),
@@ -207,6 +224,16 @@ TABLE = [
     # a harness's proof library, shared by its proofs and compiled once (<namespace>.Proofs.<p>.<h>.lib)
     ("contrib", "proofs/{project}/{harness}/lib/**/*.v"),
     ("contrib", "projects/{project}/{harness}/proofs/lib/**/*.v"),
+    # the marker of a harness whose proofs use the shared proof library, common/ (layout.COMMON_MARKER): its proof
+    # theories and its proof library then depend on that library, and oft check holds the marker to a Require of it
+    ("contrib", "proofs/{project}/{harness}/uses-common"),
+    ("contrib", "projects/{project}/{harness}/proofs/uses-common"),
+    # a whole program's list of the top lemmas of its proof library, which oft check audits (lemmas.py), and the file
+    # that names the library's dependencies
+    ("contrib", "proofs/{project}/{harness}/lib/top-lemmas.txt"),
+    ("contrib", "projects/{project}/{harness}/proofs/lib/top-lemmas.txt"),
+    ("contrib", "proofs/{project}/{harness}/lib/dependencies.yaml"),
+    ("contrib", "projects/{project}/{harness}/proofs/lib/dependencies.yaml"),
     # the build record of the binaries a harness's proofs are about: what built them is recipe/ (the slice of the recipe
     # that built them) or port/ (the OSS Verify port's project directory and the manifest its tools/check wrote)
     ("contrib", "proofs/{project}/{harness}/provenance/PROVENANCE.yaml"),
@@ -236,8 +263,8 @@ TABLE = [
 # them.  No pull request changes them (lint, paths); the checks of a pull request, a merge queue group and a push leave
 # them out (oft generate --check --skip-shared); .github/workflows/index.yml renders them after each merge, through
 # tools/oft/ci/regenerate-shared.sh (oft generate --shared-only).  Each is a gen row of TABLE and in no check key
-# (keys.py).  dune-project and the opam files are not here: a build reads them, so they change with the facts that
-# make them, in the same pull request.
+# (keys.py).  dune-project is not here: a build reads it, so it changes with the facts that make it, in the same pull
+# request.
 SHARED = ("README.md", "index/STATUS.md", "index/PROOFS.md", "index/*.tsv", "analyses/harness-checks/checks.tsv",
           "analyses/known-issues.md", "projects/{project}/README.md")
 
@@ -277,8 +304,9 @@ IGNORED_PATTERNS = ("projects/*/bin/**", "projects/*/unpatched-bin/**", "finding
 # so that `projects/zlib/README.md` is not read as a harness named README.md,
 # nor a project's patches/, unpatched-bin/ or unpatched.yaml as one.
 _NOT_A_NAME = {"README.md", "project.yaml", "harness.yaml", "dune", "images", "source", "bin",
-               "Images.v", "Symbols.v", "Statements.v", "Characterise.v", "Distribution.v", "lib", "provenance",
-               "patches", "unpatched-bin", "unpatched.yaml"}
+               "Images.v", "Symbols.v", "Statements.v", "ScriptedShapes.v", "Characterise.v", "Distribution.v", "lib",
+               "provenance",
+               "patches", "unpatched-bin", "unpatched.yaml", "shape"}
 
 
 def _segment(seg, seen):

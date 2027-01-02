@@ -28,6 +28,7 @@
    rule 24: no function proved
    proves no function (kind: segment lemma of an existing walk; the top theorem that proves parse_items is in
    another file) *)
+(* Modified by Theorem Labs, 2026-12: slow calls of lia and nia get only the facts that they need. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -949,7 +950,7 @@ apply (pa_entry_st_ok_full (fx := fy) (L := Lb) (PI := PIb)).
   + rewrite U34. split; [lia|]. split; [lia|]. split; [intros o Ho; apply Hwr; lia|]. constructor.
 - apply pairwise_disjoint_of_extents. unfold pik3_regions. cbn [map]. unfold extent_of_region.
   cbn [YP09.r_base YP09.r_lo YP09.r_hi base_val]. rewrite Usp, U19, U22, U34.
-  cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. repeat split; lia.
+  cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. repeat split; (clear - D1 D3 D2; lia).
 - split; [|split; [exact I|]].
   + cbn [f_atoms atoms_ok pik3_facts pik3_atoms]. unfold afact_ok. cbn [af_lo af_hi af_al2].
     rewrite U19, U26, U32, U34. change (2 ^ 3) with 8. rewrite !Z.pow_0_r, !Z.mod_1_r.
@@ -2830,7 +2831,8 @@ destruct (Z_lt_dec p1 (text + len)) as [Hlt | Hge].
   destruct (HG2 (Z.to_nat (p1 - text)) ltac:(lia)) as [Vc0 Hc256].
   replace (text + Z.of_nat (Z.to_nat (p1 - text))) with p1 in Vc0 by lia.
   pose proof (pik1_st_ok fxc W2 mem2 regs2 q p1 (text + len) c true (PIATb PIK_O_SKW2R) R9 R8 R20 R26 R27 R25 R23 R18
-    Hqb Hq8 ltac:(lia) ltac:(lia) Hc256 ltac:(intros _; lia) Vp2 Ve2 (fun _ => Vc0)) as HS.
+    Hqb Hq8 ltac:((clear - Hple Ht4 Htc Hq0 Hsk Hly Ep1 Hqb; lia)) ltac:((clear - Ht4 Htc Hq0 Hple2 Hqb; lia)) Hc256
+    ltac:(intros _; (clear - Htc Hq0 Hlt; lia)) Vp2 Ve2 (fun _ => Vc0)) as HS.
   remember (Eimg (PI := PIb) (Ereg regs2 [Z_to_bv 64 p1; Z_to_bv 64 (text + len); Z_to_bv 64 c])) as E eqn:HE in HS.
   assert (HEI : img_env VALb A_LIM E) by (rewrite HE; apply Eimg_env).
   assert (EK : forall nk (rk : bv 5), Z.of_nat nk = bv_unsigned rk -> ew E nk = getr regs2 rk).
@@ -2849,9 +2851,11 @@ destruct (Z_lt_dec p1 (text + len)) as [Hlt | Hge].
   assert (SHOK : sh_ok SEGS pik_Bx1 (pik1_SH true) E (mrestrict (w_H W2) mem2)).
   { unfold pik1_SH. cbn [app]. constructor; [|constructor; [|constructor]].
     - apply (shent_ok_of_range SEGS (w_H W2) mem2 E pik_Bx1 32 text len p1 0 1 Htra2);
-      [unfold pik_Bx1; rewrite (U_atom E 26 SHADOW_OFF E26) by (unfold SHADOW_OFF; lia); reflexivity
-      | rewrite (U_atom E 32 p1 E32) by lia; reflexivity | lia | lia
-      | intros x Hx; unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Htam; unfold SHADOW_OFF; lia].
+      [unfold pik_Bx1; rewrite (U_atom E 26 SHADOW_OFF E26) by (unfold SHADOW_OFF; (clear; lia)); reflexivity
+      | rewrite (U_atom E 32 p1 E32) by (clear - Ht4 Htc Hq0 Hple2 Hqb; lia); reflexivity | (clear - Hple2; lia) |
+      (clear - Hlt; lia)
+      | intros x Hx; unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Htam; unfold SHADOW_OFF;
+      (clear - Htam Hple2 Hx; lia)].
     - apply (shent_ok_of_range SEGS (w_H W2) mem2 E pik_Bx1 9 q 24 q 0 24 HRA2);
       [unfold pik_Bx1; rewrite (U_atom E 26 SHADOW_OFF E26) by (unfold SHADOW_OFF; lia); reflexivity
       | rewrite (U_atom E 9 q E9) by lia; reflexivity | lia | lia | intros x Hx; unfold SHADOW_OFF; lia]. }
@@ -2906,13 +2910,16 @@ destruct (Z_lt_dec p1 (text + len)) as [Hlt | Hge].
         replace (sv_denot E' x) with (sv_denot E x) by (cbn [sv_denot ew ewset extK Nat.eqb]; reflexivity) end;
       first
       [ cbn [sv_denot]; rewrite Z.add_0_r, Z_to_bv_bv_unsigned; apply EK; reflexivity
-      | rewrite D9 by lia; symmetry; first [exact R8 | exact R20]
-      | etransitivity; [exact (pi_denot_shx E (SOff 9 8) SHADOW_OFF (q + 8) (D9 8 ltac:(lia)) E26 ltac:(lia)
-          ltac:(unfold SHADOW_OFF; lia)) | symmetry; exact R23]
-      | etransitivity; [exact (pi_denot_shx E (SOff 9 16) SHADOW_OFF (q + 16) (D9 16 ltac:(lia)) E26 ltac:(lia)
-          ltac:(unfold SHADOW_OFF; lia)) | symmetry; exact R25]
-      | etransitivity; [exact (pi_denot_shx E (SOff 9 0) SHADOW_OFF q ltac:(rewrite D9 by lia; f_equal; lia) E26
-          ltac:(lia) ltac:(unfold SHADOW_OFF; lia)) | symmetry; exact R27]
+      | rewrite D9 by (clear - Hqb; lia); symmetry; first [exact R8 | exact R20]
+      | etransitivity; [exact (pi_denot_shx E (SOff 9 8) SHADOW_OFF (q + 8) (D9 8 ltac:((clear - Hqb; lia))) E26
+      ltac:((clear - Hqb; lia))
+          ltac:(unfold SHADOW_OFF; (clear; lia))) | symmetry; exact R23]
+      | etransitivity; [exact (pi_denot_shx E (SOff 9 16) SHADOW_OFF (q + 16) (D9 16 ltac:((clear - Hqb; lia))) E26
+      ltac:((clear - Hqb; lia))
+          ltac:(unfold SHADOW_OFF; (clear; lia))) | symmetry; exact R25]
+      | etransitivity; [exact (pi_denot_shx E (SOff 9 0) SHADOW_OFF q
+      ltac:(rewrite D9 by (clear - Hqb; lia); f_equal; (clear; lia)) E26
+          ltac:((clear - Hqb; lia)) ltac:(unfold SHADOW_OFF; (clear; lia))) | symmetry; exact R27]
       | symmetry; exact R18 ]. }
     assert (HAN : forall ok1, pik_after_name f (Nat.succ d) n cap (rev acc) nm (Z.to_nat kk) y ok1 =
       (None, [EFree (Z.to_nat kk)], ok1)).
@@ -2959,13 +2966,16 @@ destruct (Z_lt_dec p1 (text + len)) as [Hlt | Hge].
       replace (sv_denot E' x) with (sv_denot E x) by (cbn [sv_denot ew ewset extK Nat.eqb]; reflexivity) end;
     first
     [ cbn [sv_denot]; rewrite Z.add_0_r, Z_to_bv_bv_unsigned; apply EK; reflexivity
-    | rewrite D9 by lia; symmetry; first [exact R8 | exact R20]
-    | etransitivity; [exact (pi_denot_shx E (SOff 9 8) SHADOW_OFF (q + 8) (D9 8 ltac:(lia)) E26 ltac:(lia)
-        ltac:(unfold SHADOW_OFF; lia)) | symmetry; exact R23]
-    | etransitivity; [exact (pi_denot_shx E (SOff 9 16) SHADOW_OFF (q + 16) (D9 16 ltac:(lia)) E26 ltac:(lia)
-        ltac:(unfold SHADOW_OFF; lia)) | symmetry; exact R25]
-    | etransitivity; [exact (pi_denot_shx E (SOff 9 0) SHADOW_OFF q ltac:(rewrite D9 by lia; f_equal; lia) E26
-        ltac:(lia) ltac:(unfold SHADOW_OFF; lia)) | symmetry; exact R27]
+    | rewrite D9 by (clear - Hqb; lia); symmetry; first [exact R8 | exact R20]
+    | etransitivity; [exact (pi_denot_shx E (SOff 9 8) SHADOW_OFF (q + 8) (D9 8 ltac:((clear - Hqb; lia))) E26
+    ltac:((clear - Hqb; lia))
+        ltac:(unfold SHADOW_OFF; (clear; lia))) | symmetry; exact R23]
+    | etransitivity; [exact (pi_denot_shx E (SOff 9 16) SHADOW_OFF (q + 16) (D9 16 ltac:((clear - Hqb; lia))) E26
+    ltac:((clear - Hqb; lia))
+        ltac:(unfold SHADOW_OFF; (clear; lia))) | symmetry; exact R25]
+    | etransitivity; [exact (pi_denot_shx E (SOff 9 0) SHADOW_OFF q
+    ltac:(rewrite D9 by (clear - Hqb; lia); f_equal; (clear; lia)) E26
+        ltac:((clear - Hqb; lia)) ltac:(unfold SHADOW_OFF; (clear; lia))) | symmetry; exact R27]
     | symmetry; exact R18 ]. }
   assert (R9x : getr (ms_regs ms3) 9 = w64 q)
     by (etransitivity; [exact (KS3 9 ltac:(unfold acallee_saved; lia)) | exact R9]).
@@ -2989,7 +2999,8 @@ destruct (Z_lt_dec p1 (text + len)) as [Hlt | Hge].
   assert (Hwq3 : forall a, q <= a < q + 8 -> writable_at SEGS (mrestrict (w_H W2) (ms_mem ms3)) a)
     by (intros a Ha; rewrite MEQ3; exact (Hwq2 a Ha)).
   pose proof (pik5_st_ok fxc W2 (ms_mem ms3) (ms_regs ms3) q p1 (text + len) c true (PIATb PIK_O_PP) R9x R8x R20x R26x
-    R27x R25x R23x R18x Hqb Hq8 ltac:(lia) ltac:(lia) Hc256 ltac:(intros _; lia) Vp3 Ve3 (fun _ => Vc3) Hwq3) as HS5.
+    R27x R25x R23x R18x Hqb Hq8 ltac:((clear - Ht4 Htc Hq0 Hple2 Hqb; lia)) ltac:((clear - Ht4 Htc Hq0 Hple2 Hqb; lia))
+    Hc256 ltac:(intros _; (clear - Htc Hq0 Hlt; lia)) Vp3 Ve3 (fun _ => Vc3) Hwq3) as HS5.
   remember (Eimg (PI := PIb) (Ereg (ms_regs ms3) [Z_to_bv 64 p1; Z_to_bv 64 (text + len); Z_to_bv 64 c]))
     as E5 eqn:HE5 in HS5.
   assert (HEI5 : img_env VALb A_LIM E5) by (rewrite HE5; apply Eimg_env).
@@ -3009,9 +3020,11 @@ destruct (Z_lt_dec p1 (text + len)) as [Hlt | Hge].
     - assert (Htra3 : range_addressable (aview SEGS (w_H W2) (ms_mem ms3)) SHADOW_OFF text len)
         by (unfold range_addressable, aview; rewrite MEQ3; exact Htra2).
       apply (shent_ok_of_range SEGS (w_H W2) (ms_mem ms3) E5 pik_Bx1 32 text len p1 0 1 Htra3);
-      [unfold pik_Bx1; rewrite (U_atom E5 26 SHADOW_OFF E26b) by (unfold SHADOW_OFF; lia); reflexivity
-      | rewrite (U_atom E5 32 p1 E32b) by lia; reflexivity | lia | lia
-      | intros x Hx; unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Htam; unfold SHADOW_OFF; lia].
+      [unfold pik_Bx1; rewrite (U_atom E5 26 SHADOW_OFF E26b) by (unfold SHADOW_OFF; (clear; lia)); reflexivity
+      | rewrite (U_atom E5 32 p1 E32b) by (clear - Ht4 Htc Hq0 Hple2 Hqb; lia); reflexivity | (clear - Hple2; lia) |
+      (clear - Hlt; lia)
+      | intros x Hx; unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Htam; unfold SHADOW_OFF;
+      (clear - Htam Hple2 Hx; lia)].
     - assert (HRA3 : range_addressable (aview SEGS (w_H W2) (ms_mem ms3)) SHADOW_OFF q 24)
         by (unfold range_addressable, aview; rewrite MEQ3; exact HRA2).
       apply (shent_ok_of_range SEGS (w_H W2) (ms_mem ms3) E5 pik_Bx1 9 q 24 q 0 24 HRA3);
@@ -3030,7 +3043,7 @@ destruct (Z_lt_dec p1 (text + len)) as [Hlt | Hge].
       STK_parse_string; STK_grow; STK_skip_ws]) as HZ. pose proof (PIK_FR0 F_parse_value) as HF2.
     pose proof (PIK_FR0 F_parse_items) as HF3. pose proof (Nat2Z.is_nonneg (PjGrammar.MAXD - d)) as HN4.
     assert (HM : 0 <= Z.of_nat (PjGrammar.MAXD - d) * (PRH_Base.pi_frame F_parse_value + PRH_Base.pi_frame F_parse_items))
-      by nia.
+      by (clear - PIK_FR Fsp Fsp' HF2; nia).
     unfold STK_parse_items, LEAF_pv_pi. rewrite PIK_FR. unfold PI_FRAME in *. lia. }
   (* the cursor's p word now holds p1 + 1 *)
   lazymatch goal with HS' : st_ok_pi _ _ _ _ (restrict _ ?msx) |- _ => set (msw := msx) in * end.
@@ -3039,7 +3052,7 @@ destruct (Z_lt_dec p1 (text + len)) as [Hlt | Hge].
   { intros a Ha Hn. apply HFr. intros (r & Hin & Hra). rewrite unsigned_lit_small in Hra by lia.
     unfold pik5_ss in Hin; cbn [ss_mem] in Hin; unfold pik5_smem in Hin; cbn [app] in Hin.
     destruct Hin as [<- | [<- | []]]; cbn [YP09.r_wlo YP09.r_whi YP09.r_base base_val] in Hra; [lia|].
-    rewrite U9b in Hra. lia. }
+    rewrite U9b in Hra. clear - Hn Hra; lia. }
   pose proof (pi_region_nth _ _ _ _ _ 1 _ HS5 eq_refl) as RG1. cbn [ms_mem restrict] in RG1.
   assert (D10 : sv_denot E5 (SOff 10 0) = Z_to_bv 64 (p1 + 1)).
   { rewrite denot_lit_U, U_SOff, Z.add_0_r, (EK5 10%nat 10%bv eq_refl), R10a, unsigned_lit_small, zcanon_id
@@ -3057,17 +3070,22 @@ destruct (Z_lt_dec p1 (text + len)) as [Hlt | Hge].
       replace (sv_denot E' x) with (sv_denot E5 x) by (cbn [sv_denot ew ewset extK Nat.eqb]; reflexivity) end;
     first
     [ cbn [sv_denot]; rewrite Z.add_0_r, Z_to_bv_bv_unsigned; apply EK5; reflexivity
-    | rewrite (denot_lit_U E5 (SOff 9 8)), U_SOff, U9b, zcanon_id by (unfold M64; lia); symmetry; exact R20x
-    | rewrite (denot_lit_U E5 (SOff 9 16)), U_SOff, U9b, zcanon_id by (unfold M64; lia); symmetry; exact R8x
+    | rewrite (denot_lit_U E5 (SOff 9 8)), U_SOff, U9b, zcanon_id by (unfold M64; (clear - Hqb; lia)); symmetry; exact
+    R20x
+    | rewrite (denot_lit_U E5 (SOff 9 16)), U_SOff, U9b, zcanon_id by (unfold M64; (clear - Hqb; lia)); symmetry; exact
+    R8x
     | etransitivity; [exact (pi_denot_shx E5 (SOff 9 8) SHADOW_OFF (q + 8)
-        ltac:(rewrite denot_lit_U, U_SOff, U9b, zcanon_id by (unfold M64; lia); reflexivity) E26b ltac:(lia)
-        ltac:(unfold SHADOW_OFF; lia)) | symmetry; exact R23x]
+        ltac:(rewrite denot_lit_U, U_SOff, U9b, zcanon_id by (unfold M64; (clear - Hqb; lia)); reflexivity) E26b
+        ltac:((clear - Hqb; lia))
+        ltac:(unfold SHADOW_OFF; (clear; lia))) | symmetry; exact R23x]
     | etransitivity; [exact (pi_denot_shx E5 (SOff 9 16) SHADOW_OFF (q + 16)
-        ltac:(rewrite denot_lit_U, U_SOff, U9b, zcanon_id by (unfold M64; lia); reflexivity) E26b ltac:(lia)
-        ltac:(unfold SHADOW_OFF; lia)) | symmetry; exact R25x]
+        ltac:(rewrite denot_lit_U, U_SOff, U9b, zcanon_id by (unfold M64; (clear - Hqb; lia)); reflexivity) E26b
+        ltac:((clear - Hqb; lia))
+        ltac:(unfold SHADOW_OFF; (clear; lia))) | symmetry; exact R25x]
     | etransitivity; [exact (pi_denot_shx E5 (SOff 9 0) SHADOW_OFF q
-        ltac:(rewrite denot_lit_U, U_SOff, U9b, Z.add_0_r, zcanon_id by (unfold M64; lia); reflexivity) E26b
-        ltac:(lia) ltac:(unfold SHADOW_OFF; lia)) | symmetry; exact R27x]
+        ltac:(rewrite denot_lit_U, U_SOff, U9b, Z.add_0_r, zcanon_id by (unfold M64; (clear - Hqb; lia)); reflexivity)
+        E26b
+        ltac:((clear - Hqb; lia)) ltac:(unfold SHADOW_OFF; (clear; lia))) | symmetry; exact R27x]
     | symmetry; exact R18x ]. }
   assert (KK4 : forall r : Z, acallee_saved r -> getr (ms_regs msw) (Z_to_bv 5 r) = getr regs (Z_to_bv 5 r)).
   { intros r Hr. etransitivity; [exact (KS4 r Hr)|]. etransitivity; [exact (KS3 r Hr) | exact (HKS r Hr)]. }
@@ -3080,7 +3098,7 @@ destruct (Z_lt_dec p1 (text + len)) as [Hlt | Hge].
     assert (E1 : aview SEGS (w_H W2) (ms_mem msw) a = aview SEGS (w_H W2) (ms_mem ms3) a)
       by (unfold aview, mbyte; rewrite (MEQ4 a ltac:(lia) Hn); reflexivity).
     rewrite E1, (AVR _ _ _ a MEQ3), <- (AVR _ _ _ a MEQ). apply HX; [unfold PI_FRAME; lia|].
-    intros (r & Hr & Hra). destruct Hr as [<- | []]. cbn [fst snd] in Hra. lia. }
+    intros (r & Hr & Hra). destruct Hr as [<- | []]. cbn [fst snd] in Hra. clear - Hn Hra; lia. }
   (* the cursor at the store's memory, one byte on *)
   assert (Hple3 : text <= p1 + 1 <= text + len) by lia.
   assert (Hlrp : (length (rest_atR tb text (p1 + 1)) <= length (rest_atR tb text p1))%nat)
@@ -3269,13 +3287,16 @@ destruct (Z_lt_dec p1 (text + len)) as [Hlt | Hge].
         replace (sv_denot E' x) with (sv_denot E x) by (cbn [sv_denot ew ewset extK Nat.eqb]; reflexivity) end;
       first
       [ cbn [sv_denot]; rewrite Z.add_0_r, Z_to_bv_bv_unsigned; apply EK; reflexivity
-      | rewrite D9 by lia; symmetry; first [exact R8 | exact R20]
-      | etransitivity; [exact (pi_denot_shx E (SOff 9 8) SHADOW_OFF (q + 8) (D9 8 ltac:(lia)) E26 ltac:(lia)
-          ltac:(unfold SHADOW_OFF; lia)) | symmetry; exact R23]
-      | etransitivity; [exact (pi_denot_shx E (SOff 9 16) SHADOW_OFF (q + 16) (D9 16 ltac:(lia)) E26 ltac:(lia)
-          ltac:(unfold SHADOW_OFF; lia)) | symmetry; exact R25]
-      | etransitivity; [exact (pi_denot_shx E (SOff 9 0) SHADOW_OFF q ltac:(rewrite D9 by lia; f_equal; lia) E26
-          ltac:(lia) ltac:(unfold SHADOW_OFF; lia)) | symmetry; exact R27]
+      | rewrite D9 by (clear - Hqb; lia); symmetry; first [exact R8 | exact R20]
+      | etransitivity; [exact (pi_denot_shx E (SOff 9 8) SHADOW_OFF (q + 8) (D9 8 ltac:((clear - Hqb; lia))) E26
+      ltac:((clear - Hqb; lia))
+          ltac:(unfold SHADOW_OFF; (clear; lia))) | symmetry; exact R23]
+      | etransitivity; [exact (pi_denot_shx E (SOff 9 16) SHADOW_OFF (q + 16) (D9 16 ltac:((clear - Hqb; lia))) E26
+      ltac:((clear - Hqb; lia))
+          ltac:(unfold SHADOW_OFF; (clear; lia))) | symmetry; exact R25]
+      | etransitivity; [exact (pi_denot_shx E (SOff 9 0) SHADOW_OFF q
+      ltac:(rewrite D9 by (clear - Hqb; lia); f_equal; (clear; lia)) E26
+          ltac:((clear - Hqb; lia)) ltac:(unfold SHADOW_OFF; (clear; lia))) | symmetry; exact R27]
       | symmetry; exact R18 ]. }
     assert (HAN : forall ok1, pik_after_name f (Nat.succ d) n cap (rev acc) nm (Z.to_nat kk) y ok1 =
       (None, [EFree (Z.to_nat kk)], ok1)).
@@ -3662,7 +3683,8 @@ pose proof (prh_ledger_bounds _ _ _ _ _ _ _ _ _ _ _ _ _ HLG) as (GLP & GP & GC &
 assert (HSM : rd_ledger_move Lamc peakc cntc failc ranc most [true] [EAlloc (Nat.succ Q)] [EAlloc (Nat.succ Q)]
   [(res, Z.of_nat Q + 1)] Lam2' peak2' (cntc + 1) failc ranc).
 { unfold rd_ledger_move, prh_oks, fail_afterR. cbn [PjGrammar.calls PjGrammar.is_call].
-  split; [split; [intros i Hi Hf; destruct i; [lia | lia] | split; [left; reflexivity|]]|].
+  split; [split; [intros i Hi Hf; destruct i; [(clear - Hcf Hf; lia) | (clear - Hi; lia)] | split;
+  [left; reflexivity|]]|].
   { intros i Hi Hn' Hne. destruct i; [|lia]. unfold prh_refused in Hn'. cbn [nth negb andb] in Hn'. discriminate Hn'. }
   split; [rewrite Z.mod_small by lia; lia|].
   split; [split; [intros Hn'; exfalso; lia | intros _; reflexivity]|].
@@ -3771,7 +3793,7 @@ assert (AGRD : pj_agreeR SEGS (mrestrict (w_H Wc) memc) (mrestrict (w_H W2) mem2
   - unfold PI_FRAME; lia.
   - lia.
   - lia.
-  - intros a Ha (r0 & Hr & Hra). destruct Hr as [<- | []]. cbn [fst snd] in Hra. lia.
+  - intros a Ha (r0 & Hr & Hra). destruct Hr as [<- | []]. cbn [fst snd] in Hra. clear - Hspq Hqe Hvw Ha Hra; lia.
   - exact HBK.
   - exact HINCL.
   - intros a ((a0 & k0) & Hb & Hab0) (r0 & Hr & Hra). destruct Hr as [<- | []]. cbn [fst snd] in Hra.
@@ -3856,7 +3878,8 @@ assert (HKEY : pi_key (L := Lb) (PA := PIb) (mrestrict (w_H W2) memx') (prh_lin 
 { unfold pi_key. exists res, (Z.of_nat Q + 1). split; [reflexivity|]. split; [split; [lia | exact VSr]|].
   pose proof HCB as (HCc & HCg). split; [left; reflexivity|]. split; [lia|]. split; [lia|]. split; [exact HCc|].
   apply (garr8R_frame SEGS _ _ _ _ HCg). intros x Hx. rewrite length_app in Hx. cbn [length] in Hx.
-  destruct (HNBap _ _ Kin) as [Hd | Hd]; (apply MQP; [lia | lia]). }
+  destruct (HNBap _ _ Kin) as [Hd | Hd]; (apply MQP; [(clear - C1 HW8 NB4096 NBc RSq Hsn Hx; lia) |
+  (clear - Hncap RSk HW8 Hx Hd RSq Hsn; lia)]). }
 (* ---- the registers and the frame at the store's memory ---- *)
 assert (KK : forall r : Z, acallee_saved r -> getr regs' (Z_to_bv 5 r) = getr regs (Z_to_bv 5 r))
   by (intros r Hr; etransitivity; [exact (HKSx r Hr) | exact (HKS r Hr)]).
@@ -3868,9 +3891,10 @@ assert (HWIN : forall a, spZ regs <= a < spZ regs0 + e -> ~ (q <= a < q + 8) ->
   aview SEGS (w_H W2) memx' a = aview SEGS (w_H Wc) memc a).
 { intros a Ha Hn'.
   assert (E1 : aview SEGS (w_H W2) memx' a = aview SEGS (w_H W2) mem2 a).
-  { unfold aview. rewrite (proj1 (MQP a ltac:(lia) ltac:(lia))). reflexivity. }
+  { unfold aview. rewrite (proj1 (MQP a ltac:((clear - C1 Fsp' A3 A4 A5 A6 HSTKB HPSN Ha; lia))
+  ltac:((clear - Hncap Fsp' A3 A4 HSTKB HPSN KBc RSk Ha; lia)))). reflexivity. }
   rewrite E1, <- (AVR _ _ _ a MEQ). apply HX; [unfold PI_FRAME; lia|].
-  intros (r0 & Hr & Hra). destruct Hr as [<- | []]. cbn [fst snd] in Hra. lia. }
+  intros (r0 & Hr & Hra). destruct Hr as [<- | []]. cbn [fst snd] in Hra. clear - Hn' Hra; lia. }
 assert (HFRx : pi_frame (L := Lb) (PA := PIb) regs0 regs' W mem W2 memx' e q v).
 { apply (pik_frame_win regs0 regs regs' W mem Wc W2 memc memx' e q v HFRM Rsp'
     (KK 3 ltac:(unfold acallee_saved; lia)) (KK 4 ltac:(unfold acallee_saved; lia)) Hspq HWIN). }
@@ -4072,13 +4096,14 @@ assert (HKMr : range_addressable (aview SEGS (w_H W2) mem2) SHADOW_OFF q 24 /\ s
       unfold zdisjoint in HZD. cbn [fst snd] in HZD.
       assert (Rm : 0 < req_size m) by (unfold req_size; destruct (Z.eqb_spec m 0); lia).
       assert (Rn : 0 < req_size (Z.of_nat Q + 1 + cf_head)) by (unfold req_size; destruct (Z.eqb_spec (Z.of_nat Q + 1 + cf_head) 0); lia).
-      lia.
+      clear - Eb HZD Rm Rn; lia.
     + destruct HARM as (_ & EH & _). rewrite EH. tauto.
   - intros a0 Ha (r & Hr & Hra). destruct Hr as [<- | []]. cbn [fst snd] in Hra. lia.
   - intros a0 Ha (r & Hr & Hra). destruct Hr as [<- | []]. cbn [fst snd] in Hra. unfold shadow_of_addr in Hra.
     unfold SHADOW_OFF, kLowMemEnd, kHighMemBeg, kHighMemEnd in *. lia.
   - intros a0 Ha (r & Hr & Hra). destruct Hr as [<- | []]. cbn [fst snd] in Hra. unfold shadow_of_addr in Hra.
-    unfold amem_range in Hvam. unfold SHADOW_OFF, kLowMemEnd, kHighMemBeg, kHighMemEnd in *. lia.
+    unfold amem_range in Hvam. unfold SHADOW_OFF, kLowMemEnd, kHighMemBeg, kHighMemEnd in *.
+    clear - C1 Hspq Hvam A3 A4 HSTKB HPSN Ha Hra; lia.
   - intros (r & Hr & H0). destruct Hr as [<- | []]. cbn [fst snd] in H0. lia.
   - exact HLG2.
   - left. reflexivity.
@@ -4107,14 +4132,14 @@ assert (AGRN : pj_agreeR SEGS (mrestrict (w_H Wc) memc) (mrestrict (w_H W2) mem2
   - exact HPLAT.
   - exact Hvw.
   - lia.
-  - unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Hvam. lia.
+  - unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Hvam. clear - Hvam; lia.
   - exact HJ1.
   - exact HX.
   - unfold PI_FRAME; lia.
   - unfold PI_FRAME; lia.
   - lia.
   - lia.
-  - intros a Ha (r & Hr & Hra). destruct Hr as [<- | []]. cbn [fst snd] in Hra. lia.
+  - intros a Ha (r & Hr & Hra). destruct Hr as [<- | []]. cbn [fst snd] in Hra. clear - Hqv Ha Hra; lia.
   - exact HBK.
   - intros b Hb. destruct Hb.
   - intros a ((a0 & k0) & Hb & _). destruct Hb. }
@@ -4134,7 +4159,7 @@ apply (pik_k3_core d (YCbqGwild.wbudget CW 0) fxc fx0 ly S Hp W mem md regs0 e q
 - etransitivity; [exact (HKS 26 ltac:(unfold acallee_saved; lia)) | exact Q26].
 - unfold w64. symmetry. apply Z_to_bv_bv_unsigned.
 - pose proof (bv_unsigned_in_range 64 (getr regs2 10)) as RR. unfold bv_modulus in RR. change (Z.of_N 64) with 64 in RR. exact RR.
-- unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Hvam. lia.
+- unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Hvam. clear - Hv4096 Hvam; lia.
 - exact Hv8.
 - lia.
 - lia.
@@ -4157,9 +4182,11 @@ apply (pik_k3_core d (YCbqGwild.wbudget CW 0) fxc fx0 ly S Hp W mem md regs0 e q
 - lia.
 - lia.
 - exact RAv2.
-- apply (pik_ra_of_bs _ _ keys (req_size (8 * Z.of_nat cap + cf_head) - cf_head)); [exact HBS | lia | lia | lia].
-- intros x Hx. unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Hvam. unfold SHADOW_OFF. lia.
-- intros x Hx. unfold in_app, kLowShadowBeg, kHighMemBeg in KBapp. unfold SHADOW_OFF. lia.
+- apply (pik_ra_of_bs _ _ keys (req_size (8 * Z.of_nat cap + cf_head) - cf_head));
+[exact HBS | (clear; lia) | (clear - K16; lia) | (clear - Hncap RSk; lia)].
+- intros x Hx. unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Hvam. unfold SHADOW_OFF. clear - Hvam Hx; lia.
+- intros x Hx. unfold in_app, kLowShadowBeg, kHighMemBeg in KBapp. unfold SHADOW_OFF.
+clear - Hncap CH0 KBapp RSk Hx; lia.
 - intros memx' mdx' kx' regs' off HJx HMNx MQ VS HKSx Harm.
   destruct Harm as [(H0 & ->) | (H0 & ->)];
     [|exact (pik_k3n_holds d CTX0 CW N HFREE HVALN fxc fx0 ly S Hp W mem md ch CTX regs0 e q v text len tb p Lam peak
@@ -4238,14 +4265,14 @@ apply (pik_k3_core d (YCbqGwild.wbudget CW 0) fxc fx0 ly S Hp W mem md regs0 e q
     - exact HPLAT.
     - exact Hvw.
     - lia.
-    - unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Hvam. lia.
+    - unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Hvam. clear - Hvam; lia.
     - exact HJ1.
     - exact HX.
     - unfold PI_FRAME; lia.
     - unfold PI_FRAME; lia.
     - lia.
     - lia.
-    - intros a Ha (r & Hr & Hra). destruct Hr as [<- | []]. cbn [fst snd] in Hra. lia.
+    - intros a Ha (r & Hr & Hra). destruct Hr as [<- | []]. cbn [fst snd] in Hra. clear - Hqv Ha Hra; lia.
     - exact HBK.
     - exact HINCL.
     - intros a ((a0 & k0) & Hb & Hab0) (r & Hr & Hra). destruct Hr as [<- | []]. cbn [fst snd] in Hra.
@@ -4296,7 +4323,7 @@ apply (pik_k3_core d (YCbqGwild.wbudget CW 0) fxc fx0 ly S Hp W mem md regs0 e q
     assert (E1 : aview SEGS (w_H W2) memx' a = aview SEGS (w_H W2) mem2 a).
     { unfold aview. rewrite (proj1 (MQP a ltac:(lia) ltac:(lia))). reflexivity. }
     rewrite E1, <- (AVR _ _ _ a MEQ). apply HX; [unfold PI_FRAME; lia|].
-    intros (r & Hr & Hra). destruct Hr as [<- | []]. cbn [fst snd] in Hra. lia. }
+    intros (r & Hr & Hra). destruct Hr as [<- | []]. cbn [fst snd] in Hra. clear - Hn' Hra; lia. }
   (* the batch-kit free order at the store's memory: the completed slots' order list, read through the bytes pi_cont reads,
      which parse_string kept (AGRD) and the store left (the key slot n is none of them) *)
   assert (AGS : pj_agreeR SEGS (mrestrict (w_H W2) mem2) (mrestrict (w_H W2) memx')
@@ -4464,9 +4491,11 @@ assert (HCH2 : exists ch2, achain lyc (aview SEGS (w_H Wc) (ms_mem ms))
 { rewrite PS0, Usp.
   destruct (Z_lt_le_dec q (ly_top lyc - 16)) as [Hlt | Hge]; [|exists []; left; split; [right; left; lia | reflexivity]].
   assert (X8 : exists r, rdword (aview SEGS (w_H Wc) memc) (q - 8) = Some r).
-  { apply (pik_word_call_some ly regs0 regs W mem Wc memc e q v (q - 8) HFRM Hfwin); first [lia | exact Hvw]. }
+  { apply (pik_word_call_some ly regs0 regs W mem Wc memc e q v (q - 8) HFRM Hfwin); first
+  [(clear - Hspq Hq8 Hs8 Hqe Hvw; lia) | exact Hvw]. }
   assert (X16 : exists r, rdword (aview SEGS (w_H Wc) memc) (q - 16) = Some r).
-  { apply (pik_word_call_some ly regs0 regs W mem Wc memc e q v (q - 16) HFRM Hfwin); first [lia | exact Hvw]. }
+  { apply (pik_word_call_some ly regs0 regs W mem Wc memc e q v (q - 16) HFRM Hfwin); first
+  [(clear - Hspq Hq8 Hs8 Hqe Hvw; lia) | exact Hvw]. }
   destruct X8 as (r & Er). destruct X16 as (nfp & En).
   rewrite <- AVM in Er, En.
   pose proof (pik_rdword_range _ _ _ _ Er) as Rr.
@@ -4712,7 +4741,8 @@ assert (HCUR2 : pi_cur (L := Lb) (PA := PIb) B regs0 e q v text len tb d ly2 S2 
   - intros a Ha (r & Hr & Hra). destruct Hr as [<- | []]. cbn [fst snd] in Hra. unfold shadow_of_addr in Hra.
     unfold SHADOW_OFF, kLowMemEnd, kHighMemBeg, kHighMemEnd in *. lia.
   - intros a Ha (r & Hr & Hra). destruct Hr as [<- | []]. cbn [fst snd] in Hra. unfold shadow_of_addr in Hra.
-    unfold amem_range in Hvam. unfold SHADOW_OFF, kLowMemEnd, kHighMemBeg, kHighMemEnd in *. lia.
+    unfold amem_range in Hvam. unfold SHADOW_OFF, kLowMemEnd, kHighMemBeg, kHighMemEnd in *.
+    clear - Hspq A3 A4 HSTKB HSKW0 CR Hvam Ha Hra; lia.
   - intros (r & Hr & H0). destruct Hr as [<- | []]. cbn [fst snd] in H0. lia.
   - left. exact Hin2.
   - exact Hled2.
@@ -4752,7 +4782,7 @@ assert (AGR2 : pj_agreeR SEGS (mrestrict (w_H Wc) memc) (mrestrict (w_H W2) mem2
   - unfold PI_FRAME; lia.
   - lia.
   - lia.
-  - intros a Ha (r & Hr & Hra). destruct Hr as [<- | []]. cbn [fst snd] in Hra. lia.
+  - intros a Ha (r & Hr & Hra). destruct Hr as [<- | []]. cbn [fst snd] in Hra. clear - Hqv Ha Hra; lia.
   - intros b Hb. rewrite Hab. exact Hb.
   - exact HINCL.
   - intros a ((a0 & k0) & Hb & Hab0) (r & Hr & Hra). destruct Hr as [<- | []]. cbn [fst snd] in Hra.
@@ -4827,9 +4857,11 @@ destruct (Z_lt_dec p1 (text + len)) as [Hlt | Hge].
   assert (SHOK : sh_ok SEGS pik_Bx1 (pik1_SH true) E (mrestrict (w_H W2) mem2)).
   { unfold pik1_SH. cbn [app]. constructor; [|constructor; [|constructor]].
     - apply (shent_ok_of_range SEGS (w_H W2) mem2 E pik_Bx1 32 text len p1 0 1 Htra2);
-      [unfold pik_Bx1; rewrite (U_atom E 26 SHADOW_OFF E26) by (unfold SHADOW_OFF; lia); reflexivity
-      | rewrite (U_atom E 32 p1 E32) by lia; reflexivity | lia | lia
-      | intros x Hx; unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Htam; unfold SHADOW_OFF; lia].
+      [unfold pik_Bx1; rewrite (U_atom E 26 SHADOW_OFF E26) by (unfold SHADOW_OFF; (clear; lia)); reflexivity
+      | rewrite (U_atom E 32 p1 E32) by (clear - Ht4 Htc Hple2 CR; lia); reflexivity | (clear - Hple2; lia) |
+      (clear - Hlt; lia)
+      | intros x Hx; unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Htam; unfold SHADOW_OFF;
+      (clear - Htam Hple2 Hx; lia)].
     - apply (shent_ok_of_range SEGS (w_H W2) mem2 E pik_Bx1 9 q 24 q 0 24 HRA2);
       [unfold pik_Bx1; rewrite (U_atom E 26 SHADOW_OFF E26) by (unfold SHADOW_OFF; lia); reflexivity
       | rewrite (U_atom E 9 q E9) by lia; reflexivity | lia | lia | intros x Hx; unfold SHADOW_OFF; lia]. }
@@ -4921,7 +4953,8 @@ destruct (Z_lt_dec p1 (text + len)) as [Hlt | Hge].
   assert (WIN : forall a, spZ regs <= a < spZ regs0 + e -> ~ (q <= a < q + 8) ->
     aview SEGS (w_H W2) (ms_mem ms1) a = aview SEGS (w_H Wc) memc a).
   { intros a Ha Hn. rewrite (AVR _ _ _ a MEQ3), (AVR _ _ _ a (eq_sym MEQ)).
-    apply HX; [unfold PI_FRAME; lia|]. intros (r & Hr & Hra). destruct Hr as [<- | []]. cbn [fst snd] in Hra. lia. }
+    apply HX; [unfold PI_FRAME; lia|]. intros (r & Hr & Hra). destruct Hr as [<- | []]. cbn [fst snd] in Hra.
+    clear - Hn Hra; lia. }
   assert (Rsp : spZ (ms_regs ms1) = spZ regs) by (unfold spZ; rewrite R2', (EK 2%nat 2%bv eq_refl), R2; reflexivity).
   assert (R22 : getr regs2 22 = getr regs 22) by exact (HKS 22 ltac:(unfold acallee_saved; lia)).
   assert (R24 : getr regs2 24 = getr regs 24) by exact (HKS 24 ltac:(unfold acallee_saved; lia)).
@@ -4948,10 +4981,13 @@ destruct (Z_lt_dec p1 (text + len)) as [Hlt | Hge].
     * intros a Ha Hn. apply WIN; [lia | exact Hn].
   + unfold pi_regs. rewrite R9', R19', R18', R8', R20', R26', R27', R25', R23', U9.
     rewrite (EK 9%nat 9%bv eq_refl), (EK 19%nat 19%bv eq_refl), (EK 26%nat 26%bv eq_refl), R9, R19, R26.
-    rewrite (pi_denot_shx' _ 9 0 SHADOW_OFF q ltac:(rewrite D9 by lia; f_equal; lia) D26 ltac:(lia)
-      ltac:(unfold SHADOW_OFF; lia)).
-    rewrite (pi_denot_shx' _ 9 16 SHADOW_OFF (q + 16) ltac:(apply D9; lia) D26 ltac:(lia) ltac:(unfold SHADOW_OFF; lia)).
-    rewrite (pi_denot_shx' _ 9 8 SHADOW_OFF (q + 8) ltac:(apply D9; lia) D26 ltac:(lia) ltac:(unfold SHADOW_OFF; lia)).
+    rewrite (pi_denot_shx' _ 9 0 SHADOW_OFF q ltac:(rewrite D9 by (clear - Hqb; lia); f_equal; (clear; lia)) D26
+    ltac:((clear - Hqb; lia))
+      ltac:(unfold SHADOW_OFF; (clear; lia))).
+    rewrite (pi_denot_shx' _ 9 16 SHADOW_OFF (q + 16) ltac:(apply D9; (clear - Hqb; lia)) D26 ltac:((clear - Hqb; lia))
+    ltac:(unfold SHADOW_OFF; (clear; lia))).
+    rewrite (pi_denot_shx' _ 9 8 SHADOW_OFF (q + 8) ltac:(apply D9; (clear - Hqb; lia)) D26 ltac:((clear - Hqb; lia))
+    ltac:(unfold SHADOW_OFF; (clear; lia))).
     unfold pi_sh, w64. repeat split; reflexivity.
   + unfold pi_regs_body. rewrite R22', R24', (EK 22%nat 22%bv eq_refl), (EK 24%nat 24%bv eq_refl), R22, R24, Rsp.
     split; [exact B22|]. split; [exact B24|].

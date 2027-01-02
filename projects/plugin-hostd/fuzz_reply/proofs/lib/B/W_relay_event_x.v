@@ -238,7 +238,7 @@ rewrite length_map, Nat.sub_diag. cbn [nth]. unfold HarnessRep.bz. vm_compute. r
 Qed.
 Lemma re_len_bzs : forall (e : list byte), length (HarnessRep.bzs (e ++ [Z_to_bv 8 0])) = S (length e).
 Proof. intros e. unfold HarnessRep.bzs. rewrite length_map, length_app. cbn [length]. lia. Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): relay_event's walk at a world relation R.  send_line reallocs g_out, so at the
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): relay_event's walk at a world relation R.  send_line reallocs g_out, so at the
    cf instance (R := wle' SEGS RZ_cf) the walk crosses a re-hide: send_line's contract is taken at R (SL_R,
    W_send_line_xR); lock / strlen / unlock stay strict and enter through W_sites_x's R call steps.  At R := wle this
    is pb_relay_event_x (below the section). *)

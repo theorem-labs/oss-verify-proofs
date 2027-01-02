@@ -3,17 +3,20 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/YN03.v, with its module paths and module names changed; 425 of its 462 lines of code are new or changed and 499 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the image's own reservations read without the kernel-installed vDSO segments). *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 5 other modules in place of removed files with the same code; Reusable.YK0i and 29 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: one nia is a lemma on the product and lia. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YK11 YK0s YK0i YM06 YP09 YM05 YK15 YM02.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import
-YO0i YO0f YO0g YO0q YO0x YO0d YO0e YO05 YO02 YO03 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO16 YL01.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YK1j.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YO10 YO0s YO0u YO15 YN03 YN2b YN33.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require YI04.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require Import YK11 YK0s YK0i YM06 YP09 YM05 YK15 YM02.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require Import YO0i YO0f YO0g YO0q YO0x YO0d YO0e YO05 YO02
+  YO03 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO16 YL01.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require Import YK1j.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require Import YO10 YO0s YO0u YO15 YN03 YN2b.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YN33.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require YI04.
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib Require Mem.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U Require Import Contract.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib Require Import Contract.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Open Scope Z_scope.
@@ -238,7 +241,7 @@ rewrite Z.mul_mod, Hs8, Z.mul_0_l, Z.mod_0_l by lia. reflexivity. }
 split; [exact Hrg|]. split; [exact Hkind|]. split; [exact Hlive|].
 split; [match goal with |- ?x mod 16 = 0 =>
 replace x with (o + 16 + stride_of am * idx + 16 * fr_off fr) by lia; exact M16 end|].
-split; [nia|]. split; [lia|].
+split; [pose proof (Z.mul_nonneg_nonneg (stride_of am) idx ltac:(lia) ltac:(lia)); lia|]. split; [lia|].
 match goal with |- 8 * ((?x + _ + 7) / 8) <= _ =>
 replace x with (o + 16 + stride_of am * idx + 16 * fr_off fr) by lia end.
 assert (VE : o + 16 + stride_of am * idx + 16 * fr_off fr + fr_n fr <= o + 16 + stride_of am * (idx + 1) - 4) by nia.

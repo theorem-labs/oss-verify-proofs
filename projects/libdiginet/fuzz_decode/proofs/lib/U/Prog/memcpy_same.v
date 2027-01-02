@@ -8,13 +8,16 @@
 (* [comment removed for export] *)
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/Prog/memcpy_same.v for libdiginet/fuzz_decode; 11 image values moved to fuzz_decode's binaries by symbol and offset (provenance/evidence/k2/k2-values.tsv); module path OSSVerify.Proofs.libdiginet.fuzz_decode.lib. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module names: Spec.StrFun and 1 other module in place of removed files with the same code. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Lib Require Import Tac Arr Bytes.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Spec Require Import StrFun.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Strw Require Import STRW_tac.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Spec Require Import StrFun.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Strw Require Import STRW_tac.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Import Img0.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Prog Require Import memcpy_c memcpy_same_c.
 (* [comment removed for export] *)
@@ -39,7 +42,7 @@ Local Ltac OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Lib.Step.mem_after_store 
 (* [comment removed for export] *)
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Lib Require Dieta54.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Lib Require AndN.   (* [comment removed for export] *)
-Local Ltac lia ::= OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
@@ -162,7 +165,7 @@ Section Proofs.
   Ltac open_inv H := destruct H as (SRC & DST & CP & MI & MU & WM).
   Ltac inv_tac :=
     lazymatch goal with
-    | |- INV _ _ _ => split; [eassumption | split; [eassumption | split; [ | OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Lib.AndN.rsplit; eassumption ]]];
+    | |- INV _ _ _ => split; [eassumption | split; [eassumption | split; [ | OSSVerify.Common.Lib.AndN.rsplit; eassumption ]]];
         lazymatch goal with CP : copied _ _ (Z.to_nat ?P) |- copied _ _ (Z.to_nat ?P') =>
           first [ exact CP | replace (Z.to_nat P') with (Z.to_nat P) by lia; exact CP ] end
     end.

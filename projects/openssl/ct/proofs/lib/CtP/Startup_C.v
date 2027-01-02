@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the new auxv table). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.openssl.ct.lib.CtLib Require Import ImageCt.
 (* [comment removed for export] *)
@@ -253,7 +254,7 @@ Section InitLibc.
          terminator's KEY is word 56 and the walk is 28 pairs.  Keys 40..47 and 51 are
          at or above AUX_CNT and take the skip path, so phase 2 is [scan_skip], not
          [scan_it]; a uniform [scan_it] walk of the right LENGTH still dies at its
-         second iteration, which is what a farm round measured at
+         second iteration, which is what a build-cluster round measured at
          :243 chars 32-56 with the corrected length already in the source.
          Shape ported per hunk from openssl/bndiv P/Startup_C.v:235-242 (floor to that
          file is 119 lines, so hunks and not a file port). *)
@@ -347,7 +348,7 @@ Section InitLibc.
          terminator's KEY is word 52 and the walk is 26 pairs.  Keys 40..47 and 51 are
          at or above AUX_CNT and take the skip path, so phase 2 is [scan_skip], not
          [scan_it]; a uniform [scan_it] walk of the right LENGTH still dies at its
-         second iteration, which is what a farm round measured at
+         second iteration, which is what a build-cluster round measured at
          :243 chars 32-56 with the corrected length already in the source.
          Shape ported per hunk from openssl/bndiv P/Startup_C.v:235-242 (floor to that
          file is 119 lines, so hunks and not a file port). *)

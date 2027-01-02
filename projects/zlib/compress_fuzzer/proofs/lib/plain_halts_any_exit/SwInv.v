@@ -3,7 +3,7 @@
       fill ([ds_fill]).
 
     OWNER: q5-emitter (zlib z-repro campaign, 2026-08-19).  G4/W3 of the Q5
-    plan; design in WALK-DESIGN.md §DsInv.
+    plan; design in a working note, not in this delivery, §DsInv.
 
     TRUST BOUNDARY: pure Gallina, image-INDEPENDENT.
 

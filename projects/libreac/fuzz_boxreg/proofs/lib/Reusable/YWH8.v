@@ -4,7 +4,7 @@
    generated) applies H1_H8 at its W1 (AD2i.v:767) and discharges the side conditions for its own image; this file
    proves the lemma once, for any atable, argH, env, hand-off state, model and sp.
 
-   Mirror of a Theorem Labs lane's lib/A/FMworldH8.v (a working branch, the text at 1d4efc438a0), where fm's facts about its
+   Mirror of a Theorem Labs lane's lib/A/FMworldH8.v (a working branch), where fm's facts about its
    own image are hypotheses here:
    - Hband: fm's band_facts (FMworldH8.v:184): each band byte is mapped, not noaccess, and lazy;
    - Hhull: the image hull ends at or below kLowShadowBeg (fm: img_hi TFIB = 0x5f7000);

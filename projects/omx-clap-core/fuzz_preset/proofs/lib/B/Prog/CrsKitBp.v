@@ -8,7 +8,7 @@
    segment files prove the segments; the composition composes them backwards from R.
    rule 24: proves no function (kind: statement + continuation predicates + kit lemmas). Reuse search: two independent
    runs of `proof-index check_reject_clean_starved`, CONFIRMED by the checker LookupCheckCrcsAp. At that search
-   origin/ossv/recipes had no lib/A or lib/B, its released rows were lib/Prog (plain) and lib/U/Prog (ubsan) only,
+   a working branch had no lib/A or lib/B, its released rows were lib/Prog (plain) and lib/U/Prog (ubsan) only,
    and no released asan Proof.v existed for check_reject_clean_starved.
    DONOR (rule 24, reuse): the A' kit lib/A/Prog/CrsKitAp.v blob 3c2dbff7608c (a working branch,
    kit v3.2). Its design is carried over NAME FOR NAME with a `_B` suffix: Sections d / f over B / ARx /

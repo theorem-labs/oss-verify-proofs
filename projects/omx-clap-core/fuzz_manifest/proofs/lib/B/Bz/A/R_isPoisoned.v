@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/openssl/bndiv/lib/A/R_isPoisoned.v, with its module paths, addresses and numbers changed; 11 of its 302 lines of code are new or changed and 10 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/Bz/A/R_isPoisoned.v: ported from a working branch proofs/omx-clap-core/fuzz_manifest/lib/B/Bz/A/R_isPoisoned.v, which equals the A->B relocation (Theorem Labs tools) of lib/A/Bz/A/R_isPoisoned.v at a working branch modulo module paths; module paths for this tree. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz Require BvWfKernel.
 (* [comment removed for export] *)
@@ -10,9 +11,9 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz Require BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib Require Import Tac ImageA Arr Walk.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A Require Import Shadow R_small R_m2s R_thread R_cache_defs R_prim_defs I_consts
-  R_memiszero.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require Import A.Bz.Lib.Tac B.Bz.Lib.ImageA A.Bz.Lib.Arr A.Bz.Lib.Walk.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require Import A.Bz.A.Shadow B.Bz.A.R_small B.Bz.A.R_m2s B.Bz.A.R_thread B.Bz.A.R_cache_defs B.Bz.A.R_prim_defs B.Bz.A.I_consts
+  B.Bz.A.R_memiszero.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Definition zidle (P : Prop) : Prop := P.

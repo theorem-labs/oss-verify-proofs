@@ -1,12 +1,13 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (bda_cert takes the rseq flag, with one certificate with CONFIG_RSEQ and one without; bda_startup gains premises on the kernel's launch_cache_words and min_sigframe_size and passes bda_segs_nk; placeholder comments dropped). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith Bool List.
 From Stdlib Require Import Uint63.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase MemImageType StackLayout State Run Fs.
-From OSSVerify.Proofs.openssl.bndiv.lib.VCommon Require Import FastWord ShapeAlg ShapeAlgCfg.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import Common.FastWord VCommon.ShapeAlg VCommon.ShapeAlgCfg.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import AxLin AxState AxSys AxRun AxEntryRel AxModelRel AxFd AxTabs AxSumCk AxStart.
 From OSSVerify.Proofs.openssl.bndiv.lib.AxBdB Require Import BdAParams BdAHints.
 Require OSSVerify.openssl.bndiv.images.AsanUbsan.

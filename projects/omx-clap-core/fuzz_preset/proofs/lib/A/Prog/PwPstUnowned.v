@@ -14,7 +14,7 @@
    0x5dd560, g_peak 0x5dd580, g_count 0x5dd5a0, g_ran_out 0x5dd5c0 and g_most 0xa65e0 (an owned row ends exactly at
    its first byte), 40 for g_fail_at 0xa65c0 and 65584 for g_own_ran_out 0x5dd540. THE MARGIN IS ZERO BY
    CONSTRUCTION, so ANY regeneration of AF0m's Tfib_owned_static or of PRH_Img's statics MUST re-run pst_off_owned_A's
-   vm_compute: there is no slack. Image B is no different (h-pre-b1's lib/B/Prog/PwPstUnownedB.v).
+   vm_compute: there is no slack. Image B is no different (a Theorem Labs lane's lib/B/Prog/PwPstUnownedB.v).
    
    THE FINAL INSTANCE: B := AD2l.TfibB (lib/A/AD2l.v blob eb321db7a357), whose TfibSyms is AD2l.TfibB_syms (Qed), so the
    premise is satisfiable (the generic lemma is not vacuous) and the entries close at TfibB with no open hypothesis

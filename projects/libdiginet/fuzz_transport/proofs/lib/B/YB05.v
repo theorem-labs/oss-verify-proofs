@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: generated for libdiginet/fuzz_transport image B: the donor plan relocated to this image (a Theorem Labs tool (sha256 4d51ec1c0069; internal record) maps and a Theorem Labs tool (sha256 2d846496640d; internal record) relocates cgif_file_fuzzer.asan-ubsan -> fuzz_transport.asan-ubsan, itabranges whole-text rule: 1 range (0x3112c, 115998 words)) with the measured tail inserted (plantail.py probef + insert --replace-tail: 41 XMemset nodes, x_memset 0x9d270, before every PRun [main 0x80e00]); the plan the collected pass 2 ran. Image: the pinned fuzz_transport.asan-ubsan, sha256 41113a03c82fde8282db830ab5f4fbe376e392a38d22670b8cb8c9f02969ece4. *)
+(* Modified by Theorem Labs, 2026-12: [startup_plan_tfib_ranges] is taken out, because the start-up run reads the
+   table of YB01rb.v now. *)
 (* Read from: fuzz_transport.asan-ubsan (libdiginet/fuzz_transport asan-ubsan) sha256 41113a03c82fde8282db830ab5f4fbe376e392a38d22670b8cb8c9f02969ece4; unstripped twin sha256 e217cb0a84f1e1810805155304b281a259ef83a85f50efcf0c65b40697bfa4dc *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List.
@@ -5942,4 +5944,3 @@ PRun []
 (startup_plan_tfib_band20_arm))
 (startup_plan_tfib_band20)))))))))))
 (startup_plan_tfib_tospin21))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))).
-Definition startup_plan_tfib_ranges : list (Z * nat) := [(0x3112c, 115998%nat)]%Z.

@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
 (* Theorem Labs, 2026-10-30 (a Theorem Labs lane, for a Theorem Labs lane's cf layer at plugin-hostd/fuzz_reply; row img-relro-A of
-   REPLY-IMG-ROWS.md (sha256 a33a582e3ffd; internal record), CF-UNIT-HYPS.md:158 (sha256 77b3f94c95d2; internal record) "RELRO byte 0x9edd0 = 1 at cgif").
+   a working note, not in this delivery (sha256 a33a582e3ffd; internal record), a working note, not in this delivery (sha256 77b3f94c95d2; internal record) "RELRO byte 0x9edd0 = 1 at cgif").
    rule 24: no function proved (kind: image row; a closed computation over reply's image A, fuzz_reply.asan, pin
    42c58610e125).  Reuse search: proof-index silent_rom silent_img C_SILENT rif_silent __sanitizer_silent_reports
    (2026-10-30 04:5xZ): no lemma at any unit; C_SILENT is only the cf report walk's Definition (RepIFcf.v:71, cgif).

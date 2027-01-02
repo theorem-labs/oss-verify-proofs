@@ -1,0 +1,55 @@
+{
+  "pull": {
+    "number": 78,
+    "base": {
+      "ref": "main",
+      "sha": "00682d9e4a1f6a65f2d6ae7cb0756b37249b8608"
+    },
+    "head": {
+      "ref": "release/v2026.12.5-52475516597-tools",
+      "sha": "38c265a48f5743bd04d482bfe64de45e1b77ef11",
+      "repo": {
+        "full_name": "theorem-labs/oss-verify-proofs"
+      }
+    },
+    "user": {
+      "id": 352244880
+    }
+  },
+  "associated_pulls": [
+    {
+      "number": 78,
+      "base": {
+        "ref": "main",
+        "sha": "00682d9e4a1f6a65f2d6ae7cb0756b37249b8608"
+      },
+      "head": {
+        "ref": "release/v2026.12.5-52475516597-tools",
+        "sha": "38c265a48f5743bd04d482bfe64de45e1b77ef11",
+        "repo": {
+          "full_name": "theorem-labs/oss-verify-proofs"
+        }
+      },
+      "user": {
+        "id": 352244880
+      }
+    }
+  ],
+  "activity": [
+    {
+      "activity_type": "branch_deletion",
+      "actor": {
+        "id": 352244880
+      },
+      "after": "0000000000000000000000000000000000000000"
+    },
+    {
+      "activity_type": "branch_creation",
+      "actor": {
+        "id": 352244880
+      },
+      "after": "38c265a48f5743bd04d482bfe64de45e1b77ef11"
+    }
+  ],
+  "rules": []
+}

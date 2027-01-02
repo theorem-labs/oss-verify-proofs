@@ -5,7 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/B/Prog/LLVMFuzzerTestOneInput_defs.v, with its module paths, module names, addresses and numbers changed; 469 of its 518 lines of code are new or changed and 289 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Prog/LLVMFuzzerTestOneInput_defs.v, with its module paths and module names changed; 134 of its 157 lines of code are new or changed and 495 lines of the source are left out. *)
 (* m_file on fuzz_segconf.asan (image A, 0x85ebc), the segment S_MF_HDRB (HFIND 0x86abc -> TAIL 0x86cf8, 113
-   instructions, 7 instrumented checks, 4 calls; MF-CUTS-A.md section 4): the points INSIDE the segment where the
+   instructions, 7 instrumented checks, 4 calls; a working note, not in this delivery, section 4): the points INSIDE the segment where the
    walk is cut, and the statement at each. Statement text only: no instruction is executed here.
    The HDRB segment lane of the G2 walk owner's G2. The files of the segment:
      m_file_s_hdrb_1.v  the model, byte-encoding, reader and footprint facts
@@ -21,7 +21,7 @@
      m_file_s_hdrb.v    the m_find call, the found arm, and `s_mf_hdrb : S_MF_HDRB B`
 
    WHAT THE SEGMENT DOES (listing dis/m_file.fuzz_segconf.asan.s, 0x86abc-0x86c80, slow paths 0x86dc0-0x86e40 and
-   the error arms 0x87014-0x8703c; MF-CUTS-A.md section 4 "S_MF_HDRB"):
+   the error arms 0x87014-0x8703c; a working note, not in this delivery, section 4 "S_MF_HDRB"):
      0x86abc a0 = c (128(s1)), a1 = s5 = the name, a2 = s4 = its length; 0x86ac8 `jal m_find`.
      0x86acc `beqz a0`: m_find's result.
      FOUND (a0 = &c->seg[i]): 0x86ad0-0x86ae4 the instrumented check of g->gen (a load of the shadow byte at

@@ -1,9 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Theorem Labs, 2026-10 (c-libc-fmt, for h-small-a9): the allocator and memcpy parts of fuzz_knock's ASan driver,
+(* Theorem Labs, 2026-10 (a Theorem Labs lane, for a Theorem Labs lane): the allocator and memcpy parts of fuzz_knock's ASan driver,
    closed at the image's symbol table B := AD2l.TfibB. They are the three driver assumptions AD1p.v / AD1q.v state as
    Section hypotheses AMALLOC / AFREE / AICPY, and the slots H_ALLOC_MALLOC / H_ALLOC_FREE / H_RT_MEMCPY of
-   lib/A/KnockClose.v (h-small-a11's join). Each is the relocated core's theorem at TfibB: AF0w.tfib_amalloc_realizes,
+   lib/A/KnockClose.v (a Theorem Labs lane's join). Each is the relocated core's theorem at TfibB: AF0w.tfib_amalloc_realizes,
    AF0q.afree_realizes_closed and AD2m.tfib_AICPY, with TfibB's TfibSyms from AD2l.TfibB_pair and its hash field, which
    TfibB defines as tfib_dhash (AD2l.v:35). AF0w discharges the malloc proof's StackDepotPut premise itself, with git-lead's
    AD3j.tfib_depot_put_any at AD3j's instantiation record kd_inst.

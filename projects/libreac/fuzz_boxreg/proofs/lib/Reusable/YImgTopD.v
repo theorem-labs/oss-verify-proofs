@@ -1,4 +1,4 @@
-(* Modified by Theorem Labs, 2026-10: derived forms stated by the relocated ASan core (CORE-PREP.md, img_top patch),
+(* Modified by Theorem Labs, 2026-10: derived forms stated by the relocated ASan core (a working note, not in this delivery, img_top patch),
    split out of YImgTop.v so that file stays as -pa has it: the shadow of the image top (IMG_TOP / 8) and its 4 KiB
    page index (IMG_TOP / 4096). Notations for the same reason as YImgTop's; the checks tie each numeral to IMG_TOP. *)
 From Stdlib Require Import ZArith.

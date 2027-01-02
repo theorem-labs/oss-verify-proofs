@@ -88,12 +88,12 @@ operate on numerals and register reads; `YL0v`'s carrier-typed walk macros are n
 
 Private helpers have compiler-generated names and are not paired by this probe. Carrier
 soundness and the composed witness are fresh claims, not theorem twins. The probe prints
-the three top-level axiom sets; the farm's axiom gate verdict and kernel replay, not the
+the three top-level axiom sets; the build cluster's axiom gate verdict and kernel replay, not the
 presence of those prints alone, check the proofs. Review the explicit strengthening and fresh
 claim lists too. Declaration discovery supports the ASCII line-oriented forms in this tree;
 the Lean elaborator, rather than this reader, resolves the actual discharged types.
 
-## Checks and farm control
+## Checks and build-cluster control
 
 ```sh
 python3 -m unittest tools.budgetwit.lean.test_lean -v
@@ -107,12 +107,37 @@ only the seven witness files with the regenerated output. Preserve `tools/Layout
 existing assertions; add the probe's imports to its import header and append the probe's
 remaining commands. This makes the normal smoke phase execute the discharged-type check.
 
-Read the farm's `README.md`, `libreac-farmbuild.sh` and `libreac-farm-pod.sh` before using it.
-After applying the stream's pending-pod rule and server-side Job dry run, call the existing
-farm driver with `OSSV_KIND=lean-precheck`, `OSSV_UNIT=libreac__fuzz_knock`, `PKG` set to the
-scratch Lake package and all seven module names as targets. Leave sizing to that driver.
-`control/libreac/RESULTS.md` records the source ref, byte comparison, line accounting and farm
-evidence for the checked-in recipe.
+Read `dev/stream/docs/lean-build.md` first. Then do these steps:
+
+1. Commit the scratch package onto `lean/libreac`, as `lean-proofs/libreac`.
+2. Push the commit to a `wip/` branch of origin. The build takes only a commit that origin
+   holds, and it refuses each other commit (section "A scratch commit" of
+   `dev/stream/docs/lean-build.md`):
+
+   ```sh
+   git push origin <sha>:refs/heads/wip/<issue>/<name>
+   ```
+
+   GitHub refuses this push from an identity that has no workflows permission, for example
+   the review App. Then the build of step 3 refuses the commit, and its message gives the
+   command that pushes the commit with the token of the implement App. Run that command, then
+   do step 3 again.
+3. From the top of a checkout of this repository, run the script of a new main clone, made with
+   the command in `dev/stream/docs/ci-jobs.md`. Give the names of the seven witness modules as
+   targets:
+
+   ```sh
+   "$d/dev/stream/bin/ossv-lean-build" --project libreac --commit <sha> <the seven modules>
+   ```
+
+   The build cluster refuses tools that are not a clean copy of a main commit. For a test of the tools
+   themselves, use the copy under test with `--tools-test-reason WHY` first, before `--project`.
+   WHY is one line, not blank; each submit records it. It never permits a copy whose checkout
+   cannot be read (`dev/stream/docs/lean-build.md`, "The commands").
+
+Give no size. The build cluster sizes the run, and the script gives its first-run size only
+when the build cluster refuses to size it. `control/libreac/RESULTS.md` records the source ref,
+byte comparison, line accounting and build-cluster evidence for the checked-in recipe.
 
 ## Limits and parser decision
 
@@ -135,4 +160,4 @@ It is not a general Lean elaborator. The identifier copier uses ASCII identifier
 its substitution in comments and strings too, like the scratch tool. It does not reformat or
 understand Lean syntax. Fragments may be incomplete syntax on their own: their manifest
 ranges say exactly where each piece is inserted. Choose ranges and rename tables by reading
-the released proof, then run the elaborated-type probe and farm build.
+the released proof, then run the elaborated-type probe and build-cluster build.

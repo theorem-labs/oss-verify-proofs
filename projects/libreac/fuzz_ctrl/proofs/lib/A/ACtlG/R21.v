@@ -55,7 +55,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.AB1v A.AE2k A.Img0 A.AsanR
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ACtlCut A.ACtlCutP A.ProgBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgWorldVisFrame A.ProgWorldVisWin.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require ExecF Regs6ss Mem Frame PropExec.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.Lib Require MState Step Cells.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Bz.Lib.MState B.Bz.Lib.Step B.Bz.Lib.Cells.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.SlotModel A.Prog.strcmp_wrap_c.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.Seg.R21 A.Prog.Seg.R21F A.Prog.Seg.R21Fs.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.Seg.B3Rtm A.Prog.Seg.Tac_rt2_b2.
@@ -83,9 +83,9 @@ Module RTM := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg.B3Rtm.
    bound by full path to exactly the copy `About` reports in this file's own context: LBMS.MS,
    LBST.rw_cells and LBCE.* bind image A's copies A.Bz.Lib.* (the copies ACtlCutP's cut bodies are stated
    in); lib.Lib.PropExec.seg_rom binds the core copy; the bare stdpp.bitvector.definitions.Z_to_bv_bv_unsigned binds stdpp's lemma. *)
-Module LBMS := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.Lib.MState.
-Module LBST := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.Lib.Step.
-Module LBCE := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.Lib.Cells.
+Module LBMS := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Bz.Lib.MState.
+Module LBST := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Bz.Lib.Step.
+Module LBCE := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Bz.Lib.Cells.
 
 (* ---------------------------------------------------------------------------------------------------------
    1. Pure facts about the latch's shadow window [S(fr) + 296, S(fr) + 313). *)
@@ -1005,7 +1005,7 @@ Proof.
   assert (Hx : SM.CAT <= SM.CAT + SM.CAT_ROW * i + Z.of_nat j < SM.CAT + 3256)
     by (unfold SM.CAT, SM.CAT_ROW; lia).
   assert (Hw : lib.Reusable.YA0n.w_H W3 (Z_to_bv 64 (SM.CAT + SM.CAT_ROW * i + Z.of_nat j)) = false)
-    by (apply HV; unfold A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI, SM.CAT in *; lia).
+    by (apply HV; unfold B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI, SM.CAT in *; lia).
   apply r21g_a_omap_inj.
   rewrite <- (r21g_a_mrd_view W3 mem3 _ Hw).
   rewrite (r21g_cat_view cx own ly3 S3 W3 mem3 md3 k HB HJ _ Hx).

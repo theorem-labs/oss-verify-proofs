@@ -1,4 +1,9 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: libdiginet/fuzz_frame's diginet_frame_build in the caller-journal form of proofs/libreac/fuzz_decode/lib/A/Prog/check_round_trip_cg.v:267-317 (cgif_file_fuzzer lib/A/ACey.v trfc_specX, lib/YC20.v tlzw_spec), with a written range E and the caller's write right of proofs/libreac/fuzz_decode/lib/A/Prog/DecodeCJ.v:49-56 (DgnFrameCg.v frame_twr_ok), at this unit's core names and image A; the shared definitions are lib/A/Prog/DgnFrameCg.v's. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* diginet_frame_build_cg: the ASan walk contract of diginet_frame_build (src/diginet_frame.c:93-127; plain contracts
    lib/Prog/diginet_frame_build_c.v and the wide lib/Prog/diginet_frame_build_w_c.v) on fuzz_transport.asan
    (e89be137db17) at 0x8bcf8 = transport_sigma TS_diginet_frame_build, size 1344, as STATEMENTS only (no proof). One
@@ -147,9 +152,9 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require Import Transp
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require diginet_body_check_cg.
 Import ListNotations.
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.TransportG.
-Module LC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Cells.
+Module LC := OSSVerify.Common.Lib.Cells.
 Module PBuildW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog.diginet_frame_build_w_c.
 Module PBC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog.diginet_body_check_cg.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head

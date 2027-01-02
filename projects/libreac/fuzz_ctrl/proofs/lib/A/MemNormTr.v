@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* fuzz_ctrl image A, the twin of lib/B/MemNormTr.v (same lemma names, on A's Img0 / AsanRT / MemNorm / ImgBounds;
    no BzBridge, see rsegs_below_img): the caller-side transports of the MemNorm route. A caller holds `ro_agree rsegs m` (each
    read-only byte that m holds equals the rom byte, lib/A/MemNorm.v); a callee contract takes `mem_inv rsegs m`, which
@@ -25,7 +26,7 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT MemNorm.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require ImgBounds.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.ImgBounds.
 Import ListNotations.
 Open Scope Z_scope.
 

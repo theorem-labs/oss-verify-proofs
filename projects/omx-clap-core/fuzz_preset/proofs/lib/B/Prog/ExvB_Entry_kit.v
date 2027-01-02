@@ -15,7 +15,7 @@
      8 <= cf_head) keep their values, the blocks stay live, Hp is unchanged.
    - exve_achain_call: the frame chain at ex_value's call of ex_ws (s0 = the entry sp), YCbq.v's achain_push when the
      entry sp is below ly_top - 16, else achain's empty arm.
-   - exve_val_kept / exve_garr8_kept: ex_ws_x.v's exw_val_kept / exw_garr8_kept (cold/h-rw-pre-7-b-ex_ws) restated
+   - exve_val_kept / exve_garr8_kept: ex_ws_x.v's exw_val_kept / exw_garr8_kept (a working branch) restated
      over two worlds; the proofs are the same (YCbq.v mbyte_of_aview). (ex_ws_x.v's exw_ra_kept is not restated:
      ExvB_Open_kt.v exv_ra_keep is its two-reader form.)
    - exve_src_rd_kept / exve_cur_kept: src_rd and prhex_cur from kept bytes (the shadow facts of src_rd at the new

@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10-30 (a Theorem Labs lane, for a Theorem Labs lane: reply B's CDH, the image-B twin of lib/A/YGcfInstCdealloc.v):
    the CacheDealloc callee field of the Deallocate interfaces at reply B's cf instance,
    ARXr := YGcfInstDrainR.ARXr_cf B IOK Hp, DRq := DRq_cf B kQuarantineMax, AOX := aowned B (lib/A's parameters, which
@@ -11,7 +12,7 @@
    released proof; the unreleased H3 chain only.  The composition is cgif's DMdrainTopC.v:46-48 (the cdealloc
    premise of drain_ok_cd) at reply B, and the weakenings are cgif's YGcfInstDrain.v:121-140 with the DrainSigC
    field replaced by that proof.
-   - [de_cdealloc_m_cf]: MnRecycle.de_cdealloc_m_t (raw frame + errno + memnorm), CfF2b's premise CDH of
+   - [de_cdealloc_m_cf]: MnRecycle.de_cdealloc_m_t (raw frame + errno + memnorm), a Theorem Labs lane's premise CDH of
      YGcfInstDrainTopRh.ds_drain_rh_cf;
    - [de_cdealloc_cf] (drop the memnorm keep), [dr_cdealloc_cf] (drop errno), [di_cdealloc_cf] (drop the raw frame).
    Section hypotheses: TS : TfibSyms B and HIOK : YGcfInstBase.IOK_ok B IOK, the two that YGcfInstCdReads' Section F
@@ -24,7 +25,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YK11 Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YI04 YK04 YA0i YA0n.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG00 YG0a YG01 YG06 YG03 YG0f YG0v YG0n YG0d YG0k.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05 YGcfNames YG00cf YG0ncf ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ImgBaseDG DMspec DMiface DIfaceR DMwalkIF.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.ImgBaseDG A.DMspec A.DMiface B.DIfaceR B.DMwalkIF.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfInstBase YGcfInstDrainR.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require YF0m AGif2reply DGif0reply ErrnoG MnRecycle DMcdR DMcdF
   YGcfInstCdReads YGcfInstDrainDq.

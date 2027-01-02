@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool FunctionalExtensionality.
@@ -876,12 +878,12 @@ Lemma linV2MA_ok : forall bc si b glo ghi gx m rc, GMEMO bc glo ghi gx m -> RC_O
   GMEMO bc glo ghi gx (snd (fst (linV2MA bc si (hs_of (sp_D (sx_sp (si_sx si)))) (mk_lw bc (sp_D (sx_sp (si_sx si)))) (ghb_of gx) b glo ghi gx m rc))) /\
   RC_OK bc glo ghi gx (snd (linV2MA bc si (hs_of (sp_D (sx_sp (si_sx si)))) (mk_lw bc (sp_D (sx_sp (si_sx si)))) (ghb_of gx) b glo ghi gx m rc)).
 Proof.
-  intros bc si b glo ghi gx m rc HM HR. unfold linV2MA, linV2, ghb_of. destruct gx as [x|]; [|OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption]. cbn [GMEMO RC_OK] in *.
-  destruct (Pos.eqb b (sx_bid (si_sx si))); [OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption|].
-  destruct (if Z.leb 0 (ghi - glo) then Z.ltb (ghi - glo) two63z else false) eqn:EG; [|OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption]. cbv zeta.
+  intros bc si b glo ghi gx m rc HM HR. unfold linV2MA, linV2, ghb_of. destruct gx as [x|]; [|OSSVerify.Common.Lib.AndN.rsplit; assumption]. cbn [GMEMO RC_OK] in *.
+  destruct (Pos.eqb b (sx_bid (si_sx si))); [OSSVerify.Common.Lib.AndN.rsplit; assumption|].
+  destruct (if Z.leb 0 (ghi - glo) then Z.ltb (ghi - glo) two63z else false) eqn:EG; [|OSSVerify.Common.Lib.AndN.rsplit; assumption]. cbv zeta.
   rewrite in_sides_numH_eq.
-  destruct (in_sides_num bc (sp_D (sx_sp (si_sx si))) (gx_b x) glo (ghi - glo)); [OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption|].
-  destruct (lin_apartF _ _ _ _ _ _ _ _ _); [OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption|].
+  destruct (in_sides_num bc (sp_D (sx_sp (si_sx si))) (gx_b x) glo (ghi - glo)); [OSSVerify.Common.Lib.AndN.rsplit; assumption|].
+  destruct (lin_apartF _ _ _ _ _ _ _ _ _); [OSSVerify.Common.Lib.AndN.rsplit; assumption|].
   assert (HG : 0 <= ghi - glo < two63z).
   { destruct (Z.leb_spec 0 (ghi - glo)); [|discriminate]. apply Z.ltb_lt in EG. lia. }
   assert (HR' : forall r, snd (get_abs bc rc (gx_b x) glo ghi) = Some r -> r = abs_of bc (gx_b x) glo ghi).

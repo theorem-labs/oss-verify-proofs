@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.openssl.bignum.lib.BgLib Require Import ImageBg.
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
@@ -20,7 +21,7 @@ From OSSVerify.Proofs.openssl.bignum.lib.BgBnP2 Require W_ctx3.
 From OSSVerify.Proofs.openssl.bignum.lib.BgBnP Require BnRep.
 From OSSVerify.Proofs.openssl.bignum.lib.BgRep Require Import BgRepDefs BgRep BgLayer BgIface.
 From OSSVerify.Proofs.openssl.bignum.lib.BgBnR Require W_expand.
-From OSSVerify.Proofs.openssl.bignum.lib.BgBnE Require Import ExpKit ExpKitArr ValArr W_mod_exp W_exp_simple W_mont PlaceMont W_mont_ctx.
+From OSSVerify.Proofs.openssl.bignum.lib Require Import BgBnE.ExpKit BgBnE.ExpKitArr BgBnEU.ValArr BgBnE.W_mod_exp BgBnE.W_exp_simple BgBnE.W_mont BgBnE.PlaceMont BgBnE.W_mont_ctx.
 From OSSVerify.Proofs.openssl.bignum.lib.Lib Require Import Ceiling.
 From OSSVerify.Proofs.openssl.bignum.lib.P Require Import Rnd.
 (* [comment removed for export] *)

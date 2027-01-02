@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: fuzz_preset image B' (asan-ubsan #102 pin d663f82d7f48, twin c90d4fa54d43), the walk of put
-   (lane PutB, h-rw-pre-7): the GENERIC step kit the put walk needs, carried in a lane file because the base
+   (lane PutB, a Theorem Labs lane): the GENERIC step kit the put walk needs, carried in a lane file because the base
    has no lib/A/Prog walk kit. Three sources, each named here:
    (1) lines below `From ..` up to `End pc.` and the tactics after it: lib/A/Prog/PRW_StepKit.v VERBATIM, blob
        0df3991c13f4 (and
@@ -14,7 +14,7 @@
        IMG_LO / IMG_TOP (YImgTop), so the walk states it at its own instance's pa_lo / pa_hi (PRH_Base's kept_at /
        kept_img are per-instance since the kit owner's 2026-10-29 ruling).
    (3) section wr: three writer-model lemmas of lib/A/Prog/S7a_WriterRet.v (a working branch /
-       h-rw-pre-5-walk-s7a-put, blob 29e79f90789a): prhW_putN_failed, prhW_k_nil, prhW_k_failed (same
+       a working branch, blob 29e79f90789a): prhW_putN_failed, prhW_k_nil, prhW_k_failed (same
        proofs), and the batch kit's (a working branch) two facts the walk reads off put's own
        run: prhW_evs_grow (a grow that is not the allocation set to fail makes the one event prhWriter_ev) and
        putb_live_first (PRH_Base.prh_live_evs at its first event is the leaf's per-call live premise, by
@@ -358,7 +358,7 @@ end.
 Section hs. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable segs : list Segment.
 Variable ARx : alayout -> astate -> list Z -> world segs -> (word -> option byte) -> Model -> Prop.
-(* h-mani-a8's img_shadow_vis_cf (YGcfAmx2.v) over ARx, at the instance's image range [lo, hi) *)
+(* A Theorem Labs lane's img_shadow_vis_cf (YGcfAmx2.v) over ARx, at the instance's image range [lo, hi) *)
 Definition ARx_img_shadow_vis_r (lo hi : Z) : Prop :=
   forall ly S Hp (W : world segs) mem md a, ARx ly S Hp W mem md -> lo <= a < hi ->
   aview segs (w_H W) mem (shadow_addr a) <> None.

@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas land_ones_mod and mod16_mod8, which no proof uses, are taken out, and
+   so are 5 sections in which nothing else is left. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -18,11 +20,6 @@ Ltac vm_refl :=
   | |- ?G => apply (@bool_decide_eq_true_1 G _); vm_cast_no_check (@eq_refl bool true)
   end.
 Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-
-Lemma land_ones_mod : forall x n, 0 <= n -> Z.land x (Z.ones n) = x mod 2 ^ n.
-Proof. intros. apply Z.land_ones. assumption. Qed.
-
 
 Lemma swrap32_small : forall x, -2147483648 <= x < 2147483648 -> bv_swrap 32 x = x.
 Proof.
@@ -163,9 +160,6 @@ Ltac zmem_transport M a bs ::=
             | idtac "WARNING: framed2 fact dropped at store" a; clear H ]
   | H : rdn ?segs M _ _ = Some _ |- _ => clear H
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac zfold_addl :=
   repeat match goal with
   | |- context [?a + (?x + ?b)] =>
@@ -173,9 +167,6 @@ Ltac zfold_addl :=
       let c := eval cbv in (a + b) in
       rewrite (zadd_lit_l a x b); change (a + b) with c
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac znorm_tree ::=
   cbv beta iota delta [wb zrd_l zget_l zalu zalu32 zalu32u zmul zmul32 zcond zjalr_tgt];
   cbn beta iota delta [alookup Pos.eqb];
@@ -186,9 +177,6 @@ Ltac znorm_tree ::=
   | |- _ => idtac
   end.
 Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-Lemma mod16_mod8 : forall s k, s mod 16 = 0 -> (s + 8 * k) mod 8 = 0.
-Proof. intros s k H. pose proof (Z_div_mod_eq_full s 16). replace (s + 8 * k) with ((2 * (s/16) + k) * 8) by lia. apply Z_mod_mult. Qed.
 
 Lemma mem_u32_magree : forall segs M0 M lo1 hi1 lo2 hi2 a e,
   magree M0 M lo1 hi1 lo2 hi2 -> mem_u32 segs M0 a e ->
@@ -244,9 +232,6 @@ Ltac zreattach HP :=
   | H : mem_u8 ?segs Mo _ _ |- _ => clear H
   | H : mem_zero ?segs Mo _ _ |- _ => clear H
   end; clear HA HW; try clear Mo end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac zimport E :=
   cbv [zget_l] in E; cbn [alookup Pos.eqb] in E;
   repeat match goal with
@@ -257,9 +242,6 @@ Ltac zimport E :=
   | _ = zget ?Rb _ => tryif is_var Rb then idtac else cbv [zget tget] in E
   | _ => idtac
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac zfold_in H := revert H; zfold; intros H.
 Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
 
@@ -285,8 +267,3 @@ Ltac zderive_is HAG SF name :=
   lazymatch type of SF with mem_is ?segs ?M0 ?a ?bs =>
     pose proof (mem_is_magree_c segs M0 Mc _ _ _ _ a bs (proj1 HAG) SF ltac:(solve [zlen_norm; zlia])) as name
   end end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-
-
-End FXG.

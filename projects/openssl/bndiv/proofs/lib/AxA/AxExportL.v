@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 ([mr_res] is used in its new existential form with a vDSO tail; [eb_facts] and [ex_layout_ok] carry the rseq flag; the entry-block facts are destructed for the new layout, with a stack-top bound [dec_top]); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -10,8 +12,8 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From OSSVerify.Proofs.openssl.bndiv.lib.AS Require Import AsanAcct.
 From OSSVerify.Proofs.openssl.bndiv.lib.Lib Require Import ImageA.
 From OSSVerify.Proofs.openssl.bndiv.lib.A Require Import Layout Shadow RT_iface RT_state RT_main_shape.
-From OSSVerify.Proofs.openssl.bndiv.lib.VCommon Require Import FastWord.
-From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import ExTrie AxLazy AxLin AxVal AxMem AxZZ AxState AxSys AxAcct AxMeasure AxEntryRel AxFd AxModelRel.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import Common.FastWord.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import Common.Ax.ExTrie VCommon.Ax.AxLazy VCommon.Ax.AxLin VCommon.Ax.AxVal VCommon.Ax.AxMem VCommon.Ax.AxZZ VCommon.Ax.AxState VCommon.Ax.AxSys VCommon.Ax.AxAcct VCommon.Ax.AxMeasure VCommon.Ax.AxEntryRel VCommon.Ax.AxFd VCommon.Ax.AxModelRel.
 From OSSVerify.Proofs.openssl.bndiv.lib.AxA Require Import AxExportM AxExportH AxExportS AxExportF FinMain1 FinMain2.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
@@ -229,7 +231,7 @@ Proof.
      two of the names it introduced, [He] and [Hg], are exactly the names the
      [maps0_ok] bullet rebinds below -- the whole of "Error: Hg is already used."
      They are RENAMED rather than blanked: [lia] at the [Hst] assert reads the
-     context by TYPE, not by name, and a farm round measured that
+     context by TYPE, not by name, and a build-cluster round measured that
      blanking them moved the failure onto that line.  Keeping the facts and changing
      only the two spellings removes the collision and leaves the context intact. *)
   destruct Heb as (Hc & He0 & _ & _ & Hta & Hte & Hpar & Hg0 & (Hxl & _) & _ & _ & _ & _ & _ & _ & _ & _ & Hs1 & Hs2 & _).

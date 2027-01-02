@@ -10,7 +10,7 @@
    cf_pc_realloc_ra0).  At B := TfibB (A/AD2l.v; as_universe TfibB is Tfib_universe) the entry pc of each
    interceptor's trace is the pc0 of K0's site table (ACk0.v:180-182), checked by computation, and K0's closure
    theorem (ACk0.v:196-201, kernel-checked by K0_CLOSED) gives the membership.
-   The conclusions are stated through cf_tr_ok / cf_trace_ok, the layer's ONE name for the trace premise (TkSecLink,
+   The conclusions are stated through cf_tr_ok / cf_trace_ok, the layer's ONE name for the trace premise (a Theorem Labs lane,
     YGcfInstBase.v Section b, same text and argument order): today's body is
    `In tr (as_universe B)`, the form this tree's cf rules take; the P'' round edits only cf_tr_ok's body to
    `admits (as_universe B) tr S` (A7d YG01.v:158) and closes these three by admits_fix with reply's

@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -25,7 +27,7 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Zq Require Import AInv ABudge
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 (* [comment removed for export] *)
-Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_fast_euclid.
+Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Common.Lib.LiaTwx2.zify_fast_euclid.
 Local Open Scope Z_scope.
 
 (* [comment removed for export] *)
@@ -328,7 +330,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Local Open Scope Z_scope.
 
@@ -614,7 +616,7 @@ Section WfLiveFree.
   Lemma wf_qentry_of_live : wf_qentry_ reg sec (QE (li_chunk li) (li_n li)).
   Proof.
     destruct WV as (V1 & _ & _). pose proof (V1 u li LU) as (N & _ & M). cbv zeta in N, M. unfold wf_qentry_. cbn [qe_n qe_chunk].
-    split; [lia|]. destruct (li_chunk li) as [[c k]|[mb n0]]; [exact M|]. destruct M as (M1 & M2 & M3). subst n0. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption.
+    split; [lia|]. destruct (li_chunk li) as [[c k]|[mb n0]]; [exact M|]. destruct M as (M1 & M2 & M3). subst n0. OSSVerify.Common.Lib.AndN.rsplit; assumption.
   Qed.
 End WfLiveFree.
 

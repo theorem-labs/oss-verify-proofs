@@ -4,7 +4,7 @@ A tactic-level setting (an `Ltac ... ::=` redefinition, an Opaque / Transparent 
 lia flag) changes proof search, not what the kernel checks. Per rule 1i-ter it is recorded here once; it is not
 made Local and not rebuilt. A kernel-level setting is never accepted: this run found none.
 
-- Tree: `proofs/libreac/fuzz_boxreg/lib` at commit `b2e59f3b3308`, every `.v` file of the lib (2895 files).
+- Tree: `proofs/libreac/fuzz_boxreg/lib`, every `.v` file of the lib (2895 files).
 - Tool: `global_settings.py` v10, sha256 `439f8e3bd4637640d6d40fb668716c081c3ba202aa831f31f0120de0b4e39242` (release `global_settings-439f8e3bd463`; its self-test and 20
   real-file controls ran first and passed). Command: `global_settings.py WT <every lib .v file>`; exit code 0.
 - `SUMMARY: 2895 files read of 2895 given; ESCAPES 1139; PLAIN 5542; UNMEASURED 13; KERNEL 0; levels TACTIC 5977, OPTION 717; HINTS 246 (report only, tactic-level)`

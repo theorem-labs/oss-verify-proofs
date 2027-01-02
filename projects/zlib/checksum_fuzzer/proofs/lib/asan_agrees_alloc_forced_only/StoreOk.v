@@ -1,6 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: in this library, its Require sentence loads AS/Footprint.v in place of
+   Footprint.v, which is deleted; AS/Footprint.v differs from Footprint.v only in comments and its `Unset Lia Cache.`
+   line; lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions after its Requires); a
+   duplicate tactic deleted (one copy is kept in asan_agrees_alloc_forced_only/Common/PropExec.v); 2 duplicate tactics
+   that no file uses deleted (one copy of each stays in asan_agrees_alloc_forced_only/AS/StoreOk.v); the Require of
+   AllocSim removed, as another of its Requires already loads it (the Import of AllocSim kept). *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken; 7 comments are reworded. *)
 (** * StoreOk — discharging the machine-store bound
 
     [RiscvSemantics.store_ok segs m a n] is the premise every machine
@@ -38,7 +46,8 @@
     also what a loop invariant carries when its memory is quantified
     existentially and there is no [wrap_mem] left to peel back to: the
     invariant says [mem_grows wmem mem] and registers the projection in
-    [store_ok_db], which is where [solve_store_ok_inv] looks. *)
+    [store_ok_db], which is where [AS.StoreOk]'s [solve_store_ok_inv]
+    looks. *)
 
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -51,7 +60,13 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 (* [Footprint] for the [region]/[covers] vocabulary the buffer lemmas at
    the bottom re-use, so a binary's arena is named ONCE and both its
    stores and its read buffers are discharged against the same region. *)
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only Require Import PropExec CatExec StepTac StreamSim AllocSim Footprint.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only Require PropExec
+  WalkBasicsAndTraceLemmas_SeqExec WalkBasicsAndTraceLemmas_StepTac StreamSim.
+Import OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec
+  WalkBasicsAndTraceLemmas_SeqExec.CatExec WalkBasicsAndTraceLemmas_StepTac.StepTac
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.StreamSim.
+Import TraceLemmas_MmapAndAllocSim.AllocSim.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import Footprint.
 Import ListNotations.
 Local Open Scope Z_scope.
 
@@ -60,6 +75,8 @@ Local Open Scope Z_scope.
     [store_ok] only ever asks whether a byte is DEFINED, so the
     relevant order on overlays is definedness, not equality: writing
     bytes, or zero-filling a grant, can only add. *)
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_noncert).
 Definition mem_grows (m m' : word -> option byte) : Prop :=
   forall x, m x <> None -> m' x <> None.
 
@@ -203,8 +220,8 @@ Qed.
 
 (** How low the window reaches for ANY admissible launch, counted from
     [sp].  Linux counts RLIMIT_STACK from the stack VMA's end
-    [StackLayout.ed_top] (mm/vma.c, [expand_downwards], Linux v6.18.46,
-    commit ), so what is left below [sp] is the 8 MiB less
+    [StackLayout.ed_top] (mm/vma.c, [expand_downwards], Linux v6.18.46), so what
+    is left below [sp] is the 8 MiB less
     the block between [sp] and that end.  [stack_window_reach] is an
     upper bound on that block plus the head room the other floor -- the
     guard gap above the mmap base -- costs; [stack_window_lo_valid]
@@ -235,12 +252,11 @@ Proof.
 Qed.
 
 (** [mmap_base]'s gap under Sv48: the MAX_GAP clamp is dead, because
-    SCOPE.md caps [stack_guard_gap] at 0x4aba6a2ab000 bytes
-    ([State.stack_guard_gap_bytes_bounds]) and [STACK_TOP / 6 * 5] is
+    linux-process-semantics' SCOPE.md caps [stack_guard_gap] at 0x4aba6a2ab000
+    bytes ([State.stack_guard_gap_bytes_bounds]) and [STACK_TOP / 6 * 5] is
     117281240296105.  What is left is the kernel's own
     [gap = RLIMIT_STACK + stack_guard_gap (+ STACK_RND_MASK << PAGE_SHIFT)],
-    floored at MIN_GAP (mm/util.c, [mmap_base], Linux v6.18.46, commit
-    ). *)
+    floored at MIN_GAP (mm/util.c, [mmap_base], Linux v6.18.46). *)
 Lemma mmap_gap_sv48 : forall kb,
   mmap_gap Sv48 kb
   = (let g := (stack_max_size + (stack_guard_gap_bytes kb
@@ -314,14 +330,14 @@ Proof.
 Qed.
 
 (** The other floor of the window: the guard gap above the mmap base.
-    [mmap_base] (mm/util.c, Linux v6.18.46, commit ) puts
+    [mmap_base] (mm/util.c, Linux v6.18.46) puts
     the base at [STACK_TOP - gap - rnd] with [gap] at least
     [RLIMIT_STACK + stack_guard_gap] -- and, under PF_RANDOMIZE, at
     least [STACK_RND_MASK << PAGE_SHIFT] more -- so the base PLUS its
     guard gap is at least that much below STACK_TOP.  The MAX_GAP clamp
-    cannot fire under Sv48: SCOPE.md caps [stack_guard_gap] at
-    0x4aba6a2ab000 bytes ([State.stack_guard_gap_bytes_bounds]), well
-    under [STACK_TOP / 6 * 5]. *)
+    cannot fire under Sv48: linux-process-semantics' SCOPE.md caps
+    [stack_guard_gap] at 0x4aba6a2ab000 bytes
+    ([State.stack_guard_gap_bytes_bounds]), well under [STACK_TOP / 6 * 5]. *)
 Lemma launch_base_gap_le : forall kb mbase,
   valid_launch_base Sv48 kb mbase ->
   (bv_unsigned mbase + stack_guard_gap_bytes kb
@@ -595,8 +611,8 @@ Qed.
     STATIC segment image, settles a buffer in .data/.bss by [vm_compute]
     but says nothing at all about a buffer in memory the process obtained
     from [mmap] or [brk], where the segment image has no bytes and the
-    whole grant lives in the overlay.  That is the [DrainAlg.Hread]
-    obligation for every arena-based drain loop.
+    whole grant lives in the overlay.  That is the obligation [Hread] of
+    linux-process-semantics' [DrainAlg] for every arena-based drain loop.
 
     No new theory is needed, because it is the SAME view: [store_ok] is
     "every byte of this range is defined in [wview]" and
@@ -644,7 +660,7 @@ Proof.
   intro w. unfold word_to_nat. pose proof (u64_range w). lia.
 Qed.
 
-(** ** The grant case, which is the one that was missing
+(** ** The grant case
 
     A buffer inside an [mmap]/[brk] grant, stated against the
     [store_grant_ok] invariant a loop already carries: the whole grant
@@ -661,8 +677,8 @@ Proof.
   apply store_ok_wbuf, Hg; rewrite ?of_nat_word_to_nat; lia.
 Qed.
 
-(** The same in [Common/Footprint]'s vocabulary, so a binary that has
-    already named its arena [heap_rg base cur] discharges a read buffer
+(** The same in the words of AS/Footprint.v, so a binary that has already named
+    its arena [heap_rg base cur] discharges a read buffer
     by exhibiting [covers] — the identical obligation its stores raise,
     and monotone in the bump pointer through [heap_rg_bump]. *)
 Lemma heap_rg_wbuf : forall segs ms (b l buf cnt : word) (cur : Z),
@@ -694,10 +710,10 @@ Proof.
   eapply store_grant_mono; [exact Hgr|]. apply store_grant_zmem. exact Hnw.
 Qed.
 
-(** Worked example / regression, in exactly the shape [DrainAlg]'s
-    [Hread] hypothesis asks for: a drain loop that has already written
-    into its arena still has a writable read buffer there, because the
-    stores only GREW the overlay.  Two peels and three [lia]-level
+(** Worked example / regression, in exactly the shape that the hypothesis
+    [Hread] of linux-process-semantics' [DrainAlg] asks for: a drain loop that
+    has already written into its arena still has a writable read buffer there,
+    because the stores only GREW the overlay.  Two peels and three [lia]-level
     facts, and — the point — no [vm_compute] anywhere, which is what
     [StreamSim.wseg_ok] could only offer over a static segment. *)
 Example drain_buffer_in_grant : forall segs ms m (b l buf cnt : word) a bs,
@@ -760,22 +776,3 @@ Ltac solve_store_ok :=
    invariant ([bg_ok mem], [mem_ok mem], ...), so the dispatcher cannot
    name it.  Each example registers its own projection here instead. *)
 Create HintDb store_ok_db.
-
-Ltac store_ok_grows := solve [ eauto with store_ok_db ].
-
-Ltac solve_store_ok_inv :=
-  first [ solve_store_ok
-        | store_ok_peel;
-          eapply store_ok_mono; [ store_ok_grows | ]; solve_store_ok ].
-
-(** Re-establishing that conjunct after a step: the memory is the
-    invariant's own (or the initial one) with writes on top. *)
-Ltac solve_mem_grows :=
-  repeat first
-    [ solve [ eauto with store_ok_db ]
-    | apply mem_grows_refl
-    | eapply mem_grows_trans; [ | apply wbytes_grows ]
-    | eapply mem_grows_trans; [ | apply zmem_grows ]
-    | eapply mem_grows_trans; [ | apply write_to_mem_grows ]
-    | eapply mem_grows_trans; [ | apply apply_zeros_grows ]
-    | eapply mem_grows_trans; [ | apply apply_writes_grows ] ].

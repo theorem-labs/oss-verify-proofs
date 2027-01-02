@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -8,7 +9,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.openssl.punycode.lib.Lib Require Import Tac Image SysStep ZBridge.
 From OSSVerify.Proofs.openssl.punycode.lib.Lib Require Import StoreFast.
 From OSSVerify.Proofs.openssl.punycode.lib.P Require Import Str_tac Startup_glue.
-From OSSVerify.Proofs.openssl.punycode.lib.U Require Import Fz_tac Fz_w1.
+From OSSVerify.Proofs.openssl.punycode.lib Require Import P.Fz_tac U.Fz_w1.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.

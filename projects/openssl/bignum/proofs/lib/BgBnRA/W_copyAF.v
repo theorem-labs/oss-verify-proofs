@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.openssl.bignum.lib.BgLib Require Import ImageBgA.
 (* [comment removed for export] *)
 
@@ -16,7 +17,7 @@ From OSSVerify.Proofs.openssl.bignum.lib.BgA Require Import Layout R_unwind_chai
 From OSSVerify.Proofs.openssl.bignum.lib.BnW Require Import BnTac BnMem.
 From OSSVerify.Proofs.openssl.bignum.lib.BnP Require Import BnKit BnKit2 BnArr.
 From OSSVerify.Proofs.openssl.bignum.lib.BgBnP Require BnLeaves.
-From OSSVerify.Proofs.openssl.bignum.lib.BgBnR Require Import BgLeaves.
+From OSSVerify.Proofs.openssl.bignum.lib Require Import BgBnRU.BgLeaves.
 From OSSVerify.Proofs.openssl.bignum.lib.BnAsan Require Import AsKit AsLoop.
 From OSSVerify.Proofs.openssl.bignum.lib.BgBnAsan Require Import LibKitA ARun BnHeapA ImplA UnwindA EdgesA AsStruct RtCallA W_cryptoA.
 From OSSVerify.Proofs.openssl.bignum.lib.BgBnAsan Require BnRepDefs BnRepA BnIfaceA.

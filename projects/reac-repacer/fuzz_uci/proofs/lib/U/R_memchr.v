@@ -3,6 +3,9 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/R_memchr.v for reac-repacer/fuzz_uci; the unit links no memcmp: the unused module R_memcmp (memcmp's walk, not referenced by the memchr proofs below) is removed; no other change; module path OSSVerify.Proofs.reac_repacer.fuzz_uci.lib. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module names: Ox.F80_003 and 1 other module in place of removed files with the same code. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -10,12 +13,12 @@
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-Require OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Ox.F80_003.   (* [comment removed for export] *)
+Require OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Ox.F80_003.   (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib Require Import Tac Bytes.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Spec Require Import StrFun.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Spec Require Import StrFun.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U Require Import Img0.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib Require TacDiet2.
@@ -29,8 +32,8 @@ Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib.Step.mem_after_store :
 Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib.Tac.transport_after_call segs m m' MU WM ::= OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib.TacDiet2.diet_transport_after_call segs m m' MU WM.
 Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib.Step.addr_eq_tac ::= OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib.TacDiet2.diet_addr_eq_tac.
 Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib.ZBridge.word_eq_tac ::= OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib.TacDiet2.diet_word_eq_tac.
-Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib.ZBridge.mlia ::= OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib.DietLia2.diet_zmlia.
-#[local] Ltac2 Set OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib.DietLia2.RL.sec := Ltac2.Init.true.
+Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib.ZBridge.mlia ::= OSSVerify.Common.Lib.DietLia2.diet_zmlia.
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietLia2.RL.sec := Ltac2.Init.true.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib Require StepFast.
@@ -54,12 +57,12 @@ Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib.Step.mem_after_store :
 (* [comment removed for export] *)
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib Require Dieta54.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib Require AndN.   (* [comment removed for export] *)
-Local Ltac lia ::= OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
@@ -246,7 +249,7 @@ Section Proofs.
     - left. destruct (find_byte_Some _ _ _ FB) as (Hl & (b & Hn & Hb) & Hmin).
       rewrite firstn_length in Hl.
       rewrite nth_error_firstn in Hn. replace (Nat.ltb j (Z.to_nat n)) with true in Hn by (symmetry; apply Nat.ltb_lt; lia).
-      exists j, b. OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib.AndN.rsplit; try assumption; try lia.
+      exists j, b. OSSVerify.Common.Lib.AndN.rsplit; try assumption; try lia.
       intros j' b' Hj' Hn'. eapply Hmin; [exact Hj'|]. rewrite nth_error_firstn.
       replace (Nat.ltb j' (Z.to_nat n)) with true by (symmetry; apply Nat.ltb_lt; lia). exact Hn'.
     - right. split; [|exact H]. intros j b Hj Hn. eapply (find_byte_None _ _ FB j). rewrite nth_error_firstn.

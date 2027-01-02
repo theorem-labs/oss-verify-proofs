@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch premises entry_launch_ok_va and valid_input; the run's CONFIG_RSEQ flag; AT_EXECFN; the launch's group id; the vDSO's mappings and steps): changed atable, gap_ok, mmap_fixed_free, e_atrandom, e_str0, e_str1, e_atr8, e_argv1w and 16 more; added resx_bytes, resx_clear, node_munmap2, node_munmap2_eq, V_G, rseq_z, rseq_z_range, AUXSZ and 17 more. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 From OSSVerify.Proofs.cgif.cgif_file_fuzzer.lib Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -2296,7 +2297,7 @@ Definition V_G : nat := 9.
    [AUXSZ] at 75d69e00:theories/Common/AsanPlanCore.v:3192 under rule 23c.
    [rseq_z] is that same file's one-liner at :3187 and is carried here
    UNQUALIFIED, because theories/Common is not in the image and there is no
-   [StackLayout.rseq_z] to Require -- a qualified spelling cost a farm round
+   [StackLayout.rseq_z] to Require -- a qualified spelling cost a build-cluster round
    in zstd/huf_decompress.  Donor:
    projects/zstd/huf_decompress/proofs/lib/AS/AsanPlanCore.v. *)
 Definition rseq_z (b : bool) : Z := if b then 1 else 0.
@@ -2457,7 +2458,7 @@ Proof. reflexivity. Qed.
     port, and it is NOT invented here.
     The cost falls on files that did not typecheck at the CONFIG_RSEQ port anyway, for a
     reason that predates the flag: the start-up port added [Variable kb] and
-    [Variable execfn] to [YA02]'s section (YA02.v:51-52), so [YA02.inp] discharges
+    [Variable execfn] to [YA02]'s section (YA02.v:53-54), so [YA02.inp] discharges
     15 section arguments, while [A/AB1l.v:81], [A/AB1m.v:55], [A/AB1n.v:65],
     [YA0h.v:178], [YB1l.v:79] and [YB1m.v:54] still applied it to 13 and the start-up
     port touched none of those six files.  Control for that measurement: the same grep

@@ -22,7 +22,7 @@
      taken for the one block, which every caller has.
    - The AR file's Section-local Ltacs (dropped at its End h) are restated verbatim. One tactic differs from the AR
      text, for speed only: the last lregs_common discharge of hd_w2_xR (see the comment there).
-   - ROUTE R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): lf_seg_head_xR is the text of cut_x Section wR's hypothesis SEG_HEAD_R, so
+   - ROUTE R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): lf_seg_head_xR is the text of cut_x Section wR's hypothesis SEG_HEAD_R, so
      top_x's Section topxR can take it in place of that hypothesis.  Section hxR, nested at the end of Section hx, adds
      R, R_refl, R_trans, WLE_R: the theorem's arguments are lf_seg_head_x's followed by R R_refl R_trans WLE_R.  The
      segment calls nothing and moves no world: each walk is the strict walk over the R journal (lcut_xR, INV_*_xR,
@@ -417,7 +417,7 @@ Proof.
   intros x Hx. cbn in Hx. apply KB. split; lia.
 Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the walk at a world relation R, over cut_x Section wR's cut points.  The
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the walk at a world relation R, over cut_x Section wR's cut points.  The
    segment moves no world, so each walk is the strict walk over the R journal and concludes SRr: RUN / RUNTO are
    W_journal_x's runs over ajournal_gx_xR R (paj_run_x_xR / paj_run_to_x_xR), AJG is that journal. ---- *)
 Section hxR.

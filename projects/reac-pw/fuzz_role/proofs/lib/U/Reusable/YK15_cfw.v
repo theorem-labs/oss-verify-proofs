@@ -1,10 +1,10 @@
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YK11 YK0i YK0n YK15 YM06 YO0d.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable.R Require Import Cfg.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require Import YK11 YK0i YK0n YK15 YM06 YO0d.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable.R Require Import Cfg.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U Require Import SlotAgree AgreeLift.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U Require Import Uniform.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib Require Import Uniform.
 Import ListNotations.
 Open Scope bv_scope.
 Section a. Context {fx : YK11.FPState}.

@@ -139,6 +139,17 @@ Proof using C zc ret sp pb p cf bits nx codes lens_ofs lf ty. intros j Hj. pose 
 Definition PW (s : ItSt) : Prop :=
   ty = CODES -> exists j, 0 <= j < ItCovPre.N (lensA lf) lens_ofs codes /\ ItCovLoop.IS ty (lensA lf) lens_ofs codes rt nx j s.
 
+(* codes_inv's step from itm_reject, proved once over an abstract k, so that the kernel does not re-check
+   `unfold itm_reject` with the concrete kraft value in place. *)
+Local Lemma reject_codes_full : forall mx k : Z,
+  itm_reject CODES mx (if 2 ^ 15 <? k then None else Some (2 ^ 15 - k)) = false -> k = 2 ^ 15.
+Proof.
+  intros mx k H. unfold itm_reject in H.
+  destruct (Z.ltb_spec (2 ^ 15) k); [discriminate|].
+  cbn [codetype_eqb orb andb] in H.
+  destruct (Z.ltb_spec 0 (2 ^ 15 - k)); [discriminate | lia].
+Qed.
+
 Lemma codes_inv : 1 <= mx -> itm_reject ty mx (it_left_check cntAr) = false -> it_not_enough ty (itm_used rt) = false ->
   PW st0 /\ (forall s, PW s -> ty = CODES -> arr_get work1Ar (t_sym s) < 20) /\
   (forall s s', PW s -> it_step X s = ItCont s' -> PW s').
@@ -158,9 +169,7 @@ Proof using C zc ret sp pb p cf.
   assert (HK : ty = CODES -> ItCovPre.kraft (lensA lf) lens_ofs codes 15 = 2 ^ 15).
   { intros E. pose proof (ItCovPre.left_check_spec (lensA lf) lens_ofs codes Hc' Hl') as LC.
     change (ItCovPre.count (lensA lf) lens_ofs codes) with cntAr in LC. rewrite LC in Hrj. rewrite E in Hrj.
-    unfold itm_reject in Hrj.
-    destruct (Z.ltb_spec (2 ^ 15) (ItCovPre.kraft (lensA lf) lens_ofs codes 15)) as [K|K]; [discriminate|].
-    cbn [codetype_eqb orb] in Hrj. rewrite Bool.andb_true_r in Hrj. apply Z.ltb_ge in Hrj. lia. }
+    exact (reject_codes_full _ _ Hrj). }
   split; [|split].
   - intros E. exists 0. split; [pose proof (ItCovStep.N_pos (lensA lf) lens_ofs codes Hc' Hl' Hmx1); lia|].
     unfold itm_st0. rewrite Hpow.

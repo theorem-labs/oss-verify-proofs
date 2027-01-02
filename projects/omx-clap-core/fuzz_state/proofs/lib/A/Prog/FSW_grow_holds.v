@@ -34,6 +34,8 @@ Open Scope Z_scope.
 Fail Definition probe_SK : Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : Reusable.YI14.sink_syms := _.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* the alloc.c statics are image bytes *)
 Lemma fs_pstat_img : forall a, inFP FS_PSTAT_FP a -> in_img tfibsegs a.
 Proof.
@@ -317,7 +319,7 @@ split; [lia|]. split; [lia|]. intros a Ha.
 split.
 - replace a with (v + (a - v)) by lia. exact (Hw (a - v) ltac:(lia)).
 - destruct (PR a Ha) as (Hh & b & Hb). exists b.
-  change (lib.Lib.Mem.wa a) with (Z_to_bv 64 a). unfold lib.Lib.Mem.mrd, mrestrict. rewrite Hh.
+  change (OSSVerify.Common.Lib.Mem.wa a) with (Z_to_bv 64 a). unfold OSSVerify.Common.Lib.Mem.mrd, mrestrict. rewrite Hh.
   rewrite <- (fsw_unpoison_app B ly S U W mem md a HU ltac:(lia) (NS a Ha)). rewrite Hb. reflexivity.
 Qed.
 (* awr_byte for a byte of v's written fields: v in a frame of the entry frames, or in a live block of the call state *)

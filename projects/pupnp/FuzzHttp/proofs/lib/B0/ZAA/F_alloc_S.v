@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -10,10 +11,10 @@ From OSSVerify.Proofs.pupnp.FuzzHttp.lib.LZ Require Import ITreeLZ NodesLZ.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.Lib Require Import STRW_tac STRW_merge Ceiling.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.Http Require Import HttpRep HttpTac CellConv.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.B0.ZAW Require Import Segs Shadow Contracts AllocA0 ATac.
-From OSSVerify.Proofs.pupnp.FuzzHttp.lib.B0.ZAA Require Import AEnv ADepot ALayout APrim ATacA ACells LJ LJU PEnv APrimSpec APrimSpec2 APrimLem AFrame APrimPop APrimPopR APrimPopLens APrimQ APrimFrame AFrameM
-                        APrimDealloc ASec ASecD AQuar AQuarM AHeap AFoot F_prim_refill F_prim_cdealloc F_poison F_quar_Ep F_quar_E F_quar_A AQuarR AQuarS AQuarP ATacFix
-                        AQuarT F_gct F_depot F_depot_C F_prim_L0 F_hooks F_prim_calloc2 F_sec_A F_alloc_env F_alloc_A F_alloc_B F_alloc_C AAllocInv AAllocCarve AAllocEnvF F_alloc_P
-                        AFrameG AQuarG AAllocInvS AAllocCarveS F_alloc_S1 F_alloc_S2.
+From OSSVerify.Proofs.pupnp.FuzzHttp.lib Require Import B0.ZAA.AEnv B0.ZAA.ADepot B0.ZAA.ALayout B0.ZAA.APrim A0.ZAA.ATacA B0.ZAA.ACells B0.ZAA.LJ B0.ZAA.LJU B0.ZAA.PEnv B0.ZAA.APrimSpec B0.ZAA.APrimSpec2 B0.ZAA.APrimLem B0.ZAA.AFrame B0.ZAA.APrimPop B0.ZAA.APrimPopR B0.ZAA.APrimPopLens B0.ZAA.APrimQ B0.ZAA.APrimFrame B0.ZAA.AFrameM
+                        B0.ZAA.APrimDealloc B0.ZAA.ASec B0.ZAA.ASecD B0.ZAA.AQuar B0.ZAA.AQuarM B0.ZAA.AHeap B0.ZAA.AFoot B0.ZAA.F_prim_refill B0.ZAA.F_prim_cdealloc B0.ZAA.F_poison B0.ZAA.F_quar_Ep B0.ZAA.F_quar_E B0.ZAA.F_quar_A B0.ZAA.AQuarR B0.ZAA.AQuarS B0.ZAA.AQuarP B0.ZAA.ATacFix
+                        B0.ZAA.AQuarT B0.ZAA.F_gct B0.ZAA.F_depot B0.ZAA.F_depot_C B0.ZAA.F_prim_L0 B0.ZAA.F_hooks B0.ZAA.F_prim_calloc2 B0.ZAA.F_sec_A B0.ZAA.F_alloc_env B0.ZAA.F_alloc_A B0.ZAA.F_alloc_B B0.ZAA.F_alloc_C B0.ZAA.AAllocInv B0.ZAA.AAllocCarve B0.ZAA.AAllocEnvF B0.ZAA.F_alloc_P
+                        B0.ZAA.AFrameG B0.ZAA.AQuarG B0.ZAA.AAllocInvS B0.ZAA.AAllocCarveS B0.ZAA.F_alloc_S1 B0.ZAA.F_alloc_S2.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.

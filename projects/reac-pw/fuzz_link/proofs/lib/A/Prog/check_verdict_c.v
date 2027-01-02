@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* check_verdict (fuzz_link.c:579-593) on image A (fuzz_link.asan 0x885f4, 32 bytes; listing
    (internal path) (internal record, sha256 ac819c2b6a96)): the verdict the library gave
    is the verdict the model owes. `if (got != want) abort();` with a0 = got, a1 = want. The plain contract is
@@ -24,7 +26,7 @@
    Released proofs (rule 24): none of check_verdict (link-a/index/SUMMARY.md (internal record, sha256 58ab2c29f038)).
 
    Satisfiability witness (op_decide in LLVMFuzzerTestOneInput, the call after model_decide): a0 = a1 = w64 0, the
-   verdict V_MARK (link_spec.v:69) both deciders give on kind "" and alias "" (texts[0] twice: no alias, not a VLAN).
+   verdict V_MARK (link_spec.v:71) both deciders give on kind "" and alias "" (texts[0] twice: no alias, not a VLAN).
    The closed lemma is in lib/A/Prog/help_witness.v.
    Proves no function (kind: statement text). *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require YZ00.

@@ -3,18 +3,18 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN02.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the place_declined_b premise of the model's mmap decline; the vvar/vDSO pair in the initial model and its reservations; munmap's ENOMEM refusal arm; the run_segments robustness facts of the syscall nodes; the mprotect gate over the reservations; the reserved tail past the image's segments and the maps kept clear of it). *)
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.R.Cfg and 16 other modules in place of removed files that only loaded them; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder; 1 comment reworded. *)
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia Classical_Prop.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import DispatchCompute.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import
-YK11 YK0h YK0i YK14 YK1b YK15 YK0n YK0v YK02 YP0n YM06 YM02.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YO0i YO0f YO0d.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable.R Require Import Cfg.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require Import RomBase.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK15 YK0n YK0v YK02 YM06
+  YM02 YO0i YO0f YO0d YM05 RomBase.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YP0n.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable.R Require Import Cfg.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Open Scope Z_scope.
@@ -334,7 +334,7 @@ mkCfg (advance_past_svc (apply_effect (pend_at regs pc mem rom) (munmap_eff (pen
    one.  So this repair adds no premise and no consumer anywhere changes.
    Its next function is the inlined cfg where this statement's is [munmap_nx], and
    [E] above is precisely their equality at [tt], so the three [node_ok] conjuncts
-   ([YK15.v:190-195]) are transported pointwise rather than through functional extensionality --
+   ([common/Reusable/YK15.v]) are transported pointwise rather than through functional extensionality --
    the same shape [node_mprotect_rw] below uses. *)
 destruct (node_munmap_cfg segs (pend_at regs pc mem rom) model (getr regs 17) _
 Hh eq_refl Hno Hargs

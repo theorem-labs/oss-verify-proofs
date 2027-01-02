@@ -18,6 +18,8 @@
    paj_run_to_x_inv at YSRrMemnorm.v srr_inv_laws_imp of srr_inv_laws_memnorm_k).
    Numerals: 48 / 56 / 40 / 32 / 24 / 16 / 8 (LENGTH: frame, struct, slot offsets); 2 ^ 46 / 2 ^ 47 (LENGTH: the
    stack band); atom indices 2 / 32 (DERIVED: the engine's numbering). No ADDRESS literal. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -53,6 +55,8 @@ Open Scope bv_scope.
 Open Scope Z_scope.
 #[local] Existing Instance prh_img_B.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* the symbolic state at pj_set's entry: its own 48-byte frame below the entry sp (atom 2), the .got slot of the
    shadow-offset cell and the cell (cgif's PALib convention), the shadow offset as atom 32 *)
 Definition PJSN_Bx : sv := SOff 32 0.

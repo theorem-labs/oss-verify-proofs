@@ -8,7 +8,7 @@
    back edge and exit of knock's lib/A/APgMain6.v at the same revision (the atoms moved to the loop head's slots, the facts
    on the reused slot dropped with st_ok_facts_incl3, ra_join_win to ss_L / ss_X, rt_hand), its module paths changed and
    knock's fake-frame parts removed: qdisc's harness owns no frame and hands its callees no object, so there is no call
-   chain, no afobj / obj_at and no object region to rebuild (h-small-a3).
+   chain, no afobj / obj_at and no object region to rebuild (a Theorem Labs lane).
    rule 24 (reuse): no function is proved here; this is SEGMENT S3, the two calls and the back edge of
    LLVMFuzzerTestOneInput's walk, from ss_C (pc 0x7e7c4) to ss_L (0x7e710) or ss_X (0x7e81c), all lib/A/QPgLoop0.v.
 

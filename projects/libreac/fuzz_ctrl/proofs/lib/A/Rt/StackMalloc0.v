@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: the walk of stack_malloc_0 at 0x3cda4 of libreac/fuzz_grant: class-0 frame constants (64-byte frames, 8 shadow bytes, hint at +0, flags at +0x1000, frames at +0x9000), the registers of its probe loop, image numbers; module names; TfibSyms renamed GrantSyms. *)
 (* Modified by Theorem Labs, 2026-10: ported to libreac/fuzz_ctrl's ASan build (v1.9.0, (internal path), the symbol source of the pinned fuzz_ctrl.asan) in the form of a working branch lib/A/Rt/StackMalloc6.v (relocated there from fuzz_disco, itself from a Theorem Labs lane fuzz_grant StackMalloc4.v): its module paths, the core's record name CtrlTSyms, its named class constants from the Tbl file in place of literals, the walk's post with the hidden bytes kept (astack_malloc_realizes_hid_plain of lib/A/Rt/StackRawKept.v:26) and the theorems over it, _raw and the unsized astack_malloc_realizes; the class-0 parts (the hint cell of class 0, the 2^14 frames, the probe loop's registers a3 / a1 / a6 / a7, the frame address in s1, the one shadow store through a1) from a working branch lib/A/Rt/StackMalloc0.v; fuzz_ctrl's __asan_stack_malloc_0 at 0x3d5b8 is fuzz_grant's sequence at 0x3cda4 except PC-relative fields. Every address is cited from the Tbl file. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -19,7 +20,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import AB1v AE34 AF0l AF0m
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require Import YN32 YG0q.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Rt Require Import StackMalloc0Tbl.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Rt Require Import StackMallocRawDef.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Rt Require Import StackRawKept.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Rt.StackRawKept.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require Import YM05.
 Import ListNotations.
 Local Unset Lia Cache. Local Unset Nia Cache.

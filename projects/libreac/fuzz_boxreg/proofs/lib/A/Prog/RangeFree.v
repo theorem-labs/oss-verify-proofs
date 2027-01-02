@@ -37,8 +37,8 @@
        __asan_report_load4 (0x814f8, 0x81518, 0x81520) are refuted by afobj's range_addressable. The only other
        read is the GOT word of the shadow base (0x8144c .. 0x81454), fixed by AR (AR_const_law).
    (5) No f* or csr instruction occurs in the 61 instructions (measured), so the fixed {fx} is sound.
-   (6) The model premises are those of the old walk (a working branch 67b70ae1ec3
-       proofs/libreac/fuzz_boxreg/lib/A/Prog/range_free_c.v): the argument ranges and boxreg_B1..B3 of the table.
+   (6) The model premises are those of the old walk
+       (proofs/libreac/fuzz_boxreg/lib/A/Prog/range_free_c.v): the argument ranges and boxreg_B1..B3 of the table.
        The harness meets them from check (r, fabric) on the registry it copied (boxreg_B16), from legal_width
        (2 <= nch <= 40) and from its fabric (1..40); lowest_free meets them from its own premises and its loop
        guard 0 <= base <= fabric - nch.

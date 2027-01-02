@@ -4,6 +4,9 @@
 (* Modified by Theorem Labs, 2026-10: copied from projects/cgif/cgif_file_fuzzer/proofs/lib/A/AD27.v (donor image sha256 7093581aab04), with its module paths changed and its addresses moved to libreac/fuzz_scene's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: copied from projects/libreac/fuzz_scene/proofs/lib/A/AD27.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to libdiginet/fuzz_codec's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput and its premises; the top-anchored stack strings; the CONFIG_RSEQ auxv layout; the channel-reader premise of fdchan). *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -99,6 +102,7 @@ do 3 apply submem_drop. apply submem_app_r.
 do 3 apply submem_drop. apply submem_app_r.
 Qed.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.A Require Import AE2k AD1u.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Section d. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {LS : lib_shape}.
 Section f.
 Variable B : asyms.
@@ -136,6 +140,8 @@ destruct Ha as [Ha|Ha].
 - apply (aview_kept_run STDOUT_LO STDOUT_HI E rs H m m' a HF (proj1 H1) U0); unfold STDOUT_LO, STDOUT_HI in *; lia.
 - apply (aview_kept_run SOBUF_LO SOBUF_HI E rs H m m' a HF (proj2 H1) U0); unfold SOBUF_LO, SOBUF_HI in *; lia.
 Qed.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma se_not_owned : forall ly S W mem md a, AR tfibsegs B ly S W mem md -> STDERR_MUT a -> ~ aowned B ly S a.
 Proof.
 intros ly S W mem md a HAR Ha X.
@@ -953,7 +959,7 @@ apply (run_to_exit 4%nat S_JFr E6 W2 _ md6 ly6 S6 usp (in_fs inp) 2 0%nat IMG_X 
 Qed.
 Theorem tfib_short_leaf : short_leaf_tfa B.
 Proof.
-(* [short_leaf_tfa] is launch-indexed now (AD1w.v:76-83): binders [sp brk mbase] .. [rnd]
+(* [short_leaf_tfa] is launch-indexed now (AD1w.v:77-84): binders [sp brk mbase] .. [rnd]
    after [cap], premises [Hsp Hargv Hva Hve Hvl Hlau Hvi Hvfs].  [YP08.E0] is the
    EIGHT-argument TOP-anchored form (YP08.v:209-210); AD1w spells it [ELV], a #[local]
    notation, so it is written out here. *)

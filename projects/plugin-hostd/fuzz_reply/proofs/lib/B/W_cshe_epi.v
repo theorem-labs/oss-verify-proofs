@@ -369,7 +369,7 @@ Definition cshe_ro_B : list (Z * Z) :=
 [(VAL A_g_gone, 1); (VAL A_g_nout, 8); (VAL A_g_out, 8); (VAL (A_OBJ 19), 384)].  (* A_OBJ 19 = g_s, 0x5d8e60 *)
 Section io.
 Variable MT : ameter_ops.
-(* the room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record): cshe_spec_x's room record, and the caller's room budget past the call *)
+(* the room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record): cshe_spec_x's room record, and the caller's room budget past the call *)
 Variable RP : roomp.
 Variables (regs0 : bvmap 5 word) (ly : alayout) (S : astate) (W : world SEGS) (mem : word -> option byte) (md : Model)
   (XO AT HA PF A0 gone : Z) (h : hsrc) (P ob : list byte).
@@ -437,7 +437,7 @@ cshe_saved_B W1 mem1 sp0 regs0 /\
 (forall a, apresent (w_H W) mem a -> apresent (w_H W1) mem1 a) /\
 gone = 0.
 End io.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the epilogue and the pieces' interfaces at a world relation R, for the R twins
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the epilogue and the pieces' interfaces at a world relation R, for the R twins
    of loop 2 (W_cshe_l2.v cshe_l2_B_xR), loop 3 (W_cshe_l3.v cshe_l3_B_xR) and the composition (W_check_shape_ends.v
    pb_check_shape_ends_xR).  The journal ajournal_gx_x becomes ajournal_gx_xR R (AJ0R, at the empty ghost list as AJ0)
    and SRr SEGS becomes SRrG SEGS R.  cshe_epi_m_B_xR is cshe_epi_m_B's proof with the run over the R journal

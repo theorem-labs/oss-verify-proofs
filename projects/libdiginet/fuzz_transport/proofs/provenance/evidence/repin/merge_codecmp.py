@@ -85,7 +85,7 @@ def blob(rev: str, path: str) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--base", default="3439a53faa11", help="the integration the merge must not move")
+    ap.add_argument("--base", default="internal", help="the integration the merge must not move")
     ap.add_argument("--rev", default="", help="revision to compare; empty = the working tree")
     ap.add_argument("--root", default="proofs/libdiginet/fuzz_transport")
     a = ap.parse_args()

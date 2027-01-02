@@ -1,3 +1,7 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment, for the shared proof library. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* preset_base64_decode (fs.asan 0x8481c), part L of the Theorem Labs lane walk (a Theorem Labs lane), helper a Theorem Labs lane: the memory lemmas
    the loop needs at its cuts (contract (internal path), statements copied verbatim):
    (1) decLB_q / decLB_qw: the decode block q (dec_head's new block (q - 16, n + 16)): aligned, below alloc_ceiling, in
@@ -499,7 +503,7 @@ unfold YO0f.le_byte. change (8 * Z.of_nat 1) with 8. change (8 * Z.of_nat 0) wit
 change (2 ^ 8) with 256. rewrite !Z.mod_small by lia. subst b. symmetry. apply Z_to_bv_bv_unsigned.
 Qed.
 
-(* (4) memchr (g_b64, c, 65)'s premises on a memory that agrees with the cut's outside a stack window (FSH_Gen.v:474-481);
+(* (4) memchr (g_b64, c, 65)'s premises on a memory that agrees with the cut's outside a stack window (FSH_Gen.v:478-485);
    b64_table = g_b64's 64 letters and its NUL (WriterSpec.v:62) *)
 Lemma decLB_g64 : forall d q i six pad acc Wc lyc Sc Uc regsc memc mdc k memc1 lo hi,
   dec_entry_ok B d -> dec_head B d q i six pad acc Wc lyc Sc Uc regsc memc mdc k ->

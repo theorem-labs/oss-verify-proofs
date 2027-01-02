@@ -1,6 +1,16 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: one copy each of qprim_ids (from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AsanW/ARepQ.v), ndist (from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AsanW/ARep.v), is_sec (from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AsanW/AHeapP.v) and enq_is_app (from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AsanW/AFreeRead.v) moved here; the other
+   copies are deleted. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Spec/AsanCtrl.v, SHA-256
+   f7bec4183a80eb049e5ae18cf346b6c5528286cc3b1fc4dfb5bc3ed1e454fe1c; only the target's name and the library's path. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out. *)
 
 From Stdlib Require Import ZArith NArith List Bool.
 From stdpp Require Import gmap.
@@ -54,17 +64,14 @@ Definition fixed_answer_ok (a r : Z) : bool := is_err r || (r =? a).
 Definition brk0_answer_ok (r : Z) : bool := (0 <? r) && (r <? TWO64).
 
 
-Definition SHADOW_OFF : Z := 0x7fff8000.
 Definition K_SPACE_SIZE : Z := 2^37.
 Definition K_SPACE_EXTRA : Z := 0x1000.
-Definition K_ALIGN : Z := 0x10000.
 Definition K_REGION : Z := 2^32.
 Definition K_FREEARR_OFF : Z := 0xE0000000.
 Definition K_FREEARR_MAX : Z := 0x20000000.
 Definition K_USER_MAP : Z := 0x40000.
 Definition K_FREEARR_MAP : Z := 0x40000.
 Definition UWIN : Z := 0x40000000.
-Definition K_MAX_SIZE : Z := 0x10000.
 Definition K_NUM_CLASSES : Z := 32.
 Definition K_BATCH_CLASS : Z := 24.
 Definition K_PTRARR_RESERVE : Z := 0x800000.
@@ -75,7 +82,6 @@ Definition Q_MIN : Z := 241591905.
 Definition Q_CACHE : Z := 0x100000.
 Definition Q_BATCH : Z := 1021.
 Definition Q_BATCH_BYTES : Z := 8192.
-Definition CLEAR_SHADOW_MMAP_THRESHOLD : Z := 2^64 - 1.
 Definition FAKESTACK_BYTES : Z := 0xb09000.
 Definition STACK_SIZE : Z := 0x800000.
 Definition LOW_SHADOW_ADDR : Z := 0x7fff7000.
@@ -107,9 +113,6 @@ Definition rz_size (n : Z) : Z := Z.shiftl 16 (rz_log n).
 
 Definition rounded_size (n : Z) : Z := rup (Z.max n 8) 8.
 Definition needed0 (n : Z) : Z := rounded_size n + rz_size n.
-Definition is_primary (n : Z) : bool := needed0 n <=? K_MAX_SIZE.
-Definition needed_size (n : Z) : Z := if is_primary n then needed0 n else needed0 n + rz_size n.
-Definition sec_map_size (n : Z) : Z := rup (needed_size n) PG + PG.
 
 
 Record aclass := mkAClass {
@@ -168,7 +171,6 @@ Definition cls_set_allocated_user v r := mkAClass (c_mapped_user r) v (c_num_fre
 Definition max_count (st : astate) (c : Z) : Z := if a_cinit st then max_cached c else 0.
 Definition region_beg (st : astate) (c : Z) : Z := a_space_beg st + c * K_REGION.
 
-Definition chunk_alloc_beg (ch : achunk) : Z := match ch with CSec mb _ _ => mb + PG | CPrim _ _ => 0 end.
 Definition chunk_user_beg (ch : achunk) : Z := match ch with CSec mb _ n => mb + PG + rz_size n | CPrim _ _ => 0 end.
 Definition aptr_addr (st : astate) (p : aptr) : Z :=
   match (a_live st) !! p with Some ch => chunk_user_beg ch | None => 0 end.
@@ -203,34 +205,6 @@ Definition musl_startup_malloc {R} (atop : Z) (k : AM R) : AM R :=
           else ev (AMprotect (p + PG) PG PROT_RW) (fun r2 =>
                  if (r2 =? 0) || (r2 =? TWO64 - ENOSYS) then group else k))
       else aundef_ UBadAnswer k)).
-
-Definition astartup (tid_addr sp0 : Z) : AM astate :=
-  let must_map {R} := @must_map R (atop_of_sp sp0) in
-  ev (ASetTid tid_addr) (fun _ =>
-  must_map 0x10000 PROT_RW F_ANON (fun _ =>
-  must_map 0x38e000 PROT_RW F_ANON (fun _ =>
-  must_map_fixed LOW_SHADOW_ADDR LOW_SHADOW_LEN PROT_RW F_FIXNORES (
-  must_map_fixed HIGH_SHADOW_ADDR HIGH_SHADOW_LEN PROT_RW F_FIXNORES (
-  must_map_fixed GAP_ADDR GAP_LEN PROT_NONE F_FIXNORES (
-  must_map (K_SPACE_SIZE + K_SPACE_EXTRA + K_ALIGN) PROT_NONE F_NORES (fun b6 =>
-  let space_beg := b6 + K_ALIGN - Z.land b6 (K_ALIGN - 1) in
-  must_map_fixed (space_beg + K_SPACE_SIZE) 0x1000 PROT_RW F_FIXED (
-  must_map K_PTRARR_RESERVE PROT_NONE F_NORES (fun b8 =>
-  must_map 0x1000 PROT_RW F_ANON (fun _ =>
-  must_map 0x10000 PROT_RW F_ANON (fun _ =>
-  must_map 0x1000 PROT_RW F_ANON (fun _ =>
-  must_map 0x1000 PROT_RW F_ANON (fun _ =>
-  must_map 0x1000 PROT_RW F_ANON (fun v =>
-  ev (AMunmap v 0x1000) (fun _ =>
-  let top := rup (sp0 - 0xa0) PG in
-  poison0 (top - STACK_SIZE) STACK_SIZE (
-  must_map FAKESTACK_BYTES PROT_RW F_ANON (fun _ =>
-  musl_startup_malloc (atop_of_sp sp0) (
-  must_map 0x100000 PROT_RW F_ANON (fun _ =>
-  must_map 0x800000 PROT_RW F_NORES (fun _ =>
-  must_map 0x1000 PROT_RW F_ANON (fun _ =>
-  must_map 0x1000 PROT_RW F_ANON (fun _ =>
-  aret (ainit space_beg b8))))))))))))))))))))))).
 
 
 Definition ensure_free_array {R} (st : astate) (c num_freed : Z) (k : astate -> bool -> AM R) : AM R :=
@@ -283,18 +257,6 @@ Definition cache_alloc {R} (st : astate) (c : Z) (k : astate -> bool -> AM R) : 
   if n <=? c_num_freed r1 then take st1
   else populate_free_array st1 c (n - c_num_freed r1) (fun st2 ok => if ok then take st2 else k st2 false).
 
-Definition cache_dealloc {R} (st : astate) (c : Z) (k : astate -> AM R) : AM R :=
-  let st1 := init_cache st in
-  let r := get_cls st1 c in
-  let mc := max_count st1 c in
-  if c_count r =? mc then
-    let cnt := mc / 2 in
-    ensure_free_array st1 c (c_num_freed r + cnt) (fun st2 ok =>
-      if negb ok then aundef_ USpin (k st2) else
-      let r2 := get_cls st2 c in
-      k (put_cls c (cls_set_count (c_count r2 - cnt + 1) (cls_set_num_freed (c_num_freed r2 + cnt) r2)) st2))
-  else k (put_cls c (cls_set_count (c_count r + 1) r) st1).
-
 
 Definition K_HIGH_MEM : Z := 0x10007fff8000.
 Definition iv_clear (a n : Z) (iv : Z * Z) : bool := (a + n <=? fst iv) || (snd iv <=? a).
@@ -305,107 +267,6 @@ Definition sec_iv (ch : achunk) : list (Z * Z) :=
 Definition achunks (st : astate) : list achunk :=
   map snd (map_to_list (a_live st)) ++ flat_map b_chunks (a_qloc st ++ a_qglob st).
 Definition asec_ranges (st : astate) : list (Z * Z) := flat_map sec_iv (achunks st).
-
-Definition large_alloc {R} (ATOP : Z) (RESV : list (Z * Z)) (st : astate) (n : Z) (k : astate -> option achunk -> AM R) : AM R :=
-  let map_size := sec_map_size n in
-  ev (AMmap 0 map_size PROT_RW F_ANON) (fun mb =>
-    if negb (mmap_answer_ok ATOP map_size mb) then aundef_ UBadAnswer (k st None)
-    else if is_err mb then k st None
-    else if negb (avoids_all mb map_size (RESV ++ asec_ranges st)) then aundef_ UBadAnswer (k st None)
-    else
-    let ch := CSec mb map_size n in
-    let st1 := set_nsec (a_nsec st + 1) st in
-    if a_nsec st =? a_nres st then
-      let a := a_ptr_array st + 8 * a_nres st in
-      if K_PTRARR_RESERVE <? 8 * (a_nres st + K_CHUNKS_BLOCK) then aundef_ (UCheck 42) (k st None) else
-      ev (AMmap a K_PTRARR_COMMIT PROT_RW F_FIXED) (fun r =>
-        if negb (fixed_answer_ok a r) then aundef_ UBadAnswer (k st None)
-        else if is_err r then aundef_ USpin (k st None)
-        else k (set_nres (a_nres st + K_CHUNKS_BLOCK) st1) (Some ch))
-    else k st1 (Some ch)).
-
-Definition large_dealloc {R} (st : astate) (map_beg map_size : Z) (k : astate -> AM R) : AM R :=
-  let st1 := set_nsec (a_nsec st - 1) st in
-  poison0 map_beg map_size (
-    ev (AMunmap map_beg map_size) (fun r =>
-      if r =? 0 then k st1
-      else if is_err r then aundef_ USpin (k st1)
-      else aundef_ UBadAnswer (k st1))).
-
-
-Definition amalloc (ATOP : Z) (RESV : list (Z * Z)) (st : astate) (n : Z) : AM (astate * option aptr) :=
-  if (2^40 <? n) || (2^40 <? needed_size n) then aret (st, None)
-  else
-  let finish (st1 : astate) (ch : achunk) : AM (astate * option aptr) :=
-    let id := a_next st1 in
-    let st2 := set_next (N.succ id) (set_live (<[id := ch]> (a_live st1)) st1) in
-    match ch with
-    | CPrim _ _ => aret (st2, Some id)
-    | CSec _ _ _ => poison0 (chunk_user_beg ch) (Z.land n (Z.lnot 7)) (aret (st2, Some id))
-    end in
-  if is_primary n then
-    let c := class_id (needed_size n) in
-    cache_alloc st c (fun st1 ok => if ok then finish st1 (CPrim c n) else aret (st1, None))
-  else
-    large_alloc ATOP RESV st n (fun st1 och => match och with Some ch => finish st1 ch | None => aret (st1, None) end).
-
-
-Definition QCH := achunk.
-
-Definition recycle_chunk {R} (st : astate) (ch : achunk) (k : astate -> AM R) : AM R :=
-  match ch with
-  | CPrim c _ => cache_dealloc st c k
-  | CSec mb ms _ => large_dealloc st mb ms k
-  end.
-
-Fixpoint recycle_chunks {R} (st : astate) (l : list achunk) (k : astate -> AM R) {struct l} : AM R :=
-  match l with
-  | [] => k st
-  | ch :: l' => recycle_chunk st ch (fun st1 => recycle_chunks st1 l' k)
-  end.
-
-Fixpoint do_recycle {R} (st : astate) (bs : list abatch) (k : astate -> AM R) {struct bs} : AM R :=
-  match bs with
-  | [] => k st
-  | b :: bs' => recycle_chunks st (rev (b_chunks b)) (fun st1 => cache_dealloc st1 K_BATCH_CLASS (fun st2 => do_recycle st2 bs' k))
-  end.
-
-Fixpoint merge_batches (cur : abatch) (rest : list abatch) {struct rest} : list abatch * list abatch * Z :=
-  match rest with
-  | [] => ([cur], [], 0)
-  | nx :: rest' =>
-      if b_count cur + b_count nx <=? Q_BATCH then
-        let cur' := mkABatch (b_count cur + b_count nx) (b_size cur + (b_size nx - Q_BATCH_BYTES)) (b_chunks nx ++ b_chunks cur) in
-        let '(l, ex, exb) := merge_batches cur' rest' in
-        (l, mkABatch 0 Q_BATCH_BYTES [] :: ex, exb + Q_BATCH_BYTES)
-      else
-        let '(l, ex, exb) := merge_batches nx rest' in
-        (cur :: l, ex, exb)
-  end.
-
-Fixpoint dequeue_while (l : list abatch) (bytes min_size : Z) {struct l} : list abatch * list abatch * Z :=
-  match l with
-  | [] => ([], [], bytes)
-  | b :: l' => if min_size <? bytes
-               then let '(taken, rest, bytes') := dequeue_while l' (bytes - b_size b) min_size in (b :: taken, rest, bytes')
-               else ([], l, bytes)
-  end.
-
-Definition recycle {R} (st : astate) (min_size : Z) (k : astate -> AM R) : AM R :=
-  let cache_size := a_qglob_bytes st in
-  let overhead := Q_BATCH_BYTES * Z.of_nat (length (a_qglob st)) in
-  if cache_size <? overhead then aundef_ (UCheck 159) (k st) else
-  let '(gl, extracted, exb) :=
-    (if (overhead <? cache_size) && (cache_size * 100 <? overhead * 200)
-     then match a_qglob st with
-          | [] => ([], [], 0)
-          | b :: rest => merge_batches b rest
-          end
-     else (a_qglob st, [], 0)) in
-  let bytes1 := cache_size - exb in
-  let '(taken, rest, bytes2) := dequeue_while gl bytes1 min_size in
-  if (min_size <? bytes2) then aundef_ (UCheck 0) (k st)
-  else do_recycle (set_qglob rest bytes2 st) (extracted ++ taken) k.
 
 Definition drain {R} (st : astate) (k : astate -> AM R) : AM R :=
   let st1 := set_qglob (a_qglob st ++ a_qloc st) (a_qglob_bytes st + a_qloc_bytes st) (set_qloc [] 0 st) in
@@ -457,48 +318,15 @@ Definition aannotate (st : astate) (p : aptr) (cap old new : Z) : AM astate :=
     else aret st
   end.
 
-
-Definition cls_mapped_bytes (r : aclass) : Z := c_mapped_user r + c_mapped_free_array r.
 Definition batches_bytes (l : list abatch) : Z := fold_right (fun b acc => b_size b + acc) 0 l.
 
 
-Section Examples.
-  Definition toy_oracle (cur : Z) (e : aev) : Z * Z :=
-    match e with
-    | ASetTid _ => (1234, cur)
-    | ABrk a => if a =? 0 then (0x6a6000, cur) else (a, cur)
-    | AMmap a len _ _ => if a =? 0 then (cur, cur + rup len PG) else (a, cur)
-    | AMunmap _ _ => (0, cur)
-    | AMprotect _ _ _ => (0, cur)
-    | AUndef _ => (0, cur)
-    end.
-  Definition run {R} (t : AM R) (cur : Z) := srun toy_oracle cur t.
+Definition qprim_ids (es : list (achunk * Z)) : list (Z * Z) :=
+  flat_map (fun e => match fst e with CPrim c _ => [(c, snd e)] | CSec _ _ _ => [] end) es.
 
-  Definition st0 := snd (run (astartup 0x6a3f48 0x7fffc0000000) 0x2aaaaaaab000).
-  Example startup_events :
-    length (fst (fst (run (astartup 0x6a3f48 0x7fffc0000000) 0x2aaaaaaab000))) = 24%nat.
-  Proof. vm_compute. reflexivity. Qed.
-  Example startup_spacebeg : a_space_beg st0 = 0x2aaaaae50000 /\ a_ptr_array st0 = 0x2acaaae5a000.
-  Proof. vm_compute. split; reflexivity. Qed.
+Definition ndist (st : astate) (c : Z) : Z := c_allocated_user (get_cls st c) / size_of_class c.
 
-  Example malloc_65536_events :
-    map fst (fst (fst (run (amalloc ALLOC_TOP_MIN [] st0 65536) 0x2acaaca7a000)))
-    = [AMmap 0 0x12000 PROT_RW F_ANON; AMmap 0x2acaaae5a000 0x20000 PROT_RW F_FIXED].
-  Proof. vm_compute. reflexivity. Qed.
+Definition is_sec (ch : achunk) : bool := match ch with CSec _ _ _ => true | CPrim _ _ => false end.
 
-  Definition st1 := fst (snd (run (amalloc ALLOC_TOP_MIN [] st0 65536) 0x2acaaca7a000)).
-  Example malloc_20_events :
-    map fst (fst (fst (run (amalloc ALLOC_TOP_MIN [] st1 20) 0))) =
-    [AMmap (0x2aaaaae50000 + 2 * 2^32) 0x40000 PROT_RW F_FIXED; AMmap (0x2aaaaae50000 + 2 * 2^32 + 0xE0000000) 0x40000 PROT_RW F_FIXED].
-  Proof. vm_compute. reflexivity. Qed.
-
-  Definition st2p := snd (run (amalloc ALLOC_TOP_MIN [] st1 20) 0).
-  Example first_free_events :
-    map fst (fst (fst (run (afree (fst st2p) (snd st2p)) 0))) =
-    [AMmap (0x2aaaaae50000 + 24 * 2^32) 0x40000 PROT_RW F_FIXED; AMmap (0x2aaaaae50000 + 24 * 2^32 + 0xE0000000) 0x40000 PROT_RW F_FIXED].
-  Proof. vm_compute. reflexivity. Qed.
-
-  Example sizes : (class_id (needed_size 20), size_of_class 24, class_id 8192, needed_size 65536, sec_map_size 65536, is_primary 64512, is_primary 64513)
-                  = (2, 8192, 24, 69632, 0x12000, true, false).
-  Proof. vm_compute. reflexivity. Qed.
-End Examples.
+Definition enq_is_app (st : astate) : bool :=
+  match rev (a_qloc st) with b :: _ => negb (b_count b =? Q_BATCH) | [] => false end.

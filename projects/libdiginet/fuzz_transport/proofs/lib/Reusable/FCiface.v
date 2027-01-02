@@ -5,7 +5,7 @@
    ARx : alayout -> astate -> list Z -> world segs -> (word -> option byte) -> Model -> Prop,
    whose third argument is the poisoned-head set Hp of the second allocator instance (YGcfNames.v).
    Every Hp runs unchanged from the pre to the post: a frame-area call neither poisons nor unpoisons a head.
-   - ecall_pre_x              = YG0d.v ecall_pre (:278-284) with `AR segs B ly S W mem md` -> `ARx ly S Hp W mem md`.
+   - ecall_pre_x              = YG0d.v ecall_pre (:280-286) with `AR segs B ly S W mem md` -> `ARx ly S Hp W mem md`.
    - astack_malloc_realizes_x = YG0d.v astack_malloc_realizes (:285-300), the same substitution, Hp quantified.
    - aset_shadow_realizes_x   = cgif_rgb_fuzzer lib/YG0e.v aset_shadow_realizes (:48-59), the same substitution.
    - fs_iface: exactly the facts the walks read from AR (cgif_file A/AF0s.v, cgif_rgb YF9q.v, YF8u.v).
@@ -16,6 +16,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/omx-clap-core/fuzz_preset/lib/Reusable/FCiface.v (sha256 72b16d2a0987aa9a1c38d37336da27698408f3ccb0cc1a72da073b2ab6835484) with only its module paths changed to plugin-hostd/fuzz_command's. *)
 (* Modified by Theorem Labs, 2026-10: copied from plugin-hostd/fuzz_command for libdiginet/fuzz_transport by this unit's provenance/evidence/class5/copy.sh (image-free: module paths only). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -120,7 +122,7 @@ apresent (w_H W) mem (shadow_addr (frame_addr ly cid pos) + i) /\
 (* What the walks read from AR. The comment on each field names the cgif AR piece it projects
    (YG0n.v:490 AR = ARm /\ ALedger /\ abudget_ok /\ amwf /\ ahs) and the donor line that reads it. *)
 Record fs_iface : Prop := {
-(* am_wf -> wf_fakestack -> wfs_hints (YG01.v:312); AF0s.v:57 *)
+(* am_wf -> wf_fakestack -> wfs_hints (YG01.v); AF0s.v:57 *)
 fi_hints : forall ly S Hp W mem md, ARx ly S Hp W mem md ->
 length (fs_hint (st_fs S)) = 11%nat /\ Forall (fun h => 0 <= h) (fs_hint (st_fs S));
 (* am_layout (YG0n.v:209); AF0s.v:61, :87-101 *)

@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -12,8 +13,8 @@ From OSSVerify.Proofs.zstd.simple_decompress.lib.Lib Require Import PropExec MSt
 From OSSVerify.Proofs.zstd.simple_decompress.lib.LibA Require Import SysStepF StepF ExecF ITreeA.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Spec Require Import STree AsanCtrl AsanEmbed.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Lib Require Import ZBridge.
-From OSSVerify.Proofs.zstd.simple_decompress.lib.BothW Require Import BImg AProto ABase ABytes AKit AKit2 AModelFacts APrimFacts ASecFacts ARep ARepKit ARepFrame
-     F_ammap F_ammapz F_alarge.
+From OSSVerify.Proofs.zstd.simple_decompress.lib Require Import BothW.BImg BothW.AProto BothW.ABase BothW.ABytes BothW.AKit BothW.AKit2 AsanT.AModelFacts AsanT.APrimFacts BothW.ASecFacts BothW.ARep BothW.ARepKit BothW.ARepFrame
+     BothW.F_ammap BothW.F_ammapz BothW.F_alarge.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Common Require Import RunDraw.
 Import ListNotations.
 Import Exc.

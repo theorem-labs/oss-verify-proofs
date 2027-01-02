@@ -20,9 +20,19 @@ the proofs inside LPS do not check. Read it before you use a proof as evidence
 about a real program.
 
 LPS changes from version to version. A proof about one LPS version says
-nothing about another version. [release.yaml](../release.yaml) names the one
-LPS commit that every statement and proof of this release uses
-(`semantics.commit`).
+nothing about another version. [release.yaml](../release.yaml) names the
+default LPS commit of this release (`semantics.commit`). Any project may name
+its own LPS commit and checker image in its `project.yaml`, and any one fuzz
+target its own in its `harness.yaml`. The statements and proofs of that
+project or that fuzz target then use that commit, and a fuzz target's own
+commit wins over its project's
+([checking.md](checking.md#a-project-or-a-harness-at-its-own-model)).
+
+A release keeps the own LPS commit and checker image of each project and
+each fuzz target that it publishes, in its `project.yaml` or its
+`harness.yaml`, when the commit is public. So one release can use more than
+one LPS commit
+([checking.md](checking.md#a-release-with-units-at-several-models)).
 
 ## Design principles
 
@@ -77,14 +87,18 @@ Three consequences of these priorities show in every statement:
   failure (for example, `mmap` may return `ENOMEM`). Each statement says which
   failures it allows ([statements.md](statements.md)).
 
-## The LPS version of this release
+## The LPS versions of this release
 
-Every statement and every proof in this release uses one LPS version:
-commit [`c0dd863a`](https://github.com/theorem-labs/rocq-linux-process-semantics/commit/c0dd863a0f8f307beca7f2ee5cb4d7686a875779)
+The default LPS version of this release is commit
+[`c0dd863a`](https://github.com/theorem-labs/rocq-linux-process-semantics/commit/c0dd863a0f8f307beca7f2ee5cb4d7686a875779)
 of rocq-linux-process-semantics, opam package
 `rocq-linux-process-semantics-core`. [release.yaml](../release.yaml) names it
-(`semantics.commit`), and the checker image is built from it
-([checking.md](checking.md#rocq)).
+(`semantics.commit`), and the checker image that release.yaml names is built
+from it ([checking.md](checking.md#rocq)). Each statement and each proof uses
+this version, unless its fuzz target's `harness.yaml` or its project's
+`project.yaml` names another. [index/harnesses.tsv](../index/harnesses.tsv)
+gives the LPS commit and the checker image of each fuzz target, in its
+columns `model` and `checker`.
 
 ## Vocabulary
 
@@ -149,7 +163,8 @@ AddressSanitizer runtime does not count against a halts statement's 16 GiB.
 
 ## Where LPS is narrower than Linux
 
-SCOPE.md has the full list. These limits matter most for the programs here:
+SCOPE.md has the full list. These limits apply at the default LPS commit in
+`release.yaml`. A fuzz target at another commit uses that commit's model.
 
 - One thread. LPS has no scheduler. For a `fork`-like call, LPS describes the
   parent only.
@@ -159,6 +174,9 @@ SCOPE.md has the full list. These limits matter most for the programs here:
   So the input file is named relative to the working directory.
 - The file system has no full directory tree, no symbolic links, no
   permissions, and no device files except `/dev/null` and `/dev/urandom`.
+  The scripted halts controls use LPS `3de439ea`. To find the file that holds
+  the counting bit, their input predicate follows symbolic links and resolves
+  a relative path from the working directory.
 - The plain build may allocate 16 GiB and the sanitizer build 512 GiB, unless a
   statement sets a smaller budget.
 

@@ -27,7 +27,7 @@
    exhausted-byte and error-buffer cells are not premises here: they are ARmcf fields (amc_cells_owned), carried by
    ARXq_cf.
    HDEP (CLdepot.depot_field at ARXq_cf, every ghost set) from YGcfInstDepot.if_depot_cf with uf_IMG_COVER,
-   uf_dep_keep_img_ag (through depot_fits_incl_reply: reply's universe has no wild part), uf_dep_fp_img_ag and CfF1's row
+   uf_dep_keep_img_ag (through depot_fits_incl_reply: reply's universe has no wild part), uf_dep_fp_img_ag and a Theorem Labs lane's row
    YGcfInstDepotWreply.depot_spec_a_reply at reply's dhash (uf_dhash_img).
    The secondary interface at the instance (IFS: AGif4.AIfaceSw at NMAXW := cf_malloc_max, NOBW := cf_nob,
    ROOMW := 2 ^ 32; IFSE: ErrnoGS.AIfaceSE) is CfInstSec's closers YGcfInstSecreply.ifaceSw_A / ifaceSE_A (IFS_reply /
@@ -68,7 +68,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A Require ReplyUnitFactsA Repl
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A Require YGcfInstHitreply ReplyRelroGeoA YGcfInstSecreply.
 (* B3LeafCf's refill walk at reply A *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A Require YGcfRefillTopreply.
-(* the depot instance (lane F1's YGcfInstDepot, by path) and reply's depot walk row (CfF1) *)
+(* the depot instance (lane F1's YGcfInstDepot, by path) and reply's depot walk row (a Theorem Labs lane) *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A Require YGcfInstDepot YGcfInstDepotWreply.
 (* the walk tops, used qualified *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A Require AGhy AGioM MemnormHitG MemnormHitK MemnormMissG0W MemnormMissK0W.
@@ -140,7 +140,7 @@ destruct (proj1 (Forall_forall _ _) FA t Ht) as (_ & [I | (pw & sfx & HP & _)]);
 assert (EW : u_wild (as_universe TfibB) = []) by reflexivity. rewrite EW in HP. destruct HP.
 Qed.
 
-(* The depot field at the instance (YGcfInstDepot.if_depot_cf, YGcfInstDepot.v:202), from reply's image facts and CfF1's
+(* The depot field at the instance (YGcfInstDepot.if_depot_cf, YGcfInstDepot.v:202), from reply's image facts and a Theorem Labs lane's
    depot walk row YGcfInstDepotWreply.depot_spec_a_reply at reply's dhash (uf_dhash_img). *)
 Lemma HDEP_reply : forall Hp, CLdepot.depot_field im_segs ag_depot_put im_tp TfibB (ARXq_cf TfibB IOK Hp) (U_cf TfibB)
   ag_dzone (fun ly a => ag_dzone ly a \/ ag_czone ly a).

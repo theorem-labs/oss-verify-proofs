@@ -38,6 +38,8 @@
    by the lemmas STK_reac_box_catalogue_B (the value 16) and catA_B (listing object 77 of B's seg_objs). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/reac_box_catalogue.v, with its module paths and module names changed; 513 of its 553 lines of code are new or changed and 413 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac-pw/fuzz_segconf, ASan image A (fuzz_segconf.asan, pin sha256 48c5355bdacb): file group _s12 of the test
    harness's entry function LLVMFuzzerTestOneInput (0x84d34), segments S01 and S02 of the harness's structure map section 2.3:
    - lt_seg_S01: K84eb8 -> K84f84, 0x84eb8 .. 0x84f80: 24(s1) := FR, the three header bytes cap / flags / nfiles
@@ -304,6 +306,8 @@ Lemma s1_reg_U : forall (regs : bvmap 5 word) (rr : bv 5) E e v,
   getr regs rr = sv_denot E e -> U E e = v -> getr regs rr = w64 v.
 Proof. intros regs rr E e v H HU. rewrite H. unfold w64. rewrite <- HU. unfold U. symmetry. apply Z_to_bv_bv_unsigned. Qed.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem lt_seg_S01 : lt_seg_S01_stmt B MT.
 Proof.
 unfold lt_seg_S01_stmt, LT_K84eb8_stmt.

@@ -1,7 +1,11 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YN03 and 1 other module in place of removed files with the same code; Reusable.YK11 and 6 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import
-  YK11 YM05 YM06 YP09 YO0i YO0f YO0d YH00 YH02 YN03 YN2b YN0e YN06 YN09 YN0i YN10 YN0x YN23 YN0w.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK11 YM05 YM06 YP09 YO0i YO0f YO0d YN03 YN2b.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YH00 YH02 YN0e YN06 YN09 YN0i YN10 YN0x YN23
+  YN0w.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import Img0 KindBGlue.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require PropExec Mem Cells Frame Step.
 Import ListNotations.

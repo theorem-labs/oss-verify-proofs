@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 (* The premises of check_read's and check_copy's contracts hold at the real call states in LLVMFuzzerTestOneInput (fuzz_wire.c:253-282,
    ubsan 6e91fe0b5555 at 0x12dc0): one closed lemma per contract and call site, with the caller's register values and a
    memory of the shape the caller has there.
@@ -169,10 +171,9 @@ Qed.
    for the agree runs' (cap = CAP_AG = 1024, SlotAgree.v); the driver's real budget SBD (DriverSlots.v) is one
    (cc_SBD_entry). *)
 From LinuxProcessSemantics.LinuxProcessSem Require Import StackLayout Fs Monad Specs.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YM05 YL0i YH02 DriverSlots.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YM05 DriverSlots.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YL0i YH02.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U Require Import Contract ZAllocator.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Prog Require Import FuzzDup check_copy_c.
 

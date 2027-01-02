@@ -89,7 +89,7 @@ Variable PST : list (Z * Z).
 (* the allocator relation, its third argument the head set Hp *)
 Variable ARx : alayout -> astate -> list Z -> world SEGS -> (word -> option byte) -> Model -> Prop.
 Variable MT : ameter_ops.
-(* the room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record): the allocator's room invariant and the live counts, after MT *)
+(* the room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record): the allocator's room invariant and the live counts, after MT *)
 Variable RP : roomp.
 Variable MMAX : Z.
 Variable RG : rep_globals.
@@ -5870,7 +5870,7 @@ induction r as [|r IH]; intros n W1 c1 HB HC HI HE.
   + exact HE.
 Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): this Section's walk at a world relation R, concluding the cx file's
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): this Section's walk at a world relation R, concluding the cx file's
    rig_key_stmt_xR / rig_keys_stmt_xR (W_relay_instance_gone_cx.v Section wR).  Each <name>_xR below is <name> with the
    journal ajournal_gx_x -> ajournal_gx_xR .. R, SRr SEGS -> SRrG SEGS R, the carriers GLIVE / RGI / RGE / gPOST and the
    statements -> their R twins, gesture_end's and free's rules -> GE_R / AFREE_R (the free's call-boundary premise

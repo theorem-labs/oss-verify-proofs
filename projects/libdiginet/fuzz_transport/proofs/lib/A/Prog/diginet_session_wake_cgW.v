@@ -19,7 +19,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require Import
 diginet_session_wake_seg_head diginet_session_wake_seg_mid diginet_session_wake_seg_ntc
 diginet_session_wake_seg_rel.
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 
 (* The statement of lib/A/Prog/diginet_session_wake_cg.v. *)
 Theorem transport_diginet_session_wake_cg_holds :

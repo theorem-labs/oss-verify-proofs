@@ -3,7 +3,11 @@ project: zlib
 harness: compress_fuzzer
 rocq: OSSVerify.zlib.compress_fuzzer
 origin: oss-fuzz
-summary: 'check_decompress: uncompress of the input behind a synthesized 2-byte zlib header; result ignored.'
+summary: 'Takes inputs of 10 B to 1 MiB: a level byte (level = byte % 10), a method byte (byte % 5, with 4 read as 8),
+  a flags byte (only its 0x20 bit is used), then the data. check_compress_level compresses the data with compress2 at
+  that level and uncompresses it; it returns on Z_MEM_ERROR, and otherwise asserts that the round trip gives the data
+  back. check_decompress then uncompresses the data behind a synthesized 2-byte zlib header made from the method and
+  flags; its result is ignored.'
 entry: LLVMFuzzerTestOneInput
 source:
   files:
@@ -129,7 +133,14 @@ builds:
       kind: cxx-runtime
       sha256: 80167e95a699a1a21d3933967631fe5484817812aeda2cb98a55b652d608f812
 licence: NOASSERTION
-checks: []
+checks:
+- kind: roundtrip
+  strength: full
+  stops_with: assert
+  live: true
+  where: source/compress_fuzzer.c:28-35
+  what: When neither compress2 nor uncompress fails with Z_MEM_ERROR, the uncompressed data must have the input
+    data's length and bytes (two asserts); the data survives the zlib round trip at the input's level.
 distribution:
   file: Distribution.v
   argv0: compress_fuzzer
@@ -241,6 +252,18 @@ originals:
     - 1
     - 1
     - 1
+deviation:
+  library_commit: 99623ef7097352da7993ba614161fd6a311e046e
+  tls_backend: none
+  enable_debug: false
+  unittests: false
+  sanitizer:
+    plain: none
+    ubsan: undefined
+    asan: address
+    asan-ubsan: address+undefined
+  harness_origin: patched
+  architecture: riscv64
 statements:
   asan_agrees:
     kind: agreement

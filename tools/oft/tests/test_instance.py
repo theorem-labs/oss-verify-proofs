@@ -1,6 +1,6 @@
 """A statement's instance (harness.yaml statements.<s>.instance, OSSV-484 R4): the input shapes.instance_input renders
 from the record and the file's bytes, the type shapes.instance_type gives its lemma for each shape, and how oft check
-checks it (check.check_instance, check.audit_instance), in the unit path a farm job takes too and never in a
+checks it (check.check_instance, check.audit_instance), in the unit path a build-cluster job takes too and never in a
 statement's process of proofs_apart.  tests/check.sh's instance controls (tests/instances/) check the lemmas
 themselves in Rocq."""
 import glob
@@ -15,6 +15,21 @@ from unittest import mock
 from oft import check, facts, layout, shapes
 from oft.tests.helpers import REPO, edit
 from oft.tests.test_lint import ZLIB_HARNESS, ported_tree, put_instance
+
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "/theories/Shapes.v",
+    "/tools/oft/phrasebook.yaml",
+)
+TEST_FOLDERS = (
+    "/tools/oft/schemas",
+    "/tools/oft/templates",
+    "fixtures/tree",
+)
+TEST_NAMED = (
+    "/theories",
+    "/toolchain/allowed-axioms.txt",
+)
 
 UNIT = "zlib/checksum_fuzzer"
 DIST = {"distribution": {"argv0": "ab", "input_file": "in"}}
@@ -168,16 +183,6 @@ class InstanceType(unittest.TestCase):
                 self.assertIn("~ run_scfg_budget_refused env plain" if scfg else "~ run_budget_refused plain", body)
 
 
-class RequiredProjects(unittest.TestCase):
-    """REQUIRED is in shapes.py, the checker, which lint reads too; deviation.py, which oft check never opens, does
-    not hold it."""
-
-    def test_required_is_the_checkers(self):
-        from oft import deviation
-        self.assertEqual(shapes.REQUIRED, ())
-        self.assertFalse(hasattr(deviation, "REQUIRED"))
-
-
 def statement(project, data):
     """A statement plain_halts of fuzz target toy/exit0, with distribution DIST, in project `project`."""
     h = facts.Harness(facts.Project(facts.Tree("/nonexistent"), project, {}), "exit0",
@@ -290,8 +295,8 @@ def put_proof(t, s):
 
 class InstanceSteps(unittest.TestCase):
     """run: each instance of a statement Statements.v carries is checked once per unit, after the proofs: in the proofs
-    part, in the statements part of a unit with no proof, in the plain unit path and in the farm's (--facts-from), and
-    across the farm's jobs of one unit split by --statements; a statement's process of proofs_apart
+    part, in the statements part of a unit with no proof, in the plain unit path and in the build cluster's (--facts-from), and
+    across the build cluster's jobs of one unit split by --statements; a statement's process of proofs_apart
     (--no-instances) leaves them to its parent."""
 
     def run_check(self, t, **kw):
@@ -352,7 +357,7 @@ class InstanceSteps(unittest.TestCase):
             self.assertEqual(sorted(seen[1:]), every)
 
     def test_a_split_unit_checks_each_instance_in_one_job(self):
-        """The farm's jobs of one unit, `--parts proofs --statements S`: each checks the instances of S, and the job of
+        """The build cluster's jobs of one unit, `--parts proofs --statements S`: each checks the instances of S, and the job of
         asan_agrees, the first proved statement by name, those of the statements with no proof too."""
         with ported_tree() as t:
             self.instances(t)

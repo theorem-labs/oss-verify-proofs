@@ -3,7 +3,7 @@
    reac_box_catalogue_matchF.v (not in this delivery), same lemma names, Section hypothesis SRo : shadow_rw_on R m for
    R := reac_box_catalogue_match_shadow_R f len Sp FS), each RE-BASED on its own base memory mb, at the glue
    level, so that the cgif-form walk (C_reac_box_catalogue_match.v) can lift each stretch and apply a world rule at
-   each allocator event (brief REBASE-BRIEF.md (a working note, not in this delivery); rulings
+   each allocator event (brief a working note, not in this delivery; rulings
    decisions.md items 24, 26, 27a, 27b, 28 (a working note, not in this delivery); measurement
    munch-consumers.md section 2.1, row group B1 (a working note, not in this delivery)).  rule 24: no function
    proved; this file re-states green lemmas of this lane's own proof at a different memory.

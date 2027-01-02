@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: Htr is areq_ok S (KDepot tr), the depot walk's trace-length premise, instead of In tr (as_universe B). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/AFj2.v, with its module names changed; 627 of its 760 lines of code are new or changed and 279 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 5 line numbers in comments corrected. *)
 (* Malloc PRIMARY hit-g walk under ARU, any UP: threads lib/A/AFik.v (malloc_hitg) over AFj2.v (D1w, tail_inner, hitg_inner), AFix.v (D1W_ok, LEAF_ok), AFj1.v (AR_transport, AR_final, LEAF_final), AFj0.v (SEED_ok), AFiy.v (junk_values, KPRES, SKPRES, PB250, shadow250), AFhy.v (SS0, REG0), AFis.v (zone facts), with lib/A/FSupoison.v, FSupoisonU.v, FSupoisonAllocR.v and FSupoisonAllocMp1.v. *)
 (* Shared any-U allocator, within-budget units (cgif's EV_MAX 11,776, < 2 GiB per class); the cf form (fuzz_preset / fuzz_reply, YG0dcf.v) bridges to this. *)
 (* The trace premises follow S0: Htr is areq_ok S (KDepot tr) in section e (as AFix / AFj2) and tr_admit (as_universe B) S tr in malloc_hitgU (as AFik); hitg_innerU gets the trace length (tr_admit_len). *)
@@ -440,7 +441,7 @@ Local Abbreviation SF_chunks := (@AFix.SF_chunks _ W ly regs0 (FSP.unpoison UP m
 Local Abbreviation casek_sizes := (@AFis.casek_sizes n kz Hkz Nrange).
 Local Abbreviation aview_agree := (@AFix.aview_agree W).
 
-(* The leaf of the hit-g walk in ARU form. Port-from: lib/A/AFix.v:491 LEAF_ok; the AR of the new state is the
+(* The leaf of the hit-g walk in ARU form. Port-from: lib/A/AFix.v:519 LEAF_ok; the AR of the new state is the
    donor's AR_transport (through AFj1.v:1132 AR_final) at the unpoisoned readings of mem0 and mem'; the frame,
    the registers and the stack presence are the donor's, on the real memory; upoison_ok / upoisoned are
    re-established: malloc keeps every live block, and it writes only the new chunk, which is outside them. *)
@@ -558,7 +559,7 @@ apply (AllocR.acall_postU_intro B ASTACK ly S UP W regs0 mem0 md0 _ ly _ W regs'
 Qed.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* 6. The depot call. Port-from: lib/A/AFix.v:397 D1W_ok and AFj2.v:333 D1w; only the two AR-consuming inputs of     *)
+(* 6. The depot call. Port-from: lib/A/AFix.v:421 D1W_ok and AFj2.v:334 D1w; only the two AR-consuming inputs of     *)
 (*    tfib_depot_spec (the constant cells and the depot's own cells) are re-derived: AR gives them at the unpoisoned  *)
 (*    reading, and they move to the real memory because the constant cells and the depot zone are off UP.            *)
 (* ---------------------------------------------------------------------------------------------------------------- *)
@@ -644,8 +645,8 @@ exists z, regs', mem', mat. repeat (split; [assumption || reflexivity|]). apply 
 Qed.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* 7. The walk after the join point, and the whole hit-g inner walk. Port-from: lib/A/AFj2.v:362 tail_inner and      *)
-(*    AFj2.v:408 hitg_inner, text unchanged except that the leaf is LEAF_okU and the depot call is D1wU.             *)
+(* 7. The walk after the join point, and the whole hit-g inner walk. Port-from: lib/A/AFj2.v:363 tail_inner and      *)
+(*    AFj2.v:409 hitg_inner, text unchanged except that the leaf is LEAF_okU and the depot call is D1wU.             *)
 (* ---------------------------------------------------------------------------------------------------------------- *)
 
 Local Abbreviation at_ST := (@AFis.at_ST _ W ly regs0 mem0 md0 n ch cl cnt v csz j0 jb j1 j2 j3 j4 kz).

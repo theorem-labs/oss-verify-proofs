@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/AllocCut.v; 94 of its 156 lines of code are new or changed and 400 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/AllocPackCf.v, with its module names changed; 154 of its 182 lines of code are new or changed and 128 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/Prog/CF/SRCF.v, with its module paths and module names changed; 13 of its 76 lines of code are new or changed and 119 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import Wellfounded.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -15,7 +16,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require Exec RegisterBrid
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import SlotAgree AgreeLift.
 Import ListNotations.
 
-(* The cut-free universe of the ubsan proofs (files under Prog/CF): SR and its lemmas under the names of
+(* The cut-free universe of the plain and ubsan proofs (Prog/CF, U/Prog/CF): SR and its lemmas under the names of
    Reusable/YM06.v and Contract.v (evt_SR, evt_SR_canon), defined through the frame's SRcf (SlotAgree.v) at a
    malloc_syms whose segments are segs (the frame's twin prelude does the same), so a change of crealizes stays
    in the frame. A file that imports this module after the frame modules proves the cut-free run with its text

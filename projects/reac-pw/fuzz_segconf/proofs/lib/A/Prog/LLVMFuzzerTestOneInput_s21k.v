@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/PutStringB_Base.v, with its module paths and module names changed; 366 of its 445 lines of code are new or changed and 1934 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac-pw/fuzz_segconf, ASan image A (fuzz_segconf.asan, pin sha256 48c5355bdacb): the kit of _s21 of the walk of
    the test harness's entry function LLVMFuzzerTestOneInput (segment S13, 0x857cc .. 0x858f0, proved in
    LLVMFuzzerTestOneInput_s21.v). Model facts (vlan_init, cap, the inlined m_declared at turn 0 and over no segment),
@@ -365,6 +367,8 @@ Definition s21_X (cx : lcx) (tab mt : Z) (a : Z) : Prop :=
   (x_fr cx + 256 <= a < x_fr cx + 260) \/ (x_s1 cx - 4096 <= a < x_s1 cx) \/ (x_s1 cx + 96 <= a < x_s1 cx + 144).
 
 (* the facts of a cut that no byte of s21_X touches *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma s21_X_apart : forall cx ly S (W : world SEGS) regs mem md k o tab mt,
   lt_base B MT cx -> lt_frame B cx ly S W regs mem md k o ->
   In (tab, x_tabn cx) (ablocks B ly S) -> In (mt, x_mtn cx) (ablocks B ly S) ->

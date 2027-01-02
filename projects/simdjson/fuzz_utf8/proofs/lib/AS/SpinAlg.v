@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the write lemma takes the access_ok range premise, srz_munmap takes munmap's errno arms (unused: its injected -ENOMEM is spurious under the tree's configuration) through the new srz_silent_all, the mmap lemmas take the placement-decline premise, the shape theorem is stated over the run's segments, and srz_node takes RomBase.sys_rob (the node's system call is the same over the run's larger read-only backing), which each node lemma proves; taken in part from projects/simdjson/fuzz_atpointer/proofs/lib/AS/Z10a.v, 62 lines within its lines 11-567. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -12,7 +13,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.AS Require Import
   SimInv ExitSim CatSim MmapSim ShapeAlg DivergeSim LazyFrame SymTac.
-From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.AS Require Import RomBase RomWrite.
+From OSSVerify.Proofs.simdjson.fuzz_utf8.lib Require Import Common.RomBase AS.RomWrite.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.

@@ -170,7 +170,7 @@ Variable LSx : lfcx -> Z -> lmod -> alayout -> astate -> Prop.
 Variable RINV : lfcx -> Z -> lmod -> Prop.
 (* ---- the arm's own parameter ---- *)
 Variable MMAX : Z.                                   (* W7's request bound, dr_spec_x's parameter *)
-(* the room round (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (a), (d)): drain's and check_no_loss's room record RP, at RM := the cut's
+(* the room round (a working note, not in this delivery (sha256 767baa12f13c; internal record) (a), (d)): drain's and check_no_loss's room record RP, at RM := the cut's
    NP (the cf instance: rp_RM := fun S _ => room_live_cf S = NP, so dre_RP_NP is iff_refl) *)
 Variable RP : roomp.
 (* check_no_loss's count peak after the drain, a function of the source the drain was called with: at the top it is
@@ -416,7 +416,7 @@ Record dr_env_x : Prop := mk_dr_env_x {
     map snd (hl_recs (hs_expected h'')) = map snd (hl_recs (hs_expected h)) ++ map (map (Z_to_bv 8)) (dr_lines h) ->
     hs_held h'' = hs_held h ->
     (Z.to_nat (ReplyCnt.tr_peakP P (cnl_tr (hs_expected h'') (hs_held h''))) <= dr_cnl_pk h P)%nat;
-  (* the live counts at the cut leave room for the arm's peak (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (c), CORRECTION 2):
+  (* the live counts at the cut leave room for the arm's peak (a working note, not in this delivery (sha256 767baa12f13c; internal record) (c), CORRECTION 2):
      a Theorem Labs lane's row fr_LS3cp_cnt_drain (lib/A/ReplyLScnt.v:371 on image A) with its guards,
      over the room record's count fields.  Its peak is the row's pk_drain m h j (ReplyLScnt.v:152) with
      check_no_loss's part the parameter dr_cnl_pk: drain's trace peak + check_no_loss's peak over the drained lines
@@ -441,7 +441,7 @@ Record dr_env_x : Prop := mk_dr_env_x {
 
 
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the R twin of DLK (journal at R) and the dr_env_xR bundle (DRAIN / CNL at
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the R twin of DLK (journal at R) and the dr_env_xR bundle (DRAIN / CNL at
    their R specs dr_spec_xR / cnl_spec_xR; the non-re-hiding leaves ALOCK / AUNLOCK / CNLR / CSD keep their strict
    specs, lifted at the call; every model rule is the strict one).  Strict text above unchanged. ---- *)
 Section dr_defsxR.
@@ -672,7 +672,7 @@ Record dr_env_xR : Prop := mk_dr_env_xR {
     map snd (hl_recs (hs_expected h'')) = map snd (hl_recs (hs_expected h)) ++ map (map (Z_to_bv 8)) (dr_lines h) ->
     hs_held h'' = hs_held h ->
     (Z.to_nat (ReplyCnt.tr_peakP P (cnl_tr (hs_expected h'') (hs_held h''))) <= dr_cnl_pk h P)%nat;
-  (* the live counts at the cut leave room for the arm's peak (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (c), CORRECTION 2):
+  (* the live counts at the cut leave room for the arm's peak (a working note, not in this delivery (sha256 767baa12f13c; internal record) (c), CORRECTION 2):
      a Theorem Labs lane's row fr_LS3cp_cnt_drain (lib/A/ReplyLScnt.v:371 on image A) with its guards,
      over the room record's count fields.  Its peak is the row's pk_drain m h j (ReplyLScnt.v:152) with
      check_no_loss's part the parameter dr_cnl_pk: drain's trace peak + check_no_loss's peak over the drained lines

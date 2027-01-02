@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (MAIN and pmain_exit_from_pat_main take the launch values (launchT); plain_impl_from_main re-proved over the ProcInput: it builds the launch values from the input, passes the startup spec and init_ms their new arguments, and proves dvalid_sp's new entry-stack bounds from launch_facts; launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef)). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Run.
@@ -13,7 +14,7 @@ From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Lib Require Import Image.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Spec Require Import PState Monad Stdio Driver Prog.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib Require Import TopLevel.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Lib Require Import InitMem RunConst.
-From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Plain Require Import RunDraw.
+From OSSVerify.Proofs.zstd.fse_read_ncount.lib Require Import Ubsan.RunDraw.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.

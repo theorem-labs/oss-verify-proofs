@@ -3,7 +3,7 @@
    over a free `B : asyms`. This file decides, by vm_compute on closed terms, whether those facts HOLD for every B with
    AF0m.TfibSyms B (lib/A/AF0m.v:1789, the record class of the A' asan image), with the #102 AF0l on the lane base.
 
-   VERDICT: they hold. crt102_palibcore_A (PALibCore, YC1fP.v:323, all seven fields), crt102_palib_A (PALib, YC1fP.v:332,
+   VERDICT: they hold. crt102_palibcore_A (PALibCore, YC1fP.v:324, all seven fields), crt102_palib_A (PALib, YC1fP.v:333,
    PALibCore plus the two use-after-return fields), and Crt102Entry's three narrower stand-ins: crt102_tfib_uar_img_A
    (pal_uar_img), crt102_tfib_stack_malloc3_A (pal_stack_malloc3), crt102_tfib_pst_static_A (pal_pst_static). Under the
    base AF0l eb3d91d8c440 the four code fields were FALSE (pc_wrap_free / pc_wrap_malloc / pc_free_ra0 /

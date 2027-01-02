@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -13,7 +14,7 @@ From OSSVerify.Proofs.openssl.ct.lib.Spec Require Import Prelim ApObjTab ApObj.
 From OSSVerify.Proofs.openssl.ct.lib.A Require Import Shadow.
 From OSSVerify.Proofs.openssl.ct.lib.CtA Require Import GDesc Layout RT_iface RT_client_kit D_defs.
 From OSSVerify.Proofs.openssl.ct.lib.CtKitA Require Import LibKitA ARun BnHeapA.
-From OSSVerify.Proofs.openssl.ct.lib.CtRepP Require Import ApCells.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtRepU.ApCells.
 From OSSVerify.Proofs.openssl.ct.lib.CtRepP Require W_obj_lookup ApObjRep.
 From OSSVerify.Proofs.openssl.ct.lib.CtRepA Require Import ApRepDefs ApObjRep.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

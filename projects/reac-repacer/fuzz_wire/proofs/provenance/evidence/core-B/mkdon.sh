@@ -2,7 +2,7 @@
 # Normalise a RELEASED unit lib into the image-B donor shape port_core's core-files-Y.txt names:
 # root = lib root + Reusable/* (shared / image-A kernel) overlaid by the unit's image-B dir (B/ or ReusableB/),
 # module text ...<unit>.lib.Reusable / .lib.<bdir> -> ...<unit>.lib (decode-core run.sh's normalisation, extended to B).
-#   HUB=<clone of the proofs repository> mkdon.sh <rev> <unit> <bdir> <out>      e.g. mkdon.sh 4f87de75d67 fuzz_grant B <out>
+#   HUB=<clone of the proofs repository> mkdon.sh <rev> <unit> <bdir> <out>      e.g. mkdon.sh internal fuzz_grant B <out>
 set -euo pipefail
 REV=$1 UNIT=$2 BDIR=$3 OUT=$4
 HUB=${HUB:?set HUB to a clone of the proofs repository holding <rev>}

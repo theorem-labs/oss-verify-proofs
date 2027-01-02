@@ -2,6 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN1j.v, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: in the lemmas that do not need them, lia gets no equations of quotients and
+   remainders; a name is unfolded through the goal, not in the hypothesis, so that the kernel does not compute the
+   unfolded side. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -17,6 +20,8 @@ Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
 Open Scope Z_scope.
 Section c. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
+(* from here on: lia without the equations of quotients and remainders; no proof below needs them *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Lemma fetch_litS : forall (p : word) (w : bv 32),
 clookup src0tbl (bv_unsigned p) = Some (bv_unsigned w) -> fetch_word src0segs p = Some w.
 Proof.
@@ -25,6 +30,8 @@ Qed.
 End c.
 Local Ltac ftac := apply fetch_litS; vm_compute; reflexivity.
 Section d. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
+(* from here on: lia without the equations of quotients and remainders; no proof below needs them *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Lemma FS_51c : fetch_word src0segs (Z_to_bv 64 (src0_A_alloc_slot + 0x51c)) = Some (0x00584333%bv : bv 32). Proof. ftac. Qed.
 Lemma DS_51c : decode_any (0x00584333%bv : bv 32) = Some (Op ALU_XOR 6 16 5, 4%Z). Proof. vm_refl_bv. Qed.
 Lemma FS_520 : fetch_word src0segs (Z_to_bv 64 (src0_A_alloc_slot + 0x520)) = Some (0x00f282bb%bv : bv 32). Proof. ftac. Qed.
@@ -88,6 +95,8 @@ chain_step; [ reflexivity | eapply step_branch_tk_gen; [ exact F | reflexivity |
 Local Ltac stepbfz F0 D := let F := litF F0 in
 chain_step; [ reflexivity | eapply step_branch_ft_gen; [ exact F | reflexivity | exact D | brz ] | step_simpl ].
 Section e. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
+(* from here on: lia without the equations of quotients and remainders; no proof below needs them *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Definition span_cond (span size : Z) : bool := Z.lxor span (span + size - 1) <? 4096.
 Fixpoint span_stops (fuel : nat) (span size : Z) : bool :=
 match fuel with
@@ -228,7 +237,8 @@ UNIT + class_size sc * (aidx + 2) + class_size sc * (299 + 2) < 2 ^ 31.
 Proof.
 intros Hsc Ha.
 pose proof (proj1 (forallb_forall _ _) span_table_ok sc ltac:(apply In_zseq; lia)) as H. cbn beta in H.
-pose proof (proj1 (forallb_forall _ _) H aidx ltac:(apply In_zseq; lia)) as H2. unfold span_entry_ok in H2.
+pose proof (proj1 (forallb_forall _ _) H aidx ltac:(apply In_zseq; lia)) as H2.
+revert H2; unfold span_entry_ok; intros H2.
 apply andb_prop in H2 as [H2 H3]. apply Z.ltb_lt in H3. split; [exact H2 | exact H3].
 Qed.
 Lemma span_stops_mono f span size : span_stops f span size = true -> span_stops (S f) span size = true.

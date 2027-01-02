@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: in two places tauto closes a list membership without the hypotheses it does not need; no statement changed. *)
 
 From Stdlib Require ZArith NArith List Lia Bool.
 From stdpp Require gmap.
@@ -481,7 +482,7 @@ assert (SEP : src + n <= AB + rz_size n \/ AB + rz_size n + n <= src).
 { destruct (Z_le_gt_dec (src + n) (AB + rz_size n)) as [|G1']; [left; lia|]. destruct (Z_le_gt_dec (AB + rz_size n + n) src) as [|G2']; [right; lia|]. exfalso.
 assert (LSB : Z.of_nat (length sb) = n + Z.of_nat (length stl)) by (rewrite HSB, length_app; cbn [length]; lia).
 apply (SRCZ (Z.max src (AB + rz_size n)) ltac:(lia)).
-apply (ZONE AB (AB + class_size c)); [apply in_app_iff; right; unfold slot_W; fold AB; cbn [In]; tauto | lia]. }
+apply (ZONE AB (AB + class_size c)); [apply in_app_iff; right; unfold slot_W; fold AB; cbn [In]; clear; tauto | lia]. }
 clear MUF.
 step. unfold_cond; cond_unsig; if_false.
 step. step. step.
@@ -1092,7 +1093,7 @@ assert (SEP : src + n <= AB + rz_size n \/ AB + rz_size n + n <= src).
 { destruct (Z_le_gt_dec (src + n) (AB + rz_size n)) as [|G1']; [left; lia|]. destruct (Z_le_gt_dec (AB + rz_size n + n) src) as [|G2']; [right; lia|]. exfalso.
 assert (LSB : Z.of_nat (length sb) = n + Z.of_nat (length stl)) by (rewrite HSB, length_app; cbn [length]; lia).
 apply (SRCZ (Z.max src (AB + rz_size n)) ltac:(lia)).
-apply (ZONE AB (AB + class_size c)); [apply in_app_iff; right; unfold slot_W; fold AB; cbn [In]; tauto | lia]. }
+apply (ZONE AB (AB + class_size c)); [apply in_app_iff; right; unfold slot_W; fold AB; cbn [In]; clear; tauto | lia]. }
 clear MUF.
 step. unfold_cond; cond_unsig; if_false.
 step. step. step.

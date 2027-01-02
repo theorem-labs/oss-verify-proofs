@@ -3,12 +3,15 @@
 (* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YGcfInstBase.v (the cf layer of record, field round 3 + the hull round + pf_ial_apart_t), module paths changed; the preset-side hunks kept on top are listed in the round6g report. *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 (* The generic cf INSTANCE layer, base file (lane M).
 
    TWO relations, one text for every unit that has the cf model.
    - [ARX_cf] := IOK inst /\ ARcf, the WALK's relation.  The Deallocate interfaces (DIface) are stated at it.  It
      carries NO conjunct that a reachable post can break: not qtight (Deallocate's post-Enqueue / pre-Drain state is
-     over kQuarantineCacheMax, DGif0.v:313-327, DMspec.v:92-93), and not the three ROOM_cf conjuncts (each is spent
+     over kQuarantineCacheMax, DGif0.v:313-327, DMspec.v:93-94), and not the three ROOM_cf conjuncts (each is spent
      by some call: one more live secondary, the errbuf map, a batch-class map, YG03cf.v:436-442).  mroom_cf and the
      free-array headroom are not conjuncts either: both follow from ARcf's Wf_cf and qloose
      (YG08cf.mroom_cf_of_live; abudget_room_cf).
@@ -18,7 +21,7 @@
      site (pre: drop qtight; post: qtight is the leaf's lpost).
 
    ROOM_cf is the CALLER's obligation, as it already is in the proved compose (rpre := rpre_cfr = universe_ok /\ Wf_cf
-   /\ ROOM_cf, YGcfRmodel.v:59-60; YGcfMallocComposeE.v:98; acall_pre_cf, YG0dcf.v:53-73): YGcfRoomPre.v:6-10 says its
+   /\ ROOM_cf, YGcfRmodel.v:59-60; YGcfMallocComposeE.v:100; acall_pre_cf, YG0dcf.v:55-75): YGcfRoomPre.v:6-10 says its
    three conjuncts "come from the PROGRAM, through the input, and no allocator invariant bounds them".  Against what
    ARX_cf gives (Wf_cf), each has only a non-strict form, and the residue is what a caller supplies at every call:
      sec_arr < cf_sec_live_max    vs wfc_sec_live  (<=, YG01cf.v)    residue: room for ONE more live secondary;
@@ -53,9 +56,9 @@ Variable B : asyms.
 Variable IOK : Z -> Prop.
 
 (* ================================================================================================================ *)
-(* 1. The walk's relation.  Its third conjunct, xs_mapped_cf (YGcfXs.v:196: the errbuf extent is one of the
+(* 1. The walk's relation.  Its third conjunct, xs_mapped_cf (YGcfXs.v:198: the errbuf extent is one of the
    model's maps), is what a secondary grant needs to keep ARmcf's amc_xs_placed: the new extent is disjoint from the
-   errbuf only if the errbuf is mapped (YGcfXs.xs_fresh_of_grant, YGcfXs.v:227).  Without it AIfaceS.ifs_post_grant
+   errbuf only if the errbuf is mapped (YGcfXs.xs_fresh_of_grant, YGcfXs.v:240).  Without it AIfaceS.ifs_post_grant
    is false: errbuf unmapped in md0, the grant overlapping it, every premise true and the post false.  Preset's
    ARXs_A carries the same conjunct (a Theorem Labs lane F2, lib/A/AIfaceSA.v).  It holds at every reachable
    state: none at the start (no errbuf), free never creates or resizes the errbuf, and malloc's class-full path maps
@@ -594,7 +597,7 @@ Definition cf_trace_ok (ly : alayout) (pc0 : Z) (regs : bvmap 5 word) (ch : list
 Definition IOK_ok : Prop := forall i, IOK i -> i = as_inst B.
 
 (* ================================================================================================================ *)
-(* 5. The fixed arguments of the cf instance, in the form YGcfMallocComposeE.v:95-109 states its Props.              *)
+(* 5. The fixed arguments of the cf instance, in the form YGcfMallocComposeE.v:98-112 states its Props.              *)
 Definition U_cf : list Z -> astate -> Prop := cf_tr_ok.
 Definition AOX_cf : alayout -> astate -> Z -> Prop := AOXm_cf B.
 Definition rpre_cf : astate -> Z -> Prop := YGcfRmodel.rpre_cfr B.

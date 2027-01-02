@@ -47,6 +47,8 @@ Ltac m_lost_pre_store k :=
     end
   end.
 
+(* The names below are unfolded last when two terms are compared: without this lists of bytes are computed first. *)
+Local Strategy 1000 [upd put sub s32_at].
 Theorem m_lost_holds : m_lost_contract.
 Proof.
   unfold m_lost_contract.

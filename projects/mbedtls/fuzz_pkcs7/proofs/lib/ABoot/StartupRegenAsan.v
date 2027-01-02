@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: added for LPS 727298f3 with the start-up hand-off tables su_P1_tab, su_P2_tab and su_P3_tab of this unit's ABoot/StartupPiecesAsan.v, each now taken at a value of the run's CONFIG_RSEQ flag and built from the states the renumbered recorded plan reaches in the build (collect_handoffs), in place of the recorded hand-off states this unit's ABoot/StartupHSAsan.v held. *)
+(* Modified by Theorem Labs, 2026-12: the plan of P1 is run once for each value of the flag, not twice: its one hand-off state comes from the first run. *)
 (* The start-up's hand-off states, computed in the build from the run at LPS 727298f3, one per value
    of the run's CONFIG_RSEQ flag rz, in the form of jsoncons/fuzz_bigint's As0CertK_root.v (its
    start-up hand-off states computed by collect_handoffs): each state is the one the renumbered
@@ -13,11 +14,12 @@ From OSSVerify.Proofs.mbedtls.fuzz_pkcs7.lib.ABoot Require Import AxSymExec3 Asa
 Import ListNotations. Import AX2. Import APC. Import AP.
 Open Scope Z_scope.
 
-(* P1: from [asan_init rz] to hand-off 1000. *)
+(* P1: from [asan_init rz] to hand-off 1000.  The run reaches it once, so the first run gives its state; a second run
+   would only test that the state implies itself, and su_P1_cert0 / su_P1_cert1 run the plan again. *)
 Definition HSL_P1_0 : list (nat * acs) := Eval vm_compute in
-  collect_handoffs 4 (fun js => s1_check 0 IT0 js su_P1_planR) [].
+  collect_handoffs 1 (fun js => s1_check 0 IT0 js su_P1_planR) [].
 Definition HSL_P1_1 : list (nat * acs) := Eval vm_compute in
-  collect_handoffs 4 (fun js => s1_check 1 IT0 js su_P1_planR) [].
+  collect_handoffs 1 (fun js => s1_check 1 IT0 js su_P1_planR) [].
 Definition HS_1000_0 : acs := hstate HSL_P1_0 (asan_init 0) 1000.
 Definition HS_1000_1 : acs := hstate HSL_P1_1 (asan_init 1) 1000.
 Definition HS_1000 (rz : Z) : acs := if Z.eqb rz 1 then HS_1000_1 else HS_1000_0.

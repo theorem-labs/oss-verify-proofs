@@ -1,11 +1,22 @@
 set -euo pipefail
-git fetch --filter=blob:none --no-tags --unshallow origin "$(git rev-parse HEAD)"
-# A shallow clone here would make every baseline read fail by name rather than be read, so the run must
-# not go on with one: the history of manifest.d/ and of MANIFEST.tsv is what names the commit each row was
-# written at, and the path the tools tree had there.
-[ "$(git rev-parse --is-shallow-repository)" = false ] || {
-  echo "::error::the clone is still shallow: no import-record history to read baselines against"
-  exit 1; }
+# This step runs from head/. Only the base's guard may judge the change's checkout, by the interface this script
+# needs, named here: a guard that implements another, or answers anything but true, stops the step.
+guard="$GITHUB_WORKSPACE/base/tools/publish/checkout_inputs.py"
+if [ -e "$guard" ]; then
+  narrow=$(python3 "$guard" --narrowing checkout-inputs/1)
+  [ "$narrow" = true ] || { echo "::error::$guard --narrowing checkout-inputs/1 answered '$narrow', not true"; exit 1; }
+  python3 "$guard" --repo . --commit "$(git rev-parse HEAD)" --mode paths \
+    --optional '*' --walk dev/stream --walk .github --walk tools/oft \
+    --optional tools/publish/ --optional tools/enroll/ci/ --optional tools/budgetwit/ --optional dev/licence/
+  python3 "$guard" --repo "$GITHUB_WORKSPACE/base" \
+    --commit "$(git -C "$GITHUB_WORKSPACE/base" rev-parse HEAD)" --mode paths \
+    --walk dev/stream --walk .github/scripts/pr --path tools/publish/checkout_inputs.py
+fi
+# A fetch can crawl for minutes where a new connection takes seconds, so the first try gets 60 s.  One stopped just
+# after it wrote the whole history needs no second, which git would refuse (--unshallow on a complete repository).
+timeout 60 git fetch --filter=blob:none --no-tags --unshallow origin "$(git rev-parse HEAD)" ||
+  [ "$(git rev-parse --is-shallow-repository)" = false ] ||
+  git fetch --filter=blob:none --no-tags --unshallow origin "$(git rev-parse HEAD)"
 echo "history: $(git rev-list --count HEAD) commit(s), of which"\
      "$(git rev-list --count HEAD -- dev/stream/manifest.d dev/stream/MANIFEST.tsv stream/MANIFEST.tsv)"\
      "wrote a row of the import's record"

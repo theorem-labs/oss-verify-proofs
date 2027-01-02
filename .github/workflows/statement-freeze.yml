@@ -3,40 +3,33 @@
 name: statement-freeze
 # WHAT THIS IS FOR. This repository publishes every theorem OSS Verify claims, and the table that
 # says which of them are proved. A change to either is a change to what we assert. The owner of
-# this work put it plainly on 2026-11-07: he does not want top-level theorem statements changing.
+# this work put it plainly on 2026-11-07: he does not want top-level theorem statements changing
+# (in Dispatch, OSSV-286/comment/c9fadcb6-ad6b-49e3-89c1-584b2d215975).
 #
 # WHAT IT WATCHES
 #   **/Statements.v        the text of the theorem statements themselves
 #   index/statements.tsv   the kind, builds, reading, exits and status of a row
 #
 # WHAT IT NEVER WATCHES: any proof body, anywhere. "It is correct that the proof body needs no
-# Human Reviewer" -- the owner of this repository, 2026-11-07. The kernel is the reviewer for a
+# Human Reviewer" -- the owner of this repository, 2026-11-07 (in Dispatch,
+# OSSV-286/comment/c7500b0c-e76c-4cb0-bf86-9dea75718d29). The kernel is the reviewer for a
 # proof. If this check ever fires on a proof file that is a defect in it, not caution, and the
 # scanner's self-test holds it to that with fixtures that change a proof and must pass.
 #
-# WHAT THIS ADDS OVER CODEOWNERS, WITHOUT INFLATION. `.github/CODEOWNERS` already puts
-# `**/Statements.v` and `index/*.tsv` under the code owners in `.github/CODEOWNERS`, and the ruleset already
-# requires a code owner's approval on them. THIS CHECK IS NOT A SECOND LOCK ON THAT DOOR, and a
-# check that duplicates a gate and calls itself a gate is worse than no check. What it adds is
-# that the change is NAMED. index/statements.tsv is long; its diff is unreadable, and an
-# approver cannot see from it that one row went from `open` to `proved`, or that a `reading` moved
-# from `budget` to `may-fail`. This prints one line per changed assertion -- statement id, column,
-# old value, new value -- into a log that is part of the merge record. So: visible and named in
-# the log, rather than only blocked.
+# The guard names the changes and, on a pull request, requires an effective approval of the head
+# by a user named anywhere in CODEOWNERS; if CODEOWNERS names a team anywhere, any reviewer counts.
+# The guard does not read team membership. GitHub's code-owner rule holds a watched path only where
+# CODEOWNERS gives that path an owner, and only there checks that a reviewer is in an owner team.
 #
-# It also writes that record down where a CODEOWNERS gate leaves none. A ruleset bypass is per
-# ruleset, not per rule, so the Apps in `bypass_actors` merge without a code owner and without
-# this check blocking; the job still runs, and still says what moved. A check described as
-# blocking where it does not block the main actor would be the same false attestation one layer
-# down, so this file does not describe it that way.
+# index/statements.tsv is long; the guard prints one line per changed assertion with its statement
+# id, column, old value and new value. A ruleset bypass can merge without this check blocking; the
+# job still runs and names what moved.
 #
-# GitHub runs the pull request's own copy of THIS file, so a pull request that edits this file
-# controls its own runs. Public main requires a code owner's approval of each change to
-# `.github/`, this file among them.
+# GitHub runs the pull request's own copy of this workflow, so a pull request that edits this file
+# controls its own runs. This workflow is not an owned path in public main's CODEOWNERS.
 #
-# WHY pull_request_review IS A TRIGGER. The verdict depends on who has approved THIS head, and an
-# approval arrives after the push. Without this trigger the check would be red until the next
-# push, and a code owner's approval would not clear it.
+# pull_request_review triggers a new run when an approval arrives or is dismissed, so the check
+# can update without another push.
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -46,6 +39,9 @@ on:
   workflow_dispatch:
 
 permissions: {}
+# No job reads or writes the Actions cache, so that no run of a pull request or of a merge group saves an entry that a
+# later run restores.
+cache-mode: none
 
 concurrency:
   group: statement-freeze-${{ github.event.pull_request.number || github.event.merge_group.head_sha || github.ref }}
@@ -57,7 +53,7 @@ defaults:
 
 jobs:
   statement-freeze:
-    # This file lives in BOTH repositories and runs in one. Each release goes through `ossv-gate`,
+    # This file lives in BOTH repositories and runs in one. Each release goes through platform-release.yml,
     # which makes public main the tree that `oft release-tree` cuts from the internal tree, so a
     # workflow that existed only on public main would be DELETED by the next release. So it lands
     # internally too, and this condition keeps it inert there, as pr.yml's own
@@ -70,7 +66,8 @@ jobs:
     permissions:
       # the base branch, the CODEOWNERS file, and the lazy blob fetches of the blobless checkout
       contents: read
-      # the reviews of this pull request, to see whether a code owner approved THIS head
+      # the reviews of this pull request, to check approval of this head, and the pull request's
+      # base branch as it is now, which the base step reads
       pull-requests: read
     steps:
       - name: the base's copy of the guard, and of CODEOWNERS
@@ -78,26 +75,86 @@ jobs:
         # file that says who owns what.
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
         with:
-          # The TRUSTED commit for every event, named rather than left to a default. On a merge
-          # group `github.sha` is the GROUP's commit, which CONTAINS the candidate change, so
-          # leaving it there checked out the candidate's own copy of the guard and ran it; a
-          # cross-model audit demonstrated exactly that. `merge_group.base_sha` is the base the
-          # group was built on.
-          ref: >-
-            ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha
-            || github.sha }}
+          # The TRUSTED commit, named rather than left to a default. On a merge group `github.sha`
+          # is the GROUP's commit, which CONTAINS the candidate change, so leaving it there checked
+          # out the candidate's own copy of the guard and ran it; a cross-model audit demonstrated
+          # exactly that. `merge_group.base_sha` is the base the group was built on. On a pull
+          # request, and on a review of one, `github.sha` is the merge commit GitHub built, which
+          # holds the change too, and the next step moves to its first parent, the base, before any
+          # step runs a file. The base is not read from the event: a pull request reopened right
+          # after its base moved is sent the old base.
+          ref: ${{ github.event.merge_group.base_sha || github.sha }}
           fetch-depth: 0
           filter: blob:none
           sparse-checkout: |
             .github/guards
             .github/CODEOWNERS
           sparse-checkout-cone-mode: false
+      - name: the base of a pull request, the first parent of its merge commit
+        # As pr.yml's plan job takes the base of a pull request (its step `base`), but for a release, whose base here is
+        # main all the same. This step runs no file of the checkout, and it moves the checkout to the base before any
+        # step does.
+        id: base
+        if: ${{ github.event_name == 'pull_request' || github.event_name == 'pull_request_review' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          # The merge commit's first parent is the base, and its second parent is the head. A
+          # commit names its parents in a blobless clone too.
+          read -r -a parents <<< "$(git cat-file -p HEAD | sed -n 's/^parent //p' | tr '\n' ' ')"
+          [ "${#parents[@]}" = 2 ] || {
+            echo "::error::HEAD has ${#parents[@]} parent(s): not the merge commit GitHub builds for a pull request"; exit 1; }
+          base="${parents[0]}"
+          # The base's files, and nothing of the change, before any step runs a file.
+          git checkout -q --detach "$base"
+          # The base must be in the history of the base branch the pull request names now, as the
+          # API gives it. After the base branch of a pull request is changed, GitHub can keep for a
+          # while a merge commit built on the old base branch, and a re-run checks the same commit.
+          # For a pull request of a stack, GitHub builds the merge commit on the merge commit of
+          # the pull request below: the base branch merged into the branch below it. The compare
+          # then says the base branch is behind, and that merge's first parent must pass the same
+          # rule against the base branch of the pull request below, and so on down the stack.
+          # Python reads each answer of the API, as the reviews step does. -I: it imports nothing from the work tree.
+          api() { gh api "repos/$GITHUB_REPOSITORY/$1" | python3 -I -c "import json, sys; a = json.load(sys.stdin); print($2)"; }
+          BASE_REF="$(api "pulls/$PR" 'a["base"]["ref"]')"
+          [ -n "$BASE_REF" ] || { echo "::error::the API named no base branch for pull request $PR"; exit 1; }
+          commit="$base" ref="$BASE_REF"
+          while :; do
+            on="$(api "compare/$commit...$ref" 'a["status"], a["merge_base_commit"]["sha"]')"
+            case "$on" in
+              "identical $commit" | "ahead $commit") break ;;
+              "behind "*)
+                tip="${on#behind }"
+                # the commit whole into a variable first, then its parents from it: sed quits at the end of its
+                # headers, and a git still writing into sed's pipe then (a message past the pipe's 64 KiB) would
+                # fail the step with SIGPIPE (141) under pipefail
+                object="$(git cat-file -p "$commit")"
+                below="$(sed -n '/^$/q; s/^parent //p' <<< "$object" | tr '\n' ' ')"
+                read -r -a below <<< "$below"
+                [ "${#below[@]}" = 2 ] && [ "${below[1]}" = "$tip" ] || {
+                  echo "::error::this run's merge commit was built on $base, whose commit $commit holds $ref's tip $tip but is not the merge commit of the pull request below (its parents: ${below[*]}): GitHub had not rebuilt it for the pull request's base when this run started, and a re-run checks the same commit; push, or close and reopen the pull request"
+                  exit 1; }
+                down="$(api "pulls?head=${GITHUB_REPOSITORY%%/*}:$ref&state=open" 'a[0]["base"]["ref"] if a else ""')"
+                [ -n "$down" ] || {
+                  echo "::error::this run's merge commit was built on $base, which holds $ref's tip $tip as a merge, but no open pull request has $ref as its head: push, or close and reopen the pull request"
+                  exit 1; }
+                commit="${below[0]}" ref="$down" ;;
+              *)
+                echo "::error::this run's merge commit was built on $base, which is not on $ref (at $commit: $on): GitHub had not rebuilt it for the pull request's base when this run started, and a re-run checks the same commit; push, or close and reopen the pull request"
+                exit 1 ;;
+            esac
+          done
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          echo "The base is $base, the first parent of the merge commit GitHub built for this run."
       - name: the commits to read
         id: range
         env:
           EVENT: ${{ github.event_name }}
           PR: ${{ github.event.pull_request.number }}
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          # the base step's commit
+          PR_BASE: ${{ steps.base.outputs.base }}
           MG_BASE: ${{ github.event.merge_group.base_sha }}
           MG_HEAD: ${{ github.event.merge_group.head_sha }}
         run: |
@@ -151,12 +208,12 @@ jobs:
               json.dump(reviews, f)
           print("Read %d review(s)." % len(reviews))
           PY
-      - name: a change to what this repository asserts is named, and needs a code owner
+      - name: name assertion changes and check pull request approval
         env:
           BASE: ${{ steps.range.outputs.base }}
           HEAD: ${{ steps.range.outputs.head }}
-          # A merge group's entry was approved on its pull request; there is no pull request here
-          # to read reviews of, so the job names what moved and does not ask again.
+          # A merge group has no pull request reviews to read, so the job names what moved without
+          # checking approvals again.
           REPORT_ONLY: ${{ github.event_name == 'merge_group' || github.event_name == 'workflow_dispatch' }}
         run: |
           set -euo pipefail

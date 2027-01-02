@@ -1,6 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/CrcB.v, with its module paths and module names changed; 1292 of its 1364 lines of code are new or changed and 442 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fuzz_preset, image A' (#102 pins: asan sha256 1be0f53d96cb9d6c): segment CA2 of the re-walk of check_no_overread
    (cno): the FIRST PADDED COPY, CN_COPY1 (+388) to CN_COPY2 (+460). FREE-PIECES-102 Part 7
    row R7-3.
@@ -74,6 +77,8 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* the unwinder's trace of a call state is prh_trace of the state's ra and the chain's spine (YG00.v:376
    unwind_of_chain, PRH_Base.v:1034 prh_trace: the same filter, the same cut) *)
 Lemma e2_trace_eq : forall pc0 regs ch, call_trace0 pc0 regs ch = prh_trace pc0 (raZ regs) (spine ch).
@@ -275,7 +280,7 @@ Qed.
    registered global, an image string) or a live block of the entry state outside Hp. Each arm gives the shadow from
    an ARx law. COPIED and merged, at THIS file's abstract PA, from lib/A/Prog/FuzzStrdup.v (blob 2e9d1f0ab25c)
    :113-138 sd_hull_sub / sd_hull_img and :428-482 sd_src_shadow, and lib/A/Prog/Caw102A_WA2.v (blob 0b1a30f1b8d1)
-   :270-294 wa2_sh_blk; those files fix PA := PI_prog_A, this walk is parametric over PA. ---- *)
+   :271-295 wa2_sh_blk; those files fix PA := PI_prog_A, this walk is parametric over PA. ---- *)
 Lemma e2_hull_sub : forall (rd : reader) p m d n, shadow_hull_vis rd p m -> p <= d -> d + n <= p + m -> 0 < n ->
   shadow_hull_vis rd d n.
 Proof.

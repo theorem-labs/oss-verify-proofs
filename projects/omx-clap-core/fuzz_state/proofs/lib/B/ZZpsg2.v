@@ -22,6 +22,7 @@
    (A_put_string 0x85fc8, 928 bytes; the neutral excerpt put_string.fuzz_state.asan-ubsan.s), never copied.
    rule 24: proves no function (kind: segment lemma). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* SEG2 of ZZpsclose.ps_close on image B (image A: lib/A/ZZpsg2.v) - from the opening put's return (PS_OPEN_RET
    0x860dc) through the scan loop (or the empty-string arm) and the run put to its return (PS_END_RET 0x862a0).
    - psg2_call: put #2 itself, from ANY call-site state the two opening arms reach (the journal and ARU at the call,
@@ -284,7 +285,7 @@ Lemma psg2_shF_band : forall F, 0 <= F -> F + 64 <= 2 ^ 47 ->
 Proof. intros F H1 H2. unfold shadow_addr. Z.div_mod_to_equations. lia. Qed.
 
 (* a cell of the scan (ZZpsloop.psl_cell) carried to a memory that agrees at its byte and its shadow byte: the text
-   of ZZpsloop.v's psl_cell_eq (a Theorem Labs lane, :209-227) with that pointwise premise *)
+   of ZZpsloop.v's psl_cell_eq (a Theorem Labs lane, :211-229) with that pointwise premise *)
 Lemma psg2_cell_mv : forall (W : world tfibsegs) (m m' : word -> option byte) shF a v,
   m' (Z_to_bv 64 a) = m (Z_to_bv 64 a) ->
   m' (Z_to_bv 64 (SHADOW_OFF + a / 8)) = m (Z_to_bv 64 (SHADOW_OFF + a / 8)) ->

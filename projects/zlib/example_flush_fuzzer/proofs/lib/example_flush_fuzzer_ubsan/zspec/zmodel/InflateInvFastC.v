@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the state after the fast loop is worked out once, in an equation; the lemma
+   code_at_hb, which no proof uses, is taken out. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import
   Prog ZIface InflateState Inftrees InflateFast InflateArms Inflate InflateGarbBase InflateGarbFast InflateGarb.
@@ -112,8 +114,6 @@ Proof. intros a e k. destruct (a <? e); lia. Qed.
 
 Lemma lcons_hb : forall s hv bv h, lcons (iset_bits (iset_hold s hv) bv) h = lcons s h.
 Proof. intros [] hv bv h; reflexivity. Qed.
-Lemma code_at_hb : forall s hv bv p i, code_at (iset_bits (iset_hold s hv) bv) p i = code_at s p i.
-Proof. intros [] hv bv p i; reflexivity. Qed.
 
 Lemma sinv_hb : forall s h b, sinv s -> sinv (iset_bits (iset_hold s h) b).
 Proof.
@@ -145,6 +145,8 @@ Section Call.
     destruct (len_tab _ SIr eq_refl) as (extL & TL & HextL). cbn [is_codes is_lencode is_lenbits] in TL, HextL.
     destruct (tab_ok_root _ _ _ _ TL) as (Rl1 & _ & _). destruct (tab_ok_root _ _ _ _ TD) as (Rd1 & _ & _).
     assert (OL : r_out - r_left = r_put) by (destruct Xol as [X|[X1 X2]]; [exact X | exfalso; clear -X2 Klen Kcheck; lia]).
+    (* the state after the loop is worked out once, in an equation *)
+    match goal with |- context [ir_bits (w_r ?W)] => remember W as W1 eqn:EW end. revert EW.
     unfold gFAST, ffG, ffx_of', ff0_of', ffuel, RESTORE, LOAD, inflate_fast. wred.
     rewrite (wrap32_id (r_have - 5)) by lia. rewrite (wrap32_id (r_left - 257)) by lia. rewrite OL. rewrite (wrap32_id r_put) by lia.
     rewrite Z.sub_diag. rewrite ClNO.
@@ -171,7 +173,7 @@ Section Call.
                 (Z.to_nat (8 * r_have + r_left + 79)) r_next r_put r_hold r_bits 0 0 0 (FOut 0) c_outbuf
                 ltac:(liaq) ltac:(liaq) ltac:(split; [exact ClNO | exact Coutb]) ltac:(liaq) ltac:(liaq) ltac:(liaq) ltac:(liaq))
       as (h1 & H1 & M1 & L1 & G & P).
-    rewrite G. split; [reflexivity|].
+    rewrite G. intros EW. split; [reflexivity|]. rewrite EW. clear EW W1.
     specialize (HD h1 H1 M1).
     match type of HD with lcons ?S0 h1 + _ + _ >= _ =>
       replace (lcons S1 h1) with (lcons S0 h1) in P by (symmetry; exact (lcons_hb S0 r_hold r_bits h1));

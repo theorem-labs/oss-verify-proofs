@@ -6,7 +6,7 @@
    lib/B/Rt/SnprintfBridgeB.v. Rule 24: no function is proved here; the snprintf call stays the shared statement's
    hypothesis.
    The shared statement is a Theorem Labs lane's text verbatim: lib/A/Rt/FMsnprintfShared.v, FMsnprintfPf.v, FMupoison.v and
-   FMsnprintfSx.v are a working branch 4de9999bfe7's proofs/omx-clap-core/fuzz_manifest/lib/A/<same>.v
+   FMsnprintfSx.v are a commit's proofs/omx-clap-core/fuzz_manifest/lib/A/<same>.v
    (img_lo img_hi, dest_off_globals, frm0_entry, the slot bound sp + 8 |xs| <= 2 ^ 47, the FP-existential post with its
    Sem.reg_get register clause) with module paths changed only (diff:
    a Theorem Labs lane's boxpa/fmshared-diff.txt).
@@ -18,7 +18,7 @@
      the window and from the format / string; dest_ok, amem_range, range_addressable and shadow_hull_vis of (d, w) come
      from AR's block and shadow laws (al_blocks, al_shadow) for the heap block (p, m) (req_size m = m as 1 <= n <= m);
      0 < d and d + w <= 2 ^ 63 from the block law (4096 <= p, p + m <= alloc_ceiling).  Since a Theorem Labs lane's destination
-     slack (00daeaf3796, relocated with FMsnprintfShared.v at 3e35620c52e) the shared contract asks amem_range d
+     slack (relocated with FMsnprintfShared.v) the shared contract asks amem_range d
      (w + 8), not amem_range d w: the block law's in_app and p + m <= alloc_ceiling give it by the same bound, since
      alloc_ceiling + 8 <= kHighMemEnd (snp_dest_facts);
    - the stack slot list xs = []: its zero-length range at sp is apart from (d, w) because the destination is outside
@@ -55,7 +55,7 @@
      [IMG_LO, IMG_TOP); proved for this image at (BOX_GLOBALS_LO, BOX_GLOBALS_TOP) = (0x98000, IMG_TOP), its two writable
      PT_LOADs (box_snp_img_range, by box_img_cover_all's vm_compute of the segment bounds).
    AR_laws segs B is the walks' standing hypothesis (Hypothesis LAWS of every spec).
-   The constants (GXA-FIT.md, a Theorem Labs lane's boxreg/GXA-FIT.md, section 1; addresses identical in A
+   The constants (a Theorem Labs lane's working note, not in this delivery, section 1; addresses identical in A
    and B): printf_core's jump table 0x21f38 (56 x 4 bytes), its second table 0x22018 (8 x 4 bytes: the switch at
    printf_core + 1696 takes it only for an index <= 7, `li a1,7; bltu a1,a0`, lib/CJ/RL/G/ProgAt3.v:5791-5799), STATES
    0x22080 (464 bytes; STATES0 is its first 58), XDIGITS 0x22250 (16) and the prefix "-+   0X0x" 0x10b54 (9); all in the
@@ -69,12 +69,12 @@
    z8 (ANum 0x99b40) 0x5f3f50 of Tfib_const_abs), hence box_snp_side_of_syms : BoxregSyms B -> the three premises, and
    box_asnprintf_of_shared_syms : AR_laws + BoxregSyms + the shared contract -> asnprintf_realizes. They are not on
    this branch because lib/A/AF0m.v, lib/A/AF0l.v and lib/A/AD2l.v are not; when they land, the file above drops in.
-   Rule-24 record (2026-10-29, index v5 built 01:50Z from main f4cc67298b, ossv/recipes 5121fb8693, ossv/candidates
-   ee89628c99, release/pau-projects-recipes b6a0088adc): `proof-index snprintf` (247 lines,
+   Rule-24 record (2026-10-29, index v5 built 01:50Z from main,
+   working branches): `proof-index snprintf` (247 lines,
    a Theorem Labs lane's boxpa/bridge-r24/pi-snprintf.txt): no bridge from a shared SRr / AR snprintf
    statement to a unit's call contract anywhere; the nearest are jsoncons's interceptor walks (CJI/IcptSnprintfZ.v
    snprintf_icpt_ok) and the printf cores, none of which states this implication. git grep of every name this file
-   adds over origin/main, origin/ossv/recipes, origin/ossv/candidates and origin/release/pau-projects-recipes under
+   adds over origin/main, working branches under
    proofs/: 0 hits (bridge-r24/grep-main.txt). The cold-branch search did not finish: (an internal command)
    over 10362 refs and a git grep of the 853 cold tips moved since the names were coined
    (2026-10-29 02:30Z) each hit their time limit with no hit printed, so "no cold reference" is unverified. *)
@@ -285,10 +285,10 @@ destruct (Z_lt_le_dec d IMG_LO) as [Hl|Hl].
 - right. destruct (Z_le_gt_dec IMG_TOP d) as [Hge|Hlt]; [exact Hge|].
   exfalso. apply (Hno d ltac:(lia)). apply Hcov. lia.
 Qed.
-(* The same fact in the form a Theorem Labs lane's bundled statement asks for (a working branch 401616133a7:
-   sh_asnprintf_realizes gains img_lo img_hi after gc gv, with the premise
+(* The same fact in the form a Theorem Labs lane's bundled statement asks for
+   (sh_asnprintf_realizes gains img_lo img_hi after gc gv, with the premise
    zdisjoint (d, sn_len (n - 1) T) (img_lo, img_hi - img_lo)), through a Theorem Labs lane's helper dest_off_globals_of_ablocks
-   (lib/A/Rt/FMsnprintfSx.v, ad235a56db0, relocated). That helper asks img_hi <= b of the block; AR does not give
+   (lib/A/Rt/FMsnprintfSx.v, relocated). That helper asks img_hi <= b of the block; AR does not give
    it for every block (a block may lie below IMG_LO: AR_blocks_law has only 4096 <= b), so snp_dest_off_img on the
    whole block splits: at or above IMG_TOP (>= img_hi) the helper applies; wholly below IMG_LO (<= img_lo) the
    destination ends before img_lo. *)
@@ -313,7 +313,7 @@ Proof.
 intros gc gv img_lo img_hi cr pc LAWS Hcr Hno Hne Hgc Hgv Hcan Himg HSH.
 intros ly S W regs mem md d n f x s p m HPRE HK Hwin Ha0 Ha1 Ha2 Ha3 Hn Hin Hpd Hdn Hdwin
   Hfb Hf0 Hfm _ _ Hfwin Hfd Hfra Hfsh Hsb Hsl Hx0 Hsx Htail Hxm8 Hxwin Hxd Hxra Hxsh Hrk Hfrm.
-(* R2 (abd0df80365): the premises 0x10000 <= f and f + 3 <= 0x99b40 are not needed here; pf_arg_asan's
+(* R2: the premises 0x10000 <= f and f + 3 <= 0x99b40 are not needed here; pf_arg_asan's
    amem_range x (|s| + 1) is the contract's amem_range x (|s| + 8) cut short *)
 assert (Hxm : amem_range x (Z.of_nat (length s) + 1)) by (unfold amem_range in Hxm8 |- *; lia).
 pose proof HPRE as (HAR & _ & _ & Hslo & Hshi & _).
@@ -328,7 +328,7 @@ assert (Hdwin1 : forall a, d <= a < d + w -> ~ (spZ regs - ESTACK <= a < spZ reg
 { intros a Ha Hc. apply (Hdwin a); lia. }
 destruct (snp_dest_facts ly S W regs mem md p m d w LAWS HAR Hin Hpd Hdw ltac:(lia) Hdwin1)
   as (Hd0 & Hd63 & Hdok & Hdam8 & Hdra & Hdsh).
-(* dest_off_globals (401616133a7): the written part is apart from the image's writable globals *)
+(* dest_off_globals: the written part is apart from the image's writable globals *)
 assert (HZG : zdisjoint (d, w) (img_lo, img_hi - img_lo))
   by exact (snp_dest_zd_img ly S W mem md p m d w img_lo img_hi LAWS HAR Hin Hpd ltac:(lia) ltac:(lia) Himg).
 destruct (Hcan ly S W mem md HAR) as [Hgcv [cval Hcval]].
@@ -404,7 +404,7 @@ Qed.
 End c.
 End b.
 (* ---- fuzz_boxreg.asan's instance ---- *)
-(* The constants printf_core reads (GXA-FIT.md; header). *)
+(* The constants printf_core reads (a working note, not in this delivery; header). *)
 Definition box_snp_cr : list (Z * Z) := [(0x21f38, 224); (0x22018, 32); (0x22080, 464); (0x22250, 16); (0x10b54, 9)].
 (* The canary: the .got word holding &__stack_chk_guard, and __stack_chk_guard. *)
 Definition BOX_SNP_GC : Z := 0x99b40.
@@ -451,7 +451,7 @@ Qed.
    IMG_TOP, and GLOBALS_TOP is IMG_TOP (lib/Reusable/YImgTop.v, the one place that names the image range). *)
 Definition BOX_GLOBALS_TOP : Z := IMG_TOP.
 (* Where they begin: images.Asan's segment 002, the first writable PT_LOAD. So the pair (img_lo, img_hi) that
-   401616133a7's premise takes at this image is (BOX_GLOBALS_LO, BOX_GLOBALS_TOP). *)
+   a commit's premise takes at this image is (BOX_GLOBALS_LO, BOX_GLOBALS_TOP). *)
 Definition BOX_GLOBALS_LO : Z := 0x98000.
 Section g. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 (* GXA's dest_off_globals for a destination inside a heap block: GXA writes the left disjunct as D + dn <= 65536,
@@ -471,7 +471,7 @@ Proof.
 split; [unfold BOX_GLOBALS_LO, BOX_GLOBALS_TOP; lia|]. split; [unfold BOX_GLOBALS_TOP; lia|]. exact box_img_cover_all.
 Qed.
 Section gz. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
-(* 401616133a7's form of the same premise, at this image's writable-globals range. *)
+(* A commit's form of the same premise, at this image's writable-globals range. *)
 Theorem box_dest_zd_globals : forall B ly S W mem md b m d w,
 AR_laws box_segs B -> AR box_segs B ly S W mem md -> In (b, m) (ablocks B ly S) ->
 b <= d -> d + w <= b + m -> 0 < w ->
@@ -481,7 +481,7 @@ intros B ly S W mem md b m d w LAWS HAR Hin Hbd Hdw Hw.
 exact (snp_dest_zd_img box_segs B ly S W mem md b m d w BOX_GLOBALS_LO BOX_GLOBALS_TOP LAWS HAR Hin Hbd Hdw Hw
   box_snp_img_range).
 Qed.
-(* The new premise exactly as 401616133a7 writes it at a call (T = s, w = sn_len (n - 1) T), from the call-site facts
+(* The new premise exactly as a commit writes it at a call (T = s, w = sn_len (n - 1) T), from the call-site facts
    boxreg's asnprintf_realizes already gives: the destination is n bytes of the heap block (p, m). So the premise half
    of the bundled statement needs nothing new from the caller. *)
 Theorem box_dest_zd_globals_call : forall B ly S W mem md p m d n (s : list Z),

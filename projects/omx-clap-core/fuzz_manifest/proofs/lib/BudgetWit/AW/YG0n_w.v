@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: module paths changed to omx-clap-core fuzz_manifest (copied from cgif_file_fuzzer, no other change). *)
 (* Modified by Theorem Labs, 2026-11: made from Reusable/YG0n.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the vDSO pair and its reserved region; the reserved-region ledger). *)
+(* Modified by Theorem Labs, 2026-11: the comment on the missing al_limit clause in Record ALedger says that Reusable/YG08.v's meter_room, mroom_slack and rroom_slack read the clause by name and that Reusable/YG0n.v's ALedger_same and the ALedger_S' lemmas of A/AFex.v and ReusableB/YFex.v carry it by position. *)
 (* Theorem Labs, 2026-11: cut to the declarations the usage path at 16 GiB uses. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
@@ -314,9 +315,9 @@ region_free rx (w64 (ly_Q ly)) (w64 kPtrArrayResv) = true /\
 region_free rx (w64 (ly_prim ly)) (w64 kPrimResvSize) = true.
 Record ALedger (S : astate) (md : Model) : Prop := {
 al_img : forall sg, In sg segs -> fst (ly_img ly) <= Z.of_N (seg_base sg) /\ Z.of_N (seg_base sg) + Z.of_N (seg_size sg) <= fst (ly_img ly) + snd (ly_img ly);
-(* Theorem Labs, 2026-11: no al_limit clause (Reusable/YG0n.v's ASAN_VM_LMIN <= vm_limit, with ASAN_VM_LMIN = 2^39, which fails at the 16 GiB limit). Its released readers, Reusable/YG08.v's
-   meter_room, mroom_slack and rroom_slack, are on the allocator's growth path, which the usage path does not
-   take; they are not twinned here. *)
+(* Theorem Labs, 2026-11: no al_limit clause (Reusable/YG0n.v's ASAN_VM_LMIN <= vm_limit, with ASAN_VM_LMIN = 2^39, which fails at the 16 GiB limit). By name it is read only by Reusable/YG08.v's meter_room,
+   mroom_slack and rroom_slack, which are on the allocator's growth path, which the usage path does not take; they are not twinned here. Released lemmas that destruct an ALedger and rebuild
+   it with constructor carry it by position instead: Reusable/YG0n.v's ALedger_same, twinned below without this clause, and the ALedger_S' lemmas of A/AFex.v and ReusableB/YFex.v are among them. *)
 (** The tail of the reservations past the image's own, as [res_tail_ok] bounds it.  The
     record keeps its arity, so every [destruct L as [L1 .. L15]] is unaffected. *)
 al_reserved : exists rx : list (word * word),

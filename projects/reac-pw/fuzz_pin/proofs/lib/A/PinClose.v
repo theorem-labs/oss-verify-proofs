@@ -12,11 +12,14 @@
    and Hypotheses of the same types, which the joins pass, so this file Requires no file of either image's frame;
    module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's channel-reader fact for fdchan's third conjunct; the CONFIG_RSEQ-sized auxiliary vector; the launch's ProcInput, mmap base and entry draw; the launch input with its SIGPIPE default free; the reader fact threaded through the read loop; fdchan's third conjunct, the channel-reader flag, carried in cs_ok (co_rdr) and threaded to the fd sites; the launch's string area with the exec file name); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the eight Print Assumptions sentences are taken out, and two comments on them have
+   other words. *)
+(* Modified by Theorem Labs, 2026-12: 7 line numbers in comments corrected. *)
 (* The closing side of fuzz_pin's four ASan statements (rule 24: no function proved; this file is assembly).
 
    The donor closes TFIB_T in two steps: AD2o.v:63-84 applies AD1q.v:79-98 tfib_srealizesX. tfib_srealizesX joins
-   the start-up (AB1n.v:52 tfib_startup_T1), the hand-off (AB1n.v:74 HS_ok_open), the driver main (AD1q.v:64-78:
-   AD1p.v:84 tfib_drv_main over the parts AD1q.v:41-63) and the spec link (Reusable/YO01 specx_closedx_eq). This file
+   the start-up (AB1n.v:61 tfib_startup_T1), the hand-off (AB1n.v:74 HS_ok_open), the driver main (AD1q.v:64-78:
+   AD1p.v:92 tfib_drv_main over the parts AD1q.v:41-63) and the spec link (Reusable/YO01 specx_closedx_eq). This file
    does the same over named Section variables and hypotheses, each with the donor statement it stands for and the step
    of fuzz_pin's image-A route that supplies it. Image A (Section asan): P2 (the generated start-up files lib/A/AB01.v,
    AB12.v), P3 (the relocated frame: AB1n, AD2l, AF0w, AF0q, AD2m, ACej, ACejTfib, AD1q and the stdio sites), P4 (the
@@ -153,9 +156,9 @@ Local Notation DRV_TRACES := Tfib_drv_traces.
    the parts above. Its other donor premises stay inside this hypothesis, as in fuzz_knock's KnockClose.v: LIBX :
    tfib_lib_contract_x_all (AD1q.v:50; pin: lib/A/PPgLib.pin_lib_contract_x_all_tfib over PPgLib.pin_lib_x_all,
    with the wrapper contracts of lib/A/PinWrapBinders.v and the free / malloc facts of the second and first arguments
-   below), HB : TfibSyms B less its two trace fields (AF0m.v:293), ARDCHK : aread_check_stmt B (AD1i.v:18),
-   MT_FREE / RO_IN (AD1q.v:48-49; in_ro_tfa ACeg.v:42), and the driver's stdio sites xst/XFR/PF1/PFN and
-   est/ESTI/ESTF/FWS/RFS/FPO/FPR/FPU/EXS (AD1w.v:119-151, AD1x.v:36-93). lib/A/AD2o.v discharges it. Owners: P3
+   below), HB : TfibSyms B less its two trace fields (AF0m.v:293), ARDCHK : aread_check_stmt B (AD1i.v:20),
+   MT_FREE / RO_IN (AD1q.v:48-49; in_ro_tfa ACeg.v:60), and the driver's stdio sites xst/XFR/PF1/PFN and
+   est/ESTI/ESTF/FWS/RFS/FPO/FPR/FPU/EXS (AD1w.v:120-152, AD1x.v:36-93). lib/A/AD2o.v discharges it. Owners: P3
    (core), P4 (LIBX), P5 (the join, lib/A/AD2o.v). *)
 Hypothesis H_DRIVER : forall (rc : YM05.RunCeil),
   (forall fx : YK11.FPState, @amalloc_realizes fx rc segs B) ->
@@ -243,9 +246,7 @@ Theorem pin_asan_agrees_of_parts : Statements.asan_agrees.
 Proof. exact (PinAsanTop.asan_agrees_of_asan_side ASAN_T_of_parts). Qed.
 Theorem pin_asan_halts_of_parts : Statements.asan_halts.
 Proof. exact (PinAsanTop.asan_halts_of_asan_side ASAN_T_of_parts). Qed.
-(* Inside the Section, Print Assumptions lists the named parts these two statements rest on. *)
-Print Assumptions pin_asan_agrees_of_parts.
-Print Assumptions pin_asan_halts_of_parts.
+(* Inside the Section these two statements rest on the named parts. *)
 End asan.
 
 (* ===================================================================================================== *)
@@ -321,11 +322,11 @@ Definition drv_mainU (rc : YM05.RunCeil) : Prop :=
    fuzz_pin those image-B files are not on image A's branches, so this Section takes them as Variables and
    Hypotheses of exactly the types of knock's names, in this order (image B's lib/AU/YD2o.v passes its own):
      Tfib_universe_U      : list (list Z)                                     knock AU/YCej.v:31 Tfib_universe
-     Tfib_universe_ok_U   : universe_ok Tfib_universe_U                       knock AU/YCej.v:75 Tfib_universe_ok
+     Tfib_universe_ok_U   : universe_ok Tfib_universe_U                       knock AU/YCej.v:80 Tfib_universe_ok
      H_TRACES_B_U         : as_universe B_U = Tfib_universe_U                 knock KnockClose.v:250 (eq_refl at YD2l)
      Tfib_drv_traces_U    : list (list Z)                                     knock AU/YCejTfib.v:26 Tfib_drv_traces
      Tfib_universe_drv_U  : forall t, In t Tfib_drv_traces_U -> In t Tfib_universe_U
-                                                                              knock AU/YCejTfib.v:29 Tfib_universe_drv *)
+                                                                              knock AU/YCejTfib.v:31 Tfib_universe_drv *)
 Variable Tfib_universe_U : list (list Z).
 Hypothesis Tfib_universe_ok_U : universe_ok Tfib_universe_U.
 (* H_TRACES_B_U: donor lib/YD2l.v as_universe := Tfib_universe. Owner: image B (YD2l); closes by reflexivity. *)
@@ -418,15 +419,9 @@ Theorem pin_asan_ubsan_agrees_of_parts : Statements.asan_ubsan_agrees.
 Proof. exact (PinAsanTop.asan_ubsan_agrees_of_asan_side ASAN_UBSAN_T_of_parts). Qed.
 Theorem pin_asan_ubsan_halts_of_parts : Statements.asan_ubsan_halts.
 Proof. exact (PinAsanTop.asan_ubsan_halts_of_asan_side ASAN_UBSAN_T_of_parts). Qed.
-Print Assumptions pin_asan_ubsan_agrees_of_parts.
-Print Assumptions pin_asan_ubsan_halts_of_parts.
 End asan_ubsan.
 
-(* Outside the Sections the named parts are arguments of each theorem; Print Assumptions then lists only global axioms. *)
-Print Assumptions pin_asan_agrees_of_parts.
-Print Assumptions pin_asan_halts_of_parts.
-Print Assumptions pin_asan_ubsan_agrees_of_parts.
-Print Assumptions pin_asan_ubsan_halts_of_parts.
+(* Outside the Sections the named parts are arguments of each theorem. *)
 (* The argument order the joins pass (lib/A/AD2o.v for image A, image B's join for image B): 13 arguments each. *)
 Check ASAN_T_of_parts.
 Check ASAN_UBSAN_T_of_parts.

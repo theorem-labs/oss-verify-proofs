@@ -25,7 +25,7 @@
     a soundness lemma.
 
     Ownership: the part C lead.  Groups import this file and do not edit it;
-    an interface change goes through the lead (PAIR-GROUPS.md). *)
+    an interface change goes through the lead (a working note, not in this delivery). *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Z Require Import ZIface.

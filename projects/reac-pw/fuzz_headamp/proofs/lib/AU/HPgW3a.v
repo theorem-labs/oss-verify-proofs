@@ -10,6 +10,8 @@
    reac-pw/fuzz_headamp's image B (its own code, registers, real-frame cells, UBSan tests and slow blocks), for the
    statement lib/AU/HPgSeg.v hsu_piece_W3a_stmt at headamp_himg_B and headamp_bld_B. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac-pw/fuzz_headamp image B (fuzz_headamp.asan-ubsan, pinned sha256
    53edda9bdeeba1803865babfecb1af6732babe47ab83c64d38cc59a90d717a94; every address measured on the unstripped twin
    1674e30a0698f381704e66d2398d7906c881f4ba8fc619cb41b89fb97ad112ff, same loaded bytes except .note.gnu.build-id): the piece W3a of the walk of
@@ -347,6 +349,8 @@ unfold aview, mbyte. rewrite (HFr (Z_to_bv 64 a)); [reflexivity|]. intros (r & H
 Qed.
 
 (* the block's image at the two header cuts, as three runs of bytes *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma bw3_img_hdr : hsu_img_hdr = zeros 16384 ++ le64 4 ++ zeros 3352.
 Proof. vm_compute. reflexivity. Qed.
 

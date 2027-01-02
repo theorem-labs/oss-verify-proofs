@@ -1,7 +1,16 @@
-(** it answers yes on every
-    input.  For such an image the classifier rows follow from one fact about
-    the image, [accepts_all C], and, for the rows that name builds, from the
-    agreement of those builds:
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
+(* Modified by Theorem Labs, 2026-12: the Require of Images removed, as another of its Requires already loads it (the
+   Import of Images kept). *)
+(* Modified by Theorem Labs, 2026-12: the seven Print Assumptions commands at the end and their heading comment are
+   removed. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken; 2 comments are reworded. *)
+(** The statements about a classifier that answers yes on every input.  For such
+    an image the classifier statements follow from one fact about the image,
+    [accepts_all C], and, for those that name builds, from the agreement of
+    those builds:
 
     - totality, with two answers ([classifier_total]) and with three
       ([classifier_total3]);
@@ -17,17 +26,21 @@
       with unpatched originals, from the hypothesis that each published build
       agrees with its original on every valid input.
 
-    Every shape is the one of theories/Shapes.v or theories/ClassifierShapes.v
-    (the frozen A1 shapes), applied to any image [C].  The fact
-    [accepts_all C] for a given image is NOT proved here: it is a walk of
-    that image's start-up to its [_Exit(0)], or an equality with an image
-    whose walk is done.  No axiom, no parameter, no unfinished proof. *)
+    Every shape is the one of theories/Shapes.v or theories/ClassifierShapes.v,
+    applied to any image [C].  The fact [accepts_all C] for a given image is NOT
+    proved here: it is a walk of that image's start-up to its [_Exit(0)], or an
+    equality with an image whose walk is done.  No axiom, no parameter, no
+    unfinished proof. *)
 From Stdlib Require Import ZArith QArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase MemImageType StackLayout State Run.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import
   Equivalence MustExit FinInput Classifier Measure.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.ClsW.OSSV Require Import Images Shapes ClassifierShapes.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.ClsW.OSSV Require StatementForms
+  ClassifierShapes.
+Import StatementForms.Images
+  StatementForms.Shapes
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.ClsW.OSSV.ClassifierShapes.
 Import ListNotations.
 
 (** [accepts_all C]: on every valid finite input, from every valid entry,
@@ -73,7 +86,7 @@ Lemma maybe_at_most_zero_of_accepts_all : forall C w M,
   accepts_all C -> maybe_at_most C w M 0.
 Proof. intros C w M H. exact (maybe_at_most_zero_of_empty C w M (maybe_empty_of_accepts_all C H)). Qed.
 
-(** ** 3. The iff and sound rows *)
+(** ** 3. The property that the classifier decides, and its soundness *)
 
 (** An accept-all classifier decides any property that holds on every valid
     input. *)
@@ -224,12 +237,3 @@ Section Negatives.
   Fail Check (classifies_patch_diff_of_accepts_all env O1 P1 O2 P2 C Hag Hacc : classifies_patch_diff env P1 O1 O2 P2 C).
   Fail Check (classifies_patch_diff_of_accepts_all env O1 P1 O2 P2 C Hag Hacc : classifies_patch_diff env O2 P2 O1 P1 C).
 End Negatives.
-
-(** ** The conclusions are the frozen shapes, and no axiom is used *)
-Print Assumptions total3_of_accepts_all.
-Print Assumptions rejects_at_most_zero_of_accepts_all.
-Print Assumptions maybe_at_most_zero_of_accepts_all.
-Print Assumptions classifies_of_accepts_all.
-Print Assumptions classifies_good_inputs_sound_of_accepts_all.
-Print Assumptions classifies_patch_diff_sound_of_accepts_all.
-Print Assumptions classifies_patch_diff_sound_of_accepts_all_nopatch.

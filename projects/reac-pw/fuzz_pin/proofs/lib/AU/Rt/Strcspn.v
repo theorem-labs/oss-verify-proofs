@@ -13,7 +13,7 @@ Require Import
   OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.YF0m.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import FMcs0.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require FMstrcspn_musl FMstrcspn_chk1 FMstrcspn_chk2 FMstrcspn_front FMstrcspn.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt Require Import WrapRo.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.Rt.WrapRo.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A Require Import PPgWrap.
 Import ListNotations.
 Open Scope Z_scope.

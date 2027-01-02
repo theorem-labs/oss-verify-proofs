@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch is the run's whole ProcInput, with the mmap base and the image entry; argH0_high's unread Section variables are supplied from this image's tables). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Run.
@@ -83,7 +84,7 @@ Section A_XAll.
          hypothesis arm could ever reach them.
          The three named so far are the first three Section Init variables in declaration
          order, so the remaining ones that unification cannot fix are named here TOO rather
-         than discovered one farm round at a time: apc (AsanInit.v:87, an N, reached through
+         than discovered one build-cluster round at a time: apc (AsanInit.v:87, an N, reached through
          entryw = Z_to_bv 64 (Z.of_N apc)) and LIM/HLIM (:94-95, a Z and its LIM_MIN bound,
          discharged by AsanInit.LIMIT_ok at :30).  sp, rdraw and inp are fixed by
          unification against [argH0 sp rdraw inp] in the goal; brk0 and mbase are in this

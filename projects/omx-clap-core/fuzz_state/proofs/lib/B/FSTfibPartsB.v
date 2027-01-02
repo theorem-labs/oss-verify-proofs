@@ -3,6 +3,10 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/A/AD2o.v, with its module paths, module names and addresses changed; 45 of its 95 lines of code are new or changed and 32 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises)); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; other line numbers in 1 comment; 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* fuzz_state's ASan+UBSan side TFIB_T (COMP-B's lib/B/FSTfibB.v TFIB_T_B, a working branch)
    from the relocated runtime core of cgif_file_fuzzer at image B (fs.asan-ubsan), in the form of
    lib/A/FSTfibParts.v (S0), of which this file is the image-B twin (a Theorem Labs lane, F11 / obligation B11,
@@ -12,8 +16,8 @@
    zero per-call budgets XL0, and image B's read-only GOT window [0x9f6b0, 0xa0908) (lib/B/FSH_Base.v FS_RLO /
    FS_RHI, lib/B/YCeg.v in_ro_tfa); LIK and LI0 over lib/B/FSPstat.v's statics (lib/B/YD1w.v lib_inv_stable,
    lib_inv_init). Every other part is a proved lemma of the relocated B core, one per Let below.
-   arodata (obligation B11) is not a hypothesis: lib/B/YD1w.v:98 lib_site_x's arodata_ok premise is met inside the
-   driver walk (lib/B/YD1r.v:646 tfib_loop_L, handed on at lib/B/YD1m.v:56), and lib/B/YD1q.v:71 tfib_srealizesX
+   arodata (obligation B11) is not a hypothesis: lib/B/YD1w.v:100 lib_site_x's arodata_ok premise is met inside the
+   driver walk (lib/B/YD1r.v:1159 tfib_loop_L, handed on at lib/B/YD1m.v:56), and lib/B/YD1q.v:86 tfib_srealizesX
    takes none.
    Changes from the A file: lib/B module paths (YB1h YCfn YB1v YF0m YD2l YCeg YD1v YD1w YD1x YD1i YD1k YD1l YD1o
    YD1j YD2m YF0w YF0q YE2k YD1u YCej YD1q), TfibBU / TfibBU_syms, AsanUbsan.M, RLO / RHI 0x9f6b0 / 0xa0908, the three
@@ -47,17 +51,17 @@ Unset Lia Cache. Unset Nia Cache.
    checksum_shape; every site that names the shape names it with @ as well. *)
 #[local] Instance fs_lib_shape : lib_shape := ag_shape checksum_shape.
 Open Scope Z_scope.
-(* SINK GUARD. Measured in this file's Require closure (Print Instances, build-20261029T093139Z on S0):
-   lib.Reusable.YI16.sink_head has the instance lib/B/YE2k.tfib_sink_head; lib.U.Reusable.YI16.sink_head has
-   lib/U/Reusable/YI5b.src0_sink_head; lib.U.Reusable.YI14.sink_syms has lib/U/Reusable/YI5c.src0_sink (and
-   sink_laws src0_sink_laws); lib.Reusable.YI14.sink_syms has none. All four are removed, #[global], as in the A
-   file; the two Fail lines check that no instance of S0's classes is left (full paths). *)
+(* SINK GUARD. This file's Require closure holds two instances of lib.Reusable.YI16.sink_head,
+   lib/B/YE2k.tfib_sink_head and lib/U/Reusable/YI5b.src0_sink_head, and one of lib.Reusable.YI14.sink_syms,
+   lib/U/Reusable/YI5c.src0_sink, with its sink_laws (YI5c.src0_sink_laws). All
+   four are removed, #[global], as in the A file; the two Fail lines check that no instance of either
+   class is left (full paths). *)
 #[global] Remove Hints
   OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable.YI5c.src0_sink
   OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable.YI5c.src0_sink_laws
   OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.YE2k.tfib_sink_head : typeclass_instances.
-Fail Definition probe_SK : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI16.sink_head := _.
+Fail Definition probe_SK : OSSVerify.Common.Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI14.sink_syms := _.
 
 (* The per-call meter budgets of the library contract (cgif_file_fuzzer A/ACfi.v:56). *)

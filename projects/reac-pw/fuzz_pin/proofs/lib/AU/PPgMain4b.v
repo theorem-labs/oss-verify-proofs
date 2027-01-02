@@ -11,6 +11,7 @@
    both images) and its return address 0x80968 (RT_free_ra, lib/AU/PPgMainRt.v), where ss_X is. The text below is
    the A file's; where it names image A's addresses 0x8092c / 0x80930 / 0x80934, image B's are 0x80960 / 0x80964 /
    0x80968. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Two self-contained parts of segment S4 of reac-pw/fuzz_pin's ASan harness walk (LLVMFuzzerTestOneInput 0x806b4,
    fuzz_pin.asan sha256 3e4859aed23f78a6eb028120d664abda29bcb8a3bfdea5d6ee5b32b646de9d16), used by lib/A/PPgMain4.v:
    (1) the pure bridge: the three argument words the harness hands reac_box_pin_parse at 0x80900 (flag bit 0 clears
@@ -36,7 +37,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Prog Require Import pin_spec.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import AWalkFw0 YCef YF0l YCej YCeh YCem YCep.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import AWalkFw1 AWalkFw2 YCfm.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A Require Import PPgBase PPgCSpec.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import PPgSat PPgMainCall PPgMainRt PPgMainSt.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import AU.PPgSat A.PPgMainCall AU.PPgMainRt AU.PPgMainSt.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A.Prog Require Import PinBlkTail.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

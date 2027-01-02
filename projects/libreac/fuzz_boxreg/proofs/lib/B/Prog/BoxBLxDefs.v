@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: made from proofs/cgif/cgif_file_fuzzer/lib/A/ACfh.v (srz_enter, the journal over a token list), ACk2.v (the file system a closed journal keeps), ACfj.v (tfib_lib_x) and ACfi.v (tfib_lib_x_all) for libreac/fuzz_grant: module paths, GrantB, the library shape grant_shape, and the entry function's phase machine of lib/A/Prog/GrantEntryDefs.v in place of cgif's. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_grant/lib/A/Prog/GrantLibX.v, with its module paths and module names changed; 309 of its 349 lines of code are new or changed and 132 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The walk of fuzz_boxreg.asan-ubsan's LLVMFuzzerTestOneInput (0x7ffac, 1058 instructions), cut into phases:
    the data every phase shares. The phases (lib/B/Prog/BoxBLx*.v) prove, each from its own cut, that the run
    reaches the function's post-condition; lib/B/Prog/BoxBLibX.v closes them into tbfib_lib_contract_x_all.
@@ -49,7 +50,7 @@ From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Prog Require Import BoxBCJ.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Prog Require Import
 BoxBReacBoxregInit BoxBCheck BoxBReadMac BoxBReadName BoxBRangeFree BoxBReacBoxregFind
 BoxBReacBoxregDeclare BoxBReacBoxregAdd BoxBReacBoxregSetName.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt Require Import StrncmpDefB SetShadowDef SnprintfDefB StrncmpViewB.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import B.Rt.StrncmpDefB A.Rt.SetShadowDef B.Rt.SnprintfDefB B.Rt.StrncmpViewB.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Prog Require Import BoxRo.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require Import YImgTop.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Prog Require Boxreg.
@@ -112,7 +113,7 @@ Definition LX_GLOB_BYTES : list (nat * list Z) :=
    The callee returns at SOME fx' (BoxBase.v apost_baseF): f registers equal except f10, and fcsr the caller's or with
    rounding mode 0. The relation is reflexive and transitive. Every cut predicate (lx_body) pins the FP state to the
    fx of the Section it is used in; a segment that crosses such a call lands at fx' and continues with the cut taken
-   at fx' (a Theorem Labs lane's srr_fx_continue, a working branch ad235a56db0 lib/A/FMsnprintfSx.v:58-72).
+   at fx' (a Theorem Labs lane's srr_fx_continue, lib/A/FMsnprintfSx.v:58-72).
    Shape of a cross-call segment (fx = the Section's FP state; POSTF a post-condition family indexed by the FP state
    at the cut, closed under lx_fxr by lx_post_mono):
      forall (POSTF : YK11.FPState -> lxcx -> world SEGS -> config -> Prop) <args>,

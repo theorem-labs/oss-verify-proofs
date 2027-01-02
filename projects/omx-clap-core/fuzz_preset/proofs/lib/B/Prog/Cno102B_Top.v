@@ -21,7 +21,7 @@
    listing) into the kit's text tcheck_no_overread_specX (lib/A/PRH_FnCheck.v c40cf3fdcd2a :738-823, the kit cut;
    the post-implication form with the copies' outcome clause and the
    budgeted post fpostFbm .. (wbudget [] 6)), with the memnorm invariant instantiated ONCE: P := cnb_mn D (the
-   contract's instance; cnb_mn_laws / cnb_mn_call / cnb_mn_mn). Row R7-7 of a Theorem Labs lane's internal file PART7-ROWS.md
+   contract's instance; cnb_mn_laws / cnb_mn_call / cnb_mn_mn). Row R7-7 of a Theorem Labs lane's internal working note, not in this delivery
    (a Theorem Labs lane; family lead a Theorem Labs lane). Template: lib/B/Prog/Caw102B_Top.v caw_B_top (a working branch).
    rule 24: no function proved. rule 24: proves no function (kind: segment lemma; the composition of the segments).
    INPUTS (blobs at this file's commit; contract head):

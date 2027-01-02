@@ -496,7 +496,7 @@ Inductive gn_run (P : list byte) (m1 : lmod) : lmod -> Z -> nat -> nat -> Prop :
     gn_cshe_ok P (lm_gn m1) (gn_at1 (lm_gn m1) A h) (lm_O mc) h' h'' ds c ->
     gn_run P m1 (gn_set mc k h'') (gn_at1 (lm_gn m1) A h + c) i (S k)
 | gn_run_next : forall mc A i, gn_run P m1 mc A i 4%nat -> gn_run P m1 mc A (S i) 0%nat.
-(* KF-COUNT (fuzz_reply's secondary-allocation count, meter MT): gn_run with the meter cost of its calls.  Each
+(* A Theorem Labs lane (fuzz_reply's secondary-allocation count, meter MT): gn_run with the meter cost of its calls.  Each
    gn_run_call runs check_no_loss on the slot's source h (its post: mo_le .. (cnl_cost MT (hs_expected h) (hs_held h)),
    W_contract.v cnl_post) and then check_shape_ends on the source h' check_no_loss left (its post: mo_le ..
    (cshe_cost MT (hs_held h')), W_contract.v cshe_post); a skip and the latch call nothing.  q is the sum.  The
@@ -623,7 +623,7 @@ Definition GN_RI_read : Prop := forall cx t m hs qs c2 O2 cap2 out2 m1 k h,
    rig_post (W_contract.v:1437-1442) through every check_no_loss / check_shape_ends post (:1978-1979, :1823): the
    live blocks are the input's, the model's and the same rest as at the operation's LS state (LS_rm_step's shape).
    Without it Sx is free at MT := ameter_triv and cnl_room's blocks_bytes bound is false.
-   KF-COUNT: cst is no longer free.  The loop's state is reached from the LS state at most at relay_instance_gone's
+   A Theorem Labs lane: cst is no longer free.  The loop's state is reached from the LS state at most at relay_instance_gone's
    cost plus the loop calls' costs so far (gn_runc's q, gn_cst), and check_no_loss's post is taken at its own cost,
    so the meter conjuncts are bounded at a counting meter (MT_sec), not only at ameter_triv. *)
 Definition GN_RI_step : Prop :=
@@ -672,7 +672,7 @@ Definition GN_RI_step : Prop :=
      mo_ok MT Sy (hl_n (hs_held h') * mo_free MT)).
 (* the loop ran to its end: `at` is g_nout, which is what check_shape_done asks, and the relational
    invariant and the allocator-state invariant hold of the model after the operation.  The block relation
-   premise is GN_RI_step's: without it lyx / Sx are free and LS's ablocks clause is false.  KF-COUNT: cst is bounded
+   premise is GN_RI_step's: without it lyx / Sx are free and LS's ablocks clause is false.  A Theorem Labs lane: cst is bounded
    as in GN_RI_step (the whole loop's q). *)
 Definition GN_RI_end : Prop :=
   forall cx t m ly S hs qs c2 O2 cap2 out2 m1 mc A (lyx : alayout) (Sx : astate) cst q,

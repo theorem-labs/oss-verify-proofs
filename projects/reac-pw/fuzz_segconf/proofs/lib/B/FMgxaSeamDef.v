@@ -8,6 +8,8 @@
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamDef.v; relocated to plugin-hostd/fuzz_command.asan by the GXA address relocator (target fuzz_command.asan): module paths changed; 0 address numerals moved (address checker 0767e70e074a, predict mode, fm.asan -> fuzz_command.asan, symbol + offset; the relocator's table for this file). *)
 (* Modified by Theorem Labs, 2026-10: relocated from lib/A/<same path> to fuzz_command.asan-ubsan by the image-B address relocator (the A-to-B address map, keyed by the image maps' symbol names and by code; GXA symbol keys kept), whose check table lists every changed numeral *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* THE SEAM'S FAMILY, and why the seam's statement has the shape it has.
 
    The statement, `sh_avfprintf_icpt_realizesUx`, has one home: omx-clap-core/fuzz_manifest's lib/A/FMsnprintfSx.v,
@@ -31,13 +33,13 @@
    The post's FP state is existential, as the shared snprintf contract's text already states it: fa0
    is caller-saved and printf_core writes it through pop_arg for a double argument, so the released
    theorem states only `reg_get Ft k = reg_get F k` for k <> 10 and `frm0 fc'`
-   (G_vfprintf_snf.v:69-70), while the harness's `cfg_at` pins both to the ambient FPState.  The
+   (G_vfprintf_snf.v:71-72), while the harness's `cfg_at` pins both to the ambient FPState.  The
    seam hands over exactly GXA's two facts about the new FPState (FMgxaSeamFP.v fp_clause_of_gxa).
    Decision: the GXA-route contracts take this post; the pinned form stays
    only as fm's own instance, whose chain steps a walk that executes no FP instruction.
 
    The family is refined (pf_family_ro) because GXA reads the format as image data
-   (`65536 <= A /\ A + |fmt| <= sym 0x22e18`, G_vfprintf_snf.v:210 and vf_ready_a:221), and it reads
+   (`65536 <= A /\ A + |fmt| <= sym 0x22e18`, G_vfprintf_snf.v:212 and vf_ready_a:221), and it reads
    the slack word past each string, so pf_family's `amem_range w (|s| + 1)` must cover `str_end w s`.
    Both constrain only f and ws, which the family sees, so they stay on this side of the seam. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
@@ -52,7 +54,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0f.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0n YG0d.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YM05.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtPFupoison RtPFPf RtPFShared.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import B.Rt.RtPFupoison A.Rt.RtPFPf B.Rt.RtPFShared.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import FMgxaSeamBase.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YB1v.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib Require Mem.

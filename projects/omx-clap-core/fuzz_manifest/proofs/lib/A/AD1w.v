@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: relocated from cgif_file_fuzzer.asan to omx-clap-core fuzz_manifest.asan: 4 address literal(s) rewritten, module paths changed; lib_site_x's journal footprint is sink_token :: FM_PSTAT_FP (A/FMPstat.v), as in A/ACfn.v tfib_lib_post_x; lib_site_x and loop_L_x carry the library invariant LI (call ci needs LI ci and gives LI (ci + 1)); lib_inv_stable and lib_inv_init state what the driver assumes of LI. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack; the channel-reader conjunct of fdchan). *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -28,7 +30,7 @@ Definition lib_inv_init : Prop :=
 forall (W : world tfibsegs) mem,
 (forall a, YI04.inFP FM_PSTAT_FP a -> aview tfibsegs (w_H W) mem a = option_map (fun b : byte => bv_unsigned b) (seg_rom tfibsegs (Z_to_bv 64 a))) ->
 LI 0 W mem.
-(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:209-210): entry-draw top,
+(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (common/Reusable/YP08.v): entry-draw top,
    the run's own [kb_rseq] flag, and the execfn.  Every Prop below therefore carries the draw.
    Shape copied from the in-tree ported donor AD1v.v:33-34 / YL0q.v Section b: binders
    [sp brk mbase] .. [inp] .. [a0 p] .. [rnd], premises
@@ -37,7 +39,7 @@ LI 0 W mem.
    [entry_stack_fits] is DROPPED rather than kept: it is implied by [entry_launch_ok_va]
    ([entry_launch_ok_va_fits], 75d69e00 Run.v:3718-3722).  MEASURED: this file consumed it
    nowhere -- grep for [entry_stack_fits] over AD1w.v returns no hit.  Firing control for
-   that zero: the same query fires on AD2i.v:264 and AD2i.v:754, two genuine direct
+   that zero: the same query fires on AD2i.v:265 and AD2i.v:755, two genuine direct
    consumptions, in a section that is not one of these Props. *)
 #[local] Notation ELV sp rnd a0 p inp xw xd :=
 (YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp)) [a0; p] (in_envp inp) (in_execfn inp) xw xd).
@@ -71,7 +73,7 @@ bv_unsigned (ew E A_BUF) = sptr_addr B ly pb /\ bv_unsigned (ew E A_LEN) = dlen 
    EXISTENTIALLY here instead of becoming a fourteenth parameter: the arity is unchanged and
    every one of those call sites still typechecks.  Providers have the draw in hand, so the
    witness is free; consumers that merely re-frame the fact ([AD2g]) [destruct] and re-[exists].
-   MEASURED that no consumer needs the concrete draw: in AD27's [fw_leaf] (AD27.v:791-796)
+   MEASURED that no consumer needs the concrete draw: in AD27's [fw_leaf] (AD27.v:817-820)
    this conjunct is bound as [HR] and never used again in the proof body.  Firing control for
    that zero: the same scan over the same body finds [HAR], [HTOP] and [HFI] used repeatedly. *)
 (exists rnd : EntryDraw, runs_at (bv_unsigned sp) (mrestrict (w_H W) (ms_mem ms))

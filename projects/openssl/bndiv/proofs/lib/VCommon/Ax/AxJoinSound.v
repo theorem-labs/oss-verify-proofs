@@ -2,15 +2,17 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (kind_eqb_eq follows the entry kind KEntry's new rseq flag: its binder list and the comparison's conjuncts each grow by one). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith Lia Bool List.
 From Stdlib Require Import Uint63.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Sem.
-From OSSVerify.Proofs.openssl.bndiv.lib.VCommon Require Import PropExec FastWord FastWordSem ShapeAlg ShapeAlgCfg.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import VCommon.PropExec Common.FastWord Common.FastWordSem VCommon.ShapeAlg VCommon.ShapeAlgCfg.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.BootWitness Require Import BootDefs BootStep.
-From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import ExTrie ExBytes.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import Common.Ax.ExTrie VCommon.Ax.ExBytes.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import AxLazy AxLin AxVal AxBytes AxMem AxMemC AxZZ AxState AxEntryRel AxSys AxJoin.
 Import ListNotations.
 
@@ -68,7 +70,7 @@ Proof.
      -- KEntry carries a BOOL as well as the PhdrInfo, and the comparison is FOUR
      conjuncts.  The old pattern `[| | |w1 i1|p1]` gives the last constructor ONE
      binder, so `p1` was bound to the bool and the PhdrInfo was auto-named: that is
-     why the farm's error read `(if eqb p1 p2 then (ph_addr ph =? ph_addr ph0)%N
+     why the build cluster's error read `(if eqb p1 p2 then (ph_addr ph =? ph_addr ph0)%N
      else false) = true` with `ph`/`ph0` names that appear nowhere in this file.
      `&&&` is the lazy and, which is where the `if` comes from.  So this is the
      grown-field shape and not a tactic problem: the binder list and the conjunct

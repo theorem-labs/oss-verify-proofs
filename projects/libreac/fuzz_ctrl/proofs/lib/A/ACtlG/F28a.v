@@ -95,7 +95,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 (* the core copies of the twin modules (lib/Reusable) *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require YK11 YK1b YP09 YM05 YO09.
 (* ctrl's unit copy of YK11 (lib/A/Reusable): f28_turn_F's seg_rom *)
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require YK11.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Reusable.YK11.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require YA0n YA0nR YG0f YG01 YG00 YG0n YG0d YC5d YCbq YK04.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require AB1v AE2k Img0 AsanRT AsanRTFacts ACtlK ACtlCut.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ACtlCutP ProgBridge.
@@ -162,7 +162,7 @@ Lemma f28a_loop_evtF :
 Proof.
   intros RNG F fc mem bs A0 HAd HRb HR1 HR2 n.
   (* the two YK11 copies' seg_rom have the same body (glue-pattern.md section 6); f28_turn_F is over ctrl's *)
-  change (lib.Reusable.YK11.seg_rom A.Img0.rsegs) with (A.Reusable.YK11.seg_rom A.Img0.rsegs).
+  change (lib.Reusable.YK11.seg_rom A.Img0.rsegs) with (B.Reusable.YK11.seg_rom A.Img0.rsegs).
   induction n as [|n IH];
     intros i x1 x2 x3 x4 t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
       Hin Hpos E0 E4 E5 E1 E2 E3 E6 E26; [lia|].

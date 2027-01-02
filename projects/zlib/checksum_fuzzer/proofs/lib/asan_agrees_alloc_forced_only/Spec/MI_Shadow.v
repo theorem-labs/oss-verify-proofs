@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 18 section lemmas. *)
 From Stdlib Require Import ZArith NArith List Bool Lia.
 From stdpp Require Import gmap.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl MI_Kit.
@@ -10,6 +12,8 @@ Import ListNotations.
 Local Open Scope Z_scope.
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Definition hl_ticks (hl : list (Z * N)) (t : N) : Prop := forall ch, In ch hl -> (snd ch <= t)%N.
 
 Lemma stale_hav_add_some cov t hl b tk :
@@ -188,25 +192,29 @@ Lemma havoc_shadow :
           else (if a <? fp * 4096 then havoc_units a (fp * 4096) t (r_hav sh) else r_hav sh))
        else havoc_units a b t (r_hav sh))
       (if fp <? lp then havoc_pages fp lp t (r_havp sh) else r_havp sh).
-Proof.
+Proof using p n st Hn. ltac2:(PinC.pin_clear [@p; @n; @st; @Hn; @sh; @a; @b; @t; @fp; @lp]).
   unfold havoc. destruct (Z.leb_spec n 0); [lia|]. rewrite get_shadow_upd_shadow, N.eqb_refl.
   subst sh a b t fp lp. destruct (_ <? _); [|reflexivity]. destruct (_ <? _); destruct (_ <? _); reflexivity.
 Qed.
 
 Lemma havoc_other_region rid : rid <> fst p -> get_shadow (havoc p n st) rid = get_shadow st rid.
-Proof.
+Proof using p n st. ltac2:(PinC.pin_clear [@p; @n; @st]).
   intros NE. unfold havoc. destruct (n <=? 0); [reflexivity|]. rewrite get_shadow_upd_shadow.
   destruct (N.eqb_spec rid (fst p)); [congruence| reflexivity].
 Qed.
 
 Lemma fp_ge : a <= fp * 4096.
-Proof. subst fp. pose proof (Z.div_mod (a + 4095) 4096 ltac:(lia)). pose proof (Z.mod_pos_bound (a + 4095) 4096 ltac:(lia)). lia. Qed.
+Proof using p n st. ltac2:(PinC.pin_clear [@p; @n; @st; @fp; @a]). subst fp. pose proof (Z.div_mod (a + 4095) 4096
+  ltac:(lia)). pose proof (Z.mod_pos_bound (a + 4095) 4096 ltac:(lia)). lia. Qed.
 Lemma lp_le : lp * 4096 <= b.
-Proof. subst lp. pose proof (Z.div_mod b 4096 ltac:(lia)). pose proof (Z.mod_pos_bound b 4096 ltac:(lia)). lia. Qed.
+Proof using p n st. ltac2:(PinC.pin_clear [@p; @n; @st; @lp; @b]). subst lp. pose proof (Z.div_mod b 4096 ltac:(lia)).
+  pose proof (Z.mod_pos_bound b 4096 ltac:(lia)). lia. Qed.
 Lemma fp_al : (fp * 4096) mod 16 = 0.
-Proof. rewrite Z.mul_comm. replace 4096 with (16 * 256) by reflexivity. rewrite <- Z.mul_assoc, Z.mul_comm. apply Z_mod_mult. Qed.
+Proof using p. ltac2:(PinC.pin_clear [@p]). rewrite Z.mul_comm. replace 4096 with (16 * 256) by reflexivity. rewrite <-
+  Z.mul_assoc, Z.mul_comm. apply Z_mod_mult. Qed.
 Lemma lp_al : (lp * 4096) mod 16 = 0.
-Proof. rewrite Z.mul_comm. replace 4096 with (16 * 256) by reflexivity. rewrite <- Z.mul_assoc, Z.mul_comm. apply Z_mod_mult. Qed.
+Proof using p n. ltac2:(PinC.pin_clear [@p; @n]). rewrite Z.mul_comm. replace 4096 with (16 * 256) by reflexivity.
+  rewrite <- Z.mul_assoc, Z.mul_comm. apply Z_mod_mult. Qed.
 
 Lemma havoc_stale_out o tko :
   ~ (a <= o < b) ->
@@ -214,7 +222,7 @@ Lemma havoc_stale_out o tko :
   let sh' := get_shadow (havoc p n st) (fst p) in
   stale_pg (r_havp sh' !! (o / 4096)) tko || stale (default [] (r_hav sh' !! (o / 16))) (o mod 16) tko
   = stale_pg (r_havp sh !! (o / 4096)) tko || stale (default [] (r_hav sh !! (o / 16))) (o mod 16) tko.
-Proof.
+Proof using p n st Al Hn TK. ltac2:(PinC.pin_clear [@p; @n; @st; @Al; @Hn; @TK; @t; @fp; @lp; @b; @a]).
   intros Ho _. rewrite havoc_shadow. cbn [r_hav r_havp].
   pose proof fp_ge. pose proof lp_le.
   assert (TKo : forall hh : gmap Z (list (Z * N)), (forall u hl, hh !! u = Some hl -> hl_ticks hl t) ->
@@ -238,7 +246,7 @@ Lemma havoc_stale_in o tko :
   match tko with Some tk => (tk < t)%N | None => True end ->
   let sh' := get_shadow (havoc p n st) (fst p) in
   stale_pg (r_havp sh' !! (o / 4096)) tko || stale (default [] (r_hav sh' !! (o / 16))) (o mod 16) tko = true.
-Proof.
+Proof using p n st Al Hn TK. ltac2:(PinC.pin_clear [@p; @n; @st; @Al; @Hn; @TK; @t; @fp; @lp; @a; @b]).
   intros Ho Htk. rewrite havoc_shadow. cbn [r_hav r_havp].
   pose proof fp_ge. pose proof lp_le.
   assert (TKo : forall hh : gmap Z (list (Z * N)), (forall u hl, hh !! u = Some hl -> hl_ticks hl t) ->
@@ -266,7 +274,7 @@ Qed.
 Lemma cell_read_havoc_out q :
   ~ (fst q = fst p /\ a <= snd q < b) ->
   cell_read (get_shadow (havoc p n st) (fst q)) (snd q) = cell_read (get_shadow st (fst q)) (snd q).
-Proof.
+Proof using p n st Al Hn TK. ltac2:(PinC.pin_clear [@p; @n; @st; @Al; @Hn; @TK; @a; @b; @sh]).
   intros Hq. destruct (N.eq_dec (fst q) (fst p)) as [E|NE].
   - rewrite E. assert (Ho : ~ (a <= snd q < b)) by tauto.
     unfold cell_read. pose proof (havoc_stale_out (snd q)) as SO. cbn zeta in SO.
@@ -281,7 +289,7 @@ Lemma cell_read_havoc_in q :
   fst q = fst p -> a <= snd q < b ->
   (forall v tk, r_cells sh !! snd q = Some (v, tk) -> (tk < t)%N) ->
   exists h, cell_read (get_shadow (havoc p n st) (fst q)) (snd q) = Unknown h.
-Proof.
+Proof using p n st Al Hn TK. ltac2:(PinC.pin_clear [@p; @n; @st; @Al; @Hn; @TK; @sh]).
   intros E Ho Htk. rewrite E. unfold cell_read.
   replace (r_cells (get_shadow (havoc p n st) (fst p))) with (r_cells sh) by (rewrite havoc_shadow; reflexivity).
   pose proof (havoc_stale_in (snd q)) as SI. cbn zeta in SI.
@@ -291,7 +299,7 @@ Proof.
 Qed.
 
 Lemma havoc_cells rid : r_cells (get_shadow (havoc p n st) rid) = r_cells (get_shadow st rid).
-Proof.
+Proof using p n st Hn. ltac2:(PinC.pin_clear [@p; @n; @st; @Hn]).
   destruct (N.eq_dec rid (fst p)) as [->|NE]; [rewrite havoc_shadow; reflexivity| rewrite havoc_other_region by exact NE; reflexivity].
 Qed.
 
@@ -300,7 +308,7 @@ Lemma havoc_ticks rid :
   (forall pg tk, r_havp (get_shadow st rid) !! pg = Some tk -> (tk <= t)%N) ->
   (forall u hl, r_hav (get_shadow (havoc p n st) rid) !! u = Some hl -> hl_ticks hl t)
   /\ (forall pg tk, r_havp (get_shadow (havoc p n st) rid) !! pg = Some tk -> (tk <= t)%N).
-Proof.
+Proof using p n st Hn TK. ltac2:(PinC.pin_clear [@p; @n; @st; @Hn; @TK; @fp; @lp; @b; @a]).
   intros H1 H2. destruct (N.eq_dec rid (fst p)) as [->|NE]; [| rewrite havoc_other_region by exact NE; auto].
   rewrite havoc_shadow. cbn [r_hav r_havp]. split.
   - destruct (fp <? lp); [| apply havoc_units_ticks; exact TK].
@@ -320,15 +328,17 @@ Hypothesis TK : forall u hl, r_hav sh !! u = Some hl -> hl_ticks hl (s_tick st).
 Lemma hdr_havoc_shadow :
   get_shadow (hdr_havoc bp st) (fst bp) =
   mkShadow (r_cells sh) (<[snd bp / 16 := hav_add 12 (s_tick st) (default [] (r_hav sh !! (snd bp / 16)))]> (r_hav sh)) (r_havp sh).
-Proof. unfold hdr_havoc. rewrite get_shadow_upd_shadow, N.eqb_refl. reflexivity. Qed.
+Proof using bp st. ltac2:(PinC.pin_clear [@bp; @st]). unfold hdr_havoc. rewrite get_shadow_upd_shadow, N.eqb_refl.
+  reflexivity. Qed.
 
 Lemma hdr_havoc_other_region rid : rid <> fst bp -> get_shadow (hdr_havoc bp st) rid = get_shadow st rid.
-Proof. intros NE. unfold hdr_havoc. rewrite get_shadow_upd_shadow. destruct (N.eqb_spec rid (fst bp)); [congruence| reflexivity]. Qed.
+Proof using bp st. ltac2:(PinC.pin_clear [@bp; @st]). intros NE. unfold hdr_havoc. rewrite get_shadow_upd_shadow.
+  destruct (N.eqb_spec rid (fst bp)); [congruence| reflexivity]. Qed.
 
 Lemma cell_read_hdr_havoc_out q :
   ~ (fst q = fst bp /\ snd bp <= snd q < snd bp + 12) ->
   cell_read (get_shadow (hdr_havoc bp st) (fst q)) (snd q) = cell_read (get_shadow st (fst q)) (snd q).
-Proof.
+Proof using bp st Al TK. ltac2:(PinC.pin_clear [@bp; @st; @Al; @TK; @sh]).
   intros Hq. destruct (N.eq_dec (fst q) (fst bp)) as [E|NE]; [| rewrite hdr_havoc_other_region by exact NE; reflexivity].
   rewrite E. rewrite hdr_havoc_shadow. unfold cell_read. cbn [r_cells r_hav r_havp]. subst sh.
   destruct (Z.eq_dec (snd q / 16) (snd bp / 16)) as [Eu|Nu].
@@ -346,7 +356,7 @@ Lemma cell_read_hdr_havoc_in q :
   fst q = fst bp -> snd bp <= snd q < snd bp + 12 ->
   (forall v tk, r_cells sh !! snd q = Some (v, tk) -> (tk < s_tick st)%N) ->
   exists h, cell_read (get_shadow (hdr_havoc bp st) (fst q)) (snd q) = Unknown h.
-Proof.
+Proof using bp st Al. ltac2:(PinC.pin_clear [@bp; @st; @Al; @sh]).
   intros E Ho Htk. rewrite E, hdr_havoc_shadow. unfold cell_read. cbn [r_cells r_hav r_havp]. subst sh.
   assert (Eu : snd q / 16 = snd bp / 16).
   { pose proof (Z.div_mod (snd bp) 16 ltac:(lia)). symmetry. apply Z.div_unique with (r := snd q - snd bp); lia. }
@@ -361,13 +371,14 @@ Proof.
 Qed.
 
 Lemma hdr_havoc_cells rid : r_cells (get_shadow (hdr_havoc bp st) rid) = r_cells (get_shadow st rid).
-Proof. destruct (N.eq_dec rid (fst bp)) as [->|NE]; [rewrite hdr_havoc_shadow; reflexivity| rewrite hdr_havoc_other_region by exact NE; reflexivity]. Qed.
+Proof using bp st. ltac2:(PinC.pin_clear [@bp; @st]). destruct (N.eq_dec rid (fst bp)) as [->|NE]; [rewrite
+  hdr_havoc_shadow; reflexivity| rewrite hdr_havoc_other_region by exact NE; reflexivity]. Qed.
 
 Lemma hdr_havoc_ticks rid :
   (forall u hl, r_hav (get_shadow st rid) !! u = Some hl -> hl_ticks hl (s_tick st)) ->
   (forall u hl, r_hav (get_shadow (hdr_havoc bp st) rid) !! u = Some hl -> hl_ticks hl (s_tick st))
   /\ r_havp (get_shadow (hdr_havoc bp st) rid) = r_havp (get_shadow st rid).
-Proof.
+Proof using bp st TK. ltac2:(PinC.pin_clear [@bp; @st; @TK]).
   intros H1. destruct (N.eq_dec rid (fst bp)) as [->|NE]; [| rewrite hdr_havoc_other_region by exact NE; auto].
   rewrite hdr_havoc_shadow. cbn [r_hav r_havp]. split; [| reflexivity].
   intros u hl. destruct (Z.eq_dec u (snd bp / 16)) as [->|Nu].

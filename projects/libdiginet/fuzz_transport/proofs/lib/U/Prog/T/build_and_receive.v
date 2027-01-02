@@ -3,6 +3,11 @@
 (* Copyright 2026 Theorem Labs *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_decode/lib/Prog/LLVMFuzzerTestOneInput_fr.v, with its module paths changed; 522 of its 775 lines of code are new or changed and 274 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/Prog/T/TSRGlue.v, with its module paths and module names changed; 794 of its 876 lines of code are new or changed and 693 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YI16 and 3 other modules in place of removed files with the same code; Reusable.YK0s and 17 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; bar_walk carves the frame in two parts, the saved registers and the
+   1536 bytes below them, with frame[], so that a store does not add up their size. *)
 (* Walk of build_and_receive (fuzz/fuzz_transport.c:1024-1030; spec_build_frame of fuzz/spec.h inlined) in the ubsan
    image: 0x161ac, 676 bytes, own frame 1616 (ra, s0-s8 saved at sp + 1536 .. sp + 1615), frame[SPEC_MAX_FRAME] at
    sp + 20, for the SR and SRcf contracts of U/Prog/T/build_and_receive_c.v.
@@ -34,6 +39,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require Import TWorld
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Prog Require Import memset_c memcpy_c.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Prog.T Require Import WMem.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Open Scope Z_scope.
 
 (* ==== the frame spec_build_frame writes ==== *)
@@ -380,6 +386,8 @@ Definition bar_at_recv (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 a2 a3 
     ro_cells rsegs m' (bv_unsigned sp + -80) [C8 s8; C8 s7; C8 s6; C8 s5; C8 s4; C8 s3; C8 s2; C8 s1; C8 s0; C8 ra] /\
     wmem rsegs m' Bw.
 
+(* from here on: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 (* 0x161ac .. 0x16418: the prologue, the frame build (memset, dst's bytes, memcpy of src, the header's byte stores,
    the body's sum, memcpy of the body when len <> 0) and the call of receive, every UBSan check (a branch to the
    trap at 0x1644c) refuted. dst and src are the 6 bytes below 2^20 (.rodata); bq is where the body's bytes lie
@@ -427,7 +435,8 @@ Proof.
   assert (RD : ro_cells rsegs m dstp [C1 d0; C1 d1; C1 d2; C1 d3; C1 d4; C1 d5])
     by (split; [cbn; tauto | exact HD]).
   clear HD.
-  carve_frame 1616%nat ST.
+  (* the saved registers and the 1536 bytes below them, with frame[]: in one list each store adds these up again *)
+  carve_frame 80%nat ST. rename FR into FRs. carve_frame 1536%nat ST.
   (* 0x161ac addi sp,sp,-1616; 0x161b0 .. 0x161d4: sd ra, s0 .. s8 *)
   do 11 step.
   (* 0x161d8 .. 0x161fc: the arguments into s0 .. s7 (s0 = len, s1 = body, s2 = cmd, s3 = retry, s4 = ack,
@@ -447,6 +456,7 @@ Proof.
        - bar_br false. step. replace (Z_to_bv 64 k) with (Z_to_bv 64 30) in J by (f_equal; lia).
          exact J. }
   apply (bar_split_frame _ _ _ _ k) in FR; [| exact Rk]. destruct FR as (FR0 & MSP & FR2 & SAV).
+  clear SAV. rename FRs into SAV.
   bar_fold MSP. bar_fold FR2. bar_fold SAV.
   (* 0x16208 .. 0x16210: a2 = k + 24, a0 = sp + 26, a1 = 0; 0x16214 jal memset (sp + 26, 0, k + 24) *)
   do 4 step.
@@ -606,13 +616,11 @@ Qed.
 (* ==== the SR and SRcf contracts: the walk, receive (U/Prog/T/receive_c.v) and the epilogue, composed by U/Prog/T/TSRGlue.v ==== *)
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YL0g YI16 YM05.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YL01 YL00 YI06 YI14 YL0i.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U Require Import Contract Img0 SlotAgree AgreeLift.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U Require RoAdapt.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib Require RoAdapt.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib Require Regs6ss.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require Import TImg TCb TOps.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Prog.T Require Import TImgU TContract receive_c

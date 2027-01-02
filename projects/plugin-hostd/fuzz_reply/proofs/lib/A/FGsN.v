@@ -54,7 +54,7 @@ Definition LOCKV : Z := 2 ^ 60.
 (* N: also RG+80 (ReturnToAllocator 0x348fc ld a0, 0x50(s0)) and RG+88 (read by its callee at 0x34c14), in the spare junk
    atoms rJNA / rJNF, and every CELL of the region record (YG0n.region_cells: +8 = 0, +16 = the free count nf, +32 = the
    allocated user size au, +40 = 0, +48 = the mapped user size mu, +56 = 0; the byte +68 is the class's exhausted flag at cf, left to the frame), so the caller can re-establish
-   the region's cells after the call (CfF2b 03:57Z). *)
+   the region's cells after the call (a Theorem Labs lane 03:57Z). *)
 Definition R_RGF : YP09.region := YP09.mkRegion (Some rRG) 0 128 0 128
   [YP09.mkChunk 0 (CVal 8 (SLit LOCKV)); YP09.mkChunk 8 (CVal 8 (SLit 0)); YP09.mkChunk 16 (CVal 8 (SOff rNF 0));
    YP09.mkChunk 24 (CVal 8 (SOff rMF 0)); YP09.mkChunk 32 (CVal 8 (SOff rAU 0)); YP09.mkChunk 40 (CVal 8 (SLit 0));

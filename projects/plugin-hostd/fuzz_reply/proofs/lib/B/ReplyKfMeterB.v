@@ -1,4 +1,4 @@
-(* Image B's twin of lib/A/ReplyKfMeter.v, the same text but this sentence.  KF-COUNT (a Theorem Labs lane's row; a Theorem Labs lane's
+(* Image B's twin of lib/A/ReplyKfMeter.v, the same text but this sentence.  A Theorem Labs lane (a Theorem Labs lane's row; a Theorem Labs lane's
    09:2xZ decision): the allocator meter MT_sec that counts SECONDARY allocations.
    proves no function (kind: model lemma).
    Every allocating or freeing `_x` callee spec already has `mo_ok MT S (cost)` in its pre and `mo_le MT S S' (cost)` in

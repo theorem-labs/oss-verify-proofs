@@ -92,7 +92,7 @@ Hypothesis IMGC : forall ly S Hp W mem md, ARx ly S Hp W mem md ->
 fst (ly_img ly) <= 0x10000 /\ 0x5fc000 <= fst (ly_img ly) + snd (ly_img ly).
 Hypothesis BLKN : forall ly S Hp W mem md p n, ARx ly S Hp W mem md -> In (p, n) (ablocks B ly S) -> 0 <= n.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the composition at a world relation R, from the three pieces' R twins
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the composition at a world relation R, from the three pieces' R twins
    (W_gse_tail.pb_gse_tail_xR, W_gse_loop.pb_gse_loop_xR, W_gestures_end.pb_gestures_end_xR).  gse_spec_x ->
    W_contract_xR.gse_spec_xR (R right after ARx); GE -> GE_R : ge_spec_xR (a Theorem Labs lane's B lane 1 proves it in
    W_gesture_end.v); the free rules -> their R forms (afree_cf_rule_c_xR / afree_null_cf_rule_c_xR .. RO CTX_AFREE R)

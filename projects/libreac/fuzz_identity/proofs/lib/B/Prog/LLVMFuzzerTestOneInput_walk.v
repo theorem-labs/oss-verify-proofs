@@ -7,6 +7,7 @@
    relocated core are parameters of the Section, and the measured needs of this build's entry (events, live
    bytes, stack) are stated beside it. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/B/Prog/LLVMFuzzerTestOneInput.v; 45 of its 172 lines of code are new or changed and 100 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* LLVMFuzzerTestOneInput's ASan+UBSan walk (image B, fuzz_identity.asan-ubsan 0x80774 = BASE +
    AF_LLVMFuzzerTestOneInput): the contract tLLVMFuzzerTestOneInput_spec (LLVMFuzzerTestOneInput.v), proved under
    exactly the contract's Section hypotheses. The proof is one application of the composition
@@ -40,7 +41,7 @@ IdentBSyms IdentBList IdentBPa IdentBPaLib IdentBFrame IdentBCJ IdentBProgSig YC
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require
 buf_of check_str put_dec reac_box_catalogue reac_box_catalogue_defect reac_box_family_of reac_box_family_stem
 reac_box_name reac_identity_fw_str reac_identity_init reac_identity_ingest reac_identity_reac_ver_str.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Rt Require Import StrlenDef StrcmpDef MemchrDef SetShadowDef.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import B.Rt.StrlenDef B.Rt.StrcmpDef B.Rt.MemchrDef A.Rt.SetShadowDef.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import
 LLVMFuzzerTestOneInput LLVMFuzzerTestOneInput_inv.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require LLVMFuzzerTestOneInput_top.

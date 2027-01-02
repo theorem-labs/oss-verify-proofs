@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one command that only wrote text is taken out. *)
 (* omx-clap-core/fuzz_preset, image A' (asan, harness fix #102, PIN sha256
    1be0f53d96cb9d6c2d5c92820c254e9db28e4830054a02631390e27c9547dc44, unstripped twin bff8519bbe3ea0e4):
    SEGMENT L6f of LLVMFuzzerTestOneInput (entry 0x815e0), the FREE lane, proved against lib/A/Ent102CutsA.v's
@@ -95,6 +97,8 @@ Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---------------------------------------------------------------------- *)
 (* THE POSITION STEP over pj_free's one bulk event (image-free): the run's event at i is HBulk Lb, F carries Lb's
    requests IN ORDER, and the kit's post moves the position over prhPj_free_evs F. F = []: no event, Lb = [], and the
@@ -561,5 +565,4 @@ Qed.
 
 End L6F.
 
-Print Assumptions seg_L6f_A.
 About seg_L6f_A.

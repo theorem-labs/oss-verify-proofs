@@ -2,7 +2,7 @@
    diginet_session_poll (AW69) and receive (AW70) call, at ANY timg I and ANY heap frame F. Image-free: this file
    Requires nothing under lib/A, lib/B or lib/Prog.
 
-   run_inv is AW68's srx_inv (lib/A/Prog/SrxCut.v on cold/h-rw-man-2-aw68, lines 151-156), restated over
+   run_inv is AW68's srx_inv (lib/A/Prog/SrxCut.v on a working branch, lines 151-156), restated over
    TModel's names: (1) M.fly.on <> 0 -> M.fly.len <= SPEC_MAX_FRAME; (2) the lengths of s->queue[0 .. s->queued) are at
    most DIGINET_CMD_MAX_LEN; (4) the PENDING commands below g_ncmd have a length of at most SPEC_CMD_MAX; (5)
    s->cfg.max_cmds and max_body are at least 1; and the two array bounds g_ncmd <= CMDS_MAX, s->queued <= QUEUE_MAX.
@@ -39,7 +39,7 @@ Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
 Module TS0 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TSess0.
 Module TSS := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TSess.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
 
 (* ------------------------------------------------------------------ *)
 (* The invariant                                                      *)
@@ -477,6 +477,8 @@ Lemma latest_sent_rk : forall B0, length B0 = Z.to_nat W_LEN ->
   forall X body len Y d, rk B0 X -> check_latest_sent_m X body len = Some (Y, d) -> rk B0 Y.
 Proof. intros B0 HL0 X body len Y d K H. unfold check_latest_sent_m in H. exact (ls_loop_rk B0 HL0 _ _ _ _ _ _ _ _ K H). Qed.
 
+(* The names below are unfolded last when two terms are compared: without this lists of bytes are computed first. *)
+Local Strategy 1000 [upd put sub s32_at].
 Lemma io_send_rk : forall B0, length B0 = Z.to_nat W_LEN ->
   forall I B frame B' r, rk B0 B -> io_send_m I B frame = Some (B', r) -> rk B0 B'.
 Proof.

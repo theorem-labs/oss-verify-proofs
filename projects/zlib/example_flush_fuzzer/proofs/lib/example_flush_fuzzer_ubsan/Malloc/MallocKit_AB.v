@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: 11 lemmas that no proof uses are taken out, and so is what is left of the
+   section CTXFRAME. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -8,7 +10,8 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Lib Require Import Tac Image ZBridge SysStep Walk Arr.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Common Require Import SFModel.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Malloc Require Import MallocRep F_malloc_free MallocTree.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import STree Malloc MallocCtrl.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import Malloc MallocCtrl.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Common Require Import RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
@@ -43,15 +46,6 @@ Qed.
 Definition agree_on (m m' : word -> option byte) (A n : Z) : Prop :=
   forall a, A <= a < A + n -> m' (wa a) = m (wa a).
 
-Lemma munch_agree : forall W m m' P A n,
-  munch W m m' -> ivs_avoid W P -> (forall a, A <= a < A + n -> P a) -> 0 <= A -> A + n <= 2^64 ->
-  agree_on m m' A n.
-Proof.
-  intros W m m' P A n MU HW HP HA HB a Ha. apply MU. rewrite wa_unsigned by lia.
-  eapply avoid_outside; [exact HW| apply HP; exact Ha].
-Qed.
-
-
 Lemma get_meta_rec_put : forall st g mr g',
   get_meta_rec (put_meta g mr st) g' = if aptr_eqb g' g then mr else get_meta_rec st g'.
 Proof.
@@ -62,9 +56,6 @@ Proof.
 Qed.
 
 Lemma upd_meta_put : forall st g f, upd_meta g f st = put_meta g (f (get_meta_rec st g)) st.
-Proof. reflexivity. Qed.
-
-Lemma del_slots_eq : forall p s c st, del_slots p s c st = set_slots (s_slots (del_slots p s c st)) st.
 Proof. reflexivity. Qed.
 
 Lemma meta_slot_same_areas : forall st st' g, s_areas st' = s_areas st -> meta_slot st g -> meta_slot st' g.
@@ -86,18 +77,6 @@ Proof.
   intros st sc H. unfold actives. rewrite nth_error_map_seq by lia. f_equal. f_equal. f_equal. lia.
 Qed.
 
-Lemma usages_nth : forall st sc, 0 <= sc < 48 ->
-  nth_error (usages st) (Z.to_nat sc) = Some (wz (usage st sc)).
-Proof.
-  intros st sc H. unfold usages. rewrite nth_error_map_seq by lia. f_equal. f_equal. f_equal. lia.
-Qed.
-
-Lemma bouncess_nth : forall st i, 0 <= i < 32 ->
-  nth_error (bouncess st) (Z.to_nat i) = Some (b8 (bounces st i)).
-Proof.
-  intros st i H. unfold bouncess. rewrite nth_error_map_seq by lia. f_equal. f_equal. f_equal. lia.
-Qed.
-
 Lemma unmap_seqs_nth : forall st i, 0 <= i < 32 ->
   nth_error (unmap_seqs st) (Z.to_nat i) = Some (b8 (unmap_seq st i)).
 Proof.
@@ -112,11 +91,6 @@ Lemma bouncess_length st : length (bouncess st) = 32%nat.
 Proof. unfold bouncess; rewrite map_length, seq_length; reflexivity. Qed.
 Lemma unmap_seqs_length st : length (unmap_seqs st) = 32%nat.
 Proof. unfold unmap_seqs; rewrite map_length, seq_length; reflexivity. Qed.
-
-
-
-Lemma put_meta_put_meta_same : forall st g a b, put_meta g a (put_meta g b st) = put_meta g a st.
-Proof. intros. destruct st; unfold put_meta, set_metas; cbn. f_equal. apply insert_insert_eq. Qed.
 
 Lemma aptr_eqb_neq : forall a b : aptr, a <> b -> aptr_eqb a b = false.
 Proof.
@@ -137,7 +111,6 @@ Proof. intros. rewrite get_meta_rec_put, aptr_eqb_neq by assumption. reflexivity
 
 Lemma pw_put_meta : forall st g mr p, pw (put_meta g mr st) p = pw st p. Proof. reflexivity. Qed.
 Lemma conc_put_meta : forall st g mr p, conc (put_meta g mr st) p = conc st p. Proof. reflexivity. Qed.
-Lemma ctx_put_meta : forall st g mr, ctx (put_meta g mr st) = ctx st. Proof. reflexivity. Qed.
 Lemma meta_slot_put_meta : forall st g mr q, meta_slot st q -> meta_slot (put_meta g mr st) q.
 Proof. intros. eapply meta_slot_same_areas; [|eassumption]. reflexivity. Qed.
 Lemma meta_cells_put_meta : forall st g mr r, meta_cells (put_meta g mr st) r = meta_cells st r. Proof. reflexivity. Qed.
@@ -157,12 +130,6 @@ Fixpoint ivs_covered (C : Z -> Prop) (W : list (Z * Z)) : Prop :=
   | (lo, hi) :: W' => (forall x, lo <= x < hi -> C x) /\ ivs_covered C W'
   end.
 
-Lemma ivs_covered_In : forall C W, ivs_covered C W -> forall lo hi, In (lo, hi) W -> forall x, lo <= x < hi -> C x.
-Proof.
-  induction W as [|[lo hi] W IH]; cbn; intros H lo' hi' Hin x Hx; [destruct Hin|].
-  destruct H as [H1 H2]. destruct Hin as [E|Hin]; [inversion E; subst; auto| eapply IH; eauto].
-Qed.
-
 Lemma munch_grow2 : forall f iv W m m', munch (f :: W) m m' -> munch (f :: iv :: W) m m'.
 Proof.
   intros [flo fhi] [lo hi] W m m' MU. eapply munch_weaken; [|exact MU].
@@ -178,18 +145,6 @@ Ltac munch_grow MU iv :=
 
 
 Section CANSEC2. Context {rc : runConstT}.
-Section CTXFRAME.
-Variables (st st' : mstate) (m m' : word -> option byte) (W : list (Z * Z)).
-Hypothesis MU : munch W m m'.
-Hypothesis ER : s_regions st' = s_regions st.
-Hypothesis EM : s_metas st' = s_metas st.
-Hypothesis EA : s_areas st' = s_areas st.
-Hypothesis EG : s_groups st' = s_groups st.
-Hypothesis ES : s_shadow st' = s_shadow st.
-Hypothesis ERs : s_reserved st' = s_reserved st.
-Hypothesis WIN : forall lo hi, In (lo, hi) W -> CTX <= lo /\ hi <= CTX + 928.
-
-End CTXFRAME.
 
 Lemma amo_aligned_intro : forall a : Z, 0 <= a < 2^64 -> a mod 4 = 0 -> amo_aligned AW (Z_to_bv 64 a) = true.
 Proof. intros a Ha Hm. unfold amo_aligned, amo_bytes. rewrite unsigned_lit by lia. rewrite Hm. reflexivity. Qed.
@@ -237,42 +192,6 @@ Ltac showpc := match goal with |- evt _ _ (MS ?R _ ?pc _ ?rv _ _) => idtac "=== 
 Ltac ctx_same := intros lo' hi' [E|[]]; inversion E; subst; unfold CTX; lia.
 
 Section CANSEC3. Context {rc : runConstT}.
-Lemma usage_set_usage st sc v i : usage (set_usage sc v st) i = if Z.eqb i sc then v else usage st i.
-Proof.
-  unfold usage, set_usage, upd_ctx. cbn [ctx s_ctx c_usage set_usage_map].
-  destruct (Z.eqb_spec i sc); subst.
-  - rewrite lookup_insert_eq. reflexivity.
-  - rewrite lookup_insert_ne by congruence. reflexivity.
-Qed.
-
-Lemma usages_set_usage st sc v : 0 <= sc < 48 ->
-  usages (set_usage sc v st) = upd (usages st) (Z.to_nat sc) (wz v).
-Proof.
-  intros Hsc. unfold usages.
-  replace (Z.to_nat sc) with (Z.to_nat sc - 0)%nat by lia.
-  apply (map_seq_upd (fun i => wz (usage st (Z.of_nat i))) (fun i => wz (usage (set_usage sc v st) (Z.of_nat i)))); [|lia].
-  intros i Hi. rewrite usage_set_usage.
-  destruct (Z.eqb_spec (Z.of_nat i) sc); destruct (Nat.eqb_spec i (Z.to_nat sc)); try reflexivity; lia.
-Qed.
-
-Lemma unmap_seq_set st i v j :
-  unmap_seq (upd_ctx (fun c => set_unmap_seq_map (<[i := v]> (c_unmap_seq c)) c) st) j = if Z.eqb j i then v else unmap_seq st j.
-Proof.
-  unfold unmap_seq, upd_ctx. cbn [ctx s_ctx c_unmap_seq set_unmap_seq_map].
-  destruct (Z.eqb_spec j i); subst.
-  - rewrite lookup_insert_eq. reflexivity.
-  - rewrite lookup_insert_ne by congruence. reflexivity.
-Qed.
-
-Lemma unmap_seqs_set st i v : 0 <= i < 32 ->
-  unmap_seqs (upd_ctx (fun c => set_unmap_seq_map (<[i := v]> (c_unmap_seq c)) c) st) = upd (unmap_seqs st) (Z.to_nat i) (b8 v).
-Proof.
-  intros Hi. unfold unmap_seqs.
-  replace (Z.to_nat i) with (Z.to_nat i - 0)%nat by lia.
-  apply (map_seq_upd (fun j => b8 (unmap_seq st (Z.of_nat j)))); [|lia].
-  intros j Hj. rewrite unmap_seq_set.
-  destruct (Z.eqb_spec (Z.of_nat j) i); destruct (Nat.eqb_spec j (Z.to_nat i)); try reflexivity; lia.
-Qed.
 
 Lemma step_seq_eq st :
   step_seq st = if c_seq (ctx st) =? 255

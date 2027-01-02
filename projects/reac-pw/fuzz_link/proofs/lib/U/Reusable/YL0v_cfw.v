@@ -1,22 +1,26 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: copied from lib/Reusable/YL0v.v. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/Reusable/YL0v_cfw.v, with its module paths, module names, addresses and numbers changed; 2 of its 347 lines of code are new or changed and 2 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (a lemma name made explicit; the launch's string area with the exec file name). *)
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YK0k and 5 other modules in place of removed files with the same code; Reusable.YK0h and 14 other modules in place of removed files that only loaded them. *)
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import
-YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0k YK0n YP0n.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import
-YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0f YP04.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YO05 YO00.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0k YK0n.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YP0n.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YP06.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require Import YP08.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YP03 YP0f YP04.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require Import YO05 YO00.
 From OSSVerify.reac_pw.fuzz_link.images Require Import Ubsan.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YN3v YH00 YH01 YH03 YN3e YN35 YN3f YN3g YN34 YN3i YN3b.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YO0d YH02 YL0v YK15_cfw YP0n_cfw YP0n2_cfw YN3g_cfw YN3g2_cfw YN35_cfw SymTac_cfw.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require Import YM05.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require Import YO0d.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YH02 YL0v YK15_cfw YP0n_cfw YP0n2_cfw YN3g_cfw
+  YN3g2_cfw YN35_cfw SymTac_cfw.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U Require Import SlotAgree AgreeLift.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

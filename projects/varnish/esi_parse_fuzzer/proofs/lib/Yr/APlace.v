@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith List Bool Lia.
@@ -272,5 +274,5 @@ Proof.
   pose proof (alloc_top_lt h) as Htop. unfold two_pow_64 in Htop.
   (first [ pose proof ((grant_exists_TC h zs kHighMemBeg (alloc_top h) nZ HnZ HnAl ltac:(unfold kHighMemBeg; lia) ltac:(lia) Hd Hcov T C HT HC Hroom)) as dR_8; dex1 dR_8 as g; dand4 dR_8 as G1 G2 G3 G4 | pose proof ((grant_exists_TC h zs kHighMemBeg (alloc_top h) nZ HnZ HnAl ltac:(unfold kHighMemBeg; lia) ltac:(lia) Hd Hcov T C HT HC Hroom)) as dR_8; dand5 dR_8 as g G1 G2 G3 G4 | destruct (grant_exists_TC h zs kHighMemBeg (alloc_top h) nZ HnZ HnAl ltac:(unfold kHighMemBeg; lia) ltac:(lia) Hd Hcov T C HT HC Hroom)
     as (g & G1 & G2 & G3 & G4) ]).
-  exists g. unfold kHighMemBeg in *. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption; lia.
+  exists g. unfold kHighMemBeg in *. OSSVerify.Common.Lib.AndN.rsplit; try assumption; lia.
 Qed.

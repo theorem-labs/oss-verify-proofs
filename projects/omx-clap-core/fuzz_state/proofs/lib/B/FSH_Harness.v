@@ -22,7 +22,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A Require Import FSupoison FS
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B Require Import FSH_Base FSH_Rt FSPstat.
 Import ListNotations.
 Local Open Scope Z_scope.
-(* IMPLICIT-INSTANCE GUARD (a Theorem Labs lane 22:13Z): A/AE2k.v:45 `#[export] Instance tfib_sink_head` carries IMAGE A's musl
+(* IMPLICIT-INSTANCE GUARD (a Theorem Labs lane 22:13Z): A/AE2k.v's `#[export] Instance tfib_sink_head` carries IMAGE A's musl
    ofl_head (0x5fb628), and a site that leaves SK to inference would get that cell (wrong for build B) or the plain
    one (removed in FSH_Gen.v). This file's closure NO LONGER REACHES AE2k (2026-10-29: it takes the policy constants
    from lib/B's own YCfn), so there is no hint of A's instance here to remove and the `#[global] Remove Hints

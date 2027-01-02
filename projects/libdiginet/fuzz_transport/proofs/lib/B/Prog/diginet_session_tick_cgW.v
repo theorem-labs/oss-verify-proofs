@@ -16,7 +16,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import digine
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require TickCutB.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require
   TickBHead TickBWake TickBOnline TickBLost TickBStep TickBRetx TickBAckl TickBTail TickBKa TickBQueue TickBEpi.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink_laws : typeclass_instances.

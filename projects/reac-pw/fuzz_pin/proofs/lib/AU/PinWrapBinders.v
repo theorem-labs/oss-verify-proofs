@@ -20,6 +20,7 @@
    wrapper and runtime binders are image B's walks of the same entries (the wrappers and the runtime are at the same
    addresses in both images). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The binders of fuzz_pin's image-A program walks: each Section hypothesis of the walks about the image, the
    memory-checking runtime and its wrappers, proved at fuzz_pin.asan's own symbol record TfibB (lib/A/AD2l.v), so that
    lib/A/AD2o.v closes the program contract with none left. Rule 24: proves no function (kind: binding). *)
@@ -456,7 +457,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require YImgTop YG05 YG0q YG
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require AWalkFw0 YF0l YF0m YD2l YCeg YCeh YE2k YE2s YE2q YF0s.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A Require PPgWrap.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require PPgSat PPgLib PPgWrapNcmp.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt Require StrlenDef MemchrDef Strlen Memchr StackMalloc0 Strcspn.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require A.Rt.StrlenDef A.Rt.MemchrDef AU.Rt.Strlen AU.Rt.Memchr AU.Rt.StackMalloc0 AU.Rt.Strcspn.
 
 (* The sizes of the eleven token globals (image B's asan_globals, lib/AU/PPgSat.v PIN_GLOBS) and of the ':' set. *)
 Definition PIN_TSZ (i : nat) : Z := nth i [6; 6; 7; 12; 6; 6; 7; 7; 7; 7; 7] 0.
