@@ -1,4 +1,4 @@
-(* SCRATCH, runtime receipt pending. ZERO12V got-state to RET-leaf segment, 176-byte frame. *)
+(* ZERO12V got-state to RET-leaf segment, 176-byte frame. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.

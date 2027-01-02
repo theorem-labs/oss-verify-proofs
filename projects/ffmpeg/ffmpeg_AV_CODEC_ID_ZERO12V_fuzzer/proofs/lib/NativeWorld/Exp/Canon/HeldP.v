@@ -1,14 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the ANULL run dir's tmp/t) for VNULL's kit, in VNULL's namespace. *)
+(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the contributor's ANULL proof, not in this repository) for VNULL's kit, in VNULL's namespace. *)
 (* HeldP: PROVED: canon_heldP.
    Content: the E-held adapter: CANON_HELD D Sd from the same decoder facts as OkAdP.
-   Template of the canonical decode-rule set (ProofKit, FFmpeg/Composition/Canon), rendered into a decoder root by
-   stage_canon.py as theories/Harness/NativeExecution/Canon/HeldP.v (logical NativeWorld.Exp.Canon.HeldP); the only
+   Template of the contributor's canonical decode-rule set (not in this repository), rendered for this decoder by
+   stage_canon.py (logical name NativeWorld.Exp.Canon.HeldP); the only
    substitutions are ZERO12V_fuzzer (binary tag) and ZERO12V (codec library tag).  The decoder-local inputs it imports
    (NativeWorld.Exp.Canon.Params: FMT, CODEC, WAK, STEP, CS, VS, PIXDESC, AL_JT, pf) are written per decoder.
-   Generated from runs/canon-template3/src/gen/HeldP.v by runs/canon-template3/scripts/mk_templates.py
-   (history: runs/canon-adapters{,2,3}, runs/canon-template{,2,3}, runs/canon-widen).
+   Generated from the contributor's source HeldP.v by the script mk_templates.py
+   (neither is in this repository).
    Checked: Dune build at format 7 (CLJR) in a private root copy; scratch compiles at formats 75 and 0 against the
    R210 image with CLJR's get_buffer chain renamed onto it.  No Admitted / Axiom; assumptions of the end theorems:
    Rocq primitives, Classical_Prop.classic, FunctionalExtensionality.functional_extensionality_dep. *)
@@ -300,7 +300,7 @@ change (2 ^ 64) with 18446744073709551616 in Hr |- *. change (184467440737095516
 change (2 ^ 63) with 9223372036854775808 in Hz. Z.div_mod_to_equations. lia.
 Qed.
 (* ===================================================================================================================
-   THE GENERIC SECTION (runs/canon-template), as OkAdP's: decoder parameters, format X3.Params (FMT), n = 3, and the
+   THE GENERIC SECTION, as OkAdP's: decoder parameters, format X3.Params (FMT), n = 3, and the
    same four decoder facts HSTK / PREV / FPV / GEOV over OkAdP.cpre / OkAdP.geo_core.
    =================================================================================================================== *)
 Section genH. Context {rc : RunCeil}.
@@ -332,8 +332,8 @@ Lemma new_gsn_eqH : forall k, Canon.DecCanon.new_gsn pK k = new_gs k. Proof. ref
 Lemma new_atomsn_eqH : forall k, Canon.DecCanon.new_atomsn pK k = new_atoms k. Proof. reflexivity. Qed.
 Lemma buf_regionsn_eqH : forall k, Canon.DecCanon.buf_regionsn pK k = buf_regions k. Proof. reflexivity. Qed.
 Lemma FRAME_POSTn_eqH : forall k fr w h cp, Canon.DecCanon.FRAME_POSTn pK k fr w h cp = FRAME_POSTc k fr w h cp. Proof. reflexivity. Qed.
-(* ---- CDecHMemK.v body (CLJR installed text, substituted by scripts/lift.py) ---- *)
-(* CDecHMemK (runs/cljr-ck, 2026-11-24): CDecHMem for the K1 + K2 huge site CRulesCK.NC_hugeK: the pattern pre-cuts and omits the got cell (ok_cellsH); mem7hK keeps the call bytes outside CELLSH (no got case). *)
+(* ---- CDecHMemK.v body (text of the contributor's CLJR proof, substituted by the script lift.py) ---- *)
+(* CDecHMemK (2026-11-24): CDecHMem for the K1 + K2 huge site CRulesCK.NC_hugeK: the pattern pre-cuts and omits the got cell (ok_cellsH); mem7hK keeps the call bytes outside CELLSH (no got case). *)
 
 (* the memory clause of SiteAlloc.as_ok for NC_hugeK (its last conjunct), with as_ok's premises *)
 Definition OK_MEMHK : Prop :=
@@ -447,7 +447,7 @@ Definition MEM7HK : Prop :=
 
 (* as CDecMem.mem7c, except: no got store, so mem1 keeps the call bytes on the got cell (got_frame is untouched:
    its post bytes come from the frame preservation of ff_get_buffer's view, hframe_nl, at the frame clause) *)
-(* List.filter's cons equation, sealed: used by rewriting instead of cbn (kernel time, runs/canon-template step 1) *)
+(* List.filter's cons equation, sealed: used by rewriting instead of cbn (kernel time) *)
 Lemma filter_cons_l : forall {X : Type} (f : X -> bool) (x : X) (l : list X),
   List.filter f (x :: l) = if f x then x :: List.filter f l else List.filter f l.
 Proof. reflexivity. Qed.
@@ -688,9 +688,9 @@ destruct (mem7hK E0 mem0 md0 L0 A0 gb0 STK E ss ms md L A gs k sp a HIW Hpc Hsp2
 exists mem1. split; [exact H1|]. split; [exact H2|]. split; [exact H3|]. split; [exact H4|]. split; [exact H5|].
 exact (HX E0 mem0 md0 L0 A0 gb0 STK E ss ms md L A gs k sp a HIW Hpc Hsp2 Hsp Hck HG Hfpre h' r Hcase).
 Qed.
-(* ---- CDecHExtK.v body (CLJR installed text, substituted by scripts/lift.py) ---- *)
-(* CDecHExtK (runs/cljr-ck, 2026-11-24): CDecHExt.ext8h for NC_hugeK (kept pattern cok_P1K NC_huge0K: pre-cut, got cell kept) *)
-(* ---- from in-progress-proofs/ffmpeg-targa-main/theories/Codec/BigD/Dec6Ext.v lines 256-825 ---- *)
+(* ---- CDecHExtK.v body (text of the contributor's CLJR proof, substituted by the script lift.py) ---- *)
+(* CDecHExtK (2026-11-24): CDecHExt.ext8h for NC_hugeK (kept pattern cok_P1K NC_huge0K: pre-cut, got cell kept) *)
+(* ---- from Dec6Ext.v of the contributor's Targa proof (not in this repository), lines 256-825 ---- *)
 
 Local Ltac clia := repeat match goal with H : _ |- _ => clear H end; lia.
 Local Ltac inl := cbn [buf_cells ref_cells app]; repeat (first [apply in_eq | apply in_cons]).

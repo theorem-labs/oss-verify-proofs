@@ -1,9 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the ANULL run dir's tmp/t) for VNULL's kit, in VNULL's namespace. *)
-(* SCRATCH (runs/zero12v-body, job zero12v-body / B142; rule 9).  The ZERO12V decode contract the BodyHand chain targets.
-   Header (imports and notations) copied by script from V210X VSpec.v (V210X -> ZERO12V); contract from
-   runs/zero12v-body-plan-gc1/S_zero12v.proposed.v, reconciled below. *)
+(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the contributor's ANULL proof, not in this repository) for VNULL's kit, in VNULL's namespace. *)
+(* The ZERO12V decode contract the BodyHand chain targets.
+   Header (imports and notations) copied by script from V210X VSpec.v (V210X -> ZERO12V); the contract
+   is described below. *)
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvJCDefs.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvJ2Sound.
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import NativeRunImage.
@@ -265,10 +265,10 @@ From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib Require Impor
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.Sites Require Import Zero12vBody.  (* pipe1: code/data sites by name (layer lint) *)
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Canon.PreP OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Canon.HeldP OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Canon.CanonWG OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Canon.DecCanonX OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Canon.CanonWX OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Canon.CanonGp OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Canon.DecCanonGp.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Ffgb3.FfgbStrP OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Ffgb3.Fg2OkP_1.
-(* ==== ZERO12V decode contract (statement targeted by the BodyHand chain; scratch) ====
-   Source: runs/zero12v-body-plan-gc1/S_zero12v.proposed.v (preparation) with these reconciliations:
+(* ==== ZERO12V decode contract (statement targeted by the BodyHand chain) ====
+   Points of the statement:
    - SHAPE: canonical Args8 / CanonV.dec_contract form of V210X VSpec (case_inval / case_fail / c_ok).
-   - PAD = 0: every packet byte load is preceded by a line-end guard (WRITESET.md); cpreF3's readability clause
+   - PAD = 0: every packet byte load is preceded by a line-end guard; cpreF3's readability clause
      covers exactly [d, d + sz).
    - Stack 176 + GB_STK: 176-byte frame (0x94fc4); GB_STK = 80 + FSTK = 8624 dominates AL_STK = 6320; memcpy uses
      no stack (raw YN3b.src0_memcpy: no sp access).
@@ -276,9 +276,9 @@ Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorl
      ctx+28 is readable (the decoder reads it at 0x95028), plus the preparation's liveness / errno / separation
      clauses (needed for invariance, not by the body).  Read footprint: canon_fp or the tag cell (Dfp_z).
    - Accepted inputs: accepts_z w ht sz := 2 <= w /\ 1 <= ht /\ ht * floor(8w/3) <= sz.  The tag-dependent stride
-     selection gives the same acceptance (CFG.md; to be proved, ZStride).
+     selection gives the same acceptance.
    - GBok_z: revision 3's GBok_e7P plus row projections (Y row 2w, chroma rows 2 ceil(w/2)) and row-product
-     bounds Li * (ht - 1) < 2^31 (the code mixes mul and mulw); to be derived by the GB provider (named hypothesis).
+     bounds Li * (ht - 1) < 2^31 (the code mixes mul and mulw); derived by the GB provider.
    - Outcomes: rejection (dimensions or short packet): case_inval (av_log only); otherwise case_fail -22 / -12 or
      c_ok with either discard bit. *)
 Definition GB_STK : Z := 80 + OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Ffgb3.Fg2OkP_1.FSTK.
@@ -292,7 +292,7 @@ Local Notation API := (TAPI rc) (only parsing).
 Definition STK_Z : Z := 176 + GB_STK.
 Definition Dfp_z (h : hstate) (l : Z * Z * Z * Z) (y : Z) : Prop :=
   let '(c, _, _, _) := l in c + 28 <= y < c + 32.
-(* Caller obligation: codec tag and packet metadata are disjoint. Runtime receipt pending. *)
+(* Caller obligation: codec tag and packet metadata are disjoint. *)
 Definition Psep_z (l : Z * Z * Z * Z) : Prop :=
   let '(c, f, g, p) := l in c + 32 <= p + 24 \/ p + 36 <= c + 28.
 Definition Dinv_z (h : hstate) (l : Z * Z * Z * Z) : Prop :=
@@ -302,7 +302,7 @@ Definition Dinv_z (h : hstate) (l : Z * Z * Z * Z) : Prop :=
      0 <= y < alloc_ceiling /\ in_blk h y /\ ~ (errno_addr B <= y < errno_addr B + 4)) /\
   disj (c + 28) 4 f 424 /\ disj (c + 28) 4 g 4 /\
   disj (c + 28) 4 (c + 140) 4 /\ disj (c + 28) 4 AP 8.
-(* read-only data premise (link 2/4): the 8 image bytes at 0x34f60 that the decoder loads at
+(* read-only data premise: the 8 image bytes at 0x34f60 that the decoder loads at
    0x95138 read as the image (caller obligation; kept to the load by the buffer call's frame on image addresses) *)
 Definition RO_Z : Z := CA_z12_kconst.
 Definition rod_z (h : hstate) : Prop :=

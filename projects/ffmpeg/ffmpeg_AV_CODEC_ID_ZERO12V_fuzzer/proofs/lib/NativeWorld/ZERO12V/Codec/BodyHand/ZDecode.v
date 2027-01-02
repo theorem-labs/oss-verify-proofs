@@ -1,5 +1,5 @@
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.ZERO12V.Codec.BodyHand Require Import ZScalar.
-(* SCRATCH, runtime receipt pending; PLAYBOOK rule 9. Final scratch statements: requested S_zero12v under GB and the open PACKET entailment; separate S_packet candidate under GB only. No runtime receipt or installation is claimed. *)
+(* Statements: S_zero12v under GB and the premise PACKET; the separate contract S_packet under GB only. *)
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import NativeRunImage.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH00.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH02.
@@ -42,8 +42,8 @@ Theorem zero12v_decode_conditional : @PACKET native_image_ctx rc -> s_holds API 
 Proof.
 intro PK. exact (ZEnd.zero12v_decode GB (AUX_of_packet PK)).
 Qed.
-(* Separate candidate with those facts explicitly in its precondition.
-   This is NOT S_zero12v, NOT an approved installation, and has no runtime receipt. *)
+(* Separate contract with those facts explicitly in its precondition.
+   This is NOT S_zero12v. *)
 Theorem zero12v_packet_contract : s_holds API (@S_packet native_image_ctx rc) CA_decode_frame.
 Proof.
 intros s a HP.

@@ -1,4 +1,4 @@
-(* SCRATCH (runs/zero12v-body link 2, job zero12v-body / B142; rule 9).  Soundness of the preparation addQ (ZCov):
+(* Soundness of the preparation addQ (ZCov):
    the facts it adds to a leaf hold when the extra atom facts hold at the leaf and the target's seeded conditions and
    windows hold in the TARGET environment renv E r (r the cover's renaming, which addQ does not change).  With ZInv.Qgf /
    Qgt this discharges the in-row preparations once HG holds in the target environment. *)

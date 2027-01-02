@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the ANULL run dir's tmp/t) for VNULL's kit, in VNULL's namespace. *)
+(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the contributor's ANULL proof, not in this repository) for VNULL's kit, in VNULL's namespace. *)
 (* 2026-11-17: DrvJCSound.driveJC_sound restated over rule soundness WITH the declared growth of the call (mruleL_okG)
    and the live-count bound certBCG_live (DrvJCGDefs).  The checker driveJC_ok and the certificates are unchanged.
    The proof is driveJC_sound's text; the call case uses the growth bound. *)

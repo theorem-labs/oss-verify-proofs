@@ -1,21 +1,21 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the ANULL run dir's tmp/t) for VNULL's kit, in VNULL's namespace. *)
+(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the contributor's ANULL proof, not in this repository) for VNULL's kit, in VNULL's namespace. *)
 (* PreP: PROVED: canon_preP3, canon_preP (derived), cpreF3_cpreF.
    Content: the precondition adapter: CANON_PRE (pre_okR on DEC_CANON p) from the decoder facts HSTK, STKR, PADR,
    ARGS, FPR, PRER (cpreF3 -> sc_pre), NOEXIT, IMGV, DIMSV; defines cpreF3 (revision 3: heap endpoints below the run's
    allocator ceiling) and keeps the revision-1 cpreF; canon_preP (PRER over cpreF) is derived through cpreF3_cpreF.
-   Template of the canonical decode-rule set (ProofKit, FFmpeg/Composition/Canon), rendered into a decoder root by
-   stage_canon.py as theories/Harness/NativeExecution/Canon/PreP.v (logical NativeWorld.Exp.Canon.PreP); the only
+   Template of the contributor's canonical decode-rule set (not in this repository), rendered for this decoder by
+   stage_canon.py (logical name NativeWorld.Exp.Canon.PreP); the only
    substitutions are ZERO12V_fuzzer (binary tag) and ZERO12V (codec library tag).  The decoder-local inputs it imports
    (NativeWorld.Exp.Canon.Params: FMT, CODEC, WAK, STEP, CS, VS, PIXDESC, AL_JT, pf) are written per decoder.
-   Generated from runs/canon-template3/src/gen/PreP.v by runs/canon-template3/scripts/mk_templates.py
-   (history: runs/canon-adapters{,2,3}, runs/canon-template{,2,3}, runs/canon-widen).
+   Generated from the contributor's source PreP.v by the script mk_templates.py
+   (neither is in this repository).
    Checked: Dune build at format 7 (CLJR) in a private root copy; scratch compiles at formats 75 and 0 against the
    R210 image with CLJR's get_buffer chain renamed onto it.  No Admitted / Axiom; assumptions of the end theorems:
    Rocq primitives, Classical_Prop.classic, FunctionalExtensionality.functional_extensionality_dep.
-   Revision 3 (runs/sets-rev3, B068): this module changed; source runs/sets-rev3/canon/src/gen/PreP.v from the recorded
-   edits runs/sets-rev3/canon/scripts/edit_src.py over the revision-1 source.  Revision-1 statements kept, derived. *)
+   Revision 3: this module changed; its source is PreP.v with the recorded
+   edits of edit_src.py over the revision-1 source.  Revision-1 statements kept, derived. *)
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvJCDefs.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvJ2Sound.
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import NativeRunImage.
@@ -327,7 +327,7 @@ unfold bv_wrap, bv_modulus in Hb. change (2 ^ Z.of_N 64) with (2 ^ 64) in Hb. re
 rewrite Z.mod_small in Hb by lia. lia.
 Qed.
 (* ===================================================================================================================
-   THE GENERIC SECTION (runs/canon-template) of the precondition adapter.  Decoder parameters as OkAdP's, plus the
+   THE GENERIC SECTION of the precondition adapter.  Decoder parameters as OkAdP's, plus the
    stack bound GBS of ff_get_buffer's EINVAL class (a parameter of its contract only).  Format: X3.Params, n = 3.
    The canonical FULL precondition [cpreF] is CLJR's cljr_pre with: CLJR_PAD := PAD, the get_buffer footprint
    GBfp_e2 / GBX_e, av_log's precondition unconditional (CLJR: under cljr_bad), and ff_get_buffer's class
@@ -341,7 +341,7 @@ Qed.
      IMGV  the record's image ranges are the format's descriptor and align-switch entries (X3.Params);
      DIMSV its dims check is sound for dims_g (X1's default: ChkP.dimg_ok_sound).
    =================================================================================================================== *)
-(* the eleven disjointness conjuncts of cpreF from the four blocks' pairwise separation (runs/canon-template step 1:
+(* the eleven disjointness conjuncts of cpreF from the four blocks' pairwise separation (it
    replaces CDecPreK's final `repeat split; lia` over the whole context, 107-240 s, by this context-free lemma) *)
 Lemma disj_canon : forall CT FS c f g p d sz PAD uc Sc oc uF SF oF up SP op Sz K,
   120 <= CT -> 76 <= FS ->
@@ -443,8 +443,8 @@ Local Notation p4_img := (Canon.DecCanon.p4_img pK) (only parsing).
 Local Notation IMGC := (Canon.DecCanon.IMGC pK) (only parsing).
 Local Notation C_LITS := (Canon.DecCanon.C_LITS pK) (only parsing).
 Definition CANON_PREP : Prop := pre_okR API Args8 Sd PC Gc OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.ZERO12V.Codec.Link.Dec4Room.Q4 CANON_GROW DEC_CANON.
-(* ---- CDecPreK.v body (CLJR installed text, substituted by scripts/liftP.py) ---- *)
-(* CDecPreK (runs/cljr-ck, 2026-11-24): CDecPre over DEC_CANON (GBC_ADAPTER, CDEC_PRE_of with CDecWK.CDEC_PREK); text otherwise verbatim *)
+(* ---- CDecPreK.v body (text of the contributor's CLJR proof, substituted by the script liftP.py) ---- *)
+(* CDecPreK (2026-11-24): CDecPre over DEC_CANON (GBC_ADAPTER, CDEC_PRE_of with CDecWK.CDEC_PREK); text otherwise verbatim *)
 (* ================= CDecPre (Targa BigD/Dec6Pre at CLJR's decode contract) =================
    CDEC_PRE_of: every clause of cljr_pre at a0..a3 follows from CDEC's checks (av_log's precondition at
    AvLog.av_log_pre through CDecChk.cljr_log_adapter; the packet's +5 from p4_pkt), EXCEPT the class precondition
@@ -463,7 +463,7 @@ Definition GBC_ADAPTER : Prop :=
     (bv_unsigned (getr (ms_regs ms) 10%bv), bv_unsigned (getr (ms_regs ms) 11%bv)).
 
 
-(* ---- from in-progress-proofs/ffmpeg-targa-main/theories/Codec/BigD/Dec6Pre.v lines 266-500 ---- *)
+(* ---- from Dec6Pre.v of the contributor's Targa proof (not in this repository), lines 266-500 ---- *)
 Definition sepr (a1 e1 a2 e2 : Z) : Prop := e1 <= a2 \/ e2 <= a1.
 Lemma gs_size_in : forall gs b v, gs_size gs b = Some v -> In (b, v) gs.
 Proof.
@@ -700,11 +700,11 @@ unfold cstate. split; [split; [exact Hfrm | split; [|exact Hcpre]]|split].
     Dcf Dpc Dpf Dcd Dfd Dpd).
 Qed.
 End mPre.
-(* ---- CDecGbK.v body (CLJR installed text, substituted by scripts/liftP.py) ---- *)
-(* CDecGbK (runs/cljr-ck, 2026-11-24): CDecGb restated over the K table DEC_CANON (GB_CLASS, gbc_jg); text otherwise verbatim (only the head rule Canon.DecCanon.wchk2 cdec_chk CR_clean is used, which DEC_CANON shares) *)
+(* ---- CDecGbK.v body (text of the contributor's CLJR proof, substituted by the script liftP.py) ---- *)
+(* CDecGbK (2026-11-24): CDecGb restated over the K table DEC_CANON (GB_CLASS, gbc_jg); text otherwise verbatim (only the head rule Canon.DecCanon.wchk2 cdec_chk CR_clean is used, which DEC_CANON shares) *)
 (* ================= CDecGb (Targa BigD/Dec6Gb parts A and C at CLJR: C_LITS (codec id 36, pix_fmt 7), IMGC without AL_JT47, the pixel budget at pf) ================= *)
 
-(* ---- from in-progress-proofs/ffmpeg-targa-main/theories/Codec/BigD/Dec6Gb.v lines 256-571 ---- *)
+(* ---- from Dec6Gb.v of the contributor's Targa proof (not in this repository), lines 256-571 ---- *)
 (* FFALIGN(w, 8) as the compiled mask, on the int range (proof: the QOI root's GbArithN.land_pow2 / ffalign8_eq) *)
 Lemma land_pow2 : forall x k, 0 <= x -> 0 <= k -> Z.land x (- 2 ^ k) = x / 2 ^ k * 2 ^ k.
 Proof.
@@ -1032,7 +1032,7 @@ split; [exact F|]. split; [exact H1|]. tauto.
 Qed.
 
 
-(* ---- from in-progress-proofs/ffmpeg-targa-main/theories/Codec/BigD/Dec6Gb.v lines 587-696 ---- *)
+(* ---- from Dec6Gb.v of the contributor's Targa proof (not in this repository), lines 587-696 ---- *)
 (* a wrapper lia does not look into: the placement and disjointness disjunctions are kept out of the context of the
    many lia calls that do not need them (each disjunction in context multiplies lia's work) *)
 Definition hide (P : Prop) : Prop := P.
@@ -1143,14 +1143,14 @@ destruct (Z_lt_le_dec maxa ((alloc + GbFmt.pixelsf pf w ht) mod 2 ^ 64)) as [Hbu
     w ht maxp alloc maxa Fw Fh Fmx Hap Hmap ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) (conj Hsz Hbud)).
 Qed.
 End m.
-(* ---- CDecGbEK.v body (CLJR installed text, substituted by scripts/liftP.py) ---- *)
-(* CDecGbEK (runs/cljr-ck, 2026-11-24): CDecGbE over DEC_CANON (IMG7_ADAPTER, img7_adapter, gb_class_em411); text otherwise verbatim *)
+(* ---- CDecGbEK.v body (text of the contributor's CLJR proof, substituted by the script liftP.py) ---- *)
+(* CDecGbEK (2026-11-24): CDecGbE over DEC_CANON (IMG7_ADAPTER, img7_adapter, gb_class_em411); text otherwise verbatim *)
 (* ================= CDecGbE (Targa BigD/Dec6GbE at 411) ================= *)
 
 (* THE IMAGE-BYTE PREMISE: avcodec_align_dimensions2's YUV411P inputs (pixel descriptor 7, switch-table entry 7) still
    read as image bytes at the call.  CDEC's image list IMGC does not contain these two ranges (rule data, CDecRules), so
    this is not derivable from the checks; with IMGC extended by [(PIXDESC7, 112); (AL_JT7, 4)] it follows from
-   img_chk_sound as the other image facts do (notice in runs/handoffs/cljr-rules.md). *)
+   img_chk_sound as the other image facts do. *)
 Section i7.
 Definition IMG7_ADAPTER : Prop :=
   forall E0 mem0 md0 L0 A0 gb0 STK E ss ms md L A gs k ra hmax Lm sb Ub Mg N,
@@ -1188,7 +1188,7 @@ End i7.
 (* blk_atH: OkHelpP.blk_atH (identical) *)
 
 
-(* ---- from in-progress-proofs/ffmpeg-targa-main/theories/Codec/BigD/Dec6GbE.v lines 255-350 ---- *)
+(* ---- from Dec6GbE.v of the contributor's Targa proof (not in this repository), lines 255-350 ---- *)
 Section m.
 Variable EMs : Z.
 Theorem gb_class_em411 : IMG7_ADAPTER -> GB_CLASS em_cls (GBpre_em3P av_log_pre (AL_PREP PIXDESC AL_JT)).
@@ -1287,8 +1287,8 @@ destruct Hs as ((pF & nF & HinF & HF1 & HF2) & (pc & sc & Hpc & Hpc1 & Hpc2)).
 split; [exists pF, nF | exists pc, sc]; repeat split; (assumption || lia).
 Qed.
 End m.
-(* ---- CDecGbOK.v body (CLJR installed text, substituted by scripts/liftP.py) ---- *)
-(* CDecGbOK (runs/cljr-ck, 2026-11-24): CDecGbO over DEC_CANON (gb_class_ok411); text otherwise verbatim *)
+(* ---- CDecGbOK.v body (text of the contributor's CLJR proof, substituted by the script liftP.py) ---- *)
+(* CDecGbOK (2026-11-24): CDecGbO over DEC_CANON (gb_class_ok411); text otherwise verbatim *)
 (* ================= CDecGbO (Targa BigD/Dec6GbO at 411) ================= *)
 
 (* the 411 buffer sizes are below the room chain's NMAX in the success class (GbFmt.sz_bounds_g at pf411) *)
@@ -1310,7 +1310,7 @@ intros an Hin. unfold FFGB_ROP in Hin. cbn [In app] in Hin. destruct Hin as [<-|
 Qed.
 
 
-(* ---- from in-progress-proofs/ffmpeg-targa-main/theories/Codec/BigD/Dec6GbO.v lines 256-355 ---- *)
+(* ---- from Dec6GbO.v of the contributor's Targa proof (not in this repository), lines 256-355 ---- *)
 Section m.
 Theorem gb_class_ok411 : IMG7_ADAPTER -> GB_CLASS ok_cls GBpre_okP.
 Proof.
@@ -1410,8 +1410,8 @@ destruct Hs as ((pF & nF & HinF & HF1 & HF2) & (pc & sc & Hpc & Hpc1 & Hpc2)).
 split; [exists pF, nF | exists pc, sc]; repeat split; (assumption || lia).
 Qed.
 End m.
-(* ---- CDecPreCK.v body (CLJR installed text, substituted by scripts/liftP.py) ---- *)
-(* CDecPreCK (runs/cljr-ck, 2026-11-24): CDecPreC over DEC_CANON: cdec_pre_411K : IMG7_ADAPTER (K) -> CDEC_PREK at the 411 class *)
+(* ---- CDecPreCK.v body (text of the contributor's CLJR proof, substituted by the script liftP.py) ---- *)
+(* CDecPreCK (2026-11-24): CDecPreC over DEC_CANON: cdec_pre_411K : IMG7_ADAPTER (K) -> CDEC_PREK at the 411 class *)
 (* ================= CDecPreC: CDEC_PRE at ff_get_buffer's 411 class precondition =================
    GBpre_j411e at av_log_pre (both av_log parameter sets), check_size2's negative precondition csn_pre and
    frame_unref's fu_pre_n (Targa's instance, Dec6PartsG.GBpre_jg) is CDecGb.GBJC with the ENOMEM class GBpre_em3_411 and

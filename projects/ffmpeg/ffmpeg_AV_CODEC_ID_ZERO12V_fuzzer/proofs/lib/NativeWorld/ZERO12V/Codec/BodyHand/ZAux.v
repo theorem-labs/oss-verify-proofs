@@ -1,4 +1,4 @@
-(* SCRATCH, runtime receipt pending; PLAYBOOK rule 9. Local obligations for the entry/body join. AUX is an open entailment from the allocator invariant and the requested precondition, not a proved guarantee. *)
+(* Local obligations for the entry/body join. AUX is the entailment from the allocator invariant and the requested precondition, which the lemmas that need it take as a premise. *)
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import NativeRunImage.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH00.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH02.
@@ -46,7 +46,7 @@ Definition Paux_z (h : hstate) (a : Z*Z*Z*Z*Z*Z*Z*Z) : Prop :=
  (forall a, p+24 <= a < p+32 -> in_blk h a) /\
  disj f 24 (p+24) 12 /\ disj (f+64) 12 (p+24) 12 /\ disj d sz (p+24) 12 /\
  (forall i, 0 <= i < 8 -> ~ GBfp_e2 (c,f) (ZSpec.RO_Z+i)).
-(* This is an OPEN entailment, deliberately separate from S_zero12v and Dinv_z.
+(* This is a premise, deliberately separate from S_zero12v and Dinv_z.
    No theorem that S_zero12v supplies it is claimed. *)
 Definition AUX : Prop := forall h a,
  aa_MR (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Lib.ZAllocator.tgt_API native_image_ctx rc) (h_L h) (h_A h) (h_mem h) (h_md h) ->

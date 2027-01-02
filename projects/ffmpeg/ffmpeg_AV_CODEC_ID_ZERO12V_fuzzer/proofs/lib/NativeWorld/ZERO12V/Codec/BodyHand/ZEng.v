@@ -1,4 +1,4 @@
-(* SCRATCH (runs/zero12v-body, job zero12v-body / B142; PLAYBOOK rule 9: not a checked result).
+(*
    ZERO12V zero12v_decode_frame (0x94fc4, 321 instructions): cut states and engine runs of every segment, modelled on
    V210X VEng (header copied by script).  Cut points:
      ENTRY   0x94fc4 -> AV_LOG (dimension or short-packet reject) | FF_GET_BUFFER

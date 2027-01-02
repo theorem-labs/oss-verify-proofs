@@ -1,4 +1,4 @@
-(* SCRATCH (runs/zero12v-body, job zero12v-body link 4 / B142; rule 9).  ZERO12V: the tail group GT_k through the three
+(* ZERO12V: the tail group GT_k through the three
    memcpy calls (Y from sp+56, U from sp+48, V from sp+40) to the row latch, with the latch invariant HL and the frame
    frE (writes only in the planes, the got word and the stack temporaries). *)
 From Stdlib Require Import ZArith NArith List Lia Bool.

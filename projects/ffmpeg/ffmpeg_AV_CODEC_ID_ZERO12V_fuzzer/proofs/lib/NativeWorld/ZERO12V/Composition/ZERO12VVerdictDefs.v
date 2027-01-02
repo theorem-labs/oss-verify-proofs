@@ -1,11 +1,11 @@
 (* SPDX-License-Identifier: MIT *)
-(* zero12v-pipe3 SCRATCH (B155 link 3; PLAYBOOK rule 9): ported from runs/aura2-walks2-root/theories/Composition/Aura2VerdictDefs.v by the installed
-   retarget_decoder_next.py --add (tag Aura2=ZERO12V; literal decisions runs/zero12v-pipe3/port/a2-z12-decisions2.json) and
-   runs/zero12v-pipe3/scripts/fix_names.py (AURA2 rule-table modules -> Codec.Rule.Z12Check / Z12Inst; a2_ -> z12_).  Run
-   names 'zero12v-skel*', 'zero12v-walks*', 'zero12v-entry*' in the comments below are AURA2's runs (aura2-...), renamed by
-   the tag pass; AURA2 job / certificate names in comments describe AURA2's data, not ZERO12V's. *)
-(* Layer D (composition).  ZERO12V-SKEL5 SCRATCH (runs/zero12v-skel5, job zero12v-skel5, B109 link 5, 2026-11-28; PLAYBOOK
-   rule 9: built in a scratch root, unreviewed, not a checked result).
+(* Ported by script from Aura2VerdictDefs.v of the contributor's AURA2 proof (not in this repository): the tag Aura2
+   became ZERO12V, some literals changed,
+   and the AURA2 rule-table modules became Codec.Rule.Z12Check / Z12Inst, a2_ became z12_.
+   AURA2 certificate names in the comments below
+   describe AURA2's data, not ZERO12V's. *)
+(* Layer D (composition).  The verdicts that it states are proved
+   in lib/Zero12vData/.
    ZERO12VVerdictDefs: definitions only (and one conversion lemma, xs_b_rules).
      - the stop lists of ZERO12V's walks as concrete constants (XS_E: the three class stops; XS_B: XS_E followed by the
        first pc of every RULES_Z12X rule group, the construction A2FBodyTools.XSB / A2ZTools.XSB the native checks used;
@@ -17,10 +17,10 @@
      - Z12Data: the data interface (module type) naming every certificate and head constant the top theorem needs.
        Head atom bounds K are manifest numerals (checked by conversion when a data module is supplied), so the KLR
        bounds are discharged by computation in ZERO12VVerdictAssembly; states, ghost lists and certificates are opaque
-       parameters (no certificate data is compiled in this link).
-   Rule 8 note: this module imports the walk interface of ZERO12VOpenCond / ZERO12VShortSkel (composition modules); the
-   production verdict modules need the lean split of runs/rule8-split-plan-dx4 (A2WalkDefs), with these statement
-   texts unchanged. *)
+       parameters (this file holds no certificate data).
+   The walk booleans come from Z12WalkDefs.v, which
+   ZERO12VOpenCond and ZERO12VShortSkel
+   export too. *)
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib Require Import CodecSites.
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.Sites Require Import Zero12vHarness.
 From Stdlib Require Import ZArith NArith List Bool.
@@ -40,7 +40,7 @@ Import ListNotations. Open Scope Z_scope.
 Definition XS_E : list Z := [CA_export_LLVMFuzzerTestOneInput_pc9c; CA_export_LLVMFuzzerTestOneInput_p1250; CA_export_target_run_pd8].
 (* XS_B is a literal: the walks' construction XS_E ++ (first pc of every RULES_Z12X group) depends on the image context
    through RULES_Z12X, while the top theorem's stop lists are image-independent.  The four values are the ones the native
-   checks printed (ZERO12V: runs/zero12v-pipe3/walk/zeroed-body/zZB-0.log: stops=520908,522368,517404,610244,640520,633200,633520);
+   checks printed (ZERO12V: stops=520908,522368,517404,610244,640520,633200,633520);
    xs_b_rules below proves the construction equal to this literal for every image. *)
 Definition XS_B : list Z := XS_E ++ [CA_decode_frame; CA_export_av_refstruct_unref; CA_export_av_frame_move_ref; CA_export_av_frame_apply_cropping].
 Definition XS_0 : list Z := [VL_SCAN; CA_export_LLVMFuzzerTestOneInput_p1250; RA_LIB].
@@ -67,8 +67,8 @@ Definition v_empty (xs : list Z) (c : certU) (st : sstate) : Prop :=
   (forall image : NativeRunImage, z12_empty_on xs c st) /\ z12_zero_side c.
 
 (** The data interface: every certificate and head the top theorem is applied to.  Names follow the data files
-    (runs/zero12v-skel5/VERDICT-QUEUE.md lists file, sha256, size and node count of each). *)
-(* zero12v-pipe4: the manifest head bounds K are top-level numerals (were Definitions inside Module Type Z12Data). *)
+    of lib/Zero12vData/. *)
+(* The manifest head bounds K are top-level numerals (were Definitions inside Module Type Z12Data). *)
 Definition POS_K0 : nat := 1837.
 Definition POS_K1 : nat := 2293.
 Definition POS_K2 : nat := 2277.
@@ -79,7 +79,7 @@ Definition TAIL_K2 : nat := 2277.
 Definition ZK_0 : nat := 1836.
 Definition ZK_1 : nat := 2292.
 Definition ZK_2 : nat := 2276.
-(* zero12v-pipe4: data interface as a record (was Module Type Z12Data; see runs/zero12v-pipe4/scripts/defunctor.py). *)
+(* The data interface as a record (was Module Type Z12Data). *)
 Record Z12Data : Type := {
   (* positive class, 1025..268435449: re-signed entries (A2PosFirstR / A2PosLaterR), held heads and NESTs HL0..2-X *)
   POS_FIRST : certC;

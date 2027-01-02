@@ -1,5 +1,5 @@
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.ZERO12V.Codec.BodyHand Require Import ZScalar.
-(* SCRATCH (runs/v210x-body-hand link 3; rule 9).  The entry of ZERO12V decode_frame and the end theorem.
+(* The entry of ZERO12V decode_frame and the end theorem.
    The entry run VEng.entE has three leaves (VPk4):
      Lg  FF_GET_BUFFER   T >= sz and sz >= T (exact size)          -> VSite.gb_site with base memory m0 = mem
      Lq  RQ (avpriv_request_sample)   T < sz and sz >= T (padded)  -> hypothesis RQ, rs_lift7, rqE, VSite.gb_site

@@ -1,15 +1,15 @@
 (* SPDX-License-Identifier: MIT *)
-(* zero12v-pipe3 SCRATCH (B155 link 3; PLAYBOOK rule 9): ported from runs/aura2-walks2-root/theories/Composition/Aura2Coverage.v by the installed
-   retarget_decoder_next.py --add (tag Aura2=ZERO12V; literal decisions runs/zero12v-pipe3/port/a2-z12-decisions2.json) and
-   runs/zero12v-pipe3/scripts/fix_names.py (AURA2 rule-table modules -> Codec.Rule.Z12Check / Z12Inst; a2_ -> z12_).  Run
-   names 'zero12v-skel*', 'zero12v-walks*', 'zero12v-entry*' in the comments below are AURA2's runs (aura2-...), renamed by
-   the tag pass; AURA2 job / certificate names in comments describe AURA2's data, not ZERO12V's. *)
-(* Layer D (composition).  [Copied unchanged into runs/zero12v-walks2-root by job zero12v-skel3 (B109 link 3); in that world the
-   small class is composed as n = 0 (W-driver) | 1..1024 (short runner), see ZERO12VFullSkel.zero12v_cover_cells.]
-   ZERO12V-WALKS3 SCRATCH (runs/zero12v-walks3, job zero12v-walks3, B108, 2026-11-27; PLAYBOOK
-   rules 9 and 10: nothing here is a checked result until built under Dune in a maintained root).
-   ZERO12VCoverage: the coverage lemma (PLAYBOOK stage 11, native-first mode: a missing input class is invisible to the
-   checker and the kernel, so this lemma is a mandatory gate) over the class predicates of ZERO12VClasses (read, not
+(* Ported by script from Aura2Coverage.v of the contributor's AURA2 proof (not in this repository): the tag Aura2
+   became ZERO12V, some literals changed,
+   and the AURA2 rule-table modules became Codec.Rule.Z12Check / Z12Inst, a2_ became z12_.
+   AURA2 certificate names in the comments below
+   describe AURA2's data, not ZERO12V's. *)
+(* Layer D (composition).  In this library the
+   small class is composed as n = 0 (W-driver)
+   | 1..1024 (short runner), see
+   ZERO12VFullSkel.zero12v_cover_cells.
+   ZERO12VCoverage: the coverage lemma (a missing input class is invisible to the
+   checker and the kernel, so this lemma is needed) over the class predicates of ZERO12VClasses (read, not
    changed): every harness input (0 <= n < 2^28) belongs to EXACTLY ONE of the five run-level classes
      C_small (n <= 1024), C_zeroed, C_openfail_dims, C_openfail_bpcs, C_open,
    and, inside each class, to exactly one of the length ranges the walks were run on:
@@ -18,7 +18,7 @@
      C_openfail_dims, C_openfail_bpcs, C_open: 1025..268435449 (main walks) | 268435450..268435455 (tail walks).
    What ZERO12VClasses already had: large_cover is the COVER half for n > 1024 only (no disjointness, no small part, no
    length ranges); open_length_split is the range split of C_open only (cover half).  Proved here: the full statement.
-   Nothing here relates a predicate to a walk start state (that is the skeleton's class-equality job). *)
+   Nothing here relates a predicate to a walk start state (the skeleton's class-equality lemmas do that). *)
 From Stdlib Require Import ZArith Lia.
 (* the same import ZERO12VClasses uses, so that `byte` names the same type as in its predicates *)
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase.
@@ -62,7 +62,7 @@ Qed.
 Definition R_main (n : Z) : Prop := 1025 <= n <= 268435449.
 Definition R_tail (n : Z) : Prop := 268435450 <= n <= 268435455.
 
-(* the short class splits three ways (zero12v-skel finding, runs/zero12v-skel/PROGRESS.md): the runJ walks need cfg_ed,
+(* the short class splits three ways: the runJ walks need cfg_ed,
    false for n < 1024 (ZERO12VHarnessFacts.cfg_ed_small_impossible), so they cover n = 1024 only; 1..1023 needs CLJR's
    short runner (runS) walks and n = 0 the empty-payload contract *)
 Lemma zero12v_small_split : forall (n : Z) (pl : list byte),

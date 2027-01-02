@@ -1,5 +1,5 @@
 (* Decoder-neutral: ff_get_buffer with the frame clause hframe_nl.  Moved verbatim out of Y216SpecNl
-   (runs/split-neutral/split.py). *)
+   (by the script split.py). *)
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import NativeRunImage.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH00.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH02.

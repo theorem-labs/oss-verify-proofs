@@ -1,5 +1,5 @@
 (* Decoder-neutral: the bytes of get_frame_defaults (covers, lit_val, dflt_ok) and the frame_dflt lemmas
-   (lit_byte, dflt_same, dflt_fields, dflt_move).  Moved verbatim out of FgbEinv3 (runs/split-neutral/split.py). *)
+   (lit_byte, dflt_same, dflt_fields, dflt_move).  Moved verbatim out of FgbEinv3 (by the script split.py). *)
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import NativeRunImage.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH00.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH02.

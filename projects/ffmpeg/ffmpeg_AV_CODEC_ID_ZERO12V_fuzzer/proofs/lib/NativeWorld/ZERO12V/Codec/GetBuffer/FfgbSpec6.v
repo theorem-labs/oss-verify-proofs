@@ -1,6 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 (** FfgbSpec6: ff_get_buffer's success post [GBok_e6] = [FfgbSpec5.GBok_e5] plus "no plane byte lies in the loaded
-    image" and the allocation chain stated with in-range dimensions of at most 2^24 pixels (2026-11-19, agent adapter).
+    image" and the allocation chain stated with in-range dimensions of at most 2^24 pixels (2026-11-19).
 
     Why: the decode rule's success outcome (Link/Dec4, [SiteAlloc.as_ok] for [ZERO12VRules2.N_tok]) keeps every chunk of
     the call state's pattern outside the forgotten cells, image regions included, and its memory clause is

@@ -1,12 +1,12 @@
 (* FfgbP: DEFINITIONS (one lemma).
    Content: the ff_get_buffer-level vocabulary the adapters consume, at the record's format: success relation
    GBok_e6P, the success-class precondition, read-only image ranges, frame post state.
-   Template of the canonical decode-rule set (ProofKit, FFmpeg/Composition/Canon), rendered into a decoder root by
-   stage_canon.py as theories/Harness/NativeExecution/Canon/FfgbP.v (logical NativeWorld.Exp.Canon.FfgbP); the only
+   Template of the contributor's canonical decode-rule set (not in this repository), rendered for this decoder by
+   stage_canon.py (logical name NativeWorld.Exp.Canon.FfgbP); the only
    substitutions are ZERO12V_fuzzer (binary tag) and ZERO12V (codec library tag).  The decoder-local inputs it imports
    (NativeWorld.Exp.Canon.Params: FMT, CODEC, WAK, STEP, CS, VS, PIXDESC, AL_JT, pf) are written per decoder.
-   Generated from runs/canon-template3/src/gen/FfgbP.v by runs/canon-template3/scripts/mk_templates.py
-   (history: runs/canon-adapters{,2,3}, runs/canon-template{,2,3}, runs/canon-widen).
+   Generated from the contributor's source FfgbP.v by the script mk_templates.py
+   (neither is in this repository).
    Checked: Dune build at format 7 (CLJR) in a private root copy; scratch compiles at formats 75 and 0 against the
    R210 image with CLJR's get_buffer chain renamed onto it.  No Admitted / Axiom; assumptions of the end theorems:
    Rocq primitives, Classical_Prop.classic, FunctionalExtensionality.functional_extensionality_dep. *)

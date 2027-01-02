@@ -1,9 +1,9 @@
 (* SPDX-License-Identifier: MIT *)
 (* DrvU: the shared certificate driver, its interface and its soundness.
-   RENDERED for binary ZERO12V_DEC_fuzzer from proof-kit/theories/FFmpeg/Composition/CertDriver/DrvU.v.in by
-   tools/proof-kit/stage_driver.py.  Edit the template, not a rendered copy; the only substitution is the binary
+   RENDERED for binary ZERO12V_DEC_fuzzer from the contributor's template DrvU.v.in by
+   the script stage_driver.py (neither is in this repository); the only substitution is the binary
    library path (each root carries its own copy of that library, so the driver is one source, compiled per root).
-   Origin: the shared-driver experiment (reports/2026-11-20_shared_driver/EXPERIMENT.md), whose DrvU was the Targa
+   Origin: the shared-driver experiment of the contributor, whose DrvU was the Targa
    root's DrvJCP.v with the run wrapper made a parameter; here the call check is a parameter as well.
 
    The driver (section d) has three parameters:
@@ -15,7 +15,7 @@
          checked at a call (the only Nat.leb (length gs) Mg).
    Reserved, NOT implemented: what is tracked as owned.  Today a ghost block list gs : list (nat * sv), threaded as
    the last argument and stored in targets (targetU) and joins (CCJoin _ _ gsJ).  MJPEG's object list
-   (reports/2026-11-20_mjpeg_owned_objects/DESIGN.md sections 2-3) would be an extra argument os beside gs, taken by
+   would be an extra argument os beside gs, taken by
    cchk, the leaf check and gchk.  That changes the arity of driveU_ok and of targetU, so an instance at "no objects"
    relates to this driver by an induction (as DrvJCR.driveJCX_imp_P), not by conversion.
 

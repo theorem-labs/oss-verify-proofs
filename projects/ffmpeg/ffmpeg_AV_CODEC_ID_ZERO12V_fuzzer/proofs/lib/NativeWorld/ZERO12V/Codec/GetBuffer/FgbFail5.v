@@ -1,5 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
-(** The failure classes of the joined ff_get_buffer contract, restated so that they can hold (2026-11-19, agent adapter).
+(** The failure classes of the joined ff_get_buffer contract, restated so that they can hold (2026-11-19).
 
     FINDING. [FgbEinv4.GBpre_ev2] and [FgbEnomem4.GBpre_em2] say "for EVERY w, ht with h4 h (c + 112) w and
     h4 h (c + 116) ht, the exit's precondition holds at (c, f, w, ht)".  [h4] reads four bytes, so it holds of w and of

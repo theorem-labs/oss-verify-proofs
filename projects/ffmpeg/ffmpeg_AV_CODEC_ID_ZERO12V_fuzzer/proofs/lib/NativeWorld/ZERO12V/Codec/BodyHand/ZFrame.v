@@ -1,4 +1,4 @@
-(* SCRATCH (runs/v210x-body-hand link 2; rule 9).  Frame bound of the ZERO12V loop nest: ported by script from AURA2's A2Frame
+(* Frame bound of the ZERO12V loop nest: ported by script from AURA2's A2Frame
    (plane mids are the plane starts; the got word is at rA 18 = s2). *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.

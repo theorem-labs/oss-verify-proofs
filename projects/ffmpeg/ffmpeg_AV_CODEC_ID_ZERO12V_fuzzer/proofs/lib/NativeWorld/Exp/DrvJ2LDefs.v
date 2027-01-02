@@ -4,7 +4,7 @@ Section NativeWorldImage.
 Context `{native_image_ctx : NativeRunImage}.
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2LDefs.v (the ANULL run dir's tmp/t) for VNULL's kit, in VNULL's namespace. *)
+(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2LDefs.v (the contributor's ANULL proof, not in this repository) for VNULL's kit, in VNULL's namespace. *)
 (* DrvJ2LDefs: computation only (soundness in DrvJ2Leaf).  The leaf of the >1024 certificates: DrvPDefs.leafP, or the
    newest condition is x = y and an older one is x <> y (ne_refuted: a branch side refuted by a join's x <> c, e.g.
    avcodec_open2's return code, joined from 0 and AVERROR(EINVAL), against harness's av_assert0(res != AVERROR_BUG)).

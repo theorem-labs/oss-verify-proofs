@@ -1,5 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
-(** Fg2ArG (agent G, 2026-11-20): the values of fuzz_get_buffer2's computed terms and its branch facts for pix_fmt 47
+(** Fg2ArG (2026-11-20): the values of fuzz_get_buffer2's computed terms and its branch facts for pix_fmt 47
     (YUV422P16, three planes), for EVERY frame width w and height h in [1, 2^24].  Port of the QOI root's
     Qoi/QoiFg2Ar.v (one RGB24 / RGBA plane); changes: the terms are ZERO12V's ([Exp.Fg2EngG]: FFALIGN(w, 16),
     FFALIGN(h, 32), the chroma width AV_CEIL_RSHIFT(w', 1), linesizes 2 w' and w', three planes), 15 branch facts

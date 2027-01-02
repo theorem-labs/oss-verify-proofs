@@ -1,13 +1,13 @@
 (* SPDX-License-Identifier: MIT *)
 (* Fg2EngHP: PROVED (phased run lemmas).
    Content: the phased success run of fuzz_get_buffer2 over Fg2EngP.
-   Template of the three-plane buffer-path set ffgb3 (ProofKit, FFmpeg/Composition/Ffgb3), rendered into a decoder
-   root by stage_canon.py --set ffgb3 as theories/Harness/NativeExecution/Ffgb3/Fg2EngHP.v (logical
+   Template of the contributor's three-plane buffer-path set ffgb3 (not in this repository), rendered for this
+   decoder by stage_canon.py --set ffgb3 (logical name
    NativeWorld.Exp.Ffgb3.Fg2EngHP); substitutions ZERO12V_fuzzer / ZERO12V only.  Requires the decode-rule set canon rendered
-   in the same root (GbFmt, Fg2SpecP, FfgbP, FfgbEP) and the decoder-local NativeWorld.Exp.Canon.Params.
-   Descends from CLJR (in-progress-proofs/ffmpeg-cljr-main) theories/Harness/NativeExecution/Fg2EngH411.v;
-   generator chain: hand-generalised in runs/x3-generic-chain; byte-identical through runs/ffgb-generic2/scripts/gen_x3c.py (planes_differ01/02 widening).
-   Template made by runs/ffgb-template/scripts/mk_templates.py.  Comments below that name format 7 / codec 36 / 411
+   for the same decoder (GbFmt, Fg2SpecP, FfgbP, FfgbEP) and the decoder-local NativeWorld.Exp.Canon.Params.
+   Descends from the contributor's CLJR proof (not in this repository): Harness/NativeExecution/Fg2EngH411.v;
+   generator chain: hand-generalised; byte-identical through the script gen_x3c.py (planes_differ01/02 widening).
+   Template made by the script mk_templates.py.  Comments below that name format 7 / codec 36 / 411
    are inherited from the CLJR text and describe its format-7 instance.
    Checked: Dune build at format 7 (CLJR) in a private root copy; scratch compiles at formats 75 and 0 on the R210
    image.  No Admitted / Axiom; end theorems assume only the Rocq primitives and Classical_Prop.classic. *)

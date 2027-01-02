@@ -1,20 +1,26 @@
-(* SPDX-License-Identifier: MIT *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YL0s.v, with its module paths changed. *)
+(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0s.v for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and numbers named by Reusable/YAddr.v, which holds this fuzz target's plain binary's values. *)
+(* Modified by Trevor Hansen, 2026-11: copied from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0s.v for ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer, with its module paths changed, and a `Proof using` line added to its proofs (Rocq's own suggestions), so that .vos builds skip them. *)
+(* Modified by Trevor Hansen, 2026-11: made from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YL0s.v: its blocks_distinct_addr, renamed blk_ne; the rest is new. *)
 (* Fg2OkP_4: PROVED: fgb2_okd_P_holds.
    Content: THE CALLBACK: s_holds API (S_fgb2_okd_P (AL_PREP PIXDESC AL_JT) b0 CA_av_buffer_default_free FSTK) FGB2
    for every b0, from the allocator API / extra laws, errno and ALLOC_PIXELS facts and av_buffer_allocz's contract.
    (Renamed from fgb2_okd_411_holds.)
-   Template of the three-plane buffer-path set ffgb3 (ProofKit, FFmpeg/Composition/Ffgb3), rendered into a decoder
-   root by stage_canon.py --set ffgb3 as theories/Harness/NativeExecution/Ffgb3/Fg2OkP_4.v (logical
+   Template of the contributor's three-plane buffer-path set ffgb3 (not in this repository), rendered for this
+   decoder by stage_canon.py --set ffgb3 (logical name
    NativeWorld.Exp.Ffgb3.Fg2OkP_4); substitutions ZERO12V_fuzzer / ZERO12V only.  Requires the decode-rule set canon rendered
-   in the same root (GbFmt, Fg2SpecP, FfgbP, FfgbEP) and the decoder-local NativeWorld.Exp.Canon.Params.
-   Descends from CLJR (in-progress-proofs/ffmpeg-cljr-main) theories/Codec/Gb411/Fg2Ok411_4.v;
-   generator chain: runs/x3-generic-chain/togen.py (CLJR Gb411 text renamed onto the R210 image by runs/r210-getbuffer), runs/x3b-wider-record (vertical chroma shift, hand edits listed in its PROGRESS.md), runs/ffgb-generic2/scripts/gen_x3c.py (planes_differ01/02 widening) (proves planes_differ01/02).
-   Template made by runs/ffgb-template/scripts/mk_templates.py.  Comments below that name format 7 / codec 36 / 411
+   for the same decoder (GbFmt, Fg2SpecP, FfgbP, FfgbEP) and the decoder-local NativeWorld.Exp.Canon.Params.
+   Descends from the contributor's CLJR proof (not in this repository): Codec/Gb411/Fg2Ok411_4.v;
+   generator chain: the script togen.py (CLJR Gb411 text renamed onto the R210 image), hand edits (vertical chroma shift), gen_x3c.py (planes_differ01/02 widening) (proves planes_differ01/02).
+   Template made by the script mk_templates.py.  Comments below that name format 7 / codec 36 / 411
    are inherited from the CLJR text and describe its format-7 instance.
    Checked: Dune build at format 7 (CLJR) in a private root copy; scratch compiles at formats 75 and 0 on the R210
    image.  No Admitted / Axiom; end theorems assume only the Rocq primitives and Classical_Prop.classic. *)
-(* Revision 3 (runs/sets-rev3, B068): fgb2_okd3_holds (S_fgb2_okd_P3); fgb2_okd_P_holds derived (s_holds_pre_weak3).  Source runs/sets-rev3/ffgb3/src/ from the recorded edits
-   runs/sets-rev3/ffgb3/scripts/edit_src.py over revision 2's source. *)
+(* Revision 3: fgb2_okd3_holds (S_fgb2_okd_P3); fgb2_okd_P_holds derived (s_holds_pre_weak3).  Its source is made by the recorded edits
+   of edit_src.py over revision 2's source. *)
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import NativeRunImage.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH00.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH02.

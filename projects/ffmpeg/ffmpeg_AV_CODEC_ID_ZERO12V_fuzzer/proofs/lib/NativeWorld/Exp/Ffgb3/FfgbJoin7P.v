@@ -1,13 +1,13 @@
 (* SPDX-License-Identifier: MIT *)
 (* FfgbJoin7P: PROVED: ffgbP_ok7, ffgbPe_joined7, ffgbPe_joined_of7, GBok_e7P_local.
    Content: the three-way joined contract with the strengthened post GBok_e7P; the installed GBok_e6P statement recovered from it.
-   Template of the three-plane buffer-path set ffgb3 (ProofKit, FFmpeg/Composition/Ffgb3), rendered into a decoder
-   root by stage_canon.py --set ffgb3 as theories/Harness/NativeExecution/Ffgb3/FfgbJoin7P.v (logical
+   Template of the contributor's three-plane buffer-path set ffgb3 (not in this repository), rendered for this
+   decoder by stage_canon.py --set ffgb3 (logical name
    NativeWorld.Exp.Ffgb3.FfgbJoin7P); substitutions ZERO12V_fuzzer / ZERO12V only.  Requires the decode-rule set canon rendered
-   in the same root (GbFmt, Fg2SpecP, FfgbP, FfgbEP) and the decoder-local NativeWorld.Exp.Canon.Params.
-   Descends from CLJR (in-progress-proofs/ffmpeg-cljr-main) theories/new (revision 2);
-   generator chain: runs/ffgb-post-strength/scripts/mk_join7.py: FfgbJoinPe's imports and section copied, new theorems.
-   Template made by runs/ffgb-template/scripts/mk_templates.py.  Comments below that name format 7 / codec 36 / 411
+   for the same decoder (GbFmt, Fg2SpecP, FfgbP, FfgbEP) and the decoder-local NativeWorld.Exp.Canon.Params.
+   Descends from the contributor's CLJR proof (not in this repository): new (revision 2);
+   generator chain: mk_join7.py: FfgbJoinPe's imports and section copied, new theorems.
+   Template made by the script mk_templates.py.  Comments below that name format 7 / codec 36 / 411
    are inherited from the CLJR text and describe its format-7 instance.
    Checked: Dune build at format 7 (CLJR) in a private root copy; scratch compiles at formats 75 and 0 on the R210
    image.  No Admitted / Axiom; end theorems assume only the Rocq primitives and Classical_Prop.classic. *)

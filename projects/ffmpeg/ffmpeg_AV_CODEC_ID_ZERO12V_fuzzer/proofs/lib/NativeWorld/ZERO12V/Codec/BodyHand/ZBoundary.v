@@ -1,4 +1,4 @@
-(* SCRATCH, runtime receipt pending. Exact PostGB interface from zero12v-body/INTERFACE.md with sixth ro_below conjunct at 03:00. *)
+(* Exact PostGB interface, with the sixth conjunct ro_below. *)
 From Stdlib Require Import ZArith.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Fpu.

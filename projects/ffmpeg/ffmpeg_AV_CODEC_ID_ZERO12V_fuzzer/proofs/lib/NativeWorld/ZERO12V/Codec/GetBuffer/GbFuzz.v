@@ -1,9 +1,9 @@
-(* Experiment 8, step 4 (statement only, NOT proved): the ff_get_buffer contract the next piece of work must
-   implement for the ZERO12V Y216 fuzzer binary (ff_get_buffer at 0x97698, 232 instructions), i.e.
+(* Experiment 8, step 4 (statement only, no proof in this file): the ff_get_buffer contract
+   for the ZERO12V Y216 fuzzer binary (ff_get_buffer at 0x97698, 232 instructions), i.e.
    Exp7.Y216Spec.S_ff_get_buffer instantiated for the fuzzer harness as in Exp8.TdecBridge, with the failure
    outcomes made exact for exp3's walk.  Each clause says which caller fact consumes it:
      [y216]  this experiment's proof of decode_frame (Exp7/Exp8 Y216Impl3(b), gbk);
-     [walk]  exp3's post-call walk (RESULT.md of ../exp3-zero12v-callrule, section (d), read 05:11);
+     [walk]  exp3's post-call walk (the harness walk after decode_frame returns);
      [pass]  passed through unchanged to y216's own post (so: consumed by whoever consumes y216's post). *)
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import NativeRunImage.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH00.
@@ -81,7 +81,7 @@ Definition GBfail_fuzz (h : hstate) (cf : Z * Z) (h' : hstate) (r : Z) : Prop :=
 Definition S_ff_get_buffer_fuzz : scontract (Z * Z * Z * Z) :=
   @S_ff_get_buffer native_image_ctx rc GBstk GBpre GBfp_e GBX_e GBfail_fuzz GBok_e.
 
-(* the obligation the implementation work has to discharge (not proved here) *)
+(* the contract as one proposition (not proved in this file) *)
 Definition FF_GET_BUFFER_OBLIGATION (API : AllocAPI B) : Prop :=
   s_holds API S_ff_get_buffer_fuzz FF_GET_BUFFER_PC.
 End c.

@@ -6,13 +6,13 @@
      - exact per-call preservation of the multiset of live (address, size) blocks, in the harness contract form
        (zero12v_contract_exact_on, VNULL's vnull_contract_exact_on with ZERO12V's harness invariant).
 
-   Everything not yet proved is a field of the record ZERO12VOpen; zero12v_final_of_open derives both results from it.
-   No field is assumed anywhere else.  As pieces close, fields are removed and the README's Open list (copied from this
-   record by tools/ffmpeg-main/zero12v_index.py) shrinks with them.
+   The record ZERO12VOpen holds the two halves of the harness contract; zero12v_final_of_open derives both results from it.
+   Both halves are proved: lib/Zero12vData/CatalogueTop.v states both results
+   without a premise (zero12v_top).
 
    The allocator invariant IP and bound Bd of the harness contract are parameters: VNULL's driver proof establishes
-   one admissible pair (ZERO12VNetStart.RIa / BdA, at most 2 large live mappings); ZERO12V's frame planes may need a wider
-   bound, which then needs its own driver_RI proof (the premise of zero12v_final_of_open). *)
+   one admissible pair (ZERO12VNetStart.RIa / BdA, at most 2 large live mappings); the ZERO12V proof uses
+   the same pair (zero12v_final_netbound). *)
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import NativeRunImage.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.ZERO12VHI.
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp Require Import ZERO12VHI.
@@ -133,20 +133,20 @@ From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.E
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import NativeRunImage OfficialEntryFacts.
 Open Scope Z_scope.
 
-(** The open obligations of the whole ZERO12V proof.  This record is the complete list: the README's Open section is
-    generated from it.  Each field is a statement about the binary that is not yet proved. *)
+(** What zero12v_final_of_open needs about the binary: the harness contract, split at 1024 bytes of payload.
+    ZERO12VClasses.zero12v_top_of_classes supplies both fields from its five classes. *)
 Record ZERO12VOpen (IP : RunCeil -> astate -> Prop) (Bd : rbound) : Prop := {
   (* Harness contract for CLI payloads of at most 1024 bytes (no option trailer: width = height = 0; the codec is
      still opened and every non-empty packet reaches decode_frame, whose ff_get_buffer call is expected to
-     fail on the zero dimensions; that is to be proved, not assumed). *)
+     fail on the zero dimensions; nothing here assumes it). *)
   open_small_half : forall image : NativeRunImage, @zero12v_contract_nl_on image IP Bd (fun n => n <= 1024);
   (* Harness contract for payloads above 1024 bytes (option trailer, real frames, ff_get_buffer/fuzz_get_buffer2,
-     decode_frame's loops, frame cleanup).  Route under comparison: VNULL's cut graph with the decoder inlined,
-     or a generic harness theorem over Specs/CodecInterface.codec_interface (README, Open, item 3). *)
+     decode_frame's loops, frame cleanup).
+     ZERO12VClasses.zero12v_large_of_classes proves it from the four classes of such payloads. *)
   open_large_half : forall image : NativeRunImage, @zero12v_contract_nl_on image IP Bd (fun n => 1024 < n)
 }.
 
-(** The top theorem: halting and exact per-call no-leak from the open obligations, for any allocator invariant whose
+(** The top theorem: halting and exact per-call no-leak from the record's two fields, for any allocator invariant whose
     driver-side establishment is proved. *)
 Theorem zero12v_final_of_open : forall (IP : RunCeil -> astate -> Prop) (Bd : rbound),
   driver_RI IP ->

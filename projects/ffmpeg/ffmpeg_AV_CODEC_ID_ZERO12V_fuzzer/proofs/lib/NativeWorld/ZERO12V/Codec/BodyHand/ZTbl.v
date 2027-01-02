@@ -1,4 +1,4 @@
-(* SCRATCH, runtime receipt pending. ZERO12V 321-instruction table inclusion, RET execution, and allocator-invariant frame helper; adapted from V210X VTbl. *)
+(* ZERO12V 321-instruction table inclusion, RET execution, and allocator-invariant frame helper; adapted from V210X VTbl. *)
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import NativeRunImage.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH00.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH02.

@@ -1,14 +1,16 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the ANULL run dir's tmp/t) for VNULL's kit, in VNULL's namespace. *)
+(* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Trevor Hansen, 2026-11: made from projects/omx-clap-core/fuzz_state/proofs/lib/Reusable/YCbn.v: its in_wrange_agree, and all_disjoint_app of projects/omx-clap-core/fuzz_state/proofs/lib/A/AFhm.v. *)
+(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the contributor's ANULL proof, not in this repository) for VNULL's kit, in VNULL's namespace. *)
 (* OkHelpP: PROVED (helper lemmas).
    Content: memory / pattern / chunk lemmas used by the OK-frame and E-held adapters (patsK_ok, dims_g, ...).
-   Template of the canonical decode-rule set (ProofKit, FFmpeg/Composition/Canon), rendered into a decoder root by
-   stage_canon.py as theories/Harness/NativeExecution/Canon/OkHelpP.v (logical NativeWorld.Exp.Canon.OkHelpP); the only
+   Template of the contributor's canonical decode-rule set (not in this repository), rendered for this decoder by
+   stage_canon.py (logical name NativeWorld.Exp.Canon.OkHelpP); the only
    substitutions are ZERO12V_fuzzer (binary tag) and ZERO12V (codec library tag).  The decoder-local inputs it imports
    (NativeWorld.Exp.Canon.Params: FMT, CODEC, WAK, STEP, CS, VS, PIXDESC, AL_JT, pf) are written per decoder.
-   Generated from runs/canon-template3/src/gen/OkHelpP.v by runs/canon-template3/scripts/mk_templates.py
-   (history: runs/canon-adapters{,2,3}, runs/canon-template{,2,3}, runs/canon-widen).
+   Generated from the contributor's source OkHelpP.v by the script mk_templates.py
+   (neither is in this repository).
    Checked: Dune build at format 7 (CLJR) in a private root copy; scratch compiles at formats 75 and 0 against the
    R210 image with CLJR's get_buffer chain renamed onto it.  No Admitted / Axiom; assumptions of the end theorems:
    Rocq primitives, Classical_Prop.classic, FunctionalExtensionality.functional_extensionality_dep. *)
@@ -260,10 +262,10 @@ From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.E
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Canon Require Import FfgbP.
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Canon Require Import DecCanon.
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Canon Require Import CanonV.
-(* OkHelpP: the helper lemmas of the success adapter, generic (CLJR text, scripts/lift.py) *)
-(* ---- CDecOkH.v body (CLJR installed text, substituted by scripts/lift.py) ---- *)
+(* OkHelpP: the helper lemmas of the success adapter, generic (text of the contributor's CLJR proof, substituted by the script lift.py) *)
+(* ---- CDecOkH.v body (text of the contributor's CLJR proof, substituted by the script lift.py) ---- *)
 
-(* ---- from in-progress-proofs/ffmpeg-targa-main/theories/Codec/Link/Dec4Ok.v lines 248-269 ---- *)
+(* ---- from Dec4Ok.v of the contributor's Targa proof (not in this repository), lines 248-269 ---- *)
 Lemma le_byte_48 : forall x (k : nat), (k < 4)%nat -> le_byte x 4 k = le_byte x 8 k.
 Proof.
 intros x k Hk. unfold le_byte. change (8 * Z.of_nat 4) with 32. change (8 * Z.of_nat 8) with 64.
@@ -289,7 +291,7 @@ Qed.
 
 (* sizes_req_411: replaced by FfgbP.sizes_reqP (generic; LIFT-EDIT) *)
 
-(* ---- from in-progress-proofs/ffmpeg-targa-main/theories/Codec/Link/Dec4Ok.v lines 284-342 ---- *)
+(* ---- from Dec4Ok.v of the contributor's Targa proof (not in this repository), lines 284-342 ---- *)
 Lemma le4_recon' : forall v, v mod 2 ^ 32 =
   le_byte v 4 0 + 2 ^ 8 * le_byte v 4 1 + 2 ^ 16 * le_byte v 4 2 + 2 ^ 24 * le_byte v 4 3.
 Proof.
@@ -350,7 +352,7 @@ unfold is_val in Hc. apply orb_prop in Hc as [Hc|Hc].
 Qed.
 
 
-(* ---- from in-progress-proofs/ffmpeg-targa-main/theories/Codec/Link/Dec4Mem.v lines 249-440 ---- *)
+(* ---- from Dec4Mem.v of the contributor's Targa proof (not in this repository), lines 249-440 ---- *)
 Lemma addr_eq : forall a b, 0 <= a < 2 ^ 64 -> 0 <= b < 2 ^ 64 -> a mod 2 ^ 64 = b mod 2 ^ 64 -> a = b.
 Proof. intros a b Ha Hb H. rewrite !Z.mod_small in H by lia. exact H. Qed.
 Lemma in_wrange_rng : forall E m rs x, mem_ok zsegs E m rs -> in_wrange E rs x -> 0 <= x < 2 ^ 64.
@@ -545,7 +547,7 @@ Qed.
 
 
 Section hs. Context {rc : RunCeil}.
-(* ---- from in-progress-proofs/ffmpeg-targa-main/theories/Codec/Y216/TdecBridge.v lines 123-133 ---- *)
+(* ---- from TdecBridge.v of the contributor's Targa proof (not in this repository), lines 123-133 ---- *)
 Lemma GBok_eP_hsame : forall h cf hg h' x g, alloc_ceiling <= g ->
   hsame (fun y => g <= y < g + 4 \/ planes x y) hg h' -> GBok_eP h cf hg x -> GBok_eP h cf h' x.
 Proof.
@@ -574,9 +576,9 @@ intros E m b l. induction l as [|[[o sz] v] t IH]; intros H rs rs' HM Hs Hc; cbn
   + eapply mem_okh_mono; [|exact HM']. intros x ((Hx & Hw) & Hf). split; [exact Hx|]. constructor; [exact Hw | exact Hf].
   + rewrite Sk. unfold sstore in Hs1. exact (store_region_skeleton _ _ _ _ _ _ Hs1).
 Qed.
-(* ---- CDecExtH.v body (CLJR installed text, substituted by scripts/lift.py) ---- *)
+(* ---- CDecExtH.v body (text of the contributor's CLJR proof, substituted by the script lift.py) ---- *)
 
-(* ---- from in-progress-proofs/ffmpeg-targa-main/theories/Codec/Link/Dec4Ext.v lines 258-535 ---- *)
+(* ---- from Dec4Ext.v of the contributor's Targa proof (not in this repository), lines 258-535 ---- *)
 Definition ext_env (E1 : env) (K : nat) (vals : nat -> Z) : env :=
   mkEnv (fun n => if Nat.ltb n K then ew E1 n else Z_to_bv 64 (vals (n - K)%nat)) (ed E1).
 Lemma ext_agree : forall E1 K vals, env_agree K E1 (ext_env E1 K vals).
@@ -855,8 +857,8 @@ intros o Ho. destruct (mr_blocks B MR LAWS L A m md p s' o HMR Hin ltac:(lia)) a
 exact (wr_some _ _ _ Hb).
 Qed.
 End m.
-(* ---- PrecutFacts.v body (CLJR installed text, substituted by scripts/lift.py) ---- *)
-(* ================= PrecutFacts (runs/cljr-ck, 2026-11-24): the K1 pre-cut keeps the pattern theorem =================
+(* ---- PrecutFacts.v body (text of the contributor's CLJR proof, substituted by the script lift.py) ---- *)
+(* ================= PrecutFacts (2026-11-24): the K1 pre-cut keeps the pattern theorem =================
    precut_ok / precut_skel: cutting the call memory's chunks at cell bounds (CRulesCK.precut, i.e. YP09.cut_chunks on
    the regions of each cell's base) keeps mem_ok and the regions' skeleton (every piece is a sub-chunk of an original
    chunk: WinPat.cut_sub / sub_okh).  patsK_ok: PatFacts.pats_ok for CRulesCK.patsK, with the conclusions stated

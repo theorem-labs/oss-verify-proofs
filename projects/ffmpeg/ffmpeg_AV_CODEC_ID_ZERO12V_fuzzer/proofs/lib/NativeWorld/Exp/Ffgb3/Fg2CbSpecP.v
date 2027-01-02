@@ -5,18 +5,18 @@
    frame_okP, planes_differ01 / planes_differ02).  STRENGTHENED against CLJR's S_fgb2_okd_411: fgb2_post_dP also states
    data[0] <> data[1] and data[0] <> data[2] (true for every format; CLJR derived them from sz0 = 4 sz12, which fails at
    equal plane sizes, e.g. format 75).  The lean part (sz0_P, sz12_P, AL_PREP, rb_fgb2_P) is canon's Fg2SpecP.
-   Template of the three-plane buffer-path set ffgb3 (ProofKit, FFmpeg/Composition/Ffgb3), rendered into a decoder
-   root by stage_canon.py --set ffgb3 as theories/Harness/NativeExecution/Ffgb3/Fg2CbSpecP.v (logical
+   Template of the contributor's three-plane buffer-path set ffgb3 (not in this repository), rendered for this
+   decoder by stage_canon.py --set ffgb3 (logical name
    NativeWorld.Exp.Ffgb3.Fg2CbSpecP); substitutions ZERO12V_fuzzer / ZERO12V only.  Requires the decode-rule set canon rendered
-   in the same root (GbFmt, Fg2SpecP, FfgbP, FfgbEP) and the decoder-local NativeWorld.Exp.Canon.Params.
-   Descends from CLJR (in-progress-proofs/ffmpeg-cljr-main) theories/Codec/Gb411/Fg2Spec411.v;
-   generator chain: runs/x3-generic-chain/togen.py (CLJR Gb411 text renamed onto the R210 image by runs/r210-getbuffer), runs/x3b-wider-record (vertical chroma shift, hand edits listed in its PROGRESS.md), runs/ffgb-generic2/scripts/gen_x3c.py (planes_differ01/02 widening) (adds planes_differ01/02 to fgb2_post_dP); split off canon's Fg2SpecP by this script.
-   Template made by runs/ffgb-template/scripts/mk_templates.py.  Comments below that name format 7 / codec 36 / 411
+   for the same decoder (GbFmt, Fg2SpecP, FfgbP, FfgbEP) and the decoder-local NativeWorld.Exp.Canon.Params.
+   Descends from the contributor's CLJR proof (not in this repository): Codec/Gb411/Fg2Spec411.v;
+   generator chain: the script togen.py (CLJR Gb411 text renamed onto the R210 image), hand edits (vertical chroma shift), gen_x3c.py (planes_differ01/02 widening) (adds planes_differ01/02 to fgb2_post_dP); split off canon's Fg2SpecP by this script.
+   Template made by the script mk_templates.py.  Comments below that name format 7 / codec 36 / 411
    are inherited from the CLJR text and describe its format-7 instance.
    Checked: Dune build at format 7 (CLJR) in a private root copy; scratch compiles at formats 75 and 0 on the R210
    image.  No Admitted / Axiom; end theorems assume only the Rocq primitives and Classical_Prop.classic. *)
-(* Revision 3 (runs/sets-rev3, B068): adds fgb2_pre_okP3 / fgb2_pre_fullP3 / S_fgb2_okd_P3 (no fixed 2^47 frame / context endpoints) and conversions.  Source runs/sets-rev3/ffgb3/src/ from the recorded edits
-   runs/sets-rev3/ffgb3/scripts/edit_src.py over revision 2's source. *)
+(* Revision 3: adds fgb2_pre_okP3 / fgb2_pre_fullP3 / S_fgb2_okd_P3 (no fixed 2^47 frame / context endpoints) and conversions.  Its source is made by the recorded edits
+   of edit_src.py over revision 2's source. *)
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import NativeRunImage.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH00.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH02.

@@ -1,5 +1,5 @@
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.ZERO12V.Codec.BodyHand Require Import ZScalar.
-(* SCRATCH, runtime receipt pending; PLAYBOOK rule 9. Concrete image/allocator separation of the eight bytes at RO_Z; disjointness of plane intervals and those bytes. *)
+(* Concrete image/allocator separation of the eight bytes at RO_Z; disjointness of plane intervals and those bytes. *)
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import NativeRunImage.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH00.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH02.

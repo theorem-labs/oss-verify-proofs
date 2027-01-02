@@ -3,13 +3,13 @@
    Content: THE END THEOREM ffgbPe_joined: s_holds API (S_ff_get_bufferP rowY rowC GBstk
    (GBpre_jP CSpre LOGpre FUpre GBstk) GBfp_e2 GBX_e GBfail_fuzz3 (GBok_e6P sar_ok mchain)) FF_GET_BUFFER: EINVAL \/ ENOMEM \/ success,
    exactly the shape the decode-rule adapters (canon PreP / OkAdP / HeldP) take as ff_get_buffer's contract.
-   Template of the three-plane buffer-path set ffgb3 (ProofKit, FFmpeg/Composition/Ffgb3), rendered into a decoder
-   root by stage_canon.py --set ffgb3 as theories/Harness/NativeExecution/Ffgb3/FfgbJoinPe.v (logical
+   Template of the contributor's three-plane buffer-path set ffgb3 (not in this repository), rendered for this
+   decoder by stage_canon.py --set ffgb3 (logical name
    NativeWorld.Exp.Ffgb3.FfgbJoinPe); substitutions ZERO12V_fuzzer / ZERO12V only.  Requires the decode-rule set canon rendered
-   in the same root (GbFmt, Fg2SpecP, FfgbP, FfgbEP) and the decoder-local NativeWorld.Exp.Canon.Params.
-   Descends from CLJR (in-progress-proofs/ffmpeg-cljr-main) theories/Codec/Gb411/FfgbJoin411e.v;
-   generator chain: runs/ffgb-generic2/scripts/gen_e.py (HAND rewrites + SUBS, asserted).
-   Template made by runs/ffgb-template/scripts/mk_templates.py.  Comments below that name format 7 / codec 36 / 411
+   for the same decoder (GbFmt, Fg2SpecP, FfgbP, FfgbEP) and the decoder-local NativeWorld.Exp.Canon.Params.
+   Descends from the contributor's CLJR proof (not in this repository): Codec/Gb411/FfgbJoin411e.v;
+   generator chain: gen_e.py (HAND rewrites + SUBS, asserted).
+   Template made by the script mk_templates.py.  Comments below that name format 7 / codec 36 / 411
    are inherited from the CLJR text and describe its format-7 instance.
    Checked: Dune build at format 7 (CLJR) in a private root copy; scratch compiles at formats 75 and 0 on the R210
    image.  No Admitted / Axiom; end theorems assume only the Rocq primitives and Classical_Prop.classic. *)

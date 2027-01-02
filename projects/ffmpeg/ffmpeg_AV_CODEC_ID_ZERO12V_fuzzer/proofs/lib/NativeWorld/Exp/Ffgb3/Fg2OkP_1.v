@@ -1,18 +1,18 @@
 (* SPDX-License-Identifier: MIT *)
 (* Fg2OkP_1: PROVED: fg2_to_call1.
    Content: fuzz_get_buffer2 from the entry of S_fgb2_okd_P to the first av_buffer_allocz call.
-   Template of the three-plane buffer-path set ffgb3 (ProofKit, FFmpeg/Composition/Ffgb3), rendered into a decoder
-   root by stage_canon.py --set ffgb3 as theories/Harness/NativeExecution/Ffgb3/Fg2OkP_1.v (logical
+   Template of the contributor's three-plane buffer-path set ffgb3 (not in this repository), rendered for this
+   decoder by stage_canon.py --set ffgb3 (logical name
    NativeWorld.Exp.Ffgb3.Fg2OkP_1); substitutions ZERO12V_fuzzer / ZERO12V only.  Requires the decode-rule set canon rendered
-   in the same root (GbFmt, Fg2SpecP, FfgbP, FfgbEP) and the decoder-local NativeWorld.Exp.Canon.Params.
-   Descends from CLJR (in-progress-proofs/ffmpeg-cljr-main) theories/Codec/Gb411/Fg2Ok411_1.v;
-   generator chain: runs/x3-generic-chain/togen.py (CLJR Gb411 text renamed onto the R210 image by runs/r210-getbuffer), runs/x3b-wider-record (vertical chroma shift, hand edits listed in its PROGRESS.md), byte-identical through runs/ffgb-generic2/scripts/gen_x3c.py (planes_differ01/02 widening).
-   Template made by runs/ffgb-template/scripts/mk_templates.py.  Comments below that name format 7 / codec 36 / 411
+   for the same decoder (GbFmt, Fg2SpecP, FfgbP, FfgbEP) and the decoder-local NativeWorld.Exp.Canon.Params.
+   Descends from the contributor's CLJR proof (not in this repository): Codec/Gb411/Fg2Ok411_1.v;
+   generator chain: the script togen.py (CLJR Gb411 text renamed onto the R210 image), hand edits (vertical chroma shift), byte-identical through gen_x3c.py (planes_differ01/02 widening).
+   Template made by the script mk_templates.py.  Comments below that name format 7 / codec 36 / 411
    are inherited from the CLJR text and describe its format-7 instance.
    Checked: Dune build at format 7 (CLJR) in a private root copy; scratch compiles at formats 75 and 0 on the R210
    image.  No Admitted / Axiom; end theorems assume only the Rocq primitives and Classical_Prop.classic. *)
-(* Revision 3 (runs/sets-rev3, B068): runs over fgb2_pre_fullP3; pre_facts derives the frame endpoint from the frame block below the allocator ceiling.  Source runs/sets-rev3/ffgb3/src/ from the recorded edits
-   runs/sets-rev3/ffgb3/scripts/edit_src.py over revision 2's source. *)
+(* Revision 3: runs over fgb2_pre_fullP3; pre_facts derives the frame endpoint from the frame block below the allocator ceiling.  Its source is made by the recorded edits
+   of edit_src.py over revision 2's source. *)
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import NativeRunImage.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH00.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH02.

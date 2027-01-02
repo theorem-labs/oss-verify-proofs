@@ -1,15 +1,15 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the ANULL run dir's tmp/t) for VNULL's kit, in VNULL's namespace. *)
+(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the contributor's ANULL proof, not in this repository) for VNULL's kit, in VNULL's namespace. *)
 (* CanonGp: PROVED: canon_sound_Gp.
    Content: table-level soundness of the guarded table DEC_CANON_Gp p from canon_sound's hypotheses plus
    PREV and DIMSV (decoder facts the adapters already require).
-   Template of the canonical decode-rule set (ProofKit, FFmpeg/Composition/Canon), rendered into a decoder root by
-   stage_canon.py as theories/Harness/NativeExecution/Canon/CanonGp.v (logical NativeWorld.Exp.Canon.CanonGp); the only
+   Template of the contributor's canonical decode-rule set (not in this repository), rendered for this decoder by
+   stage_canon.py (logical name NativeWorld.Exp.Canon.CanonGp); the only
    substitutions are ZERO12V_fuzzer (binary tag) and ZERO12V (codec library tag).  The decoder-local inputs it imports
    (NativeWorld.Exp.Canon.Params: FMT, CODEC, WAK, STEP, CS, VS, PIXDESC, AL_JT, pf) are written per decoder.
-   Generated from runs/canon-template3/src/gen/CanonGp.v by runs/canon-template3/scripts/mk_templates.py
-   (history: runs/canon-adapters{,2,3}, runs/canon-template{,2,3}, runs/canon-widen).
+   Generated from the contributor's source CanonGp.v by the script mk_templates.py
+   (neither is in this repository).
    Checked: Dune build at format 7 (CLJR) in a private root copy; scratch compiles at formats 75 and 0 against the
    R210 image with CLJR's get_buffer chain renamed onto it.  No Admitted / Axiom; assumptions of the end theorems:
    Rocq primitives, Classical_Prop.classic, FunctionalExtensionality.functional_extensionality_dep. *)
@@ -272,7 +272,7 @@ Import Canon.CanonV.
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Canon Require Import OkHelpP OkAdP ChkP GuardP.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Canon.DecCanonGp OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Canon.CanonWG OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Canon.GuardP.
 (* =====================================================================================================================
-   CanonGp: TABLE-LEVEL soundness of the guarded canonical table DecCanonGp.DEC_CANON_Gp (runs/canon-template2).
+   CanonGp: TABLE-LEVEL soundness of the guarded canonical table DecCanonGp.DEC_CANON_Gp.
    canon_sound_Gp composes GuardP's site lemmas (as_ok_guardAp, guard_tokP, guard_heldP) with the pieces of
    CanonWG.canon_sound: the same hypotheses as canon_sound (stack, s_holds, COVER, CANON_PRE, CANON_HELD, CANON_OK x2)
    plus two decoder facts the adapters already require: PREV (sc_pre Sd -> OkAdP.cpre PAD, a hypothesis of

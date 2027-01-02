@@ -1,9 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the ANULL run dir's tmp/t) for VNULL's kit, in VNULL's namespace. *)
+(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the contributor's ANULL proof, not in this repository) for VNULL's kit, in VNULL's namespace. *)
 (* Decoder-neutral: readers of exact value chunks of the symbolic call state (cval_at), the ghost-block lower
    bound (gb_lo), the range check in_blk_chk, the decision wrappers dec_true / ltu31, and their soundness lemmas.
-   Moved verbatim out of ZERO12VShortRule (runs/split-neutral/split.py). *)
+   Moved verbatim out of ZERO12VShortRule (by the script split.py). *)
 
 (* The short-packet call rule of decode_frame, linked to the codec contract (2026-11-17). *)
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.Exp Require Import SmallMapBudget.

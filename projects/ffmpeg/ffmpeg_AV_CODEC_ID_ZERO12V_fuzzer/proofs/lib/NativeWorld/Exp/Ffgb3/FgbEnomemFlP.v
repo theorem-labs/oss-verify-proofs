@@ -3,13 +3,13 @@
    Content: revision 3 (sets-rev3b): the budget-ENOMEM leg for ANY call flags efl: FgbEnomem2P's
    execution proof over set_a (a3 efl) S_ffgb_enomem2_P and FgbFail5P's mod-32 consequence retargeted at
    S_ff_get_buffer_nr_flP efl (frame clause hframe_nl).
-   Template of the three-plane buffer-path set ffgb3 (ProofKit, FFmpeg/Composition/Ffgb3), rendered into a decoder
-   root by stage_canon.py --set ffgb3 as theories/Harness/NativeExecution/Ffgb3/FgbEnomemFlP.v (logical
+   Template of the contributor's three-plane buffer-path set ffgb3 (not in this repository), rendered for this
+   decoder by stage_canon.py --set ffgb3 (logical name
    NativeWorld.Exp.Ffgb3.FgbEnomemFlP); substitutions ZERO12V_fuzzer / ZERO12V only.  Requires the decode-rule set canon rendered
-   in the same root (GbFmt, Fg2SpecP, FfgbP, FfgbEP) and the decoder-local NativeWorld.Exp.Canon.Params.
-   Descends from CLJR (in-progress-proofs/ffmpeg-cljr-main) theories/the set's FgbEnomem2P and FgbFail5P (ffgb_enomem5_P) sources;
-   generator chain: runs/sets-rev3/ffgb3/scripts/mk_flags.py (job sets-rev3b; asserted edits).
-   Template made by runs/ffgb-template/scripts/mk_templates.py.  Comments below that name format 7 / codec 36 / 411
+   for the same decoder (GbFmt, Fg2SpecP, FfgbP, FfgbEP) and the decoder-local NativeWorld.Exp.Canon.Params.
+   Descends from the contributor's CLJR proof (not in this repository): the set's FgbEnomem2P and FgbFail5P (ffgb_enomem5_P) sources;
+   generator chain: mk_flags.py (asserted edits).
+   Template made by the script mk_templates.py.  Comments below that name format 7 / codec 36 / 411
    are inherited from the CLJR text and describe its format-7 instance.
    Checked: Dune build at format 7 (CLJR) in a private root copy; scratch compiles at formats 75 and 0 on the R210
    image.  No Admitted / Axiom; end theorems assume only the Rocq primitives and Classical_Prop.classic. *)

@@ -1,5 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
-(** SokDims (agent G, 2026-11-20): ff_get_buffer's size check av_image_check_size2(FFALIGN(w, 8), ht, maxp) with
+(** SokDims (2026-11-20): ff_get_buffer's size check av_image_check_size2(FFALIGN(w, 8), ht, maxp) with
     maxp <= 2^24 bounds both dimensions, for every width 1 <= w < 2^31 (the compiled FFALIGN masks with 2^31 - 8; the
     eight widths above 2^31 - 9 give 0 or 2^31 - 8 and fail the check).  Pure arithmetic over the unfolded
     [FfgbSpec.size2_ok] / [FfgbSpec.ffalign8]; used by [FgbSokG.sok_dims]. *)

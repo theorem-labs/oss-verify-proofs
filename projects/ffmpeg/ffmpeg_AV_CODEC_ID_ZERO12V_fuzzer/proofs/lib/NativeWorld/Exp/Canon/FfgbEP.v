@@ -1,11 +1,11 @@
 (* FfgbEP: DEFINITIONS only.
    Content: ff_get_buffer's EINVAL / ENOMEM class preconditions and the joined precondition GBpre_jP at the record.
-   Template of the canonical decode-rule set (ProofKit, FFmpeg/Composition/Canon), rendered into a decoder root by
-   stage_canon.py as theories/Harness/NativeExecution/Canon/FfgbEP.v (logical NativeWorld.Exp.Canon.FfgbEP); the only
+   Template of the contributor's canonical decode-rule set (not in this repository), rendered for this decoder by
+   stage_canon.py (logical name NativeWorld.Exp.Canon.FfgbEP); the only
    substitutions are ZERO12V_fuzzer (binary tag) and ZERO12V (codec library tag).  The decoder-local inputs it imports
    (NativeWorld.Exp.Canon.Params: FMT, CODEC, WAK, STEP, CS, VS, PIXDESC, AL_JT, pf) are written per decoder.
-   Generated from runs/canon-template3/src/gen/FfgbEP.v by runs/canon-template3/scripts/mk_templates.py
-   (history: runs/canon-adapters{,2,3}, runs/canon-template{,2,3}, runs/canon-widen).
+   Generated from the contributor's source FfgbEP.v by the script mk_templates.py
+   (neither is in this repository).
    Checked: Dune build at format 7 (CLJR) in a private root copy; scratch compiles at formats 75 and 0 against the
    R210 image with CLJR's get_buffer chain renamed onto it.  No Admitted / Axiom; assumptions of the end theorems:
    Rocq primitives, Classical_Prop.classic, FunctionalExtensionality.functional_extensionality_dep. *)
@@ -37,7 +37,7 @@ From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Z
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Canon Require Import FfgbP.
 Import ListNotations.
 Open Scope Z_scope.
-(** FfgbEP (runs/canon-template): ff_get_buffer's EINVAL / ENOMEM class preconditions and the joined
+(** FfgbEP: ff_get_buffer's EINVAL / ENOMEM class preconditions and the joined
     class precondition, generic over X3's pixel-format record, in FfgbP's style.  Text: CLJR's Gb411/Fg2Spec411.v
     ([AL_PRE411]), Gb411/FgbEnomem2_411.v ([S_ffgb_enomem2_411]'s precondition), Gb411/FgbFail5_411.v
     ([GBpre_em3_411]) and Gb411/FfgbJoin411e.v ([GBpre_j411e]) with every format / codec literal replaced:

@@ -1,5 +1,5 @@
 (* Decoder-neutral: the Z denotation zden of engine terms and its arithmetic lemmas.
-   Split out of Y216NestArith (runs/split-neutral/split.py). *)
+   Split out of Y216NestArith (by the script split.py). *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.

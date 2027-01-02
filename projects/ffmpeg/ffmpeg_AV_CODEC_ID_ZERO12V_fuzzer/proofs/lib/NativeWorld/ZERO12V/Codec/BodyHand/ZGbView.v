@@ -1,5 +1,5 @@
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.ZERO12V.Codec.BodyHand Require Import ZScalar.
-(* SCRATCH, runtime receipt pending; PLAYBOOK rule 9. Revision-3 success-view transport and ZERO12V geometry; chroma rows are 2*ceil(w/2), including odd widths. *)
+(* Revision-3 success-view transport and ZERO12V geometry; chroma rows are 2*ceil(w/2), including odd widths. *)
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import NativeRunImage.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH00.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH02.

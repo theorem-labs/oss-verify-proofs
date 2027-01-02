@@ -1,6 +1,6 @@
 (* Experiment 9: contract STATEMENTS for the fuzzer's get_buffer2 callback (fuzz_get_buffer2, 0x7fa38, 142
    instructions; fuzz_video_get_buffer is inlined) and its callees, FnForm2.scontract form, video / DR1 /
-   YUV422P16 (47) case.  Binary facts used (disassembly of the function table, RESULT.md):
+   YUV422P16 (47) case.  Binary facts used (disassembly of the function table):
      ctx->codec_type at +12 (0 = video), ctx->codec at +16, codec->capabilities low byte at +24 (DR1 = 2),
      ctx->codec_id at +24 (33 = FFV1: av_buffer_alloc instead of av_buffer_allocz), ctx->pix_fmt at +136;
      frame->width/height at +104/+108, data[] at +0, linesize[] at +64, extended_data at +96, buf[] at +184;

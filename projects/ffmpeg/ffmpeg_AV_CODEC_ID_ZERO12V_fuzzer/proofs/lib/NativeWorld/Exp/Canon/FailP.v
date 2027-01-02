@@ -1,14 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the ANULL run dir's tmp/t) for VNULL's kit, in VNULL's namespace. *)
+(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the contributor's ANULL proof, not in this repository) for VNULL's kit, in VNULL's namespace. *)
 (* FailP: PROVED.
    Content: realisation of the E-buffer arm (R_tfail2K_real).
-   Template of the canonical decode-rule set (ProofKit, FFmpeg/Composition/Canon), rendered into a decoder root by
-   stage_canon.py as theories/Harness/NativeExecution/Canon/FailP.v (logical NativeWorld.Exp.Canon.FailP); the only
+   Template of the contributor's canonical decode-rule set (not in this repository), rendered for this decoder by
+   stage_canon.py (logical name NativeWorld.Exp.Canon.FailP); the only
    substitutions are ZERO12V_fuzzer (binary tag) and ZERO12V (codec library tag).  The decoder-local inputs it imports
    (NativeWorld.Exp.Canon.Params: FMT, CODEC, WAK, STEP, CS, VS, PIXDESC, AL_JT, pf) are written per decoder.
-   Generated from runs/canon-template3/src/gen/FailP.v by runs/canon-template3/scripts/mk_templates.py
-   (history: runs/canon-adapters{,2,3}, runs/canon-template{,2,3}, runs/canon-widen).
+   Generated from the contributor's source FailP.v by the script mk_templates.py
+   (neither is in this repository).
    Checked: Dune build at format 7 (CLJR) in a private root copy; scratch compiles at formats 75 and 0 against the
    R210 image with CLJR's get_buffer chain renamed onto it.  No Admitted / Axiom; assumptions of the end theorems:
    Rocq primitives, Classical_Prop.classic, FunctionalExtensionality.functional_extensionality_dep. *)
@@ -291,7 +291,7 @@ intros o n H. unfold FRAME_W2, GbHarness.FRAME_W in H. cbn [app] in H.
 repeat (destruct H as [H|H]; [injection H as <- <-; eexists; unfold frame_defaults; cbn [In]; tauto|]). destruct H.
 Qed.
 
-(* CljrFail2K (runs/cljr-ck, 2026-11-24): the decode failure outcomes O3 under K1 (CRulesCK.N_tfail2K: the pattern
+(* CljrFail2K (2026-11-24): the decode failure outcomes O3 under K1 (CRulesCK.N_tfail2K: the pattern
    pre-cuts the call memory at the cells); CljrFail2.R_tfail2_real's proof with PatFacts.pats_ok replaced by
    PrecutFacts.patsK_ok. *)
 Section m. Context {rc : RunCeil}.

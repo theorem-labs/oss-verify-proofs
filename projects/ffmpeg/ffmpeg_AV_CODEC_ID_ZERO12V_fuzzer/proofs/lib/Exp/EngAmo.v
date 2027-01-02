@@ -1,3 +1,7 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Trevor Hansen, 2026-11: made from projects/omx-clap-core/fuzz_state/proofs/lib/Reusable/YP0i.v: its sym_step_sh_soundP, renamed amo_step_sound and restated for the atomic memory instructions; its amo_step_skeleton follows sym_step_skeleton of ProofKit/Reusable/YP0k.v. *)
 (* A proved step rule for amoadd.w/d and amoswap.w/d on our sstate executor.
 
    LPS (Riscv/Sem.v, `exec`, case `Amo`) gives a single-hart AMO as: trap unless the address is naturally aligned

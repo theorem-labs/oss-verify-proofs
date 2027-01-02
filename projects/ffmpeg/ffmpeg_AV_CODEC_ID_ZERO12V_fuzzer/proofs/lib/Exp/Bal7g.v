@@ -5,8 +5,8 @@
 (* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0v.v for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)
 (* Modified by Trevor Hansen, 2026-11: made from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0v.v: its alloc_mutual adapted to establish REL, NRX and XN in the allocator postconditions in the ZERO12V proof. *)
 (* Loop-stable allocator budget, part 7: alloc_slot/alloc_group establish REL.
-   The proof is YO0v's alloc_mutual with REL, NRX and XN added to the posts (the licence step applies if this moves
-   into the repository). *)
+   The proof is YO0v's alloc_mutual with REL, NRX and XN added to the posts.
+*)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.

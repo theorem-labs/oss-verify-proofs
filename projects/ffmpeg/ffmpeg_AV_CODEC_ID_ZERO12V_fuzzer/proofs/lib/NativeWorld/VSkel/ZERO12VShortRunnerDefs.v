@@ -1,5 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
-(* Rule 8 lean interface (runs/zero12v-split, B155; SCRATCH world): the short runner (runS, short_run).
+(* Lean interface: the short runner (runS, short_run).
    Text moved verbatim from ZERO12VShortRunner.v, which now Require Export this module, so every name is the same constant.
    No proof module, no rule-table soundness, no decode-function proof, no composition in its closure. *)
 From Stdlib Require Import ZArith NArith List Bool.

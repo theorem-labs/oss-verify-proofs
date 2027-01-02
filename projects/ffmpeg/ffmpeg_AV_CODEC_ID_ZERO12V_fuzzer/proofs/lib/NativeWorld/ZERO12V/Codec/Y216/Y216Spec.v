@@ -65,7 +65,7 @@ Definition in_blk (h : hstate) (a : Z) : Prop :=
 Section gb. Context {rc : RunCeil}.
 (* an address ff_get_buffer may hand out as a plane: below the allocator's ceiling, not errno, and in no block that
    was live when it was called (exp8; replaces exp7's "planes lie in the exempt set GBX", which a call-independent
-   exempt set cannot satisfy for the harness: see RESULT.md) *)
+   exempt set cannot satisfy for the harness) *)
 Definition fresh_low (h : hstate) (y : Z) : Prop :=
   y < alloc_ceiling /\ ~ (errno_addr B <= y < errno_addr B + 4) /\ ~ in_blk h y.
 (* ---------- ff_get_buffer: the sub-contract (a HYPOTHESIS of y216's proof) ----------
@@ -96,7 +96,7 @@ Definition S_ff_get_buffer : scontract (Z * Z * Z * Z) :=
 End gb.
 
 (* ---------- av_log: the sub-contract (a HYPOTHESIS) ----------
-   LOGstk = 8256 in the checked old profile (proof-kit/contracts/ffmpeg/av-log/codec-context-zero-offset);
+   LOGstk = 8256 in the contributor's checked av_log contract;
    LOGpre h c: its precondition on the context (class pointer, log offset 0, av_log_level = 0, ...).
    Post: nothing outside av_log's own stack area changes (heap view hsame with the empty footprint). *)
 Variables (LOGstk : Z) (LOGpre : hstate -> Z -> Prop).

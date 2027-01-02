@@ -1,5 +1,5 @@
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.ZERO12V.Codec.BodyHand Require Import ZScalar.
-(* SCRATCH, runtime receipt pending; revision-3 legacy join, allocator room carried.
+(* revision-3 legacy join, allocator room carried.
    Provider assembly ported from V210X; ZERO12V's existing rows_z/e7_z are reused.
    No failure-complete OKFC join is imported. *)
 From Stdlib Require Import ZArith List Lia Bool.
@@ -116,7 +116,7 @@ exact (@GBpre_jPe_local native_image_ctx rc codec_ERRNO_LOW 128 GB_STK ltac:(cle
   ltac:(clear - G U; scalar_lia)).
 Qed.
 
-(* The old S_zero12v entailment is still conditional on PACKET. *)
+(* S_zero12v under the premise PACKET; zero12v_body_closed below has no premise. *)
 Theorem zero12v_requested_if_packet : PACKET -> s_holds API S_zero12v CA_decode_frame.
 Proof. exact (zero12v_decode_conditional zero12v_GB). Qed.
 (* Explicit packet caller preconditions, using the already-defined contract boundary. *)

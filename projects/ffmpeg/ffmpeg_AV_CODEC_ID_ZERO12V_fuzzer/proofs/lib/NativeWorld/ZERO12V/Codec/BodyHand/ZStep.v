@@ -1,4 +1,4 @@
-(* SCRATCH (runs/zero12v-body, job zero12v-body link 3 / B142; rule 9).  ZERO12V: one full group of the inner loop
+(* ZERO12V: one full group of the inner loop
    (GF -> GF | GT_k | LATCH).  Shape of V210X VStep.phase_step: the target state is chosen from E BEFORE ZBr.seg;
    the preparation of the continue leaf is addQ stepA T, sound by ZPrep.addQ_ok with ZInv.Qgf / Qgt at the moved
    group head. *)

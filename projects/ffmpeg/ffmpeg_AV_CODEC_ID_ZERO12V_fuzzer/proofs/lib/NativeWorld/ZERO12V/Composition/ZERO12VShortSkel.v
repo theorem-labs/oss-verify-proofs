@@ -1,10 +1,10 @@
 (* SPDX-License-Identifier: MIT *)
-(* zero12v-pipe3 SCRATCH (B155 link 3; PLAYBOOK rule 9): ported from runs/aura2-walks2-root/theories/Composition/Aura2ShortSkel.v by the installed
-   retarget_decoder_next.py --add (tag Aura2=ZERO12V; literal decisions runs/zero12v-pipe3/port/a2-z12-decisions2.json) and
-   runs/zero12v-pipe3/scripts/fix_names.py (AURA2 rule-table modules -> Codec.Rule.Z12Check / Z12Inst; a2_ -> z12_).  Run
-   names 'zero12v-skel*', 'zero12v-walks*', 'zero12v-entry*' in the comments below are AURA2's runs (aura2-...), renamed by
-   the tag pass; AURA2 job / certificate names in comments describe AURA2's data, not ZERO12V's. *)
-(* Layer D (composition).  ZERO12V-SKEL2 SCRATCH (runs/zero12v-skel2, job zero12v-skel2, 2026-11-27; PLAYBOOK rule 9).
+(* Ported by script from Aura2ShortSkel.v of the contributor's AURA2 proof (not in this repository): the tag Aura2
+   became ZERO12V, some literals changed,
+   and the AURA2 rule-table modules became Codec.Rule.Z12Check / Z12Inst, a2_ became z12_.
+   AURA2 certificate names in the comments below
+   describe AURA2's data, not ZERO12V's. *)
+(* Layer D (composition).
    ZERO12VShortSkel: the small class (payloads of 0 to 1024 bytes) over named walk verdicts, in CLJR's form
    (CljrSmallInlineCompose / CljrShortComplete for 1..1024, CljrEmptyComplete for n = 0):
      - 0 < n <= 1024: ZERO12VShortClass.short_contract_from_entries_at (CLJR's short-class composition ported) from the
@@ -36,7 +36,7 @@ Section Short.
 Variables (xsE xsB : list Z) (cf cl cb : certC) (P : sstate) (k : nat) (g : list (nat * sv)) (HS : list walk_head).
 Hypothesis HEADS_EQ1 : HS = [(P, k, g)].
 Hypothesis HEADS_K1 : (KLR <= k)%nat.
-(* kernel verdicts (pending; natively accepted by A2ShortCheck) *)
+(* kernel verdicts (premises) *)
 Hypothesis VS_first : forall image : NativeRunImage, z12_short_on xsE (map tjA HS) cf (first_startA 0 1024 z12_small_cs) OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvGen.K0 [].
 Hypothesis VS_later : forall image : NativeRunImage, z12_short_on xsE (map tjA HS) cl (later_startA 0 1024 z12_small_cs) OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvGen.K0 [].
 Hypothesis VS_body : forall image : NativeRunImage, z12_short_on xsB [] cb P k g.
@@ -99,7 +99,7 @@ Theorem zero12v_top_skel_small :
          (P0 P1 P2 : sstate) (k0 k1 k2 : nat) (g0 g1 g2 : list (nat * sv)) (n0 n1 n2 : certC)
          (ysE ysB : list Z) (sf sl sb : certC) (Q : sstate) (kq : nat) (gq : list (nat * sv)) (HQ : list walk_head)
          (xs0 : list Z) (ef el : certU),
-  (* positive class: data bindings, kernel verdicts (pending), side conditions *)
+  (* positive class: data bindings, kernel verdicts, side conditions *)
   HS = [(P0, k0, g0); (P1, k1, g1); (P2, k2, g2)] ->
   (KLR <= k0)%nat /\ (KLR <= k1)%nat /\ (KLR <= k2)%nat ->
   (forall image : NativeRunImage, entry_onA xsE HS cf (first_startA 1025 268435449 z12_pos_cs)) ->
@@ -109,13 +109,13 @@ Theorem zero12v_top_skel_small :
   (forall image : NativeRunImage, z12_walk_on xsH z12_Mg_held [] n2 P2 k2 g2) ->
   sideA z12_Mg_entry cf [] -> sideA z12_Mg_entry cl [] ->
   sideA z12_Mg_held n0 g0 -> sideA z12_Mg_held n1 g1 -> sideA z12_Mg_held n2 g2 ->
-  (* small class, 1..1024 bytes: data bindings, short-runner kernel verdicts (pending), side conditions *)
+  (* small class, 1..1024 bytes: data bindings, short-runner kernel verdicts, side conditions *)
   HQ = [(Q, kq, gq)] -> (KLR <= kq)%nat ->
   (forall image : NativeRunImage, z12_short_on ysE (map tjA HQ) sf (first_startA 0 1024 z12_small_cs) OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvGen.K0 []) ->
   (forall image : NativeRunImage, z12_short_on ysE (map tjA HQ) sl (later_startA 0 1024 z12_small_cs) OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvGen.K0 []) ->
   (forall image : NativeRunImage, z12_short_on ysB [] sb Q kq gq) ->
   sideA z12_Mg_entry sf [] -> sideA z12_Mg_entry sl [] -> sideA z12_Mg_entry sb gq ->
-  (* empty payload: W-driver kernel verdicts (pending), side conditions *)
+  (* empty payload: W-driver kernel verdicts, side conditions *)
   (forall image : NativeRunImage, z12_empty_on xs0 ef OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.VnEnt.v_first0) ->
   (forall image : NativeRunImage, z12_empty_on xs0 el OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.VnEnt.v_later0) ->
   z12_zero_side ef -> z12_zero_side el ->

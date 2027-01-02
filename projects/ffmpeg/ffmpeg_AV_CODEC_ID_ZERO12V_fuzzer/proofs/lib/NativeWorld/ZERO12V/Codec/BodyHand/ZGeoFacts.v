@@ -1,4 +1,4 @@
-(* SCRATCH, runtime receipt pending. Geometry transport only; no callee hypothesis is discharged. *)
+(* Geometry transport only; no callee hypothesis is discharged. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.

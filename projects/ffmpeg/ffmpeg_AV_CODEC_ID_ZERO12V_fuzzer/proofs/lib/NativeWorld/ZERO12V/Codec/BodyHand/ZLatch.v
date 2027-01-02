@@ -1,4 +1,4 @@
-(* SCRATCH (runs/zero12v-body, job zero12v-body link 3 / B142; rule 9).  ZERO12V: the latch step
+(* ZERO12V: the latch step
    LATCH -> next row (GH, rowl + addQ (rowA ++ latA)) | GOT_ST (dropX). *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.

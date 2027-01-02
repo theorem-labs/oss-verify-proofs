@@ -1,18 +1,18 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the ANULL run dir's tmp/t) for VNULL's kit, in VNULL's namespace. *)
+(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the contributor's ANULL proof, not in this repository) for VNULL's kit, in VNULL's namespace. *)
 (* LibMv: PROVED given callee contract: R3_mvref_ok (premise S_mvref at MV_ENTRY).
    Content: soundness of DecCanonLibU.R3_mvref (av_frame_move_ref).
-   Template of the canonical decode-rule set (ProofKit, FFmpeg/Composition/Canon), rendered into a decoder root by
-   stage_canon.py as theories/Harness/NativeExecution/Canon/LibMv.v (logical NativeWorld.Exp.Canon.LibMv); the only
+   Template of the contributor's canonical decode-rule set (not in this repository), rendered for this decoder by
+   stage_canon.py (logical name NativeWorld.Exp.Canon.LibMv); the only
    substitutions are ZERO12V_fuzzer (binary tag) and ZERO12V (codec library tag).
-   Stage D of revision 3 (runs/sets-rev3b, B068 link 2): source runs/sets-rev3/canon/src/lib/LibMv.v.in, written by
-   runs/sets-rev3/canon/scripts/edit_lib.py from the candidate runs/lib-rules2/templates/LibMv.v.in (job lib-rules2;
-   scratch modules of runs/cljr-control-root/theories/LibRules).  No Admitted / Axiom; assumptions: Rocq
+   Revision 3: source LibMv.v.in, written by
+   the script edit_lib.py from an earlier candidate of the same name
+   (none of them in this repository).  No Admitted / Axiom; assumptions: Rocq
    primitives, Classical_Prop.classic, FunctionalExtensionality.functional_extensionality_dep (the latter two
    only through the root allocator proofs). *)
 
-(* QOI port (2026-11-20, scratch runs/qoi-rules) of the Targa root's Codec/Link/MvRule.v: av_frame_move_ref as a call
+(* QOI port (2026-11-20) of the Targa root's Codec/Link/MvRule.v: av_frame_move_ref as a call
    rule R3_mvref, sound with no premise (R3_mvref_ok), and its closed forms at the root allocator.
    av_frame_move_ref is code-identical in both binaries; the proof text is Targa's.  Import changes: the header is
    LinkLib's (QOI library paths); cval_at / in_blk_chk / gb_lo / cval8 / in_blk_ok come from LinkLib (Targa:

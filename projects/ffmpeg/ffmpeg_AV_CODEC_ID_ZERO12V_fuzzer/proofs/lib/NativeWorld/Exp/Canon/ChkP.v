@@ -1,14 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the ANULL run dir's tmp/t) for VNULL's kit, in VNULL's namespace. *)
+(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the contributor's ANULL proof, not in this repository) for VNULL's kit, in VNULL's namespace. *)
 (* ChkP: PROVED (check soundness lemmas).
    Content: soundness of the table's boolean checks (ltu_ok, dimg_ok_sound, ...).
-   Template of the canonical decode-rule set (ProofKit, FFmpeg/Composition/Canon), rendered into a decoder root by
-   stage_canon.py as theories/Harness/NativeExecution/Canon/ChkP.v (logical NativeWorld.Exp.Canon.ChkP); the only
+   Template of the contributor's canonical decode-rule set (not in this repository), rendered for this decoder by
+   stage_canon.py (logical name NativeWorld.Exp.Canon.ChkP); the only
    substitutions are ZERO12V_fuzzer (binary tag) and ZERO12V (codec library tag).  The decoder-local inputs it imports
    (NativeWorld.Exp.Canon.Params: FMT, CODEC, WAK, STEP, CS, VS, PIXDESC, AL_JT, pf) are written per decoder.
-   Generated from runs/canon-template3/src/gen/ChkP.v by runs/canon-template3/scripts/mk_templates.py
-   (history: runs/canon-adapters{,2,3}, runs/canon-template{,2,3}, runs/canon-widen).
+   Generated from the contributor's source ChkP.v by the script mk_templates.py
+   (neither is in this repository).
    Checked: Dune build at format 7 (CLJR) in a private root copy; scratch compiles at formats 75 and 0 against the
    R210 image with CLJR's get_buffer chain renamed onto it.  No Admitted / Axiom; assumptions of the end theorems:
    Rocq primitives, Classical_Prop.classic, FunctionalExtensionality.functional_extensionality_dep. *)
@@ -267,9 +267,9 @@ From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Z
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.ZERO12V.Codec.GetBuffer Require Import Gb2SpecN.
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Canon Require Import OkHelpP.
 (* ChkP: CDecChk / CImgRoLink over DecCanon (generic) *)
-(* ---- CDecChk.v body (CLJR installed text, substituted by scripts/liftP.py) ---- *)
+(* ---- CDecChk.v body (text of the contributor's CLJR proof, substituted by the script liftP.py) ---- *)
 
-(* ---- from in-progress-proofs/ffmpeg-targa-main/theories/Codec/Link/Dec4ChkS.v lines 227-347 ---- *)
+(* ---- from Dec4ChkS.v of the contributor's Targa proof (not in this repository), lines 227-347 ---- *)
 (* ================= soundness of Dec4Chk's cell checks =================
    lit4 / lit8: a literal cell (lit_at) gives the 4- / 8-byte value;  byte_lit / chunk_lit: a byte-by-byte literal
    chunk gives chunk_ok in every environment;  exact4: an exact cell decided below n gives some value below n;
@@ -392,7 +392,7 @@ destruct (cval_at (ss_mem ss) b o 4) as [v|] eqn:Hc.
 - exists 0. split; [exact (lit4 E m _ b o 0 HM H ltac:(lia)) | lia].
 Qed.
 
-(* ---- from in-progress-proofs/ffmpeg-targa-main/theories/Codec/BigD/Dec6Chk.v lines 242-284 ---- *)
+(* ---- from Dec6Chk.v of the contributor's Targa proof (not in this repository), lines 242-284 ---- *)
 (* ---------- what the check says ---------- *)
 (* dims_g_rng: OkHelpP.dims_g_rng (identical) *)
 Lemma dimg_ok_sound : forall E G w h, facts_ok E G -> dimg_ok G w h = true -> dims_g (U E w) (U E h).
@@ -438,7 +438,7 @@ split; [exact Fw|]. split; [exact Fh|]. exact D.
 Qed.
 End m.
 
-(* ---- from in-progress-proofs/ffmpeg-cljr-main/theories/Codec/Link/CljrShortClosed.v lines 247-276 ---- *)
+(* ---- from CljrShortClosed.v of the contributor's CLJR proof (not in this repository), lines 247-276 ---- *)
 Lemma img_chk_sound : forall E m rs a n, mem_ok zsegs E m rs -> img_chk rs a n = true ->
   forall i, 0 <= i < n -> exists b, seg_rom zsegs (Z_to_bv 64 (a + i)) = Some b /\ mbyte zsegs m (a + i) = Some b.
 Proof.
@@ -482,7 +482,7 @@ Definition log_adapter : Prop :=
   LOGpre (HS L A (ms_mem ms) md) (bv_unsigned (getr (ms_regs ms) 10%bv)).
 End la.
 
-(* ---- from in-progress-proofs/ffmpeg-cljr-main/theories/Codec/Link/CljrShortClosed.v lines 278-326 ---- *)
+(* ---- from CljrShortClosed.v of the contributor's CLJR proof (not in this repository), lines 278-326 ---- *)
 Section m. Context {rc : RunCeil}.
 Local Notation API := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Lib.ZAllocator.tgt_API native_image_ctx rc) (only parsing).
 Local Notation AXr := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.VnWire.vnull_AX native_image_ctx rc) (only parsing).

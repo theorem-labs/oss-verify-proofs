@@ -1,4 +1,4 @@
-(* SCRATCH (runs/zero12v-body, job zero12v-body link 4 / B142; rule 9).  ZERO12V loop nest: inner induction on the
+(* ZERO12V loop nest: inner induction on the
    groups of a row (w - x: ZStep.gf_step, ZTail.tail_step) to the latch, outer induction on the rows (h - L:
    ZLatch.latch_step) to the got state, carrying geo2, the frame frE and the presence of the stack temporaries.
    Shape of V210X VLoop (got_res, got_res_back), restated for two nested inductions. *)

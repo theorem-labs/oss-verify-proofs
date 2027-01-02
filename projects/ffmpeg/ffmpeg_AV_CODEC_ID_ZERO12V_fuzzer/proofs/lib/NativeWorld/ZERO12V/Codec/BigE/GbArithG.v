@@ -1,6 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 (** Buffer-request arithmetic without the 16,384 clause, over the ZERO12V root's [GetBuffer.GbArith] definitions
-    (ffalign, aw, ah, pixels).  PORTED (agent E, 2026-11-20) from the QOI root's GetBuffer/GbArithN.v
+    (ffalign, aw, ah, pixels).  PORTED (2026-11-20) from the QOI root's GetBuffer/GbArithN.v
     ([land_pow2], [aw_facts_n], [ah_facts_n] verbatim; QOI's copies of the definitions are dropped, ZERO12V's GbArith
     is imported instead).  NEW: [land_m64] (the compiled 64-bit mask 2^64 - 2^k is FFALIGN's mask on [0, 2^64)),
     [aw_mask] / [ah_mask] (the masked terms (w + 15) & (2^64 - 16), (h + 31) & (2^64 - 32) are aw w / ah h), which

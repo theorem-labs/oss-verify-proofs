@@ -1,5 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
-(* Port (agent G, 2026-11-20) of the QOI root's Codec/GetBuffer/GbArithN.v, verbatim (pure arithmetic, decoder-neutral);
+(* Port (2026-11-20) of the QOI root's Codec/GetBuffer/GbArithN.v, verbatim (pure arithmetic, decoder-neutral);
    logical name NativeWorld.ZERO12V.Codec.BigG.GbArithN.  No change. *)
 (** Buffer-request arithmetic WITHOUT the 16,384 clause: what ff_get_buffer's own size check
     av_image_check_size2(FFALIGN(w, 8), h, max_pixels) (with max_pixels <= 2^24, the harness value) implies for the

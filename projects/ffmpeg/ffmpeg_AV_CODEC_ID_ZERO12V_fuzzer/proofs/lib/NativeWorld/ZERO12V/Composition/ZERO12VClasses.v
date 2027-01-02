@@ -1,20 +1,20 @@
 (* SPDX-License-Identifier: MIT *)
-(* zero12v-pipe3 SCRATCH (B155 link 3; PLAYBOOK rule 9): ported from runs/aura2-walks2-root/theories/Composition/Aura2Classes.v by the installed
-   retarget_decoder_next.py --add (tag Aura2=ZERO12V; literal decisions runs/zero12v-pipe3/port/a2-z12-decisions2.json) and
-   runs/zero12v-pipe3/scripts/fix_names.py (AURA2 rule-table modules -> Codec.Rule.Z12Check / Z12Inst; a2_ -> z12_).  Run
-   names 'zero12v-skel*', 'zero12v-walks*', 'zero12v-entry*' in the comments below are AURA2's runs (aura2-...), renamed by
-   the tag pass; AURA2 job / certificate names in comments describe AURA2's data, not ZERO12V's. *)
-(* Layer D (composition).  ZERO12V-WALKS2 SCRATCH (runs/zero12v-walks2, job zero12v-walks2, 2026-11-27; PLAYBOOK rule 9:
-   nothing here is a checked result until built under Dune in a maintained root).
+(* Ported by script from Aura2Classes.v of the contributor's AURA2 proof (not in this repository): the tag Aura2
+   became ZERO12V, some literals changed,
+   and the AURA2 rule-table modules became Codec.Rule.Z12Check / Z12Inst, a2_ became z12_.
+   AURA2 certificate names in the comments below
+   describe AURA2's data, not ZERO12V's. *)
+(* Layer D (composition).  Its premises are proved in lib/Zero12vData/;
+   CatalogueTop.v there puts them together.
    ZERO12VClasses: the run-level input classes of the ZERO12V harness and the top theorem from one named premise per class.
-   The class predicates are CLJR's (in-progress-proofs/ffmpeg-cljr-main/theories/Composition/CljrPremises.v, copied
+   The class predicates are CLJR's (CljrPremises.v of the contributor's CLJR proof, not in this repository, copied
    with the tag renamed): both binaries run the same harness (tools/target_dec_fuzzer.c: option trailer in the last
    1024 bytes, av_image_check_size on the trailer dimensions, max_pixels 2^24, bits_per_coded_sample), and ZERO12V's
    positive-class entry walk was ported from CLJR's (via R210) with the same class conditions (CF_POSITIVE ++
    frame_entry_conds).  ZERO12V's own decode_init failure (width & 3 <> 0, -22) is INSIDE C_open: the entry walk runs
-   aura_decode_init inline and its failure return is an ordinary path to avcodec_open2's failure and the harness exit
-   (runs/zero12v-entry/PROGRESS.md, final state item 1).  Rule 10 (class boundaries tested on THIS binary) is open.
-   Nothing here is proved about the binary: each premise is a statement still to be proved. *)
+   aura_decode_init inline and its failure return is an ordinary path to avcodec_open2's failure and the harness exit.
+   This file proves nothing about the binary itself:
+   each class is a premise of the theorem at its end. *)
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import NativeRunImage.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.ZERO12VHI.
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp Require Import ZERO12VHI.

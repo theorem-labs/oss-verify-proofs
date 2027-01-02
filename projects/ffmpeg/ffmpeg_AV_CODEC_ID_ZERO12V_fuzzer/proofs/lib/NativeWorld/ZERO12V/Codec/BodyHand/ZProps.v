@@ -1,8 +1,8 @@
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.ZERO12V.Codec.BodyHand Require Import ZScalar.
-(* SCRATCH, runtime receipt pending. CLJR frame-property provider port. *)
+(* CLJR frame-property provider port. *)
 
 (* SPDX-License-Identifier: MIT *)
-(** PORTED (agent E, 2026-11-20) from the Cljr root's GetBuffer/FgbProps2.v: the proof of ff_decode_frame_props on
+(** PORTED (2026-11-20) from the Cljr root's GetBuffer/FgbProps2.v: the proof of ff_decode_frame_props on
     the harness's frame, now against the fixed statement [BigS.FgbProps2GS.S_frame_props_c2g].  ONE CHANGE: the frame's
     width / height before this call (engine atoms 208 / 209, the [exists w ht] clause) range over [1, 2^31) instead of
     [1, 16384], as in the QOI root's port; ff_decode_frame_props never reads them, so the engine run (same tables,

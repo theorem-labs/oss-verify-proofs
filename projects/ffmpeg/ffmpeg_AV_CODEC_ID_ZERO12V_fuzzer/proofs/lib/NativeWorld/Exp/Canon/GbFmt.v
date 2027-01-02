@@ -2,12 +2,12 @@
 (* GbFmt: PROVED (definitions and arithmetic lemmas).
    Content: the buffer-request arithmetic of fuzz_get_buffer2 over the pixel-format record pixfmt
    (width alignment, pixel steps, chroma shifts): plane sizes sz0f / sz12f, linesizes, pixel counts, their bounds.
-   Template of the canonical decode-rule set (ProofKit, FFmpeg/Composition/Canon), rendered into a decoder root by
-   stage_canon.py as theories/Harness/NativeExecution/Canon/GbFmt.v (logical NativeWorld.Exp.Canon.GbFmt); the only
+   Template of the contributor's canonical decode-rule set (not in this repository), rendered for this decoder by
+   stage_canon.py (logical name NativeWorld.Exp.Canon.GbFmt); the only
    substitutions are ZERO12V_fuzzer (binary tag) and ZERO12V (codec library tag).  The decoder-local inputs it imports
    (NativeWorld.Exp.Canon.Params: FMT, CODEC, WAK, STEP, CS, VS, PIXDESC, AL_JT, pf) are written per decoder.
-   Generated from runs/canon-template3/src/gen/GbFmt.v by runs/canon-template3/scripts/mk_templates.py
-   (history: runs/canon-adapters{,2,3}, runs/canon-template{,2,3}, runs/canon-widen).
+   Generated from the contributor's source GbFmt.v by the script mk_templates.py
+   (neither is in this repository).
    Checked: Dune build at format 7 (CLJR) in a private root copy; scratch compiles at formats 75 and 0 against the
    R210 image with CLJR's get_buffer chain renamed onto it.  No Admitted / Axiom; assumptions of the end theorems:
    Rocq primitives, Classical_Prop.classic, FunctionalExtensionality.functional_extensionality_dep. *)
@@ -29,7 +29,7 @@
       av_image_fill_plane_sizes (imgutils.c:111-140): size[i] = linesize[i] * h' (log2_chroma_h = 0 for both
         instances; a format with log2_chroma_h > 0, or a palette format (PAL8: sizes[1] = 1024, linesize[1] = 0, two
         buffers), is outside this record).
-    Measured on the CLJR binary (runs/cljr-gb411/probe_gb.py, evidence, not proof): for pix_fmt 7, w' = FFALIGN(w, 32),
+    Measured on the CLJR binary (probe_gb.py, evidence, not proof): for pix_fmt 7, w' = FFALIGN(w, 32),
     h' = FFALIGN(h, 32), linesize_align = 8, linesizes [w', w'/4, w'/4, 0], sizes [w' h', w'/4 h', w'/4 h', 0].
 
     Bounds come from ff_get_buffer's own size check av_image_check_size2(FFALIGN(w, 8), h, max_pixels) with

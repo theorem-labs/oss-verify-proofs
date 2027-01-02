@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the ANULL run dir's tmp/t) for VNULL's kit, in VNULL's namespace. *)
-(* 2026-11-19 (agent harness): DrvJCGSound.driveJCG_sound with a side condition Qr on the resource parameters.
+(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the contributor's ANULL proof, not in this repository) for VNULL's kit, in VNULL's namespace. *)
+(* 2026-11-19: DrvJCGSound.driveJCG_sound with a side condition Qr on the resource parameters.
    mruleL_okGQr Qr = DrvJCGSound.mruleL_okG with the extra premise Qr hmax Lm sb Ub Mg N (the text of
    Codec/Link/Dec4.mruleL_okGQ, restated here because this layer may not import the codec layer; the bridge
    Dec4.mruleL_okGQ -> mruleL_okGQr is TargaLarge4.okGQ_r, by conversion).  The driver applies a table entry only at the

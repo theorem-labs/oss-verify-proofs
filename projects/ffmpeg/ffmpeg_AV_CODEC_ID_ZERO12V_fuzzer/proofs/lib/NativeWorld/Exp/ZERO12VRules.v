@@ -1,6 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
-(* Promoted 2026-11-17 from experiments/harness-structures/exp3-zero12v-callrule (Experiment/TDecDefs.v; RESULT.md
-   section 8 describes the rules).  The comment below is the experiment's first-round text; the current rules are
+(* Promoted 2026-11-17 from the contributor's experiment
+   file TDecDefs.v.  The comment below is the experiment's first-round text; the current rules are
    DEC_OUTCOMES (five outcomes of decode_frame), R_rsu2, R_mvref, R_crop, collected in RULES.  Computation only.
    The call rule for ZERO12V's decode callback decode_frame (0x94ec8), reached by jalr a4 at 0x95a44 in
    ff_decode_receive_frame_internal (ra 0x95a48).  SUCCESS OUTCOME of the contract (outcome 3): the decoder returns
@@ -16,9 +16,9 @@
    Other footprint: avctx->sw_pix_fmt := avctx->pix_fmt (47), the alloc_pixels global (havocked), the callee's stack
    (TDEC_STK bytes below sp), caller-saved registers.  Ghost heap: the ten blocks are prepended to gs.
    The fields NOT listed are havocked: what the post-call walk then fails to load is exactly the list of post facts
-   the harness consumes (reported in RESULT.md).  This rule's soundness (srule2L_ok R_tdec) is an explicit
-   hypothesis: it would follow from the scontract S_y216_success (stated in RESULT.md) and a multi-allocation site
-   lemma that does not exist yet. *)
+   the harness consumes.  This file does not prove the soundness of the rule (R_tdec,
+   srule2L_ok);
+   the table that the proof uses is Codec/Rule/Z12Inst.z12_table_closed. *)
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib Require Import CodecSites.
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.Sites Require Import Zero12vHarness.
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import NativeRunImage.
@@ -159,7 +159,7 @@ Definition tdec_post (disc : bool) (ss : sstate) (ra : Z) (k : nat) : option (ss
    pairwise distinct (the disjointness clauses), and got_frame (a2) is a stack cell (above the allocator ceiling).
    st_init_done is part of InvL.  NOT checked, because the harness state does not give it: y216_pre's
    0 <= width, height <= 16384 (the fuzzer sets them from the input; avcodec_open2 only bounds w*h); exp7's contract
-   must drop or weaken that clause (README, P2f_decode). *)
+   must drop or weaken that clause (P2f_decode). *)
 Definition in_gs (b : nat) (gs : list (nat * sv)) : bool := existsb (fun p => Nat.eqb (fst p) b) gs.
 Definition y216_adapter_ok (ss : sstate) (gs : list (nat * sv)) : bool :=
   match sv_ptr (sr_get (ss_regs ss) 10), sv_ptr (sr_get (ss_regs ss) 11), sv_ptr (sr_get (ss_regs ss) 12),

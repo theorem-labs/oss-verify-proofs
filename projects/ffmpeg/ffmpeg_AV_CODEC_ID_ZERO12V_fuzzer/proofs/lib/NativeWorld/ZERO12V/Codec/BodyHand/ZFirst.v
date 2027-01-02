@@ -1,4 +1,4 @@
-(* SCRATCH (runs/zero12v-body, job zero12v-body link 5 / B142; PLAYBOOK rule 9: not a checked result).
+(*
    ZERO12V: from the post-buffer state (GB_RET 0x95104, a0 >= 0) to the got state: the prologue run to CLD, the image
    load (ZCld.cld_step), the cld2 run with the first-row preparation (row 0 variant of ZLatch.rowl_ok / lR_next /
    latch_step, written by hand after them) and the loop nest (ZLoop.loop_all).  End: body_from_gb. *)

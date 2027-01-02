@@ -1,11 +1,11 @@
 (* SPDX-License-Identifier: MIT *)
-(* zero12v-pipe3 SCRATCH (B155 link 3; PLAYBOOK rule 9): ported from runs/aura2-walks2-root/theories/Composition/Aura2VerdictAssembly.v by the installed
-   retarget_decoder_next.py --add (tag Aura2=ZERO12V; literal decisions runs/zero12v-pipe3/port/a2-z12-decisions2.json) and
-   runs/zero12v-pipe3/scripts/fix_names.py (AURA2 rule-table modules -> Codec.Rule.Z12Check / Z12Inst; a2_ -> z12_).  Run
-   names 'zero12v-skel*', 'zero12v-walks*', 'zero12v-entry*' in the comments below are AURA2's runs (aura2-...), renamed by
-   the tag pass; AURA2 job / certificate names in comments describe AURA2's data, not ZERO12V's. *)
-(* Layer D (composition).  ZERO12V-SKEL5 SCRATCH (runs/zero12v-skel5, job zero12v-skel5, B109 link 5, 2026-11-28; PLAYBOOK
-   rule 9: built in a scratch root, unreviewed, not a checked result).
+(* Ported by script from Aura2VerdictAssembly.v of the contributor's AURA2 proof (not in this repository): the tag Aura2
+   became ZERO12V, some literals changed,
+   and the AURA2 rule-table modules became Codec.Rule.Z12Check / Z12Inst, a2_ became z12_.
+   AURA2 certificate names in the comments below
+   describe AURA2's data, not ZERO12V's. *)
+(* Layer D (composition).  The verdicts are proved in lib/Zero12vData/;
+   CatalogueTop.v there applies this file's theorem to them.
    ZERO12VVerdictAssembly: ZERO12V's top theorem over exactly 43 closed verdict statements, one per certificate.
    For a data module D : Z12Data (ZERO12VVerdictDefs), the functor ZERO12VAssembly D binds every premise of
    ZERO12VZeroedSkel.zero12v_top_all to D's named constants and the concrete stop lists XS_E / XS_B / XS_0:
@@ -15,8 +15,8 @@
      - every walk verdict and its side condition form one hypothesis V_<name> := v_<shape> ... (ZERO12VVerdictDefs).
    zero12v_top_of_verdicts : V_POS_FIRST -> ... -> V_ZB32 -> plain_halts /\ exact per-call statement, and nothing else
    (Print Assumptions inside the functor lists only D's parameters and the root's usual axioms).
-   Native-first (PLAYBOOK stage 11): no V_ is proved; each is accepted natively (runs/zero12v-skel4 logs) with its kernel
-   verdict pending; the queue is runs/zero12v-skel5/VERDICT-QUEUE.md. *)
+   Each V_ is a premise of this file and is proved by one file of lib/Zero12vData/;
+   zero12v_top in CatalogueTop.v there has none of them left as a premise. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import NativeRunImage.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -31,7 +31,7 @@ From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Z
 Import ListNotations. Open Scope Z_scope.
 
 Section ZERO12VAssembly.
-(* zero12v-pipe4: section over the data record (was Module ZERO12VAssembly (D : Z12Data)). *)
+(* A section over the data record (was Module ZERO12VAssembly (D : Z12Data)). *)
 Variable D : Z12Data.
 
 (** Heads, defined from the data constants. *)

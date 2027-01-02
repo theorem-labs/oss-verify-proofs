@@ -1,14 +1,14 @@
 (* DecCanon: RULE DATA (no proofs).
    Content: the parameter record canon_p and the canonical decode-wrapper table DEC_CANON p (six arms: E-clean,
    E-buffer -22 / -12, E-held, OK-frame for both discard bits).  Its soundness theorem is CanonWG.canon_sound.
-   Lean import set (PLAYBOOK rule 8): no driver soundness module is required directly.  The unproved library rules
-   (rsu, mvref, crop) are in DecCanonLibU, which no proved module imports.
-   Template of the canonical decode-rule set (ProofKit, FFmpeg/Composition/Canon), rendered into a decoder root by
-   stage_canon.py as theories/Harness/NativeExecution/Canon/DecCanon.v (logical NativeWorld.Exp.Canon.DecCanon); the only
+   Lean import set: no driver soundness module is required directly.  The library rules
+   (rsu, mvref, crop) are in DecCanonLibU; LibRsu.v, LibMv.v and LibCrop.v prove their soundness.
+   Template of the contributor's canonical decode-rule set (not in this repository), rendered for this decoder by
+   stage_canon.py (logical name NativeWorld.Exp.Canon.DecCanon); the only
    substitutions are ZERO12V_fuzzer (binary tag) and ZERO12V (codec library tag).  The decoder-local inputs it imports
    (NativeWorld.Exp.Canon.Params: FMT, CODEC, WAK, STEP, CS, VS, PIXDESC, AL_JT, pf) are written per decoder.
-   Generated from runs/canon-template3/src/gen/DecCanon.v by runs/canon-template3/scripts/mk_templates.py
-   (history: runs/canon-adapters{,2,3}, runs/canon-template{,2,3}, runs/canon-widen).
+   Generated from the contributor's source DecCanon.v by the script mk_templates.py
+   (neither is in this repository).
    Checked: Dune build at format 7 (CLJR) in a private root copy; scratch compiles at formats 75 and 0 against the
    R210 image with CLJR's get_buffer chain renamed onto it.  No Admitted / Axiom; assumptions of the end theorems:
    Rocq primitives, Classical_Prop.classic, FunctionalExtensionality.functional_extensionality_dep. *)
@@ -33,13 +33,13 @@ Section NativeWorldImage.
 Context `{native_image_ctx : NativeRunImage}.
 
 (* =====================================================================================================================
-   DEC_CANON p: the canonical decode-wrapper rule for the C1 video tier (first written in runs/x1-canonical-rule), a
+   DEC_CANON p: the canonical decode-wrapper rule for the C1 video tier, a
    parametric copy of CLJR's second table CDECK (Codec/Link/CRulesCK.v = CDecRules.v + CljrFail2.v + K1 pre-cut + K2
    keep-got), with every decoder- or binary-specific datum moved into the record p.  Its table-level soundness is
    CanonWG.canon_sound (the guarded variant: DecCanonGp / CanonGp.canon_sound_Gp).  Everything else here that names a
    binary address is an image-layer name that each root binds itself (FfgbRo.FFGB_DECODER, Gb2Spec.FGB2,
-   AvLogEnt.AL_*, ALLOC_PIXELS, FgbProps.FP_RO, ...).  This module is rule DATA only (PLAYBOOK rule 8): it imports no
-   driver soundness module directly; the library rules rsu / mvref / crop (unproved) live in DecCanonLibU.
+   AvLogEnt.AL_*, ALLOC_PIXELS, FgbProps.FP_RO, ...).  This module is rule DATA only: it imports no
+   driver soundness module directly; the library rules rsu / mvref / crop live in DecCanonLibU.
    Outcome vocabulary (each outcome is taken whenever its check passes; the rule does not decide between them):
      E-clean   CR_clean:      negative (AVERROR_INVALIDDATA), got_frame 0, same heap, nothing written       (CLJR O1/O2, R210 P1)
      E-buffer  CR_buf c:      c in {-22,-12}, same heap, avctx->sw_pix_fmt and the pixel counter forgotten,

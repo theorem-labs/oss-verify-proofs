@@ -1,7 +1,7 @@
 (* Decoder-neutral: the ff_get_buffer instance of the fuzzer harness (exp3's R_tdec post: FRAME_W, frame_post,
    the fresh-block cells, GBfp_e / GBX_e / GBfail_e / GBok_e and their locality lemmas).  The values are those of
    the Targa pixel format; a decoder with another format needs its own instance.  Moved verbatim out of
-   TdecBridge (runs/split-neutral/split.py). *)
+   TdecBridge (by the script split.py). *)
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import NativeRunImage.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH00.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH02.

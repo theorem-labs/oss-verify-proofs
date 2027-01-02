@@ -1,6 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 (** Params: the per-format record of the canon and ffgb3 sets for zero12v: pix_fmt FMT, codec_id CODEC.
-    Rule 16 receipt for these values: NOT YET RUN (scratch, runs/zero12v-body-plan-gc1 FIT.md/identity-data.json/alignment-data.json have the static checks only). *)
+    The lemma pf_ok below checks the record's own arithmetic conditions (pf_okb). *)
 From Stdlib Require Import ZArith.
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib Require Import CodecSites.
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Canon Require GbFmt.

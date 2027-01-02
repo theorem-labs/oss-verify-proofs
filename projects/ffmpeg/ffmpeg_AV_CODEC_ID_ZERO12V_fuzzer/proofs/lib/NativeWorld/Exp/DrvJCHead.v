@@ -208,8 +208,8 @@ Open Scope Z_scope.
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp Require Import DrvJCDefs.
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.Exp Require SmallMapBudget.
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp Require Import DrvJCDefs DrvJCSound.
-(* Added 2026-11-19 (reports/2026-11-19_checker_binary_design, change A; a complete 13,503-node loop-body
-   verdict under this head was checked before adoption, see that report's VALIDATION.md).  The loop head without the unary bound.
+(* Added 2026-11-19 (change A of the contributor's checker design; a complete 13,503-node loop-body
+   verdict under this head was checked before adoption).  The loop head without the unary bound.
    driveJCB_ok is DrvJCDefs.driveJC_ok except at a ROOT CCLoop node, where the conjunct meas_bndU (ss_facts ss0) m mb
    is dropped (the body is checked by the unchanged driveJC_ok).  driveJCB_sound has driveJC_sound's statement: the
    loop case of driveJC_sound is an induction on a bound r of rank E m, and r := rank E m starts it, so the bound

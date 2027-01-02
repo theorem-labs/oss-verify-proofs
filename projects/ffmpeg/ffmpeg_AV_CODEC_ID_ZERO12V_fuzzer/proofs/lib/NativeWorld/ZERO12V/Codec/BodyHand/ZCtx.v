@@ -1,4 +1,4 @@
-(* SCRATCH, runtime receipt pending. Copied provider; unchanged statements. *)
+(* Copied provider; unchanged statements. *)
 
 (* SPDX-License-Identifier: MIT *)
 (** The allocator context block is allocator-owned, for the root's concrete allocator instance

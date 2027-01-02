@@ -1,5 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
-(** Statement only (agent big, 2026-11-20): ff_decode_frame_props on the harness's frame for every frame width /
+(** Statement only (2026-11-20): ff_decode_frame_props on the harness's frame for every frame width /
     height, [FgbProps2.S_frame_props_c2] with ONE clause changed: the frame's width / height before the call range
     over [1, 2^31) instead of [1, 16384] (as the QOI root's ported FgbProps2: ff_decode_frame_props never reads them).
     The proof is a separate module (frame_props2g_holds). *)

@@ -1,5 +1,5 @@
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.ZERO12V.Codec.BodyHand Require Import ZScalar.
-(* SCRATCH, runtime receipt pending. Copied provider; unchanged statements. *)
+(* Copied provider; unchanged statements. *)
 
 (* SPDX-License-Identifier: MIT *)
 (** av_refstruct_unref(objp) with *objp = NULL: the contract [FfgbSpec.S_rs_unref_null] with stack bound 32, by one

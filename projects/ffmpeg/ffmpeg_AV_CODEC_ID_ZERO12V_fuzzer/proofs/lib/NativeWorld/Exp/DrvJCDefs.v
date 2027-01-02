@@ -1,6 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
-(* Promoted 2026-11-17 from in-progress-proofs/experiments/harness-structures/exp3-zero12v-callrule (Experiment/DrvJCDefs.v,
-   which kept the record below); unchanged apart from module names.  History: exp1-callrule-vnull DrvJCDefs, computation only.
+(* Promoted 2026-11-17 from the contributor's experiment file DrvJCDefs.v
+   (which kept the record below); unchanged apart from module names.  History: exp1-callrule-vnull DrvJCDefs, computation only.
    DrvJ2Defs.driveJ_ok with ONE new certificate constructor, CCCall i rest: a contract call.
    certC is certU (DrvUDefs) with the same thirteen constructors renamed CU* -> CC* plus
      CCCall (i : nat) (rest : certC)

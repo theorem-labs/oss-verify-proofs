@@ -1,4 +1,4 @@
-(* SCRATCH (runs/zero12v-body, job zero12v-body / B142; rule 9).  ZERO12V: the preparations between engine runs and the
+(* ZERO12V: the preparations between engine runs and the
    boolean covers of every transition of the loop nest (computation only).
      dropX     forget the plane extents and the packet data (latch -> GOT_ST).  Each preparation ADDS facts to a leaf;
    their soundness (that the added facts hold) is the hand-proof obligation of that transition (ZStep, open):

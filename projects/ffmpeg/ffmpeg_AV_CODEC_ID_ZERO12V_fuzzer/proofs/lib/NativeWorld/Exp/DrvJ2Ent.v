@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Ent.v (the ANULL run dir's tmp/t) for VNULL's kit, in VNULL's namespace, with
+(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Ent.v (the contributor's ANULL proof, not in this repository) for VNULL's kit, in VNULL's namespace, with
    the entries pj_first / pj_later on VnEnt.V_RELRO (relro restricted to the contract's HX_hr, as VnEnt.v_first) in place of
    P_IMG_RELRO. *)
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import NativeRunImage.

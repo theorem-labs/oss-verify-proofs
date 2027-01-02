@@ -1,10 +1,10 @@
 (* SPDX-License-Identifier: MIT *)
-(* zero12v-pipe3 SCRATCH (B155 link 3; PLAYBOOK rule 9): ported from runs/aura2-walks2-root/theories/Composition/Aura2Skel.v by the installed
-   retarget_decoder_next.py --add (tag Aura2=ZERO12V; literal decisions runs/zero12v-pipe3/port/a2-z12-decisions2.json) and
-   runs/zero12v-pipe3/scripts/fix_names.py (AURA2 rule-table modules -> Codec.Rule.Z12Check / Z12Inst; a2_ -> z12_).  Run
-   names 'zero12v-skel*', 'zero12v-walks*', 'zero12v-entry*' in the comments below are AURA2's runs (aura2-...), renamed by
-   the tag pass; AURA2 job / certificate names in comments describe AURA2's data, not ZERO12V's. *)
-(* Layer D (composition).  ZERO12V-SKEL SCRATCH (runs/zero12v-skel, job zero12v-skel, 2026-11-27; PLAYBOOK rule 9).
+(* Ported by script from Aura2Skel.v of the contributor's AURA2 proof (not in this repository): the tag Aura2
+   became ZERO12V, some literals changed,
+   and the AURA2 rule-table modules became Codec.Rule.Z12Check / Z12Inst, a2_ became z12_.
+   AURA2 certificate names in the comments below
+   describe AURA2's data, not ZERO12V's. *)
+(* Layer D (composition).
    ZERO12VSkel: the ZERO12V harness skeleton obligation Z12_SKEL_POS of ZERO12VOpenCond, PROVED at the positive class's actual
    conditions z12_pos_cs = CF_POSITIVE ++ frame_entry_conds (the start-state conditions of the A2Pos_first / A2Pos_later
    jobs), from the CLJR Harness/Structure layer ported to this world (ZERO12VRangeClasses.zero12v_contract_from_range_entriesK

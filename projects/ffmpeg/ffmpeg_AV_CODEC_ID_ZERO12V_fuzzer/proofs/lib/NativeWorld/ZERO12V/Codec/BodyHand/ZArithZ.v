@@ -1,6 +1,6 @@
-(* SCRATCH (runs/zero12v-body, job zero12v-body / B142; rule 9).  Pure Z arithmetic of zero12v_decode_frame
+(* Pure Z arithmetic of zero12v_decode_frame
    (no world imports): the reciprocal division of the default stride, the stride selection and the acceptance
-   equivalence (CFG.md "Arithmetic domain and stride"), and the group / tail bounds of the row loop. *)
+   equivalence, and the group / tail bounds of the row loop. *)
 From Stdlib Require Import ZArith Lia.
 Open Scope Z_scope.
 

@@ -3,18 +3,18 @@
    Content: the parts of the success chain that do not generalise mechanically: gb_okP rowY rowC
    (the decoder's row widths are parameters), S_ff_get_bufferP, S_ff_get_buffer_nrP, the record arithmetic (ls_rng_P,
    sz_nonneg_P, gb_ranges_P, gb_rowsP) and read-only range lemmas.
-   Template of the three-plane buffer-path set ffgb3 (ProofKit, FFmpeg/Composition/Ffgb3), rendered into a decoder
-   root by stage_canon.py --set ffgb3 as theories/Harness/NativeExecution/Ffgb3/FfgbGenP.v (logical
+   Template of the contributor's three-plane buffer-path set ffgb3 (not in this repository), rendered for this
+   decoder by stage_canon.py --set ffgb3 (logical name
    NativeWorld.Exp.Ffgb3.FfgbGenP); substitutions ZERO12V_fuzzer / ZERO12V only.  Requires the decode-rule set canon rendered
-   in the same root (GbFmt, Fg2SpecP, FfgbP, FfgbEP) and the decoder-local NativeWorld.Exp.Canon.Params.
-   Descends from CLJR (in-progress-proofs/ffmpeg-cljr-main) theories/replaces CljrSpec.gb_ok411 / S_ff_get_buffer411 / Ffgb411.S_ff_get_buffer_nr411 and the 411 arithmetic;
-   generator chain: hand-written once in runs/ffgb-generic (src/hand/FfgbGenP.v).
-   Template made by runs/ffgb-template/scripts/mk_templates.py.  Comments below that name format 7 / codec 36 / 411
+   for the same decoder (GbFmt, Fg2SpecP, FfgbP, FfgbEP) and the decoder-local NativeWorld.Exp.Canon.Params.
+   Descends from the contributor's CLJR proof (not in this repository): replaces CljrSpec.gb_ok411 / S_ff_get_buffer411 / Ffgb411.S_ff_get_buffer_nr411 and the 411 arithmetic;
+   generator chain: hand-written once (FfgbGenP.v).
+   Template made by the script mk_templates.py.  Comments below that name format 7 / codec 36 / 411
    are inherited from the CLJR text and describe its format-7 instance.
    Checked: Dune build at format 7 (CLJR) in a private root copy; scratch compiles at formats 75 and 0 on the R210
    image.  No Admitted / Axiom; end theorems assume only the Rocq primitives and Classical_Prop.classic. *)
-(* Revision 3 (runs/sets-rev3, B068): adds S_ff_get_buffer_flP / S_ff_get_buffer_nr_flP (any call flags) and flags_zeroP / flags_nr_zeroP.  Source runs/sets-rev3/ffgb3/src/ from the recorded edits
-   runs/sets-rev3/ffgb3/scripts/edit_src.py over revision 2's source. *)
+(* Revision 3: adds S_ff_get_buffer_flP / S_ff_get_buffer_nr_flP (any call flags) and flags_zeroP / flags_nr_zeroP.  Its source is made by the recorded edits
+   of edit_src.py over revision 2's source. *)
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import NativeRunImage.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH00.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH02.

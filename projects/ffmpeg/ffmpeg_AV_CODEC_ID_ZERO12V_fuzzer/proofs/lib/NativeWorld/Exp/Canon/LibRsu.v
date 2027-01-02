@@ -1,18 +1,18 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the ANULL run dir's tmp/t) for VNULL's kit, in VNULL's namespace. *)
+(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the contributor's ANULL proof, not in this repository) for VNULL's kit, in VNULL's namespace. *)
 (* LibRsu: PROVED given callee contracts: R5_rsu_ok, R4_rsu_ok (premises S_refstruct_unref1, S_rsu_null).
    Content: soundness of DecCanonLibU.R4_rsu (av_refstruct_unref, null and live arms).
-   Template of the canonical decode-rule set (ProofKit, FFmpeg/Composition/Canon), rendered into a decoder root by
-   stage_canon.py as theories/Harness/NativeExecution/Canon/LibRsu.v (logical NativeWorld.Exp.Canon.LibRsu); the only
+   Template of the contributor's canonical decode-rule set (not in this repository), rendered for this decoder by
+   stage_canon.py (logical name NativeWorld.Exp.Canon.LibRsu); the only
    substitutions are ZERO12V_fuzzer (binary tag) and ZERO12V (codec library tag).
-   Stage D of revision 3 (runs/sets-rev3b, B068 link 2): source runs/sets-rev3/canon/src/lib/LibRsu.v.in, written by
-   runs/sets-rev3/canon/scripts/edit_lib.py from the candidate runs/lib-rules2/templates/LibRsu.v.in (job lib-rules2;
-   scratch modules of runs/cljr-control-root/theories/LibRules).  No Admitted / Axiom; assumptions: Rocq
+   Revision 3: source LibRsu.v.in, written by
+   the script edit_lib.py from an earlier candidate of the same name
+   (none of them in this repository).  No Admitted / Axiom; assumptions: Rocq
    primitives, Classical_Prop.classic, FunctionalExtensionality.functional_extensionality_dep (the latter two
    only through the root allocator proofs). *)
 
-(* QOI port (2026-11-20, scratch) of the Targa root's Codec/Link/RsuRule4.v: av_refstruct_unref, both branches, as one
+(* QOI port (2026-11-20) of the Targa root's Codec/Link/RsuRule4.v: av_refstruct_unref, both branches, as one
    closed harness call rule R4_rsu (NULL path CRsuNullRule.R3_rsu_null; free path R5_rsu over SiteFree.frule and
    Alloc/RsUn.S_refstruct_unref1).  av_refstruct_unref is code-identical in both binaries (Targa 0x9c0a4, QOI 0x99d94).
    Preamble: Link/RuleQ.v's.  Changes from the Targa text besides namespaces:

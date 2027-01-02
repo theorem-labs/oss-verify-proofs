@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the ANULL run dir's tmp/t) for VNULL's kit, in VNULL's namespace. *)
+(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the contributor's ANULL proof, not in this repository) for VNULL's kit, in VNULL's namespace. *)
 (* CanonWX: PROVED: pre_okR_widen, canon_soundX, canon_soundX_Gp, canon_preX3, canon_closedX3, canon_closedX3_Gp, canon_preX (derived), canon_closedX, canon_closedX_Gp, dinv_frame, dinv_frame_live.
    Content: the decoder-check widening (G-inv): table-level soundness of
    DEC_CANONX / DEC_CANONX_Gp from canon_sound(_Gp)'s hypotheses with CANON_PRE replaced by its widened form, and at the
@@ -8,17 +8,17 @@
    footprint or Dfp) plus XCHK (a passing check yields Dinv, Dfp below the ceiling and off errno); re-establishment of a
    read-only (and live) Dinv across every canonical outcome.  Revision 3: canon_preX3 / canon_closedX3(_Gp) over cpreF3 with Dinv / Dfp on the
    four linked fields (lnk4 a = (c, f, g, p)); the revision-1 canon_preX is derived from canon_preX3.
-   Template of the canonical decode-rule set (ProofKit, FFmpeg/Composition/Canon), rendered into a decoder root by
-   stage_canon.py as theories/Harness/NativeExecution/Canon/CanonWX.v (logical NativeWorld.Exp.Canon.CanonWX); the only
+   Template of the contributor's canonical decode-rule set (not in this repository), rendered for this decoder by
+   stage_canon.py (logical name NativeWorld.Exp.Canon.CanonWX); the only
    substitutions are ZERO12V_fuzzer (binary tag) and ZERO12V (codec library tag).  The decoder-local inputs it imports
    (NativeWorld.Exp.Canon.Params: FMT, CODEC, WAK, STEP, CS, VS, PIXDESC, AL_JT, pf) are written per decoder.
-   Generated from runs/canon-template3/src/gen/CanonWX.v by runs/canon-template3/scripts/mk_templates.py
-   (history: runs/canon-adapters{,2,3}, runs/canon-template{,2,3}, runs/canon-widen).
+   Generated from the contributor's source CanonWX.v by the script mk_templates.py
+   (neither is in this repository).
    Checked: Dune build at format 7 (CLJR) in a private root copy; scratch compiles at formats 75 and 0 against the
    R210 image with CLJR's get_buffer chain renamed onto it.  No Admitted / Axiom; assumptions of the end theorems:
    Rocq primitives, Classical_Prop.classic, FunctionalExtensionality.functional_extensionality_dep.
-   Revision 3 (runs/sets-rev3, B068): this module changed; source runs/sets-rev3/canon/src/gen/CanonWX.v from the recorded
-   edits runs/sets-rev3/canon/scripts/edit_src.py over the revision-1 source.  Revision-1 statements kept, derived. *)
+   Revision 3: this module changed; its source is CanonWX.v with the recorded
+   edits of edit_src.py over the revision-1 source.  Revision-1 statements kept, derived. *)
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvJCDefs.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvJ2Sound.
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import NativeRunImage.
@@ -280,7 +280,7 @@ Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorl
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Canon.PreP OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Canon.CanonGp OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Canon.DecCanonX.
 From Stdlib Require Import FunctionalExtensionality.
 (* =====================================================================================================================
-   CanonWX (runs/canon-widen design, rebased onto the corrected template in runs/canon-template3): the optional
+   CanonWX: the optional
    decoder-chosen check (G-inv) over the canonical tables, unguarded AND guarded.
 
    Design: the soundness statement mruleL_okGQ fixes the driver invariant InvL and the table reads memory only

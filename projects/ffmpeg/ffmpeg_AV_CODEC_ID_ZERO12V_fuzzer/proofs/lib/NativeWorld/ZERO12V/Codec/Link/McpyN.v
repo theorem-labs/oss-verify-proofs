@@ -24,7 +24,7 @@ From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.ProofKit.Reus
 Import ListNotations.
 Open Scope Z_scope.
 
-(* Ported 2026-11-17 from ffmpeg-qoi-main/theories/Codec/Lib/{LibcSpec,McpyN}.v (read-only there): the memcpy contract
+(* Ported 2026-11-17 from LibcSpec.v and McpyN.v of the contributor's QOI proof (not in this repository): the memcpy contract
    and its proof from this root's YN3b.src0_memcpy; MEMCPY is the root's own symbol address. *)
 Definition MEMCPY : Z := YH03.src0_A_memcpy.
 Section spec.

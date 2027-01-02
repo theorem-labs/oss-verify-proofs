@@ -1,19 +1,24 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the ANULL run dir's tmp/t) for VNULL's kit, in VNULL's namespace. *)
+(* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YI04.v, with its module paths changed. *)
+(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YI04.v for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)
+(* Modified by Trevor Hansen, 2026-11: copied from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YI04.v for ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer, with its module paths changed, and a `Proof using` line added to its proofs (Rocq's own suggestions), so that .vos builds skip them. *)
+(* Modified by Trevor Hansen, 2026-11: made from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YI04.v: the statement of its U_lit, renamed U_lit7, with another proof. *)
+(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the contributor's ANULL proof, not in this repository) for VNULL's kit, in VNULL's namespace. *)
 (* LibCrop: PROVED given callee contract: R3_crop_okP (premises S_cropP fmt desc at CR_ENTRY, HF, HDI); defines S_cropP.
    Content: soundness of DecCanonLibU.R3_crop (zero crop at the record's format and descriptor) from the generic
    zero-crop contract S_cropP fmt desc of av_frame_apply_cropping.
-   Template of the canonical decode-rule set (ProofKit, FFmpeg/Composition/Canon), rendered into a decoder root by
-   stage_canon.py as theories/Harness/NativeExecution/Canon/LibCrop.v (logical NativeWorld.Exp.Canon.LibCrop); the only
+   Template of the contributor's canonical decode-rule set (not in this repository), rendered for this decoder by
+   stage_canon.py (logical name NativeWorld.Exp.Canon.LibCrop); the only
    substitutions are ZERO12V_fuzzer (binary tag) and ZERO12V (codec library tag).
-   Stage D of revision 3 (runs/sets-rev3b, B068 link 2): source runs/sets-rev3/canon/src/lib/LibCrop.v.in, written by
-   runs/sets-rev3/canon/scripts/edit_lib.py from the candidate runs/lib-rules2/templates/LibCrop.v.in (job lib-rules2;
-   scratch modules of runs/cljr-control-root/theories/LibRules).  No Admitted / Axiom; assumptions: Rocq
+   Revision 3: source LibCrop.v.in, written by
+   the script edit_lib.py from an earlier candidate of the same name
+   (none of them in this repository).  No Admitted / Axiom; assumptions: Rocq
    primitives, Classical_Prop.classic, FunctionalExtensionality.functional_extensionality_dep (the latter two
    only through the root allocator proofs). *)
 
-(* CCropRule411 (scratch runs/cljr-rules, 2026-11-22): CROP411, the format-7 crop rule of RULES_C, kernel-checked. *)
+(* CCropRule411 (2026-11-22): CROP411, the format-7 crop rule of RULES_C, kernel-checked. *)
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.Exp Require Import SmallMapBudget.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvJCDefs.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvJ2Sound.

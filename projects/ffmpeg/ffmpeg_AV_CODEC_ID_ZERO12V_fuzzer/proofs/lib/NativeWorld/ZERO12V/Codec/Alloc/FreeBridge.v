@@ -2,7 +2,7 @@
    YO0o.free_SR_res: an FnForm2 contract S_free with the harness resource bound (res_ok with rb_free).
    (Original header of AvBridge follows.)
    Experiment 13: the bridge from the harness-driver vocabulary to FnForm2.  av_realizes / av_leaf are copied VERBATIM
-   (definition text) from ffmpeg-zero12v-main/theories/Harness/NativeExecution/AvGlue.v, where src0_av proves
+   (definition text) from lib/NativeWorld/Exp/AvGlue.v, where src0_av proves
    av_realizes B (MRx B) AV_ENTRY MAXA REPL from malloc_realizes (through PmGlue/AlGlue: posix_memalign and
    aligned_alloc with alignment 16).  From it:
      av_SR_res     : under the harness resource bound (res_ok, room: YO0o), av_malloc succeeds, adds exactly one block

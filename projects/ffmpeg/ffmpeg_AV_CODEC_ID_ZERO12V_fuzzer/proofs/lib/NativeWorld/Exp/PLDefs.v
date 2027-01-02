@@ -20,16 +20,16 @@ Local Notation pm_hints := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_
 Local Notation rn_check := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvRDefs.rn_check native_image_ctx) (only parsing).
 Local Notation rn_hints := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvRDefs.rn_hints native_image_ctx) (only parsing).
 Local Notation wr_checkb := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvDefs.wr_checkb native_image_ctx) (only parsing).
-(* PLDefs: definitions for the packet-loop invariant of VNULL's harness, in the ANULL run dir (where the engine rules
+(* PLDefs: definitions for the packet-loop invariant of VNULL's harness, made in the contributor's ANULL proof (where the engine rules
    EngY, the loop rules and the extent work live), on VNULL's code (BigV's vsegs/vtbl).  Computation only.
    - vn_first: VnPreDefs.vn_first (VNULL's entry), stated over ANULL's library (same addresses, same zimg).
    - run_v: DrvDefs.run_stops with EngY's proved step sym_stepY over VNULL's segments.
-   - genV: VnPreGen.gen over run_v, extended with computation-only stubs (not sound yet, see below) for
+   - genV: VnPreGen.gen over run_v, extended with computation-only stubs (without a soundness proof, see below) for
        realloc(NULL, n) with n symbolic: a block of 64 bytes (av_new_packet's size n + 64 >= 64), no chunks;
        memcpy with a symbolic length into a block: the block's chunks are dropped, a0 = dst;
        memset at an address that is not atom + constant (the padding at pkt->data + size): its base block's chunks
          are dropped (memsets at constant addresses run inline).
-     Each stub records an event, so the report lists every place a site lemma is still missing. *)
+     Each stub records an event, so the report lists every place where a stub stands for a site lemma. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr.

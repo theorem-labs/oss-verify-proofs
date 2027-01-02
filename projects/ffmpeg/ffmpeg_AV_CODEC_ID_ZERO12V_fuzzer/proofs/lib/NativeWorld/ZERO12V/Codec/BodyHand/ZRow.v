@@ -1,4 +1,4 @@
-(* SCRATCH (runs/zero12v-body, job zero12v-body link 3 / B142; rule 9).  ZERO12V: helpers of the latch step
+(* ZERO12V: helpers of the latch step
    (LATCH -> next row GH | GOT_ST): the row-product arithmetic (mul = mulw when Li * (L+1) < 2^31), soundness of
    dropX, and the concrete facts of the latch run.  geo2 is the row-product bound that geo lacks; ZSpec.GBok_z
    supplies it (gl_i * (ht - 1) < 2^31). *)

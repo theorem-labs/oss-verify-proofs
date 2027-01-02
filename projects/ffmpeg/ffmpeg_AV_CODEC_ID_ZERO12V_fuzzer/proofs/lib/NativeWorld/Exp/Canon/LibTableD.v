@@ -1,16 +1,16 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the ANULL run dir's tmp/t) for VNULL's kit, in VNULL's namespace. *)
+(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the contributor's ANULL proof, not in this repository) for VNULL's kit, in VNULL's namespace. *)
 (* LibTableD: PROVED: lib_tail_closed, table_head_closed, table_head_closed_Gp, table_closedX_Gp_d, table_closedX3_Gp_d (callee contracts discharged by the root modules; premises desc_chk p = true, HDI, decode head or canon_closedX(3)_Gp facts).
    Content: the library tail CLOSED: callee contracts discharged by the root's own RsuNull / RsUn-Fr-FreeChain / MvRef
    proofs and the descriptor check desc_chk p (vm_compute; what a decoder author supplies, with HDI).
    table_closedX3_Gp_d: the same from the revision-3 closure canon_closedX3_Gp.
-   Template of the canonical decode-rule set (ProofKit, FFmpeg/Composition/Canon), rendered into a decoder root by
-   stage_canon.py as theories/Harness/NativeExecution/Canon/LibTableD.v (logical NativeWorld.Exp.Canon.LibTableD); the only
+   Template of the contributor's canonical decode-rule set (not in this repository), rendered for this decoder by
+   stage_canon.py (logical name NativeWorld.Exp.Canon.LibTableD); the only
    substitutions are ZERO12V_fuzzer (binary tag) and ZERO12V (codec library tag).
-   Stage D of revision 3 (runs/sets-rev3b, B068 link 2): source runs/sets-rev3/canon/src/lib/LibTableD.v.in, written by
-   runs/sets-rev3/canon/scripts/edit_lib.py from the candidate runs/lib-rules2/templates/LibTableD.v.in (job lib-rules2;
-   scratch modules of runs/cljr-control-root/theories/LibRules).  No Admitted / Axiom; assumptions: Rocq
+   Revision 3: source LibTableD.v.in, written by
+   the script edit_lib.py from an earlier candidate of the same name
+   (none of them in this repository).  No Admitted / Axiom; assumptions: Rocq
    primitives, Classical_Prop.classic, FunctionalExtensionality.functional_extensionality_dep (the latter two
    only through the root allocator proofs). *)
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvJCDefs.
@@ -274,7 +274,7 @@ Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorl
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Canon.PreP OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Canon.CanonGp OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Canon.DecCanonX.
 From Stdlib Require Import FunctionalExtensionality.
 (* =====================================================================================================================
-   CanonWX (runs/canon-widen design, rebased onto the corrected template in runs/canon-template3): the optional
+   CanonWX: the optional
    decoder-chosen check (G-inv) over the canonical tables, unguarded AND guarded.
 
    Design: the soundness statement mruleL_okGQ fixes the driver invariant InvL and the table reads memory only
@@ -393,7 +393,7 @@ exact (OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld
 Qed.
 End TXD.
 
-(* Revision 3 (runs/sets-rev3b, stage D): the same closure from the hardened decode-rule closure
+(* Revision 3: the same closure from the hardened decode-rule closure
    CanonWX.canon_closedX3_Gp: precondition adapter over cpreF3 (heap endpoints below the run's allocator ceiling),
    decoder facts Dinv / Dfp over the four linked fields lnk4 a = (c, f, g, p).  table_closedX_Gp_d above is kept. *)
 Section TXD3. Context {rc : RunCeil}.

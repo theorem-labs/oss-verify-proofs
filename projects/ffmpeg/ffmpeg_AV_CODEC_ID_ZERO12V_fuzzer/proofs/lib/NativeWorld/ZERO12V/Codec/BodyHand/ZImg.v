@@ -1,4 +1,4 @@
-(* SCRATCH (link 5): the 8 image bytes at RO_Z (discharge of ZFirst's IMG for zsegs): concrete computation on the
+(* the 8 image bytes at RO_Z (discharge of ZFirst's IMG for zsegs): concrete computation on the
    loader segments (the image), then the run segments extend them by a read-only suffix. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Run.

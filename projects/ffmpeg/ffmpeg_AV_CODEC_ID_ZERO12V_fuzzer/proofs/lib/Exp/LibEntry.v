@@ -1,5 +1,5 @@
 (* Decoder-neutral: entry addresses of library functions (byte-identical across the Targa-derived roots,
-   rebound per image by retarget_decoder.py).  Split out of Y216Ent (runs/split-neutral/split.py). *)
+   rebound per image by retarget_decoder.py).  Split out of Y216Ent (by the script split.py). *)
 From Stdlib Require Import ZArith.
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib Require Import CodecSites.
 Open Scope Z_scope.

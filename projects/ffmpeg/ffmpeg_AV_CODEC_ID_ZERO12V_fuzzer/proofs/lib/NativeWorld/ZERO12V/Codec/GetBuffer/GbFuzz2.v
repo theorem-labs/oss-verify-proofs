@@ -1,5 +1,5 @@
 (* Experiment 11, task 3: the CORRECTED ff_get_buffer obligation for the fuzzer harness (exp8's
-   GbSpec.FF_GET_BUFFER_OBLIGATION had four groups of facts missing or false, found by exp3 round 2, RESULT.md 8.6):
+   GbSpec.FF_GET_BUFFER_OBLIGATION had four groups of facts missing or false, found by exp3 round 2):
      1. frame->flags (offset 276): written on success (|= AV_FRAME_FLAG_DISCARD when last_pkt_props carries
         AV_PKT_FLAG_DISCARD) and reset on failure, so (276, 4) joins the write set; pict_type (120) is reset on
         failure, so (120, 4) joins too.  FRAME_W2 = FRAME_W ++ [(120,4); (276,4)].

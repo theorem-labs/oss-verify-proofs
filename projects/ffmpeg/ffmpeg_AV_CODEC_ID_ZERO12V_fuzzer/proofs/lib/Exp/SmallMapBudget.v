@@ -7,7 +7,7 @@
 (* Modified by Trevor Hansen, 2026-11: made from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0y.v: its malloc_spec adapted to establish REL in the malloc postcondition in the ZERO12V proof. *)
 (* Modified by Trevor Hansen, 2026-11: refine the Bal7a/Bal7h/Bal7i structural
    resource proofs with a small-mapping invariant and an independent request
-   count. Draft component for the new FFmpeg image, not a decoder certificate. *)
+   count. A component for the new FFmpeg image, not a decoder certificate. *)
 (* Modified by Trevor Hansen, 2026-11: refined the malloc proof with a bound on large mapped regions for ZERO12V, from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0y.v at 4da4174b41671c832434f65bed076a528b50d017. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import

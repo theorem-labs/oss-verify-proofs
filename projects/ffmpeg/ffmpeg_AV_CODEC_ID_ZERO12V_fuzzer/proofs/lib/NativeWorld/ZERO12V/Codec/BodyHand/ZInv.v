@@ -1,4 +1,4 @@
-(* SCRATCH (runs/zero12v-body link 2, job zero12v-body / B142; PLAYBOOK rule 9: not a checked result).
+(*
    The Z-level invariant of the ZERO12V loop nest and the soundness of the seeded group conditions:
      geo E       dimensions, stride, linesizes, plane rows inside the plane extents, packet rows inside the packet;
      HG E L x    group head of group x/6 of row L (registers as in ZEng.gh_ov):

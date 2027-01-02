@@ -1,5 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
-(** avcodec_align_dimensions2 for YUV422P16 WITHOUT the 16,384 clause.  PORTED (agent E, 2026-11-20) from the ZERO12V
+(** avcodec_align_dimensions2 for YUV422P16 WITHOUT the 16,384 clause.  PORTED (2026-11-20) from the ZERO12V
     root's GetBuffer/AlN.v (proof) and GetBuffer/Gb2SpecN.v ([S_align_dims2_n], statement).
     STATEMENT CHANGE: [S_align_dims2_ng] = [Gb2SpecN.S_align_dims2_n] with [1 <= w <= 16384 /\ 1 <= ht <= 16384]
     replaced by [1 <= w <= 2^31 - 16 /\ 1 <= ht <= 2^31 - 32] (exactly the int widths / heights whose aligned values

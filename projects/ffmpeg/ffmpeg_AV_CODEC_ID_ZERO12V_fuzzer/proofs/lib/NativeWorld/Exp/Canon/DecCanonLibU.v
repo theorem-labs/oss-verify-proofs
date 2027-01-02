@@ -1,14 +1,14 @@
-(* DecCanonLibU: UNPROVED RULE DATA.
+(* DecCanonLibU: RULE DATA (no proofs in this file).
    Content: the library rules R4_rsu (av_refstruct_unref), R3_mvref (av_frame_move_ref), R3_crop (zero crop at the
-   record's format and descriptor) and the full rule lists RULES_CANON / RULES_CANON_Gp / GROW_CANON.  NO SOUNDNESS THEOREM
-   EXISTS for these rules in the template.  No proved module imports this one.  A walk that applies them needs a rule 16
-   receipt and a soundness proof at the decoder's format before its result is more than executable evidence.
-   Template of the canonical decode-rule set (ProofKit, FFmpeg/Composition/Canon), rendered into a decoder root by
-   stage_canon.py as theories/Harness/NativeExecution/Canon/DecCanonLibU.v (logical NativeWorld.Exp.Canon.DecCanonLibU); the only
+   record's format and descriptor) and the full rule lists RULES_CANON / RULES_CANON_Gp / GROW_CANON.  Their soundness
+   is proved in files that import this one: LibRsu.v (R4_rsu), LibMv.v (R3_mvref), LibCrop.v (R3_crop), LibTable.v (the
+   full lists, from the callee contracts) and LibTableD.v (the lists with those contracts discharged).
+   Template of the contributor's canonical decode-rule set (not in this repository), rendered for this decoder by
+   stage_canon.py (logical name NativeWorld.Exp.Canon.DecCanonLibU); the only
    substitutions are ZERO12V_fuzzer (binary tag) and ZERO12V (codec library tag).  The decoder-local inputs it imports
    (NativeWorld.Exp.Canon.Params: FMT, CODEC, WAK, STEP, CS, VS, PIXDESC, AL_JT, pf) are written per decoder.
-   Generated from runs/canon-template3/src/gen/DecCanonLibU.v by runs/canon-template3/scripts/mk_templates.py
-   (history: runs/canon-adapters{,2,3}, runs/canon-template{,2,3}, runs/canon-widen).
+   Generated from the contributor's source DecCanonLibU.v by the script mk_templates.py
+   (neither is in this repository).
    Checked: Dune build at format 7 (CLJR) in a private root copy; scratch compiles at formats 75 and 0 against the
    R210 image with CLJR's get_buffer chain renamed onto it.  No Admitted / Axiom; assumptions of the end theorems:
    Rocq primitives, Classical_Prop.classic, FunctionalExtensionality.functional_extensionality_dep. *)
@@ -37,8 +37,8 @@ Context `{native_image_ctx : NativeRunImage}.
 Section Canon.
 Variable p : canon_p.
 
-(* ---- the three library rules (shared rule text; CLJR CRsuRule4 / CRsuNullRule / CMvRule, R210 drafts
-        runs/r210-statements/rocq/R210RuleStmts.v) and the zero-crop rule at format cp_fmt (per n: three planes) ---- *)
+(* ---- the three library rules (shared rule text; CLJR CRsuRule4 / CRsuNullRule / CMvRule, R210 drafts)
+        and the zero-crop rule at format cp_fmt (per n: three planes) ---- *)
 Definition N3_rsu_null : zsite :=
   ZS (fun ss gs k => match sr_get (ss_regs ss) 10 with
                      | SOff bo oo => in_blk_chk (ss_facts ss) gs bo oo (oo + 8) && zero8 (ss_mem ss) (Some bo) oo

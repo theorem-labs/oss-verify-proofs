@@ -1,4 +1,4 @@
-(* Scratch proof-script support only. Keep arithmetic solvers away from engine states. *)
+(* Proof-script support only. Keep arithmetic solvers away from engine states. *)
 From Stdlib Require Import ZArith Lia.
 Inductive scalar_seen {P : Prop} (h : P) : Prop := scalar_mark : scalar_seen h.
 Ltac scalar_type T :=

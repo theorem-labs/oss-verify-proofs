@@ -1,5 +1,5 @@
 (* Decoder-neutral engine conventions shared by the library chain and the decode-function walks.
-   Split out of Y216Nest (runs/split-neutral/split.py). *)
+   Split out of Y216Nest (by the script split.py). *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.

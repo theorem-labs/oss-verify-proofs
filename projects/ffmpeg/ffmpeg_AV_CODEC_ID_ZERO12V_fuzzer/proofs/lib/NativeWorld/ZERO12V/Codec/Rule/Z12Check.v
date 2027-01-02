@@ -1,8 +1,8 @@
-(* SCRATCH (runs/zero12v-pipe1, job zero12v-pipe1 / B155; PLAYBOOK rule 9: counts only once Dune-built).
-   Rule DATA only (PLAYBOOK rule 8: no proofs, no contract statements): ZERO12V's canonical record, its decoder
-   check for the widened guarded canonical table (NEW_DECODER.md section 3a) and the full harness rule list.
-   Model: AURA2's Entry2/A2Tab0.v, A2Check.v, A2TabX.v.  The check is IF2's candidate
-   (runs/body-to-rule-table-if2/InstZero12v.v x_candidate): the complete canonical call check at this record, which
+(*
+   Rule DATA only (no proofs, no contract statements): ZERO12V's canonical record, its decoder
+   check for the widened guarded canonical table and the full harness rule list.
+   Model: AURA2's Entry2/A2Tab0.v, A2Check.v, A2TabX.v.  The check is
+   the complete canonical call check at this record, which
    carries the context / frame / packet / payload block facts, plus one image-chunk check for the 8 read-only bytes
    the decoder loads at its CLD site (rod_z).  Its soundness is Codec/Rule/Z12Inst.v (xchk_z_sound). *)
 From Stdlib Require Import ZArith NArith List Bool.

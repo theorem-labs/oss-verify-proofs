@@ -2,12 +2,12 @@
    Content: the GUARDED canonical table DEC_CANON_Gp p: DEC_CANON with the three allocating arms guarded
    (dims check repeated in the site check; post conditions ctx <u ctx+w, ctx <u ctx+h).  The table a new decoder's native walks
    use (zero-dimension classes need the guard).  Its soundness theorem is CanonGp.canon_sound_Gp.
-   Template of the canonical decode-rule set (ProofKit, FFmpeg/Composition/Canon), rendered into a decoder root by
-   stage_canon.py as theories/Harness/NativeExecution/Canon/DecCanonGp.v (logical NativeWorld.Exp.Canon.DecCanonGp); the only
+   Template of the contributor's canonical decode-rule set (not in this repository), rendered for this decoder by
+   stage_canon.py (logical name NativeWorld.Exp.Canon.DecCanonGp); the only
    substitutions are ZERO12V_fuzzer (binary tag) and ZERO12V (codec library tag).  The decoder-local inputs it imports
    (NativeWorld.Exp.Canon.Params: FMT, CODEC, WAK, STEP, CS, VS, PIXDESC, AL_JT, pf) are written per decoder.
-   Generated from runs/canon-template3/src/gen/DecCanonGp.v by runs/canon-template3/scripts/mk_templates.py
-   (history: runs/canon-adapters{,2,3}, runs/canon-template{,2,3}, runs/canon-widen).
+   Generated from the contributor's source DecCanonGp.v by the script mk_templates.py
+   (neither is in this repository).
    Checked: Dune build at format 7 (CLJR) in a private root copy; scratch compiles at formats 75 and 0 against the
    R210 image with CLJR's get_buffer chain renamed onto it.  No Admitted / Axiom; assumptions of the end theorems:
    Rocq primitives, Classical_Prop.classic, FunctionalExtensionality.functional_extensionality_dep. *)
@@ -33,7 +33,7 @@ Section NativeWorldImage.
 Context `{native_image_ctx : NativeRunImage}.
 
 (* =====================================================================================================================
-   THE GUARDED TABLE G' (runs/canon-adapters2 design; table-level soundness: CanonGp.canon_sound_Gp).
+   THE GUARDED TABLE G' (table-level soundness: CanonGp.canon_sound_Gp).
    The three allocating arms (E-held, OK-frame x2) additionally
      (1) repeat the record's dimension check  dimg_chk p  inside their own site check (the same computation that
          wchk2 cdec_chk already makes at the same call state, so every state passing an arm of DEC_CANON passes the

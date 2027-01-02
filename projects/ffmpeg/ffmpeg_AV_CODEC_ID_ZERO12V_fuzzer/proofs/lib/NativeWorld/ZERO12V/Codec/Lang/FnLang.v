@@ -1,6 +1,6 @@
 (* Experiment 7 (harness-structures): the function-contract language of VNULL's NativeWorld.FnPc (FnBase, FnForm,
    FnForm2), restricted to the definitions a contract STATEMENT needs.  Every definition below is copied verbatim
-   (text-identical) from ffmpeg-vnull/theories/Contracts/Language/{FnBase,FnForm,FnForm2}.v, so a statement written
+   (text-identical) from FnBase.v, FnForm.v and FnForm2.v of the contributor's VNULL proof, so a statement written
    here means the same as the same statement over NativeWorld.FnPc.FnForm2 (exp1/exp3).  Only the imports differ. *)
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import NativeRunImage.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH00.

@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Trevor Hansen, 2026-11: copied from kit-net-anull's exp/Wire1.v for VNULL's kit: the driver's allocator
+(* Modified by Trevor Hansen, 2026-11: copied from Wire1.v (the contributor's ANULL proof, not in this repository) for VNULL's kit: the driver's allocator
    premises AX, TABS, PMRA (posix_memalign at every size, AlBig4.src0_pm16_all) and RN (realloc(NULL, n), the Rea port's
    ReaTop.rea_realloc_null), discharged for the kit's allocator tgt_API (aa_MR tgt_API = MRx src0_msyms). *)
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import NativeRunImage.

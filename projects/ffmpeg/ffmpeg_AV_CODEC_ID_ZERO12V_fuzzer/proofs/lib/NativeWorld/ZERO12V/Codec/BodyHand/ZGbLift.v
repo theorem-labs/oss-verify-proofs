@@ -1,4 +1,4 @@
-(* SCRATCH, runtime receipt pending. Buffer-return machine-state lift, 176-byte frame and thirteen saved words; s7 is PKT. Adapted from V210X VGbLift. *)
+(* Buffer-return machine-state lift, 176-byte frame and thirteen saved words; s7 is PKT. Adapted from V210X VGbLift. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.

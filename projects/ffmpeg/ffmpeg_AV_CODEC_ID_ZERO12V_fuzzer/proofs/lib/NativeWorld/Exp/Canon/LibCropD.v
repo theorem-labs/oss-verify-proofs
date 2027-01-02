@@ -2,12 +2,12 @@
    Content: the descriptor-byte condition desc_okb (112 bytes; flags & 14 = 0, i.e. no PAL / BITSTREAM / HWACCEL;
    planes 0, 1, 2 each named by a component j < 4, j < nb_components) and the image-table computation that
    desc_okb implies CROP_CHK at every format below 270.  RESTRICTION: three live planes, data[3] = 0.
-   Template of the canonical decode-rule set (ProofKit, FFmpeg/Composition/Canon), rendered into a decoder root by
-   stage_canon.py as theories/Harness/NativeExecution/Canon/LibCropD.v (logical NativeWorld.Exp.Canon.LibCropD); the only
+   Template of the contributor's canonical decode-rule set (not in this repository), rendered for this decoder by
+   stage_canon.py (logical name NativeWorld.Exp.Canon.LibCropD); the only
    substitutions are ZERO12V_fuzzer (binary tag) and ZERO12V (codec library tag).
-   Stage D of revision 3 (runs/sets-rev3b, B068 link 2): source runs/sets-rev3/canon/src/lib/LibCropD.v.in, written by
-   runs/sets-rev3/canon/scripts/edit_lib.py from the candidate runs/lib-rules2/templates/LibCropD.v.in (job lib-rules2;
-   scratch modules of runs/cljr-control-root/theories/LibRules).  No Admitted / Axiom; assumptions: Rocq
+   Revision 3: source LibCropD.v.in, written by
+   the script edit_lib.py from an earlier candidate of the same name
+   (none of them in this repository).  No Admitted / Axiom; assumptions: Rocq
    primitives, Classical_Prop.classic, FunctionalExtensionality.functional_extensionality_dep (the latter two
    only through the root allocator proofs). *)
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import NativeRunImage.

@@ -1,18 +1,18 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the ANULL run dir's tmp/t) for VNULL's kit, in VNULL's namespace. *)
+(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the contributor's ANULL proof, not in this repository) for VNULL's kit, in VNULL's namespace. *)
 (* LibRsuNull: PROVED given callee contract: R3_rsu_null_ok (premise S_rsu_null at RU_ENTRY).
    Content: soundness of DecCanonLibU's null-pointer arm of av_refstruct_unref (R3_rsu_null) at any record.
-   Template of the canonical decode-rule set (ProofKit, FFmpeg/Composition/Canon), rendered into a decoder root by
-   stage_canon.py as theories/Harness/NativeExecution/Canon/LibRsuNull.v (logical NativeWorld.Exp.Canon.LibRsuNull); the only
+   Template of the contributor's canonical decode-rule set (not in this repository), rendered for this decoder by
+   stage_canon.py (logical name NativeWorld.Exp.Canon.LibRsuNull); the only
    substitutions are ZERO12V_fuzzer (binary tag) and ZERO12V (codec library tag).
-   Stage D of revision 3 (runs/sets-rev3b, B068 link 2): source runs/sets-rev3/canon/src/lib/LibRsuNull.v.in, written by
-   runs/sets-rev3/canon/scripts/edit_lib.py from the candidate runs/lib-rules2/templates/LibRsuNull.v.in (job lib-rules2;
-   scratch modules of runs/cljr-control-root/theories/LibRules).  No Admitted / Axiom; assumptions: Rocq
+   Revision 3: source LibRsuNull.v.in, written by
+   the script edit_lib.py from an earlier candidate of the same name
+   (none of them in this repository).  No Admitted / Axiom; assumptions: Rocq
    primitives, Classical_Prop.classic, FunctionalExtensionality.functional_extensionality_dep (the latter two
    only through the root allocator proofs). *)
 
-(* QOI port (2026-11-20, scratch) of the Targa root's Codec/Link/RsuNullRule.v: av_refstruct_unref's NULL case as a
+(* QOI port (2026-11-20) of the Targa root's Codec/Link/RsuNullRule.v: av_refstruct_unref's NULL case as a
    call rule, closed.  Preamble: Link/RuleQ.v's (the ported harness import list).  Decoder-neutral definitions the Targa
    module took from decoder modules are copied here: N_rsu_null / R2_rsu_null (TargaRules2) and same_void_rule_ok
    (TargaRules2Sound, proof verbatim); in_blk_chk / in_blk_ok come from LinkLib (the QOI copy of TargaShortRule's

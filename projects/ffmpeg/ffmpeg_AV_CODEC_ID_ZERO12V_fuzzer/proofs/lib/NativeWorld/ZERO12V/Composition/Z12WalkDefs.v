@@ -1,5 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
-(* Rule 8 lean interface (runs/zero12v-split, B155; SCRATCH world): the definitions ZERO12V's kernel verdict statements use (walk booleans over the rule table DATA, start
+(* Lean interface: the definitions ZERO12V's kernel verdict statements use (walk booleans over the rule table DATA, start
    states, class conditions, side conditions).
    Text moved verbatim from ZERO12VOpenCond.v, ZERO12VShortSkel.v, ZERO12VSkel.v, ZERO12VFullSkel.v, which now Require Export this module, so every name is the same constant.
    No proof module, no rule-table soundness, no decode-function proof, no composition in its closure. *)
@@ -49,8 +49,8 @@ Definition heads_onA (xs : list Z) (Mg : nat) (HS : list walk_head) : Prop :=
 End Image.
 Section Image.
 Context `{image : NativeRunImage}.
-(* the one walk boolean of the short-runner checks: exactly ZERO12VShortClass.short_walk (the boolean the native job
-   runs/zero12v-skel2/certgen/a2/jobs/A2ShortCheck.v evaluated) *)
+(* the one walk boolean of the short-runner checks: exactly ZERO12VShortClass.short_walk (the boolean that the native run of
+   A2ShortCheck.v evaluated) *)
 Definition z12_short_on (xs : list Z) (ts : list targetU) (c : certC) (P : sstate) (k : nat) (g : list (nat * sv)) : Prop :=
   forall fx : FPState, @OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.VSkel.ZERO12VShortCheck.short_ok image fx true leafJ 64 128 z12_N xs 8
     OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.ZERO12V.Codec.Rule.Z12Check.RULES_Z12X z12_Mg_entry ts c P k g = true.

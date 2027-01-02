@@ -1,4 +1,4 @@
-(* SCRATCH (runs/zero12v-body, job zero12v-body link 4 / B142; rule 9).  ZERO12V: one memcpy call of the tail group
+(* ZERO12V: one memcpy call of the tail group
    (run to the MEMCPY leaf, ZMemcpySite.mc_site, cover through memret), and the value of the chroma copy length term
    (2 * floor((w + 1 - x) / 2), computed by the binary with addw/srliw/and -2). *)
 From Stdlib Require Import ZArith NArith List Lia Bool.

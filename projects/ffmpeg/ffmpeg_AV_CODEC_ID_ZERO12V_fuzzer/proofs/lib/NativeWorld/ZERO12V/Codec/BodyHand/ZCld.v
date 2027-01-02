@@ -1,4 +1,4 @@
-(* SCRATCH (runs/zero12v-body, job zero12v-body link 5 / B142; PLAYBOOK rule 9: not a checked result).
+(*
    ZERO12V: the single machine step at CLD 0x95138 (`ld a0,-468(a0)`, a0 = 0x35134) that loads the 8-byte constant
    KCONST from image read-only data at RO_Z = 0x34f60.  Method (no generic-segment computation over image data):
    the step is run symbolically on a MINIMAL state (the leaf's registers, no facts, one read-only region at RO_Z whose

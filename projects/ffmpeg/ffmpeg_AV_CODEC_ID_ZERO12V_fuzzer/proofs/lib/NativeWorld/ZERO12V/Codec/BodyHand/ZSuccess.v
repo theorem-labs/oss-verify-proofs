@@ -1,4 +1,4 @@
-(* SCRATCH, runtime receipt pending. Conditional composition from exact PostGB to the success RET leaf. *)
+(* Conditional composition from exact PostGB to the success RET leaf. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Fpu.

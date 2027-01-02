@@ -1,6 +1,6 @@
 (* Decoder-neutral lemmas the library chain uses: bytes of words and chunks, FP-register atoms, the memory
    merge mmerge, the zdec split and hlow_eq (two heap views equal below the allocator ceiling).  Moved verbatim
-   out of Y216Impl1, Y216Impl3 (= Y216Impl3b), Y216Impl2b and Y216Epi (runs/split-neutral/split.py). *)
+   out of Y216Impl1, Y216Impl3 (= Y216Impl3b), Y216Impl2b and Y216Epi (by the script split.py). *)
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import NativeRunImage.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH00.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH02.

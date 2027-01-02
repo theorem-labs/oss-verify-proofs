@@ -1,5 +1,5 @@
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.ZERO12V.Codec.BodyHand Require Import ZScalar.
-(* SCRATCH, runtime receipt pending; PLAYBOOK rule 9. Buffer call, success PostGB/body/RET and exact heap outcomes; both failure codes. Initial port of V210X VSite, manually adapted to ZERO12V; section premises GB, GB_local and Paux_z. The final packet-only reduction is in ZPacket. *)
+(* Buffer call, success PostGB/body/RET and exact heap outcomes; both failure codes. Initial port of V210X VSite, manually adapted to ZERO12V; section premises GB, GB_local and Paux_z. The final packet-only reduction is in ZPacket. *)
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import NativeRunImage.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH00.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH02.
@@ -68,7 +68,7 @@ Variables (fx1 : FPState) (regs1 : bvmap 5 word) (mem1 : word -> option byte).
 Hypothesis Hpre : fc_pre (to_fc API SZ) (FS fx L A regs mem md) (c,f,g,p,sz,w,ht,d).
 Hypothesis Haccept : accepts_z w ht sz.
 Hypothesis Hstride : B3 w <= st /\ ht * st <= sz /\ 1 <= st < 2 ^ 31 /\ 0 <= ht * st < 2 ^ 31.
-(* OPEN caller entailment: packet data cell must remain in a live allocation. *)
+(* A premise on the caller: the packet data cell must remain in a live allocation. *)
 Hypothesis Haux : Paux_z (HS L A mem md) (c,f,g,p,sz,w,ht,d).
 Hypothesis F1w : forall x : word, ~ (spZ regs-176 <= bv_unsigned x < spZ regs) -> mem1 x = mem x.
 Hypothesis W2stk : forall a, spZ regs-176 <= a < spZ regs -> writable_at zsegs mem1 a.

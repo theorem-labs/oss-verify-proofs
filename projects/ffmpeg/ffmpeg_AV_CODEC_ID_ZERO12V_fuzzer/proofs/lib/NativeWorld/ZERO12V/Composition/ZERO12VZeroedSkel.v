@@ -1,27 +1,27 @@
 (* SPDX-License-Identifier: MIT *)
-(* zero12v-pipe3 SCRATCH (B155 link 3; PLAYBOOK rule 9): ported from runs/aura2-walks2-root/theories/Composition/Aura2ZeroedSkel.v by the installed
-   retarget_decoder_next.py --add (tag Aura2=ZERO12V; literal decisions runs/zero12v-pipe3/port/a2-z12-decisions2.json) and
-   runs/zero12v-pipe3/scripts/fix_names.py (AURA2 rule-table modules -> Codec.Rule.Z12Check / Z12Inst; a2_ -> z12_).  Run
-   names 'zero12v-skel*', 'zero12v-walks*', 'zero12v-entry*' in the comments below are AURA2's runs (aura2-...), renamed by
-   the tag pass; AURA2 job / certificate names in comments describe AURA2's data, not ZERO12V's. *)
-(* Layer D (composition).  ZERO12V-SKEL4 SCRATCH (runs/zero12v-skel4, job zero12v-skel4, B109 link 4, 2026-11-27; PLAYBOOK
-   rule 9: built in a scratch root, unreviewed, not a checked result).
+(* Ported by script from Aura2ZeroedSkel.v of the contributor's AURA2 proof (not in this repository): the tag Aura2
+   became ZERO12V, some literals changed,
+   and the AURA2 rule-table modules became Codec.Rule.Z12Check / Z12Inst, a2_ became z12_.
+   AURA2 certificate names in the comments below
+   describe AURA2's data, not ZERO12V's. *)
+(* Layer D (composition).  Its premises are proved in lib/Zero12vData/;
+   CatalogueTop.v there puts them together.
    ZERO12VZeroedSkel: the C_zeroed class (dimensions rejected by the harness check, bits_per_coded_sample >= 0) over named
-   walk verdicts, ported from CLJR's zeroed composition (in-progress-proofs/ffmpeg-cljr-main/theories/Harness/Structure:
+   walk verdicts, ported from CLJR's zeroed composition (in the contributor's CLJR proof, not in this repository:
    CljrZeroEnv.zeroed_index / first_failing / flipcond_ok, CljrZeroedRange.zero_branch_at / zeroed_range_at /
    zeroed_of_full_range, CljrZeroedComplete.cljr_zeroed_on_image), and the top theorem with the class premise
    zero12v_P_zeroed replaced by those verdicts.
      - Branch index: a C_zeroed payload fails one of the four checks of CF_CHECK first; the start conditions of branch i
        are ZERO12VZeroedDefs.z12_zero_conds i (CLJR zero_conds over this root's ZERO12VClassData).  Class truth from
-       ZERO12VClassEnv.check_implies_dims / bpcs_nonneg_cond (CLJR's, ported in link 1).
+       ZERO12VClassEnv.check_implies_dims / bpcs_nonneg_cond (CLJR's, ported).
      - Per branch: first and later entry verdicts to the branch's heads HZ i (one range 1025..268435455, as the
        A2Zeroed jobs' START0), and one body verdict per head, through ZERO12VRangeClasses.zero12v_contract_from_range_entriesK
-       at Mh = 45 (z12_Mg_held: the zeroed bodies' live ghost count reaches 32 > 30; the body boolean is re-checked at
-       tracked limit 45 in runs/zero12v-skel4).
-   Native-first (PLAYBOOK stage 11): every verdict is a named hypothesis; certificates and heads are quantified
+       at Mh = 45 (z12_Mg_held: the zeroed bodies' live ghost count reaches 32 > 30; the body verdicts are stated at
+       tracked limit 45).
+   Every verdict is a named hypothesis; certificates and heads are quantified
    parameters.  The data each parameter is meant for (HZ i = forgetA of the A2Zeroed_first emitted heads of branch i,
-   zf / zl = the A2Zeroed_first / _later certificates, zb i j = the body zAX-(3i+j)) and the native checks of every
-   premise instance are in runs/zero12v-skel4/STATUS-draft.md. *)
+   zf / zl = the A2Zeroed_first / _later certificates, zb i j = the body zAX-(3i+j)) is
+   in lib/Zero12vData/. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import Classical_Prop.
 From LinuxProcessSemantics.Riscv Require Import Sem.
@@ -90,7 +90,7 @@ End Image.
 (** C_zeroed over its walks (CLJR CljrZeroedRange / CljrZeroedComplete). *)
 Section Zeroed.
 Variables (xsZE xsZB : list Z) (HZ : nat -> list walk_head) (zf zl : nat -> certC) (zb : nat -> nat -> certC).
-(* kernel verdicts (pending): branch i's first / later entry to its heads HZ i, and head j's body *)
+(* kernel verdicts (premises): branch i's first / later entry to its heads HZ i, and head j's body *)
 Hypothesis VZ_first : forall i, (i < 4)%nat -> forall image : NativeRunImage,
   entry_onA xsZE (HZ i) (zf i) (first_startA z12_zw_lo z12_zw_hi (z12_zero_conds i)).
 Hypothesis VZ_later : forall i, (i < 4)%nat -> forall image : NativeRunImage,

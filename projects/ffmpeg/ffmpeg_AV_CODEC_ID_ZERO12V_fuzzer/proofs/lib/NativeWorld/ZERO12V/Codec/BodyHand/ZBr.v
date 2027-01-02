@@ -1,11 +1,11 @@
-(* SCRATCH (runs/zero12v-body, rule 9): copy of runs/aura2-walks2-root BodyHand/A2Br.v (= CLJR CljrBr.v, decoder-neutral), namespace changed only (script). *)
+(* Copy of A2Br.v of the contributor's AURA2 proof, not in this repository (= CLJR CljrBr.v, decoder-neutral), namespace changed only (script). *)
 (* Decoder-neutral helpers for hand-composed loop proofs over the ExtB engine (route H, as Targa's Y216NestProof):
    - u / zden: the Z value of an engine term (zden extends Targa's Y216NestArith.zden by SMdw and SExt);
    - has_af / has_lf / has_cond: boolean membership tests for range facts, linear facts and path conditions of an
      engine state, with soundness lemmas (the fact holds in every environment that satisfies the state);
    - seg: one engine segment from a cut-point state to the next cut-point states, through a preparation step
      (env_set / set_regB / add_factsB, proved by the caller) and a boolean cover (bcovers_sound).
-   Installed from runs/cljr-decode (install.py).  No decoder data. *)
+   No decoder data. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.

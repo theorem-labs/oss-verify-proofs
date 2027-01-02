@@ -1,6 +1,6 @@
 (* Experiment 10: the av_image_fill_linesizes call of fuzz_get_buffer2 and the engine segment after it, proved with
    BOTH infrastructure lemmas: FnInv.FI_call (call_site_k + ReEntry.reentry) then FnInv.FI_seg.  The function-level
-   invariant FI replaces Exp9's per-leaf continuation facts.  This is the per-call cost measurement of RESULT.md. *)
+   invariant FI replaces Exp9's per-leaf continuation facts. *)
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import NativeRunImage.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH00.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH02.

@@ -1,26 +1,26 @@
 (* SPDX-License-Identifier: MIT *)
-(* zero12v-pipe3 SCRATCH (B155 link 3; PLAYBOOK rule 9): ported from runs/aura2-walks2-root/theories/Composition/Aura2FullSkel.v by the installed
-   retarget_decoder_next.py --add (tag Aura2=ZERO12V; literal decisions runs/zero12v-pipe3/port/a2-z12-decisions2.json) and
-   runs/zero12v-pipe3/scripts/fix_names.py (AURA2 rule-table modules -> Codec.Rule.Z12Check / Z12Inst; a2_ -> z12_).  Run
-   names 'zero12v-skel*', 'zero12v-walks*', 'zero12v-entry*' in the comments below are AURA2's runs (aura2-...), renamed by
-   the tag pass; AURA2 job / certificate names in comments describe AURA2's data, not ZERO12V's. *)
-(* Layer D (composition).  ZERO12V-SKEL3 SCRATCH (runs/zero12v-skel3, job zero12v-skel3, B109 link 3, 2026-11-27; PLAYBOOK
-   rule 9: built in a scratch root, unreviewed, not a checked result).
+(* Ported by script from Aura2FullSkel.v of the contributor's AURA2 proof (not in this repository): the tag Aura2
+   became ZERO12V, some literals changed,
+   and the AURA2 rule-table modules became Codec.Rule.Z12Check / Z12Inst, a2_ became z12_.
+   AURA2 certificate names in the comments below
+   describe AURA2's data, not ZERO12V's. *)
+(* Layer D (composition).  Its premises are proved in lib/Zero12vData/;
+   CatalogueTop.v there puts them together.
    ZERO12VFullSkel: the open-failure classes and the open-class tail over named walk verdicts, and the top theorem
-   restated over every input class, with the length ranges split by the coverage lemma (ZERO12VCoverage, brought from
-   runs/zero12v-walks3-root).
+   restated over every input class, with the length ranges split by the coverage lemma
+   (ZERO12VCoverage).
      - Open-failure classes (CLJR OpenFail/ClassDims, ClassBpcs and CljrClassPremises.dims/bpcs_covered_of_verdicts,
        cljr_P_openfail_*_of_verdicts): first and later entry verdicts with NO heads (the entries end in the failed-open
        return), for the main range 1025..268435449 and the tail 268435450..268435455, through
-       ZERO12VRangeClasses.zero12v_contract_from_range_entriesK (the CLJR range theorem ported in link 1) at Mh = 30;
+       ZERO12VRangeClasses.zero12v_contract_from_range_entriesK (the CLJR range theorem, ported) at Mh = 30;
        class truth from ZERO12VClassEnv.open_fails_conds / bpcs_conditions (CLJR's, ported).  CLJR joins the main range
        and the tail with large_range_join; here the join uses ZERO12VCoverage.zero12v_dims_split / zero12v_bpcs_split.
      - Open-class tail (CLJR OpenTail/TailFinal): first and later tail entries with three held heads, the same range
        theorem as the positive class (ZERO12VSkel.z12_skel_pos) at lo = 268435450, hi = 268435455, Mh = 45, class truth
        from PositiveFacts.positive_entry_truth.
-   Every verdict is a premise (native-first: kernel verdicts pending); certificates, heads and stop lists are
-   quantified parameters, not bound here to the named jobs' files (see runs/zero12v-skel3/STATUS-draft.md for the job
-   each premise is meant for and its certificate hash). *)
+   Every verdict is a premise of this file; certificates, heads and stop lists are
+   quantified parameters, which ZERO12VVerdictAssembly binds to the
+   certificates of lib/Zero12vData/. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import NativeRunImage.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.

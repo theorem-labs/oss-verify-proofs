@@ -1,5 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
-(* Promoted 2026-11-17 from experiments/harness-structures/exp3-zero12v-callrule (Experiment/TBase.v).  Change on
+(* Promoted 2026-11-17 from the contributor's experiment file TBase.v.  Change on
    promotion: rsu_hdr_ok also requires the FrameDecodeData hooks post_process (f+48) and hwaccel_priv_free (f+64) to
    be NULL, which the rule's post assumes.  Computation only: constants, symbolic-memory helpers and the av_refstruct_unref contract rule (E1).
    The call rule for ZERO12V's decode callback decode_frame (0x94ec8), reached by jalr a4 at 0x95a44 in
@@ -16,9 +16,9 @@
    Other footprint: avctx->sw_pix_fmt := avctx->pix_fmt (47), the alloc_pixels global (havocked), the callee's stack
    (TDEC_STK bytes below sp), caller-saved registers.  Ghost heap: the ten blocks are prepended to gs.
    The fields NOT listed are havocked: what the post-call walk then fails to load is exactly the list of post facts
-   the harness consumes (reported in RESULT.md).  This rule's soundness (srule2L_ok R_tdec) is an explicit
-   hypothesis: it would follow from the scontract S_y216_success (stated in RESULT.md) and a multi-allocation site
-   lemma that does not exist yet. *)
+   the harness consumes.  This file does not prove the soundness of that rule (R_tdec of
+   ZERO12VRules.v, srule2L_ok);
+   the table that the proof uses is Codec/Rule/Z12Inst.z12_table_closed. *)
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib Require Import CodecSites.
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.Sites Require Import Zero12vHarness.
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import NativeRunImage.

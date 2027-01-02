@@ -1,25 +1,25 @@
 (* SPDX-License-Identifier: MIT *)
-(* zero12v-pipe3 SCRATCH (B155 link 3; PLAYBOOK rule 9): ported from runs/aura2-walks2-root/theories/Composition/Aura2OpenCond.v by the installed
-   retarget_decoder_next.py --add (tag Aura2=ZERO12V; literal decisions runs/zero12v-pipe3/port/a2-z12-decisions2.json) and
-   runs/zero12v-pipe3/scripts/fix_names.py (AURA2 rule-table modules -> Codec.Rule.Z12Check / Z12Inst; a2_ -> z12_).  Run
-   names 'zero12v-skel*', 'zero12v-walks*', 'zero12v-entry*' in the comments below are AURA2's runs (aura2-...), renamed by
-   the tag pass; AURA2 job / certificate names in comments describe AURA2's data, not ZERO12V's. *)
-(* Layer D (composition).  ZERO12V-WALKS2 SCRATCH (runs/zero12v-walks2, job zero12v-walks2, 2026-11-27; PLAYBOOK rule 9).
-   ZERO12VOpenCond: the walk verdict interface of ZERO12V's class walks (definitions only: the exact boolean each native
-   run accepted) and the CONDITIONAL class theorems for the positive class (C_open on the walked range) and the
+(* Ported by script from Aura2OpenCond.v of the contributor's AURA2 proof (not in this repository): the tag Aura2
+   became ZERO12V, some literals changed,
+   and the AURA2 rule-table modules became Codec.Rule.Z12Check / Z12Inst, a2_ became z12_.
+   AURA2 certificate names in the comments below
+   describe AURA2's data, not ZERO12V's. *)
+(* Layer D (composition).
+   ZERO12VOpenCond: the walk verdict interface of ZERO12V's class walks (definitions only: the exact boolean that each
+   verdict states) and the CONDITIONAL class theorems for the positive class (C_open on the walked range) and the
    small class (payloads of at most 1024 bytes), in the form of CLJR's installed compositions
    (Harness/Structure/Open/{OpenInterfaces,OpenRange,HeadsGeneric,ConcretePending}.v and CljrVerdicts.v).
 
-   Native-first (PLAYBOOK stage 11): every kernel verdict of a walk is a NAMED HYPOTHESIS here (section variables
-   V_..., S_...); none has been run.  The rule table is NOT a hypothesis: it is discharged by the Dune-built
-   Z12Inst.z12_table_closed.  Two kinds of hypothesis are NOT verdicts and are open proof obligations:
+   Every kernel verdict of a walk is a NAMED HYPOTHESIS here (section variables
+   V_..., S_...); lib/Zero12vData/ proves the verdicts.  The rule table is NOT a hypothesis: it is discharged by
+   Z12Inst.z12_table_closed.  Two kinds of hypothesis are NOT verdicts; later files discharge them:
      - Z12_SKEL_POS / Z12_SKEL_SMALL: ZERO12V's harness skeleton, i.e. the analogue of CLJR's
        RangeClassesK.cljr_contract_from_range_entriesK (+ ClassEquality.positive_entry_truth, the class conditions hold
-       in the entry environment) and of CljrSmallInlineCompose / CljrShortRunner for the small class.  ZERO12V has no
-       skeleton layer (CLJR's Harness/Structure, 56 modules: cut graph, harness facts, VsBridge, piece lemmas); it
-       must be ported (cloned with the tag renamed and addresses rebound) before these can be proved.
-     - the data bindings (HEADS_EQ, HEADS_K): reflexivity / vm_compute once the certificate data modules are compiled
-       in the root (CLJR CkHeadEq, cke_head_bounds); stated as hypotheses because the data modules are not compiled here.
+       in the entry environment) and of CljrSmallInlineCompose / CljrShortRunner for the small class.
+       ZERO12VSkel.z12_skel_pos proves the first over the harness layer in NativeWorld/VSkel/;
+       ZERO12VShortSkel replaces the second by the short-runner and empty-payload compositions there.
+     - the data bindings (HEADS_EQ, HEADS_K): reflexivity / vm_compute over the certificate data modules
+       (CLJR CkHeadEq, cke_head_bounds); hypotheses here because this file does not import the data modules.
    The goto check in every walk is GhostRen.goto_chkR 8, whose specification GhostRen.goto_chkR_spec is a THEOREM of
    this root (the same checker CLJR's proved open class uses: CkOpenDefs.ck_open_on); it is therefore not a premise. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -44,7 +44,7 @@ Lemma z12_table_ok_holds : z12_table_ok.
 Proof. intros image rc. exact (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.ZERO12V.Codec.Rule.Z12Inst.z12_table_closed image rc). Qed.
 
 
-(** The skeleton obligations (NOT verdicts; open).  Z12_SKEL_POS: ZERO12V's analogue of CLJR's
+(** The skeleton obligations (NOT verdicts).  Z12_SKEL_POS: ZERO12V's analogue of CLJR's
     cljr_contract_from_range_entriesK at the positive class (lo = 1025, hi = 268435449, conditions cs), including the
     class-truth bridge (walked_open n pl -> the conditions cs hold in the harness entry environment) and taking the
     rule table's soundness as an argument. *)
@@ -77,19 +77,19 @@ Variables (P0 P1 P2 : sstate) (k0 k1 k2 : nat) (g0 g1 g2 : list (nat * sv)) (n0 
 (* data bindings: the emitted heads are the three held heads; their atom bounds are at least KLR *)
 Hypothesis HEADS_EQ : HS = [(P0, k0, g0); (P1, k1, g1); (P2, k2, g2)].
 Hypothesis HEADS_K : (KLR <= k0)%nat /\ (KLR <= k1)%nat /\ (KLR <= k2)%nat.
-(* kernel verdicts (pending): entry first (A2Pos_first), entry later (A2Pos_later), held heads 0..2 (HL<h>-X NEST) *)
+(* kernel verdicts (premises): entry first (A2Pos_first), entry later (A2Pos_later), held heads 0..2 (HL<h>-X NEST) *)
 Hypothesis V_first : forall image : NativeRunImage, entry_onA xsE HS cf (first_startA 1025 268435449 cs).
 Hypothesis V_later : forall image : NativeRunImage, entry_onA xsE HS cl (later_startA 1025 268435449 cs).
 Hypothesis V_held0 : forall image : NativeRunImage, z12_walk_on xsH z12_Mg_held [] n0 P0 k0 g0.
 Hypothesis V_held1 : forall image : NativeRunImage, z12_walk_on xsH z12_Mg_held [] n1 P1 k1 g1.
 Hypothesis V_held2 : forall image : NativeRunImage, z12_walk_on xsH z12_Mg_held [] n2 P2 k2 g2.
-(* side conditions (cheap kernel computations on the same data; pending with the data modules) *)
+(* side conditions (cheap kernel computations on the same data; premises too) *)
 Hypothesis S_first : sideA z12_Mg_entry cf [].
 Hypothesis S_later : sideA z12_Mg_entry cl [].
 Hypothesis S_held0 : sideA z12_Mg_held n0 g0.
 Hypothesis S_held1 : sideA z12_Mg_held n1 g1.
 Hypothesis S_held2 : sideA z12_Mg_held n2 g2.
-(* the skeleton (open, not a verdict) *)
+(* the skeleton (not a verdict) *)
 Hypothesis SKEL : Z12_SKEL_POS cs xsE xsH.
 
 Lemma z12_heads_of_three : forall image : NativeRunImage, heads_onA xsH z12_Mg_held HS.
@@ -139,7 +139,7 @@ Qed.
 End Small.
 
 (** The top theorem over the class walks: plain_halts and exact per-call preservation of the live-block multiset,
-    conditional on the positive- and small-class hypotheses above and on the three classes not walked for ZERO12V. *)
+    conditional on the positive- and small-class hypotheses above and on the three other classes. *)
 Theorem zero12v_top_conditional :
   zero12v_P_small -> zero12v_P_zeroed -> zero12v_P_openfail_dims -> zero12v_P_openfail_bpcs ->
   (forall image : NativeRunImage, @zero12v_contract_nl_onQ image RIa BdA walked_open) ->

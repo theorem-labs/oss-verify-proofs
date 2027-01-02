@@ -5,8 +5,8 @@
     also receives the values of the re-entry atoms 360..368 (ff_decode_frame_props' outputs) in terms of the entry
     state's cells ([fp_atoms]).
 
-    Helpers ([fp_ctx], [h4_keep], [h8_keep], [fp_ctx_st]) are the ones of [FgbEnomem] (agent "enomem"), restated here
-    so that this file does not depend on that in-flight module; they are candidates for one shared copy. *)
+    Helpers ([fp_ctx], [h4_keep], [h8_keep], [fp_ctx_st]) are the ones of [FgbEnomem], restated here
+    so that this file does not depend on that module; they are candidates for one shared copy. *)
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import NativeRunImage.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH00.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH02.

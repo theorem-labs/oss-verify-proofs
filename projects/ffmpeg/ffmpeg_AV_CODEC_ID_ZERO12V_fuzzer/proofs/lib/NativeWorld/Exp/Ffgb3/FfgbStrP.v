@@ -2,18 +2,18 @@
 (* FfgbStrP: PROVED (definitions, weakening, record arithmetic).
    Content: gb_geoP / GBok_e7P (exact linesizes, planes = fresh blocks of the callback sizes, checked dimensions),
    GBok_e7_e6, ffgbP_post_weak, geo_rows_P.
-   Template of the three-plane buffer-path set ffgb3 (ProofKit, FFmpeg/Composition/Ffgb3), rendered into a decoder
-   root by stage_canon.py --set ffgb3 as theories/Harness/NativeExecution/Ffgb3/FfgbStrP.v (logical
+   Template of the contributor's three-plane buffer-path set ffgb3 (not in this repository), rendered for this
+   decoder by stage_canon.py --set ffgb3 (logical name
    NativeWorld.Exp.Ffgb3.FfgbStrP); substitutions ZERO12V_fuzzer / ZERO12V only.  Requires the decode-rule set canon rendered
-   in the same root (GbFmt, Fg2SpecP, FfgbP, FfgbEP) and the decoder-local NativeWorld.Exp.Canon.Params.
-   Descends from CLJR (in-progress-proofs/ffmpeg-cljr-main) theories/new (revision 2: the strengthened success post);
-   generator chain: hand-written once in runs/ffgb-post-strength (src/hand/FfgbStrP.v).
-   Template made by runs/ffgb-template/scripts/mk_templates.py.  Comments below that name format 7 / codec 36 / 411
+   for the same decoder (GbFmt, Fg2SpecP, FfgbP, FfgbEP) and the decoder-local NativeWorld.Exp.Canon.Params.
+   Descends from the contributor's CLJR proof (not in this repository): new (revision 2: the strengthened success post);
+   generator chain: hand-written once (FfgbStrP.v).
+   Template made by the script mk_templates.py.  Comments below that name format 7 / codec 36 / 411
    are inherited from the CLJR text and describe its format-7 instance.
    Checked: Dune build at format 7 (CLJR) in a private root copy; scratch compiles at formats 75 and 0 on the R210
    image.  No Admitted / Axiom; end theorems assume only the Rocq primitives and Classical_Prop.classic. *)
-(* Revision 3 (runs/sets-rev3, B068): adds the consumer-facing corollaries rows_of_bytes_P, GBok_e7_rows, GBok_e7_rows_at (row widths within the linesizes).  Source runs/sets-rev3/ffgb3/src/ from the recorded edits
-   runs/sets-rev3/ffgb3/scripts/edit_src.py over revision 2's source. *)
+(* Revision 3: adds the consumer-facing corollaries rows_of_bytes_P, GBok_e7_rows, GBok_e7_rows_at (row widths within the linesizes).  Its source is made by the recorded edits
+   of edit_src.py over revision 2's source. *)
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import NativeRunImage.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH00.
 Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH02.

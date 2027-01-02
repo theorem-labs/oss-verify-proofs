@@ -6,8 +6,8 @@
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the refused munmap branch keeps the region). *)
 (* Modified by Trevor Hansen, 2026-11: made from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0y.v: its malloc_spec adapted to establish REL in the malloc postcondition in the ZERO12V proof. *)
 (* Loop-stable allocator budget, part 8: malloc establishes REL [] between its start and end state.
-   The proof is YO0y's malloc_spec with REL added to the post (the licence step applies if this moves into the
-   repository). *)
+   The proof is YO0y's malloc_spec with REL added to the post.
+*)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.

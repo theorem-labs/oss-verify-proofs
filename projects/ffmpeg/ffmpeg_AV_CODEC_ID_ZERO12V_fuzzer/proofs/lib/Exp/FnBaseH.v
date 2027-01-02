@@ -1,5 +1,5 @@
 (* Experiment 7: VNULL's FnBase head-state helpers (h_env, h_regs, h_fregs and their lemmas), copied verbatim
-   (ffmpeg-vnull/theories/Contracts/Language/FnBase.v); image-independent. *)
+   (FnBase.v of the contributor's VNULL proof, not in this repository); image-independent. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.

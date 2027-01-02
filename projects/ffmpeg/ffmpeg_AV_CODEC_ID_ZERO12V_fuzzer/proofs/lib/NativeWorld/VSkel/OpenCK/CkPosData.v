@@ -1,13 +1,13 @@
 (* SPDX-License-Identifier: MIT *)
-(* zero12v-pipe3 SCRATCH (B155 link 3; PLAYBOOK rule 9): ported from runs/aura2-walks2-root/theories/Harness/Structure/OpenCK/CkPosData.v by the installed
-   retarget_decoder_next.py --add (tag Aura2=ZERO12V; literal decisions runs/zero12v-pipe3/port/a2-z12-decisions2.json) and
-   runs/zero12v-pipe3/scripts/fix_names.py (AURA2 rule-table modules -> Codec.Rule.Z12Check / Z12Inst; a2_ -> z12_).  Run
-   names 'zero12v-skel*', 'zero12v-walks*', 'zero12v-entry*' in the comments below are AURA2's runs (aura2-...), renamed by
-   the tag pass; AURA2 job / certificate names in comments describe AURA2's data, not ZERO12V's. *)
-(* CkPosData (runs/zero12v-ck, 2026-11-24): ZERO12V's successful-open class facts as plain engine conditions and the two
+(* Ported by script from CkPosData.v of the contributor's AURA2 proof (not in this repository): the tag Aura2
+   became ZERO12V, some literals changed,
+   and the AURA2 rule-table modules became Codec.Rule.Z12Check / Z12Inst, a2_ became z12_.
+   AURA2 certificate names in the comments below
+   describe AURA2's data, not ZERO12V's. *)
+(* CkPosData (2026-11-24): ZERO12V's successful-open class facts as plain engine conditions and the two
    entry start states of the C-open entry walk (data only; no truth lemma here).  CF_POSITIVE etc. copied verbatim from
-   tools/ffmpeg-main/certgen/zero12v/ZERO12VPositiveData.v (over the root's ZERO12VClassData, whose definitions are those of
-   certgen's copy); frame_entry_conds and the starts from jobs/CPositiveGen_entry_neg64.v. *)
+   ZERO12VPositiveData.v, a file of the contributor's certificate generator (over the root's ZERO12VClassData, whose definitions are those of
+   certgen's copy); frame_entry_conds and the starts from its CPositiveGen_entry_neg64.v. *)
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib Require Import CodecSites.
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.Sites Require Import Zero12vHarness.
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import NativeRunImage.

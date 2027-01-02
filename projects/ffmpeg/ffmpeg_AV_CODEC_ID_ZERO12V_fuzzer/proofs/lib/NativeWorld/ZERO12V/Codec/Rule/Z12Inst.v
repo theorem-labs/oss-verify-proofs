@@ -1,10 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the ANULL run dir's tmp/t) for VNULL's kit, in VNULL's namespace. *)
-(* SCRATCH (runs/zero12v-pipe1, job zero12v-pipe1 / B155; PLAYBOOK rule 9).  ZERO12V decode rule and rule table.
+(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the contributor's ANULL proof, not in this repository) for VNULL's kit, in VNULL's namespace. *)
+(* ZERO12V decode rule and rule table.
    Header (imports and notations) copied from BodyHand/ZSpec.v (itself the VSpec / InstAura2 header).
    Model: AURA2 Asm/A2Closure.v (aura2-asm) and BodyHand/Aura2Facts3.v + LegacyFacts.v (aura2-body-rev3-hq3),
-   on the revision-3 closure CanonWX.canon_closedX3_Gp that runs/body-to-rule-table-if2/InstZero12v.v instantiated.
+   on the revision-3 closure CanonWX.canon_closedX3_Gp.
    Pieces:
      check      Codec/Rule/Z12Check.v: x_z (canonical call check + image chunk at the CLD constant), RULES_Z12X;
      invariant  Dz: heap form over the four linked arguments (c,f,g,p) only (rev3 Dinv type), carrying the facts the
@@ -305,7 +305,7 @@ Definition Dz (h : hstate) (l : Z * Z * Z * Z) : Prop :=
   (forall y, p + 24 <= y < p + 32 -> in_blk h y) /\
   (forall d sz, 0 <= d < 2 ^ 64 -> 0 <= sz < 2 ^ 31 -> h8 h (p + 24) d -> h4 h (p + 32) sz -> disj d sz (p + 24) 12).
 
-(* vacuity self-check (NEW_DECODER.md section 3a): Dz and Dfp_z see only the linked fields *)
+(* vacuity self-check: Dz and Dfp_z see only the linked fields *)
 Lemma dinv_link_only : forall h c f g p sz w ht d sz' w' ht' d',
   Dz h (Canon.CanonWX.lnk4 (c, f, g, p, sz, w, ht, d)) -> Dz h (Canon.CanonWX.lnk4 (c, f, g, p, sz', w', ht', d')).
 Proof. intros h c f g p sz w ht d sz' w' ht' d' H. exact H. Qed.

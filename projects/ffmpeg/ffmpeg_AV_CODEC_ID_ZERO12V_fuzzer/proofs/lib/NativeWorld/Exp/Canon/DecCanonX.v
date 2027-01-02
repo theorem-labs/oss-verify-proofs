@@ -2,12 +2,12 @@
    Content: the WIDENED tables: the decoder check type xchk, DEC_CANONX p X (DEC_CANON with an optional decoder-chosen
    executable check conjoined to every arm) and DEC_CANONX_Gp p X (the same over the guarded table).  X = None is the narrow
    table by conversion.  Soundness: CanonWX.canon_soundX / canon_soundX_Gp.  The check itself is decoder-local data.
-   Template of the canonical decode-rule set (ProofKit, FFmpeg/Composition/Canon), rendered into a decoder root by
-   stage_canon.py as theories/Harness/NativeExecution/Canon/DecCanonX.v (logical NativeWorld.Exp.Canon.DecCanonX); the only
+   Template of the contributor's canonical decode-rule set (not in this repository), rendered for this decoder by
+   stage_canon.py (logical name NativeWorld.Exp.Canon.DecCanonX); the only
    substitutions are ZERO12V_fuzzer (binary tag) and ZERO12V (codec library tag).  The decoder-local inputs it imports
    (NativeWorld.Exp.Canon.Params: FMT, CODEC, WAK, STEP, CS, VS, PIXDESC, AL_JT, pf) are written per decoder.
-   Generated from runs/canon-template3/src/gen/DecCanonX.v by runs/canon-template3/scripts/mk_templates.py
-   (history: runs/canon-adapters{,2,3}, runs/canon-template{,2,3}, runs/canon-widen).
+   Generated from the contributor's source DecCanonX.v by the script mk_templates.py
+   (neither is in this repository).
    Checked: Dune build at format 7 (CLJR) in a private root copy; scratch compiles at formats 75 and 0 against the
    R210 image with CLJR's get_buffer chain renamed onto it.  No Admitted / Axiom; assumptions of the end theorems:
    Rocq primitives, Classical_Prop.classic, FunctionalExtensionality.functional_extensionality_dep. *)
@@ -35,12 +35,12 @@ Section NativeWorldImage.
 Context `{native_image_ctx : NativeRunImage}.
 
 (* =====================================================================================================================
-   THE WIDENED TABLES (runs/canon-widen design, rebased in runs/canon-template3; soundness: CanonWX.canon_soundX and
+   THE WIDENED TABLES (soundness: CanonWX.canon_soundX and
    CanonWX.canon_soundX_Gp).  A decoder may add ONE executable check  x : xchk  over the walker's call state; it is
    conjoined (outermost, after the record's cdec_chk and, in the guarded table, after the guard's dims check) to EVERY
    arm.  With X = None each table IS the narrow one by conversion:
      DEC_CANONX    p None = DecCanon.DEC_CANON p          DEC_CANONX_Gp p None = DecCanonGp.DEC_CANON_Gp p.
-   The check is decoder-local executable data (PLAYBOOK rule 8: it belongs in the decoder's own data module, beside
+   The check is decoder-local executable data (it belongs in the decoder's own data module, beside
    its walk table); its soundness (XCHK: a passing check yields the decoder invariant Dinv of the call heap, footprint
    Dfp below the allocator ceiling and off errno) is a decoder obligation proved in the decoder's instance file.
    The check reads the CALL state only; the guard's facts (ctx <u ctx+w, ctx <u ctx+h) are post-state facts, so

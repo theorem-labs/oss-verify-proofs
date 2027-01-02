@@ -1,5 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
-(* Fg2EngG (agent G, 2026-11-20): fuzz_get_buffer2's SUCCESS run for pix_fmt 47 (YUV422P16, three planes) at codec_id
+(* Fg2EngG (2026-11-20): fuzz_get_buffer2's SUCCESS run for pix_fmt 47 (YUV422P16, three planes) at codec_id
    200 (ZERO12V_Y216), for every frame width / height: engine states and runs only (computation; the proof is
    Codec/BigG/Fg2OkG.v).  Ported from the QOI root's Qoi/QoiFg2Eng.v + Qoi/QoiFg2EngS.v (one plane, pix_fmt 2 / 26);
    changes: ZERO12V's code sites ([CodecSites]), pix_fmt 47 and codec_id 200 as literals (the class precondition

@@ -210,7 +210,7 @@ From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.E
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.Exp Require SmallMapBudget.
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp Require Import DrvJCDefs DrvJCSound.
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp Require Import DrvJCHead.
-(* Added 2026-11-19 (reports/2026-11-19_checker_binary_design, change C1, adopted after review REVIEW_C1.md).
+(* Added 2026-11-19 (change C1 of the contributor's checker design).
    The contract-call driver with the goto check doing linear work only when needed, '&&' chains written as 'if'
    (the VM evaluates both arguments of '&&'), and the loop case without the unary bound.
    Soundness is by EQUALITY, not by a new proof:
@@ -222,7 +222,7 @@ From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.E
    certificate with a CCLoop below the root (no theorem covers that shape); verdicts use the guarded
    DrvJCXT.driveJCXT_ok, whose soundness has no side premise. *)
 
-(* ---------- C3: the goto check (copied from exp/C3.v, proved equal to DrvWDefs.goto_chkW) ---------- *)
+(* ---------- C3: the goto check (copied from the contributor's experiment file C3.v, proved equal to DrvWDefs.goto_chkW) ---------- *)
 Definition strengthen3X (P : facts) (s : ren) (G : facts) : facts :=
   let ts := List.filter (fun t => let '(m, lo, hi) := t in
               match atom_lookup (f_atoms G) m with Some f => negb ((lo <=? af_lo f) && (af_hi f <=? hi)) | None => true end)

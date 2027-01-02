@@ -218,7 +218,7 @@ From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.E
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp Require Import DrvJCX.
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp Require Import DrvJCXT DrvJCGDefs DrvJCGSoundQ.
 From Stdlib Require Import Permutation.
-(* GhostRen (experiment, reports/2026-11-19_held_frame_head/DESIGN.md).  The goto check with the ghost heap RENAMED by
+(* GhostRen.  The goto check with the ghost heap RENAMED by
    the goto's own renaming s (the certificate's CCGoto i s; nothing new in the certificate):
      old (DrvWDefs.goto_chkW = DrvJCX.goto_chkX): gs_eqb gs gsT, and s fixes the ghost atoms and their size atoms;
      new (goto_chkRn): position by position, s sends the target's block atom to the arrival's

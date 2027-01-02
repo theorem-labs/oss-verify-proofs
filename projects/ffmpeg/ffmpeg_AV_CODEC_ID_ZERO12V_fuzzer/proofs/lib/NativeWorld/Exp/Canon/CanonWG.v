@@ -1,16 +1,16 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the ANULL run dir's tmp/t) for VNULL's kit, in VNULL's namespace. *)
+(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the contributor's ANULL proof, not in this repository) for VNULL's kit, in VNULL's namespace. *)
 (* CanonWG: PROVED: canon_sound.
    Content: table-level soundness of DEC_CANON p (mruleL_okGQ Q4 API (CANON_GROW p) (DEC_CANON p)) from s_holds,
    COVER, CANON_PRE, CANON_HELD, CANON_OK false/true.  canon_cov is a tautology (each canonical outcome is an arm);
    the real coverage obligation is COVER, a proof about the decoder's own contract.
-   Template of the canonical decode-rule set (ProofKit, FFmpeg/Composition/Canon), rendered into a decoder root by
-   stage_canon.py as theories/Harness/NativeExecution/Canon/CanonWG.v (logical NativeWorld.Exp.Canon.CanonWG); the only
+   Template of the contributor's canonical decode-rule set (not in this repository), rendered for this decoder by
+   stage_canon.py (logical name NativeWorld.Exp.Canon.CanonWG); the only
    substitutions are ZERO12V_fuzzer (binary tag) and ZERO12V (codec library tag).  The decoder-local inputs it imports
    (NativeWorld.Exp.Canon.Params: FMT, CODEC, WAK, STEP, CS, VS, PIXDESC, AL_JT, pf) are written per decoder.
-   Generated from runs/canon-template3/src/gen/CanonWG.v by runs/canon-template3/scripts/mk_templates.py
-   (history: runs/canon-adapters{,2,3}, runs/canon-template{,2,3}, runs/canon-widen).
+   Generated from the contributor's source CanonWG.v by the script mk_templates.py
+   (neither is in this repository).
    Checked: Dune build at format 7 (CLJR) in a private root copy; scratch compiles at formats 75 and 0 against the
    R210 image with CLJR's get_buffer chain renamed onto it.  No Admitted / Axiom; assumptions of the end theorems:
    Rocq primitives, Classical_Prop.classic, FunctionalExtensionality.functional_extensionality_dep. *)
@@ -298,7 +298,7 @@ Definition canon_cases : list (srule2 * (hstate -> Args8 -> hstate -> Z -> Prop)
    (Canon.DecCanon.wchk2 (Canon.DecCanon.cdec_chk p) (Canon.DecCanon.CR_ok p false), c_ok false); (Canon.DecCanon.wchk2 (Canon.DecCanon.cdec_chk p) (Canon.DecCanon.CR_ok p true), c_ok true)].
 Lemma canon_cases_eq : Canon.DecCanon.DEC_CANON p = map fst canon_cases.
 Proof. reflexivity. Qed.
-(* THE COVERAGE GATE (PLAYBOOK stage 11): each canonical outcome is realised by an arm of the table *)
+(* THE COVERAGE GATE: each canonical outcome is realised by an arm of the table *)
 Theorem canon_cov : forall h a h' r, canon_ret h a h' r -> Exists (fun c => snd c h a h' r) canon_cases.
 Proof.
 intros h a h' r H. unfold canon_cases.

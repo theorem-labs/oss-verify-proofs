@@ -1,15 +1,15 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the ANULL run dir's tmp/t) for VNULL's kit, in VNULL's namespace. *)
+(* Modified by Trevor Hansen, 2026-11: copied from DrvJ2Sound.v (the contributor's ANULL proof, not in this repository) for VNULL's kit, in VNULL's namespace. *)
 (* OkAdP: PROVED: canon_okP.
    Content: the OK-frame adapter: CANON_OK D Sd disc for any decoder contract Sd with the decoder facts HSTK, PREV
    (sc_pre Sd -> cpre PAD), FPV, GEOV; defines the canonical precondition view cpre and geo_core.
-   Template of the canonical decode-rule set (ProofKit, FFmpeg/Composition/Canon), rendered into a decoder root by
-   stage_canon.py as theories/Harness/NativeExecution/Canon/OkAdP.v (logical NativeWorld.Exp.Canon.OkAdP); the only
+   Template of the contributor's canonical decode-rule set (not in this repository), rendered for this decoder by
+   stage_canon.py (logical name NativeWorld.Exp.Canon.OkAdP); the only
    substitutions are ZERO12V_fuzzer (binary tag) and ZERO12V (codec library tag).  The decoder-local inputs it imports
    (NativeWorld.Exp.Canon.Params: FMT, CODEC, WAK, STEP, CS, VS, PIXDESC, AL_JT, pf) are written per decoder.
-   Generated from runs/canon-template3/src/gen/OkAdP.v by runs/canon-template3/scripts/mk_templates.py
-   (history: runs/canon-adapters{,2,3}, runs/canon-template{,2,3}, runs/canon-widen).
+   Generated from the contributor's source OkAdP.v by the script mk_templates.py
+   (neither is in this repository).
    Checked: Dune build at format 7 (CLJR) in a private root copy; scratch compiles at formats 75 and 0 against the
    R210 image with CLJR's get_buffer chain renamed onto it.  No Admitted / Axiom; assumptions of the end theorems:
    Rocq primitives, Classical_Prop.classic, FunctionalExtensionality.functional_extensionality_dep. *)
@@ -264,7 +264,7 @@ From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.E
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Canon Require Import OkHelpP.
 (* OkAdP: the success adapter CANON_OK, generic *)
 (* ===================================================================================================================
-   THE GENERIC SECTION (runs/canon-adapters2).  Decoder parameters: the canonical record's pc / stack / pad / image
+   THE GENERIC SECTION.  Decoder parameters: the canonical record's pc / stack / pad / image
    ranges / crop descriptor / dims check, the decoder's geometry and side conditions, its decode contract Sd.  Format:
    X3.Params (FMT, the pixfmt record) and n = 3.  The decoder supplies four facts about Sd:
      HSTK  its stack is the record's;
@@ -303,7 +303,7 @@ Definition geo_core {rc : RunCeil} (c f w h : Z) (x : Y216Spec.gbx) (h' : hstate
   (ge0 x <= gd1 x \/ ge1 x <= gd0 x) /\ (ge0 x <= gd2 x \/ ge2 x <= gd0 x) /\ (ge1 x <= gd2 x \/ ge2 x <= gd1 x) /\
   1 <= w /\ 1 <= h /\ h4 h' (c + 112) w /\ h4 h' (c + 116) h.
 (* the harness rule module's FRAME_POST text with the record's format at offset 116 (it carries the stale literal 47
-   there; DecCanon.FRAME_POSTn now carries cp_fmt; runs/canon-template2, review recommendation (b)) *)
+   there; DecCanon.FRAME_POSTn now carries cp_fmt) *)
 Definition FRAME_POSTc (k : nat) (frame : sv) (w h : sv) (cprops : list (Z * msize * sv)) : list (Z * msize * sv) :=
   [(0, SZ8, P (aD k 0)); (8, SZ8, P (aD k 1)); (16, SZ8, P (aD k 2)); (24, SZ8, SLit 0); (32, SZ8, SLit 0);
    (40, SZ8, SLit 0); (48, SZ8, SLit 0); (56, SZ8, SLit 0);
@@ -343,9 +343,9 @@ Lemma new_gsn_eq : forall k, Canon.DecCanon.new_gsn pK k = new_gs k. Proof. refl
 Lemma new_atomsn_eq : forall k, Canon.DecCanon.new_atomsn pK k = new_atoms k. Proof. reflexivity. Qed.
 Lemma buf_regionsn_eq : forall k, Canon.DecCanon.buf_regionsn pK k = buf_regions k. Proof. reflexivity. Qed.
 Lemma FRAME_POSTn_eq : forall k fr w h cp, Canon.DecCanon.FRAME_POSTn pK k fr w h cp = FRAME_POSTc k fr w h cp. Proof. reflexivity. Qed.
-(* ---- CDecOkK.v body (CLJR installed text, substituted by scripts/lift.py) ---- *)
-(* CDecOkK (runs/cljr-ck, 2026-11-24): CDecOk for the K1 success sites CRulesCK.NC_tokK (pre-cut pattern): OK_MEMCK, CDEC_OK_of_memK *)
-(* ---- from in-progress-proofs/ffmpeg-targa-main/theories/Codec/BigD/Dec6Ok.v lines 256-379 ---- *)
+(* ---- CDecOkK.v body (text of the contributor's CLJR proof, substituted by the script lift.py) ---- *)
+(* CDecOkK (2026-11-24): CDecOk for the K1 success sites CRulesCK.NC_tokK (pre-cut pattern): OK_MEMCK, CDEC_OK_of_memK *)
+(* ---- from Dec6Ok.v of the contributor's Targa proof (not in this repository), lines 256-379 ---- *)
 
 (* the memory clause of SiteAlloc.as_ok for N_tok disc (its last conjunct), with as_ok's premises *)
 Definition OK_MEMCK (disc : bool) : Prop :=
@@ -461,9 +461,9 @@ split.
 (* the memory clause *)
 exact HMEMc.
 Qed.
-(* ---- CDecMemK.v body (CLJR installed text, substituted by scripts/lift.py) ---- *)
-(* CDecMemK (runs/cljr-ck, 2026-11-24): CDecMem for NC_tokK (pre-cut pattern): MEM7CK, mem7cK, EXT8CK, OK_MEMCK_of_ext *)
-(* ---- from in-progress-proofs/ffmpeg-targa-main/theories/Codec/BigD/Dec6Mem.v lines 249-491 ---- *)
+(* ---- CDecMemK.v body (text of the contributor's CLJR proof, substituted by the script lift.py) ---- *)
+(* CDecMemK (2026-11-24): CDecMem for NC_tokK (pre-cut pattern): MEM7CK, mem7cK, EXT8CK, OK_MEMCK_of_ext *)
+(* ---- from Dec6Mem.v of the contributor's Targa proof (not in this repository), lines 249-491 ---- *)
 
 Definition MEM7CK (disc : bool) : Prop :=
   forall E0 mem0 md0 L0 A0 gb0 STK E ss ms md L A gs k sp a,
@@ -697,9 +697,9 @@ destruct (mem7cK disc E0 mem0 md0 L0 A0 gb0 STK E ss ms md L A gs k sp a HIW Hpc
 exists mem1. split; [exact H1|]. split; [exact H2|]. split; [exact H3|]. split; [exact H4|]. split; [exact H5|].
 exact (HX E0 mem0 md0 L0 A0 gb0 STK E ss ms md L A gs k sp a HIW Hpc Hsp2 Hsp Hck HG Hfpre h' r Hcase).
 Qed.
-(* ---- CDecExtK.v body (CLJR installed text, substituted by scripts/lift.py) ---- *)
-(* CDecExtK (runs/cljr-ck, 2026-11-24): CDecExt.ext8c for NC_tokK (kept pattern cok_P1K (NC_tok0K disc): the pre-cut pattern) *)
-(* ---- from in-progress-proofs/ffmpeg-targa-main/theories/Codec/BigD/Dec6Ext.v lines 256-825 ---- *)
+(* ---- CDecExtK.v body (text of the contributor's CLJR proof, substituted by the script lift.py) ---- *)
+(* CDecExtK (2026-11-24): CDecExt.ext8c for NC_tokK (kept pattern cok_P1K (NC_tok0K disc): the pre-cut pattern) *)
+(* ---- from Dec6Ext.v of the contributor's Targa proof (not in this repository), lines 256-825 ---- *)
 
 Local Ltac clia := repeat match goal with H : _ |- _ => clear H end; lia.
 Local Ltac inl := cbn [buf_cells ref_cells app]; repeat (first [apply in_eq | apply in_cons]).
